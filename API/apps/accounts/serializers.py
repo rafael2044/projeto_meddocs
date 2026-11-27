@@ -1,0 +1,531 @@
+from django.contrib.auth import authenticate
+from django.db import transaction
+from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from apps.accounts.models import (
+    Conselho,
+    Especialidade,
+    NivelProfissional,
+    Permission,
+    Profissional,
+    ProfissionalEspecialidade,
+    Role,
+    Setor,
+    TipoProfissional,
+    Usuario,
+)
+from apps.core.utils import normalize_cpf, normalize_email, normalize_name
+
+
+def validate_password_length(password: str):
+    if len(password) < 6 or len(password.encode()) > 72:
+        raise serializers.ValidationError("Informe uma senha com pelo menos 6 caracteres e no máximo 72 bytes.")
+    return password
+
+
+class PermissionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Permission
+        fields = ["id", "nome", "descricao"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise serializers.ValidationError("O nome da permissão deve ter ao menos 2 caracteres.")
+        return cleaned
+
+
+class RoleSerializer(serializers.ModelSerializer):
+    permissoes = PermissionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Role
+        fields = ["id", "nome", "descricao", "permissoes"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise serializers.ValidationError("O nome do cargo deve ter ao menos 2 caracteres.")
+        return cleaned
+
+
+class RolePermissoesUpdateSerializer(serializers.Serializer):
+    permissoes_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        allow_empty=True,
+    )
+
+
+class UsuarioPermissoesUpdateSerializer(serializers.Serializer):
+    permissoes_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        allow_empty=True,
+        default=list,
+    )
+
+
+class ConselhoSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=3, max_length=100)
+    sigla = serializers.CharField(min_length=2, max_length=20)
+
+    class Meta:
+        model = Conselho
+        fields = ["id", "nome", "sigla", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = Conselho.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este conselho já está cadastrado.")
+        return cleaned
+
+
+class EspecialidadeSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=3, max_length=100)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+
+    class Meta:
+        model = Especialidade
+        fields = ["id", "nome", "descricao", "ativo", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = Especialidade.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Esta especialidade já está cadastrada.")
+        return cleaned
+
+
+class ProfissionalUsuarioInlineSerializer(serializers.Serializer):
+    role_id = serializers.IntegerField()
+    password = serializers.CharField(min_length=6, max_length=72, write_only=True)
+
+
+class ProfissionalResponseSerializer(serializers.ModelSerializer):
+    conselho_id = serializers.IntegerField(source="conselho.id", read_only=True)
+    conselho = ConselhoSerializer(read_only=True)
+    especialidades = EspecialidadeSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Profissional
+        fields = [
+            "id",
+            "nome",
+            "registro_conselho",
+            "cpf",
+            "cartao_sus",
+            "telefone",
+            "email",
+            "tipo_de_profissional",
+            "nivel_profissional",
+            "conselho_id",
+            "conselho",
+            "especialidades",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+
+class ProfissionalWriteSerializer(serializers.ModelSerializer):
+    conselho_id = serializers.PrimaryKeyRelatedField(
+        queryset=Conselho.objects.all(),
+        source="conselho",
+        error_messages={"does_not_exist": "Conselho não existe."},
+    )
+    especialidade_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        default=list,
+        write_only=True,
+    )
+    usuario = ProfissionalUsuarioInlineSerializer(required=False, allow_null=True, write_only=True)
+    nivel_profissional = serializers.ChoiceField(
+        choices=NivelProfissional.choices,
+        required=False,
+        allow_null=True,
+        default=NivelProfissional.SUPERIOR,
+    )
+
+    class Meta:
+        model = Profissional
+        fields = [
+            "nome",
+            "registro_conselho",
+            "cpf",
+            "cartao_sus",
+            "telefone",
+            "email",
+            "tipo_de_profissional",
+            "nivel_profissional",
+            "conselho_id",
+            "especialidade_ids",
+            "usuario",
+        ]
+
+    def validate_cpf(self, value):
+        try:
+            cpf = normalize_cpf(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        qs = Profissional.objects.filter(cpf=cpf)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este CPF já está cadastrado para outro profissional.")
+        return cpf
+
+    def validate_cartao_sus(self, value):
+        if not value:
+            return None
+        digits = "".join(filter(str.isdigit, str(value)))
+        if len(digits) != 15:
+            raise serializers.ValidationError("O Cartão SUS deve conter 15 dígitos.")
+        qs = Profissional.objects.filter(cartao_sus=digits)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este Cartão SUS já está cadastrado.")
+        return digits
+
+    def validate(self, attrs):
+        conselho = attrs.get("conselho") or (self.instance.conselho if self.instance else None)
+        registro = attrs.get("registro_conselho") or (self.instance.registro_conselho if self.instance else None)
+        tipo = attrs.get("tipo_de_profissional") or (
+            self.instance.tipo_de_profissional if self.instance else TipoProfissional.NAO_MEDICO
+        )
+        nivel = attrs.get("nivel_profissional")
+        if nivel is None:
+            nivel = self.instance.nivel_profissional if self.instance else NivelProfissional.SUPERIOR
+            attrs["nivel_profissional"] = nivel
+
+        if conselho and registro:
+            qs = Profissional.objects.filter(conselho=conselho, registro_conselho=registro)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError(
+                    {"registro_conselho": "Este Registro de Conselho já está cadastrado no sistema."}
+                )
+
+        especialidade_ids = attrs.get("especialidade_ids")
+        if tipo == TipoProfissional.NAO_MEDICO and nivel != NivelProfissional.SUPERIOR:
+            if especialidade_ids:
+                raise serializers.ValidationError(
+                    {"especialidade_ids": "Profissionais não médicos de nível técnico não podem possuir especialidades."}
+                )
+
+        usuario_data = attrs.get("usuario")
+        if usuario_data:
+            email = attrs.get("email")
+            cpf = attrs.get("cpf")
+            if not email:
+                raise serializers.ValidationError(
+                    {"email": "Informe um e-mail para o profissional para criar o usuário de acesso."}
+                )
+            if not Role.objects.filter(pk=usuario_data["role_id"]).exists():
+                raise serializers.ValidationError({"usuario": "Cargo não encontrado."})
+            if Usuario.objects.filter(cpf=cpf).exists() or Usuario.objects.filter(email__iexact=email).exists():
+                raise serializers.ValidationError(
+                    {"usuario": "CPF ou e-mail já cadastrado para um usuário nesta unidade."}
+                )
+
+        return attrs
+
+    @transaction.atomic
+    def create(self, validated_data):
+        especialidade_ids = validated_data.pop("especialidade_ids", [])
+        usuario_data = validated_data.pop("usuario", None)
+
+        profissional = Profissional.objects.create(**validated_data)
+
+        if especialidade_ids:
+            especialidades = Especialidade.objects.filter(id__in=especialidade_ids)
+            for esp in especialidades:
+                ProfissionalEspecialidade.objects.get_or_create(profissional=profissional, especialidade=esp)
+
+        if usuario_data:
+            role = Role.objects.get(pk=usuario_data["role_id"])
+            Usuario.objects.create_user(
+                cpf=profissional.cpf,
+                email=profissional.email,
+                nome=profissional.nome,
+                password=usuario_data["password"],
+                role=role,
+                profissional=profissional,
+                ativo=True,
+                password_change_required=True,
+            )
+
+        return profissional
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        validated_data.pop("usuario", None)
+        has_esp_key = "especialidade_ids" in self.initial_data
+        especialidade_ids = validated_data.pop("especialidade_ids", None)
+
+        tipo = validated_data.get("tipo_de_profissional", instance.tipo_de_profissional)
+        nivel = validated_data.get("nivel_profissional", instance.nivel_profissional)
+
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+        instance.save()
+
+        if tipo == TipoProfissional.NAO_MEDICO and nivel != NivelProfissional.SUPERIOR:
+            instance.especialidades_vinculadas.all().delete()
+        elif has_esp_key and especialidade_ids is not None:
+            instance.especialidades_vinculadas.all().delete()
+            especialidades = Especialidade.objects.filter(id__in=especialidade_ids)
+            for esp in especialidades:
+                ProfissionalEspecialidade.objects.get_or_create(profissional=instance, especialidade=esp)
+
+        return instance
+
+
+class SetorSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=2, max_length=100)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+    centro_custo_id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
+
+    class Meta:
+        model = Setor
+        fields = ["id", "nome", "descricao", "ativo", "centro_custo_id", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = Setor.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este setor já está cadastrado no sistema.")
+        return cleaned
+
+
+class UsuarioResponseSerializer(serializers.ModelSerializer):
+    role_id = serializers.IntegerField(source="role.id", read_only=True, allow_null=True)
+    role = RoleSerializer(read_only=True)
+    permissoes_diretas = PermissionSerializer(many=True, read_only=True)
+    todas_permissoes = serializers.ListField(child=serializers.CharField(), read_only=True)
+    profissional_id = serializers.IntegerField(source="profissional.id", read_only=True, allow_null=True)
+    profissional = ProfissionalResponseSerializer(read_only=True)
+
+    class Meta:
+        model = Usuario
+        fields = [
+            "id",
+            "nome",
+            "cpf",
+            "email",
+            "role_id",
+            "role",
+            "ativo",
+            "profissional_id",
+            "profissional",
+            "permissoes_diretas",
+            "todas_permissoes",
+            "password_change_required",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+
+class UsuarioCreateSerializer(serializers.ModelSerializer):
+    role_id = serializers.PrimaryKeyRelatedField(
+        queryset=Role.objects.all(),
+        source="role",
+        error_messages={"does_not_exist": "Cargo não encontrado."},
+    )
+    profissional_id = serializers.PrimaryKeyRelatedField(
+        queryset=Profissional.objects.all(),
+        source="profissional",
+        required=False,
+        allow_null=True,
+    )
+    password = serializers.CharField(write_only=True, min_length=6, max_length=72)
+    cpf = serializers.CharField()
+    email = serializers.CharField()
+
+    class Meta:
+        model = Usuario
+        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id", "password"]
+
+    def validate_nome(self, value):
+        try:
+            return normalize_name(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+
+    def validate_cpf(self, value):
+        try:
+            cpf = normalize_cpf(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if Usuario.objects.filter(cpf=cpf).exists():
+            raise serializers.ValidationError("CPF já cadastrado.")
+        return cpf
+
+    def validate_email(self, value):
+        try:
+            email = normalize_email(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if Usuario.objects.filter(email=email).exists():
+            raise serializers.ValidationError("E-mail já cadastrado.")
+        return email
+
+    def validate_password(self, value):
+        return validate_password_length(value)
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        user = Usuario(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+
+class UsuarioUpdateSerializer(serializers.ModelSerializer):
+    role_id = serializers.PrimaryKeyRelatedField(
+        queryset=Role.objects.all(),
+        source="role",
+        required=False,
+        allow_null=False,
+        error_messages={"does_not_exist": "Cargo não encontrado.", "null": "Selecione um cargo válido."},
+    )
+    profissional_id = serializers.PrimaryKeyRelatedField(
+        queryset=Profissional.objects.all(),
+        source="profissional",
+        required=False,
+        allow_null=True,
+    )
+    password = serializers.CharField(write_only=True, required=False, min_length=6, max_length=72)
+    cpf = serializers.CharField(required=False)
+    email = serializers.CharField(required=False)
+
+    class Meta:
+        model = Usuario
+        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id", "password"]
+
+    def validate_nome(self, value):
+        try:
+            return normalize_name(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+
+    def validate_cpf(self, value):
+        try:
+            cpf = normalize_cpf(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if Usuario.objects.filter(cpf=cpf).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError("CPF já cadastrado.")
+        return cpf
+
+    def validate_email(self, value):
+        try:
+            email = normalize_email(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if Usuario.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError("E-mail já cadastrado.")
+        return email
+
+    def validate_password(self, value):
+        return validate_password_length(value)
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop("password", None)
+        cpf_changed = "cpf" in validated_data and validated_data["cpf"] != instance.cpf
+        email_changed = "email" in validated_data and validated_data["email"] != instance.email
+
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+
+        if password:
+            instance.set_password(password)
+            instance.token_version += 1
+        elif cpf_changed or email_changed:
+            instance.token_version += 1
+
+        instance.save()
+        return instance
+
+
+class AlterarSenhaSerializer(serializers.Serializer):
+    senha_atual = serializers.CharField(min_length=6, max_length=72)
+    nova_senha = serializers.CharField(min_length=6, max_length=72)
+
+    def validate_nova_senha(self, value):
+        return validate_password_length(value)
+
+
+class NovaSenhaSerializer(serializers.Serializer):
+    senha = serializers.CharField(min_length=6, max_length=72)
+
+    def validate_senha(self, value):
+        return validate_password_length(value)
+
+
+class MedDocsTokenObtainPairSerializer(serializers.Serializer):
+    identificador = serializers.CharField(required=False, allow_blank=True)
+    username = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.CharField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True)
+
+    @classmethod
+    def get_token(cls, user: Usuario) -> RefreshToken:
+        refresh = RefreshToken.for_user(user)
+        refresh["sub"] = str(user.id)
+        refresh["nome"] = user.nome
+        refresh["role_id"] = user.role_id
+        refresh["role_nome"] = user.role.nome if user.role_id else None
+        refresh["tv"] = user.token_version
+        return refresh
+
+    def validate(self, attrs):
+        raw_identifier = (
+            attrs.get("identificador")
+            or attrs.get("username")
+            or attrs.get("email")
+            or ""
+        ).strip()
+        password = attrs.get("password") or ""
+
+        user = authenticate(
+            request=self.context.get("request"),
+            identificador=raw_identifier,
+            password=password,
+        )
+        if not user or not user.ativo or (not user.role_id and not user.is_superuser):
+            raise AuthenticationFailed("CPF/e-mail ou senha incorretos.")
+
+        refresh = self.get_token(user)
+        access_str = str(refresh.access_token)
+        refresh_str = str(refresh)
+        permissions = [] if user.password_change_required else user.todas_permissoes
+
+        return {
+            "access": access_str,
+            "refresh": refresh_str,
+            "access_token": access_str,
+            "token_type": "bearer",
+            "requires_password_change": user.password_change_required,
+            "permissions": permissions,
+            "user": {
+                "id": user.id,
+                "nome": user.nome,
+                "cpf": user.cpf,
+                "email": user.email,
+                "role_id": user.role_id,
+                "role_nome": user.role.nome if user.role_id else None,
+            },
+        }

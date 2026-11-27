@@ -1,0 +1,282 @@
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import PermissionsMixin
+from django.db import models
+from apps.core.utils import normalize_cpf, normalize_email, normalize_name
+
+
+class Permission(models.Model):
+    nome = models.CharField(max_length=100, unique=True, db_index=True)
+    descricao = models.CharField(max_length=255, null=True, blank=True)
+
+    class Meta:
+        db_table = "permissions"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class Role(models.Model):
+    nome = models.CharField(max_length=50, unique=True, db_index=True)
+    descricao = models.CharField(max_length=255, null=True, blank=True)
+    permissoes = models.ManyToManyField(
+        Permission,
+        through="RolePermission",
+        related_name="roles",
+        blank=True,
+    )
+
+    class Meta:
+        db_table = "roles"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class RolePermission(models.Model):
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, db_column="role_id")
+    permission = models.ForeignKey(Permission, on_delete=models.CASCADE, db_column="permission_id")
+
+    class Meta:
+        db_table = "role_permissions"
+        constraints = [
+            models.UniqueConstraint(fields=["role", "permission"], name="uq_role_permission"),
+        ]
+
+
+class UserPermission(models.Model):
+    usuario = models.ForeignKey("accounts.Usuario", on_delete=models.CASCADE, db_column="usuario_id")
+    permission = models.ForeignKey(Permission, on_delete=models.CASCADE, db_column="permission_id")
+
+    class Meta:
+        db_table = "user_permissions"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "permission"], name="uq_user_permission"),
+        ]
+
+
+class Conselho(models.Model):
+    nome = models.CharField(max_length=100, unique=True, db_index=True)
+    sigla = models.CharField(max_length=20)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "conselhos"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return f"{self.sigla} - {self.nome}"
+
+
+class Especialidade(models.Model):
+    nome = models.CharField(max_length=100, unique=True, db_index=True)
+    descricao = models.CharField(max_length=255, null=True, blank=True)
+    ativo = models.BooleanField(default=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "especialidades"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class TipoProfissional(models.TextChoices):
+    MEDICO = "MEDICO", "MEDICO"
+    NAO_MEDICO = "NAO_MEDICO", "NAO_MEDICO"
+
+
+class NivelProfissional(models.TextChoices):
+    TECNICO = "TECNICO", "TECNICO"
+    SUPERIOR = "SUPERIOR", "SUPERIOR"
+
+
+class Profissional(models.Model):
+    nome = models.CharField(max_length=100)
+    registro_conselho = models.CharField(max_length=50, db_index=True)
+    cpf = models.CharField(max_length=11, unique=True, db_index=True)
+    cartao_sus = models.CharField(max_length=15, unique=True, db_index=True, null=True, blank=True)
+    telefone = models.CharField(max_length=20, null=True, blank=True)
+    email = models.EmailField(max_length=100, null=True, blank=True)
+    tipo_de_profissional = models.CharField(
+        max_length=20,
+        choices=TipoProfissional.choices,
+        default=TipoProfissional.NAO_MEDICO,
+    )
+    nivel_profissional = models.CharField(
+        max_length=20,
+        choices=NivelProfissional.choices,
+        default=NivelProfissional.SUPERIOR,
+    )
+    conselho = models.ForeignKey(
+        Conselho,
+        on_delete=models.PROTECT,
+        db_column="conselho_id",
+        related_name="profissionais",
+    )
+    especialidades_m2m = models.ManyToManyField(
+        Especialidade,
+        through="ProfissionalEspecialidade",
+        related_name="profissionais",
+        blank=True,
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "profissionais"
+        ordering = ["nome", "id"]
+
+    def __str__(self):
+        return f"{self.nome} ({self.registro_conselho})"
+
+    @property
+    def especialidades(self):
+        return [v.especialidade for v in self.especialidades_vinculadas.select_related("especialidade").all()]
+
+
+class ProfissionalEspecialidade(models.Model):
+    profissional = models.ForeignKey(
+        Profissional,
+        on_delete=models.CASCADE,
+        db_column="profissional_id",
+        related_name="especialidades_vinculadas",
+    )
+    especialidade = models.ForeignKey(
+        Especialidade,
+        on_delete=models.CASCADE,
+        db_column="especialidade_id",
+        related_name="profissionais_vinculados",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "profissional_especialidade"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["profissional", "especialidade"],
+                name="uq_profissional_especialidade",
+            ),
+        ]
+
+
+class Setor(models.Model):
+    nome = models.CharField(max_length=100, unique=True)
+    descricao = models.CharField(max_length=255, null=True, blank=True)
+    ativo = models.BooleanField(default=True)
+    centro_custo_id = models.IntegerField(null=True, blank=True, db_index=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "setores"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class UsuarioManager(BaseUserManager):
+    def create_user(self, cpf: str, email: str, nome: str, password: str | None = None, **extra_fields):
+        cpf_norm = normalize_cpf(cpf)
+        email_norm = normalize_email(email)
+        nome_norm = normalize_name(nome)
+
+        user = self.model(cpf=cpf_norm, email=email_norm, nome=nome_norm, **extra_fields)
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, cpf: str, email: str, nome: str = "Administrador", password: str | None = None, **extra_fields):
+        extra_fields.setdefault("ativo", True)
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("password_change_required", False)
+
+        role, _ = Role.objects.get_or_create(
+            nome="ADMINISTRADOR",
+            defaults={"descricao": "Administrador da Instituição"},
+        )
+        extra_fields.setdefault("role", role)
+        return self.create_user(cpf=cpf, email=email, nome=nome, password=password, **extra_fields)
+
+
+class Usuario(AbstractBaseUser, PermissionsMixin):
+    nome = models.CharField(max_length=150, db_index=True)
+    cpf = models.CharField(max_length=11, unique=True, db_index=True, null=True, blank=True)
+    email = models.EmailField(max_length=254, unique=True, db_index=True, null=True, blank=True)
+    role = models.ForeignKey(
+        Role,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        db_column="role_id",
+        related_name="usuarios",
+    )
+    ativo = models.BooleanField(default=True)
+    profissional = models.OneToOneField(
+        Profissional,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="profissional_id",
+        related_name="usuario",
+    )
+    token_version = models.IntegerField(default=0)
+    password_change_required = models.BooleanField(default=False)
+
+    is_staff = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    permissoes_diretas = models.ManyToManyField(
+        Permission,
+        through=UserPermission,
+        related_name="usuarios_diretos",
+        blank=True,
+    )
+
+    objects = UsuarioManager()
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["cpf", "nome"]
+
+    class Meta:
+        db_table = "usuarios"
+        ordering = ["nome", "id"]
+
+    def __str__(self):
+        return f"{self.nome} ({self.email or self.cpf})"
+
+    @property
+    def is_active(self) -> bool:
+        return bool(self.ativo)
+
+    @is_active.setter
+    def is_active(self, value: bool):
+        self.ativo = bool(value)
+
+    @property
+    def is_admin(self) -> bool:
+        return bool(self.is_superuser or (self.role and self.role.nome in {"ADMINISTRADOR", "SUPERADMIN"}))
+
+    @property
+    def todas_permissoes(self) -> list[str]:
+        """Mescla permissões do cargo com as permissões diretas do usuário."""
+        permissoes_da_role = {p.nome for p in self.role.permissoes.all()} if self.role_id else set()
+        permissoes_do_usuario = {p.nome for p in self.permissoes_diretas.all()}
+        return sorted(permissoes_da_role.union(permissoes_do_usuario))
+
+    def has_meddocs_permission(self, permission_name: str) -> bool:
+        if not self.ativo:
+            return False
+        if self.is_admin:
+            return True
+        return permission_name in self.todas_permissoes

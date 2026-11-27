@@ -1,0 +1,603 @@
+'use client';
+
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Badge,
+  Box,
+  Button,
+  chakra,
+  Flex,
+  GridItem,
+  Heading,
+  HStack,
+  IconButton,
+  Input,
+  NativeSelect,
+  Spinner,
+  Table,
+  Text,
+} from '@chakra-ui/react';
+import { Icon } from '@iconify/react';
+import toast from 'react-hot-toast';
+import { Can } from '@/components/Can';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
+import { AtributoLeitoFormModal } from '@/components/leito/AtributoLeitoFormModal';
+import { Pagination } from '@/components/Pagination';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { catalogoLeitoService } from '@/services/catalogoLeitoService';
+import type { AtributoLeito } from '@/types/internacao/leito';
+import { getApiErrorMessage } from '@/utils/apiError';
+
+const LIMITE = 15;
+
+export default function AtributosLeitoPage() {
+  const [atributos, setAtributos] = useState<AtributoLeito[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState('');
+
+  const [filtroNome, setFiltroNome] = useState('');
+  const [filtroStatus, setFiltroStatus] = useState('true');
+  const [aplicados, setAplicados] = useState({ nome: '', status: 'true' });
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [totalRegistros, setTotalRegistros] = useState(0);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [atributoEditando, setAtributoEditando] = useState<AtributoLeito | null>(null);
+  const [atributoParaExcluir, setAtributoParaExcluir] = useState<AtributoLeito | null>(null);
+  const [isExcluindo, setIsExcluindo] = useState(false);
+
+  const temFiltrosAtivos = Boolean(
+    filtroNome || filtroStatus !== 'true' || aplicados.nome || aplicados.status !== 'true'
+  );
+
+  const carregarAtributos = useCallback(async (pagina: number, filtros: { nome: string; status: string }) => {
+    setLoading(true);
+    setErro('');
+    try {
+      const ativoParam = filtros.status === '' ? undefined : filtros.status === 'true';
+      const resposta = await catalogoLeitoService.atributos.listar(
+        (pagina - 1) * LIMITE,
+        LIMITE,
+        filtros.nome.trim() || undefined,
+        ativoParam
+      );
+      setAtributos(resposta.dados);
+      const ultimaPagina = Math.max(1, resposta.total_paginas);
+      setTotalPaginas(ultimaPagina);
+      setTotalRegistros(resposta.total);
+      if (pagina > ultimaPagina) {
+        setPaginaAtual(ultimaPagina);
+      }
+    } catch (error) {
+      setErro(getApiErrorMessage(error, 'Não foi possível carregar os registros.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void carregarAtributos(paginaAtual, aplicados);
+  }, [paginaAtual, aplicados, carregarAtributos]);
+
+  const handleBusca = (e: FormEvent) => {
+    e.preventDefault();
+    setPaginaAtual(1);
+    setAplicados({ nome: filtroNome, status: filtroStatus });
+    setShowMobileFilters(false);
+  };
+
+  const limparFiltros = () => {
+    setFiltroNome('');
+    setFiltroStatus('true');
+    setAplicados({ nome: '', status: 'true' });
+    setPaginaAtual(1);
+    setShowMobileFilters(false);
+  };
+
+  const confirmarExclusao = async () => {
+    if (!atributoParaExcluir || isExcluindo) return;
+    setIsExcluindo(true);
+    try {
+      await catalogoLeitoService.atributos.excluir(atributoParaExcluir.id);
+      toast.success('Registro excluído.');
+      setAtributoParaExcluir(null);
+      await carregarAtributos(paginaAtual, aplicados);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Não foi possível concluir a ação.'));
+    } finally {
+      setIsExcluindo(false);
+    }
+  };
+
+  return (
+    <ProtectedRoute permissions={['atributo_leito:pagina', 'atributo_leito:ler']} matchAll>
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
+        <Box
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          p={{ base: 4, sm: 5 }}
+          shadow="xs"
+          flexShrink={0}
+        >
+          <Flex
+            direction={{ base: 'column', lg: 'row' }}
+            align={{ lg: 'center' }}
+            justify="space-between"
+            gap={4}
+          >
+            {/* Título & Contador */}
+            <HStack gap={3.5} align="center">
+              <Flex
+                w={12}
+                h={12}
+                rounded="2xl"
+                bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                align="center"
+                justify="center"
+                flexShrink={0}
+              >
+                <Icon icon="lucide:tags" width={24} height={24} />
+              </Flex>
+              <Box>
+                <Flex align="center" gap={2.5} wrap="wrap">
+                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                    Atributos de Leito
+                  </Heading>
+                  {!loading && !erro && (
+                    <Badge
+                      colorPalette="blue"
+                      variant="subtle"
+                      rounded="full"
+                      px={2.5}
+                      py={0.5}
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      display="inline-flex"
+                      alignItems="center"
+                      gap={1.5}
+                    >
+                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
+                      {totalRegistros} {totalRegistros === 1 ? 'atributo' : 'atributos'}
+                    </Badge>
+                  )}
+                </Flex>
+                <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                  Cadastre as características que podem ser vinculadas aos leitos.
+                </Text>
+              </Box>
+            </HStack>
+
+            {/* Botões de Ação */}
+            <Flex
+              direction={{ base: 'column', sm: 'row' }}
+              wrap="wrap"
+              align={{ base: 'stretch', sm: 'center' }}
+              gap={2.5}
+              w={{ base: 'full', lg: 'auto' }}
+            >
+              <Button
+                type="button"
+                onClick={() => void carregarAtributos(paginaAtual, aplicados)}
+                disabled={loading}
+                title="Atualizar lista"
+                variant="outline"
+                rounded="xl"
+                px={3.5}
+                h={10}
+                fontSize="xs"
+                fontWeight="semibold"
+                color="fg.secondary"
+                bg="bg.subtle"
+                borderColor="border.subtle"
+                _hover={{ bg: 'bg.muted' }}
+              >
+                {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={14} height={14} />}
+                <Text as="span" display={{ base: 'inline', sm: 'none', lg: 'inline' }}>
+                  Atualizar
+                </Text>
+              </Button>
+
+              <Can permission="atributo_leito:criar">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setAtributoEditando(null);
+                    setIsModalOpen(true);
+                  }}
+                  bg="blue.600"
+                  _hover={{ bg: 'blue.700' }}
+                  color="white"
+                  rounded="xl"
+                  px={4}
+                  h={10}
+                  fontWeight="semibold"
+                  fontSize="sm"
+                  w={{ base: 'full', sm: 'auto' }}
+                  flexShrink={0}
+                >
+                  <Icon icon="lucide:plus" width={16} height={16} />
+                  Novo Atributo
+                </Button>
+              </Can>
+            </Flex>
+          </Flex>
+
+          {/* Toggle de Filtros Mobile */}
+          <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+            <Button
+              type="button"
+              onClick={() => setShowMobileFilters(!showMobileFilters)}
+              w="full"
+              justifyContent="space-between"
+              px={3.5}
+              h={9}
+              bg="bg.subtle"
+              borderWidth="1px"
+              borderColor="border.subtle"
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.primary"
+              variant="outline"
+            >
+              <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Icon icon="lucide:filter" width={16} height={16} />
+                <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
+              </HStack>
+              <Box
+                display="inline-flex"
+                transition="transform 0.2s"
+                transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}
+              >
+                <Icon icon="lucide:chevron-down" width={16} height={16} />
+              </Box>
+            </Button>
+          </Box>
+
+          {/* Barra de Filtros */}
+          <chakra.form
+            onSubmit={handleBusca}
+            display={{ base: showMobileFilters ? 'grid' : 'none', lg: 'grid' }}
+            mt={{ base: 3, lg: 4 }}
+            pt={{ lg: 4 }}
+            borderTopWidth={{ lg: '1px' }}
+            borderColor="border.subtle"
+            gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
+            gap={3}
+            alignItems="end"
+          >
+            <GridItem colSpan={{ lg: 6 }}>
+              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
+                Nome
+              </chakra.label>
+              <Box position="relative">
+                <Box
+                  position="absolute"
+                  left={3.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color="fg.muted"
+                  pointerEvents="none"
+                  zIndex={1}
+                  display="flex"
+                >
+                  <Icon icon="lucide:search" width={16} height={16} />
+                </Box>
+                <Input
+                  type="text"
+                  placeholder="Buscar por nome..."
+                  value={filtroNome}
+                  onChange={(e) => setFiltroNome(e.target.value)}
+                  pl={10}
+                  pr={3.5}
+                  h={9}
+                  fontSize="xs"
+                  fontWeight="medium"
+                  rounded="xl"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
+                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                />
+              </Box>
+            </GridItem>
+
+            <GridItem colSpan={{ lg: 3 }}>
+              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
+                Status
+              </chakra.label>
+              <NativeSelect.Root size="sm">
+                <NativeSelect.Field
+                  value={filtroStatus}
+                  onChange={(e) => setFiltroStatus(e.target.value)}
+                  h={9}
+                  fontSize="xs"
+                  fontWeight="medium"
+                  rounded="xl"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
+                  color="fg.primary"
+                >
+                  <option value="true">Ativos</option>
+                  <option value="false">Inativos</option>
+                  <option value="">Todos</option>
+                </NativeSelect.Field>
+                <NativeSelect.Indicator />
+              </NativeSelect.Root>
+            </GridItem>
+
+            <GridItem colSpan={{ sm: 2, lg: 3 }}>
+              <HStack gap={2}>
+                <Button
+                  type="submit"
+                  flex="1"
+                  px={4}
+                  h={9}
+                  bg="blue.600"
+                  _hover={{ bg: 'blue.700' }}
+                  color="white"
+                  rounded="xl"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                >
+                  <Icon icon="lucide:filter" width={14} height={14} />
+                  Filtrar
+                </Button>
+                {temFiltrosAtivos && (
+                  <IconButton
+                    type="button"
+                    aria-label="Limpar Filtros"
+                    title="Limpar Filtros"
+                    onClick={limparFiltros}
+                    variant="subtle"
+                    h={9}
+                    px={3}
+                    rounded="xl"
+                    color="fg.secondary"
+                    bg="bg.subtle"
+                    _hover={{ bg: 'bg.muted' }}
+                  >
+                    <Icon icon="lucide:filter-x" width={16} height={16} />
+                  </IconButton>
+                )}
+              </HStack>
+            </GridItem>
+          </chakra.form>
+        </Box>
+
+        {/* --- CARD DA TABELA --- */}
+        <Flex
+          flex="1"
+          direction="column"
+          minH={0}
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          shadow="xs"
+          overflow="hidden"
+        >
+          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
+            {loading ? (
+              <TableSkeleton rows={8} cols={4} />
+            ) : erro ? (
+              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+                <Flex
+                  w={12}
+                  h={12}
+                  rounded="2xl"
+                  bg={{ base: 'red.50', _dark: 'red.950' }}
+                  color="red.500"
+                  align="center"
+                  justify="center"
+                  mb={3}
+                >
+                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
+                </Flex>
+                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                  {erro}
+                </Text>
+                <Button
+                  type="button"
+                  onClick={() => void carregarAtributos(paginaAtual, aplicados)}
+                  mt={3}
+                  size="sm"
+                  rounded="xl"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                >
+                  Tentar novamente
+                </Button>
+              </Flex>
+            ) : atributos.length === 0 ? (
+              <Flex h="full" align="center" justify="center">
+                <EmptyState
+                  title="Nenhum atributo encontrado"
+                  description="Não há atributos de leito para os filtros selecionados."
+                  icon={<Icon icon="lucide:tags" width={24} height={24} />}
+                />
+              </Flex>
+            ) : (
+              <Table.Root size="sm" interactive stickyHeader>
+                <Table.Header>
+                  <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
+                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      Nome
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      Descrição
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
+                      Status
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader
+                      px={5}
+                      py={3.5}
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.muted"
+                      textAlign="right"
+                      w={28}
+                    >
+                      Ações
+                    </Table.ColumnHeader>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {atributos.map((atributo) => (
+                    <Table.Row key={atributo.id} _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}>
+                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
+                        <HStack gap={3}>
+                          <Flex
+                            w={9}
+                            h={9}
+                            rounded="xl"
+                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            align="center"
+                            justify="center"
+                            flexShrink={0}
+                          >
+                            <Icon icon="lucide:tags" width={16} height={16} />
+                          </Flex>
+                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                            {atributo.nome}
+                          </Text>
+                        </HStack>
+                      </Table.Cell>
+
+                      <Table.Cell px={5} py={3.5} fontSize="sm" color="fg.muted" maxW="md" truncate>
+                        {atributo.descricao || '—'}
+                      </Table.Cell>
+
+                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
+                        <Badge
+                          colorPalette={atributo.status ? 'emerald' : 'slate'}
+                          variant="subtle"
+                          rounded="full"
+                          px={2.5}
+                          py={1}
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          display="inline-flex"
+                          alignItems="center"
+                          gap={1.5}
+                        >
+                          <Box w={1.5} h={1.5} rounded="full" bg={atributo.status ? 'emerald.500' : 'slate.400'} />
+                          {atributo.status ? 'Ativo' : 'Inativo'}
+                        </Badge>
+                      </Table.Cell>
+
+                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
+                        <HStack
+                          display="inline-flex"
+                          justify="flex-end"
+                          gap={1}
+                          bg="bg.subtle"
+                          p={1}
+                          rounded="xl"
+                          borderWidth="1px"
+                          borderColor="border.subtle"
+                        >
+                          <Can permission="atributo_leito:atualizar">
+                            <IconButton
+                              type="button"
+                              aria-label={`Editar ${atributo.nome}`}
+                              title="Editar"
+                              variant="ghost"
+                              size="xs"
+                              rounded="lg"
+                              color="fg.muted"
+                              _hover={{
+                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                bg: 'bg.surface',
+                              }}
+                              onClick={() => {
+                                setAtributoEditando(atributo);
+                                setIsModalOpen(true);
+                              }}
+                            >
+                              <Icon icon="lucide:pencil" width={16} height={16} />
+                            </IconButton>
+                          </Can>
+                          <Can permission="atributo_leito:excluir">
+                            <IconButton
+                              type="button"
+                              aria-label={`Excluir ${atributo.nome}`}
+                              title="Excluir"
+                              variant="ghost"
+                              size="xs"
+                              rounded="lg"
+                              color="fg.muted"
+                              _hover={{
+                                color: { base: 'red.600', _dark: 'red.400' },
+                                bg: 'bg.surface',
+                              }}
+                              onClick={() => setAtributoParaExcluir(atributo)}
+                            >
+                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                            </IconButton>
+                          </Can>
+                        </HStack>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
+            )}
+          </Box>
+
+          {/* PAGINAÇÃO */}
+          {!loading && !erro && (
+            <Box
+              px={5}
+              py={3.5}
+              bg="bg.subtle"
+              borderTopWidth="1px"
+              borderColor="border.subtle"
+              flexShrink={0}
+              mt="auto"
+            >
+              <Pagination
+                paginaAtual={paginaAtual}
+                totalPaginas={totalPaginas}
+                totalRegistros={totalRegistros}
+                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+              />
+            </Box>
+          )}
+        </Flex>
+      </Flex>
+
+      {/* MODAIS */}
+      <ConfirmDeleteModal
+        isOpen={!!atributoParaExcluir}
+        title="Excluir Atributo de Leito?"
+        itemName={atributoParaExcluir?.nome ?? ''}
+        isLoading={isExcluindo}
+        onClose={() => {
+          if (!isExcluindo) setAtributoParaExcluir(null);
+        }}
+        onConfirm={confirmarExclusao}
+      />
+
+      <AtributoLeitoFormModal
+        isOpen={isModalOpen}
+        atributoParaEditar={atributoEditando}
+        onClose={() => {
+          setIsModalOpen(false);
+          setAtributoEditando(null);
+        }}
+        onSuccess={() => void carregarAtributos(paginaAtual, aplicados)}
+      />
+    </ProtectedRoute>
+  );
+}

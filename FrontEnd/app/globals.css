@@ -1,0 +1,96 @@
+:root {
+  /* Tamanho de fonte base (Média). Sobrescrito pelo FontSizeProvider. */
+  font-size: 15px;
+}
+
+body {
+  font-family: var(--font-app-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--chakra-colors-bg-canvas, #f8fafc);
+  color: var(--chakra-colors-fg-primary, #0f172a);
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--chakra-colors-brand-600, #2563eb);
+}
+
+/* Destaque de borda consistente para inputs, textareas e selects do Chakra UI v3 */
+input.chakra-input:not([aria-invalid="true"]):not([data-invalid]),
+textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]),
+select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]) {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--chakra-colors-border-input, #94a3b8);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled),
+textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled),
+select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled) {
+  border-color: var(--chakra-colors-fg-muted, #64748b);
+}
+
+input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus,
+input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus,
+textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus,
+select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus-visible {
+  border-color: var(--chakra-colors-brand-600, #2563eb);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chakra-colors-brand-500, #3b82f6) 22%, transparent);
+  outline: none;
+}
+
+.dark input.chakra-input:not([aria-invalid="true"]):not([data-invalid]),
+.dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]),
+.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dark input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus,
+.dark input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+.dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus,
+.dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus,
+.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus-visible {
+  border-color: var(--chakra-colors-brand-500, #3b82f6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chakra-colors-brand-500, #3b82f6) 28%, transparent);
+  outline: none;
+}
+
+/* Linhas de separação suaves nas tabelas do Chakra UI v3 */
+table.chakra-table__root tbody tr,
+table.chakra-table__root tbody td,
+table.chakra-table tbody tr,
+table.chakra-table tbody td {
+  border-color: var(--chakra-colors-table-row-border, #f1f5f9);
+}
+
+table.chakra-table__root thead tr,
+table.chakra-table__root thead th,
+table.chakra-table thead tr,
+table.chakra-table thead th {
+  border-color: var(--chakra-colors-table-header-border, #e2e8f0);
+}
+
+/* Scrollbar discreta */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(71, 85, 105, 0.5);
+}

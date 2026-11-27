@@ -1,0 +1,603 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  IconButton,
+  Input,
+  Text,
+  Textarea,
+  VStack,
+  chakra,
+} from '@chakra-ui/react';
+import { useReactToPrint } from 'react-to-print';
+import toast from 'react-hot-toast';
+import { Atendimento } from '@/types/assistencial/atendimento';
+import { exportToPDF } from '@/utils/pdfExport';
+import { Icon } from '@iconify/react';
+
+interface ReceituarioLivreModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  atendimento: Atendimento | null;
+}
+
+interface ItemReceita {
+  id: string;
+  medicacao: string;
+  quantidade: string;
+  instrucoes: string;
+}
+
+export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: ReceituarioLivreModalProps) {
+  const [itens, setItens] = useState<ItemReceita[]>([]);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // Estados do formulário
+  const [medicacao, setMedicacao] = useState('');
+  const [quantidade, setQuantidade] = useState('');
+  const [instrucoes, setInstrucoes] = useState('');
+
+  const componentRef = useRef<HTMLDivElement>(null);
+
+  // Limpa o formulário e a lista SEMPRE que o modal for fechado/aberto
+  useEffect(() => {
+    if (!isOpen) {
+      setItens([]);
+      setMedicacao('');
+      setQuantidade('');
+      setInstrucoes('');
+    }
+  }, [isOpen]);
+
+  const handleAdicionar = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!medicacao.trim()) {
+      toast.error('Informe o nome da medicação.');
+      return;
+    }
+
+    const novoItem: ItemReceita = {
+      id: Math.random().toString(36).substring(2, 9),
+      medicacao: medicacao.trim(),
+      quantidade: quantidade.trim(),
+      instrucoes: instrucoes.trim(),
+    };
+
+    setItens([...itens, novoItem]);
+    setMedicacao('');
+    setQuantidade('');
+    setInstrucoes('');
+  };
+
+  const handleRemover = (id: string) => {
+    setItens(itens.filter((item) => item.id !== id));
+  };
+
+  const gerarPDF = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: `Receita_${atendimento?.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}`,
+    onBeforePrint: () => {
+      toast.success('Preparando documento...', { duration: 2000, id: 'pdf-toast' });
+      return Promise.resolve();
+    },
+    onAfterPrint: () => {
+      toast.success('Receituário pronto para impressão!', { id: 'pdf-toast' });
+    },
+  });
+
+  const handleDownloadPDF = async () => {
+    if (!componentRef.current) return;
+    setIsDownloading(true);
+    const toastId = toast.loading('Gerando arquivo PDF...');
+
+    try {
+      const fileName = `Receita_${atendimento?.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}`;
+      await exportToPDF(componentRef.current, fileName);
+      toast.success('Download concluído!', { id: toastId });
+    } catch (error) {
+      toast.error('Erro ao gerar PDF.', { id: toastId });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  if (!isOpen || !atendimento) return null;
+
+  const dataAtualExtenso = new Date().toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const labelStyles = {
+    display: 'block',
+    fontSize: 'xs',
+    fontWeight: 'semibold',
+    color: 'fg.secondary',
+    mb: 1.5,
+  };
+
+  const inputStyles = {
+    w: 'full',
+    pl: 10,
+    pr: 3.5,
+    py: 2.5,
+    h: 'auto',
+    fontSize: 'sm',
+    rounded: 'xl',
+    borderWidth: '1px',
+    borderColor: 'border.subtle',
+    bg: 'bg.surface',
+    color: 'fg.primary',
+    _placeholder: { color: 'fg.muted' },
+    _focus: { borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' },
+  };
+
+  return (
+    <>
+      <style>{`
+        @media print {
+          @page { margin: 15mm; size: A4; }
+          body { background: white !important; -webkit-print-color-adjust: exact; }
+        }
+      `}</style>
+
+      <Flex
+        position="fixed"
+        inset={0}
+        zIndex={100}
+        align="center"
+        justify="center"
+        bg="rgba(15, 23, 42, 0.6)"
+        backdropFilter="blur(4px)"
+        p={4}
+        color="fg.primary"
+        _print={{ p: 0, bg: 'white' }}
+      >
+        <Flex
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          boxShadow="2xl"
+          w="full"
+          maxW="6xl"
+          h="92vh"
+          direction="column"
+          overflow="hidden"
+          _print={{
+            boxShadow: 'none',
+            borderWidth: 0,
+            rounded: 'none',
+            w: 'full',
+            maxW: 'none',
+            h: 'auto',
+          }}
+        >
+          {/* Cabeçalho do Modal */}
+          <Flex
+            px={6}
+            py={4}
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
+            bg="bg.subtle"
+            justify="space-between"
+            align="center"
+            flexShrink={0}
+            _print={{ display: 'none' }}
+          >
+            <HStack gap={3.5}>
+              <Flex
+                w={11}
+                h={11}
+                rounded="xl"
+                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                align="center"
+                justify="center"
+                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:pill" width={24} height={24} />
+              </Flex>
+              <Box>
+                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
+                  Emissão de Receituário Livre
+                </Heading>
+                <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                  Adição manual de medicamentos para impressão imediata
+                </Text>
+              </Box>
+            </HStack>
+            <IconButton
+              type="button"
+              onClick={onClose}
+              variant="ghost"
+              size="sm"
+              rounded="lg"
+              color="fg.muted"
+              aria-label="Fechar"
+              title="Fechar"
+            >
+              <Icon icon="lucide:x" width={20} height={20} />
+            </IconButton>
+          </Flex>
+
+          <Flex
+            direction={{ base: 'column', md: 'row' }}
+            flex={1}
+            overflow="hidden"
+            _print={{ overflow: 'visible' }}
+          >
+            {/* PAINEL DE CONTROLE (ESQUERDA) */}
+            <Box
+              w={{ base: 'full', md: '390px' }}
+              p={5}
+              borderBottomWidth={{ base: '1px', md: 0 }}
+              borderRightWidth={{ base: 0, md: '1px' }}
+              borderColor="border.subtle"
+              bg="bg.surface"
+              overflowY="auto"
+              flexShrink={0}
+              _print={{ display: 'none' }}
+            >
+              <Flex direction="column" minH="full">
+                <chakra.form
+                  onSubmit={handleAdicionar}
+                  p={5}
+                  rounded="2xl"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  display="flex"
+                  flexDirection="column"
+                  gap={4}
+                >
+                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
+                    <Flex
+                      w={7}
+                      h={7}
+                      rounded="lg"
+                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      align="center"
+                      justify="center"
+                    >
+                      <Icon icon="lucide:plus" width={16} height={16} />
+                    </Flex>
+                    <Box>
+                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Adicionar Prescrição
+                      </Heading>
+                      <Text fontSize="11px" color="fg.muted">
+                        Informe medicação, quantidade e posologia
+                      </Text>
+                    </Box>
+                  </HStack>
+
+                  <Box>
+                    <chakra.label {...labelStyles}>
+                      Medicação <chakra.span color="rose.500">*</chakra.span>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3.5}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        color="fg.muted"
+                        pointerEvents="none"
+                        zIndex={1}
+                      >
+                        <Icon icon="lucide:pill" width={16} height={16} />
+                      </Box>
+                      <Input
+                        type="text"
+                        value={medicacao}
+                        onChange={(e) => setMedicacao(e.target.value)}
+                        placeholder="Ex: DIPIRONA SÓDICA 1G"
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Box>
+                    <chakra.label {...labelStyles}>Quantidade</chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3.5}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        color="fg.muted"
+                        pointerEvents="none"
+                        zIndex={1}
+                      >
+                        <Icon icon="lucide:package" width={16} height={16} />
+                      </Box>
+                      <Input
+                        type="text"
+                        value={quantidade}
+                        onChange={(e) => setQuantidade(e.target.value)}
+                        placeholder="Ex: 1 CAIXA"
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Box>
+                    <chakra.label {...labelStyles}>Instruções de Uso</chakra.label>
+                    <Textarea
+                      rows={3}
+                      value={instrucoes}
+                      onChange={(e) => setInstrucoes(e.target.value)}
+                      placeholder="Ex: Tomar 1 comprimido de 8 em 8 horas..."
+                      w="full"
+                      px={3.5}
+                      py={2.5}
+                      bg="bg.surface"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      color="fg.primary"
+                      rounded="xl"
+                      fontSize="sm"
+                      _placeholder={{ color: 'fg.muted' }}
+                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      resize="none"
+                    />
+                  </Box>
+
+                  <Button
+                    type="submit"
+                    w="full"
+                    py={2.5}
+                    px={4}
+                    h="auto"
+                    bg={{ base: 'blue.50', _dark: 'blue.900/20' }}
+                    _hover={{ bg: { base: 'blue.100', _dark: 'blue.900/40' } }}
+                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    rounded="xl"
+                    borderWidth="1px"
+                    borderColor={{ base: 'blue.200', _dark: 'blue.800/50' }}
+                    gap={2}
+                  >
+                    <Icon icon="lucide:plus" width={16} height={16} />
+                    Incluir na Receita
+                  </Button>
+                </chakra.form>
+
+                <VStack mt="auto" pt={6} gap={2.5} align="stretch">
+                  <Button
+                    type="button"
+                    onClick={() => gerarPDF()}
+                    disabled={itens.length === 0}
+                    w="full"
+                    colorPalette="blue"
+                    fontWeight="semibold"
+                    fontSize="xs"
+                    rounded="xl"
+                    px={5}
+                    py={2.5}
+                    h="auto"
+                    boxShadow="xs"
+                    gap={2}
+                  >
+                    <Icon icon="lucide:printer" width={16} height={16} />
+                    Imprimir Receita
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleDownloadPDF}
+                    disabled={isDownloading || itens.length === 0}
+                    w="full"
+                    variant="subtle"
+                    bg="bg.muted"
+                    color="fg.primary"
+                    fontWeight="semibold"
+                    fontSize="xs"
+                    rounded="xl"
+                    px={5}
+                    py={2.5}
+                    h="auto"
+                    gap={2}
+                  >
+                    <Icon icon="lucide:download" width={16} height={16} />
+                    {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
+                  </Button>
+                </VStack>
+              </Flex>
+            </Box>
+
+            {/* VISUALIZAÇÃO DA RECEITA (DIREITA) */}
+            <Box
+              flex={1}
+              p={{ base: 4, sm: 8 }}
+              overflowY="auto"
+              bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+              _print={{ w: 'full', p: 0, bg: 'white', overflow: 'visible' }}
+            >
+              <Flex justify="center" align="start">
+                <Flex
+                  ref={componentRef}
+                  bg="white"
+                  color="black"
+                  p={{ base: 10, sm: 14 }}
+                  boxShadow="2xl"
+                  rounded="sm"
+                  w="210mm"
+                  minH="297mm"
+                  direction="column"
+                  fontFamily="body"
+                  position="relative"
+                  borderWidth="1px"
+                  borderColor="slate.200"
+                  _print={{ boxShadow: 'none', p: 0, borderWidth: 0, w: 'full' }}
+                >
+                  {/* Cabeçalho Receituário */}
+                  <Box textAlign="center" borderBottom="3px solid black" pb={6} mb={8}>
+                    <Heading
+                      as="h1"
+                      fontSize="3xl"
+                      fontWeight="black"
+                      textTransform="uppercase"
+                      letterSpacing="widest"
+                      lineHeight="none"
+                      color="black"
+                    >
+                      {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[0] || 'CLINIC'}
+                      <br />
+                      <chakra.span fontSize="xl" letterSpacing="0.4em" fontWeight="light">
+                        {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[1] || 'SMART'}
+                      </chakra.span>
+                    </Heading>
+                    <Heading
+                      as="h2"
+                      fontSize="xl"
+                      fontWeight="bold"
+                      mt={4}
+                      letterSpacing="widest"
+                      border="1px solid black"
+                      display="inline-block"
+                      px={6}
+                      py={1.5}
+                      rounded="full"
+                      color="black"
+                    >
+                      RECEITUÁRIO MÉDICO
+                    </Heading>
+                  </Box>
+
+                  {/* Info Paciente */}
+                  <Box mb={10} bg="slate.50" p={4} rounded="lg" borderWidth="1px" borderColor="slate.200">
+                    <Text fontSize="lg" color="black">
+                      Paciente:{' '}
+                      <chakra.strong textTransform="uppercase" fontSize="xl" ml={2}>
+                        {atendimento.paciente?.nome}
+                      </chakra.strong>
+                    </Text>
+                  </Box>
+
+                  {/* Corpo do Receituário */}
+                  <VStack flex={1} fontSize="md" lineHeight="relaxed" gap={10} pl={4} align="stretch">
+                    {itens.length === 0 ? (
+                      <Box
+                        color="gray.300"
+                        fontStyle="italic"
+                        fontWeight="medium"
+                        textAlign="center"
+                        mt={20}
+                        fontSize="2xl"
+                        textTransform="uppercase"
+                        letterSpacing="widest"
+                        opacity={0.5}
+                        _print={{ display: 'none' }}
+                      >
+                        Prescrição Vazia
+                      </Box>
+                    ) : (
+                      itens.map((item, index) => (
+                        <Box
+                          key={item.id}
+                          position="relative"
+                          css={{
+                            '& [data-remove-btn]': { opacity: 0 },
+                            '&:hover [data-remove-btn]': { opacity: 1 },
+                          }}
+                        >
+                          <Flex align="end" w="full" mb={2}>
+                            <chakra.span fontWeight="black" fontSize="xl" mr={3}>
+                              {index + 1}.
+                            </chakra.span>
+                            <chakra.span fontWeight="bold" textTransform="uppercase" fontSize="xl">
+                              {item.medicacao}
+                            </chakra.span>
+                            <Box
+                              flexGrow={1}
+                              borderBottom="2px dotted rgba(0, 0, 0, 0.3)"
+                              mx={4}
+                              position="relative"
+                              top="-8px"
+                            />
+                            <chakra.span
+                              fontWeight="black"
+                              textTransform="uppercase"
+                              fontSize="xl"
+                              whiteSpace="nowrap"
+                              bg="black"
+                              color="white"
+                              px={3}
+                              py={0.5}
+                              rounded="sm"
+                            >
+                              {item.quantidade}
+                            </chakra.span>
+                          </Flex>
+                          {item.instrucoes && (
+                            <Box
+                              textTransform="uppercase"
+                              pl={10}
+                              fontSize="lg"
+                              fontWeight="medium"
+                              lineHeight="relaxed"
+                            >
+                              {item.instrucoes}
+                            </Box>
+                          )}
+                          <IconButton
+                            data-remove-btn=""
+                            type="button"
+                            onClick={() => handleRemover(item.id)}
+                            position="absolute"
+                            left="-48px"
+                            top={1}
+                            variant="ghost"
+                            colorPalette="red"
+                            size="sm"
+                            rounded="lg"
+                            transition="all 0.2s"
+                            aria-label="Remover medicação"
+                            _print={{ display: 'none' }}
+                          >
+                            <Icon icon="lucide:trash-2" width={20} height={20} />
+                          </IconButton>
+                        </Box>
+                      ))
+                    )}
+                  </VStack>
+
+                  {/* Assinatura */}
+                  <Flex
+                    mt="auto"
+                    pt={16}
+                    direction="column"
+                    align="center"
+                    justify="end"
+                    textAlign="center"
+                  >
+                    <Text mb={12} fontSize="sm" fontWeight="medium" letterSpacing="widest" color="slate.500">
+                      {process.env.NEXT_PUBLIC_CIDADE_UF || 'São Luís - MA'}, {dataAtualExtenso}
+                    </Text>
+                    <Box w={80} borderTop="2px solid black" mb={3} />
+                    <Text fontWeight="black" letterSpacing="widest" fontSize="lg" color="black">
+                      Dr(a). {atendimento.profissional?.nome}
+                    </Text>
+                    <Text fontSize="sm" fontWeight="bold" letterSpacing="widest" mt={1} color="black">
+                      {atendimento.profissional?.conselho?.sigla}{' '}
+                      {atendimento.profissional?.registro_conselho}
+                    </Text>
+                  </Flex>
+                </Flex>
+              </Flex>
+            </Box>
+          </Flex>
+        </Flex>
+      </Flex>
+    </>
+  );
+}

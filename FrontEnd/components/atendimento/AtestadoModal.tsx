@@ -1,0 +1,490 @@
+'use client';
+
+import { useState, useRef } from 'react';
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  IconButton,
+  Input,
+  Text,
+  Textarea,
+  VStack,
+  chakra,
+} from '@chakra-ui/react';
+import { useReactToPrint } from 'react-to-print';
+import toast from 'react-hot-toast';
+import { Atendimento } from '@/types/assistencial/atendimento';
+import { maskCPF } from '@/utils/masks';
+import { exportToPDF } from '@/utils/pdfExport';
+import { Icon } from '@iconify/react';
+
+interface AtestadoModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  atendimento: Atendimento | null;
+}
+
+export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalProps) {
+  const [dias, setDias] = useState<string>('1');
+  const [incluirCid, setIncluirCid] = useState<boolean>(true);
+  const [observacao, setObservacao] = useState<string>('');
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const componentRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadPDF = async () => {
+    if (!componentRef.current) return;
+    setIsDownloading(true);
+    const toastId = toast.loading('Gerando arquivo PDF...');
+
+    try {
+      const fileName = `Atestado_${atendimento?.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}`;
+      await exportToPDF(componentRef.current, fileName);
+      toast.success('Download concluído!', { id: toastId });
+    } catch (error) {
+      toast.error('Erro ao gerar PDF.', { id: toastId });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const gerarPDF = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: `Atestado_${atendimento?.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}`,
+    onBeforePrint: () => {
+      toast.success('Preparando documento...', { duration: 2000, id: 'pdf-toast' });
+      return Promise.resolve();
+    },
+    onAfterPrint: () => {
+      toast.success('Documento pronto para impressão/PDF!', { id: 'pdf-toast' });
+    },
+  });
+
+  if (!isOpen || !atendimento) return null;
+
+  const dataAtualExtenso = new Date().toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const labelStyles = {
+    display: 'block',
+    fontSize: 'xs',
+    fontWeight: 'semibold',
+    color: 'fg.secondary',
+    mb: 1.5,
+  };
+
+  return (
+    <>
+      <style>{`
+        @media print {
+          @page { margin: 15mm; size: A4; }
+          body { background: white !important; -webkit-print-color-adjust: exact; }
+        }
+      `}</style>
+
+      <Flex
+        position="fixed"
+        inset={0}
+        zIndex={100}
+        align="center"
+        justify="center"
+        bg="rgba(15, 23, 42, 0.6)"
+        backdropFilter="blur(4px)"
+        p={4}
+        color="fg.primary"
+        _print={{ p: 0, bg: 'white' }}
+      >
+        <Flex
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          boxShadow="2xl"
+          w="full"
+          maxW="6xl"
+          h="92vh"
+          direction="column"
+          overflow="hidden"
+          _print={{
+            boxShadow: 'none',
+            borderWidth: 0,
+            rounded: 'none',
+            w: 'full',
+            maxW: 'none',
+            h: 'auto',
+          }}
+        >
+          {/* Cabeçalho do Modal (Escondido na Impressão) */}
+          <Flex
+            px={6}
+            py={4}
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
+            bg="bg.subtle"
+            justify="space-between"
+            align="center"
+            flexShrink={0}
+            _print={{ display: 'none' }}
+          >
+            <HStack gap={3.5}>
+              <Flex
+                w={11}
+                h={11}
+                rounded="xl"
+                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                align="center"
+                justify="center"
+                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:file-text" width={24} height={24} />
+              </Flex>
+              <Box>
+                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
+                  Emissão de Atestado Médico
+                </Heading>
+                <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                  Configure os dias de afastamento e observações do documento
+                </Text>
+              </Box>
+            </HStack>
+            <IconButton
+              type="button"
+              onClick={onClose}
+              variant="ghost"
+              size="sm"
+              rounded="lg"
+              color="fg.muted"
+              aria-label="Fechar"
+              title="Fechar"
+            >
+              <Icon icon="lucide:x" width={20} height={20} />
+            </IconButton>
+          </Flex>
+
+          <Flex
+            direction={{ base: 'column', md: 'row' }}
+            flex={1}
+            overflow="hidden"
+            _print={{ overflow: 'visible' }}
+          >
+            {/* CONTROLES DO ATESTADO (Escondido na Impressão) */}
+            <Box
+              w={{ base: 'full', md: '390px' }}
+              p={5}
+              borderBottomWidth={{ base: '1px', md: 0 }}
+              borderRightWidth={{ base: 0, md: '1px' }}
+              borderColor="border.subtle"
+              bg="bg.surface"
+              overflowY="auto"
+              flexShrink={0}
+              _print={{ display: 'none' }}
+            >
+              <Flex direction="column" minH="full">
+                <VStack
+                  p={5}
+                  rounded="2xl"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  gap={4}
+                  align="stretch"
+                >
+                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
+                    <Flex
+                      w={7}
+                      h={7}
+                      rounded="lg"
+                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      align="center"
+                      justify="center"
+                    >
+                      <Icon icon="lucide:calendar-days" width={16} height={16} />
+                    </Flex>
+                    <Box>
+                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Parâmetros do Atestado
+                      </Heading>
+                      <Text fontSize="11px" color="fg.muted">
+                        Defina o período e informações exibidas
+                      </Text>
+                    </Box>
+                  </HStack>
+
+                  <Box>
+                    <chakra.label {...labelStyles}>
+                      Dias de Afastamento <chakra.span color="rose.500">*</chakra.span>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3.5}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        color="fg.muted"
+                        pointerEvents="none"
+                        zIndex={1}
+                      >
+                        <Icon icon="lucide:calendar-clock" width={16} height={16} />
+                      </Box>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="90"
+                        value={dias}
+                        onChange={(e) => setDias(e.target.value)}
+                        w="full"
+                        pl={10}
+                        pr={3.5}
+                        py={2.5}
+                        h="auto"
+                        fontSize="sm"
+                        rounded="xl"
+                        borderWidth="1px"
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      />
+                    </Box>
+                  </Box>
+
+                  <chakra.label
+                    display="flex"
+                    alignItems="center"
+                    gap={3}
+                    p={3.5}
+                    bg="bg.surface"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
+                    rounded="xl"
+                    cursor="pointer"
+                    _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
+                    transition="border-color 0.2s"
+                  >
+                    <chakra.input
+                      type="checkbox"
+                      checked={incluirCid}
+                      onChange={(e) => setIncluirCid(e.target.checked)}
+                      w={4}
+                      h={4}
+                      accentColor="blue.600"
+                    />
+                    <Flex direction="column">
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                        Incluir CID-10
+                      </Text>
+                      <Text fontSize="11px" color="fg.muted">
+                        {atendimento.cid?.codigo || 'Nenhum selecionado'}
+                      </Text>
+                    </Flex>
+                  </chakra.label>
+
+                  <Box>
+                    <chakra.label {...labelStyles}>Observações Adicionais</chakra.label>
+                    <Textarea
+                      rows={3}
+                      value={observacao}
+                      onChange={(e) => setObservacao(e.target.value)}
+                      placeholder="Ex: Necessita repouso absoluto..."
+                      w="full"
+                      px={3.5}
+                      py={2.5}
+                      bg="bg.surface"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      color="fg.primary"
+                      rounded="xl"
+                      fontSize="sm"
+                      _placeholder={{ color: 'fg.muted' }}
+                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      resize="none"
+                    />
+                  </Box>
+                </VStack>
+
+                <VStack mt="auto" pt={6} gap={2.5} align="stretch">
+                  <Button
+                    type="button"
+                    onClick={() => gerarPDF()}
+                    w="full"
+                    colorPalette="blue"
+                    fontWeight="semibold"
+                    fontSize="xs"
+                    rounded="xl"
+                    px={5}
+                    py={2.5}
+                    h="auto"
+                    boxShadow="xs"
+                    gap={2}
+                  >
+                    <Icon icon="lucide:printer" width={16} height={16} />
+                    Imprimir Atestado
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleDownloadPDF}
+                    disabled={isDownloading}
+                    w="full"
+                    variant="subtle"
+                    bg="bg.muted"
+                    color="fg.primary"
+                    fontWeight="semibold"
+                    fontSize="xs"
+                    rounded="xl"
+                    px={5}
+                    py={2.5}
+                    h="auto"
+                    gap={2}
+                  >
+                    <Icon icon="lucide:download" width={16} height={16} />
+                    {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
+                  </Button>
+                </VStack>
+              </Flex>
+            </Box>
+
+            {/* VISUALIZAÇÃO DO ATESTADO (Área de Impressão) */}
+            <Box
+              flex={1}
+              p={{ base: 4, sm: 8 }}
+              overflowY="auto"
+              bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+              _print={{ w: 'full', p: 0, bg: 'white', overflow: 'visible' }}
+            >
+              <Flex justify="center" align="start">
+                {/* CONTAINER PARA DOWNLOAD (Garante captura limpa) */}
+                <Box
+                  ref={componentRef}
+                  w="fit-content"
+                  bg="white"
+                  borderWidth="1px"
+                  borderColor="slate.200"
+                  boxShadow="2xl"
+                  _print={{ w: 'full', boxShadow: 'none', borderWidth: 0 }}
+                >
+                  <Flex
+                    bg="white"
+                    color="black"
+                    p={{ base: 10, sm: 14 }}
+                    w="210mm"
+                    minH="297mm"
+                    direction="column"
+                    fontFamily="body"
+                    position="relative"
+                  >
+                    {/* Cabeçalho Atestado */}
+                    <Box textAlign="center" borderBottom="3px solid black" pb={6} mb={12}>
+                      <Heading
+                        as="h1"
+                        fontSize="3xl"
+                        fontWeight="black"
+                        textTransform="uppercase"
+                        letterSpacing="widest"
+                        lineHeight="none"
+                        color="black"
+                      >
+                        {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[0] || 'CLINIC'}
+                        <br />
+                        <chakra.span fontSize="xl" letterSpacing="0.4em" fontWeight="light">
+                          {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[1] || 'SMART'}
+                        </chakra.span>
+                      </Heading>
+                      <Heading
+                        as="h2"
+                        fontSize="xl"
+                        fontWeight="bold"
+                        mt={4}
+                        letterSpacing="widest"
+                        border="1px solid black"
+                        display="inline-block"
+                        px={8}
+                        py={2}
+                        rounded="full"
+                        color="black"
+                      >
+                        ATESTADO MÉDICO
+                      </Heading>
+                    </Box>
+
+                    {/* Corpo do Atestado */}
+                    <VStack
+                      flex={1}
+                      fontSize="lg"
+                      lineHeight="relaxed"
+                      gap={8}
+                      textAlign="justify"
+                      px={4}
+                      align="stretch"
+                      color="black"
+                    >
+                      <Text textIndent="3rem">
+                        Atesto para os devidos fins que o(a) paciente{' '}
+                        <chakra.strong>{atendimento.paciente?.nome}</chakra.strong>, inscrito(a) no CPF sob o
+                        nº{' '}
+                        <chakra.strong whiteSpace="nowrap">
+                          {maskCPF(atendimento.paciente?.cpf || '') || 'não informado'}
+                        </chakra.strong>
+                        , foi submetido(a) a atendimento médico nesta data.
+                      </Text>
+                      <Text textIndent="3rem">
+                        Por motivos de saúde, necessita de{' '}
+                        <chakra.strong>{dias} dia(s)</chakra.strong> de afastamento de suas atividades laborais
+                        e/ou escolares a partir desta data.
+                      </Text>
+
+                      {(incluirCid || observacao) && (
+                        <VStack pt={8} gap={4} align="stretch">
+                          {incluirCid && atendimento.cid && (
+                            <Text>
+                              CID-10: <chakra.strong>{atendimento.cid.codigo}</chakra.strong>
+                            </Text>
+                          )}
+                          {observacao && (
+                            <Text>
+                              Observações:{' '}
+                              <chakra.span textTransform="uppercase">{observacao}</chakra.span>
+                            </Text>
+                          )}
+                        </VStack>
+                      )}
+                    </VStack>
+
+                    {/* Assinatura */}
+                    <Flex
+                      mt="auto"
+                      pt={16}
+                      direction="column"
+                      align="center"
+                      justify="end"
+                      textAlign="center"
+                    >
+                      <Text mb={12} fontSize="sm" fontWeight="medium" letterSpacing="widest" color="slate.500">
+                        {process.env.NEXT_PUBLIC_CIDADE_UF || 'São Luís - MA'}, {dataAtualExtenso}
+                      </Text>
+                      <Box w={80} borderTop="2px solid black" mb={3} />
+                      <Text fontWeight="black" letterSpacing="widest" fontSize="lg" color="black">
+                        Dr(a). {atendimento.profissional?.nome}
+                      </Text>
+                      <Text fontSize="sm" fontWeight="bold" letterSpacing="widest" mt={1} color="black">
+                        {atendimento.profissional?.conselho?.sigla}{' '}
+                        {atendimento.profissional?.registro_conselho}
+                      </Text>
+                    </Flex>
+                  </Flex>
+                </Box>
+              </Flex>
+            </Box>
+          </Flex>
+        </Flex>
+      </Flex>
+    </>
+  );
+}

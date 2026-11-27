@@ -1,0 +1,793 @@
+import secrets
+from datetime import datetime
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
+from django.db import IntegrityError, transaction
+from django.db.models import Max
+from rest_framework import serializers
+
+from apps.accounts.models import Especialidade, Profissional
+from apps.accounts.serializers import EspecialidadeSerializer, ProfissionalResponseSerializer
+from apps.assistencial.models import (
+    CID,
+    Agendamento,
+    Atendimento,
+    AtendimentoExame,
+    AtendimentoProcedimento,
+    AtendimentoProduto,
+    DesfechoAtendimento,
+    Exame,
+    FichaExame,
+    FilaSenha,
+    Guiche,
+    LaudoExame,
+    ModalidadeAtendimento,
+    ModalidadeExame,
+    ModeloLaudo,
+    Paciente,
+    Pacote,
+    PacotePaciente,
+    Procedimento,
+    SalaAtendimento,
+    StatusAgendamento,
+    StatusAtendimento,
+    StatusFichaExame,
+    StatusSenha,
+    TipoAgendamento,
+    TipoExame,
+    TipoSenha,
+    TipoSenhaPrioridade,
+)
+from apps.core.services import RegrasFuncionamentoService, get_config_valor
+from apps.core.utils import normalize_cpf
+
+BR_TZ = ZoneInfo("America/Sao_Paulo")
+
+
+def gerar_num_ficha_unico(model_cls) -> int:
+    for _ in range(15):
+        candidato = secrets.randbelow(999999999 - 100000 + 1) + 100000
+        if not model_cls.objects.filter(num_ficha=candidato).exists():
+            return candidato
+    raise serializers.ValidationError("Não foi possível gerar um número de ficha único.")
+
+
+def gerar_numero_prontuario_lcg(seed: int) -> str:
+    m = 9000000
+    a = 4914061
+    c = 1000003
+    resultado = (seed * a + c) % m
+    return str(resultado + 1000000)
+
+
+class CIDSerializer(serializers.ModelSerializer):
+    codigo = serializers.CharField(max_length=10)
+    descricao = serializers.CharField(min_length=3, max_length=255)
+
+    class Meta:
+        model = CID
+        fields = ["id", "codigo", "descricao", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_codigo(self, value):
+        cleaned = value.strip().upper()
+        qs = CID.objects.filter(codigo__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este código CID já está cadastrado.")
+        return cleaned
+
+
+class TipoExameSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=1, max_length=255)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+
+    class Meta:
+        model = TipoExame
+        fields = ["id", "nome", "descricao", "ativo", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = TipoExame.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este tipo de exame já está cadastrado.")
+        return cleaned
+
+
+class ExameSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=2, max_length=255)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+    tipo_exame_id = serializers.PrimaryKeyRelatedField(
+        queryset=TipoExame.objects.all(),
+        source="tipo_exame",
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = Exame
+        fields = ["id", "nome", "descricao", "ativo", "tipo_exame_id", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = Exame.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este exame já está cadastrado.")
+        return cleaned
+
+
+class ModeloLaudoSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=1, max_length=255)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+    tipo_exame_id = serializers.PrimaryKeyRelatedField(
+        queryset=TipoExame.objects.all(),
+        source="tipo_exame",
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = ModeloLaudo
+        fields = ["id", "nome", "descricao", "tipo_exame_id", "ativo", "conteudo", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+
+class ProcedimentoSerializer(serializers.ModelSerializer):
+    codigo = serializers.CharField(min_length=3, max_length=20)
+    nome = serializers.CharField(min_length=3, max_length=255)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+    valor = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal("0"), default=Decimal("0"))
+
+    class Meta:
+        model = Procedimento
+        fields = ["id", "codigo", "nome", "descricao", "ativo", "valor", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_codigo(self, value):
+        cleaned = value.strip()
+        qs = Procedimento.objects.filter(codigo__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este código de procedimento já está cadastrado.")
+        return cleaned
+
+
+class PacoteSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=3, max_length=100)
+    especialidade_id = serializers.PrimaryKeyRelatedField(
+        queryset=Especialidade.objects.all(),
+        source="especialidade",
+    )
+    especialidade = EspecialidadeSerializer(read_only=True)
+    quant_sessoes = serializers.IntegerField(min_value=1, max_value=100)
+    valor_sessao = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"))
+    valor_base = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"))
+
+    class Meta:
+        model = Pacote
+        fields = [
+            "id",
+            "nome",
+            "especialidade_id",
+            "especialidade",
+            "quant_sessoes",
+            "valor_sessao",
+            "valor_base",
+            "ativo",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = ["id", "especialidade", "criado_em", "atualizado_em"]
+
+
+class PacienteSerializer(serializers.ModelSerializer):
+    numero_prontuario = serializers.CharField(read_only=True)
+    nome = serializers.CharField(min_length=3, max_length=100)
+    cpf = serializers.CharField()
+    sexo = serializers.ChoiceField(choices=["M", "F"])
+
+    class Meta:
+        model = Paciente
+        fields = [
+            "id",
+            "numero_prontuario",
+            "nome",
+            "cpf",
+            "data_nascimento",
+            "raca_cor",
+            "religiao",
+            "sexo",
+            "nome_mae",
+            "nome_pai",
+            "telefone",
+            "email",
+            "cartao_sus",
+            "endereco",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = ["id", "numero_prontuario", "criado_em", "atualizado_em"]
+
+    def validate_cpf(self, value):
+        try:
+            cpf = normalize_cpf(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        qs = Paciente.objects.filter(cpf=cpf)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este CPF já está cadastrado no sistema.")
+        return cpf
+
+    def validate_cartao_sus(self, value):
+        if not value:
+            return None
+        digits = "".join(filter(str.isdigit, str(value)))
+        if len(digits) != 15:
+            raise serializers.ValidationError("O Cartão SUS deve conter 15 dígitos.")
+        qs = Paciente.objects.filter(cartao_sus=digits)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Este Cartão SUS já está cadastrado no sistema.")
+        return digits
+
+    def create(self, validated_data):
+        for tentativa in range(10):
+            max_id = Paciente.objects.aggregate(m=Max("id"))["m"] or 0
+            seed = max_id + tentativa + 1
+            candidato = gerar_numero_prontuario_lcg(seed)
+            if Paciente.objects.filter(numero_prontuario=candidato).exists():
+                candidato = gerar_numero_prontuario_lcg(seed + 7919)
+                if Paciente.objects.filter(numero_prontuario=candidato).exists():
+                    continue
+            validated_data["numero_prontuario"] = candidato
+            try:
+                with transaction.atomic():
+                    return Paciente.objects.create(**validated_data)
+            except IntegrityError:
+                continue
+        raise serializers.ValidationError("Não foi possível gerar um número de prontuário único.")
+
+
+class PacienteListagemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Paciente
+        fields = ["id", "numero_prontuario", "nome", "cpf", "cartao_sus", "data_nascimento", "telefone"]
+
+
+class PacoteSimplesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pacote
+        fields = ["id", "nome"]
+
+
+class PacoteAtivoPacienteSerializer(serializers.ModelSerializer):
+    pacote_id = serializers.IntegerField(source="pacote.id", read_only=True)
+    pacote = PacoteSimplesSerializer(read_only=True)
+
+    class Meta:
+        model = PacotePaciente
+        fields = ["id", "pacote_id", "sessoes_restantes", "pacote"]
+
+
+class PacienteDetalhePacoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Paciente
+        fields = ["id", "nome", "cpf", "numero_prontuario"]
+
+
+class PacoteDetalheSerializer(serializers.ModelSerializer):
+    especialidade_id = serializers.IntegerField(source="especialidade.id", read_only=True)
+
+    class Meta:
+        model = Pacote
+        fields = ["id", "nome", "especialidade_id", "quant_sessoes", "valor_sessao", "valor_base", "ativo"]
+
+
+class AtendimentoResumoPacoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Atendimento
+        fields = ["id", "num_ficha", "data_inicio", "data_termino", "status", "modalidade", "valor"]
+
+
+class PacotePacienteSerializer(serializers.ModelSerializer):
+    pacote_id = serializers.PrimaryKeyRelatedField(
+        queryset=Pacote.objects.all(),
+        source="pacote",
+        error_messages={"does_not_exist": "Pacote não encontrado."},
+    )
+    paciente_id = serializers.PrimaryKeyRelatedField(
+        queryset=Paciente.objects.all(),
+        source="paciente",
+        error_messages={"does_not_exist": "Paciente não encontrado."},
+    )
+    desconto = serializers.DecimalField(
+        max_digits=18,
+        decimal_places=6,
+        min_value=Decimal("0"),
+        max_value=Decimal("1000000"),
+        default=Decimal("0"),
+    )
+    pacote = PacoteDetalheSerializer(read_only=True)
+    paciente = PacienteDetalhePacoteSerializer(read_only=True)
+    atendimentos = AtendimentoResumoPacoteSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = PacotePaciente
+        fields = [
+            "id",
+            "pacote_id",
+            "paciente_id",
+            "desconto",
+            "valor_final",
+            "sessoes_totais",
+            "sessoes_restantes",
+            "ativo",
+            "criado_em",
+            "atualizado_em",
+            "pacote",
+            "paciente",
+            "atendimentos",
+        ]
+        read_only_fields = [
+            "id",
+            "valor_final",
+            "sessoes_totais",
+            "sessoes_restantes",
+            "criado_em",
+            "atualizado_em",
+            "pacote",
+            "paciente",
+            "atendimentos",
+        ]
+
+    def validate(self, attrs):
+        pacote = attrs.get("pacote")
+        if self.instance is None and pacote and not pacote.ativo:
+            raise serializers.ValidationError({"pacote_id": "Pacote inativo."})
+        return attrs
+
+    def create(self, validated_data):
+        pacote: Pacote = validated_data["pacote"]
+        desconto = validated_data.get("desconto") or Decimal("0")
+        validated_data["valor_final"] = max(pacote.valor_base - desconto, Decimal("0"))
+        validated_data["sessoes_totais"] = pacote.quant_sessoes
+        validated_data["sessoes_restantes"] = pacote.quant_sessoes
+        return PacotePaciente.objects.create(**validated_data)
+
+
+class PacotePacienteUpdateSerializer(serializers.ModelSerializer):
+    pacote_id = serializers.PrimaryKeyRelatedField(queryset=Pacote.objects.all(), source="pacote", required=False)
+    paciente_id = serializers.PrimaryKeyRelatedField(queryset=Paciente.objects.all(), source="paciente", required=False)
+
+    class Meta:
+        model = PacotePaciente
+        fields = [
+            "pacote_id",
+            "paciente_id",
+            "desconto",
+            "valor_final",
+            "sessoes_totais",
+            "sessoes_restantes",
+            "ativo",
+        ]
+
+
+class GuicheSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=1, max_length=50)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+
+    class Meta:
+        model = Guiche
+        fields = ["id", "nome", "descricao", "ativo", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = Guiche.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Já existe um guichê com este nome.")
+        return cleaned
+
+
+class GuicheSimplesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Guiche
+        fields = ["id", "nome"]
+
+
+class SalaAtendimentoSerializer(serializers.ModelSerializer):
+    nome = serializers.CharField(min_length=1, max_length=80)
+    descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
+
+    class Meta:
+        model = SalaAtendimento
+        fields = ["id", "nome", "tipo", "descricao", "ativo", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_nome(self, value):
+        cleaned = value.strip()
+        qs = SalaAtendimento.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Já existe uma sala/consultório cadastrado com este nome.")
+        return cleaned
+
+
+class FilaSenhaCreateSerializer(serializers.Serializer):
+    tipo = serializers.ChoiceField(choices=TipoSenha.choices)
+    tipo_senha = serializers.ChoiceField(choices=TipoSenhaPrioridade.choices)
+
+
+class FilaSenhaChamarSerializer(serializers.Serializer):
+    guiche_id = serializers.IntegerField()
+
+
+class FilaSenhaResponseSerializer(serializers.ModelSerializer):
+    guiche_id = serializers.IntegerField(source="guiche.id", read_only=True, allow_null=True)
+    chamada_por_id = serializers.IntegerField(source="chamada_por.id", read_only=True, allow_null=True)
+    atendimento_id = serializers.IntegerField(source="atendimento.id", read_only=True, allow_null=True)
+    ficha_exame_id = serializers.IntegerField(source="ficha_exame.id", read_only=True, allow_null=True)
+    guiche = GuicheSimplesSerializer(read_only=True)
+
+    class Meta:
+        model = FilaSenha
+        fields = [
+            "id",
+            "codigo",
+            "tipo",
+            "tipo_senha",
+            "status",
+            "local",
+            "guiche_id",
+            "chamada_por_id",
+            "chamada_em",
+            "atendimento_id",
+            "ficha_exame_id",
+            "criado_em",
+            "atualizado_em",
+            "guiche",
+        ]
+
+
+class TipoExameSimplesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TipoExame
+        fields = ["id", "nome"]
+
+
+class ExameSimplesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Exame
+        fields = ["id", "nome"]
+
+
+class AgendamentoSerializer(serializers.ModelSerializer):
+    paciente_id = serializers.PrimaryKeyRelatedField(
+        queryset=Paciente.objects.all(),
+        source="paciente",
+        error_messages={"does_not_exist": "Paciente não encontrado."},
+    )
+    profissional_id = serializers.PrimaryKeyRelatedField(
+        queryset=Profissional.objects.all(),
+        source="profissional",
+        error_messages={"does_not_exist": "Profissional não encontrado."},
+    )
+    especialidade_id = serializers.PrimaryKeyRelatedField(
+        queryset=Especialidade.objects.all(),
+        source="especialidade",
+        error_messages={"does_not_exist": "Especialidade não encontrada."},
+    )
+    tipo_exame_id = serializers.PrimaryKeyRelatedField(
+        queryset=TipoExame.objects.all(),
+        source="tipo_exame",
+        required=False,
+        allow_null=True,
+    )
+    exame_id = serializers.PrimaryKeyRelatedField(
+        queryset=Exame.objects.all(),
+        source="exame",
+        required=False,
+        allow_null=True,
+    )
+
+    paciente = PacienteSerializer(read_only=True)
+    profissional = ProfissionalResponseSerializer(read_only=True)
+    especialidade = EspecialidadeSerializer(read_only=True)
+    tipo_exame = TipoExameSimplesSerializer(read_only=True)
+    exame = ExameSimplesSerializer(read_only=True)
+
+    class Meta:
+        model = Agendamento
+        fields = [
+            "id",
+            "paciente_id",
+            "profissional_id",
+            "especialidade_id",
+            "data_hora",
+            "observacoes",
+            "tipo",
+            "tipo_exame_id",
+            "exame_id",
+            "status",
+            "paciente",
+            "profissional",
+            "especialidade",
+            "tipo_exame",
+            "exame",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = [
+            "id",
+            "status",
+            "paciente",
+            "profissional",
+            "especialidade",
+            "tipo_exame",
+            "exame",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+    def validate(self, attrs):
+        tipo = attrs.get("tipo", TipoAgendamento.CONSULTA)
+        if tipo == TipoAgendamento.EXAME:
+            if not attrs.get("tipo_exame") or not attrs.get("exame"):
+                raise serializers.ValidationError(
+                    "Para agendamento de exame, o tipo de exame e o exame são obrigatórios."
+                )
+
+        data_hora: datetime = attrs["data_hora"].replace(second=0, microsecond=0)
+        attrs["data_hora"] = data_hora
+
+        regras = RegrasFuncionamentoService.obter()
+        hora_abertura = regras["HORA_ABERTURA"]
+        hora_fechamento = regras["HORA_FECHAMENTO"]
+        hora_local = data_hora.astimezone(BR_TZ).hour if data_hora.tzinfo else data_hora.hour
+
+        if not (hora_abertura <= hora_local < hora_fechamento):
+            raise serializers.ValidationError(
+                f"O horário de funcionamento da clínica é das {hora_abertura}h às {hora_fechamento}h."
+            )
+
+        profissional = attrs["profissional"]
+        conflito = (
+            Agendamento.objects.filter(profissional=profissional, data_hora=data_hora)
+            .exclude(status=StatusAgendamento.CANCELADO)
+            .exists()
+        )
+        if conflito:
+            raise serializers.ValidationError("O Profissional já possui um agendamento neste horário.")
+
+        return attrs
+
+
+class AgendamentoUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Agendamento
+        fields = ["status", "observacoes"]
+
+
+class ExameSolicitadoInputSerializer(serializers.Serializer):
+    exame_id = serializers.IntegerField()
+    observacoes = serializers.CharField(max_length=500, required=False, allow_null=True, allow_blank=True)
+
+
+class ProdutoPrescritoInputSerializer(serializers.Serializer):
+    produto_id = serializers.IntegerField()
+    dosagem = serializers.CharField(min_length=1, max_length=100)
+    tipo_dosagem = serializers.CharField(min_length=1, max_length=50)
+    via = serializers.CharField(min_length=1, max_length=50)
+    observacoes = serializers.CharField(max_length=500, required=False, allow_null=True, allow_blank=True)
+
+
+class ProcedimentoRealizadoInputSerializer(serializers.Serializer):
+    procedimento_id = serializers.IntegerField()
+    observacoes = serializers.CharField(max_length=500, required=False, allow_null=True, allow_blank=True)
+
+
+class AtendimentoResponseSerializer(serializers.ModelSerializer):
+    agendamento_id = serializers.IntegerField(source="agendamento.id", read_only=True, allow_null=True)
+    paciente_id = serializers.IntegerField(source="paciente.id", read_only=True)
+    profissional_id = serializers.IntegerField(source="profissional.id", read_only=True)
+    especialidade_id = serializers.IntegerField(source="especialidade.id", read_only=True, allow_null=True)
+    cid_id = serializers.IntegerField(source="cid.id", read_only=True, allow_null=True)
+    pacote_paciente_id = serializers.IntegerField(source="pacote_paciente.id", read_only=True, allow_null=True)
+    senha_id = serializers.IntegerField(source="senha.id", read_only=True, allow_null=True)
+
+    cid = CIDSerializer(read_only=True)
+    exames = serializers.ListField(read_only=True)
+    produtos = serializers.ListField(read_only=True)
+    procedimentos = serializers.ListField(read_only=True)
+    paciente = PacienteSerializer(read_only=True)
+    profissional = ProfissionalResponseSerializer(read_only=True)
+    especialidade = EspecialidadeSerializer(read_only=True)
+    agendamento = AgendamentoSerializer(read_only=True)
+    senha = FilaSenhaResponseSerializer(read_only=True)
+
+    class Meta:
+        model = Atendimento
+        fields = [
+            "id",
+            "num_ficha",
+            "agendamento_id",
+            "profissional_id",
+            "paciente_id",
+            "especialidade_id",
+            "cid_id",
+            "pacote_paciente_id",
+            "modalidade",
+            "data_inicio",
+            "data_termino",
+            "anamnese",
+            "conduta",
+            "desfecho",
+            "data_inicio_triagem",
+            "data_termino_triagem",
+            "queixa_principal",
+            "pressao_arterial",
+            "frequencia_card",
+            "frequencia_respiratoria",
+            "saturacao_oxigenio",
+            "temperatura",
+            "escala_de_dor",
+            "status",
+            "valor",
+            "dados_laudo_aih",
+            "senha_id",
+            "cid",
+            "exames",
+            "produtos",
+            "procedimentos",
+            "paciente",
+            "profissional",
+            "especialidade",
+            "agendamento",
+            "senha",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+
+class AtendimentoCreateSerializer(serializers.Serializer):
+    agendamento_id = serializers.IntegerField(required=False, allow_null=True)
+    paciente_id = serializers.IntegerField()
+    profissional_id = serializers.IntegerField()
+    especialidade_id = serializers.IntegerField(required=False, allow_null=True)
+    modalidade = serializers.ChoiceField(
+        choices=ModalidadeAtendimento.choices,
+        default=ModalidadeAtendimento.PARTICULAR,
+    )
+    valor = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"), default=Decimal("0"))
+    pacote_paciente_id = serializers.IntegerField(required=False, allow_null=True)
+    senha_id = serializers.IntegerField(required=False, allow_null=True)
+
+
+class AtendimentoUpdateSerializer(serializers.Serializer):
+    pacote_paciente_id = serializers.IntegerField(required=False, allow_null=True)
+    modalidade = serializers.ChoiceField(choices=ModalidadeAtendimento.choices, required=False)
+    cid_id = serializers.IntegerField(required=False, allow_null=True)
+    data_inicio_triagem = serializers.DateTimeField(required=False, allow_null=True)
+    data_termino_triagem = serializers.DateTimeField(required=False, allow_null=True)
+    data_inicio = serializers.DateTimeField(required=False, allow_null=True)
+    data_termino = serializers.DateTimeField(required=False, allow_null=True)
+    anamnese = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    conduta = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    desfecho = serializers.ChoiceField(choices=DesfechoAtendimento.choices, required=False, allow_null=True)
+    queixa_principal = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    pressao_arterial = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    frequencia_card = serializers.IntegerField(min_value=0, max_value=300, required=False, allow_null=True)
+    frequencia_respiratoria = serializers.IntegerField(min_value=0, max_value=100, required=False, allow_null=True)
+    saturacao_oxigenio = serializers.FloatField(min_value=0, max_value=100, required=False, allow_null=True)
+    temperatura = serializers.FloatField(min_value=0, max_value=45, required=False, allow_null=True)
+    escala_de_dor = serializers.FloatField(min_value=0, max_value=10, required=False, allow_null=True)
+    valor = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"), required=False, allow_null=True)
+    status = serializers.ChoiceField(choices=StatusAtendimento.choices, required=False, allow_null=True)
+    exames = ExameSolicitadoInputSerializer(many=True, required=False, allow_null=True)
+    produtos = ProdutoPrescritoInputSerializer(many=True, required=False, allow_null=True)
+    procedimentos = ProcedimentoRealizadoInputSerializer(many=True, required=False, allow_null=True)
+    dados_laudo_aih = serializers.DictField(required=False, allow_null=True)
+
+
+class LaudoExameSerializer(serializers.ModelSerializer):
+    ficha_exame_id = serializers.IntegerField(source="ficha_exame.id", read_only=True)
+    profissional_id = serializers.PrimaryKeyRelatedField(
+        queryset=Profissional.objects.all(),
+        source="profissional",
+    )
+    profissional = ProfissionalResponseSerializer(read_only=True)
+
+    class Meta:
+        model = LaudoExame
+        fields = ["id", "ficha_exame_id", "profissional_id", "conteudo", "profissional", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "ficha_exame_id", "profissional", "criado_em", "atualizado_em"]
+
+
+class FichaExameResponseSerializer(serializers.ModelSerializer):
+    agendamento_id = serializers.IntegerField(source="agendamento.id", read_only=True, allow_null=True)
+    paciente_id = serializers.IntegerField(source="paciente.id", read_only=True)
+    profissional_id = serializers.IntegerField(source="profissional.id", read_only=True)
+    especialidade_id = serializers.IntegerField(source="especialidade.id", read_only=True, allow_null=True)
+    tipo_exame_id = serializers.IntegerField(source="tipo_exame.id", read_only=True)
+    exame_id = serializers.IntegerField(source="exame.id", read_only=True)
+    senha_id = serializers.IntegerField(source="senha.id", read_only=True, allow_null=True)
+
+    paciente = PacienteSerializer(read_only=True)
+    profissional = ProfissionalResponseSerializer(read_only=True)
+    especialidade = EspecialidadeSerializer(read_only=True)
+    agendamento = AgendamentoSerializer(read_only=True)
+    tipo_exame = TipoExameSerializer(read_only=True)
+    exame = ExameSerializer(read_only=True)
+    senha = FilaSenhaResponseSerializer(read_only=True)
+    laudos = LaudoExameSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = FichaExame
+        fields = [
+            "id",
+            "num_ficha",
+            "agendamento_id",
+            "paciente_id",
+            "profissional_id",
+            "especialidade_id",
+            "tipo_exame_id",
+            "exame_id",
+            "status",
+            "modalidade",
+            "valor",
+            "observacoes",
+            "indicacao_clinica",
+            "senha_id",
+            "data_abertura",
+            "data_inicio_exame",
+            "data_finalizacao",
+            "paciente",
+            "profissional",
+            "especialidade",
+            "agendamento",
+            "tipo_exame",
+            "exame",
+            "senha",
+            "laudos",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+
+class FichaExameCreateSerializer(serializers.Serializer):
+    agendamento_id = serializers.IntegerField(required=False, allow_null=True)
+    paciente_id = serializers.IntegerField()
+    profissional_id = serializers.IntegerField()
+    especialidade_id = serializers.IntegerField(required=False, allow_null=True)
+    tipo_exame_id = serializers.IntegerField()
+    exame_id = serializers.IntegerField()
+    observacoes = serializers.CharField(max_length=2000, required=False, allow_null=True, allow_blank=True)
+    indicacao_clinica = serializers.CharField(max_length=2000, required=False, allow_null=True, allow_blank=True)
+    modalidade = serializers.ChoiceField(choices=ModalidadeExame.choices, default=ModalidadeExame.PARTICULAR)
+    valor = serializers.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0"))
+    senha_id = serializers.IntegerField(required=False, allow_null=True)
+
+
+class FichaExameUpdateSerializer(serializers.Serializer):
+    tipo_exame_id = serializers.IntegerField(required=False)
+    exame_id = serializers.IntegerField(required=False)
+    status = serializers.ChoiceField(choices=StatusFichaExame.choices, required=False)
+    observacoes = serializers.CharField(max_length=2000, required=False, allow_null=True, allow_blank=True)
+    indicacao_clinica = serializers.CharField(max_length=2000, required=False, allow_null=True, allow_blank=True)
+    data_inicio_exame = serializers.DateTimeField(required=False, allow_null=True)
+    data_finalizacao = serializers.DateTimeField(required=False, allow_null=True)

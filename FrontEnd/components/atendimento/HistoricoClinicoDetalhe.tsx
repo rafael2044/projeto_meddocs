@@ -1,0 +1,200 @@
+'use client';
+
+import { ReactNode, useEffect, useState } from 'react';
+import { Box, Button, Heading, SimpleGrid, Text, VStack, chakra } from '@chakra-ui/react';
+import { atendimentoService } from '@/services/atendimentoService';
+import { Atendimento } from '@/types/assistencial/atendimento';
+import { getApiErrorMessage } from '@/utils/apiError';
+
+function CampoClinico({ titulo, children }: { titulo: string; children: ReactNode }) {
+  if (!children) return null;
+  return (
+    <Box as="section">
+      <Heading as="h4" mb={1} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+        {titulo}
+      </Heading>
+      <Box
+        whiteSpace="pre-wrap"
+        wordBreak="break-word"
+        fontSize="xs"
+        lineHeight="relaxed"
+        color="fg.primary"
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+}
+
+const desfechos = {
+  ALTA_MELHORADA: 'Alta melhorada',
+  REAVALIACAO: 'Reavaliação',
+  INTERNACAO: 'Internação',
+};
+
+export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: number }) {
+  const [atendimento, setAtendimento] = useState<Atendimento>();
+  const [erro, setErro] = useState('');
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    let ignorar = false;
+    setAtendimento(undefined);
+    setErro('');
+    atendimentoService
+      .get_by_id(atendimentoId)
+      .then((dados) => {
+        if (!ignorar) setAtendimento(dados);
+      })
+      .catch((error) => {
+        if (!ignorar) {
+          setErro(getApiErrorMessage(error, 'Não foi possível carregar os detalhes da ficha.'));
+        }
+      });
+    return () => {
+      ignorar = true;
+    };
+  }, [atendimentoId, tentativa]);
+
+  if (erro) {
+    return (
+      <VStack
+        role="alert"
+        align="start"
+        gap={2}
+        fontSize="xs"
+        color={{ base: 'red.600', _dark: 'red.400' }}
+      >
+        <Text>{erro}</Text>
+        <Button
+          type="button"
+          variant="plain"
+          size="xs"
+          p={0}
+          h="auto"
+          fontWeight="semibold"
+          textDecoration="underline"
+          color="inherit"
+          onClick={() => setTentativa((atual) => atual + 1)}
+        >
+          Tentar novamente
+        </Button>
+      </VStack>
+    );
+  }
+
+  if (!atendimento) {
+    return (
+      <Text role="status" fontSize="xs" color="fg.muted">
+        Carregando detalhes da ficha...
+      </Text>
+    );
+  }
+
+  const sinais = [
+    { titulo: 'Pressão arterial', valor: atendimento.pressao_arterial, unidade: 'mmHg' },
+    { titulo: 'Temperatura', valor: atendimento.temperatura, unidade: '°C' },
+    { titulo: 'Saturação de oxigênio', valor: atendimento.saturacao_oxigenio, unidade: '%' },
+    { titulo: 'Frequência cardíaca', valor: atendimento.frequencia_card, unidade: 'bpm' },
+    { titulo: 'Frequência respiratória', valor: atendimento.frequencia_respiratoria, unidade: 'irpm' },
+    { titulo: 'Escala de dor', valor: atendimento.escala_de_dor },
+  ].filter(({ valor }) => valor != null && valor !== '');
+  const laudo = atendimento.dados_laudo_aih;
+
+  return (
+    <VStack align="stretch" gap={4}>
+      {sinais.length > 0 && (
+        <Box as="section">
+          <Heading as="h4" mb={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+            Sinais vitais e dor
+          </Heading>
+          <SimpleGrid as="dl" columns={{ base: 2, sm: 3 }} gap={2}>
+            {sinais.map(({ titulo, valor, unidade }) => (
+              <Box
+                key={titulo}
+                rounded="xl"
+                borderWidth="1px"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                p={2.5}
+                textAlign="center"
+              >
+                <chakra.dt fontSize="10px" color="fg.muted">
+                  {titulo}
+                </chakra.dt>
+                <chakra.dd fontSize="xs" fontWeight="bold" color="fg.primary">
+                  {valor}
+                  {unidade && ` ${unidade}`}
+                </chakra.dd>
+              </Box>
+            ))}
+          </SimpleGrid>
+        </Box>
+      )}
+      <CampoClinico titulo="Especialidade">{atendimento.especialidade?.nome}</CampoClinico>
+      <CampoClinico titulo="Queixa principal">{atendimento.queixa_principal}</CampoClinico>
+      <CampoClinico titulo="Anamnese">{atendimento.anamnese}</CampoClinico>
+      <CampoClinico titulo="Diagnóstico (CID)">
+        {atendimento.cid && `${atendimento.cid.codigo} – ${atendimento.cid.descricao}`}
+      </CampoClinico>
+      <CampoClinico titulo="Conduta">{atendimento.conduta}</CampoClinico>
+      <CampoClinico titulo="Desfecho">
+        {atendimento.desfecho && desfechos[atendimento.desfecho]}
+      </CampoClinico>
+      {!!atendimento.produtos?.length && (
+        <CampoClinico titulo="Medicações e produtos prescritos">
+          <chakra.ul listStyleType="disc" pl={4} display="flex" flexDirection="column" gap={1}>
+            {atendimento.produtos.map((produto) => (
+              <chakra.li key={produto.id}>
+                <chakra.strong>{produto.nome}</chakra.strong>
+                {[produto.dosagem, produto.tipo_dosagem].filter(Boolean).length > 0 &&
+                  ` · ${[produto.dosagem, produto.tipo_dosagem].filter(Boolean).join(' ')}`}
+                {produto.via && ` · ${produto.via}`}
+                {produto.observacoes && <Text>{produto.observacoes}</Text>}
+              </chakra.li>
+            ))}
+          </chakra.ul>
+        </CampoClinico>
+      )}
+      {!!atendimento.exames?.length && (
+        <CampoClinico titulo="Exames solicitados">
+          <chakra.ul listStyleType="disc" pl={4} display="flex" flexDirection="column" gap={1}>
+            {atendimento.exames.map((exame) => (
+              <chakra.li key={exame.id}>
+                {exame.nome}
+                {exame.observacoes && <Text>{exame.observacoes}</Text>}
+              </chakra.li>
+            ))}
+          </chakra.ul>
+        </CampoClinico>
+      )}
+      {!!atendimento.procedimentos?.length && (
+        <CampoClinico titulo="Procedimentos realizados">
+          <chakra.ul listStyleType="disc" pl={4} display="flex" flexDirection="column" gap={1}>
+            {atendimento.procedimentos.map((procedimento) => (
+              <chakra.li key={procedimento.id}>
+                {procedimento.nome}
+                {procedimento.observacoes && <Text>{procedimento.observacoes}</Text>}
+              </chakra.li>
+            ))}
+          </chakra.ul>
+        </CampoClinico>
+      )}
+      {laudo && (
+        <Box as="section" borderTopWidth="1px" borderColor="border.subtle" pt={3}>
+          <VStack align="stretch" gap={2}>
+            <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
+              Laudo de internação (AIH)
+            </Heading>
+            <CampoClinico titulo="Sinais e sintomas">{laudo.sinais_sintomas}</CampoClinico>
+            <CampoClinico titulo="Justificativa da internação">{laudo.condicoes_justificam}</CampoClinico>
+            <CampoClinico titulo="Resultados de provas diagnósticas">{laudo.resultados_provas}</CampoClinico>
+            <CampoClinico titulo="Procedimento solicitado">{laudo.procedimento_solicitado}</CampoClinico>
+            <CampoClinico titulo="Clínica">{laudo.clinica}</CampoClinico>
+            <CampoClinico titulo="Caráter da internação">{laudo.carater_internacao}</CampoClinico>
+          </VStack>
+        </Box>
+      )}
+    </VStack>
+  );
+}

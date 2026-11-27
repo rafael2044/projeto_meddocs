@@ -1,0 +1,165 @@
+export enum StatusInternacao {
+    ATIVA = 'ATIVA',
+    ALTA = 'ALTA',
+    TRANSFERIDO = 'TRANSFERIDO',
+    OBITO = 'OBITO'
+}
+
+export enum CondicaoAlta {
+    MELHORA = 'MELHORA',
+    INALTERADO = 'INALTERADO',
+    PIORA = 'PIORA',
+    OBITO = 'OBITO'
+}
+
+export enum StatusPrescricao {
+    VALIDA = 'VALIDA',
+    VENCIDA = 'VENCIDA',
+    NAO_EXISTE = 'NAO_EXISTE'
+}
+
+export interface TransferenciaLeito {
+    id: number;
+    internacao_id: number;
+    enfermaria_origem_id: number;
+    leito_origem_id: number;
+    enfermaria_destino_id: number;
+    leito_destino_id: number;
+    data_transferencia: string;
+    enfermaria_origem?: { nome: string };
+    leito_origem?: { numero: string };
+    enfermaria_destino?: { nome: string };
+    leito_destino?: { numero: string };
+}
+
+export interface InternacaoQuadro {
+    id: number;
+    num_ficha: number;
+    paciente: { nome: string };
+}
+
+export interface InternacaoTransferivel extends InternacaoQuadro {
+    enfermaria_id: number;
+    leito_id: number;
+    enfermaria: { nome: string };
+    leito: { numero: string };
+}
+
+export interface TransferenciaQuadro extends Pick<TransferenciaLeito,
+    'id' | 'data_transferencia' | 'enfermaria_origem' | 'leito_origem' | 'enfermaria_destino' | 'leito_destino'> {
+    internacao: InternacaoQuadro;
+    motivo: string | null;
+}
+
+export interface AltaQuadro extends InternacaoQuadro {
+    data_alta: string | null;
+    status: StatusInternacao.ALTA | StatusInternacao.OBITO;
+    condicao_alta: CondicaoAlta | null;
+    enfermaria: { nome: string } | null;
+    leito: { numero: string } | null;
+}
+
+import { Paciente } from "@/types/assistencial/paciente";
+
+type ReferenciaAdmissao = { id: number; nome: string };
+
+export type AcompanhanteAdmissao = {
+    nome: string;
+    cpf: string;
+    vinculo_id: number;
+    telefone: string;
+};
+
+export interface AcompanhanteInternacao extends AcompanhanteAdmissao {
+    id: number;
+    internacao_id: number;
+    vinculo: ReferenciaAdmissao;
+    data_entrada: string;
+    data_saida: string | null;
+    ativo: boolean;
+    motivo_troca: string | null;
+}
+
+export interface VisitanteInternacao extends AcompanhanteInternacao {
+    expira_em: string;
+}
+
+export type TipoPessoaInternacao = 'acompanhante' | 'visitante';
+
+export interface InternacaoAcompanhantes extends InternacaoTransferivel {
+    status: StatusInternacao;
+}
+
+export interface DadosAdmissao {
+    laudo_aih?: boolean | null;
+    data_internacao?: string;
+    procedimento_id?: number | null;
+    procedencia_id?: number | null;
+    carater_id?: number | null;
+    cid_principal_id?: number | null;
+    setor_origem?: string | null;
+    estabelecimento_solicitante?: string | null;
+    motivo_internacao?: string | null;
+    medico_id?: number | null;
+    clinica_id?: number | null;
+    especialidade_id?: number | null;
+    acompanhante?: AcompanhanteAdmissao | null;
+}
+
+export interface Internacao extends DadosAdmissao {
+    procedimento?: ReferenciaAdmissao | null;
+    procedencia?: ReferenciaAdmissao | null;
+    carater?: ReferenciaAdmissao | null;
+    cid_principal?: { codigo: string; descricao: string } | null;
+    medico?: ReferenciaAdmissao | null;
+    clinica?: ReferenciaAdmissao | null;
+    especialidade?: ReferenciaAdmissao | null;
+    acompanhante?: AcompanhanteInternacao | null;
+    id: number;
+    num_ficha: number;
+    paciente_id: number;
+    enfermaria_id: number;
+    leito_id: number;
+    atendimento_id?: number;
+    profissional_id?: number;
+    data_alta?: string;
+    quant_dias?: number;
+    data_internacao: string;
+    condicao_alta?: CondicaoAlta;
+    status: StatusInternacao;
+    criado_em?: string;
+    atualizado_em?: string;
+    paciente?: Paciente;
+    enfermaria?: { nome: string };
+    leito?: { id?: number; numero: string };
+    diagnostico_alta?: string;
+    resumo_alta?: string;
+    orientacoes_alta?: string;
+    transferencias?: TransferenciaLeito[];
+    motivo_internacao?: string;
+    cid_id?: number;
+    cid?: { codigo: string; descricao: string };
+    status_prescricao: StatusPrescricao;
+    tem_prescricao_valida?: boolean;
+    data_ultima_prescricao?: string;
+    ultima_prescricao_id?: number;
+}
+
+export interface InternacaoCreate extends DadosAdmissao {
+    paciente_id: number;
+    enfermaria_id: number;
+    leito_id: number;
+    atendimento_id?: number;
+    profissional_id?: number;
+}
+
+export interface InternacaoUpdate {
+    leito_id?: number;
+    enfermaria_id?: number;
+    data_alta?: string;
+    status?: StatusInternacao;
+    diagnostico_alta?: string;
+    resumo_alta?: string;
+    orientacoes_alta?: string;
+    condicao_alta?: CondicaoAlta;
+}

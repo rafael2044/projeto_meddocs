@@ -1,0 +1,575 @@
+from django.conf import settings
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
+from django.shortcuts import get_object_or_404
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from apps.accounts.models import Conselho, Especialidade, Permission, Profissional, Role, Setor, Usuario
+from apps.accounts.permissions import HasMedDocsPermission, require_permission
+from apps.accounts.serializers import (
+    AlterarSenhaSerializer,
+    ConselhoSerializer,
+    EspecialidadeSerializer,
+    MedDocsTokenObtainPairSerializer,
+    NovaSenhaSerializer,
+    PermissionSerializer,
+    ProfissionalResponseSerializer,
+    ProfissionalWriteSerializer,
+    RolePermissoesUpdateSerializer,
+    RoleSerializer,
+    SetorSerializer,
+    UsuarioCreateSerializer,
+    UsuarioPermissoesUpdateSerializer,
+    UsuarioResponseSerializer,
+    UsuarioUpdateSerializer,
+)
+from apps.core.utils import normalize_cpf
+
+
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key=settings.REFRESH_COOKIE_NAME,
+        value=refresh_token,
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+        httponly=True,
+        secure=settings.REFRESH_COOKIE_SECURE,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
+        path=settings.REFRESH_COOKIE_PATH,
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        key=settings.REFRESH_COOKIE_NAME,
+        path=settings.REFRESH_COOKIE_PATH,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
+    )
+
+
+class MedDocsTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MedDocsTokenObtainPairSerializer
+    throttle_scope = "login"
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        if response.status_code == 200 and isinstance(response.data, dict):
+            refresh_token = response.data.get("refresh")
+            if refresh_token:
+                _set_refresh_cookie(response, refresh_token)
+        return response
+
+
+class MedDocsTokenRefreshView(TokenRefreshView):
+    def post(self, request, *args, **kwargs):
+        refresh_raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        if not refresh_raw and isinstance(request.data, dict):
+            refresh_raw = request.data.get("refresh")
+
+        if not refresh_raw:
+            response = Response(
+                {"detail": "Refresh token ausente."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+            _clear_refresh_cookie(response)
+            return response
+
+        serializer = self.get_serializer(data={"refresh": refresh_raw})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as exc:
+            response = Response(
+                {"detail": str(exc)},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+            _clear_refresh_cookie(response)
+            return response
+        except InvalidToken as exc:
+            response = Response(
+                {"detail": str(exc)},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+            _clear_refresh_cookie(response)
+            return response
+
+        data = dict(serializer.validated_data)
+        access_str = data.get("access")
+        new_refresh = data.get("refresh") or refresh_raw
+        data["access_token"] = access_str
+        data["token_type"] = "bearer"
+
+        try:
+            token = RefreshToken(new_refresh)
+            user_id = token.get("user_id") or token.get("sub")
+            user = Usuario.objects.select_related("role").filter(pk=user_id, ativo=True).first()
+            if user:
+                data["requires_password_change"] = user.password_change_required
+                data["permissions"] = [] if user.password_change_required else user.todas_permissoes
+                data["user"] = {
+                    "id": user.id,
+                    "nome": user.nome,
+                    "cpf": user.cpf,
+                    "email": user.email,
+                    "role_id": user.role_id,
+                    "role_nome": user.role.nome if user.role_id else None,
+                }
+        except Exception:
+            pass
+
+        response = Response(data, status=status.HTTP_200_OK)
+        if data.get("refresh"):
+            _set_refresh_cookie(response, data["refresh"])
+        return response
+
+
+class MedDocsLogoutView(APIView):
+    permission_classes = []
+    authentication_classes = []
+
+    def post(self, request):
+        refresh_token = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        if not refresh_token and isinstance(request.data, dict):
+            refresh_token = request.data.get("refresh")
+        if refresh_token:
+            try:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            except TokenError:
+                pass
+        response = Response({"detail": "Logout realizado com sucesso"})
+        _clear_refresh_cookie(response)
+        return response
+
+
+class SessionView(APIView):
+    permission_classes = [IsAuthenticated]
+    allow_password_change_pending = True
+
+    def get(self, request):
+        user: Usuario = request.user
+        return Response(
+            {
+                "token_type": "bearer",
+                "requires_password_change": user.password_change_required,
+                "permissions": [] if user.password_change_required else user.todas_permissoes,
+                "user": {
+                    "id": user.id,
+                    "nome": user.nome,
+                    "cpf": user.cpf,
+                    "email": user.email,
+                    "role_id": user.role_id,
+                    "role_nome": user.role.nome if user.role_id else None,
+                },
+            }
+        )
+
+
+class DefinirSenhaView(APIView):
+    permission_classes = [IsAuthenticated]
+    allow_password_change_pending = True
+
+    @transaction.atomic
+    def post(self, request):
+        user = Usuario.objects.select_for_update().get(pk=request.user.pk)
+        if not user.password_change_required:
+            raise ValidationError({"detail": "Troca de senha obrigatória não está pendente para este usuário."})
+
+        serializer = NovaSenhaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        nova_senha = serializer.validated_data["senha"]
+
+        if user.check_password(nova_senha):
+            raise ValidationError({"senha": "A nova senha deve ser diferente da senha temporária."})
+
+        user.set_password(nova_senha)
+        user.password_change_required = False
+        user.token_version += 1
+        user.save()
+        response = Response({"detail": "Senha definida. Entre com sua nova senha."})
+        _clear_refresh_cookie(response)
+        return response
+
+
+class PermissionViewSet(viewsets.ModelViewSet):
+    queryset = Permission.objects.all().order_by("id")
+    serializer_class = PermissionSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "permissao:ler",
+            "retrieve": "permissao:ler",
+            "create": "permissao:criar",
+            "partial_update": "permissao:atualizar",
+            "destroy": "permissao:excluir",
+        }
+        perm = action_map.get(self.action, "permissao:ler")
+        return [require_permission(perm)()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        descricao = self.request.query_params.get("descricao")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if descricao:
+            qs = qs.filter(descricao__icontains=descricao)
+        return qs
+
+
+class RoleViewSet(viewsets.ModelViewSet):
+    queryset = Role.objects.prefetch_related("permissoes").all().order_by("id")
+    serializer_class = RoleSerializer
+    http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "role:ler",
+            "retrieve": "role:ler",
+            "create": "role:criar",
+            "partial_update": "role:atualizar",
+            "permissoes": "role:atualizar",
+            "destroy": "role:excluir",
+        }
+        perm = action_map.get(self.action, "role:ler")
+        return [require_permission(perm)()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        return qs
+
+    def perform_destroy(self, instance: Role):
+        if Usuario.objects.filter(role=instance).exists():
+            raise ValidationError(
+                {"detail": "Não é possível deletar, pois existem usuários vinculados a este role."}
+            )
+        instance.delete()
+
+    @action(detail=True, methods=["put"], url_path="permissoes")
+    @transaction.atomic
+    def permissoes(self, request, pk=None):
+        role = self.get_object()
+        serializer = RolePermissoesUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ids = serializer.validated_data["permissoes_ids"]
+
+        permissoes = list(Permission.objects.filter(id__in=ids))
+        encontrados = {p.id for p in permissoes}
+        for pid in ids:
+            if pid not in encontrados:
+                return Response(
+                    {"detail": f"Permissão com ID {pid} não encontrada."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+        role.permissoes.set(permissoes)
+        return Response({"message": "Permissões atualizadas com sucesso"})
+
+
+class ConselhoViewSet(viewsets.ModelViewSet):
+    queryset = Conselho.objects.all().order_by("id")
+    serializer_class = ConselhoSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "conselho:ler",
+            "retrieve": "conselho:ler",
+            "create": "conselho:criar",
+            "partial_update": "conselho:atualizar",
+            "destroy": "conselho:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "conselho:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        return qs
+
+    def perform_destroy(self, instance: Conselho):
+        if instance.profissionais.exists():
+            raise ValidationError(
+                {"detail": "Não é possível excluir o conselho, pois existem profissionais vinculados."}
+            )
+        instance.delete()
+
+
+class EspecialidadeViewSet(viewsets.ModelViewSet):
+    queryset = Especialidade.objects.all().order_by("id")
+    serializer_class = EspecialidadeSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "especialidade:ler",
+            "retrieve": "especialidade:ler",
+            "create": "especialidade:criar",
+            "partial_update": "especialidade:atualizar",
+            "destroy": "especialidade:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "especialidade:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        ativo = self.request.query_params.get("ativo")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+    def perform_destroy(self, instance: Especialidade):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Não é possível excluir a especialidade, pois possui registros vinculados."}
+            ) from exc
+
+
+class ProfissionalViewSet(viewsets.ModelViewSet):
+    queryset = (
+        Profissional.objects.select_related("conselho")
+        .prefetch_related("especialidades_vinculadas__especialidade")
+        .all()
+        .order_by("id")
+    )
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action in {"create", "partial_update"}:
+            return ProfissionalWriteSerializer
+        return ProfissionalResponseSerializer
+
+    def get_permissions(self):
+        action_map = {
+            "list": "profissional:ler",
+            "retrieve": "profissional:ler",
+            "por_cpf": "profissional:ler",
+            "create": "profissional:criar",
+            "partial_update": "profissional:atualizar",
+            "destroy": "profissional:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "profissional:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        tipo = self.request.query_params.get("tipo_de_profissional")
+        nivel = self.request.query_params.get("nivel_profissional")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if tipo:
+            qs = qs.filter(tipo_de_profissional=tipo)
+        if nivel:
+            qs = qs.filter(nivel_profissional=nivel)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        if isinstance(request.data, dict) and request.data.get("usuario"):
+            if not request.user.has_meddocs_permission("usuario:criar"):
+                raise PermissionDenied("Permissão insuficiente. Requer: usuario:criar")
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        prof = serializer.save()
+        return Response(ProfissionalResponseSerializer(prof).data, status=status.HTTP_201_CREATED)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        prof = serializer.save()
+        return Response(ProfissionalResponseSerializer(prof).data)
+
+    @action(detail=False, methods=["get"], url_path=r"cpf/(?P<cpf>[^/]+)")
+    def por_cpf(self, request, cpf=None):
+        digits = "".join(filter(str.isdigit, str(cpf or "")))
+        prof = get_object_or_404(self.get_queryset(), cpf=digits)
+        return Response(ProfissionalResponseSerializer(prof).data)
+
+    def perform_destroy(self, instance: Profissional):
+        if hasattr(instance, "usuario") and instance.usuario is not None:
+            raise ValidationError(
+                {
+                    "detail": (
+                        "Não é possível excluir o profissional, pois o profissional possui um usuário de acesso. "
+                        "Para exclui-lo, exclua primeiro o usuário associado."
+                    )
+                }
+            )
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Não é possível excluir o profissional, pois existem registros clínicos vinculados."}
+            ) from exc
+
+
+class SetorViewSet(viewsets.ModelViewSet):
+    queryset = Setor.objects.all().order_by("id")
+    serializer_class = SetorSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "setor:ler",
+            "retrieve": "setor:ler",
+            "centros_custo": "setor:ler",
+            "create": "setor:criar",
+            "partial_update": "setor:atualizar",
+            "destroy": "setor:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "setor:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        ativo = self.request.query_params.get("ativo")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+    @action(detail=False, methods=["get"], url_path="centros-custo")
+    def centros_custo(self, request):
+        from apps.financeiro.models import CentroCusto
+
+        centros = CentroCusto.objects.filter(ativo=True).order_by("nome")
+        return Response([{"id": c.id, "nome": c.nome, "ativo": c.ativo} for c in centros])
+
+    def perform_destroy(self, instance: Setor):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Não é possível deletar, pois existem movimentações ou pedidos vinculados a este setor."}
+            ) from exc
+
+
+class UsuarioViewSet(viewsets.ModelViewSet):
+    queryset = (
+        Usuario.objects.select_related("role", "profissional__conselho")
+        .prefetch_related(
+            "role__permissoes",
+            "permissoes_diretas",
+            "profissional__especialidades_vinculadas__especialidade",
+        )
+        .all()
+        .order_by("id")
+    )
+    http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return UsuarioCreateSerializer
+        if self.action == "partial_update":
+            return UsuarioUpdateSerializer
+        return UsuarioResponseSerializer
+
+    def get_permissions(self):
+        if self.action == "me":
+            return [HasMedDocsPermission()]
+        action_map = {
+            "list": "usuario:ler",
+            "retrieve": "usuario:ler",
+            "create": "usuario:criar",
+            "partial_update": "usuario:atualizar",
+            "resetar_senha": "usuario:atualizar",
+            "permissoes": "permissao:atualizar",
+            "alterar_minha_senha": "usuario:alterar_senha",
+            "destroy": "usuario:excluir",
+        }
+        perm = action_map.get(self.action, "usuario:ler")
+        return [require_permission(perm)()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UsuarioResponseSerializer(user).data, status=status.HTTP_201_CREATED)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UsuarioResponseSerializer(user).data)
+
+    @action(detail=False, methods=["get"], url_path="me")
+    def me(self, request):
+        return Response(UsuarioResponseSerializer(request.user).data)
+
+    @action(detail=False, methods=["patch"], url_path="me/senha")
+    @transaction.atomic
+    def alterar_minha_senha(self, request):
+        serializer = AlterarSenhaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = Usuario.objects.select_for_update().get(pk=request.user.pk)
+
+        senha_atual = serializer.validated_data["senha_atual"]
+        nova_senha = serializer.validated_data["nova_senha"]
+
+        if not user.check_password(senha_atual):
+            raise ValidationError({"detail": "Senha atual incorreta."})
+
+        user.set_password(nova_senha)
+        user.token_version += 1
+        user.save()
+        return Response({"message": "Senha alterada com sucesso."})
+
+    @action(detail=True, methods=["post"], url_path="resetar-senha")
+    @transaction.atomic
+    def resetar_senha(self, request, pk=None):
+        actor: Usuario = request.user
+        if not actor.is_admin:
+            raise PermissionDenied("Apenas administradores podem resetar senhas.")
+
+        target = self.get_object()
+        if target.id == actor.id:
+            raise ValidationError({"detail": "Use Minha conta para alterar a própria senha."})
+
+        serializer = NovaSenhaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        nova_senha = serializer.validated_data["senha"]
+
+        if target.check_password(nova_senha):
+            raise ValidationError({"senha": "A senha temporária deve ser diferente da senha atual."})
+
+        target.set_password(nova_senha)
+        target.password_change_required = True
+        target.token_version += 1
+        target.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["put"], url_path="permissoes")
+    @transaction.atomic
+    def permissoes(self, request, pk=None):
+        target = self.get_object()
+        serializer = UsuarioPermissoesUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ids = serializer.validated_data["permissoes_ids"]
+
+        novas_permissoes = Permission.objects.filter(id__in=ids)
+        target.permissoes_diretas.set(novas_permissoes)
+        return Response({"message": "Permissões atualizadas com sucesso"})

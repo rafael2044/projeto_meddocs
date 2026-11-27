@@ -1,0 +1,1311 @@
+from datetime import datetime
+from django.db import transaction
+from django.db.models import Q
+from django.db.models.deletion import ProtectedError
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts.models import Especialidade, Profissional
+from apps.accounts.permissions import require_permission
+from apps.assistencial.models import (
+    CID,
+    Agendamento,
+    Atendimento,
+    AtendimentoExame,
+    AtendimentoProcedimento,
+    AtendimentoProduto,
+    Exame,
+    FichaExame,
+    FilaSenha,
+    Guiche,
+    LaudoExame,
+    ModalidadeAtendimento,
+    ModeloLaudo,
+    Paciente,
+    Pacote,
+    PacotePaciente,
+    Procedimento,
+    SalaAtendimento,
+    StatusAgendamento,
+    StatusAtendimento,
+    StatusFichaExame,
+    StatusSenha,
+    TipoExame,
+    TipoSenhaPrioridade,
+)
+from apps.assistencial.serializers import (
+    AgendamentoSerializer,
+    AgendamentoUpdateSerializer,
+    AtendimentoCreateSerializer,
+    AtendimentoResponseSerializer,
+    AtendimentoUpdateSerializer,
+    CIDSerializer,
+    ExameSerializer,
+    FichaExameCreateSerializer,
+    FichaExameResponseSerializer,
+    FichaExameUpdateSerializer,
+    FilaSenhaChamarSerializer,
+    FilaSenhaCreateSerializer,
+    FilaSenhaResponseSerializer,
+    GuicheSerializer,
+    LaudoExameSerializer,
+    ModeloLaudoSerializer,
+    PacienteListagemSerializer,
+    PacienteSerializer,
+    PacoteAtivoPacienteSerializer,
+    PacotePacienteSerializer,
+    PacotePacienteUpdateSerializer,
+    PacoteSerializer,
+    ProcedimentoSerializer,
+    SalaAtendimentoSerializer,
+    TipoExameSerializer,
+    gerar_num_ficha_unico,
+)
+from apps.assistencial.services import NotificacaoAgendamentoService
+from apps.core.pagination import MedDocsPagination
+from apps.core.services import get_config_valor
+
+
+class ConflictError(APIException):
+    status_code = 409
+    default_detail = "Conflito de estado na operação."
+    default_code = "conflict"
+
+
+class CIDViewSet(viewsets.ModelViewSet):
+    queryset = CID.objects.all().order_by("id")
+    serializer_class = CIDSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "cid:ler",
+            "retrieve": "cid:ler",
+            "create": "cid:criar",
+            "partial_update": "cid:atualizar",
+            "destroy": "cid:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "cid:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        descricao = self.request.query_params.get("descricao")
+        if descricao:
+            qs = qs.filter(Q(descricao__icontains=descricao) | Q(codigo__icontains=descricao))
+        return qs
+
+    def perform_destroy(self, instance: CID):
+        if instance.atendimentos.exists():
+            raise ValidationError({"detail": "Não é possível excluir CID vinculado a atendimentos."})
+        instance.delete()
+
+
+class TipoExameViewSet(viewsets.ModelViewSet):
+    queryset = TipoExame.objects.all().order_by("id")
+    serializer_class = TipoExameSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "tipo_exame:ler",
+            "retrieve": "tipo_exame:ler",
+            "create": "tipo_exame:criar",
+            "partial_update": "tipo_exame:atualizar",
+            "destroy": "tipo_exame:deletar",
+        }
+        return [require_permission(action_map.get(self.action, "tipo_exame:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        ativo = self.request.query_params.get("ativo")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+    def perform_destroy(self, instance: TipoExame):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError({"detail": "Não é possível excluir tipo de exame com registros vinculados."}) from exc
+
+
+class ExameViewSet(viewsets.ModelViewSet):
+    queryset = Exame.objects.all().order_by("id")
+    serializer_class = ExameSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "exame:ler",
+            "retrieve": "exame:ler",
+            "create": "exame:criar",
+            "partial_update": "exame:atualizar",
+            "destroy": "exame:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "exame:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        ativo = self.request.query_params.get("ativo")
+        tipo_exame_id = self.request.query_params.get("tipo_exame_id")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        if tipo_exame_id:
+            qs = qs.filter(tipo_exame_id=int(tipo_exame_id))
+        return qs
+
+    def perform_destroy(self, instance: Exame):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError({"detail": "Não é possível excluir exame com registros vinculados."}) from exc
+
+
+class ModeloLaudoViewSet(viewsets.ModelViewSet):
+    queryset = ModeloLaudo.objects.all().order_by("id")
+    serializer_class = ModeloLaudoSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "ficha_exame:ler",
+            "retrieve": "ficha_exame:ler",
+            "create": "ficha_exame:criar",
+            "partial_update": "ficha_exame:atualizar",
+            "destroy": "ficha_exame:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "ficha_exame:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        tipo_exame_id = self.request.query_params.get("tipo_exame_id")
+        ativo = self.request.query_params.get("ativo")
+        if tipo_exame_id:
+            qs = qs.filter(tipo_exame_id=int(tipo_exame_id))
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+
+class ProcedimentoViewSet(viewsets.ModelViewSet):
+    queryset = Procedimento.objects.all().order_by("id")
+    serializer_class = ProcedimentoSerializer
+    http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "procedimento:ler",
+            "retrieve": "procedimento:ler",
+            "create": "procedimento:criar",
+            "update": "procedimento:atualizar",
+            "partial_update": "procedimento:atualizar",
+            "destroy": "procedimento:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "procedimento:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        descricao = self.request.query_params.get("descricao")
+        ativo = self.request.query_params.get("ativo")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if descricao:
+            qs = qs.filter(descricao__icontains=descricao)
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+    def perform_destroy(self, instance: Procedimento):
+        if instance.atendimentos_vinculados.exists():
+            raise ValidationError({"detail": "Não é possível excluir procedimento vinculado a atendimentos."})
+        instance.delete()
+
+
+class PacoteViewSet(viewsets.ModelViewSet):
+    queryset = Pacote.objects.select_related("especialidade").all().order_by("id")
+    serializer_class = PacoteSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "pacote:ler",
+            "retrieve": "pacote:ler",
+            "create": "pacote:criar",
+            "partial_update": "pacote:atualizar",
+            "destroy": "pacote:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "pacote:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        especialidade_id = self.request.query_params.get("especialidade_id")
+        ativo = self.request.query_params.get("ativo")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if especialidade_id:
+            qs = qs.filter(especialidade_id=int(especialidade_id))
+        if ativo is not None:
+            qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        return qs
+
+    def perform_destroy(self, instance: Pacote):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError({"detail": "Não é possível excluir pacote vinculado a pacientes."}) from exc
+
+
+class PacienteViewSet(viewsets.ModelViewSet):
+    queryset = Paciente.objects.all().order_by("id")
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return PacienteListagemSerializer
+        return PacienteSerializer
+
+    def get_permissions(self):
+        action_map = {
+            "list": "paciente:ler",
+            "retrieve": "paciente:ler",
+            "por_cpf": "paciente:ler",
+            "pacotes_ativos": "paciente:ler",
+            "create": "paciente:criar",
+            "partial_update": "paciente:atualizar",
+            "destroy": "paciente:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "paciente:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        nome = self.request.query_params.get("nome")
+        cpf = self.request.query_params.get("cpf")
+        cartao_sus = self.request.query_params.get("cartao_sus")
+        data_nascimento = self.request.query_params.get("data_nascimento")
+        if nome:
+            qs = qs.filter(nome__icontains=nome)
+        if cpf:
+            digits = "".join(filter(str.isdigit, cpf))
+            qs = qs.filter(cpf__icontains=digits or cpf)
+        if cartao_sus:
+            qs = qs.filter(cartao_sus__icontains=cartao_sus)
+        if data_nascimento:
+            qs = qs.filter(data_nascimento=data_nascimento)
+        return qs
+
+    @action(detail=False, methods=["get"], url_path=r"cpf/(?P<cpf>[^/]+)")
+    def por_cpf(self, request, cpf=None):
+        digits = "".join(filter(str.isdigit, str(cpf or "")))
+        paciente = get_object_or_404(Paciente, cpf=digits)
+        return Response(PacienteSerializer(paciente).data)
+
+    @action(detail=True, methods=["get"], url_path="pacotes-ativos")
+    def pacotes_ativos(self, request, pk=None):
+        paciente = self.get_object()
+        pacotes = PacotePaciente.objects.select_related("pacote").filter(
+            paciente=paciente, ativo=True, sessoes_restantes__gt=0
+        )
+        return Response(PacoteAtivoPacienteSerializer(pacotes, many=True).data)
+
+    def perform_destroy(self, instance: Paciente):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Não é possível excluir paciente com registros clínicos ou pacotes vinculados."}
+            ) from exc
+
+
+class ProntuarioBuscarPacientesView(APIView):
+    permission_classes = [require_permission("paciente:ler")]
+
+    def get(self, request):
+        busca = (request.query_params.get("busca") or "").strip()
+        if not busca:
+            raise ValidationError({"busca": "Informe um termo de busca."})
+
+        q = Q(nome__icontains=busca) | Q(numero_prontuario__icontains=busca)
+        cpf_digits = busca.replace(".", "").replace("-", "")
+        if len(cpf_digits) == 11 and cpf_digits.isdigit():
+            q |= Q(cpf=cpf_digits)
+
+        qs = Paciente.objects.filter(q).order_by("nome", "id")
+        paginator = MedDocsPagination()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        dados = [
+            {
+                "id": p.id,
+                "nome": p.nome,
+                "numero_prontuario": p.numero_prontuario,
+                "data_nascimento": p.data_nascimento,
+            }
+            for p in page
+        ]
+        return paginator.get_paginated_response(dados)
+
+
+ABAS_PRONTUARIO = {
+    "atendimentos": ("Atendimentos", "atendimento:ler"),
+    "internacoes": ("Internações", "internacao:ler"),
+    "prescricoes": ("Prescrições", "prescricao:ler"),
+    "evolucoes": ("Evoluções", "evolucao:ler"),
+}
+
+
+class ProntuarioResumoView(APIView):
+    permission_classes = [require_permission("paciente:ler")]
+
+    def get(self, request, paciente_id: int):
+        paciente = get_object_or_404(Paciente, pk=paciente_id)
+        user = request.user
+        abas = [
+            {"id": tipo, "titulo": titulo}
+            for tipo, (titulo, perm) in ABAS_PRONTUARIO.items()
+            if user.has_meddocs_permission(perm)
+        ]
+        return Response(
+            {
+                "paciente": {
+                    "id": paciente.id,
+                    "nome": paciente.nome,
+                    "numero_prontuario": paciente.numero_prontuario,
+                    "data_nascimento": paciente.data_nascimento,
+                },
+                "abas": abas,
+            }
+        )
+
+
+class ProntuarioRegistrosView(APIView):
+    permission_classes = [require_permission("paciente:ler")]
+
+    def get(self, request, paciente_id: int, tipo: str):
+        aba = ABAS_PRONTUARIO.get(tipo)
+        if aba is None:
+            return Response({"detail": "Tipo de registro não encontrado."}, status=status.HTTP_404_NOT_FOUND)
+        if not request.user.has_meddocs_permission(aba[1]):
+            raise PermissionDenied(f"Permissão insuficiente. Requer: {aba[1]}")
+
+        get_object_or_404(Paciente, pk=paciente_id)
+        paginator = MedDocsPagination()
+
+        if tipo == "atendimentos":
+            qs = (
+                Atendimento.objects.select_related("profissional")
+                .filter(paciente_id=paciente_id)
+                .order_by("-criado_em", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": a.id,
+                    "data": a.criado_em,
+                    "ficha": a.num_ficha,
+                    "status": a.status,
+                    "profissional": a.profissional.nome if a.profissional else None,
+                    "descricao": None,
+                    "data_internacao": None,
+                    "enfermaria": None,
+                    "leito": None,
+                }
+                for a in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "internacoes":
+            from apps.internacao.models import Internacao
+
+            qs = (
+                Internacao.objects.select_related("profissional", "medico", "enfermaria", "leito")
+                .filter(paciente_id=paciente_id)
+                .order_by("-data_internacao", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": i.id,
+                    "data": i.data_internacao,
+                    "ficha": str(i.num_ficha),
+                    "status": i.status,
+                    "profissional": (i.medico.nome if i.medico else (i.profissional.nome if i.profissional else None)),
+                    "descricao": i.motivo_internacao,
+                    "data_internacao": i.data_internacao,
+                    "enfermaria": i.enfermaria.nome if i.enfermaria else None,
+                    "leito": i.leito.numero if i.leito else None,
+                }
+                for i in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "prescricoes":
+            from apps.internacao.models import Prescricao
+
+            qs = (
+                Prescricao.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                .filter(internacao__paciente_id=paciente_id)
+                .order_by("-criado_em", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": p.id,
+                    "data": p.criado_em,
+                    "ficha": str(p.internacao.num_ficha) if p.internacao else None,
+                    "status": p.status,
+                    "profissional": p.profissional.nome if p.profissional else None,
+                    "descricao": p.orientacoes_gerais,
+                    "data_internacao": p.internacao.data_internacao if p.internacao else None,
+                    "enfermaria": p.internacao.enfermaria.nome if p.internacao and p.internacao.enfermaria else None,
+                    "leito": p.internacao.leito.numero if p.internacao and p.internacao.leito else None,
+                }
+                for p in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "evolucoes":
+            from apps.internacao.models import Evolucao
+
+            qs = (
+                Evolucao.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                .filter(internacao__paciente_id=paciente_id)
+                .order_by("-data_evolucao", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": e.id,
+                    "data": e.data_evolucao,
+                    "ficha": str(e.internacao.num_ficha) if e.internacao else None,
+                    "status": e.tipo,
+                    "profissional": e.profissional.nome if e.profissional else None,
+                    "descricao": e.descricao_livre or e.avaliacao or e.subjetivo,
+                    "data_internacao": e.internacao.data_internacao if e.internacao else None,
+                    "enfermaria": e.internacao.enfermaria.nome if e.internacao and e.internacao.enfermaria else None,
+                    "leito": e.internacao.leito.numero if e.internacao and e.internacao.leito else None,
+                }
+                for e in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        page = paginator.paginate_queryset([], request, view=self)
+        return paginator.get_paginated_response([])
+
+
+class PacotePacienteViewSet(viewsets.ModelViewSet):
+    queryset = (
+        PacotePaciente.objects.select_related("pacote__especialidade", "paciente")
+        .prefetch_related("atendimentos")
+        .all()
+        .order_by("criado_em", "-ativo")
+    )
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action == "partial_update":
+            return PacotePacienteUpdateSerializer
+        return PacotePacienteSerializer
+
+    def get_permissions(self):
+        action_map = {
+            "list": "pacote_paciente:ler",
+            "retrieve": "pacote_paciente:ler",
+            "create": "pacote_paciente:criar",
+            "partial_update": "pacote_paciente:atualizar",
+            "desativar": "pacote_paciente:desativar",
+        }
+        return [require_permission(action_map.get(self.action, "pacote_paciente:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        cpf = self.request.query_params.get("cpf")
+        if cpf:
+            digits = "".join(filter(str.isdigit, cpf))
+            qs = qs.filter(paciente__cpf=digits or cpf)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        return Response(PacotePacienteSerializer(instance).data, status=status.HTTP_200_OK)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        return Response(PacotePacienteSerializer(instance).data)
+
+    @action(detail=False, methods=["patch"], url_path=r"desativar/(?P<pacote_paciente_id>\d+)")
+    def desativar(self, request, pacote_paciente_id=None):
+        pp = get_object_or_404(PacotePaciente, pk=pacote_paciente_id)
+        if not pp.ativo:
+            raise ValidationError({"detail": "Pacote paciente já desativado."})
+        pp.ativo = False
+        pp.save()
+        return Response(PacotePacienteSerializer(pp).data)
+
+
+class GuicheViewSet(viewsets.ModelViewSet):
+    queryset = Guiche.objects.all().order_by("id")
+    serializer_class = GuicheSerializer
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "guiche:ler",
+            "retrieve": "guiche:ler",
+            "create": "guiche:criar",
+            "partial_update": "guiche:atualizar",
+            "destroy": "guiche:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "guiche:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        ativo = self.request.query_params.get("ativo")
+        if ativo and ativo.lower() in {"true", "1"}:
+            qs = qs.filter(ativo=True)
+        return qs
+
+
+class SalaAtendimentoViewSet(viewsets.ModelViewSet):
+    queryset = SalaAtendimento.objects.all().order_by("nome")
+    serializer_class = SalaAtendimentoSerializer
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        if self.action in {"list", "retrieve"}:
+            return [IsAuthenticated()]
+        return [require_permission("atendimento:atualizar")()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        ativo = self.request.query_params.get("ativo")
+        if ativo and ativo.lower() in {"true", "1"}:
+            qs = qs.filter(ativo=True)
+        tipo = self.request.query_params.get("tipo")
+        if tipo:
+            qs = qs.filter(tipo=tipo.upper())
+        return qs
+
+
+class FilaSenhaViewSet(viewsets.ViewSet):
+    def get_permissions(self):
+        action_map = {
+            "list": "fila:ler",
+            "retrieve": "fila:ler",
+            "create": "fila:criar",
+            "chamar": "fila:chamar",
+            "cancelar": "fila:cancelar",
+            "resetar": "fila:resetar",
+        }
+        return [require_permission(action_map.get(self.action, "fila:ler"))()]
+
+    def _gerar_codigo(self, tipo_senha: str) -> str:
+        prefixo = "A" if tipo_senha == TipoSenhaPrioridade.NORMAL else "P"
+        hoje = timezone.localdate()
+        ultima = (
+            FilaSenha.objects.filter(tipo_senha=tipo_senha, criado_em__date=hoje)
+            .order_by("-id")
+            .first()
+        )
+        if ultima and "-" in ultima.codigo:
+            try:
+                novo_num = int(ultima.codigo.split("-")[1]) + 1
+            except (ValueError, IndexError):
+                novo_num = 1
+        else:
+            novo_num = 1
+        return f"{prefixo}-{str(novo_num).zfill(3)}"
+
+    @transaction.atomic
+    def create(self, request):
+        serializer = FilaSenhaCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        tipo = serializer.validated_data["tipo"]
+        tipo_senha = serializer.validated_data["tipo_senha"]
+        codigo = self._gerar_codigo(tipo_senha)
+        senha = FilaSenha.objects.create(codigo=codigo, tipo=tipo, tipo_senha=tipo_senha)
+        return Response(FilaSenhaResponseSerializer(senha).data, status=status.HTTP_201_CREATED)
+
+    def list(self, request):
+        hoje = timezone.localdate()
+        status_filtro = request.query_params.get("status")
+        tipo = request.query_params.get("tipo")
+        qs = FilaSenha.objects.select_related("guiche").filter(criado_em__date=hoje)
+        if status_filtro == "TODAS_HOJE":
+            qs = qs.order_by("-criado_em", "-id")
+        else:
+            qs = qs.filter(status__in=[StatusSenha.AGUARDANDO, StatusSenha.CHAMADA])
+            if tipo:
+                qs = qs.filter(tipo=tipo)
+            qs = qs.order_by("criado_em", "id")
+        return Response(FilaSenhaResponseSerializer(qs, many=True).data)
+
+    def retrieve(self, request, pk=None):
+        senha = get_object_or_404(FilaSenha.objects.select_related("guiche"), pk=pk)
+        return Response(FilaSenhaResponseSerializer(senha).data)
+
+    @action(detail=True, methods=["patch"], url_path="chamar")
+    @transaction.atomic
+    def chamar(self, request, pk=None):
+        senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=pk)
+        if senha.status not in {StatusSenha.AGUARDANDO, StatusSenha.CHAMADA}:
+            raise ValidationError({"detail": f"Senha não pode ser chamada. Status atual: {senha.status}"})
+
+        serializer = FilaSenhaChamarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        guiche = get_object_or_404(Guiche, pk=serializer.validated_data["guiche_id"])
+        if not guiche.ativo:
+            raise ValidationError({"detail": "Guichê inativo."})
+
+        senha.status = StatusSenha.CHAMADA
+        senha.guiche = guiche
+        senha.local = guiche.nome
+        senha.chamada_por = request.user
+        senha.chamada_em = timezone.now()
+        senha.save()
+        return Response(FilaSenhaResponseSerializer(senha).data)
+
+    @action(detail=True, methods=["patch"], url_path="cancelar")
+    @transaction.atomic
+    def cancelar(self, request, pk=None):
+        senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=pk)
+        if senha.status in {StatusSenha.ATENDIDA, StatusSenha.CANCELADA}:
+            raise ValidationError({"detail": f"Senha não pode ser cancelada. Status atual: {senha.status}"})
+        senha.status = StatusSenha.CANCELADA
+        senha.save()
+        return Response(FilaSenhaResponseSerializer(senha).data)
+
+    @action(detail=False, methods=["post"], url_path="resetar")
+    @transaction.atomic
+    def resetar(self, request):
+        hoje = timezone.localdate()
+        qs = FilaSenha.objects.filter(
+            criado_em__date=hoje,
+            status__in=[StatusSenha.AGUARDANDO, StatusSenha.CHAMADA],
+        )
+        canceladas = qs.update(status=StatusSenha.CANCELADA)
+        return Response({"mensagem": f"{canceladas} senhas canceladas.", "canceladas": canceladas})
+
+
+class AgendamentoViewSet(viewsets.ModelViewSet):
+    queryset = (
+        Agendamento.objects.select_related(
+            "paciente",
+            "profissional__conselho",
+            "especialidade",
+            "tipo_exame",
+            "exame",
+        )
+        .prefetch_related("profissional__especialidades_vinculadas__especialidade")
+        .all()
+        .order_by("-data_hora", "-id")
+    )
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action == "partial_update":
+            return AgendamentoUpdateSerializer
+        return AgendamentoSerializer
+
+    def get_permissions(self):
+        action_map = {
+            "list": "agendamento:ler",
+            "retrieve": "agendamento:ler",
+            "create": "agendamento:criar",
+            "partial_update": "agendamento:atualizar",
+            "atualizar_status": "agendamento:atualizar_status",
+            "cancelar": "agendamento:cancelar",
+        }
+        return [require_permission(action_map.get(self.action, "agendamento:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        data = self.request.query_params.get("data")
+        status_param = self.request.query_params.get("status")
+        especialidade_id = self.request.query_params.get("especialidade_id")
+        paciente_cpf = self.request.query_params.get("paciente_cpf")
+        profissional_id = self.request.query_params.get("profissional_id")
+
+        if data:
+            qs = qs.filter(data_hora__date=data)
+        if status_param:
+            qs = qs.filter(status__in=[s.strip() for s in status_param.split(",") if s.strip()])
+        if especialidade_id:
+            qs = qs.filter(especialidade_id=int(especialidade_id))
+        if paciente_cpf:
+            digits = "".join(filter(str.isdigit, paciente_cpf))
+            qs = qs.filter(paciente__cpf=digits or paciente_cpf)
+        if profissional_id:
+            qs = qs.filter(profissional_id=int(profissional_id))
+        return qs
+
+    def perform_create(self, serializer):
+        agendamento = serializer.save()
+        NotificacaoAgendamentoService.enviar_confirmacao(agendamento)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        return Response(AgendamentoSerializer(instance).data)
+
+    @action(detail=True, methods=["patch"], url_path="status")
+    def atualizar_status(self, request, pk=None):
+        agendamento = self.get_object()
+        novo_status = request.query_params.get("status") or request.data.get("status")
+        if novo_status not in StatusAgendamento.values:
+            raise ValidationError({"status": "Status de agendamento inválido."})
+        agendamento.status = novo_status
+        agendamento.save()
+        return Response(AgendamentoSerializer(agendamento).data)
+
+    @action(detail=True, methods=["patch"], url_path="cancelar")
+    @transaction.atomic
+    def cancelar(self, request, pk=None):
+        agendamento = self.get_object()
+        if agendamento.status == StatusAgendamento.CANCELADO:
+            raise ValidationError({"detail": "Este agendamento já se encontra cancelado."})
+        agendamento.status = StatusAgendamento.CANCELADO
+        agendamento.save()
+        NotificacaoAgendamentoService.enviar_cancelamento(agendamento)
+        return Response(AgendamentoSerializer(agendamento).data)
+
+
+class AtendimentoViewSet(viewsets.ModelViewSet):
+    queryset = (
+        Atendimento.objects.select_related(
+            "paciente",
+            "profissional__conselho",
+            "especialidade",
+            "agendamento",
+            "cid",
+            "senha__guiche",
+        )
+        .prefetch_related(
+            "profissional__especialidades_vinculadas__especialidade",
+            "exames_vinculados__exame",
+            "procedimentos_vinculados__procedimento",
+            "produtos_vinculados",
+        )
+        .all()
+        .order_by("-criado_em", "-id")
+    )
+    serializer_class = AtendimentoResponseSerializer
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "atendimento:ler",
+            "retrieve": "atendimento:ler",
+            "por_agendamento": "atendimento:ler",
+            "create": "atendimento:criar",
+            "partial_update": "atendimento:atualizar",
+            "atualizar_status": "atendimento:atualizar_status",
+        }
+        return [require_permission(action_map.get(self.action, "atendimento:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        paciente_id = self.request.query_params.get("paciente_id")
+        paciente_cpf = self.request.query_params.get("paciente_cpf")
+        profissional_id = self.request.query_params.get("profissional_id")
+        status_param = self.request.query_params.get("status")
+        num_ficha = self.request.query_params.get("num_ficha")
+
+        if paciente_id:
+            qs = qs.filter(paciente_id=int(paciente_id))
+        if paciente_cpf:
+            digits = "".join(filter(str.isdigit, paciente_cpf))
+            qs = qs.filter(paciente__cpf=digits or paciente_cpf)
+        if profissional_id:
+            qs = qs.filter(profissional_id=int(profissional_id))
+        if status_param:
+            qs = qs.filter(status__in=[s.strip() for s in status_param.split(",") if s.strip()])
+        if num_ficha:
+            qs = qs.filter(num_ficha=int(num_ficha))
+        return qs
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        serializer = AtendimentoCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        paciente = get_object_or_404(Paciente, pk=data["paciente_id"])
+        profissional = get_object_or_404(Profissional, pk=data["profissional_id"])
+        agendamento = None
+
+        if data.get("agendamento_id"):
+            agendamento = get_object_or_404(Agendamento, pk=data["agendamento_id"])
+            if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
+                raise ValidationError(
+                    {"detail": "Os dados de paciente ou profissional não correspondem ao agendamento original."}
+                )
+            if Atendimento.objects.filter(agendamento=agendamento).exists():
+                raise ValidationError({"detail": "Já existe um atendimento registrado para este agendamento."})
+            especialidade = agendamento.especialidade
+            agendamento.status = StatusAgendamento.REALIZADO
+            agendamento.save()
+        else:
+            if not data.get("especialidade_id"):
+                raise ValidationError({"detail": "Especialidade é obrigatória para atendimentos sem agendamento."})
+            especialidade = get_object_or_404(Especialidade, pk=data["especialidade_id"])
+
+        modalidade = data.get("modalidade", ModalidadeAtendimento.PARTICULAR)
+        pacote_paciente = None
+        if data.get("pacote_paciente_id"):
+            modalidade = ModalidadeAtendimento.PACOTE
+            pacote_paciente = get_object_or_404(
+                PacotePaciente.objects.select_for_update(),
+                pk=data["pacote_paciente_id"],
+            )
+            if not pacote_paciente.ativo:
+                raise ValidationError({"detail": "Pacote do paciente inativo."})
+            if pacote_paciente.sessoes_restantes <= 0:
+                raise ValidationError({"detail": "Pacote do paciente sem sessões restantes."})
+            pacote_paciente.sessoes_restantes -= 1
+            if pacote_paciente.sessoes_restantes == 0:
+                pacote_paciente.ativo = False
+            pacote_paciente.save()
+
+        senha = None
+        if data.get("senha_id"):
+            senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=data["senha_id"])
+            if senha.status != StatusSenha.CHAMADA:
+                raise ValidationError({"detail": "Senha precisa estar com status CHAMADA para ser vinculada."})
+
+        triagem_obrigatoria = get_config_valor("triagem_obrigatoria", "true").lower() != "false"
+        status_inicial = (
+            StatusAtendimento.AGUARDANDO_TRIAGEM
+            if triagem_obrigatoria
+            else StatusAtendimento.AGUARDANDO_ATENDIMENTO
+        )
+
+        atendimento = Atendimento.objects.create(
+            num_ficha=gerar_num_ficha_unico(Atendimento),
+            agendamento=agendamento,
+            paciente=paciente,
+            profissional=profissional,
+            especialidade=especialidade,
+            modalidade=modalidade,
+            valor=data.get("valor"),
+            pacote_paciente=pacote_paciente,
+            senha=senha,
+            status=status_inicial,
+        )
+
+        if senha:
+            senha.atendimento = atendimento
+            senha.status = StatusSenha.ATENDIDA
+            senha.save()
+
+        return Response(AtendimentoResponseSerializer(atendimento).data, status=status.HTTP_201_CREATED)
+
+    def _aplicar_update(self, atendimento: Atendimento, data: dict):
+        status_encerrados = {
+            StatusAtendimento.ATENDIMENTO_FINALIZADO,
+            StatusAtendimento.FATURAMENTO_PENDENTE,
+            StatusAtendimento.FATURAMENTO_FINALIZADO,
+        }
+        novo_status = data.get("status")
+        if novo_status is not None and atendimento.status in status_encerrados:
+            raise ConflictError("O status de uma ficha encerrada só pode ser alterado pelo faturamento.")
+
+        if data.get("pacote_paciente_id"):
+            pp = get_object_or_404(PacotePaciente.objects.select_for_update(), pk=data["pacote_paciente_id"])
+            if not pp.ativo:
+                raise ValidationError({"detail": "Pacote do paciente inativo."})
+            if pp.sessoes_restantes <= 0:
+                raise ValidationError({"detail": "Pacote do paciente sem sessões restantes."})
+            pp.sessoes_restantes -= 1
+            if pp.sessoes_restantes == 0:
+                pp.ativo = False
+            pp.save()
+            atendimento.pacote_paciente = pp
+
+        agora = timezone.now().replace(microsecond=0)
+        if novo_status == StatusAtendimento.EM_TRIAGEM:
+            data.setdefault("data_inicio_triagem", agora)
+        elif novo_status == StatusAtendimento.TRIAGEM_FINALIZADA:
+            data.setdefault("data_termino_triagem", agora)
+        elif novo_status == StatusAtendimento.EM_ATENDIMENTO:
+            data.setdefault("data_inicio", agora)
+        elif novo_status == StatusAtendimento.ATENDIMENTO_FINALIZADO:
+            if not data.get("data_termino") and not atendimento.data_termino:
+                data["data_termino"] = agora
+
+        if "cid_id" in data:
+            atendimento.cid = get_object_or_404(CID, pk=data.pop("cid_id")) if data["cid_id"] else None
+            data.pop("cid_id", None)
+
+        exames = data.pop("exames", None)
+        procedimentos = data.pop("procedimentos", None)
+        produtos = data.pop("produtos", None)
+        data.pop("pacote_paciente_id", None)
+
+        for attr, val in data.items():
+            setattr(atendimento, attr, val)
+        atendimento.save()
+
+        if exames is not None:
+            atendimento.exames_vinculados.all().delete()
+            for item in exames:
+                AtendimentoExame.objects.create(
+                    atendimento=atendimento,
+                    exame_id=item["exame_id"],
+                    observacoes=item.get("observacoes"),
+                )
+
+        if procedimentos is not None:
+            atendimento.procedimentos_vinculados.all().delete()
+            for item in procedimentos:
+                AtendimentoProcedimento.objects.create(
+                    atendimento=atendimento,
+                    procedimento_id=item["procedimento_id"],
+                    observacoes=item.get("observacoes"),
+                )
+
+        if produtos is not None:
+            atendimento.produtos_vinculados.all().delete()
+            for item in produtos:
+                AtendimentoProduto.objects.create(
+                    atendimento=atendimento,
+                    produto_id=item["produto_id"],
+                    dosagem=item["dosagem"],
+                    tipo_dosagem=item["tipo_dosagem"],
+                    via=item["via"],
+                    observacoes=item.get("observacoes"),
+                )
+
+        self._gerar_pedido_estoque_atendimento(atendimento)
+        return atendimento
+
+    def _obter_estoque_origem_produto(self, produto) -> int | None:
+        if produto.estoque_padrao_id:
+            return produto.estoque_padrao_id
+        from apps.estoque.models import SaldoEstoque
+
+        saldo = (
+            SaldoEstoque.objects.filter(produto_id=produto.id, quantidade__gt=0)
+            .order_by("-quantidade")
+            .first()
+        )
+        return saldo.estoque_id if saldo else None
+
+    def _gerar_pedido_estoque_atendimento(self, atendimento: Atendimento):
+        if atendimento.status not in {
+            StatusAtendimento.FATURAMENTO_PENDENTE,
+            StatusAtendimento.FATURAMENTO_FINALIZADO,
+            StatusAtendimento.ATENDIMENTO_FINALIZADO,
+        }:
+            return
+        from apps.estoque.models import PedidoEstoque
+        from apps.estoque.services import PedidoEstoqueService
+
+        if PedidoEstoque.objects.filter(atendimento_id=atendimento.id).exists():
+            return
+
+        itens_por_estoque: dict[int, list[dict]] = {}
+        for vinc in atendimento.produtos_vinculados.select_related("produto__medicamento").all():
+            estoque_origem_id = self._obter_estoque_origem_produto(vinc.produto)
+            if not estoque_origem_id:
+                continue
+            med = getattr(vinc.produto, "medicamento", None)
+            dosagem_obj = med.dosagens.first() if med else None
+            tipo_dosagem_id = dosagem_obj.tipo_dosagem_id if dosagem_obj else None
+
+            itens_por_estoque.setdefault(estoque_origem_id, []).append(
+                {
+                    "produto_id": vinc.produto_id,
+                    "quantidade_solicitada": 1,
+                    "tipo_dosagem_id": tipo_dosagem_id,
+                }
+            )
+
+        usuario_id = (
+            atendimento.profissional.usuario.id
+            if (atendimento.profissional and hasattr(atendimento.profissional, "usuario") and atendimento.profissional.usuario)
+            else self.request.user.id
+        )
+        nome_pac = atendimento.paciente.nome if atendimento.paciente_id else "Não informado"
+        nome_prof = atendimento.profissional.nome if atendimento.profissional_id else "Não informado"
+
+        for estoque_id, itens in itens_por_estoque.items():
+            PedidoEstoqueService.criar_pedido(
+                {
+                    "atendimento_id": atendimento.id,
+                    "estoque_origem_id": estoque_id,
+                    "setor_id": None,
+                    "observacao": (
+                        f"Pedido de medicação automático - Num. Ficha: {atendimento.id} - "
+                        f"Paciente: {nome_pac} - Médico Solicitante: {nome_prof}"
+                    ),
+                    "itens": itens,
+                },
+                usuario_id=usuario_id,
+            )
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs):
+        atendimento = self.get_object()
+        serializer = AtendimentoUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        atendimento = self._aplicar_update(atendimento, dict(serializer.validated_data))
+        return Response(AtendimentoResponseSerializer(atendimento).data)
+
+    @action(detail=True, methods=["patch"], url_path="status")
+    @transaction.atomic
+    def atualizar_status(self, request, pk=None):
+        atendimento = self.get_object()
+        serializer = AtendimentoUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        novo_status = serializer.validated_data.get("status")
+        permitidos = {
+            StatusAtendimento.EM_TRIAGEM,
+            StatusAtendimento.TRIAGEM_FINALIZADA,
+            StatusAtendimento.EM_ATENDIMENTO,
+            StatusAtendimento.ATENDIMENTO_FINALIZADO,
+        }
+        if novo_status not in permitidos:
+            raise ValidationError({"status": "Status de atendimento inválido."})
+        atendimento = self._aplicar_update(atendimento, dict(serializer.validated_data))
+        return Response(AtendimentoResponseSerializer(atendimento).data)
+
+    @action(detail=False, methods=["get"], url_path=r"agendamento/(?P<agendamento_id>\d+)")
+    def por_agendamento(self, request, agendamento_id=None):
+        atendimento = self.get_queryset().filter(agendamento_id=agendamento_id).first()
+        if not atendimento:
+            return Response(
+                {"detail": "Atendimento não encontrado. O Profissional precisa iniciar a consulta na fila primeiro."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(AtendimentoResponseSerializer(atendimento).data)
+
+
+class FichaExameViewSet(viewsets.ModelViewSet):
+    queryset = (
+        FichaExame.objects.select_related(
+            "paciente",
+            "profissional__conselho",
+            "especialidade",
+            "agendamento",
+            "tipo_exame",
+            "exame",
+            "senha__guiche",
+        )
+        .prefetch_related(
+            "profissional__especialidades_vinculadas__especialidade",
+            "laudos__profissional__conselho",
+        )
+        .all()
+        .order_by("-criado_em", "-id")
+    )
+    serializer_class = FichaExameResponseSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        action_map = {
+            "list": "ficha_exame:ler",
+            "retrieve": "ficha_exame:ler",
+            "por_agendamento": "ficha_exame:ler",
+            "create": "ficha_exame:criar",
+            "partial_update": "ficha_exame:atualizar",
+            "atualizar_status": "ficha_exame:status",
+            "laudos": "laudo:criar" if self.request.method == "POST" else "laudo:ler",
+        }
+        return [require_permission(action_map.get(self.action, "ficha_exame:ler"))()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        paciente_id = self.request.query_params.get("paciente_id")
+        profissional_id = self.request.query_params.get("profissional_id")
+        status_param = self.request.query_params.get("status")
+        tipo_exame_id = self.request.query_params.get("tipo_exame_id")
+        num_ficha = self.request.query_params.get("num_ficha")
+
+        if paciente_id:
+            qs = qs.filter(paciente_id=int(paciente_id))
+        if profissional_id:
+            qs = qs.filter(profissional_id=int(profissional_id))
+        if status_param:
+            qs = qs.filter(status__in=[s.strip() for s in status_param.split(",") if s.strip()])
+        if tipo_exame_id:
+            qs = qs.filter(tipo_exame_id=int(tipo_exame_id))
+        if num_ficha:
+            qs = qs.filter(num_ficha=int(num_ficha))
+        return qs
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        serializer = FichaExameCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        paciente = get_object_or_404(Paciente, pk=data["paciente_id"])
+        profissional = get_object_or_404(Profissional, pk=data["profissional_id"])
+        tipo_exame = get_object_or_404(TipoExame, pk=data["tipo_exame_id"])
+        exame = get_object_or_404(Exame, pk=data["exame_id"])
+        agendamento = None
+
+        if data.get("agendamento_id"):
+            agendamento = get_object_or_404(Agendamento, pk=data["agendamento_id"])
+            if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
+                raise ValidationError({"detail": "Dados de paciente ou profissional não correspondem ao agendamento."})
+            if FichaExame.objects.filter(agendamento=agendamento).exists():
+                raise ValidationError({"detail": "Já existe uma ficha de exame para este agendamento."})
+            especialidade = agendamento.especialidade
+            agendamento.status = StatusAgendamento.REALIZADO
+            agendamento.save()
+        else:
+            if not data.get("especialidade_id"):
+                raise ValidationError({"detail": "Especialidade é obrigatória para exames sem agendamento."})
+            especialidade = get_object_or_404(Especialidade, pk=data["especialidade_id"])
+
+        senha = None
+        if data.get("senha_id"):
+            senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=data["senha_id"])
+            if senha.status != StatusSenha.CHAMADA:
+                raise ValidationError({"detail": "Senha precisa estar com status CHAMADA para ser vinculada."})
+
+        ficha = FichaExame.objects.create(
+            num_ficha=gerar_num_ficha_unico(FichaExame),
+            agendamento=agendamento,
+            paciente=paciente,
+            profissional=profissional,
+            especialidade=especialidade,
+            tipo_exame=tipo_exame,
+            exame=exame,
+            modalidade=data.get("modalidade"),
+            valor=data.get("valor"),
+            observacoes=data.get("observacoes"),
+            indicacao_clinica=data.get("indicacao_clinica"),
+            senha=senha,
+        )
+
+        if senha:
+            senha.ficha_exame = ficha
+            senha.status = StatusSenha.ATENDIDA
+            senha.save()
+
+        return Response(FichaExameResponseSerializer(ficha).data, status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs):
+        ficha = self.get_object()
+        serializer = FichaExameUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+
+        if "tipo_exame_id" in data:
+            ficha.tipo_exame = get_object_or_404(TipoExame, pk=data.pop("tipo_exame_id"))
+        if "exame_id" in data:
+            ficha.exame = get_object_or_404(Exame, pk=data.pop("exame_id"))
+        for attr, val in data.items():
+            setattr(ficha, attr, val)
+        ficha.save()
+        return Response(FichaExameResponseSerializer(ficha).data)
+
+    @action(detail=True, methods=["patch"], url_path="status")
+    @transaction.atomic
+    def atualizar_status(self, request, pk=None):
+        ficha = self.get_object()
+        serializer = FichaExameUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        novo_status = serializer.validated_data.get("status")
+
+        agora = timezone.now().replace(microsecond=0)
+        if novo_status == StatusFichaExame.EM_ANDAMENTO:
+            ficha.data_inicio_exame = agora
+        elif novo_status == StatusFichaExame.FINALIZADA:
+            ficha.data_finalizacao = agora
+        elif novo_status == StatusFichaExame.CANCELADA:
+            pass
+        else:
+            raise ValidationError({"status": "Status inválido para transição."})
+
+        ficha.status = novo_status
+        ficha.save()
+        return Response(FichaExameResponseSerializer(ficha).data)
+
+    @action(detail=False, methods=["get"], url_path=r"agendamento/(?P<agendamento_id>\d+)")
+    def por_agendamento(self, request, agendamento_id=None):
+        ficha = self.get_queryset().filter(agendamento_id=agendamento_id).first()
+        if not ficha:
+            return Response(
+                {"detail": "Ficha não encontrada para este agendamento."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(FichaExameResponseSerializer(ficha).data)
+
+    @action(detail=True, methods=["get", "post"], url_path="laudos")
+    @transaction.atomic
+    def laudos(self, request, pk=None):
+        ficha = self.get_object()
+        if request.method == "GET":
+            laudos = ficha.laudos.select_related("profissional__conselho").all()
+            return Response(LaudoExameSerializer(laudos, many=True).data)
+
+        if ficha.status == StatusFichaExame.CANCELADA:
+            raise ValidationError({"detail": "Não é possível criar laudo para ficha cancelada."})
+
+        serializer = LaudoExameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        laudo = LaudoExame.objects.create(
+            ficha_exame=ficha,
+            profissional=serializer.validated_data["profissional"],
+            conteudo=serializer.validated_data.get("conteudo"),
+        )
+        ficha.status = StatusFichaExame.LAUDO_EMITIDO
+        ficha.save()
+        return Response(LaudoExameSerializer(laudo).data, status=status.HTTP_201_CREATED)
+
+
+class LaudoExameDetailView(APIView):
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [require_permission("laudo:ler")()]
+        if self.request.method == "PATCH":
+            return [require_permission("laudo:atualizar")()]
+        return [require_permission("laudo:excluir")()]
+
+    def get(self, request, laudo_id: int):
+        laudo = get_object_or_404(LaudoExame.objects.select_related("profissional__conselho"), pk=laudo_id)
+        return Response(LaudoExameSerializer(laudo).data)
+
+    @transaction.atomic
+    def patch(self, request, laudo_id: int):
+        laudo = get_object_or_404(LaudoExame.objects.select_related("profissional__conselho"), pk=laudo_id)
+        if "conteudo" in request.data:
+            laudo.conteudo = request.data.get("conteudo")
+            laudo.save()
+        return Response(LaudoExameSerializer(laudo).data)
+
+    @transaction.atomic
+    def delete(self, request, laudo_id: int):
+        laudo = get_object_or_404(LaudoExame.objects.select_related("ficha_exame"), pk=laudo_id)
+        ficha = laudo.ficha_exame
+        laudo.delete()
+        if ficha and ficha.status == StatusFichaExame.LAUDO_EMITIDO and not ficha.laudos.exists():
+            ficha.status = StatusFichaExame.EM_ANDAMENTO
+            ficha.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)

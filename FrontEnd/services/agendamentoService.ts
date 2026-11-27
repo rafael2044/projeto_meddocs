@@ -1,0 +1,40 @@
+import { api } from './api';
+import { Agendamento, AgendamentoFormData } from '@/types/assistencial/agendamento';
+import { PaginatedResponse } from '@/types/core/paginacao';
+
+export const agendamentoService = {
+  listar: async (
+    skip = 0, limit = 10,
+    data?: string, status?: string, especialidade_id?: number, paciente_cpf?: string, profissional_id?: number
+  ): Promise<PaginatedResponse<Agendamento>> => {
+    const response = await api.get('/api/v1/agendamentos/', {
+      params: {
+        skip, limit, data, status,
+        especialidade_id: especialidade_id === 0 ? undefined : especialidade_id,
+        paciente_cpf: paciente_cpf || undefined,
+        profissional_id: profissional_id || undefined
+      }
+    });
+    return response.data;
+  },
+
+  obterPorId: async (id: number): Promise<Agendamento> => {
+    const response = await api.get(`/api/v1/agendamentos/${id}`);
+    return response.data;
+  },
+
+  criar: async (dados: AgendamentoFormData): Promise<Agendamento> => {
+    const response = await api.post('/api/v1/agendamentos/', dados);
+    return response.data;
+  },
+
+  atualizar: async (id: number, dados: Partial<AgendamentoFormData>): Promise<Agendamento> => {
+    const response = await api.patch(`/api/v1/agendamentos/${id}`, dados);
+    return response.data;
+  },
+  cancelar: async (id: number): Promise<Agendamento> => {
+    // Note que não enviamos nenhum 'dados' como segundo parâmetro, apenas chamamos a rota
+    const response = await api.patch(`/api/v1/agendamentos/${id}/cancelar`);
+    return response.data;
+  }
+};

@@ -1,0 +1,142 @@
+'use client';
+
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
+import { authService } from '@/services/authService';
+import { clearAccessToken, getAccessToken, saveSession } from '@/services/api';
+import { AuthResponse, JWTPayload, User } from '@/types/accounts/auth';
+import { SessionExpiredModal } from '@/components/SessionExpiredModal';
+
+type AuthContextType = {
+  isAuthenticated: boolean;
+  identityNome: string | null;
+  user: User | null;
+  permissions: string[];
+  requiresPasswordChange: boolean;
+  definePassword: (password: string) => Promise<void>;
+  isLoading: boolean;
+  isSessionExpired: boolean;
+  signIn: (identificador: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+const AuthContext = createContext({} as AuthContextType);
+let restoration: Promise<AuthResponse> | null = null;
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<AuthResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    let cancelled = false;
+    const update = (event: Event) => {
+      setSession((event as CustomEvent<AuthResponse>).detail);
+      setIsSessionExpired(false);
+    };
+    const expired = () => {
+      setSession(null);
+      setIsSessionExpired(true);
+    };
+    window.addEventListener('auth-session-updated', update);
+    window.addEventListener('session-expired', expired);
+
+    const hasToken = !!getAccessToken();
+    restoration ??= (hasToken ? authService.session() : authService.refresh()).finally(() => {
+      restoration = null;
+    });
+    restoration
+      .then((data) => {
+        if (!cancelled) {
+          saveSession(data);
+          setSession(data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          clearAccessToken();
+          setSession(null);
+          setIsSessionExpired(false);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('auth-session-updated', update);
+      window.removeEventListener('session-expired', expired);
+    };
+  }, []);
+
+  async function signIn(identificador: string, password: string) {
+    if (restoration) await restoration.catch(() => undefined);
+    const data = await authService.login(identificador, password);
+    saveSession(data);
+    setSession(data);
+    setIsSessionExpired(false);
+    if (data.requires_password_change) return;
+    router.push('/dashboard');
+  }
+
+  async function definePassword(password: string) {
+    await authService.definePassword(password);
+    clearAccessToken();
+    setSession(null);
+  }
+
+  async function signOut() {
+    try {
+      await authService.logout();
+    } finally {
+      clearAccessToken();
+      setSession(null);
+      setIsSessionExpired(false);
+      window.location.assign('/login');
+    }
+  }
+
+  let decoded: JWTPayload | null = null;
+  if (session?.access_token) {
+    try {
+      decoded = jwtDecode<JWTPayload>(session.access_token);
+    } catch {
+      decoded = null;
+    }
+  }
+
+  const user: User | null = session?.user
+    ? session.user
+    : decoded
+      ? {
+          nome: decoded.nome,
+          role_id: decoded.role_id,
+          role_nome: decoded.role_nome,
+        }
+      : null;
+
+  return (
+    <AuthContext.Provider
+      value={{
+        isAuthenticated: !!session && !session.requires_password_change,
+        identityNome: user?.nome || decoded?.nome || null,
+        user,
+        permissions: session?.permissions || [],
+        requiresPasswordChange: session?.requires_password_change || false,
+        definePassword,
+        isLoading,
+        isSessionExpired,
+        signIn,
+        signOut,
+      }}
+    >
+      {children}
+      <SessionExpiredModal isOpen={isSessionExpired} />
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
