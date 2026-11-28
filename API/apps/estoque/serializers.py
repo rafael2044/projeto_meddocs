@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from django.db.models import Sum
 from rest_framework import serializers
 
 from apps.estoque.models import (
@@ -679,6 +680,7 @@ class DevolucaoItemInputSerializer(serializers.Serializer):
 
 class DevolucaoCreateSerializer(serializers.Serializer):
     itens = DevolucaoItemInputSerializer(many=True)
+    observacao = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=500)
 
 
 class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
@@ -764,6 +766,7 @@ class MovimentacaoEstoqueDetalheSerializer(serializers.ModelSerializer):
             "internacao_id",
             "atendimento_id",
             "prescricao_id",
+            "observacao",
             "usuario_id",
             "criado_em",
             "atualizado_em",
@@ -853,6 +856,7 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
     tipo_dosagem = serializers.SerializerMethodField()
     tratamento_dia = serializers.SerializerMethodField()
     tratamento_duracao = serializers.SerializerMethodField()
+    quantidade_devolvida = serializers.SerializerMethodField()
 
     class Meta:
         model = PedidoEstoqueItem
@@ -870,6 +874,7 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "quantidade_solicitada",
             "quantidade_liberada",
             "quantidade_atendida",
+            "quantidade_devolvida",
             "lote_id",
             "tipo_dosagem_id",
             "dose_solicitada",
@@ -888,6 +893,29 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
     def get_tratamento_duracao(self, obj):
         trat = self._get_tratamento(obj)
         return trat.duracao_prevista_dias if trat else None
+
+    def get_quantidade_devolvida(self, obj):
+        from django.db.models import Q
+
+        filtro_origem = Q(movimentacao_origem_item__pedido_item_id=obj.id)
+        if obj.pedido_id and obj.pedido and obj.pedido.codigo_pedido:
+            q_fallback = Q(
+                movimentacao_origem_item__pedido_item_id__isnull=True,
+                movimentacao_origem_item__movimentacao__codigo_pedido=obj.pedido.codigo_pedido,
+                produto_id=obj.produto_id,
+            )
+            if obj.lote_id:
+                q_fallback &= Q(lote_id=obj.lote_id)
+            filtro_origem |= q_fallback
+
+        total = (
+            MovimentacaoEstoqueItem.objects.filter(
+                filtro_origem,
+                movimentacao__tipo=TipoMovimentacao.DEVOLUCAO,
+            ).aggregate(total=Sum("quantidade"))["total"]
+            or Decimal("0")
+        )
+        return float(total)
 
     def _get_tratamento(self, obj):
         if not obj.tratamento_id:

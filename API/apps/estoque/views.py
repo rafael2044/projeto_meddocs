@@ -985,6 +985,7 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
             mov = MovimentacaoEstoqueService.create_devolucao(
                 serializer.validated_data["itens"],
                 usuario_id=request.user.id,
+                observacao=serializer.validated_data.get("observacao"),
             )
             return Response(MovimentacaoEstoqueDetalheSerializer(mov).data, status=status.HTTP_201_CREATED)
 
@@ -1248,6 +1249,150 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
         pedido.status = StatusPedido.CANCELADO
         pedido.save()
         return Response(PedidoEstoqueDetalheSerializer(pedido).data)
+
+    @action(detail=True, methods=["get"], url_path="itens-devolucao")
+    def itens_devolucao(self, request, pk=None):
+        self._check_acesso_pedido(request, "ler")
+        pedido = get_object_or_404(self.get_queryset(), pk=pk)
+        if pedido.status not in {StatusPedido.ATENDIDO, StatusPedido.PARCIALMENTE_ATENDIDO}:
+            raise ValidationError(
+                {"detail": "Somente pedidos já atendidos ou parcialmente atendidos podem ter devolução."}
+            )
+
+        itens_saida = list(
+            MovimentacaoEstoqueItem.objects.select_related(
+                "movimentacao",
+                "produto",
+                "produto__unidade",
+                "produto__unidade_dispensacao_rel",
+                "lote",
+                "estoque_origem",
+                "estoque_destino",
+            )
+            .filter(
+                Q(pedido_item__pedido_id=pedido.id) | Q(movimentacao__codigo_pedido=pedido.codigo_pedido),
+                movimentacao__tipo__in=[TipoMovimentacao.SAIDA, TipoMovimentacao.TRANSFERENCIA],
+            )
+            .order_by("movimentacao__data_movimentacao", "id")
+        )
+
+        origem_ids = [item.id for item in itens_saida]
+        retornos = (
+            MovimentacaoEstoqueItem.objects.filter(movimentacao_origem_item_id__in=origem_ids)
+            .values("movimentacao_origem_item_id")
+            .annotate(total=Sum("quantidade"))
+        )
+        ja_devolvido = {r["movimentacao_origem_item_id"]: (r["total"] or Decimal("0")) for r in retornos}
+
+        itens_fmt = []
+        for item in itens_saida:
+            qtd_disp = item.quantidade or Decimal("0")
+            qtd_dev = ja_devolvido.get(item.id, Decimal("0"))
+            qtd_avail = max(Decimal("0"), qtd_disp - qtd_dev)
+            unidade_sigla = (
+                item.produto.unidade_dispensacao_rel.sigla
+                if item.produto_id and item.produto.unidade_dispensacao_rel_id
+                else (item.produto.unidade.sigla if item.produto_id and item.produto.unidade_id else "UN")
+            )
+            itens_fmt.append(
+                {
+                    "movimentacao_origem_id": item.id,
+                    "data_dispensacao": (
+                        item.movimentacao.data_movimentacao.isoformat()
+                        if item.movimentacao and item.movimentacao.data_movimentacao
+                        else None
+                    ),
+                    "produto_id": item.produto_id,
+                    "produto_nome": item.produto.nome if item.produto_id else "",
+                    "unidade_sigla": unidade_sigla,
+                    "lote_id": item.lote_id,
+                    "numero_lote": item.lote.numero_lote if item.lote_id else None,
+                    "data_validade": (
+                        item.lote.data_validade.isoformat()
+                        if item.lote_id and item.lote.data_validade
+                        else None
+                    ),
+                    "estoque_id": item.estoque_origem_id,
+                    "estoque_nome": item.estoque_origem.nome if item.estoque_origem_id else None,
+                    "estoque_solicitante_id": item.estoque_destino_id,
+                    "estoque_solicitante_nome": item.estoque_destino.nome if item.estoque_destino_id else None,
+                    "quantidade_dispensada": float(qtd_disp),
+                    "quantidade_devolvida": float(qtd_dev),
+                    "quantidade_disponivel": float(qtd_avail),
+                }
+            )
+
+        movs_dev = list(
+            MovimentacaoEstoque.objects.select_related("usuario")
+            .prefetch_related("itens__produto")
+            .filter(
+                tipo=TipoMovimentacao.DEVOLUCAO,
+                itens__movimentacao_origem_item_id__in=origem_ids,
+            )
+            .distinct()
+            .order_by("-data_movimentacao", "-id")
+        )
+        devolucoes_fmt = [
+            {
+                "id": m.id,
+                "codigo_pedido": m.codigo_pedido,
+                "data_movimentacao": m.data_movimentacao.isoformat() if m.data_movimentacao else None,
+                "usuario_nome": m.usuario.nome if m.usuario_id else None,
+                "observacao": m.observacao,
+                "itens": [
+                    {
+                        "produto_nome": it.produto.nome if it.produto_id else "",
+                        "quantidade": float(it.quantidade or 0),
+                    }
+                    for it in m.itens.all()
+                ],
+            }
+            for m in movs_dev
+        ]
+
+        return Response(
+            {
+                "pedido_id": pedido.id,
+                "codigo_pedido": pedido.codigo_pedido,
+                "tipo_pedido": pedido.tipo_pedido,
+                "prescricao_id": pedido.prescricao_id,
+                "itens": itens_fmt,
+                "devolucoes": devolucoes_fmt,
+            }
+        )
+
+    @action(detail=True, methods=["post"], url_path="devolver")
+    @transaction.atomic
+    def devolver(self, request, pk=None):
+        self._check_acesso_pedido(request, "devolver")
+        pedido = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
+        if pedido.status not in {StatusPedido.ATENDIDO, StatusPedido.PARCIALMENTE_ATENDIDO}:
+            raise ValidationError(
+                {"detail": "Somente pedidos já atendidos ou parcialmente atendidos podem ter devolução."}
+            )
+
+        serializer = DevolucaoCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        itens_in = serializer.validated_data["itens"]
+
+        origem_validos = set(
+            MovimentacaoEstoqueItem.objects.filter(
+                Q(pedido_item__pedido_id=pedido.id) | Q(movimentacao__codigo_pedido=pedido.codigo_pedido),
+                movimentacao__tipo__in=[TipoMovimentacao.SAIDA, TipoMovimentacao.TRANSFERENCIA],
+            ).values_list("id", flat=True)
+        )
+        invalidos = [it["movimentacao_origem_id"] for it in itens_in if it["movimentacao_origem_id"] not in origem_validos]
+        if invalidos:
+            raise ValidationError(
+                {"detail": "Um ou mais itens informados não pertencem a este pedido."}
+            )
+
+        mov = MovimentacaoEstoqueService.create_devolucao(
+            itens_in,
+            usuario_id=request.user.id,
+            observacao=serializer.validated_data.get("observacao"),
+        )
+        return Response(MovimentacaoEstoqueDetalheSerializer(mov).data, status=status.HTTP_201_CREATED)
 
 
 class ValidarItemPedidoView(APIView):

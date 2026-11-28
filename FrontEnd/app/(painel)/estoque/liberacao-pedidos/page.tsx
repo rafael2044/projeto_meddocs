@@ -36,6 +36,9 @@ const PedidoEstoqueViewModal = dynamic(() =>
 const EspelhoPedidoEstoqueModal = dynamic(() =>
   import('@/components/pedido/EspelhoPedidoEstoqueModal').then((m) => m.EspelhoPedidoEstoqueModal)
 );
+const DevolucaoPedidoEstoqueModal = dynamic(() =>
+  import('@/components/pedido/DevolucaoPedidoEstoqueModal').then((m) => m.DevolucaoPedidoEstoqueModal)
+);
 const InfoModal = dynamic(() => import('@/components/InfoModal').then((m) => m.InfoModal));
 
 const LIMIT = 10;
@@ -67,6 +70,11 @@ export default function BaixaPedidosEstoquePage() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [pedidoParaCancelar, setPedidoParaCancelar] = useState<PedidoEstoque | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [devolucaoModal, setDevolucaoModal] = useState<{
+    pedidoId: number;
+    codigoPedido: string;
+    subtitulo?: string;
+  } | null>(null);
 
   useEffect(() => {
     async function carregarSetores() {
@@ -770,6 +778,32 @@ export default function BaixaPedidosEstoquePage() {
                           >
                             <Icon icon="lucide:printer" width={16} height={16} />
                           </IconButton>
+                          {(pedido.status === StatusPedido.ATENDIDO ||
+                            pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
+                            <Can permission="pedido_estoque:devolver">
+                              <IconButton
+                                type="button"
+                                aria-label="Devolução ao estoque"
+                                title="Devolução ao estoque"
+                                variant="ghost"
+                                size="sm"
+                                rounded="xl"
+                                color={{ base: 'amber.600', _dark: 'amber.400' }}
+                                _hover={{ bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.25)' } }}
+                                onClick={() =>
+                                  setDevolucaoModal({
+                                    pedidoId: pedido.id,
+                                    codigoPedido: pedido.codigo_pedido,
+                                    subtitulo: pedido.setor?.nome
+                                      ? `Setor solicitante: ${pedido.setor.nome}`
+                                      : undefined,
+                                  })
+                                }
+                              >
+                                <Icon icon="lucide:undo-2" width={16} height={16} />
+                              </IconButton>
+                            </Can>
+                          )}
                           {(pedido.status === StatusPedido.PENDENTE ||
                             pedido.status === StatusPedido.VALIDADO ||
                             pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
@@ -856,6 +890,18 @@ export default function BaixaPedidosEstoquePage() {
 
       {isPrintModalOpen && (
         <EspelhoPedidoEstoqueModal isOpen onClose={handleCloseModals} pedido={pedidoSelecionado} />
+      )}
+
+      {devolucaoModal && (
+        <DevolucaoPedidoEstoqueModal
+          isOpen
+          entreEstoques={false}
+          onClose={() => setDevolucaoModal(null)}
+          onSuccess={() => carregarPedidos()}
+          pedidoId={devolucaoModal.pedidoId}
+          codigoPedido={devolucaoModal.codigoPedido}
+          subtitulo={devolucaoModal.subtitulo}
+        />
       )}
 
       {isCancelModalOpen && (

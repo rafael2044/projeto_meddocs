@@ -307,6 +307,8 @@ class MovimentacaoEstoqueService:
         elif tipo_mov == TipoMovimentacao.DEVOLUCAO:
             if not item.estoque_destino_id:
                 raise ValidationError({"detail": "Almoxarifado de destino obrigatório para DEVOLUÇÃO."})
+            if item.estoque_origem_id:
+                SaldoEstoqueService.remover(item.estoque_origem_id, item.produto_id, item.lote_id, qtd_estoque)
             SaldoEstoqueService.adicionar_com_custo(
                 item.estoque_destino_id,
                 item.produto_id,
@@ -351,6 +353,14 @@ class MovimentacaoEstoqueService:
                 item.valor_unitario,
             )
         elif tipo_mov == TipoMovimentacao.DEVOLUCAO and item.estoque_destino_id:
+            if item.estoque_origem_id:
+                SaldoEstoqueService.adicionar_com_custo(
+                    item.estoque_origem_id,
+                    item.produto_id,
+                    item.lote_id,
+                    qtd_estoque,
+                    item.valor_unitario,
+                )
             SaldoEstoqueService.reverter_adicao_com_custo(
                 item.estoque_destino_id,
                 item.produto_id,
@@ -402,6 +412,7 @@ class MovimentacaoEstoqueService:
             internacao_id=data.get("internacao_id"),
             atendimento_id=data.get("atendimento_id"),
             prescricao_id=data.get("prescricao_id"),
+            observacao=data.get("observacao"),
             numero_nota_fiscal=data.get("numero_nota_fiscal"),
             codigo_pedido=data.get("codigo_pedido") or cls.gerar_codigo_pedido("MOV"),
             data_movimentacao=data_mov,
@@ -451,7 +462,12 @@ class MovimentacaoEstoqueService:
 
     @classmethod
     @transaction.atomic
-    def create_devolucao(cls, itens_devolucao: list[dict], usuario_id: int) -> MovimentacaoEstoque:
+    def create_devolucao(
+        cls,
+        itens_devolucao: list[dict],
+        usuario_id: int,
+        observacao: str | None = None,
+    ) -> MovimentacaoEstoque:
         if not itens_devolucao:
             raise ValidationError({"detail": "Nenhum item informado para devolução."})
 
@@ -479,9 +495,9 @@ class MovimentacaoEstoqueService:
             item_orig = por_id.get(item_id)
             if not item_orig:
                 raise NotFound(f"Item de origem #{item_id} não encontrado.")
-            if item_orig.movimentacao.tipo != TipoMovimentacao.SAIDA:
+            if item_orig.movimentacao.tipo not in {TipoMovimentacao.SAIDA, TipoMovimentacao.TRANSFERENCIA}:
                 raise ValidationError(
-                    {"detail": f"O item #{item_id} não pertence a uma SAÍDA e não pode ser devolvido."}
+                    {"detail": f"O item #{item_id} não pertence a uma SAÍDA ou TRANSFERÊNCIA e não pode ser devolvido."}
                 )
 
             ja_foi = ja_devolvido.get(item_id, Decimal("0")) + acumulado.get(item_id, Decimal("0"))
@@ -496,10 +512,12 @@ class MovimentacaoEstoqueService:
                     }
                 )
             acumulado[item_id] = acumulado.get(item_id, Decimal("0")) + d["quantidade"]
+            is_transf = item_orig.movimentacao.tipo == TipoMovimentacao.TRANSFERENCIA
             novos_itens.append(
                 {
                     "produto_id": item_orig.produto_id,
                     "quantidade": d["quantidade"],
+                    "estoque_origem_id": item_orig.estoque_destino_id if is_transf else None,
                     "estoque_destino_id": item_orig.estoque_origem_id,
                     "lote_id": item_orig.lote_id,
                     "movimentacao_origem_id": item_orig.id,
@@ -512,6 +530,7 @@ class MovimentacaoEstoqueService:
             "internacao_id": origem_ref.internacao_id,
             "atendimento_id": origem_ref.atendimento_id,
             "prescricao_id": origem_ref.prescricao_id,
+            "observacao": (observacao or "").strip() or None,
             "codigo_pedido": cls.gerar_codigo_pedido("DEV"),
             "itens": novos_itens,
         }

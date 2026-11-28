@@ -73,6 +73,7 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
   const textoOrigem = pedido.estoque_origem?.nome || 'ALMOXARIFADO DE ORIGEM';
   const textoDestino = getDescricaoLocal();
   const totalSolicitado = pedido.itens.reduce((acc, i) => acc + parseQtdClean(i.quantidade_solicitada), 0);
+  const totalDevolvido = pedido.itens.reduce((acc, i) => acc + parseQtdClean(i.quantidade_devolvida), 0);
 
   return (
     <>
@@ -348,6 +349,9 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
                       <Table.ColumnHeader py={2} px={0} textAlign="right" w={24} fontSize="0.625rem" textTransform="uppercase" color="black" borderColor="black">
                         Qtd Atendida
                       </Table.ColumnHeader>
+                      <Table.ColumnHeader py={2} px={0} textAlign="right" w={24} fontSize="0.625rem" textTransform="uppercase" color="black" borderColor="black">
+                        Qtd Devolvida
+                      </Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
                   <Table.Body fontSize="0.625rem">
@@ -378,6 +382,9 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
                         <Table.Cell py={2} px={0} textAlign="right" borderLeftWidth="1px" borderLeftColor="gray.100" verticalAlign="top" color="black" borderColor="gray.200">
                           {Number(item.quantidade_atendida || 0) > 0 ? formatarQuantidade(item.quantidade_atendida) : '___'}
                         </Table.Cell>
+                        <Table.Cell py={2} px={0} textAlign="right" borderLeftWidth="1px" borderLeftColor="gray.100" verticalAlign="top" color="black" borderColor="gray.200">
+                          {Number(item.quantidade_devolvida || 0) > 0 ? formatarQuantidade(item.quantidade_devolvida) : '—'}
+                        </Table.Cell>
                       </Table.Row>
                     ))}
                   </Table.Body>
@@ -392,6 +399,11 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
                     <Text>
                       Volume Total Solicitado: <strong>{formatarQuantidade(totalSolicitado)}</strong>
                     </Text>
+                    {totalDevolvido > 0 && (
+                      <Text>
+                        Volume Devolvido: <strong>{formatarQuantidade(totalDevolvido)}</strong>
+                      </Text>
+                    )}
                   </HStack>
                 </Flex>
 

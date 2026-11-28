@@ -581,6 +581,7 @@ class MovimentacaoEstoque(AuditableModelMixin, models.Model):
         related_name="movimentacoes_estoque",
     )
     prescricao_id = models.IntegerField(null=True, blank=True, db_index=True)
+    observacao = models.TextField(null=True, blank=True)
 
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)

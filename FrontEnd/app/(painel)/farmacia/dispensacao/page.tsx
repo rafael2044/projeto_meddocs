@@ -43,6 +43,9 @@ const EspelhoPedidoEstoqueModal = dynamic(() =>
 const PedidoEstoqueViewModal = dynamic(() =>
   import('@/components/pedido/PedidoEstoqueViewModal').then((m) => m.PedidoEstoqueViewModal),
 );
+const DevolucaoDispensacaoModal = dynamic(() =>
+  import('@/components/farmacia/DevolucaoDispensacaoModal').then((m) => m.DevolucaoDispensacaoModal),
+);
 
 const LIMITE = 20;
 const COLUNAS = ['Paciente', 'Médico / Tipo', 'Vigência', 'Itens', 'Status', 'Pedido Gerado', 'Ações'];
@@ -197,6 +200,12 @@ function DispensacaoPrescricoes() {
   const [pedidoParaBaixa, setPedidoParaBaixa] = useState<PedidoEstoque | null>(null);
   const [pedidoParaImprimir, setPedidoParaImprimir] = useState<PedidoEstoque | null>(null);
   const [pedidoParaVisualizar, setPedidoParaVisualizar] = useState<PedidoEstoque | null>(null);
+  const [devolucaoModal, setDevolucaoModal] = useState<{
+    pedidoId: number;
+    codigoPedido: string;
+    pacienteNome: string;
+    prescricaoId: number;
+  } | null>(null);
 
   useEffect(() => {
     let ignorar = false;
@@ -571,6 +580,10 @@ function DispensacaoPrescricoes() {
                     Boolean(presc.pedido_gerado) &&
                     (presc.pedido_gerado?.status === 'VALIDADO' ||
                       presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
+                  const podeDevolver =
+                    Boolean(presc.pedido_gerado) &&
+                    (presc.pedido_gerado?.status === 'ATENDIDO' ||
+                      presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
 
                   return (
                     <Table.Row
@@ -715,6 +728,34 @@ function DispensacaoPrescricoes() {
                             </Can>
                           )}
 
+                          {podeDevolver && presc.pedido_gerado && (
+                            <Can permission="dispensacao:devolver">
+                              <IconButton
+                                type="button"
+                                aria-label="Devolução ao estoque"
+                                title="Devolução ao estoque"
+                                variant="ghost"
+                                size="xs"
+                                onClick={() =>
+                                  setDevolucaoModal({
+                                    pedidoId: presc.pedido_gerado!.id,
+                                    codigoPedido: presc.pedido_gerado!.codigo_pedido,
+                                    pacienteNome: presc.paciente,
+                                    prescricaoId: presc.id,
+                                  })
+                                }
+                                color="fg.muted"
+                                rounded="lg"
+                                _hover={{
+                                  color: { base: 'amber.600', _dark: 'amber.400' },
+                                  bg: 'bg.surface',
+                                }}
+                              >
+                                <Icon icon="lucide:undo-2" width={16} height={16} />
+                              </IconButton>
+                            </Can>
+                          )}
+
                           {presc.pedido_gerado && (
                             <>
                               <IconButton
@@ -832,6 +873,18 @@ function DispensacaoPrescricoes() {
           isOpen
           onClose={() => setPedidoParaVisualizar(null)}
           pedido={pedidoParaVisualizar}
+        />
+      )}
+
+      {devolucaoModal && (
+        <DevolucaoDispensacaoModal
+          isOpen
+          onClose={() => setDevolucaoModal(null)}
+          onSuccess={() => setRevisao((v) => v + 1)}
+          pedidoId={devolucaoModal.pedidoId}
+          codigoPedido={devolucaoModal.codigoPedido}
+          pacienteNome={devolucaoModal.pacienteNome}
+          prescricaoId={devolucaoModal.prescricaoId}
         />
       )}
     </Flex>

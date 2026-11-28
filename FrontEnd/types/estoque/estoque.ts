@@ -165,6 +165,7 @@ export interface PedidoEstoqueItem {
   quantidade_solicitada: number;
   quantidade_liberada?: number | null;
   quantidade_atendida: number;
+  quantidade_devolvida?: number;
   lote_id?: number;
   tipo_dosagem_id?: number;
   dose_solicitada?: number;

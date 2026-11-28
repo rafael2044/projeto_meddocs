@@ -960,6 +960,9 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                           Atendido
                         </Table.ColumnHeader>
                         <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                          Devolvido
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                           V. Unit.
                         </Table.ColumnHeader>
                         <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
@@ -972,6 +975,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                         const valorUnit = item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0;
                         const quantidadeSolicitada = Number(item.quantidade_solicitada || 0);
                         const quantidadeAtendida = Number(item.quantidade_atendida || 0);
+                        const quantidadeDevolvida = Number(item.quantidade_devolvida || 0);
                         const atendimentoParcial = quantidadeAtendida > 0 && quantidadeAtendida < quantidadeSolicitada;
                         const valorTotal = quantidadeAtendida * valorUnit;
                         const siglaUnidade =
@@ -1123,6 +1127,22 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                               }
                             >
                               {quantidadeAtendida.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                            </Table.Cell>
+
+                            <Table.Cell
+                              px={4}
+                              py={3.5}
+                              textAlign="right"
+                              fontSize="sm"
+                              fontWeight={quantidadeDevolvida > 0 ? 'bold' : 'medium'}
+                              fontVariantNumeric="tabular-nums"
+                              color={
+                                quantidadeDevolvida > 0
+                                  ? { base: '#d97706', _dark: '#fbbf24' }
+                                  : 'fg.muted'
+                              }
+                            >
+                              {quantidadeDevolvida.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                             </Table.Cell>
 
                             <Table.Cell px={4} py={3.5} textAlign="right" fontSize="xs" color="fg.muted" fontWeight="medium" fontVariantNumeric="tabular-nums">
