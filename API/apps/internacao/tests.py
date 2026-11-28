@@ -718,3 +718,33 @@ def test_prescricao_antimicrobiano_reconstituicao_pedido_farmacia_e_banco_sangue
     res_pront_presc = client.get(f"/api/v1/prontuario/{paciente.id}/prescricoes/")
     assert res_pront_presc.status_code == 200
     assert res_pront_presc.data["total"] == 2
+
+
+@pytest.mark.django_db
+def test_tratamento_antimicrobiano_suspensao_automatica_por_prazo():
+    from datetime import date, timedelta
+    from apps.internacao.models import StatusTratamentoAntimicrobiano, TratamentoAntimicrobiano
+    from apps.internacao.services import TratamentoAntimicrobianoService
+
+    # Dia inicial = 1, duração = 7 dias -> válido dias 1..7, expira em data_inicio + 7
+    trat_d1 = TratamentoAntimicrobiano(
+        data_inicio=date(2026, 11, 1),
+        duracao_prevista_dias=7,
+        dia_atual=1,
+        status=StatusTratamentoAntimicrobiano.ATIVO,
+    )
+    assert TratamentoAntimicrobianoService.calcular_data_expiracao(trat_d1, dia_inicial=1) == date(2026, 11, 8)
+    assert TratamentoAntimicrobianoService.esta_vencido(trat_d1, referencia=date(2026, 11, 7), dia_inicial=1) is False
+    assert TratamentoAntimicrobianoService.esta_vencido(trat_d1, referencia=date(2026, 11, 8), dia_inicial=1) is True
+
+    # Dia inicial = 3, duração = 7 dias -> restam 5 dias (D3..D7), expira em data_inicio + 5
+    trat_d3 = TratamentoAntimicrobiano(
+        data_inicio=date(2026, 11, 1),
+        duracao_prevista_dias=7,
+        dia_atual=3,
+        status=StatusTratamentoAntimicrobiano.ATIVO,
+    )
+    assert TratamentoAntimicrobianoService.calcular_data_expiracao(trat_d3, dia_inicial=3) == date(2026, 11, 6)
+    assert TratamentoAntimicrobianoService.esta_vencido(trat_d3, referencia=date(2026, 11, 5), dia_inicial=3) is False
+    assert TratamentoAntimicrobianoService.esta_vencido(trat_d3, referencia=date(2026, 11, 6), dia_inicial=3) is True
+

@@ -119,6 +119,7 @@ from apps.internacao.services import (
     ConflictError,
     InternacaoService,
     PrescricaoService,
+    TratamentoAntimicrobianoService,
     UnprocessableEntityError,
 )
 
@@ -1562,6 +1563,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
     def tratamentos_antimicrobianos(self, request, internacao_id=None):
         if not Internacao.objects.filter(id=internacao_id).exists():
             raise NotFound("Internação não encontrada.")
+        TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=int(internacao_id))
         qs = (
             TratamentoAntimicrobiano.objects.select_related("produto", "prescricao_inicio__profissional")
             .filter(internacao_id=internacao_id)
@@ -1577,6 +1579,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
         motivo = (request.data.get("motivo") or "").strip()
         if len(motivo) < 3:
             raise ValidationError({"motivo": "Informe um motivo com ao menos 3 caracteres."})
+        TratamentoAntimicrobianoService.suspender_vencidos(tratamento_id=int(tratamento_id))
         trat = TratamentoAntimicrobiano.objects.select_related("produto", "prescricao_inicio__profissional").filter(id=tratamento_id).first()
         if not trat:
             raise NotFound("Tratamento antimicrobiano não encontrado.")
@@ -1591,22 +1594,35 @@ class PrescricaoViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=["get"], url_path="tratamentos/ativos")
     def tratamentos_ativos(self, request):
+        TratamentoAntimicrobianoService.suspender_vencidos()
         qs = (
             TratamentoAntimicrobiano.objects.select_related(
                 "produto",
                 "internacao__paciente",
+                "internacao__enfermaria",
+                "internacao__leito",
                 "prescricao_inicio__profissional",
             )
-            .filter(
+            .order_by("-criado_em", "internacao__paciente__nome", "id")
+        )
+        status_param = (request.query_params.get("status") or "").strip().upper()
+        if not status_param:
+            qs = qs.filter(
                 status=StatusTratamentoAntimicrobiano.ATIVO,
                 suspenso_em__isnull=True,
                 internacao__status=StatusInternacao.ATIVA,
             )
-            .order_by("internacao__paciente__nome", "id")
-        )
-        busca = request.query_params.get("busca")
+        elif status_param != "TODOS":
+            qs = qs.filter(status=status_param)
+
+        paciente = (request.query_params.get("paciente") or "").strip()
+        if paciente:
+            qs = qs.filter(internacao__paciente__nome__icontains=paciente)
+
+        busca = (request.query_params.get("busca") or "").strip()
         if busca:
             qs = qs.filter(Q(internacao__paciente__nome__icontains=busca) | Q(produto__nome__icontains=busca))
+
         paginator = MedDocsPagination()
         page = paginator.paginate_queryset(qs, request)
         dados = [
@@ -1614,10 +1630,15 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "id": t.id,
                 "paciente": t.internacao.paciente.nome if t.internacao and t.internacao.paciente else "",
                 "num_ficha": t.internacao.num_ficha if t.internacao else 0,
+                "enfermaria": t.internacao.enfermaria.nome if t.internacao and t.internacao.enfermaria else None,
+                "leito": t.internacao.leito.numero if t.internacao and t.internacao.leito else None,
                 "nome": t.produto.nome if t.produto else "",
                 "inicio": (t.prescricao_inicio.vigencia_inicio if t.prescricao_inicio else t.criado_em),
-                "dia": t.dia_atual,
+                "dia": min(t.dia_atual, t.duracao_prevista_dias),
                 "duracao": t.duracao_prevista_dias,
+                "status": t.status,
+                "suspenso_em": t.suspenso_em,
+                "motivo_suspensao": t.motivo_suspensao,
                 "profissional": (
                     t.prescricao_inicio.profissional.nome
                     if t.prescricao_inicio and t.prescricao_inicio.profissional
@@ -1634,8 +1655,13 @@ class PrescricaoViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=["get"], url_path=r"tratamentos/(?P<tratamento_id>\d+)")
     def consultar_tratamento(self, request, tratamento_id=None):
+        TratamentoAntimicrobianoService.suspender_vencidos(tratamento_id=int(tratamento_id))
         trat = (
-            TratamentoAntimicrobiano.objects.select_related("produto", "prescricao_inicio__profissional")
+            TratamentoAntimicrobiano.objects.select_related(
+                "produto__unidade",
+                "produto__unidade_dispensacao_rel",
+                "prescricao_inicio__profissional",
+            )
             .filter(id=tratamento_id)
             .first()
         )
@@ -1644,26 +1670,82 @@ class PrescricaoViewSet(viewsets.ViewSet):
         data = self._serializar_tratamento(trat)
 
         from apps.estoque.models import MovimentacaoEstoqueItem, PedidoEstoqueItem
+
+        itens_presc = list(
+            PrescricaoItem.objects.select_related("prescricao__profissional")
+            .filter(tratamento_id=trat.id)
+            .order_by("id")
+        )
+        presc_info: dict[int, tuple[int | None, str]] = {}
+        dia_inicial = 1
+        for idx, pi in enumerate(itens_presc):
+            if idx == 0:
+                dia_inicial = TratamentoAntimicrobianoService._extrair_dia_inicial(pi)
+            prof_nome = pi.prescricao.profissional.nome if pi.prescricao and pi.prescricao.profissional else ""
+            if pi.prescricao_id not in presc_info:
+                presc_info[pi.prescricao_id] = (pi.dia_tratamento, prof_nome)
+
+        unidade_obj = (
+            trat.produto.unidade_dispensacao_rel or trat.produto.unidade
+            if trat.produto_id
+            else None
+        )
+        unidade_label = (
+            getattr(unidade_obj, "sigla", None) or getattr(unidade_obj, "nome", None)
+            if unidade_obj
+            else None
+        )
+
         pedido_item_ids = list(
             PedidoEstoqueItem.objects.filter(tratamento_id=trat.id).values_list("id", flat=True)
         )
         mov_itens = (
-            MovimentacaoEstoqueItem.objects.select_related("movimentacao__usuario", "lote")
+            MovimentacaoEstoqueItem.objects.select_related(
+                "movimentacao__usuario",
+                "lote",
+                "pedido_item__pedido__usuario",
+            )
             .filter(pedido_item_id__in=pedido_item_ids)
-            .order_by("-movimentacao_id", "-id")
+            .order_by("-movimentacao__data_movimentacao", "-id")
             if pedido_item_ids
             else []
         )
-        data["liberacoes"] = [
-            {
-                "movimentacao_id": mi.movimentacao_id,
-                "data": mi.movimentacao.data_movimentacao,
-                "usuario": mi.movimentacao.usuario.nome if mi.movimentacao and mi.movimentacao.usuario else "",
-                "quantidade": str(mi.quantidade),
-                "lote": mi.lote.numero_lote if mi.lote else None,
-            }
-            for mi in mov_itens
-        ]
+
+        liberacoes = []
+        for mi in mov_itens:
+            pedido = mi.pedido_item.pedido if mi.pedido_item else None
+            presc_id = pedido.prescricao_id if pedido else None
+            dia_trat = None
+            solicitante = ""
+
+            if presc_id and presc_id in presc_info:
+                dia_trat, solicitante = presc_info[presc_id]
+
+            if not solicitante and pedido and pedido.usuario:
+                solicitante = pedido.usuario.nome
+
+            if dia_trat is None and mi.movimentacao and mi.movimentacao.data_movimentacao and trat.data_inicio:
+                data_mov = timezone.localtime(mi.movimentacao.data_movimentacao).date()
+                dia_calc = (data_mov - trat.data_inicio).days + dia_inicial
+                dia_trat = max(1, dia_calc)
+
+            dispensador = mi.movimentacao.usuario.nome if mi.movimentacao and mi.movimentacao.usuario else ""
+            liberacoes.append(
+                {
+                    "movimentacao_id": mi.movimentacao_id,
+                    "data": mi.movimentacao.data_movimentacao,
+                    "dia_tratamento": dia_trat,
+                    "solicitante": solicitante,
+                    "usuario": dispensador,
+                    "dispensado_por": dispensador,
+                    "quantidade": str(mi.quantidade),
+                    "unidade": unidade_label,
+                    "lote": mi.lote.numero_lote if mi.lote else None,
+                    "codigo_pedido": pedido.codigo_pedido if pedido else None,
+                }
+            )
+
+        data["liberacoes"] = liberacoes
         return Response(data)
 
     @action(detail=False, methods=["get"], url_path=r"tratamentos/(?P<tratamento_id>\d+)/carta")

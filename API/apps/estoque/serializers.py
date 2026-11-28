@@ -877,6 +877,8 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
         cache_attr = "_tratamento_cache"
         if not hasattr(obj, cache_attr):
             from apps.internacao.models import TratamentoAntimicrobiano
+            from apps.internacao.services import TratamentoAntimicrobianoService
+            TratamentoAntimicrobianoService.suspender_vencidos(tratamento_id=obj.tratamento_id)
             setattr(obj, cache_attr, TratamentoAntimicrobiano.objects.filter(id=obj.tratamento_id).first())
         return getattr(obj, cache_attr)
 

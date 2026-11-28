@@ -12,6 +12,7 @@ import {
   HStack,
   IconButton,
   Input,
+  NativeSelect,
   Table,
   Text,
   chakra,
@@ -20,28 +21,111 @@ import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
 import { CartaAntimicrobianoViewModal } from '@/components/prescricao/CartaAntimicrobianoViewModal';
+import { TratamentoDispensacoesModal } from '@/components/prescricao/TratamentoDispensacoesModal';
 import {
   tratamentoAntimicrobianoService as service,
-  TratamentoAtivo,
+  type LiberacaoTratamento,
+  type StatusTratamentoFiltro,
+  type TratamentoAtivo,
 } from '@/services/tratamentoAntimicrobianoService';
 import { CartaAntimicrobianoDados } from '@/types/internacao/prescricao';
 import { PaginatedResponse } from '@/types/core/paginacao';
 import { getApiErrorMessage } from '@/utils/apiError';
 
 const limite = 20;
-const colunas = ['Paciente', 'Antimicrobiano', 'Dia do tratamento', 'Início', 'Médico', 'Ações'];
+const colunas = ['Paciente', 'Antimicrobiano', 'Dia do tratamento', 'Status', 'Início', 'Médico', 'Ações'];
 
-export default function TratamentosAtivosPage() {
+function StatusBadge({ status, motivo }: { status?: string; motivo?: string | null }) {
+  const s = (status || 'ATIVO').toUpperCase();
+
+  if (s === 'SUSPENSO') {
+    return (
+      <Box>
+        <Badge
+          display="inline-flex"
+          alignItems="center"
+          gap="1.5"
+          rounded="full"
+          borderWidth="1px"
+          borderColor={{ base: 'red.200', _dark: 'red.800/60' }}
+          bg={{ base: 'red.50', _dark: 'red.950/50' }}
+          px="2.5"
+          py="0.5"
+          fontSize="xs"
+          fontWeight="semibold"
+          color={{ base: 'red.700', _dark: 'red.300' }}
+          title={motivo || undefined}
+        >
+          <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'red.500', _dark: 'red.400' }} />
+          Suspenso
+        </Badge>
+        {motivo && (
+          <Text fontSize="2xs" color="fg.muted" mt="1" maxW="48" truncate title={motivo}>
+            {motivo}
+          </Text>
+        )}
+      </Box>
+    );
+  }
+
+  if (s === 'CONCLUIDO') {
+    return (
+      <Badge
+        display="inline-flex"
+        alignItems="center"
+        gap="1.5"
+        rounded="full"
+        borderWidth="1px"
+        borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
+        bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
+        px="2.5"
+        py="0.5"
+        fontSize="xs"
+        fontWeight="semibold"
+        color={{ base: 'blue.700', _dark: 'blue.300' }}
+      >
+        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'blue.500', _dark: 'blue.400' }} />
+        Concluído
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge
+      display="inline-flex"
+      alignItems="center"
+      gap="1.5"
+      rounded="full"
+      borderWidth="1px"
+      borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+      bg={{ base: 'emerald.50', _dark: 'emerald.950/50' }}
+      px="2.5"
+      py="0.5"
+      fontSize="xs"
+      fontWeight="semibold"
+      color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+    >
+      <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'emerald.500', _dark: 'emerald.400' }} />
+      Ativo
+    </Badge>
+  );
+}
+
+export default function TratamentosPage() {
   return (
     <ProtectedRoute permission="dispensacao:pagina">
-      <TratamentosAtivos />
+      <Tratamentos />
     </ProtectedRoute>
   );
 }
 
-function TratamentosAtivos() {
-  const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState('');
+function Tratamentos() {
+  const [pacienteInput, setPacienteInput] = useState('');
+  const [filtroPaciente, setFiltroPaciente] = useState('');
+  const [buscaInput, setBuscaInput] = useState('');
+  const [filtroBusca, setFiltroBusca] = useState('');
+  const [statusFiltro, setStatusFiltro] = useState<StatusTratamentoFiltro>('TODOS');
+
   const [pagina, setPagina] = useState(1);
   const [revisao, setRevisao] = useState(0);
   const [resultado, setResultado] = useState<PaginatedResponse<TratamentoAtivo>>();
@@ -49,13 +133,18 @@ function TratamentosAtivos() {
   const [erro, setErro] = useState('');
   const [carta, setCarta] = useState<CartaAntimicrobianoDados>();
   const [abrindo, setAbrindo] = useState<number>();
+  const [abrindoDispensacoes, setAbrindoDispensacoes] = useState<number>();
+  const [dispensacoesModal, setDispensacoesModal] = useState<{
+    tratamento: TratamentoAtivo;
+    liberacoes: LiberacaoTratamento[];
+  } | null>(null);
 
   useEffect(() => {
     let ignorar = false;
     setCarregando(true);
     setErro('');
     service
-      .listarAtivos((pagina - 1) * limite, limite, filtro)
+      .listarAtivos((pagina - 1) * limite, limite, filtroBusca, statusFiltro, filtroPaciente)
       .then((dados) => {
         if (ignorar) return;
         setResultado(dados);
@@ -71,7 +160,7 @@ function TratamentosAtivos() {
     return () => {
       ignorar = true;
     };
-  }, [filtro, pagina, revisao]);
+  }, [filtroBusca, filtroPaciente, statusFiltro, pagina, revisao]);
 
   async function abrirCarta(id: number) {
     if (abrindo !== undefined) return;
@@ -84,6 +173,26 @@ function TratamentosAtivos() {
       setAbrindo(undefined);
     }
   }
+
+  async function abrirDispensacoes(tratamento: TratamentoAtivo) {
+    if (abrindoDispensacoes !== undefined) return;
+    setAbrindoDispensacoes(tratamento.id);
+    try {
+      const detalhe = await service.consultar(tratamento.id);
+      setDispensacoesModal({
+        tratamento,
+        liberacoes: detalhe.liberacoes || [],
+      });
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Não foi possível carregar as dispensações do tratamento.'));
+    } finally {
+      setAbrindoDispensacoes(undefined);
+    }
+  }
+
+  const temFiltrosAtivos = Boolean(
+    pacienteInput || filtroPaciente || buscaInput || filtroBusca || statusFiltro !== 'TODOS',
+  );
 
   return (
     <Flex h="calc(100vh - 5.5rem)" minH="0" direction="column" gap="4" color="fg.primary">
@@ -120,7 +229,7 @@ function TratamentosAtivos() {
                 letterSpacing="tight"
                 color="fg.primary"
               >
-                Tratamentos Ativos
+                Tratamentos
               </Heading>
               {!carregando && !erro && (
                 <Badge
@@ -182,7 +291,8 @@ function TratamentosAtivos() {
           onSubmit={(evento) => {
             evento.preventDefault();
             setPagina(1);
-            setFiltro(busca.trim());
+            setFiltroPaciente(pacienteInput.trim());
+            setFiltroBusca(buscaInput.trim());
           }}
           mt="4"
           display="flex"
@@ -200,7 +310,7 @@ function TratamentosAtivos() {
             fontWeight="semibold"
             color="fg.secondary"
           >
-            Paciente ou antimicrobiano
+            Paciente
             <Box position="relative" mt="1.5">
               <Box
                 pointerEvents="none"
@@ -213,13 +323,13 @@ function TratamentosAtivos() {
                 display="flex"
                 alignItems="center"
               >
-                <Icon icon="lucide:search" width={16} height={16} />
+                <Icon icon="lucide:user" width={16} height={16} />
               </Box>
               <Input
-                value={busca}
-                onChange={(evento) => setBusca(evento.target.value)}
+                value={pacienteInput}
+                onChange={(evento) => setPacienteInput(evento.target.value)}
                 maxLength={150}
-                placeholder="Buscar por paciente ou antimicrobiano..."
+                placeholder="Filtrar por nome do paciente..."
                 w="full"
                 rounded="xl"
                 borderColor="border.subtle"
@@ -240,6 +350,87 @@ function TratamentosAtivos() {
               />
             </Box>
           </chakra.label>
+
+          <chakra.label
+            minW="44"
+            flex="1"
+            fontSize="xs"
+            fontWeight="semibold"
+            color="fg.secondary"
+          >
+            Antimicrobiano
+            <Box position="relative" mt="1.5">
+              <Box
+                pointerEvents="none"
+                position="absolute"
+                left="3.5"
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+                zIndex={1}
+                display="flex"
+                alignItems="center"
+              >
+                <Icon icon="lucide:pill" width={16} height={16} />
+              </Box>
+              <Input
+                value={buscaInput}
+                onChange={(evento) => setBuscaInput(evento.target.value)}
+                maxLength={150}
+                placeholder="Filtrar por antimicrobiano..."
+                w="full"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.subtle"
+                py="2.5"
+                pl="10"
+                pr="4"
+                h="auto"
+                fontSize="sm"
+                fontWeight="medium"
+                color="fg.primary"
+                _placeholder={{ color: 'fg.muted' }}
+                _focus={{
+                  bg: 'bg.surface',
+                  borderColor: 'blue.500',
+                  boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                }}
+              />
+            </Box>
+          </chakra.label>
+
+          <chakra.label
+            w={{ base: 'full', sm: '44' }}
+            fontSize="xs"
+            fontWeight="semibold"
+            color="fg.secondary"
+          >
+            Status
+            <NativeSelect.Root mt="1.5" size="sm">
+              <NativeSelect.Field
+                value={statusFiltro}
+                onChange={(evento) => {
+                  setStatusFiltro(evento.target.value as StatusTratamentoFiltro);
+                  setPagina(1);
+                }}
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.subtle"
+                py="2.5"
+                h="auto"
+                fontSize="sm"
+                fontWeight="medium"
+                color="fg.primary"
+              >
+                <option value="TODOS">Todos os status</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="SUSPENSO">Suspenso</option>
+                <option value="CONCLUIDO">Concluído</option>
+              </NativeSelect.Field>
+              <NativeSelect.Indicator />
+            </NativeSelect.Root>
+          </chakra.label>
+
           <Button
             type="submit"
             rounded="xl"
@@ -256,14 +447,17 @@ function TratamentosAtivos() {
           >
             <Icon icon="lucide:search" width={16} height={16} /> Buscar
           </Button>
-          {(busca || filtro) && (
+          {temFiltrosAtivos && (
             <IconButton
               type="button"
-              aria-label="Limpar busca"
-              title="Limpar busca"
+              aria-label="Limpar filtros"
+              title="Limpar filtros"
               onClick={() => {
-                setBusca('');
-                setFiltro('');
+                setPacienteInput('');
+                setFiltroPaciente('');
+                setBuscaInput('');
+                setFiltroBusca('');
+                setStatusFiltro('TODOS');
                 setPagina(1);
               }}
               variant="outline"
@@ -319,7 +513,7 @@ function TratamentosAtivos() {
             </Flex>
           ) : !resultado?.dados.length ? (
             <EmptyState
-              title="Nenhum tratamento ativo encontrado"
+              title="Nenhum tratamento encontrado"
               icon={<Icon icon="lucide:clipboard-list" width={28} height={28} />}
             />
           ) : (
@@ -342,6 +536,7 @@ function TratamentosAtivos() {
                       fontSize="xs"
                       fontWeight="semibold"
                       color="fg.muted"
+                      textAlign={coluna === 'Ações' ? 'right' : 'left'}
                     >
                       {coluna}
                     </Table.ColumnHeader>
@@ -361,7 +556,12 @@ function TratamentosAtivos() {
                         {tratamento.paciente}
                       </Text>
                       <Text as="span" fontSize="xs" color="fg.muted">
-                        Ficha {tratamento.num_ficha}
+                        {[
+                          tratamento.enfermaria,
+                          tratamento.leito ? `Leito ${tratamento.leito}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' • ') || 'Sem leito informado'}
                       </Text>
                     </Table.Cell>
                     <Table.Cell px="5" py="3.5" fontWeight="medium" color="fg.secondary" borderColor="border.subtle">
@@ -385,6 +585,9 @@ function TratamentosAtivos() {
                         D{tratamento.dia} de {tratamento.duracao}
                       </Badge>
                     </Table.Cell>
+                    <Table.Cell px="5" py="3.5" borderColor="border.subtle">
+                      <StatusBadge status={tratamento.status} motivo={tratamento.motivo_suspensao} />
+                    </Table.Cell>
                     <Table.Cell
                       px="5"
                       py="3.5"
@@ -399,28 +602,60 @@ function TratamentosAtivos() {
                     <Table.Cell px="5" py="3.5" color="fg.secondary" borderColor="border.subtle">
                       {tratamento.profissional}
                     </Table.Cell>
-                    <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                      <Button
-                        type="button"
-                        disabled={abrindo !== undefined}
-                        onClick={() => abrirCarta(tratamento.id)}
-                        size="xs"
-                        gap="1.5"
-                        rounded="lg"
+                    <Table.Cell px="5" py="3.5" textAlign="right" borderColor="border.subtle">
+                      <HStack
+                        display="inline-flex"
+                        justify="flex-end"
+                        gap={1}
+                        bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
+                        p={1}
+                        rounded="xl"
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
-                        bg={{ base: 'blue.50/60', _dark: 'blue.950/40' }}
-                        px="3"
-                        py="1.5"
-                        h="auto"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color={{ base: 'blue.700', _dark: 'blue.300' }}
-                        _hover={{ bg: { base: 'blue.100/80', _dark: 'blue.900/50' } }}
+                        borderColor="border.subtle"
                       >
-                        <Icon icon="lucide:file-text" width={16} height={16} />
-                        {abrindo === tratamento.id ? 'Abrindo carta...' : 'Ver carta'}
-                      </Button>
+                        <IconButton
+                          type="button"
+                          aria-label="Ver dispensações do tratamento"
+                          title="Ver dispensações do tratamento"
+                          variant="ghost"
+                          size="xs"
+                          disabled={abrindoDispensacoes !== undefined}
+                          onClick={() => abrirDispensacoes(tratamento)}
+                          color="fg.muted"
+                          rounded="lg"
+                          _hover={{
+                            color: { base: 'emerald.600', _dark: 'emerald.400' },
+                            bg: 'bg.surface',
+                          }}
+                        >
+                          <Icon
+                            icon={abrindoDispensacoes === tratamento.id ? 'lucide:loader-2' : 'lucide:package-check'}
+                            width={16}
+                            height={16}
+                          />
+                        </IconButton>
+                        <IconButton
+                          type="button"
+                          aria-label="Ver carta de antimicrobiano"
+                          title="Ver carta de antimicrobiano"
+                          variant="ghost"
+                          size="xs"
+                          disabled={abrindo !== undefined}
+                          onClick={() => abrirCarta(tratamento.id)}
+                          color="fg.muted"
+                          rounded="lg"
+                          _hover={{
+                            color: { base: 'blue.600', _dark: 'blue.400' },
+                            bg: 'bg.surface',
+                          }}
+                        >
+                          <Icon
+                            icon={abrindo === tratamento.id ? 'lucide:loader-2' : 'lucide:file-text'}
+                            width={16}
+                            height={16}
+                          />
+                        </IconButton>
+                      </HStack>
                     </Table.Cell>
                   </Table.Row>
                 ))}
@@ -448,6 +683,12 @@ function TratamentosAtivos() {
         )}
       </Flex>
       {carta && <CartaAntimicrobianoViewModal isOpen {...carta} onClose={() => setCarta(undefined)} />}
+      <TratamentoDispensacoesModal
+        isOpen={Boolean(dispensacoesModal)}
+        onClose={() => setDispensacoesModal(null)}
+        tratamento={dispensacoesModal?.tratamento ?? null}
+        liberacoes={dispensacoesModal?.liberacoes ?? []}
+      />
     </Flex>
   );
 }

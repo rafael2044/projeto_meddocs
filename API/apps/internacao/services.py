@@ -1,6 +1,6 @@
 import math
 import random
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -345,6 +345,117 @@ class AcompanhanteService:
 # Serviço de Prescrição e Antimicrobianos
 # ==========================================
 
+class TratamentoAntimicrobianoService:
+    @staticmethod
+    def _extrair_dia_inicial(item_inicial: PrescricaoItem | None) -> int:
+        if not item_inicial:
+            return 1
+        detalhes = item_inicial.detalhes_json or {}
+        inicia_dia = detalhes.get("inicia_dia")
+        if inicia_dia is not None and str(inicia_dia).isdigit():
+            return max(1, int(inicia_dia))
+        if item_inicial.dia_tratamento and item_inicial.dia_tratamento > 0:
+            return int(item_inicial.dia_tratamento)
+        return 1
+
+    @classmethod
+    def _mapear_dias_iniciais(cls, tratamento_ids: list[int]) -> dict[int, int]:
+        if not tratamento_ids:
+            return {}
+        mapa: dict[int, int] = {}
+        itens = (
+            PrescricaoItem.objects.filter(tratamento_id__in=tratamento_ids)
+            .only("id", "tratamento_id", "dia_tratamento", "detalhes_json")
+            .order_by("tratamento_id", "id")
+        )
+        for item in itens:
+            if item.tratamento_id not in mapa:
+                mapa[item.tratamento_id] = cls._extrair_dia_inicial(item)
+        return mapa
+
+    @staticmethod
+    def calcular_data_expiracao(tratamento: TratamentoAntimicrobiano, dia_inicial: int = 1) -> date:
+        """
+        Retorna a primeira data em que o tratamento já está expirado.
+        Exemplo: data_inicio=01/11, dia_inicial=1, duracao_prevista_dias=7 ->
+        dias válidos 01/11 a 07/11; expira em 08/11 (01/11 + 7 dias).
+        Se dia_inicial=3 e duracao_prevista_dias=7 -> restam 5 dias (D3..D7);
+        expira em 06/11 (01/11 + 5 dias).
+        """
+        duracao = max(1, int(tratamento.duracao_prevista_dias or 1))
+        dia_ini = max(1, int(dia_inicial or 1))
+        dias_restantes = max(1, duracao - (dia_ini - 1))
+        return tratamento.data_inicio + timedelta(days=dias_restantes)
+
+    @classmethod
+    def esta_vencido(
+        cls,
+        tratamento: TratamentoAntimicrobiano,
+        referencia: date | None = None,
+        dia_inicial: int | None = None,
+    ) -> bool:
+        hoje = referencia or timezone.localdate()
+        if dia_inicial is None:
+            item_inicial = (
+                PrescricaoItem.objects.filter(tratamento_id=tratamento.id)
+                .only("id", "tratamento_id", "dia_tratamento", "detalhes_json")
+                .order_by("id")
+                .first()
+            )
+            dia_inicial = cls._extrair_dia_inicial(item_inicial)
+        return hoje >= cls.calcular_data_expiracao(tratamento, dia_inicial=dia_inicial)
+
+    @classmethod
+    def suspender_vencidos(
+        cls,
+        internacao_id: int | None = None,
+        tratamento_id: int | None = None,
+        referencia: date | None = None,
+    ) -> int:
+        hoje = referencia or timezone.localdate()
+        qs = TratamentoAntimicrobiano.objects.filter(
+            status=StatusTratamentoAntimicrobiano.ATIVO,
+            suspenso_em__isnull=True,
+        )
+        if internacao_id is not None:
+            qs = qs.filter(internacao_id=internacao_id)
+        if tratamento_id is not None:
+            qs = qs.filter(id=tratamento_id)
+
+        ativos = list(qs.only("id", "data_inicio", "duracao_prevista_dias"))
+        if not ativos:
+            return 0
+
+        dias_iniciais = cls._mapear_dias_iniciais([t.id for t in ativos])
+        agora = timezone.now()
+        para_suspender: list[TratamentoAntimicrobiano] = []
+
+        for trat in ativos:
+            dia_ini = dias_iniciais.get(trat.id, 1)
+            if hoje >= cls.calcular_data_expiracao(trat, dia_inicial=dia_ini):
+                trat.status = StatusTratamentoAntimicrobiano.SUSPENSO
+                trat.suspenso_em = agora
+                trat.suspenso_por_usuario_id = None
+                trat.motivo_suspensao = (
+                    f"Suspensão automática: prazo previsto de tratamento ({trat.duracao_prevista_dias} dias) encerrado."
+                )
+                trat.atualizado_em = agora
+                para_suspender.append(trat)
+
+        if para_suspender:
+            TratamentoAntimicrobiano.objects.bulk_update(
+                para_suspender,
+                [
+                    "status",
+                    "suspenso_em",
+                    "suspenso_por_usuario_id",
+                    "motivo_suspensao",
+                    "atualizado_em",
+                ],
+            )
+        return len(para_suspender)
+
+
 class PrescricaoService:
     HORA_CORTE = time(7, 0, 0)
 
@@ -503,6 +614,8 @@ class PrescricaoService:
         if not usuario.profissional_id:
             raise ValidationError({"detail": "Apenas usuários vinculados a um profissional podem criar prescrições."})
 
+        TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=dados["internacao_id"])
+
         with transaction.atomic():
             internacao = Internacao.objects.select_for_update().filter(id=dados["internacao_id"]).first()
             if not internacao:
@@ -603,6 +716,28 @@ class PrescricaoService:
                                 raise NotFound("Tratamento antimicrobiano informado não encontrado para esta internação.")
                             if tratamento_obj.status != StatusTratamentoAntimicrobiano.ATIVO:
                                 raise ConflictError("Tratamento antimicrobiano não está ativo.")
+                            if TratamentoAntimicrobianoService.esta_vencido(
+                                tratamento_obj, referencia=vig_inicio.date()
+                            ):
+                                agora = timezone.now()
+                                tratamento_obj.status = StatusTratamentoAntimicrobiano.SUSPENSO
+                                tratamento_obj.suspenso_em = agora
+                                tratamento_obj.suspenso_por_usuario_id = None
+                                tratamento_obj.motivo_suspensao = (
+                                    f"Suspensão automática: prazo previsto de tratamento ({tratamento_obj.duracao_prevista_dias} dias) encerrado."
+                                )
+                                tratamento_obj.save(
+                                    update_fields=[
+                                        "status",
+                                        "suspenso_em",
+                                        "suspenso_por_usuario_id",
+                                        "motivo_suspensao",
+                                        "atualizado_em",
+                                    ]
+                                )
+                                raise ConflictError(
+                                    "Tratamento antimicrobiano encerrado automaticamente: prazo previsto concluído."
+                                )
                             continuacao_atb = True
                             novo_dia = dia_tratamento or (tratamento_obj.dia_atual + 1)
                             dia_tratamento = novo_dia

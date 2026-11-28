@@ -96,7 +96,7 @@ export const navigationGroups: NavigationGroup[] = [
     icon: 'lucide:pill',
     items: [
       { name: 'Dispensação', icon: 'lucide:package-check', path: '/farmacia/dispensacao', requiredPermission: 'dispensacao:pagina' },
-      { name: 'Tratamentos Ativos', icon: 'lucide:clipboard-list', path: '/farmacia/tratamentos-ativos', requiredPermission: 'dispensacao:pagina' },
+      { name: 'Tratamentos', icon: 'lucide:clipboard-list', path: '/farmacia/tratamentos-ativos', requiredPermission: 'dispensacao:pagina' },
     ],
   },
   {
