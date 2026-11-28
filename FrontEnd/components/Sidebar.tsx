@@ -44,6 +44,7 @@ interface FlyoutState {
   sections: FilteredSection[];
   top: number;
   left: number;
+  width: number;
   maxHeight: number;
 }
 
@@ -54,6 +55,7 @@ interface SubFlyoutState {
   items: NavigationItem[];
   top: number;
   left: number;
+  width: number;
   maxHeight: number;
 }
 
@@ -192,6 +194,38 @@ function normalizeSearchText(text: string): string {
     .trim();
 }
 
+function measureFlyoutWidth(
+  entries: { text: string; hasChevron?: boolean }[],
+  trigger?: HTMLElement,
+): number {
+  const minWidth = 200;
+  const maxWidth =
+    typeof window !== 'undefined' ? Math.min(440, window.innerWidth - 24) : 440;
+
+  let ctx: CanvasRenderingContext2D | null = null;
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    ctx = canvas.getContext('2d');
+    if (ctx) {
+      const fontFamily =
+        trigger && typeof window !== 'undefined'
+          ? window.getComputedStyle(trigger).fontFamily
+          : 'sans-serif';
+      ctx.font = `600 13px ${fontFamily}`;
+    }
+  }
+
+  let widest = minWidth;
+  for (const entry of entries) {
+    const textWidth = ctx ? ctx.measureText(entry.text).width : entry.text.length * 7.6;
+    // px={4} (32) + icon (15) + gap (10) + folga/scrollbar (18) + chevron opcional (23)
+    const rowWidth = Math.ceil(textWidth + 75 + (entry.hasChevron ? 23 : 0));
+    if (rowWidth > widest) widest = rowWidth;
+  }
+
+  return Math.max(minWidth, Math.min(widest, maxWidth));
+}
+
 export function Sidebar({
   isExpanded,
   isOpenMobile,
@@ -279,12 +313,28 @@ export function Sidebar({
     const maxTop = window.innerHeight - 16 - estimatedHeight;
     const top = Math.max(12, Math.min(rect.top, maxTop));
 
+    const entries: { text: string; hasChevron?: boolean }[] = [];
+    if (!isWide) {
+      entries.push({ text: group.title });
+    }
+    for (const section of sections) {
+      if (section.isSubgroup) {
+        entries.push({ text: section.title, hasChevron: true });
+      } else {
+        for (const item of section.items) {
+          entries.push({ text: item.name });
+        }
+      }
+    }
+    const width = measureFlyoutWidth(entries, trigger);
+
     setFlyout({
       groupTitle: group.title,
       groupIcon: group.icon,
       sections,
       top,
       left: rect.right + 4,
+      width,
       maxHeight: window.innerHeight - top - 16,
     });
     setSubFlyout(null);
@@ -300,7 +350,10 @@ export function Sidebar({
     const estimatedHeight = 16 + section.items.length * 40;
     const maxTop = window.innerHeight - 16 - estimatedHeight;
     const top = Math.max(12, Math.min(rect.top, maxTop));
-    const subWidth = 232;
+    const subWidth = measureFlyoutWidth(
+      section.items.map((item) => ({ text: item.name })),
+      trigger,
+    );
     const fitsRight = rect.right + 6 + subWidth <= window.innerWidth - 12;
     const left = fitsRight ? rect.right + 4 : Math.max(12, rect.left - subWidth - 4);
 
@@ -311,6 +364,7 @@ export function Sidebar({
       items: section.items,
       top,
       left,
+      width: subWidth,
       maxHeight: window.innerHeight - top - 16,
     });
   };
@@ -972,10 +1026,10 @@ export function Sidebar({
           style={{
             top: flyout.top,
             left: flyout.left,
+            width: flyout.width,
             maxHeight: flyout.maxHeight,
           }}
           zIndex={70}
-          w="15rem"
           overflowY="auto"
           className="custom-scrollbar"
           rounded="lg"
@@ -1113,10 +1167,10 @@ export function Sidebar({
           style={{
             top: subFlyout.top,
             left: subFlyout.left,
+            width: subFlyout.width,
             maxHeight: subFlyout.maxHeight,
           }}
           zIndex={71}
-          w="14.5rem"
           overflowY="auto"
           className="custom-scrollbar"
           rounded="lg"
