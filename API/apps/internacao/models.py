@@ -79,6 +79,12 @@ class PrescricaoStatus(models.TextChoices):
     ENCERRADA = "ENCERRADA", "ENCERRADA"
 
 
+class StatusDispensacaoPrescricao(models.TextChoices):
+    PENDENTE = "PENDENTE", "PENDENTE"
+    DISPENSADA = "DISPENSADA", "DISPENSADA"
+    NAO_APLICAVEL = "NAO_APLICAVEL", "NAO_APLICAVEL"
+
+
 class ItemTipoPrescricao(models.TextChoices):
     MEDICACAO = "MEDICACAO", "MEDICACAO"
     SORO = "SORO", "SORO"
@@ -1265,6 +1271,22 @@ class Prescricao(models.Model):
     )
     versao = models.IntegerField(default=1)
     orientacoes_gerais = models.TextField(null=True, blank=True)
+    dispensacao_status = models.CharField(
+        max_length=20,
+        choices=StatusDispensacaoPrescricao.choices,
+        default=StatusDispensacaoPrescricao.PENDENTE,
+        db_index=True,
+    )
+    dispensada_em = models.DateTimeField(null=True, blank=True)
+    dispensada_por = models.ForeignKey(
+        "accounts.Usuario",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="dispensada_por_id",
+        related_name="prescricoes_dispensadas",
+    )
+    observacao_dispensacao = models.TextField(null=True, blank=True)
     criado_em = models.DateTimeField(default=timezone.now)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
 

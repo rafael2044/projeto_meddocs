@@ -52,6 +52,7 @@ from apps.estoque.views import (
     FormaFarmaceuticaViewSet,
     FornecedorViewSet,
     GrupoFarmacologicoViewSet,
+    LotesDisponiveisProdutoView,
     LotesDisponiveisView,
     LoteViewSet,
     MedicamentoViewSet,
@@ -257,6 +258,16 @@ urlpatterns = [
     # Saldos de Estoque & Validação de Item de Pedido
     path("saldos-estoque", SaldoEstoqueListView.as_view(), name="saldos_estoque"),
     path("saldos-estoque/", SaldoEstoqueListView.as_view(), name="saldos_estoque_slash"),
+    path(
+        "saldos-estoque/produtos/<int:produto_id>/lotes",
+        LotesDisponiveisProdutoView.as_view(),
+        name="saldos_lotes_produto",
+    ),
+    path(
+        "saldos-estoque/produtos/<int:produto_id>/lotes/",
+        LotesDisponiveisProdutoView.as_view(),
+        name="saldos_lotes_produto_slash",
+    ),
     path(
         "saldos-estoque/almoxarifados/<int:estoque_id>/produtos/<int:produto_id>/lotes",
         LotesDisponiveisView.as_view(),

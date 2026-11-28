@@ -6,7 +6,7 @@ import { pedidoEstoqueService } from '@/services/pedidoEstoqueService';
 import { setorService } from '@/services/setorService';
 import toast from 'react-hot-toast';
 
-export function usePedidosEstoque(dispensacao: boolean) {
+export function usePedidosEstoque(dispensacao: boolean, entreEstoques?: boolean) {
   const [pedidos, setPedidos] = useState<PedidoEstoque[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
@@ -66,7 +66,8 @@ export function usePedidosEstoque(dispensacao: boolean) {
         filtroDataInicio || undefined,
         filtroDataFim || undefined,
         filtroNumFicha ? Number(filtroNumFicha) : undefined,
-        dispensacao
+        dispensacao,
+        entreEstoques
       );
       setPedidos(resposta.dados);
       setTotalPaginas(resposta.total_paginas);

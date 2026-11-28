@@ -663,8 +663,15 @@ class MovimentacaoEstoqueItem(AuditableModelMixin, models.Model):
 PREFIXO_DISPENSACAO = "PRESC-"
 
 
+class TipoPedidoEstoque(models.TextChoices):
+    SETOR = "SETOR", "SETOR"
+    ENTRE_ESTOQUES = "ENTRE_ESTOQUES", "ENTRE_ESTOQUES"
+    PRESCRICAO = "PRESCRICAO", "PRESCRICAO"
+
+
 class StatusPedido(models.TextChoices):
     PENDENTE = "PENDENTE", "PENDENTE"
+    VALIDADO = "VALIDADO", "VALIDADO"
     PARCIALMENTE_ATENDIDO = "PARCIALMENTE_ATENDIDO", "PARCIALMENTE_ATENDIDO"
     ATENDIDO = "ATENDIDO", "ATENDIDO"
     CANCELADO = "CANCELADO", "CANCELADO"
@@ -678,6 +685,12 @@ class StatusItemPedido(models.TextChoices):
 
 class PedidoEstoque(AuditableModelMixin, models.Model):
     codigo_pedido = models.CharField(max_length=50, unique=True, db_index=True)
+    tipo_pedido = models.CharField(
+        max_length=20,
+        choices=TipoPedidoEstoque.choices,
+        default=TipoPedidoEstoque.SETOR,
+        db_index=True,
+    )
     status = models.CharField(
         max_length=30,
         choices=StatusPedido.choices,
@@ -724,6 +737,16 @@ class PedidoEstoque(AuditableModelMixin, models.Model):
     )
     prescricao_id = models.IntegerField(null=True, blank=True, db_index=True)
     observacao = models.CharField(max_length=255, null=True, blank=True)
+    validado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="validado_por_id",
+        related_name="pedidos_estoque_validados",
+    )
+    validado_em = models.DateTimeField(null=True, blank=True)
+    observacao_farmaceutica = models.TextField(null=True, blank=True)
 
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
@@ -759,6 +782,7 @@ class PedidoEstoqueItem(AuditableModelMixin, models.Model):
     )
     dose_solicitada = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     quantidade_solicitada = models.DecimalField(max_digits=18, decimal_places=6)
+    quantidade_liberada = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     quantidade_atendida = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0.0"))
     lote = models.ForeignKey(
         Lote,

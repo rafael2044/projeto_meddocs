@@ -26,6 +26,7 @@ from apps.estoque.models import (
     StatusPedido,
     TipoDosagem,
     TipoMovimentacao,
+    TipoPedidoEstoque,
     UnidadeMedida,
     ViaAdministracao,
 )
@@ -811,6 +812,7 @@ class PedidoEstoqueItemCreateSerializer(serializers.Serializer):
 
 
 class PedidoEstoqueCreateSerializer(serializers.Serializer):
+    tipo_pedido = serializers.ChoiceField(choices=TipoPedidoEstoque.choices, required=False, allow_null=True)
     setor_id = serializers.IntegerField(required=False, allow_null=True)
     estoque_origem_id = serializers.IntegerField(required=False, allow_null=True)
     estoque_destino_id = serializers.IntegerField(required=False, allow_null=True)
@@ -831,6 +833,7 @@ class PedidoEstoqueFinalizarItemSerializer(serializers.Serializer):
     item_id = serializers.IntegerField(min_value=1)
     quantidade_atendida = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"))
     lote_id = serializers.IntegerField(required=False, allow_null=True)
+    estoque_origem_id = serializers.IntegerField(required=False, allow_null=True)
 
 
 class PedidoEstoqueFinalizarSerializer(serializers.Serializer):
@@ -848,6 +851,8 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
     produto = serializers.SerializerMethodField()
     lote = LoteSerializer(read_only=True)
     tipo_dosagem = serializers.SerializerMethodField()
+    tratamento_dia = serializers.SerializerMethodField()
+    tratamento_duracao = serializers.SerializerMethodField()
 
     class Meta:
         model = PedidoEstoqueItem
@@ -858,9 +863,12 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "diluente_de_item_id",
             "diluente_de_nome",
             "tratamento_id",
+            "tratamento_dia",
+            "tratamento_duracao",
             "tratamento_suspenso",
             "tratamento_periodo_encerrado",
             "quantidade_solicitada",
+            "quantidade_liberada",
             "quantidade_atendida",
             "lote_id",
             "tipo_dosagem_id",
@@ -870,6 +878,16 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "lote",
             "tipo_dosagem",
         ]
+
+    def get_tratamento_dia(self, obj):
+        trat = self._get_tratamento(obj)
+        if not trat:
+            return None
+        return min(trat.dia_atual, trat.duracao_prevista_dias)
+
+    def get_tratamento_duracao(self, obj):
+        trat = self._get_tratamento(obj)
+        return trat.duracao_prevista_dias if trat else None
 
     def _get_tratamento(self, obj):
         if not obj.tratamento_id:
@@ -936,17 +954,30 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
         return {"id": obj.tipo_dosagem.id, "nome": obj.tipo_dosagem.nome} if obj.tipo_dosagem_id else None
 
 
+class PedidoEstoqueItemValidarFarmaciaSerializer(serializers.Serializer):
+    item_id = serializers.IntegerField()
+    quantidade_liberada = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"))
+
+
+class PedidoEstoqueValidarFarmaciaSerializer(serializers.Serializer):
+    itens = PedidoEstoqueItemValidarFarmaciaSerializer(many=True)
+    observacao_farmaceutica = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+
+
 class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
     setor_id = serializers.IntegerField(source="setor.id", read_only=True, allow_null=True)
     estoque_origem_id = serializers.IntegerField(source="estoque_origem.id", read_only=True, allow_null=True)
     estoque_destino_id = serializers.IntegerField(source="estoque_destino.id", read_only=True, allow_null=True)
     atendimento_id = serializers.IntegerField(source="atendimento.id", read_only=True, allow_null=True)
     usuario_id = serializers.IntegerField(source="usuario.id", read_only=True)
+    validado_por_id = serializers.IntegerField(source="validado_por.id", read_only=True, allow_null=True)
 
     itens = PedidoEstoqueItemDetalheSerializer(many=True, read_only=True)
     setor = serializers.SerializerMethodField()
     usuario = serializers.SerializerMethodField()
+    validado_por = serializers.SerializerMethodField()
     estoque_origem = EstoqueResumoSerializer(read_only=True)
+    estoque_destino = EstoqueResumoSerializer(read_only=True)
     internacao = serializers.SerializerMethodField()
     atendimento = serializers.SerializerMethodField()
     prescricao = serializers.SerializerMethodField()
@@ -957,6 +988,7 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "codigo_pedido",
+            "tipo_pedido",
             "status",
             "setor_id",
             "estoque_origem_id",
@@ -965,13 +997,18 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
             "atendimento_id",
             "prescricao_id",
             "observacao",
+            "observacao_farmaceutica",
             "usuario_id",
+            "validado_por_id",
+            "validado_em",
             "criado_em",
             "atualizado_em",
             "itens",
             "setor",
             "usuario",
+            "validado_por",
             "estoque_origem",
+            "estoque_destino",
             "internacao",
             "atendimento",
             "prescricao",
@@ -983,6 +1020,9 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
 
     def get_usuario(self, obj):
         return {"id": obj.usuario.id, "nome": obj.usuario.nome} if obj.usuario_id else None
+
+    def get_validado_por(self, obj):
+        return {"id": obj.validado_por.id, "nome": obj.validado_por.nome} if obj.validado_por_id else None
 
     def get_internacao(self, obj):
         if not obj.internacao_id:
@@ -1099,7 +1139,15 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
                         "produto_nome": produto.nome,
                         "dosagem": str(dosagem) if dosagem is not None else None,
                         "tipo_dosagem": tipo_dosagem,
+                        "via": detalhes.get("via_administracao") or detalhes.get("via"),
                         "frequencia": detalhes.get("frequencia_original") or detalhes.get("frequencia"),
+                        "se_necessario": bool(
+                            detalhes.get("se_necessario")
+                            or detalhes.get("a_criterio_medico")
+                            or "ACM" in str(detalhes.get("frequencia_original") or detalhes.get("frequencia") or "").upper()
+                            or "CRITERIO" in str(detalhes.get("frequencia_original") or detalhes.get("frequencia") or "").upper()
+                            or "CRITÉRIO" in str(detalhes.get("frequencia_original") or detalhes.get("frequencia") or "").upper()
+                        ),
                         "observacoes": detalhes.get("orientacao") or detalhes.get("orientacao_original"),
                     }
                 )

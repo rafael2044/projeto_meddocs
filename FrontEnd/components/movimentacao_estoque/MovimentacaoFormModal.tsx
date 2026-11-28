@@ -55,6 +55,8 @@ interface ItemLocal {
   produto_nome: string;
   produto_unidade: string;
   quantidade: number;
+  quantidade_exibicao?: number;
+  equivalencia_texto?: string;
   valor_unitario: number;
   valor_total: number;
   estoque_origem_id?: number;
@@ -81,6 +83,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
   const [produtoId, setProdutoId] = useState<number | string>('');
   const [quantidade, setQuantidade] = useState<number | string>('');
+  const [unidadeTransferencia, setUnidadeTransferencia] = useState<'ARMAZENAMENTO' | 'DISPENSACAO'>('ARMAZENAMENTO');
   const [valorUnitario, setValorUnitario] = useState<number | string>('');
 
   const [doseSolicitada, setDoseSolicitada] = useState<number | string>('');
@@ -200,7 +203,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       const prod = produtos.find(p => p.id === Number(produtoId));
       if (prod) {
         let valor = 0;
-        if (tipo === TipoMovimentacao.ENTRADA) {
+        if (
+          tipo === TipoMovimentacao.ENTRADA ||
+          (tipo === TipoMovimentacao.TRANSFERENCIA && unidadeTransferencia === 'ARMAZENAMENTO')
+        ) {
           valor = prod.valor_unitario || 0;
         } else {
           if (prod.valor_dispensacao && prod.valor_dispensacao > 0) {
@@ -221,7 +227,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       setDoseSolicitada('');
       setTipoDosagemId('');
     }
-  }, [produtoId, produtos, tipo]);
+  }, [produtoId, produtos, tipo, unidadeTransferencia]);
 
   useEffect(() => {
     setLotesDisponiveis([]);
@@ -292,15 +298,27 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
     }
   }
 
+  const obterSaldoDisponivelLote = (info: any, prod?: any) => {
+    if (!info) return 0;
+    const saldoArm = Number(info.quantidade_disponivel) || 0;
+    if (tipo === TipoMovimentacao.TRANSFERENCIA && unidadeTransferencia === 'DISPENSACAO') {
+      const fator = Number(prod?.fator_conversao) || 1;
+      return saldoArm * fator;
+    }
+    return saldoArm;
+  };
+
   const handleLoteChange = (idLote: string) => {
     setLoteId(idLote);
     const info = lotesDisponiveis.find(l => String(l.lote_id ?? 0) === idLote);
     setLoteSelecionadoInfo(info || null);
 
+    const prod = produtos.find(p => p.id === Number(produtoId));
+    const maxDisponivel = obterSaldoDisponivelLote(info, prod);
     const qtdClean = parseNumber(quantidade);
-    if (info && qtdClean > info.quantidade_disponivel) {
-      setQuantidade(info.quantidade_disponivel);
-      toast.error(`Quantidade ajustada para o máximo do novo lote (${info.quantidade_disponivel}).`);
+    if (info && qtdClean > maxDisponivel) {
+      setQuantidade(maxDisponivel);
+      toast.error(`Quantidade ajustada para o máximo do novo lote (${maxDisponivel}).`);
     }
   };
 
@@ -431,8 +449,11 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       setErro(mensagemLoteObrigatorio(produto.nome)); return;
     }
 
-    if (loteSelecionadoInfo && qtdClean > loteSelecionadoInfo.quantidade_disponivel) {
-      setErro(`A quantidade informada (${qtdClean}) excede o saldo do lote (${loteSelecionadoInfo.quantidade_disponivel}).`);
+    const fatorConversao = Number(produto.fator_conversao) || 1;
+    const maxLoteDisponivel = obterSaldoDisponivelLote(loteSelecionadoInfo, produto);
+
+    if (loteSelecionadoInfo && qtdClean > maxLoteDisponivel) {
+      setErro(`A quantidade informada (${qtdClean}) excede o saldo do lote (${maxLoteDisponivel}).`);
       return;
     }
 
@@ -446,12 +467,27 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
     const dosagemSelecionada = produto.dosagens?.find((d: any) => d.tipo_dosagem_id === Number(tipoDosagemId));
 
-    let unidadeItem = produto.unidade?.sigla || 'UN';
+    const siglaArmazenamento = produto.unidade?.sigla || 'UN';
+    const siglaDispensacao = produto.unidade_dispensacao?.sigla || siglaArmazenamento;
+    let unidadeItem = siglaArmazenamento;
+    let qtdParaApi = qtdClean;
+    let equivalenciaTexto: string | undefined;
 
-    if (dosagemSelecionada && dosagemSelecionada.tipo_dosagem?.nome) {
+    if (tipo === TipoMovimentacao.TRANSFERENCIA) {
+      if (unidadeTransferencia === 'ARMAZENAMENTO') {
+        unidadeItem = siglaArmazenamento;
+        qtdParaApi = qtdClean * fatorConversao;
+        if (fatorConversao !== 1) {
+          equivalenciaTexto = `${Number(qtdParaApi).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaDispensacao}`;
+        }
+      } else {
+        unidadeItem = siglaDispensacao;
+        qtdParaApi = qtdClean;
+      }
+    } else if (dosagemSelecionada && dosagemSelecionada.tipo_dosagem?.nome) {
       unidadeItem = dosagemSelecionada.tipo_dosagem.nome;
     } else if (tipo !== TipoMovimentacao.ENTRADA) {
-      unidadeItem = produto.unidade_dispensacao?.sigla || produto.unidade?.sigla || 'UN';
+      unidadeItem = siglaDispensacao;
     }
 
     setItens([...itens, {
@@ -461,7 +497,9 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       produto_unidade: unidadeItem,
       valor_unitario: unitClean,
       valor_total: unitClean * qtdClean,
-      quantidade: qtdClean,
+      quantidade: qtdParaApi,
+      quantidade_exibicao: qtdClean,
+      equivalencia_texto: equivalenciaTexto,
       estoque_origem_id: (tipo === TipoMovimentacao.SAIDA || tipo === TipoMovimentacao.TRANSFERENCIA) ? Number(estoqueOrigemId) : undefined,
       estoque_destino_id: (tipo === TipoMovimentacao.ENTRADA || tipo === TipoMovimentacao.TRANSFERENCIA) ? Number(estoqueDestinoId) : undefined,
       lote_info: loteInfoReq,
@@ -1374,14 +1412,61 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           <option value="">{loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...'}</option>
                           {lotesDisponiveis.map((l: any) => {
                             const dataVal = l.data_validade || l.lote?.data_validade;
+                            const saldoExib = obterSaldoDisponivelLote(l, produtoSelecionado);
+                            const unidadeSaldo = ehTransferencia
+                              ? (unidadeTransferencia === 'ARMAZENAMENTO'
+                                ? (produtoSelecionado?.unidade?.sigla || 'UN')
+                                : (produtoSelecionado?.unidade_dispensacao?.sigla || produtoSelecionado?.unidade?.sigla || 'UN'))
+                              : (produtoSelecionado?.unidade?.sigla || 'UN');
                             return (
                               <option key={l.lote_id ?? 0} value={l.lote_id ?? 0}>
                                 LOTE: {l.numero_lote || l.lote?.numero_lote}
                                 {dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}
-                                {' '}(Saldo: {Number(l.quantidade_disponivel).toLocaleString('pt-BR', { maximumFractionDigits: 2 })})
+                                {' '}(Saldo: {Number(saldoExib).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} {unidadeSaldo})
                               </option>
                             );
                           })}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Box>
+                  )}
+
+                  {ehTransferencia && produtoSelecionado && (
+                    <Box>
+                      <Flex justify="space-between" align="center" mb={1.5}>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                          Unidade da Transferência
+                        </chakra.label>
+                        {Number(produtoSelecionado.fator_conversao) > 1 && (
+                          <Text fontSize="11px" color="fg.muted">
+                            1 {produtoSelecionado.unidade?.sigla || 'UN'} = {Number(produtoSelecionado.fator_conversao).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}{' '}
+                            {produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'}
+                          </Text>
+                        )}
+                      </Flex>
+                      <NativeSelect.Root size="sm">
+                        <NativeSelect.Field
+                          value={unidadeTransferencia}
+                          onChange={(e) => {
+                            setUnidadeTransferencia(e.target.value as 'ARMAZENAMENTO' | 'DISPENSACAO');
+                            setQuantidade('');
+                          }}
+                          px={3.5}
+                          py={2.5}
+                          h="auto"
+                          fontSize="sm"
+                          rounded="xl"
+                          borderColor="border.subtle"
+                          bg="bg.surface"
+                          color="fg.primary"
+                        >
+                          <option value="ARMAZENAMENTO">
+                            Unidade de Armazenamento ({produtoSelecionado.unidade?.sigla || 'UN'})
+                          </option>
+                          <option value="DISPENSACAO">
+                            Unidade de Dispensação ({produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})
+                          </option>
                         </NativeSelect.Field>
                         <NativeSelect.Indicator />
                       </NativeSelect.Root>
@@ -1409,9 +1494,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           onChange={(e) => {
                             const valStr = e.target.value;
                             const valNum = parseNumber(valStr);
-                            if (loteSelecionadoInfo && valNum > loteSelecionadoInfo.quantidade_disponivel) {
-                              setQuantidade(loteSelecionadoInfo.quantidade_disponivel);
-                              toast.error(`Quantidade máxima deste lote é ${loteSelecionadoInfo.quantidade_disponivel}`);
+                            const maxDisp = obterSaldoDisponivelLote(loteSelecionadoInfo, produtoSelecionado);
+                            if (loteSelecionadoInfo && valNum > maxDisp) {
+                              setQuantidade(maxDisp);
+                              toast.error(`Quantidade máxima deste lote é ${maxDisp}`);
                             } else {
                               setQuantidade(valStr);
                             }
@@ -1604,8 +1690,13 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             <Text as="span">
                               Qtd:{' '}
                               <Text as="strong" color="fg.primary">
-                                {item.quantidade} {item.produto_unidade}
+                                {item.quantidade_exibicao ?? item.quantidade} {item.produto_unidade}
                               </Text>
+                              {item.equivalencia_texto && (
+                                <Text as="span" color="fg.muted" ml={1}>
+                                  (= {item.equivalencia_texto})
+                                </Text>
+                              )}
                             </Text>
                             {item.numero_lote_display && (
                               <Badge

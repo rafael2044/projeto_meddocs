@@ -38,6 +38,8 @@ interface PedidoEstoqueFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  inline?: boolean;
+  entreEstoques?: boolean;
 }
 
 interface ItemLocal {
@@ -46,6 +48,8 @@ interface ItemLocal {
   produto_nome: string;
   produto_unidade: string;
   quantidade_solicitada: number;
+  quantidade_exibicao?: number;
+  equivalencia_texto?: string;
   valor_unitario: number;
   valor_total: number;
   tipo_dosagem_id?: number;
@@ -53,7 +57,13 @@ interface ItemLocal {
   tipo_dosagem_nome?: string;
 }
 
-export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEstoqueFormModalProps) {
+export function PedidoEstoqueFormModal({
+  isOpen,
+  onClose,
+  onSuccess,
+  inline = false,
+  entreEstoques = false,
+}: PedidoEstoqueFormModalProps) {
   const [observacao, setObservacao] = useState('');
 
   const [setorId, setSetorId] = useState<number | string>('');
@@ -61,9 +71,11 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
   const [internacaoSelecionada, setInternacaoSelecionada] = useState<Internacao | null>(null);
 
   const [estoqueOrigemId, setEstoqueOrigemId] = useState<number | string>('');
+  const [estoqueDestinoId, setEstoqueDestinoId] = useState<number | string>('');
 
   const [produtoId, setProdutoId] = useState<number | string>('');
   const [tipoProduto, setTipoProduto] = useState<'materiais' | 'medicamentos'>('materiais');
+  const [unidadeRequisicao, setUnidadeRequisicao] = useState<'ARMAZENAMENTO' | 'DISPENSACAO'>('ARMAZENAMENTO');
   const [quantidade, setQuantidade] = useState<number | string>('');
   const [valorUnitario, setValorUnitario] = useState<number | string>('');
   const [doseSolicitada, setDoseSolicitada] = useState<number | string>('');
@@ -137,7 +149,14 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
   useEffect(() => {
     if (produtoId) {
       const prod = produtos.find(p => p.id === Number(produtoId));
-      if (prod) setValorUnitario(prod.valor_dispensacao || prod.valor_unitario || 0);
+      if (prod) {
+        if (entreEstoques && unidadeRequisicao === 'ARMAZENAMENTO') {
+          setValorUnitario(prod.valor_unitario || 0);
+        } else {
+          const fator = Number(prod.fator_conversao) || 1;
+          setValorUnitario(prod.valor_dispensacao || ((prod.valor_unitario || 0) / fator));
+        }
+      }
       setQuantidade('');
       setDoseSolicitada('');
       setTipoDosagemId('');
@@ -147,7 +166,7 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
       setDoseSolicitada('');
       setTipoDosagemId('');
     }
-  }, [produtoId, produtos]);
+  }, [produtoId, produtos, entreEstoques, unidadeRequisicao]);
 
   useEffect(() => {
     if (produtoId && doseSolicitada && tipoDosagemId) {
@@ -183,6 +202,7 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
     setInternacaoId('');
     setInternacaoSelecionada(null);
     setObservacao('');
+    setEstoqueDestinoId('');
     setProdutoId('');
     setTipoProduto('materiais');
     setQuantidade('');
@@ -214,14 +234,28 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
 
     const dosagemSelecionada = produto.dosagens?.find((d: any) => d.tipo_dosagem_id === Number(tipoDosagemId));
 
+    const fatorConversao = Number(produto.fator_conversao) || 1;
+    const siglaArmazenamento = produto.unidade?.sigla || 'UN';
+    const siglaDispensacao = produto.unidade_dispensacao?.sigla || siglaArmazenamento;
+    const qtdDigitada = Number(quantidade);
+    const usandoArmazenamento = entreEstoques && unidadeRequisicao === 'ARMAZENAMENTO';
+    const qtdParaApi = usandoArmazenamento ? qtdDigitada * fatorConversao : qtdDigitada;
+    const unidadeExibicao = usandoArmazenamento ? siglaArmazenamento : siglaDispensacao;
+    const equivalenciaTexto =
+      usandoArmazenamento && fatorConversao !== 1
+        ? `${Number(qtdParaApi).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaDispensacao}`
+        : undefined;
+
     setItens([...itens, {
       id_temp: Math.random().toString(36).substring(2, 9),
       produto_id: produto.id,
       produto_nome: produto.nome,
-      produto_unidade: produto.unidade_dispensacao?.sigla || produto.unidade?.sigla || 'UN',
-      quantidade_solicitada: Number(quantidade),
+      produto_unidade: unidadeExibicao,
+      quantidade_solicitada: qtdParaApi,
+      quantidade_exibicao: qtdDigitada,
+      equivalencia_texto: equivalenciaTexto,
       valor_unitario: Number(valorUnitario || 0),
-      valor_total: Number(valorUnitario || 0) * Number(quantidade),
+      valor_total: Number(valorUnitario || 0) * qtdDigitada,
       tipo_dosagem_id: tipoDosagemId ? Number(tipoDosagemId) : undefined,
       dose_solicitada: doseSolicitada ? Number(doseSolicitada) : undefined,
       tipo_dosagem_nome: dosagemSelecionada?.tipo_dosagem?.nome,
@@ -241,8 +275,23 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (itens.length === 0) { setErro('Adicione pelo menos um item.'); return; }
-    if (!estoqueOrigemId) { setErro('O campo Almoxarifado de Origem é obrigatório.'); return; }
-    if (!setorId) { setErro('O campo Setor Solicitante é obrigatório.'); return; }
+    if (!estoqueOrigemId) {
+      setErro(entreEstoques ? 'O campo Estoque Atendedor é obrigatório.' : 'O campo Almoxarifado de Origem é obrigatório.');
+      return;
+    }
+    if (entreEstoques) {
+      if (!estoqueDestinoId) {
+        setErro('O campo Estoque Solicitante é obrigatório.');
+        return;
+      }
+      if (String(estoqueOrigemId) === String(estoqueDestinoId)) {
+        setErro('O Estoque Solicitante e o Estoque Atendedor devem ser diferentes.');
+        return;
+      }
+    } else if (!setorId) {
+      setErro('O campo Setor Solicitante é obrigatório.');
+      return;
+    }
     setIsConfirmModalOpen(true);
   };
 
@@ -250,9 +299,10 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
     setLoadingForm(true);
     try {
       const payload: PedidoEstoqueCreate = {
-        setor_id: setorId ? Number(setorId) : undefined,
+        setor_id: entreEstoques ? undefined : (setorId ? Number(setorId) : undefined),
         internacao_id: internacaoId ? Number(internacaoId) : undefined,
         estoque_origem_id: estoqueOrigemId ? Number(estoqueOrigemId) : undefined,
+        estoque_destino_id: entreEstoques && estoqueDestinoId ? Number(estoqueDestinoId) : undefined,
         observacao,
         itens: itens.map(i => ({
           produto_id: i.produto_id,
@@ -292,24 +342,28 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
 
   return (
     <Flex
-      position="fixed"
-      inset={0}
-      zIndex={60}
-      align="center"
-      justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
-      p={{ base: 2, sm: 4 }}
+      position={inline ? 'relative' : 'fixed'}
+      inset={inline ? undefined : 0}
+      zIndex={inline ? undefined : 60}
+      h={inline ? 'calc(100vh - 5.5rem)' : undefined}
+      minH={inline ? 0 : undefined}
+      align={inline ? 'stretch' : 'center'}
+      justify={inline ? 'flex-start' : 'center'}
+      bg={inline ? 'transparent' : 'rgba(15, 23, 42, 0.6)'}
+      backdropFilter={inline ? undefined : 'blur(4px)'}
+      p={inline ? 0 : { base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
         bg="bg.surface"
         rounded="2xl"
-        shadow="2xl"
+        shadow={inline ? 'xs' : '2xl'}
         w="full"
-        maxW="5xl"
+        maxW={inline ? 'full' : '5xl'}
+        flex={inline ? 1 : undefined}
+        minH={inline ? 0 : undefined}
         overflow="hidden"
-        maxH={{ base: '95vh', sm: '90vh' }}
+        maxH={inline ? 'full' : { base: '95vh', sm: '90vh' }}
         borderWidth="1px"
         borderColor="border.subtle"
       >
@@ -338,26 +392,34 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
               <Icon icon="lucide:package-plus" width={20} height={20} />
             </Flex>
             <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                Novo Pedido de Materiais
+              <Heading as={inline ? 'h1' : 'h2'} fontSize={inline ? 'xl' : 'lg'} fontWeight="bold" color="fg.primary">
+                {entreEstoques
+                  ? 'Requisição entre Estoques'
+                  : inline
+                    ? 'Requisições / Pedidos de Materiais'
+                    : 'Novo Pedido de Materiais'}
               </Heading>
               <Text fontSize="xs" color="fg.muted">
-                Solicitação de insumos ou medicamentos ao almoxarifado
+                {entreEstoques
+                  ? 'Solicitação de transferência de insumos ou medicamentos entre almoxarifados/estoques'
+                  : 'Solicitação de insumos ou medicamentos ao almoxarifado'}
               </Text>
             </Box>
           </HStack>
-          <IconButton
-            type="button"
-            aria-label="Fechar"
-            variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
-            onClick={handleCloseAttempt}
-          >
-            <Icon icon="lucide:x" width={20} height={20} />
-          </IconButton>
+          {!inline && (
+            <IconButton
+              type="button"
+              aria-label="Fechar"
+              variant="ghost"
+              size="sm"
+              rounded="xl"
+              color="fg.muted"
+              _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+              onClick={handleCloseAttempt}
+            >
+              <Icon icon="lucide:x" width={20} height={20} />
+            </IconButton>
+          )}
         </Flex>
 
         {/* CORPO */}
@@ -418,7 +480,7 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                       Dados do Pedido
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
-                      Origem, setor solicitante e vínculo
+                      {entreEstoques ? 'Estoque atendedor, estoque solicitante e vínculo' : 'Origem, setor solicitante e vínculo'}
                     </Text>
                   </Box>
                 </HStack>
@@ -426,7 +488,7 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                 <Box>
                   <Flex align="center" justify="space-between" mb={1.5}>
                     <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      Almoxarifado de Origem <Box as="span" color="red.500">*</Box>
+                      {entreEstoques ? 'Estoque Atendedor' : 'Almoxarifado de Origem'} <Box as="span" color="red.500">*</Box>
                     </Text>
                     <Can permission="estoque:criar">
                       <chakra.button
@@ -462,7 +524,7 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                         bg="bg.surface"
                         color="fg.primary"
                       >
-                        <option value="">Selecione a origem...</option>
+                        <option value="">{entreEstoques ? 'Selecione o estoque atendedor...' : 'Selecione a origem...'}</option>
                         {estoques.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                       </NativeSelect.Field>
                       <NativeSelect.Indicator />
@@ -470,52 +532,103 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                   </Box>
                 </Box>
 
-                <Box>
-                  <Flex align="center" justify="space-between" mb={1.5}>
-                    <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      Setor Solicitante <Box as="span" color="red.500">*</Box>
-                    </Text>
-                    <Can permission="setor:criar">
-                      <chakra.button
-                        type="button"
-                        onClick={() => setIsSetorModalOpen(true)}
-                        display="inline-flex"
-                        alignItems="center"
-                        gap={1}
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        _hover={{ color: 'blue.700' }}
-                        cursor="pointer"
-                      >
-                        <Icon icon="lucide:plus" width={14} height={14} /> Novo
-                      </chakra.button>
-                    </Can>
-                  </Flex>
-                  <Box position="relative">
-                    <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                      <Icon icon="lucide:building-2" width={16} height={16} />
+                {entreEstoques ? (
+                  <Box>
+                    <Flex align="center" justify="space-between" mb={1.5}>
+                      <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Estoque Solicitante <Box as="span" color="red.500">*</Box>
+                      </Text>
+                      <Can permission="estoque:criar">
+                        <chakra.button
+                          type="button"
+                          onClick={() => setIsEstoqueModalOpen(true)}
+                          display="inline-flex"
+                          alignItems="center"
+                          gap={1}
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          _hover={{ color: 'blue.700' }}
+                          cursor="pointer"
+                        >
+                          <Icon icon="lucide:plus" width={14} height={14} /> Novo
+                        </chakra.button>
+                      </Can>
                     </Flex>
-                    <NativeSelect.Root size="sm">
-                      <NativeSelect.Field
-                        value={setorId}
-                        onChange={(e) => setSetorId(e.target.value)}
-                        pl={10}
-                        pr={8}
-                        h="42px"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                      >
-                        <option value="">Selecione...</option>
-                        {setores.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    <Box position="relative">
+                      <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
+                        <Icon icon="lucide:arrow-right-left" width={16} height={16} />
+                      </Flex>
+                      <NativeSelect.Root size="sm">
+                        <NativeSelect.Field
+                          value={estoqueDestinoId}
+                          onChange={(e) => setEstoqueDestinoId(e.target.value)}
+                          pl={10}
+                          pr={8}
+                          h="42px"
+                          fontSize="sm"
+                          rounded="xl"
+                          borderColor="border.subtle"
+                          bg="bg.surface"
+                          color="fg.primary"
+                        >
+                          <option value="">Selecione o estoque solicitante...</option>
+                          {estoques
+                            .filter(e => String(e.id) !== String(estoqueOrigemId))
+                            .map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Box>
                   </Box>
-                </Box>
+                ) : (
+                  <Box>
+                    <Flex align="center" justify="space-between" mb={1.5}>
+                      <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Setor Solicitante <Box as="span" color="red.500">*</Box>
+                      </Text>
+                      <Can permission="setor:criar">
+                        <chakra.button
+                          type="button"
+                          onClick={() => setIsSetorModalOpen(true)}
+                          display="inline-flex"
+                          alignItems="center"
+                          gap={1}
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          _hover={{ color: 'blue.700' }}
+                          cursor="pointer"
+                        >
+                          <Icon icon="lucide:plus" width={14} height={14} /> Novo
+                        </chakra.button>
+                      </Can>
+                    </Flex>
+                    <Box position="relative">
+                      <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
+                        <Icon icon="lucide:building-2" width={16} height={16} />
+                      </Flex>
+                      <NativeSelect.Root size="sm">
+                        <NativeSelect.Field
+                          value={setorId}
+                          onChange={(e) => setSetorId(e.target.value)}
+                          pl={10}
+                          pr={8}
+                          h="42px"
+                          fontSize="sm"
+                          rounded="xl"
+                          borderColor="border.subtle"
+                          bg="bg.surface"
+                          color="fg.primary"
+                        >
+                          <option value="">Selecione...</option>
+                          {setores.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Box>
+                  </Box>
+                )}
 
                 <Box>
                   <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
@@ -704,6 +817,46 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                     </Flex>
                   )}
                 </Box>
+
+                {entreEstoques && produtoSelecionado && (
+                  <Box>
+                    <Flex align="center" justify="space-between" mb={1.5}>
+                      <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Tipo de Unidade
+                      </Text>
+                      {Number(produtoSelecionado.fator_conversao) > 1 && (
+                        <Text fontSize="11px" color="fg.muted">
+                          1 {produtoSelecionado.unidade?.sigla || 'UN'} ={' '}
+                          {Number(produtoSelecionado.fator_conversao).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}{' '}
+                          {produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'}
+                        </Text>
+                      )}
+                    </Flex>
+                    <NativeSelect.Root size="sm">
+                      <NativeSelect.Field
+                        value={unidadeRequisicao}
+                        onChange={(e) => {
+                          setUnidadeRequisicao(e.target.value as 'ARMAZENAMENTO' | 'DISPENSACAO');
+                          setQuantidade('');
+                        }}
+                        h="42px"
+                        fontSize="sm"
+                        rounded="xl"
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                      >
+                        <option value="ARMAZENAMENTO">
+                          Unidade de Armazenamento ({produtoSelecionado.unidade?.sigla || 'UN'})
+                        </option>
+                        <option value="DISPENSACAO">
+                          Unidade de Dispensação ({produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})
+                        </option>
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+                  </Box>
+                )}
 
                 {possuiDosagens && (
                   <Grid templateColumns="repeat(2, 1fr)" gap={3}>
@@ -923,8 +1076,13 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
                         <Text fontSize="xs" color="fg.muted" mt={0.5}>
                           Solicitado:{' '}
                           <Box as="strong" color="fg.secondary">
-                            {Number(item.quantidade_solicitada).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} {item.produto_unidade}
+                            {Number(item.quantidade_exibicao ?? item.quantidade_solicitada).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} {item.produto_unidade}
                           </Box>
+                          {item.equivalencia_texto && (
+                            <Box as="span" color="fg.muted" ml={1}>
+                              (= {item.equivalencia_texto})
+                            </Box>
+                          )}
                           {item.dose_solicitada && item.tipo_dosagem_nome && (
                             <Box
                               as="span"
@@ -990,9 +1148,9 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
             fontWeight="semibold"
             color="fg.secondary"
             _hover={{ bg: { base: 'gray.200', _dark: 'gray.800' } }}
-            onClick={handleCloseAttempt}
+            onClick={inline ? resetarFormulario : handleCloseAttempt}
           >
-            Cancelar
+            {inline ? 'Limpar Formulário' : 'Cancelar'}
           </Button>
           <Button
             type="button"
@@ -1067,7 +1225,11 @@ export function PedidoEstoqueFormModal({ isOpen, onClose, onSuccess }: PedidoEst
         isOpen={isEspelhoOpen}
         onClose={() => {
           setIsEspelhoOpen(false);
-          onClose();
+          if (inline) {
+            resetarFormulario();
+          } else {
+            onClose();
+          }
         }}
         pedido={pedidoCriado}
       />

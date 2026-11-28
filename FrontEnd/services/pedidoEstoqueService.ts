@@ -3,7 +3,9 @@ import {
   PedidoEstoque, 
   PedidoEstoqueCreate, 
   PedidoEstoqueFinalizar, 
+  PedidoEstoqueValidarFarmacia,
   StatusPedido,
+  TipoPedidoEstoque,
 } from '@/types/estoque/estoque';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
@@ -18,10 +20,29 @@ export const pedidoEstoqueService = {
     data_inicio?: string,
     data_fim?: string,
     num_ficha?: number,
-    dispensacao = false
+    dispensacao = false,
+    entre_estoques?: boolean,
+    tipo_pedido?: TipoPedidoEstoque,
+    estoque_origem_id?: number,
+    estoque_destino_id?: number
   ): Promise<PaginatedResponse<PedidoEstoque>> => {
     const response = await api.get('/api/v1/pedidos-estoque/', { 
-      params: { skip, limit, status, setor_id, internacao_id, atendimento_id, data_inicio, data_fim, num_ficha, dispensacao } 
+      params: {
+        skip,
+        limit,
+        status,
+        setor_id,
+        internacao_id,
+        atendimento_id,
+        data_inicio,
+        data_fim,
+        num_ficha,
+        dispensacao,
+        entre_estoques,
+        tipo_pedido,
+        estoque_origem_id,
+        estoque_destino_id,
+      } 
     });
     return response.data;
   },
@@ -33,6 +54,13 @@ export const pedidoEstoqueService = {
 
   create: async (dados: PedidoEstoqueCreate): Promise<PedidoEstoque> => {
     const response = await api.post('/api/v1/pedidos-estoque/', dados);
+    return response.data;
+  },
+
+  validarFarmacia: async (id: number, dados: PedidoEstoqueValidarFarmacia): Promise<PedidoEstoque> => {
+    const response = await api.post(`/api/v1/pedidos-estoque/${id}/validar-farmacia`, dados, {
+      params: { dispensacao: true },
+    });
     return response.data;
   },
 

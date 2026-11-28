@@ -40,6 +40,7 @@ from apps.internacao.models import (
     PrescricaoStatus,
     PrescricaoTipo,
     StatusBolsa,
+    StatusDispensacaoPrescricao,
     StatusInternacao,
     StatusLeitoPadrao,
     StatusPedidoBolsa,
@@ -961,25 +962,30 @@ class PrescricaoService:
                                         comp_calc["dose_solicitada"],
                                     )
 
-            # Gera PedidoEstoque agrupado por estoque de origem (PRESC-... para medicamentos/soros/inalação, PED-... para materiais)
+            # Atualiza status de dispensação farmacêutica (pedido PRESC-... só será gerado quando o farmacêutico dispensar)
+            possui_itens_farmacia = any(bool(itens_est) for itens_est in medicamentos_por_estoque.values())
+            prescricao.dispensacao_status = (
+                StatusDispensacaoPrescricao.PENDENTE
+                if possui_itens_farmacia
+                else StatusDispensacaoPrescricao.NAO_APLICAVEL
+            )
+            prescricao.save(update_fields=["dispensacao_status", "atualizado_em"])
+
+            # Gera PedidoEstoque apenas para materiais não medicamentosos (PED-...)
             setor_id = cls._obter_setor_por_internacao(internacao)
-            for dispensacao_flag, itens_por_estoque in (
-                (True, medicamentos_por_estoque),
-                (False, materiais_por_estoque),
-            ):
-                for estoque_origem_id, itens_estoque in itens_por_estoque.items():
-                    PedidoEstoqueService.criar_pedido(
-                        data={
-                            "estoque_origem_id": estoque_origem_id,
-                            "setor_id": setor_id,
-                            "internacao_id": internacao.id,
-                            "prescricao_id": prescricao.id,
-                            "observacao": f"Gerado automaticamente pela Prescrição #{prescricao.id} da Internação #{internacao.id}",
-                            "itens": itens_estoque,
-                        },
-                        usuario_id=usuario.id,
-                        dispensacao=dispensacao_flag,
-                    )
+            for estoque_origem_id, itens_estoque in materiais_por_estoque.items():
+                PedidoEstoqueService.criar_pedido(
+                    data={
+                        "estoque_origem_id": estoque_origem_id,
+                        "setor_id": setor_id,
+                        "internacao_id": internacao.id,
+                        "prescricao_id": prescricao.id,
+                        "observacao": f"Gerado automaticamente pela Prescrição #{prescricao.id} da Internação #{internacao.id}",
+                        "itens": itens_estoque,
+                    },
+                    usuario_id=usuario.id,
+                    dispensacao=False,
+                )
 
             # Gera PedidoBolsaSangue para itens de hemoterapia
             if itens_sangue_para_pedido:
@@ -1030,3 +1036,594 @@ class PrescricaoService:
             ).update(status=StatusPedidoBolsa.CANCELADO)
 
             return prescricao
+
+    @classmethod
+    def extrair_itens_para_dispensacao(cls, prescricao: Prescricao) -> dict:
+        if prescricao.internacao_id:
+            TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=prescricao.internacao_id)
+
+        itens_presc = list(
+            PrescricaoItem.objects.select_related(
+                "produto__unidade",
+                "produto__unidade_dispensacao_rel",
+                "produto__categoria__categoria_pai",
+                "produto__medicamento__solvente_reconstituicao__produto__unidade",
+                "produto__medicamento__solvente_reconstituicao__produto__unidade_dispensacao_rel",
+                "tratamento",
+            )
+            .prefetch_related(
+                "produto__medicamento__dosagens__tipo_dosagem",
+                "produto__medicamento__solvente_reconstituicao__dosagens__tipo_dosagem",
+            )
+            .filter(
+                prescricao_id=prescricao.id,
+                item_tipo__in=[
+                    ItemTipoPrescricao.MEDICACAO,
+                    ItemTipoPrescricao.SORO,
+                    ItemTipoPrescricao.INALACAO,
+                ],
+            )
+            .order_by("ordem", "id")
+        )
+
+        agora = timezone.now()
+        presc_encerrada = (
+            prescricao.status != PrescricaoStatus.ATIVA
+            or (prescricao.vigencia_fim is not None and prescricao.vigencia_fim <= agora)
+            or (prescricao.internacao and prescricao.internacao.status != StatusInternacao.ATIVA)
+        )
+
+        itens_resultado: list[dict] = []
+        estoques_contagem: dict[int, int] = {}
+
+        def _registrar_estoque(est_id: int | None):
+            if est_id:
+                estoques_contagem[est_id] = estoques_contagem.get(est_id, 0) + 1
+
+        def _unidade_produto(prod: Produto) -> str:
+            if prod.unidade_dispensacao_rel_id:
+                return prod.unidade_dispensacao_rel.sigla or prod.unidade_dispensacao_rel.nome
+            if prod.unidade_id:
+                return prod.unidade.sigla or prod.unidade.nome
+            return "UN"
+
+        def _flags_produto(prod: Produto) -> tuple[bool, bool]:
+            regras = ProdutoEstoqueHelper.regras_categoria_produto(prod)
+            is_atb = bool(regras.get("is_antimicrobiano", False) or prod.is_antimicrobiano)
+            is_psico = bool(regras.get("is_psicotropico", False) or prod.is_psicotropico)
+            return is_atb, is_psico
+
+        def _posologia_info(detalhes: dict) -> dict:
+            freq = detalhes.get("frequencia_original") or detalhes.get("frequencia")
+            freq_upper = str(freq or "").upper()
+            se_nec = bool(
+                detalhes.get("se_necessario")
+                or detalhes.get("a_criterio_medico")
+                or "ACM" in freq_upper
+                or "CRITERIO" in freq_upper
+                or "CRITÉRIO" in freq_upper
+            )
+            return {
+                "dosagem": (
+                    str(detalhes.get("dose_quantidade") or detalhes.get("doseQuantidade") or detalhes.get("dose"))
+                    if (detalhes.get("dose_quantidade") or detalhes.get("doseQuantidade") or detalhes.get("dose")) is not None
+                    else None
+                ),
+                "tipo_dosagem": detalhes.get("dose_unidade") or detalhes.get("doseUnidade"),
+                "via": detalhes.get("via_administracao") or detalhes.get("via"),
+                "frequencia": freq,
+                "se_necessario": se_nec,
+                "observacoes": detalhes.get("orientacao") or detalhes.get("orientacao_original"),
+            }
+
+        for pi in itens_presc:
+            detalhes = pi.detalhes_json or {}
+            posologia = _posologia_info(detalhes)
+
+            if pi.item_tipo == ItemTipoPrescricao.INALACAO:
+                drogas = detalhes.get("drogas_selecionadas_inalacao") or detalhes.get("drogasSelecionadasInalacao") or []
+                mult_inal = cls._calcular_multiplicador_frequencia(detalhes)
+                for idx_d, droga in enumerate(drogas):
+                    if not isinstance(droga, dict):
+                        continue
+                    droga_prod_id = droga.get("produto_id") or droga.get("id")
+                    if not droga_prod_id:
+                        continue
+                    droga_prod = (
+                        Produto.objects.select_related(
+                            "categoria__categoria_pai",
+                            "unidade",
+                            "unidade_dispensacao_rel",
+                            "medicamento",
+                        )
+                        .prefetch_related("medicamento__dosagens__tipo_dosagem")
+                        .filter(id=int(droga_prod_id), ativo=True)
+                        .first()
+                    )
+                    if not droga_prod:
+                        continue
+                    dose_val = (
+                        droga.get("dosagem")
+                        or droga.get("dose_quantidade")
+                        or droga.get("doseQuantidade")
+                        or droga.get("quantidade")
+                        or "1"
+                    )
+                    try:
+                        dose_unit = Decimal(str(dose_val).replace(",", "."))
+                    except Exception:
+                        dose_unit = Decimal("1.0")
+                    td_id = droga.get("tipo_dosagem_id")
+                    qtd_ciclo = dose_unit * Decimal(str(mult_inal))
+                    qtd_disp = (
+                        ProdutoEstoqueHelper.calcular_quantidade_dispensacao(droga_prod, qtd_ciclo, int(td_id))
+                        if td_id
+                        else qtd_ciclo
+                    )
+                    is_atb, is_psico = _flags_produto(droga_prod)
+                    _registrar_estoque(droga_prod.estoque_padrao_id)
+                    itens_resultado.append(
+                        {
+                            "chave": f"inal-{pi.id}-{idx_d}-{droga_prod.id}",
+                            "prescricao_item_id": pi.id,
+                            "categoria_item": "INALACAO",
+                            "produto_id": droga_prod.id,
+                            "produto_nome": droga_prod.nome,
+                            "unidade": _unidade_produto(droga_prod),
+                            "estoque_padrao_id": droga_prod.estoque_padrao_id,
+                            "quantidade_sugerida": float(qtd_disp),
+                            "dose_solicitada": float(dose_unit),
+                            "tipo_dosagem_id": int(td_id) if td_id else None,
+                            "diluente_de_item_id": None,
+                            "diluente_de_nome": None,
+                            "is_antimicrobiano": is_atb,
+                            "is_psicotropico": is_psico,
+                            "tratamento_id": None,
+                            "tratamento_dia": None,
+                            "tratamento_duracao": None,
+                            "tratamento_suspenso": False,
+                            "tratamento_periodo_encerrado": False,
+                            "posologia": {
+                                **posologia,
+                                "dosagem": str(dose_val),
+                                "tipo_dosagem": droga.get("tipo_dosagem"),
+                            },
+                        }
+                    )
+                continue
+
+            produto = pi.produto
+            if produto is None:
+                continue
+
+            calc = cls._calcular_quantidade_estoque(produto, detalhes)
+            med_obj = getattr(produto, "medicamento", None) if pi.item_tipo == ItemTipoPrescricao.MEDICACAO else None
+            exige_reconst = (
+                med_obj is not None
+                and med_obj.exige_reconstituicao
+                and med_obj.solvente_reconstituicao_id is not None
+            )
+            qtd_principal = calc["quantidade_dispensacao"]
+            if exige_reconst and qtd_principal > 0:
+                qtd_principal = Decimal(math.ceil(qtd_principal))
+
+            is_atb, is_psico = _flags_produto(produto)
+            trat = pi.tratamento
+            trat_suspenso = bool(
+                trat and (trat.status == StatusTratamentoAntimicrobiano.SUSPENSO or trat.suspenso_em is not None)
+            )
+            trat_encerrado = bool(
+                trat and (trat.status == StatusTratamentoAntimicrobiano.CONCLUIDO or presc_encerrada)
+            )
+            _registrar_estoque(produto.estoque_padrao_id)
+
+            itens_resultado.append(
+                {
+                    "chave": f"item-{pi.id}-{produto.id}",
+                    "prescricao_item_id": pi.id,
+                    "categoria_item": "SOLUCAO" if pi.item_tipo == ItemTipoPrescricao.SORO else "MEDICACAO",
+                    "produto_id": produto.id,
+                    "produto_nome": produto.nome,
+                    "unidade": _unidade_produto(produto),
+                    "estoque_padrao_id": produto.estoque_padrao_id,
+                    "quantidade_sugerida": 0.0 if (trat_suspenso or trat_encerrado) else float(qtd_principal),
+                    "dose_solicitada": float(calc["dose_solicitada"]) if calc["dose_solicitada"] is not None else None,
+                    "tipo_dosagem_id": calc["tipo_dosagem_id"],
+                    "diluente_de_item_id": None,
+                    "diluente_de_nome": None,
+                    "is_antimicrobiano": bool(is_atb or pi.tratamento_id),
+                    "is_psicotropico": is_psico,
+                    "tratamento_id": pi.tratamento_id,
+                    "tratamento_dia": min(trat.dia_atual, trat.duracao_prevista_dias) if trat else pi.dia_tratamento,
+                    "tratamento_duracao": trat.duracao_prevista_dias if trat else None,
+                    "tratamento_suspenso": trat_suspenso,
+                    "tratamento_periodo_encerrado": trat_encerrado,
+                    "posologia": posologia,
+                }
+            )
+
+            # Solvente de reconstituição
+            if exige_reconst and med_obj and med_obj.solvente_reconstituicao and med_obj.volume_reconstituicao:
+                solv = med_obj.solvente_reconstituicao
+                vol_total = med_obj.volume_reconstituicao * qtd_principal
+                dosagens_ml = [
+                    d
+                    for d in solv.dosagens.all()
+                    if d.tipo_dosagem
+                    and d.tipo_dosagem.ativo
+                    and d.tipo_dosagem.nome.strip().casefold() == "ml"
+                    and d.fator_conversao > 0
+                ]
+                if len(dosagens_ml) == 1:
+                    qtd_solv = Decimal(math.ceil(vol_total / dosagens_ml[0].fator_conversao))
+                    td_solv_id = dosagens_ml[0].tipo_dosagem_id
+                else:
+                    qtd_solv = Decimal(math.ceil(vol_total))
+                    td_solv_id = None
+                _registrar_estoque(solv.produto.estoque_padrao_id)
+                itens_resultado.append(
+                    {
+                        "chave": f"reconst-{pi.id}-{solv.produto_id}",
+                        "prescricao_item_id": pi.id,
+                        "categoria_item": "RECONSTITUINTE",
+                        "produto_id": solv.produto_id,
+                        "produto_nome": solv.produto.nome,
+                        "unidade": _unidade_produto(solv.produto),
+                        "estoque_padrao_id": solv.produto.estoque_padrao_id,
+                        "quantidade_sugerida": 0.0 if (trat_suspenso or trat_encerrado) else float(qtd_solv),
+                        "dose_solicitada": float(vol_total),
+                        "tipo_dosagem_id": td_solv_id,
+                        "diluente_de_item_id": pi.id,
+                        "diluente_de_nome": pi.item_nome or produto.nome,
+                        "is_antimicrobiano": False,
+                        "is_psicotropico": False,
+                        "tratamento_id": None,
+                        "tratamento_dia": None,
+                        "tratamento_duracao": None,
+                        "tratamento_suspenso": False,
+                        "tratamento_periodo_encerrado": False,
+                        "posologia": {
+                            "dosagem": f"{med_obj.volume_reconstituicao} mL por frasco",
+                            "tipo_dosagem": None,
+                            "via": None,
+                            "frequencia": None,
+                            "se_necessario": posologia["se_necessario"],
+                            "observacoes": f"Reconstituição de {pi.item_nome or produto.nome}",
+                        },
+                    }
+                )
+
+            # Diluente configurado
+            diluicao_cfg = detalhes.get("diluicao_configurada")
+            if pi.item_tipo == ItemTipoPrescricao.MEDICACAO and isinstance(diluicao_cfg, dict) and diluicao_cfg.get("produto_id"):
+                dil_prod = (
+                    Produto.objects.select_related("categoria__categoria_pai", "unidade", "unidade_dispensacao_rel", "medicamento")
+                    .prefetch_related("medicamento__dosagens__tipo_dosagem")
+                    .filter(id=int(diluicao_cfg["produto_id"]), ativo=True)
+                    .first()
+                )
+                if dil_prod:
+                    vol_dil = Decimal(str(diluicao_cfg.get("volume") or "1").replace(",", "."))
+                    mult_dil = cls._calcular_multiplicador_frequencia(detalhes)
+                    td_dil = diluicao_cfg.get("tipo_dosagem_id")
+                    qtd_dil_ciclo = vol_dil * Decimal(str(mult_dil))
+                    qtd_dil = (
+                        ProdutoEstoqueHelper.calcular_quantidade_dispensacao(dil_prod, qtd_dil_ciclo, int(td_dil))
+                        if td_dil
+                        else qtd_dil_ciclo
+                    )
+                    _registrar_estoque(dil_prod.estoque_padrao_id)
+                    itens_resultado.append(
+                        {
+                            "chave": f"dil-{pi.id}-{dil_prod.id}",
+                            "prescricao_item_id": pi.id,
+                            "categoria_item": "DILUENTE",
+                            "produto_id": dil_prod.id,
+                            "produto_nome": dil_prod.nome,
+                            "unidade": _unidade_produto(dil_prod),
+                            "estoque_padrao_id": dil_prod.estoque_padrao_id,
+                            "quantidade_sugerida": 0.0 if (trat_suspenso or trat_encerrado) else float(qtd_dil),
+                            "dose_solicitada": float(vol_dil),
+                            "tipo_dosagem_id": int(td_dil) if td_dil else None,
+                            "diluente_de_item_id": pi.id,
+                            "diluente_de_nome": pi.item_nome or produto.nome,
+                            "is_antimicrobiano": False,
+                            "is_psicotropico": False,
+                            "tratamento_id": None,
+                            "tratamento_dia": None,
+                            "tratamento_duracao": None,
+                            "tratamento_suspenso": False,
+                            "tratamento_periodo_encerrado": False,
+                            "posologia": {
+                                "dosagem": f"{vol_dil} mL",
+                                "tipo_dosagem": None,
+                                "via": None,
+                                "frequencia": posologia["frequencia"],
+                                "se_necessario": posologia["se_necessario"],
+                                "observacoes": f"Diluente de {pi.item_nome or produto.nome}",
+                            },
+                        }
+                    )
+
+            # Componentes de solução (SORO)
+            if pi.item_tipo == ItemTipoPrescricao.SORO:
+                for idx_c, comp in enumerate(detalhes.get("componentes_solucao") or []):
+                    if not isinstance(comp, dict) or not comp.get("produto_id"):
+                        continue
+                    comp_prod = (
+                        Produto.objects.select_related("categoria__categoria_pai", "unidade", "unidade_dispensacao_rel", "medicamento")
+                        .prefetch_related("medicamento__dosagens__tipo_dosagem")
+                        .filter(id=int(comp["produto_id"]), ativo=True)
+                        .first()
+                    )
+                    if not comp_prod:
+                        continue
+                    comp_calc = cls._calcular_quantidade_estoque(
+                        comp_prod,
+                        {
+                            "dose_quantidade": comp.get("dose_quantidade"),
+                            "tipo_dosagem_id": comp.get("tipo_dosagem_id"),
+                            "frequencia_tipo": detalhes.get("frequencia_tipo") or detalhes.get("frequenciaTipo"),
+                            "frequencia_valor": detalhes.get("frequencia_valor") or detalhes.get("frequenciaValor"),
+                        },
+                    )
+                    _registrar_estoque(comp_prod.estoque_padrao_id)
+                    itens_resultado.append(
+                        {
+                            "chave": f"comp-{pi.id}-{idx_c}-{comp_prod.id}",
+                            "prescricao_item_id": pi.id,
+                            "categoria_item": "COMPONENTE_SOLUCAO",
+                            "produto_id": comp_prod.id,
+                            "produto_nome": comp_prod.nome,
+                            "unidade": _unidade_produto(comp_prod),
+                            "estoque_padrao_id": comp_prod.estoque_padrao_id,
+                            "quantidade_sugerida": float(comp_calc["quantidade_dispensacao"]),
+                            "dose_solicitada": (
+                                float(comp_calc["dose_solicitada"])
+                                if comp_calc["dose_solicitada"] is not None
+                                else None
+                            ),
+                            "tipo_dosagem_id": comp_calc["tipo_dosagem_id"],
+                            "diluente_de_item_id": pi.id,
+                            "diluente_de_nome": pi.item_nome or produto.nome,
+                            "is_antimicrobiano": False,
+                            "is_psicotropico": False,
+                            "tratamento_id": None,
+                            "tratamento_dia": None,
+                            "tratamento_duracao": None,
+                            "tratamento_suspenso": False,
+                            "tratamento_periodo_encerrado": False,
+                            "posologia": {
+                                "dosagem": str(comp.get("dose_quantidade")) if comp.get("dose_quantidade") is not None else None,
+                                "tipo_dosagem": comp.get("dose_unidade"),
+                                "via": posologia["via"],
+                                "frequencia": posologia["frequencia"],
+                                "se_necessario": posologia["se_necessario"],
+                                "observacoes": f"Componente de {pi.item_nome or produto.nome}",
+                            },
+                        }
+                    )
+
+        estoque_sugerido_id = (
+            max(estoques_contagem, key=lambda k: estoques_contagem[k])
+            if estoques_contagem
+            else Estoque.objects.filter(ativo=True).values_list("id", flat=True).first()
+        )
+        pedido_gerado = (
+            PedidoEstoque.objects.filter(prescricao_id=prescricao.id, codigo_pedido__startswith="PRESC-")
+            .order_by("-id")
+            .first()
+        )
+
+        return {
+            "itens": itens_resultado,
+            "estoque_origem_sugerido_id": estoque_sugerido_id,
+            "pedido_gerado": (
+                {
+                    "id": pedido_gerado.id,
+                    "codigo_pedido": pedido_gerado.codigo_pedido,
+                    "status": pedido_gerado.status,
+                }
+                if pedido_gerado
+                else None
+            ),
+        }
+
+    @classmethod
+    def esta_vencida(
+        cls,
+        prescricao: Prescricao,
+        agora: datetime | None = None,
+        regras: dict | None = None,
+    ) -> bool:
+        ref = agora or timezone.now()
+        if prescricao.vigencia_fim is not None and ref >= prescricao.vigencia_fim:
+            return True
+
+        inicio = prescricao.vigencia_inicio or prescricao.criado_em
+        if not inicio:
+            return False
+
+        if regras is None:
+            from apps.core.services import RegrasFuncionamentoService
+            regras = RegrasFuncionamentoService.obter()
+
+        hora_exp = regras.get("PRESCRICAO_HORA_EXPIRACAO")
+        if hora_exp is not None and str(hora_exp).strip() != "":
+            inicio_local = timezone.localtime(inicio) if timezone.is_aware(inicio) else inicio
+            corte = inicio_local.replace(hour=int(hora_exp), minute=0, second=0, microsecond=0)
+            limite = corte + timedelta(days=1) if inicio_local >= corte else corte
+            ref_cmp = timezone.localtime(ref) if timezone.is_aware(limite) and timezone.is_aware(ref) else ref
+            return ref_cmp >= limite
+
+        validade_horas = int(regras.get("PRESCRICAO_VALIDADE_HORAS") or getattr(settings, "PRESCRICAO_VALIDADE_HORAS", 24) or 24)
+        return ref >= (inicio + timedelta(hours=validade_horas))
+
+    @classmethod
+    def encerrar_dispensacoes_vencidas(cls, prescricao_id: int | None = None) -> int:
+        from apps.core.services import RegrasFuncionamentoService
+
+        qs = Prescricao.objects.filter(dispensacao_status=StatusDispensacaoPrescricao.PENDENTE)
+        if prescricao_id is not None:
+            qs = qs.filter(id=prescricao_id)
+
+        pendentes = list(qs.only("id", "vigencia_inicio", "vigencia_fim", "criado_em"))
+        if not pendentes:
+            return 0
+
+        agora = timezone.now()
+        regras = RegrasFuncionamentoService.obter()
+        para_atualizar: list[Prescricao] = []
+
+        for presc in pendentes:
+            if cls.esta_vencida(presc, agora=agora, regras=regras):
+                presc.dispensacao_status = StatusDispensacaoPrescricao.NAO_APLICAVEL
+                presc.observacao_dispensacao = (
+                    "Dispensação encerrada automaticamente devido ao vencimento da prescrição."
+                )
+                presc.atualizado_em = agora
+                para_atualizar.append(presc)
+
+        if para_atualizar:
+            Prescricao.objects.bulk_update(
+                para_atualizar,
+                ["dispensacao_status", "observacao_dispensacao", "atualizado_em"],
+            )
+        return len(para_atualizar)
+
+    @classmethod
+    def dispensar_prescricao(
+        cls,
+        prescricao_id: int,
+        usuario: Usuario,
+        itens_dispensar: list[dict],
+        estoque_origem_id: int | None = None,
+        observacao_dispensacao: str | None = None,
+    ) -> tuple[Prescricao, PedidoEstoque | None]:
+        cls.encerrar_dispensacoes_vencidas(prescricao_id=prescricao_id)
+
+        with transaction.atomic():
+            return cls._dispensar_prescricao_atomic(
+                prescricao_id=prescricao_id,
+                usuario=usuario,
+                itens_dispensar=itens_dispensar,
+                estoque_origem_id=estoque_origem_id,
+                observacao_dispensacao=observacao_dispensacao,
+            )
+
+    @classmethod
+    def _dispensar_prescricao_atomic(
+        cls,
+        prescricao_id: int,
+        usuario: Usuario,
+        itens_dispensar: list[dict],
+        estoque_origem_id: int | None = None,
+        observacao_dispensacao: str | None = None,
+    ) -> tuple[Prescricao, PedidoEstoque | None]:
+        prescricao = (
+            Prescricao.objects.select_for_update()
+            .select_related("internacao__paciente", "internacao__enfermaria", "internacao__leito", "profissional")
+            .filter(id=prescricao_id)
+            .first()
+        )
+        if not prescricao:
+            raise NotFound("Prescrição não encontrada.")
+        if prescricao.status != PrescricaoStatus.ATIVA:
+            raise ValidationError({"detail": "Apenas prescrições ativas podem ser dispensadas."})
+        if prescricao.dispensacao_status == StatusDispensacaoPrescricao.DISPENSADA:
+            raise ConflictError("Esta prescrição já foi dispensada.")
+        if prescricao.dispensacao_status == StatusDispensacaoPrescricao.NAO_APLICAVEL:
+            raise ValidationError({"detail": "Esta prescrição não possui itens para dispensação farmacêutica."})
+
+        if prescricao.internacao_id:
+            TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=prescricao.internacao_id)
+
+        itens_pedido_payload: list[dict] = []
+        primeiro_estoque_produto: int | None = None
+
+        for item_in in itens_dispensar or []:
+            qtd = Decimal(str(item_in.get("quantidade") or 0))
+            if qtd < 0:
+                raise ValidationError({"detail": "A quantidade a dispensar não pode ser negativa."})
+            if qtd == 0:
+                # Itens com quantidade 0 não entram no pedido gerado
+                continue
+
+            produto = Produto.objects.filter(id=int(item_in["produto_id"]), ativo=True).first()
+            if not produto:
+                raise NotFound(f"Produto ID {item_in['produto_id']} não encontrado ou inativo.")
+
+            if primeiro_estoque_produto is None and produto.estoque_padrao_id:
+                primeiro_estoque_produto = produto.estoque_padrao_id
+
+            trat_id = item_in.get("tratamento_id")
+            if trat_id:
+                trat = TratamentoAntimicrobiano.objects.filter(id=int(trat_id)).first()
+                if trat and (
+                    trat.status != StatusTratamentoAntimicrobiano.ATIVO or trat.suspenso_em is not None
+                ):
+                    raise ValidationError(
+                        {
+                            "detail": (
+                                f"Não é possível dispensar '{produto.nome}': "
+                                "o tratamento antimicrobiano está suspenso ou encerrado."
+                            )
+                        }
+                    )
+
+            itens_pedido_payload.append(
+                {
+                    "produto_id": produto.id,
+                    "quantidade_solicitada": qtd,
+                    "tipo_dosagem_id": item_in.get("tipo_dosagem_id"),
+                    "dose_solicitada": item_in.get("dose_solicitada"),
+                    "tratamento_id": int(trat_id) if trat_id else None,
+                    "diluente_de_item_id": item_in.get("diluente_de_item_id"),
+                    "diluente_de_nome": item_in.get("diluente_de_nome"),
+                }
+            )
+
+        agora = timezone.now()
+        obs_limpa = (observacao_dispensacao or "").strip() or None
+        pedido_gerado: PedidoEstoque | None = None
+
+        if itens_pedido_payload:
+            setor_id = cls._obter_setor_por_internacao(prescricao.internacao)
+            pedido_gerado = PedidoEstoqueService.criar_pedido(
+                data={
+                    "estoque_origem_id": int(estoque_origem_id) if estoque_origem_id else None,
+                    "setor_id": setor_id,
+                    "internacao_id": prescricao.internacao_id,
+                    "prescricao_id": prescricao.id,
+                    "observacao": f"Dispensação farmacêutica da Prescrição #{prescricao.id} (Internação #{prescricao.internacao_id})",
+                    "itens": itens_pedido_payload,
+                },
+                usuario_id=usuario.id,
+                dispensacao=True,
+            )
+            pedido_gerado.status = StatusPedido.VALIDADO
+            pedido_gerado.validado_por_id = usuario.id
+            pedido_gerado.validado_em = agora
+            pedido_gerado.observacao_farmaceutica = obs_limpa
+            pedido_gerado.save(
+                update_fields=["status", "validado_por_id", "validado_em", "observacao_farmaceutica", "atualizado_em"]
+            )
+            for p_item in pedido_gerado.itens.all():
+                p_item.quantidade_liberada = p_item.quantidade_solicitada
+                p_item.save(update_fields=["quantidade_liberada"])
+
+        prescricao.dispensacao_status = StatusDispensacaoPrescricao.DISPENSADA
+        prescricao.dispensada_em = agora
+        prescricao.dispensada_por = usuario
+        prescricao.observacao_dispensacao = obs_limpa
+        prescricao.save(
+            update_fields=[
+                "dispensacao_status",
+                "dispensada_em",
+                "dispensada_por",
+                "observacao_dispensacao",
+                "atualizado_em",
+            ]
+        )
+
+        return prescricao, pedido_gerado

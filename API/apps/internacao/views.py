@@ -43,6 +43,7 @@ from apps.internacao.models import (
     PedidoBolsaSangueItem,
     Prescricao,
     PrescricaoItem,
+    ItemTipoPrescricao,
     PrescricaoStatus,
     PrescricaoTipo,
     PrioridadeInterConsulta,
@@ -50,6 +51,7 @@ from apps.internacao.models import (
     RegistroBalancoHidrico,
     SinalVital,
     StatusBolsa,
+    StatusDispensacaoPrescricao,
     StatusInterConsulta,
     StatusInternacao,
     StatusLeito,
@@ -1394,7 +1396,13 @@ class ModeloPrescricaoViewSet(viewsets.ModelViewSet):
 
 class PrescricaoViewSet(viewsets.ViewSet):
     def get_permissions(self):
-        if self.action in ["tratamentos_ativos", "consultar_tratamento", "carta_tratamento"]:
+        if self.action in [
+            "tratamentos_ativos",
+            "consultar_tratamento",
+            "carta_tratamento",
+            "para_dispensacao",
+            "detalhe_dispensacao",
+        ]:
             if (
                 self.request.user
                 and self.request.user.is_authenticated
@@ -1402,6 +1410,14 @@ class PrescricaoViewSet(viewsets.ViewSet):
             ):
                 return [require_permission("dispensacao:pagina")()]
             return [require_permission("prescricao:ler")()]
+        if self.action == "dispensar":
+            if (
+                self.request.user
+                and self.request.user.is_authenticated
+                and self.request.user.has_meddocs_permission("dispensacao:validar")
+            ):
+                return [require_permission("dispensacao:validar")()]
+            return [require_permission("dispensacao:finalizar")()]
         if self.action in [
             "list",
             "retrieve",
@@ -1498,6 +1514,202 @@ class PrescricaoViewSet(viewsets.ViewSet):
         presc = PrescricaoService.cancelar_prescricao(int(pk), motivo, request.user)
         presc = self._get_queryset().get(pk=presc.pk)
         return Response(PrescricaoResponseSerializer(presc).data)
+
+    @action(detail=False, methods=["get"], url_path="para-dispensacao")
+    def para_dispensacao(self, request):
+        from apps.estoque.models import PedidoEstoque, StatusPedido
+
+        PrescricaoService.encerrar_dispensacoes_vencidas()
+
+        disp_status = (request.query_params.get("dispensacao_status") or "EM_ABERTO").strip().upper()
+        paciente = (request.query_params.get("paciente") or "").strip()
+        internacao_id = request.query_params.get("internacao_id")
+
+        qs = (
+            Prescricao.objects.select_related(
+                "internacao__paciente",
+                "internacao__enfermaria",
+                "internacao__leito",
+                "profissional",
+                "dispensada_por",
+            )
+            .prefetch_related("itens")
+            .exclude(dispensacao_status=StatusDispensacaoPrescricao.NAO_APLICAVEL)
+            .order_by("-criado_em", "-id")
+        )
+
+        if disp_status == "EM_ABERTO":
+            presc_ids_aguardando_baixa = list(
+                PedidoEstoque.objects.filter(
+                    prescricao_id__isnull=False,
+                    codigo_pedido__startswith="PRESC-",
+                    status__in=[StatusPedido.VALIDADO, StatusPedido.PARCIALMENTE_ATENDIDO],
+                ).values_list("prescricao_id", flat=True)
+            )
+            qs = qs.filter(
+                Q(
+                    dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
+                    status=PrescricaoStatus.ATIVA,
+                    internacao__status=StatusInternacao.ATIVA,
+                )
+                | Q(id__in=presc_ids_aguardando_baixa)
+            )
+        elif disp_status == StatusDispensacaoPrescricao.PENDENTE:
+            # Apenas prescrições ATIVAS ficam na fila de pendentes para triagem
+            qs = qs.filter(
+                dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
+                status=PrescricaoStatus.ATIVA,
+                internacao__status=StatusInternacao.ATIVA,
+            )
+        elif disp_status == StatusPedido.VALIDADO:
+            presc_ids_validados = list(
+                PedidoEstoque.objects.filter(
+                    prescricao_id__isnull=False,
+                    codigo_pedido__startswith="PRESC-",
+                    status__in=[StatusPedido.VALIDADO, StatusPedido.PARCIALMENTE_ATENDIDO],
+                ).values_list("prescricao_id", flat=True)
+            )
+            qs = qs.filter(id__in=presc_ids_validados)
+        elif disp_status in {StatusPedido.ATENDIDO, StatusDispensacaoPrescricao.DISPENSADA}:
+            presc_ids_abertos = list(
+                PedidoEstoque.objects.filter(
+                    prescricao_id__isnull=False,
+                    codigo_pedido__startswith="PRESC-",
+                    status__in=[StatusPedido.PENDENTE, StatusPedido.VALIDADO, StatusPedido.PARCIALMENTE_ATENDIDO],
+                ).values_list("prescricao_id", flat=True)
+            )
+            qs = qs.filter(dispensacao_status=StatusDispensacaoPrescricao.DISPENSADA).exclude(id__in=presc_ids_abertos)
+        elif disp_status != "TODOS":
+            qs = qs.filter(dispensacao_status=disp_status)
+
+        if paciente:
+            qs = qs.filter(internacao__paciente__nome__icontains=paciente)
+        if internacao_id and str(internacao_id).isdigit():
+            qs = qs.filter(internacao_id=int(internacao_id))
+
+        paginator = MedDocsPagination()
+        page = paginator.paginate_queryset(qs, request)
+        presc_ids = [p.id for p in page]
+        pedidos_por_presc = {
+            ped.prescricao_id: {
+                "id": ped.id,
+                "codigo_pedido": ped.codigo_pedido,
+                "status": ped.status,
+            }
+            for ped in PedidoEstoque.objects.filter(
+                prescricao_id__in=presc_ids,
+                codigo_pedido__startswith="PRESC-",
+            ).order_by("id")
+        }
+
+        tipos_farmacia = {
+            ItemTipoPrescricao.MEDICACAO,
+            ItemTipoPrescricao.SORO,
+            ItemTipoPrescricao.INALACAO,
+        }
+        dados = []
+        for p in page:
+            intn = p.internacao
+            qtd_itens_farm = sum(1 for it in p.itens.all() if it.item_tipo in tipos_farmacia)
+            dados.append(
+                {
+                    "id": p.id,
+                    "internacao_id": p.internacao_id,
+                    "num_ficha": intn.num_ficha if intn else None,
+                    "paciente": intn.paciente.nome if intn and intn.paciente else "",
+                    "enfermaria": intn.enfermaria.nome if intn and intn.enfermaria else None,
+                    "leito": intn.leito.numero if intn and intn.leito else None,
+                    "profissional": p.profissional.nome if p.profissional else "",
+                    "tipo": p.tipo,
+                    "status": p.status,
+                    "dispensacao_status": p.dispensacao_status,
+                    "dispensada_em": p.dispensada_em,
+                    "dispensada_por": p.dispensada_por.nome if p.dispensada_por else None,
+                    "observacao_dispensacao": p.observacao_dispensacao,
+                    "vigencia_inicio": p.vigencia_inicio,
+                    "vigencia_fim": p.vigencia_fim,
+                    "criado_em": p.criado_em,
+                    "total_itens_farmacia": qtd_itens_farm,
+                    "pedido_gerado": pedidos_por_presc.get(p.id),
+                }
+            )
+        return paginator.get_paginated_response(dados)
+
+    @action(detail=True, methods=["get"], url_path="detalhe-dispensacao")
+    def detalhe_dispensacao(self, request, pk=None):
+        PrescricaoService.encerrar_dispensacoes_vencidas(prescricao_id=int(pk))
+        presc = (
+            Prescricao.objects.select_related(
+                "internacao__paciente",
+                "internacao__enfermaria",
+                "internacao__leito",
+                "profissional",
+                "dispensada_por",
+            )
+            .filter(id=pk)
+            .first()
+        )
+        if not presc:
+            raise NotFound("Prescrição não encontrada.")
+
+        extraido = PrescricaoService.extrair_itens_para_dispensacao(presc)
+        intn = presc.internacao
+        return Response(
+            {
+                "id": presc.id,
+                "internacao_id": presc.internacao_id,
+                "num_ficha": intn.num_ficha if intn else None,
+                "paciente": intn.paciente.nome if intn and intn.paciente else "",
+                "enfermaria": intn.enfermaria.nome if intn and intn.enfermaria else None,
+                "leito": intn.leito.numero if intn and intn.leito else None,
+                "profissional": presc.profissional.nome if presc.profissional else "",
+                "tipo": presc.tipo,
+                "status": presc.status,
+                "dispensacao_status": presc.dispensacao_status,
+                "dispensada_em": presc.dispensada_em,
+                "dispensada_por": presc.dispensada_por.nome if presc.dispensada_por else None,
+                "observacao_dispensacao": presc.observacao_dispensacao,
+                "orientacoes_gerais": presc.orientacoes_gerais,
+                "vigencia_inicio": presc.vigencia_inicio,
+                "vigencia_fim": presc.vigencia_fim,
+                "criado_em": presc.criado_em,
+                "estoque_origem_sugerido_id": extraido["estoque_origem_sugerido_id"],
+                "pedido_gerado": extraido["pedido_gerado"],
+                "itens": extraido["itens"],
+            }
+        )
+
+    @action(detail=True, methods=["post"], url_path="dispensar")
+    def dispensar(self, request, pk=None):
+        itens = request.data.get("itens")
+        if not isinstance(itens, list):
+            raise ValidationError({"itens": "Informe a lista de itens para dispensação."})
+
+        presc, pedido = PrescricaoService.dispensar_prescricao(
+            prescricao_id=int(pk),
+            usuario=request.user,
+            itens_dispensar=itens,
+            estoque_origem_id=request.data.get("estoque_origem_id"),
+            observacao_dispensacao=request.data.get("observacao_dispensacao"),
+        )
+        return Response(
+            {
+                "id": presc.id,
+                "dispensacao_status": presc.dispensacao_status,
+                "dispensada_em": presc.dispensada_em,
+                "dispensada_por": presc.dispensada_por.nome if presc.dispensada_por else None,
+                "pedido_gerado": (
+                    {
+                        "id": pedido.id,
+                        "codigo_pedido": pedido.codigo_pedido,
+                        "status": pedido.status,
+                    }
+                    if pedido
+                    else None
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @action(detail=False, methods=["get"], url_path=r"internacao/(?P<internacao_id>\d+)")
     def por_internacao(self, request, internacao_id=None):

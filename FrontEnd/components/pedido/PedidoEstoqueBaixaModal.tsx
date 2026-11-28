@@ -50,6 +50,7 @@ interface ItemBaixa {
   quantidade_atendida: number | string;
   valor_unitario: number;
   lote_id: number | string;
+  estoque_origem_id?: number | string;
   lotes_disponiveis: any[];
   loading_lotes: boolean;
   dose_solicitada?: number;
@@ -94,15 +95,36 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
       const unidadeArm = item.produto?.unidade?.sigla || 'UN';
       const unidadeDisp = item.produto?.unidade_dispensacao?.sigla || unidadeArm;
       const fator = Number(item.produto?.fator_conversao) || 1;
-      const qtdSolicitadaClean = Math.max(0, parseQtdClean(item.quantidade_solicitada) - (item.tratamento_id ? parseQtdClean(item.quantidade_atendida) : 0));
-      const bloqueado = item.tratamento_suspenso || item.tratamento_periodo_encerrado || (pedido.status === 'PARCIALMENTE_ATENDIDO' && item.status !== 'PENDENTE');
+      const qtdLimite =
+        item.quantidade_liberada !== undefined && item.quantidade_liberada !== null
+          ? parseQtdClean(item.quantidade_liberada)
+          : parseQtdClean(item.quantidade_solicitada);
+      const qtdJaAtendida = parseQtdClean(item.quantidade_atendida);
+      const jaAtendido = qtdJaAtendida > 0;
+      const naoLiberado = item.status === 'CANCELADO' || qtdLimite === 0;
+      const bloqueado = Boolean(
+        item.tratamento_suspenso ||
+        item.tratamento_periodo_encerrado ||
+        jaAtendido ||
+        naoLiberado
+      );
       const motivo_bloqueio = item.tratamento_suspenso
         ? 'Tratamento antimicrobiano suspenso.'
         : item.tratamento_periodo_encerrado
           ? 'Período de vigência da prescrição/tratamento antimicrobiano encerrado.'
-          : pedido.status === 'PARCIALMENTE_ATENDIDO' && item.status !== 'PENDENTE'
-            ? 'Item já atendido ou cancelado neste pedido.'
-            : undefined;
+          : jaAtendido
+            ? `Item já atendido (${formatarQuantidade(qtdJaAtendida)} ${unidadeDisp}). Apenas itens com quantidade atendida igual a 0 podem ser editados.`
+            : naoLiberado
+              ? 'Item não liberado na validação farmacêutica.'
+              : undefined;
+
+      const qtdInicial = jaAtendido
+        ? qtdJaAtendida
+        : bloqueado
+          ? 0
+          : pedido.status === 'PARCIALMENTE_ATENDIDO'
+            ? 0
+            : qtdLimite;
 
       return {
         item_id: item.id,
@@ -113,13 +135,14 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
         psicotropico: item.produto?.is_psicotropico,
         produto_unidade: unidadeDisp,
         unidade_armazenamento: unidadeArm,
-        quantidade_solicitada: qtdSolicitadaClean,
-        quantidade_atendida: bloqueado ? 0 : qtdSolicitadaClean,
+        quantidade_solicitada: qtdLimite,
+        quantidade_atendida: qtdInicial,
         bloqueado,
         motivo_bloqueio,
         dose_solicitada: item.dose_solicitada ? parseQtdClean(item.dose_solicitada) : undefined,
         valor_unitario: Number(item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0),
-        lote_id: '',
+        lote_id: item.lote_id ? String(item.lote_id) : '',
+        estoque_origem_id: pedido.estoque_origem_id || pedido.estoque_origem?.id || '',
         lotes_disponiveis: [],
         loading_lotes: false,
         tipo_dosagem_nome: item.tipo_dosagem?.nome,
@@ -131,17 +154,19 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
 
     const idEstoqueOrigem = pedido.estoque_origem_id || pedido.estoque_origem?.id;
 
-    if (idEstoqueOrigem) {
-      novosItens.forEach((item, index) => {
-        carregarLotesItem(index, Number(idEstoqueOrigem), item.produto_id);
-      });
-    }
+    novosItens.forEach((item, index) => {
+      if (!item.bloqueado) {
+        carregarLotesItem(index, idEstoqueOrigem ? Number(idEstoqueOrigem) : null, item.produto_id);
+      }
+    });
   };
 
-  const carregarLotesItem = async (index: number, estoqueId: number, produtoId: number) => {
+  const carregarLotesItem = async (index: number, estoqueId: number | null, produtoId: number) => {
     try {
       atualizarItemBaixa(index, { loading_lotes: true });
-      const lotes = await saldoEstoqueService.listarLotesDisponiveis(estoqueId, produtoId);
+      const lotes = estoqueId
+        ? await saldoEstoqueService.listarLotesDisponiveis(estoqueId, produtoId)
+        : await saldoEstoqueService.listarLotesPorProduto(produtoId);
       atualizarItemBaixa(index, { lotes_disponiveis: lotes, loading_lotes: false });
     } catch (error) {
       console.error("Erro ao buscar lotes para item", index, error);
@@ -157,7 +182,9 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
     });
   };
 
-  const valorTotalBaixa = itensBaixa.reduce((acc, i) => acc + (Number(i.quantidade_atendida) * i.valor_unitario), 0);
+  const valorTotalBaixa = itensBaixa
+    .filter(i => !i.bloqueado)
+    .reduce((acc, i) => acc + (parseQtdClean(i.quantidade_atendida) * i.valor_unitario), 0);
 
   const itemExigeLote = (item: ItemBaixa) => {
     const produtoOriginal = pedido?.itens.find(pi => pi.id === item.item_id)?.produto;
@@ -167,7 +194,28 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
   const handleSubmit = () => {
     if (!pedido) return;
 
-    const itemSemLote = itensBaixa.find(i =>
+    const editaveis = itensBaixa.filter(i => !i.bloqueado);
+    const algumAtendido = editaveis.some(i => parseQtdClean(i.quantidade_atendida) > 0);
+    if (!algumAtendido) {
+      toast.error('Informe quantidade maior que zero para ao menos um item pendente.');
+      return;
+    }
+
+    const excedido = editaveis.find(i => parseQtdClean(i.quantidade_atendida) > i.quantidade_solicitada);
+    if (excedido) {
+      toast.error(`A quantidade de ${excedido.produto_nome} excede o limite liberado (${formatarQuantidade(excedido.quantidade_solicitada)}).`);
+      return;
+    }
+
+    const itemSemOrigem = editaveis.find(i =>
+      parseQtdClean(i.quantidade_atendida) > 0 && !i.estoque_origem_id && !(pedido.estoque_origem_id || pedido.estoque_origem?.id)
+    );
+    if (itemSemOrigem) {
+      toast.error(`Selecione o estoque/lote de origem para ${itemSemOrigem.produto_nome}.`);
+      return;
+    }
+
+    const itemSemLote = editaveis.find(i =>
       itemExigeLote(i) && parseQtdClean(i.quantidade_atendida) > 0 && !i.lote_id
     );
     if (itemSemLote) {
@@ -184,11 +232,14 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
     setLoadingForm(true);
     try {
       const payload: PedidoEstoqueFinalizar = {
-        itens: itensBaixa.map(i => ({
-          item_id: i.item_id,
-          quantidade_atendida: Number(i.quantidade_atendida),
-          lote_id: i.lote_id ? Number(i.lote_id) : undefined as any,
-        })),
+        itens: itensBaixa
+          .filter(i => !i.bloqueado)
+          .map(i => ({
+            item_id: i.item_id,
+            quantidade_atendida: parseQtdClean(i.quantidade_atendida),
+            lote_id: i.lote_id ? Number(i.lote_id) : undefined as any,
+            estoque_origem_id: i.estoque_origem_id ? Number(i.estoque_origem_id) : undefined,
+          })),
       };
 
       const res = await pedidoEstoqueService.finalizar(pedido.id, payload, dispensacao);
@@ -321,7 +372,18 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
             <Stack gap={3.5}>
               {itensBaixa.map((item, index) => {
                 const diferenca = Number(item.quantidade_atendida) !== item.quantidade_solicitada;
-                const loteSelecionado = item.lotes_disponiveis.find(l => String(l.lote_id) === String(item.lote_id));
+                const semEstoqueFixo = !(pedido.estoque_origem_id || pedido.estoque_origem?.id);
+                const chaveLoteAtual = semEstoqueFixo
+                  ? item.estoque_origem_id
+                    ? `${item.estoque_origem_id}:${item.lote_id !== '' ? item.lote_id : 0}`
+                    : ''
+                  : String(item.lote_id || '');
+                const loteSelecionado = item.lotes_disponiveis.find((l) => {
+                  const key = semEstoqueFixo
+                    ? `${l.estoque_id}:${l.lote_id ?? 0}`
+                    : String(l.lote_id ?? '');
+                  return key === chaveLoteAtual;
+                });
 
                 const isUnidadeDiferente = item.unidade_armazenamento.toUpperCase() !== item.produto_unidade.toUpperCase();
                 const saldoFisico = loteSelecionado ? parseQtdClean(loteSelecionado.quantidade_disponivel) : 0;
@@ -448,9 +510,10 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                         </Box>
                       </Box>
 
-                      <Box w={{ base: 'full', sm: 72 }}>
+                      <Box w={{ base: 'full', sm: 80 }}>
                         <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                          Lote de Origem {itemExigeLote(item) && <Box as="span" color="red.500">*</Box>}
+                          {semEstoqueFixo ? 'Estoque / Lote de Origem' : 'Lote de Origem'}{' '}
+                          {(itemExigeLote(item) || semEstoqueFixo) && <Box as="span" color="red.500">*</Box>}
                         </Text>
                         <Box position="relative">
                           <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
@@ -458,8 +521,26 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                           </Flex>
                           <NativeSelect.Root size="sm" disabled={item.loading_lotes || item.bloqueado}>
                             <NativeSelect.Field
-                              value={item.lote_id}
-                              onChange={(e) => atualizarItemBaixa(index, { lote_id: e.target.value })}
+                              value={chaveLoteAtual}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (!val) {
+                                  atualizarItemBaixa(index, {
+                                    lote_id: '',
+                                    estoque_origem_id: semEstoqueFixo ? '' : item.estoque_origem_id,
+                                  });
+                                  return;
+                                }
+                                if (semEstoqueFixo && val.includes(':')) {
+                                  const [estStr, lotStr] = val.split(':');
+                                  atualizarItemBaixa(index, {
+                                    estoque_origem_id: Number(estStr),
+                                    lote_id: Number(lotStr) > 0 ? Number(lotStr) : '',
+                                  });
+                                } else {
+                                  atualizarItemBaixa(index, { lote_id: val });
+                                }
+                              }}
                               pl={9}
                               pr={8}
                               h="38px"
@@ -469,11 +550,21 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                               bg="bg.surface"
                               color="fg.primary"
                             >
-                              <option value="">{item.loading_lotes ? 'Carregando...' : 'Selecione o lote...'}</option>
+                              <option value="">
+                                {item.loading_lotes
+                                  ? 'Carregando...'
+                                  : semEstoqueFixo
+                                    ? 'Selecione o estoque / lote...'
+                                    : 'Selecione o lote...'}
+                              </option>
                               {item.lotes_disponiveis.map(l => {
                                 const dataVal = l.data_validade || l.lote?.data_validade;
+                                const optionValue = semEstoqueFixo
+                                  ? `${l.estoque_id}:${l.lote_id ?? 0}`
+                                  : String(l.lote_id ?? '');
                                 return (
-                                  <option key={l.lote_id} value={l.lote_id}>
+                                  <option key={`${l.estoque_id ?? 'e'}-${l.lote_id ?? 0}`} value={optionValue}>
+                                    {semEstoqueFixo && l.estoque_nome ? `${l.estoque_nome} • ` : ''}
                                     Lote: {l.numero_lote || l.lote?.numero_lote}
                                     {dataVal ? ` | Val: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}
                                     {' '}(Saldo: {formatarQuantidade(l.quantidade_disponivel)} {item.unidade_armazenamento})

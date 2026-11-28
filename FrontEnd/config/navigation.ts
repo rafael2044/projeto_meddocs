@@ -86,7 +86,10 @@ export const navigationGroups: NavigationGroup[] = [
     title: 'Estoque',
     icon: 'lucide:boxes',
     items: [
-      { name: 'Pedidos de materiais', icon: 'carbon:material-request', path: '/estoque/pedidos', requiredPermission: 'pedido_estoque:pagina' },
+      { name: 'Solicitação de Materiais', icon: 'carbon:material-request', path: '/estoque/pedidos', requiredPermission: 'pedido_estoque:pagina' },
+      { name: 'Solicitação entre estoques', icon: 'lucide:arrow-left-right', path: '/estoque/pedidos-estoques', requiredPermission: 'pedido_estoque:pagina' },
+      { name: 'Liberação de pedidos', icon: 'lucide:package-check', path: '/estoque/liberacao-pedidos', requiredPermission: 'pedido_estoque:finalizar' },
+      { name: 'Liberação de pedidos entre estoques', icon: 'lucide:arrow-right-left', path: '/estoque/liberacao-pedidos-estoques', requiredPermission: 'pedido_estoque:finalizar' },
       { name: 'Movimentações', icon: 'mdi:hand-truck', path: '/movimentacoes', requiredPermission: 'movimentacao_estoque:pagina' },
       { name: 'Inventário', icon: 'fa7-solid:boxes', path: '/estoque/inventario', requiredPermission: 'saldo_estoque:pagina' },
     ],

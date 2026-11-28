@@ -40,6 +40,7 @@ from apps.estoque.models import (
     StatusPedido,
     TipoDosagem,
     TipoMovimentacao,
+    TipoPedidoEstoque,
     UnidadeMedida,
     ViaAdministracao,
 )
@@ -60,6 +61,7 @@ from apps.estoque.serializers import (
     PedidoEstoqueFinalizarSerializer,
     PedidoEstoqueItemDetalheSerializer,
     PedidoEstoqueItemUpdateSerializer,
+    PedidoEstoqueValidarFarmaciaSerializer,
     PrincipioAtivoSerializer,
     ProdutoResponseSerializer,
     ProdutoWriteSerializer,
@@ -851,12 +853,38 @@ class LotesDisponiveisView(APIView):
 
     def get(self, request, estoque_id: int, produto_id: int):
         saldos = (
-            SaldoEstoque.objects.select_related("lote")
+            SaldoEstoque.objects.select_related("lote", "estoque")
             .filter(estoque_id=estoque_id, produto_id=produto_id, quantidade__gt=0)
             .order_by(F("lote__data_validade").asc(nulls_last=True))
         )
         resultado = [
             {
+                "estoque_id": s.estoque_id,
+                "estoque_nome": s.estoque.nome if s.estoque else None,
+                "lote_id": s.lote_id,
+                "numero_lote": s.lote.numero_lote if s.lote else "SEM LOTE",
+                "data_validade": s.lote.data_validade if s.lote else None,
+                "quantidade_disponivel": float(s.quantidade),
+                "custo_medio": float(s.custo_medio),
+            }
+            for s in saldos
+        ]
+        return Response(resultado)
+
+
+class LotesDisponiveisProdutoView(APIView):
+    permission_classes = [require_permission("estoque:ler")]
+
+    def get(self, request, produto_id: int):
+        saldos = (
+            SaldoEstoque.objects.select_related("lote", "estoque")
+            .filter(produto_id=produto_id, quantidade__gt=0, estoque__ativo=True)
+            .order_by(F("lote__data_validade").asc(nulls_last=True), "estoque__nome", "id")
+        )
+        resultado = [
+            {
+                "estoque_id": s.estoque_id,
+                "estoque_nome": s.estoque.nome if s.estoque else None,
                 "lote_id": s.lote_id,
                 "numero_lote": s.lote.numero_lote if s.lote else "SEM LOTE",
                 "data_validade": s.lote.data_validade if s.lote else None,
@@ -1047,7 +1075,9 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
         PedidoEstoque.objects.select_related(
             "setor",
             "usuario",
+            "validado_por",
             "estoque_origem",
+            "estoque_destino",
             "atendimento__paciente",
         )
         .prefetch_related(
@@ -1083,6 +1113,8 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
 
         status_param = params.get("status")
         setor_id = params.get("setor_id")
+        estoque_origem_id = params.get("estoque_origem_id")
+        estoque_destino_id = params.get("estoque_destino_id")
         internacao_id = params.get("internacao_id")
         atendimento_id = params.get("atendimento_id")
         num_ficha = params.get("num_ficha")
@@ -1090,18 +1122,34 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
         data_inicio = params.get("data_inicio")
         data_fim = params.get("data_fim")
         disp_param = params.get("dispensacao")
+        entre_estoques_param = params.get("entre_estoques")
+        tipo_pedido_param = params.get("tipo_pedido")
 
-        if disp_param is not None:
-            is_disp = disp_param.lower() in {"true", "1"}
-            if is_disp:
-                qs = qs.filter(codigo_pedido__startswith=PREFIXO_DISPENSACAO)
-            else:
-                qs = qs.exclude(codigo_pedido__startswith=PREFIXO_DISPENSACAO)
+        if tipo_pedido_param:
+            qs = qs.filter(tipo_pedido=tipo_pedido_param.strip().upper())
+        else:
+            if disp_param is not None:
+                is_disp = disp_param.lower() in {"true", "1"}
+                if is_disp:
+                    qs = qs.filter(tipo_pedido=TipoPedidoEstoque.PRESCRICAO)
+                else:
+                    qs = qs.exclude(tipo_pedido=TipoPedidoEstoque.PRESCRICAO)
+
+            if entre_estoques_param is not None:
+                is_entre = entre_estoques_param.lower() in {"true", "1"}
+                if is_entre:
+                    qs = qs.filter(tipo_pedido=TipoPedidoEstoque.ENTRE_ESTOQUES)
+                else:
+                    qs = qs.filter(tipo_pedido=TipoPedidoEstoque.SETOR)
 
         if status_param:
             qs = qs.filter(status=status_param)
         if setor_id:
             qs = qs.filter(setor_id=int(setor_id))
+        if estoque_origem_id:
+            qs = qs.filter(estoque_origem_id=int(estoque_origem_id))
+        if estoque_destino_id:
+            qs = qs.filter(estoque_destino_id=int(estoque_destino_id))
         if internacao_id:
             qs = qs.filter(internacao_id=int(internacao_id))
         if atendimento_id:
@@ -1148,7 +1196,32 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
         pedido = PedidoEstoqueService.criar_pedido(data, usuario_id=request.user.id, dispensacao=False)
         return Response(PedidoEstoqueDetalheSerializer(pedido).data, status=status.HTTP_201_CREATED)
 
+    @action(detail=True, methods=["post"], url_path="validar-farmacia")
+    @transaction.atomic
+    def validar_farmacia(self, request, pk=None):
+        user = request.user
+        if not (
+            user.has_meddocs_permission("dispensacao:pagina")
+            and (
+                user.has_meddocs_permission("dispensacao:validar")
+                or user.has_meddocs_permission("dispensacao:finalizar")
+            )
+        ):
+            raise PermissionDenied("Permissão insuficiente para validar pedido farmacêutico.")
+        pedido = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
+        serializer = PedidoEstoqueValidarFarmaciaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        pedido = PedidoEstoqueService.validar_farmacia(
+            pedido,
+            usuario_id=user.id,
+            itens_validar=serializer.validated_data["itens"],
+            observacao_farmaceutica=serializer.validated_data.get("observacao_farmaceutica"),
+        )
+        pedido = self.get_queryset().get(pk=pedido.pk)
+        return Response(PedidoEstoqueDetalheSerializer(pedido).data)
+
     @action(detail=True, methods=["post"], url_path="finalizar")
+    @transaction.atomic
     def finalizar(self, request, pk=None):
         self._check_acesso_pedido(request, "finalizar")
         pedido = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
@@ -1162,6 +1235,7 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
             usuario_id=request.user.id,
             itens_finalizar=itens_in,
         )
+        pedido = self.get_queryset().get(pk=pedido.pk)
         return Response(PedidoEstoqueDetalheSerializer(pedido).data)
 
     @action(detail=True, methods=["post"], url_path="cancelar")

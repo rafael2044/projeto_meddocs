@@ -311,6 +311,13 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
         dot: '#f59e0b',
         label: 'Pendente',
       },
+      [StatusPedido.VALIDADO]: {
+        bg: { base: 'rgba(99, 102, 241, 0.1)', _dark: 'rgba(99, 102, 241, 0.18)' },
+        color: { base: '#4338ca', _dark: '#a5b4fc' },
+        borderColor: { base: 'rgba(99, 102, 241, 0.25)', _dark: 'rgba(99, 102, 241, 0.35)' },
+        dot: '#6366f1',
+        label: 'Validado pela Farmácia',
+      },
       [StatusPedido.PARCIALMENTE_ATENDIDO]: {
         bg: { base: 'rgba(59, 130, 246, 0.1)', _dark: 'color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)' },
         color: { base: '#1d4ed8', _dark: '#93c5fd' },

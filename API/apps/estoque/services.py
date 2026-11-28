@@ -27,6 +27,7 @@ from apps.estoque.models import (
     StatusPedido,
     TipoDosagem,
     TipoMovimentacao,
+    TipoPedidoEstoque,
 )
 
 
@@ -585,8 +586,25 @@ class PedidoEstoqueService:
                     {"detail": "Um ou mais produtos selecionados não podem ser incluídos em pedidos de materiais."}
                 )
 
+        if (
+            data.get("estoque_origem_id")
+            and data.get("estoque_destino_id")
+            and int(data["estoque_origem_id"]) == int(data["estoque_destino_id"])
+        ):
+            raise ValidationError(
+                {"detail": "O estoque solicitante e o estoque atendedor devem ser diferentes."}
+            )
+
+        if dispensacao or data.get("tipo_pedido") == TipoPedidoEstoque.PRESCRICAO:
+            tipo_pedido = TipoPedidoEstoque.PRESCRICAO
+        elif data.get("tipo_pedido") == TipoPedidoEstoque.ENTRE_ESTOQUES or data.get("estoque_destino_id"):
+            tipo_pedido = TipoPedidoEstoque.ENTRE_ESTOQUES
+        else:
+            tipo_pedido = TipoPedidoEstoque.SETOR
+
         pedido = PedidoEstoque.objects.create(
             codigo_pedido=cls.gerar_codigo_pedido(dispensacao),
+            tipo_pedido=tipo_pedido,
             status=StatusPedido.PENDENTE,
             setor_id=data.get("setor_id"),
             usuario_id=usuario_id,
@@ -625,51 +643,179 @@ class PedidoEstoqueService:
 
     @classmethod
     @transaction.atomic
+    def validar_farmacia(
+        cls,
+        pedido: PedidoEstoque,
+        usuario_id: int,
+        itens_validar: list[dict],
+        observacao_farmaceutica: Optional[str] = None,
+    ) -> PedidoEstoque:
+        is_prescricao = pedido.tipo_pedido == TipoPedidoEstoque.PRESCRICAO
+        if not is_prescricao:
+            raise ValidationError({"detail": "Apenas pedidos originados de prescrição passam por validação farmacêutica."})
+        if pedido.status != StatusPedido.PENDENTE:
+            raise ValidationError({"detail": "Apenas pedidos pendentes podem ser validados pelo farmacêutico."})
+
+        if pedido.internacao_id:
+            from apps.internacao.services import TratamentoAntimicrobianoService
+            TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=pedido.internacao_id)
+
+        from apps.internacao.models import StatusTratamentoAntimicrobiano, TratamentoAntimicrobiano
+
+        solicitacoes = {item["item_id"]: item for item in (itens_validar or [])}
+        itens_pedido = list(pedido.itens.select_related("produto").all())
+        algum_liberado = False
+
+        for item in itens_pedido:
+            sol = solicitacoes.get(item.id)
+            qtd_liberada = (
+                Decimal(str(sol["quantidade_liberada"]))
+                if sol is not None
+                else Decimal(str(item.quantidade_solicitada))
+            )
+            if qtd_liberada < 0:
+                raise ValidationError({"detail": f"Quantidade liberada inválida para '{item.produto.nome}'."})
+
+            if item.tratamento_id is not None and qtd_liberada > 0:
+                trat = TratamentoAntimicrobiano.objects.filter(id=item.tratamento_id).first()
+                if trat and (
+                    trat.status != StatusTratamentoAntimicrobiano.ATIVO or trat.suspenso_em is not None
+                ):
+                    raise ValidationError(
+                        {
+                            "detail": (
+                                f"Não é possível liberar '{item.produto.nome}': "
+                                "o tratamento antimicrobiano está suspenso ou encerrado."
+                            )
+                        }
+                    )
+
+            item.quantidade_liberada = qtd_liberada
+            if qtd_liberada == 0:
+                item.status = StatusItemPedido.CANCELADO
+            else:
+                item.status = StatusItemPedido.PENDENTE
+                algum_liberado = True
+            item.save(update_fields=["quantidade_liberada", "status"])
+
+        pedido.validado_por_id = usuario_id
+        pedido.validado_em = timezone.now()
+        if observacao_farmaceutica is not None:
+            pedido.observacao_farmaceutica = observacao_farmaceutica.strip() or None
+        pedido.status = StatusPedido.VALIDADO if algum_liberado else StatusPedido.CANCELADO
+        pedido.save(update_fields=["validado_por_id", "validado_em", "observacao_farmaceutica", "status", "atualizado_em"])
+        return pedido
+
+    @classmethod
+    @transaction.atomic
     def finalizar_pedido(
         cls,
         pedido: PedidoEstoque,
         usuario_id: int,
         itens_finalizar: Optional[list[dict]] = None,
     ) -> PedidoEstoque:
-        if pedido.status not in {StatusPedido.PENDENTE, StatusPedido.PARCIALMENTE_ATENDIDO}:
-            raise ValidationError({"detail": "Pedido não está em estado que permite finalização."})
+        is_prescricao = pedido.tipo_pedido == TipoPedidoEstoque.PRESCRICAO
+        if is_prescricao:
+            if pedido.status == StatusPedido.PENDENTE:
+                raise ValidationError(
+                    {"detail": "Este pedido de prescrição precisa ser validado pelo farmacêutico antes da baixa física."}
+                )
+            if pedido.status not in {StatusPedido.VALIDADO, StatusPedido.PARCIALMENTE_ATENDIDO}:
+                raise ValidationError({"detail": "Pedido não está em estado que permite atendimento."})
+        else:
+            if pedido.status not in {StatusPedido.PENDENTE, StatusPedido.VALIDADO, StatusPedido.PARCIALMENTE_ATENDIDO}:
+                raise ValidationError({"detail": "Pedido não está em estado que permite atendimento."})
+
+        if pedido.internacao_id:
+            from apps.internacao.services import TratamentoAntimicrobianoService
+            TratamentoAntimicrobianoService.suspender_vencidos(internacao_id=pedido.internacao_id)
+
+        from apps.internacao.models import StatusTratamentoAntimicrobiano, TratamentoAntimicrobiano
 
         solicitacoes = {item["item_id"]: item for item in (itens_finalizar or [])}
         quantidades: dict[int, Decimal] = {}
+        estoques_origem: dict[int, int] = {}
         itens_pedido = list(pedido.itens.select_related("produto__categoria").all())
 
         for item in itens_pedido:
             sol = solicitacoes.get(item.id)
-            if item.tratamento_id is not None:
-                if not sol or sol["quantidade_atendida"] == 0:
-                    continue
-                qtd = sol["quantidade_atendida"]
-                if qtd > item.quantidade_solicitada - item.quantidade_atendida:
-                    raise ValidationError(
-                        {"detail": f"A liberação excede o saldo pendente de '{item.produto.nome}'."}
-                    )
-                item.quantidade_atendida += qtd
-                item.lote_id = sol.get("lote_id") or item.lote_id
-                if item.quantidade_atendida == item.quantidade_solicitada:
-                    item.status = StatusItemPedido.ATENDIDO
-                item.save()
-                quantidades[item.id] = qtd
-            elif pedido.status == StatusPedido.PENDENTE or item.status == StatusItemPedido.PENDENTE:
-                if sol:
-                    item.quantidade_atendida = sol["quantidade_atendida"]
-                    item.lote_id = sol.get("lote_id") or item.lote_id
-                    item.status = (
-                        StatusItemPedido.ATENDIDO
-                        if item.quantidade_atendida > 0
-                        else StatusItemPedido.CANCELADO
-                    )
-                    item.save()
-                if item.status == StatusItemPedido.ATENDIDO and item.quantidade_atendida > 0:
+            limite_item = (
+                item.quantidade_liberada
+                if item.quantidade_liberada is not None
+                else item.quantidade_solicitada
+            )
+
+            # Itens já atendidos (quantidade_atendida > 0) ou cancelados não podem ser editados
+            if item.quantidade_atendida > 0 or item.status != StatusItemPedido.PENDENTE:
+                if (
+                    not solicitacoes
+                    and not is_prescricao
+                    and pedido.status == StatusPedido.PENDENTE
+                    and item.status == StatusItemPedido.ATENDIDO
+                    and item.quantidade_atendida > 0
+                ):
                     quantidades[item.id] = item.quantidade_atendida
+                    continue
+                if sol and Decimal(str(sol["quantidade_atendida"])) != item.quantidade_atendida:
+                    raise ValidationError(
+                        {
+                            "detail": (
+                                f"O item '{item.produto.nome}' já foi atendido ou bloqueado e não pode ser alterado. "
+                                "Apenas itens com quantidade atendida igual a 0 podem ser editados."
+                            )
+                        }
+                    )
+                continue
+
+            # Item editável (status == PENDENTE e quantidade_atendida == 0)
+            if not sol:
+                continue
+
+            qtd = Decimal(str(sol["quantidade_atendida"]))
+            if qtd < 0:
+                raise ValidationError({"detail": f"Quantidade inválida para '{item.produto.nome}'."})
+            if qtd == 0:
+                # Mantém o item PENDENTE (ex.: medicamento ACM ainda não solicitado)
+                continue
+            if qtd > limite_item:
+                raise ValidationError(
+                    {
+                        "detail": (
+                            f"A quantidade atendida de '{item.produto.nome}' excede o limite liberado ({limite_item})."
+                        )
+                    }
+                )
+
+            if item.tratamento_id is not None:
+                trat = TratamentoAntimicrobiano.objects.filter(id=item.tratamento_id).first()
+                if trat and (
+                    trat.status != StatusTratamentoAntimicrobiano.ATIVO or trat.suspenso_em is not None
+                ):
+                    raise ValidationError(
+                        {
+                            "detail": (
+                                f"Não é possível dispensar '{item.produto.nome}': "
+                                "o tratamento antimicrobiano está suspenso ou encerrado."
+                            )
+                        }
+                    )
+
+            estoque_item_id = sol.get("estoque_origem_id") or pedido.estoque_origem_id
+            if not estoque_item_id:
+                raise ValidationError(
+                    {"detail": f"Selecione o estoque/lote de origem para o produto '{item.produto.nome}'."}
+                )
+
+            item.quantidade_atendida = qtd
+            item.lote_id = sol.get("lote_id") or item.lote_id
+            item.status = StatusItemPedido.ATENDIDO
+            item.save()
+            quantidades[item.id] = qtd
+            estoques_origem[item.id] = int(estoque_item_id)
 
         itens_atendidos = [item for item in itens_pedido if item.id in quantidades]
         if not itens_atendidos:
-            raise ValidationError({"detail": "Nenhum item foi atendido para este pedido."})
+            raise ValidationError({"detail": "Nenhum item com quantidade maior que zero foi informado para atendimento."})
 
         for item in itens_atendidos:
             regras = ProdutoEstoqueHelper.regras_categoria_produto(item.produto)
@@ -678,8 +824,14 @@ class PedidoEstoqueService:
                     {"detail": f"Informe o lote para o produto '{item.produto.nome}' (controle de lote e validade)."}
                 )
 
+        tipo_mov_baixa = (
+            TipoMovimentacao.TRANSFERENCIA
+            if pedido.tipo_pedido == TipoPedidoEstoque.ENTRE_ESTOQUES or pedido.estoque_destino_id
+            else TipoMovimentacao.SAIDA
+        )
+
         mov_payload = {
-            "tipo": TipoMovimentacao.SAIDA,
+            "tipo": tipo_mov_baixa,
             "setor_id": pedido.setor_id,
             "codigo_pedido": pedido.codigo_pedido,
             "internacao_id": pedido.internacao_id,
@@ -690,7 +842,7 @@ class PedidoEstoqueService:
                     "produto_id": item.produto_id,
                     "quantidade": quantidades[item.id],
                     "lote_id": item.lote_id,
-                    "estoque_origem_id": pedido.estoque_origem_id,
+                    "estoque_origem_id": estoques_origem.get(item.id) or pedido.estoque_origem_id,
                     "estoque_destino_id": pedido.estoque_destino_id,
                 }
                 for item in itens_atendidos
@@ -698,7 +850,8 @@ class PedidoEstoqueService:
         }
 
         pendente = any(
-            item.tratamento_id is not None and item.status == StatusItemPedido.PENDENTE for item in itens_pedido
+            item.status == StatusItemPedido.PENDENTE and item.quantidade_atendida == 0
+            for item in itens_pedido
         )
         pedido.status = StatusPedido.PARCIALMENTE_ATENDIDO if pendente else StatusPedido.ATENDIDO
         pedido.save()

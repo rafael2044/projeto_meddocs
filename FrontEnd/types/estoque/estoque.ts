@@ -132,8 +132,15 @@ export enum TipoMovimentacao {
   PERDA = 'PERDA'
 }
 
+export enum TipoPedidoEstoque {
+  SETOR = 'SETOR',
+  ENTRE_ESTOQUES = 'ENTRE_ESTOQUES',
+  PRESCRICAO = 'PRESCRICAO'
+}
+
 export enum StatusPedido {
   PENDENTE = 'PENDENTE',
+  VALIDADO = 'VALIDADO',
   PARCIALMENTE_ATENDIDO = 'PARCIALMENTE_ATENDIDO',
   ATENDIDO = 'ATENDIDO',
   CANCELADO = 'CANCELADO'
@@ -148,12 +155,15 @@ export enum StatusItemPedido {
 export interface PedidoEstoqueItem {
   diluente_de_nome?: string | null;
   tratamento_id?: number | null;
+  tratamento_dia?: number | null;
+  tratamento_duracao?: number | null;
   tratamento_suspenso?: boolean;
   tratamento_periodo_encerrado?: boolean;
   id: number;
   pedido_id: number;
   produto_id: number;
   quantidade_solicitada: number;
+  quantidade_liberada?: number | null;
   quantidade_atendida: number;
   lote_id?: number;
   tipo_dosagem_id?: number;
@@ -169,13 +179,16 @@ export interface PosologiaDispensacao {
   produto_nome: string;
   dosagem: string | null;
   tipo_dosagem: string | null;
+  via?: string | null;
   frequencia: string | null;
+  se_necessario?: boolean;
   observacoes: string | null;
 }
 
 export interface PedidoEstoque {
   id: number;
   codigo_pedido: string;
+  tipo_pedido?: TipoPedidoEstoque;
   status: StatusPedido;
   setor_id?: number;
   setor?: Setor;
@@ -192,13 +205,26 @@ export interface PedidoEstoque {
   posologias?: PosologiaDispensacao[];
   usuario_id: number;
   usuario?: Usuario;
+  validado_por_id?: number | null;
+  validado_por?: { id: number; nome: string } | null;
+  validado_em?: string | null;
+  observacao_farmaceutica?: string | null;
   observacao?: string;
   itens: PedidoEstoqueItem[];
   criado_em: string;
   atualizado_em?: string;
 }
 
+export interface PedidoEstoqueValidarFarmacia {
+  itens: {
+    item_id: number;
+    quantidade_liberada: number;
+  }[];
+  observacao_farmaceutica?: string;
+}
+
 export interface PedidoEstoqueCreate {
+  tipo_pedido?: TipoPedidoEstoque;
   setor_id?: number;
   estoque_origem_id?: number;
   estoque_destino_id?: number;
@@ -219,6 +245,7 @@ export interface PedidoEstoqueFinalizar {
     item_id: number;
     quantidade_atendida: number;
     lote_id?: number;
+    estoque_origem_id?: number;
   }[];
 }
 

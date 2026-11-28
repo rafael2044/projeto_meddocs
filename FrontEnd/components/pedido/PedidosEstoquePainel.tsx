@@ -25,22 +25,43 @@ import { Can } from '@/components/Can';
 
 const PedidoEstoqueFormModal = dynamic(() => import('@/components/pedido/PedidoEstoqueFormModal').then(m => m.PedidoEstoqueFormModal));
 const PedidoEstoqueBaixaModal = dynamic(() => import('@/components/pedido/PedidoEstoqueBaixaModal').then(m => m.PedidoEstoqueBaixaModal));
+const PedidoFarmaciaValidacaoModal = dynamic(() => import('@/components/pedido/PedidoFarmaciaValidacaoModal').then(m => m.PedidoFarmaciaValidacaoModal));
 const PedidoEstoqueViewModal = dynamic(() => import('@/components/pedido/PedidoEstoqueViewModal').then(m => m.PedidoEstoqueViewModal));
 const EspelhoPedidoEstoqueModal = dynamic(() => import('@/components/pedido/EspelhoPedidoEstoqueModal').then(m => m.EspelhoPedidoEstoqueModal));
 const InfoModal = dynamic(() => import('@/components/InfoModal').then(m => m.InfoModal));
 
-export function PedidosEstoquePainel({ dispensacao = false }: { dispensacao?: boolean }) {
+export type ModoPainelPedidos = 'completo' | 'requisicao' | 'baixa';
+
+export function PedidosEstoquePainel({
+  dispensacao = false,
+  modo = 'completo',
+  entreEstoques,
+}: {
+  dispensacao?: boolean;
+  modo?: ModoPainelPedidos;
+  entreEstoques?: boolean;
+}) {
   const permissao = dispensacao ? 'dispensacao' : 'pedido_estoque';
+  const requiredPermission =
+    !dispensacao && modo === 'baixa' ? 'pedido_estoque:finalizar' : `${permissao}:pagina`;
+
   return (
-    <ProtectedRoute permission={`${permissao}:pagina`}>
-      <PedidosEstoqueConteudo dispensacao={dispensacao} permissao={permissao} />
+    <ProtectedRoute permission={requiredPermission}>
+      <PedidosEstoqueConteudo
+        dispensacao={dispensacao}
+        permissao={permissao}
+        modo={modo}
+        entreEstoques={entreEstoques}
+      />
     </ProtectedRoute>
   );
 }
 
-function PedidosEstoqueConteudo({ dispensacao, permissao }: {
+function PedidosEstoqueConteudo({ dispensacao, permissao, modo, entreEstoques }: {
   dispensacao: boolean;
   permissao: 'dispensacao' | 'pedido_estoque';
+  modo: ModoPainelPedidos;
+  entreEstoques?: boolean;
 }) {
   const {
     pedidos, loading, erro,
@@ -60,11 +81,12 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
     totalPaginas, totalRegistros,
     handleFiltrar, limparFiltros, handleCancelarPedido, confirmarCancelamento, carregarPedidos,
     carregarPedidoPorId
-  } = usePedidosEstoque(dispensacao);
+  } = usePedidosEstoque(dispensacao, entreEstoques);
 
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [isValidacaoModalOpen, setIsValidacaoModalOpen] = useState(false);
 
   const handleOpenView = async (pedido: PedidoEstoque) => {
     const pedidoCompleto = await carregarPedidoPorId(pedido.id);
@@ -90,10 +112,19 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
     }
   };
 
+  const handleOpenValidacao = async (pedido: PedidoEstoque) => {
+    const pedidoCompleto = await carregarPedidoPorId(pedido.id);
+    if (pedidoCompleto) {
+      setPedidoSelecionado(pedidoCompleto);
+      setIsValidacaoModalOpen(true);
+    }
+  };
+
   const handleCloseModals = () => {
     setIsViewModalOpen(false);
     setIsPrintModalOpen(false);
     setIsBaixaModalOpen(false);
+    setIsValidacaoModalOpen(false);
     setPedidoSelecionado(null);
   };
 
@@ -109,6 +140,12 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
         color: { base: '#b45309', _dark: '#fcd34d' },
         borderColor: { base: 'rgba(253, 230, 138, 0.8)', _dark: 'rgba(146, 64, 14, 0.6)' },
         dot: '#f59e0b',
+      },
+      [StatusPedido.VALIDADO]: {
+        bg: { base: '#eef2ff', _dark: 'rgba(49, 46, 129, 0.35)' },
+        color: { base: '#4338ca', _dark: '#a5b4fc' },
+        borderColor: { base: 'rgba(199, 210, 254, 0.9)', _dark: 'rgba(67, 56, 202, 0.6)' },
+        dot: '#6366f1',
       },
       [StatusPedido.PARCIALMENTE_ATENDIDO]: {
         bg: { base: '#eff6ff', _dark: 'rgba(30, 58, 138, 0.3)' },
@@ -198,12 +235,30 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                 color={{ base: 'blue.600', _dark: 'blue.400' }}
                 flexShrink={0}
               >
-                <Icon icon={dispensacao ? 'lucide:pill' : 'carbon:material-request'} width={24} height={24} />
+                <Icon
+                  icon={
+                    dispensacao
+                      ? 'lucide:pill'
+                      : modo === 'baixa'
+                        ? 'lucide:package-check'
+                        : 'carbon:material-request'
+                  }
+                  width={24}
+                  height={24}
+                />
               </Flex>
               <Box>
                 <Flex align="center" gap={2.5} wrap="wrap">
                   <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    {dispensacao ? 'Dispensação de Medicamentos' : 'Pedidos de Materiais'}
+                    {dispensacao
+                      ? 'Dispensação de Medicamentos'
+                      : modo === 'requisicao'
+                        ? 'Requisições / Pedidos'
+                        : modo === 'baixa' && entreEstoques
+                          ? 'Baixa de Pedidos entre Estoques'
+                          : modo === 'baixa'
+                            ? 'Baixa de Pedidos (Setores)'
+                            : 'Pedidos de Materiais'}
                   </Heading>
                   {!loading && (
                     <Flex
@@ -225,30 +280,40 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                   )}
                 </Flex>
                 <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  {dispensacao ? 'Pedidos gerados pelas prescrições médicas' : 'Gestão de solicitações e baixas de materiais'}
+                  {dispensacao
+                    ? 'Pedidos gerados pelas prescrições médicas'
+                    : modo === 'requisicao'
+                      ? 'Solicitação e acompanhamento de requisições de materiais'
+                      : modo === 'baixa' && entreEstoques
+                        ? 'Transferência de lotes e baixa física de requisições entre almoxarifados/estoques'
+                        : modo === 'baixa'
+                          ? 'Separação de lotes e baixa física de requisições para setores'
+                          : 'Gestão de solicitações e baixas de materiais'}
                 </Text>
               </Box>
             </Flex>
 
-            {!dispensacao && (
-              <HStack gap={2.5}>
-                <Button
-                  type="button"
-                  onClick={() => setIsFormModalOpen(true)}
-                  w={{ base: 'full', sm: 'auto' }}
-                  px={4}
-                  size="sm"
-                  bg="blue.600"
-                  color="white"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  _hover={{ bg: 'blue.700' }}
-                >
-                  <Icon icon="lucide:package-plus" width={16} height={16} />
-                  Novo Pedido
-                </Button>
-              </HStack>
+            {!dispensacao && modo !== 'baixa' && (
+              <Can permission="pedido_estoque:criar">
+                <HStack gap={2.5}>
+                  <Button
+                    type="button"
+                    onClick={() => setIsFormModalOpen(true)}
+                    w={{ base: 'full', sm: 'auto' }}
+                    px={4}
+                    size="sm"
+                    bg="blue.600"
+                    color="white"
+                    rounded="xl"
+                    fontWeight="semibold"
+                    fontSize="xs"
+                    _hover={{ bg: 'blue.700' }}
+                  >
+                    <Icon icon="lucide:package-plus" width={16} height={16} />
+                    Novo Pedido
+                  </Button>
+                </HStack>
+              </Can>
             )}
           </Flex>
 
@@ -320,6 +385,7 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                   >
                     <option value="">Todos</option>
                     <option value={StatusPedido.PENDENTE}>Pendente</option>
+                    <option value={StatusPedido.VALIDADO}>Validado</option>
                     <option value={StatusPedido.PARCIALMENTE_ATENDIDO}>Parcial</option>
                     <option value={StatusPedido.ATENDIDO}>Atendido</option>
                     <option value={StatusPedido.CANCELADO}>Cancelado</option>
@@ -464,7 +530,7 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
         >
           <Box flex="1" overflowX="auto" overflowY="auto" w="full">
             {loading ? (
-              <TableSkeleton rows={10} cols={6} />
+              <TableSkeleton rows={10} cols={entreEstoques ? 8 : 6} />
             ) : erro ? (
               <Box p={8} textAlign="center" fontSize="xs" fontWeight="semibold" color="red.500">
                 {erro}
@@ -490,25 +556,48 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Código
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Paciente / Origem
-                    </Table.ColumnHeader>
+                    {entreEstoques ? (
+                      <>
+                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                          Estoque Solicitante
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                          Estoque Atendedor
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
+                          Qtd. Itens
+                        </Table.ColumnHeader>
+                      </>
+                    ) : (
+                      <>
+                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
+                          Status
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                          Paciente / Origem
+                        </Table.ColumnHeader>
+                      </>
+                    )}
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Data
                     </Table.ColumnHeader>
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
                       Solicitante
                     </Table.ColumnHeader>
+                    {entreEstoques && (
+                      <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
+                        Status
+                      </Table.ColumnHeader>
+                    )}
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={32}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {pedidos.map((pedido) => (
+                  {pedidos.map((pedido) => {
+                    const qtdItens = pedido.itens?.length ?? 0;
+                    return (
                     <Table.Row
                       key={pedido.id}
                       borderBottomWidth="1px"
@@ -534,23 +623,88 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                           {pedido.codigo_pedido}
                         </Box>
                       </Table.Cell>
-                      <Table.Cell px={5} py={3.5} textAlign="center">
-                        {renderBadgeStatus(pedido.status)}
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5}>
-                        {pedido.internacao ? (
-                          <Flex direction="column" gap={0.5}>
-                            <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              <Box color="blue.500" flexShrink={0}>
-                                <Icon icon="lucide:user-circle" width={16} height={16} />
+                      {entreEstoques ? (
+                        <>
+                          <Table.Cell px={5} py={3.5}>
+                            <HStack gap={1.5} fontSize="sm" fontWeight="semibold" color="fg.primary">
+                              <Box color={{ base: 'blue.600', _dark: 'blue.400' }} flexShrink={0}>
+                                <Icon icon="lucide:warehouse" width={15} height={15} />
                               </Box>
-                              <Text>{pedido.internacao.paciente?.nome}</Text>
+                              <Text>{pedido.estoque_destino?.nome || '—'}</Text>
                             </HStack>
-                            <HStack gap={2}>
-                              <Text fontSize="xs" color="fg.muted">
-                                Leito: {pedido.internacao.leito?.numero}
-                              </Text>
-                              {pedido.atendimento && (
+                          </Table.Cell>
+                          <Table.Cell px={5} py={3.5}>
+                            <HStack gap={1.5} fontSize="sm" fontWeight="medium" color="fg.secondary">
+                              <Box color="fg.muted" flexShrink={0}>
+                                <Icon icon="lucide:boxes" width={15} height={15} />
+                              </Box>
+                              <Text>{pedido.estoque_origem?.nome || '—'}</Text>
+                            </HStack>
+                          </Table.Cell>
+                          <Table.Cell px={5} py={3.5} textAlign="center">
+                            <Box
+                              as="span"
+                              display="inline-flex"
+                              alignItems="center"
+                              justifyContent="center"
+                              px={2.5}
+                              py={0.5}
+                              rounded="full"
+                              bg="bg.subtle"
+                              color="fg.primary"
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              borderWidth="1px"
+                              borderColor="border.subtle"
+                            >
+                              {qtdItens} {qtdItens === 1 ? 'item' : 'itens'}
+                            </Box>
+                          </Table.Cell>
+                        </>
+                      ) : (
+                        <>
+                          <Table.Cell px={5} py={3.5} textAlign="center">
+                            {renderBadgeStatus(pedido.status)}
+                          </Table.Cell>
+                          <Table.Cell px={5} py={3.5}>
+                            {pedido.internacao ? (
+                              <Flex direction="column" gap={0.5}>
+                                <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
+                                  <Box color="blue.500" flexShrink={0}>
+                                    <Icon icon="lucide:user-circle" width={16} height={16} />
+                                  </Box>
+                                  <Text>{pedido.internacao.paciente?.nome}</Text>
+                                </HStack>
+                                <HStack gap={2}>
+                                  <Text fontSize="xs" color="fg.muted">
+                                    Leito: {pedido.internacao.leito?.numero}
+                                  </Text>
+                                  {pedido.atendimento && (
+                                    <Box
+                                      as="span"
+                                      px={2}
+                                      py={0.5}
+                                      bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                                      fontSize="11px"
+                                      fontWeight="semibold"
+                                      rounded="md"
+                                      borderWidth="1px"
+                                      borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                    >
+                                      Ficha #{pedido.atendimento.num_ficha || pedido.atendimento.id}
+                                    </Box>
+                                  )}
+                                </HStack>
+                              </Flex>
+                            ) : pedido.atendimento ? (
+                              <Flex direction="column" gap={0.5}>
+                                <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
+                                  <Box color="blue.500" flexShrink={0}>
+                                    <Icon icon="lucide:user-circle" width={16} height={16} />
+                                  </Box>
+                                  <Text>{pedido.atendimento.paciente?.nome}</Text>
+                                </HStack>
                                 <Box
                                   as="span"
                                   px={2}
@@ -562,42 +716,19 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                                   rounded="md"
                                   borderWidth="1px"
                                   borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  w="fit-content"
                                 >
                                   Ficha #{pedido.atendimento.num_ficha || pedido.atendimento.id}
                                 </Box>
-                              )}
-                            </HStack>
-                          </Flex>
-                        ) : pedido.atendimento ? (
-                          <Flex direction="column" gap={0.5}>
-                            <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              <Box color="blue.500" flexShrink={0}>
-                                <Icon icon="lucide:user-circle" width={16} height={16} />
-                              </Box>
-                              <Text>{pedido.atendimento.paciente?.nome}</Text>
-                            </HStack>
-                            <Box
-                              as="span"
-                              px={2}
-                              py={0.5}
-                              bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
-                              fontSize="11px"
-                              fontWeight="semibold"
-                              rounded="md"
-                              borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                              w="fit-content"
-                            >
-                              Ficha #{pedido.atendimento.num_ficha || pedido.atendimento.id}
-                            </Box>
-                          </Flex>
-                        ) : (
-                          <Text fontWeight="medium" fontSize="sm" color="fg.secondary">
-                            Pedido Avulso • {pedido.setor?.nome || 'Geral'}
-                          </Text>
-                        )}
-                      </Table.Cell>
+                              </Flex>
+                            ) : (
+                              <Text fontWeight="medium" fontSize="sm" color="fg.secondary">
+                                Pedido Avulso • {pedido.setor?.nome || 'Geral'}
+                              </Text>
+                            )}
+                          </Table.Cell>
+                        </>
+                      )}
                       <Table.Cell px={5} py={3.5}>
                         <HStack gap={1.5} color="fg.secondary" fontSize="sm">
                           <Box color="fg.muted" flexShrink={0}>
@@ -614,11 +745,18 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                             </Box>
                             <Text>{pedido.usuario?.nome?.split(' ')[0]}</Text>
                           </HStack>
-                          <Text fontSize="11px" color="fg.muted">
-                            {pedido.setor?.nome}
-                          </Text>
+                          {!entreEstoques && (
+                            <Text fontSize="11px" color="fg.muted">
+                              {pedido.setor?.nome || (pedido.estoque_destino?.nome ? `Destino: ${pedido.estoque_destino.nome}` : '')}
+                            </Text>
+                          )}
                         </Flex>
                       </Table.Cell>
+                      {entreEstoques && (
+                        <Table.Cell px={5} py={3.5} textAlign="center">
+                          {renderBadgeStatus(pedido.status)}
+                        </Table.Cell>
+                      )}
                       <Table.Cell px={5} py={3.5}>
                         <HStack justify="flex-end" gap={1}>
                           <IconButton
@@ -650,24 +788,24 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                           >
                             <Icon icon="lucide:printer" width={16} height={16} />
                           </IconButton>
-                          {(pedido.status === StatusPedido.PENDENTE || pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
+                          {dispensacao && pedido.status === StatusPedido.PENDENTE && (
                             <>
-                              <Can permission={`${permissao}:finalizar`}>
+                              <Can permission="dispensacao:validar">
                                 <IconButton
                                   type="button"
-                                  aria-label={dispensacao ? 'Dispensar medicamentos' : 'Finalizar / Baixa'}
-                                  title={dispensacao ? 'Dispensar medicamentos' : 'Finalizar / Baixa'}
+                                  aria-label="Validar pedido farmacêutico"
+                                  title="Validar pedido farmacêutico"
                                   variant="ghost"
                                   size="sm"
                                   rounded="xl"
-                                  color={{ base: '#059669', _dark: '#34d399' }}
-                                  _hover={{ bg: { base: '#ecfdf5', _dark: 'rgba(6, 78, 59, 0.2)' } }}
-                                  onClick={() => handleOpenBaixa(pedido)}
+                                  color={{ base: '#4338ca', _dark: '#a5b4fc' }}
+                                  _hover={{ bg: { base: '#eef2ff', _dark: 'rgba(49, 46, 129, 0.3)' } }}
+                                  onClick={() => handleOpenValidacao(pedido)}
                                 >
-                                  <Icon icon="lucide:check" width={16} height={16} />
+                                  <Icon icon="lucide:clipboard-check" width={16} height={16} />
                                 </IconButton>
                               </Can>
-                              <Can permission={`${permissao}:cancelar`}>
+                              <Can permission="dispensacao:cancelar">
                                 <IconButton
                                   type="button"
                                   aria-label="Cancelar Pedido"
@@ -684,10 +822,52 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
                               </Can>
                             </>
                           )}
+                          {!dispensacao &&
+                            (pedido.status === StatusPedido.PENDENTE ||
+                              pedido.status === StatusPedido.VALIDADO ||
+                              pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
+                            <>
+                              {modo !== 'requisicao' && (
+                                <Can permission="pedido_estoque:finalizar">
+                                  <IconButton
+                                    type="button"
+                                    aria-label="Finalizar / Baixa"
+                                    title="Finalizar / Baixa"
+                                    variant="ghost"
+                                    size="sm"
+                                    rounded="xl"
+                                    color={{ base: '#059669', _dark: '#34d399' }}
+                                    _hover={{ bg: { base: '#ecfdf5', _dark: 'rgba(6, 78, 59, 0.2)' } }}
+                                    onClick={() => handleOpenBaixa(pedido)}
+                                  >
+                                    <Icon icon="lucide:check" width={16} height={16} />
+                                  </IconButton>
+                                </Can>
+                              )}
+                              {pedido.status !== StatusPedido.PARCIALMENTE_ATENDIDO && (
+                                <Can permission="pedido_estoque:cancelar">
+                                  <IconButton
+                                    type="button"
+                                    aria-label="Cancelar Pedido"
+                                    title="Cancelar Pedido"
+                                    variant="ghost"
+                                    size="sm"
+                                    rounded="xl"
+                                    color="red.500"
+                                    _hover={{ bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+                                    onClick={() => handleCancelarPedido(pedido)}
+                                  >
+                                    <Icon icon="lucide:x" width={16} height={16} />
+                                  </IconButton>
+                                </Can>
+                              )}
+                            </>
+                          )}
                         </HStack>
                       </Table.Cell>
                     </Table.Row>
-                  ))}
+                    );
+                  })}
                 </Table.Body>
               </Table.Root>
             )}
@@ -721,6 +901,15 @@ function PedidosEstoqueConteudo({ dispensacao, permissao }: {
           isOpen
           onClose={() => setIsFormModalOpen(false)}
           onSuccess={() => carregarPedidos()}
+        />
+      )}
+
+      {isValidacaoModalOpen && (
+        <PedidoFarmaciaValidacaoModal
+          isOpen
+          onClose={handleCloseModals}
+          onSuccess={() => carregarPedidos()}
+          pedido={pedidoSelecionado}
         />
       )}
 
