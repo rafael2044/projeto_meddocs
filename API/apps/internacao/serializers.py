@@ -24,7 +24,6 @@ from apps.internacao.models import (
     BolsaSangue,
     CondicaoAlta,
     Dieta,
-    Enfermaria,
     EscalaBraden,
     EscalaGlasgow,
     EscalaNews,
@@ -77,36 +76,8 @@ from apps.internacao.models import (
 
 
 # ==========================================
-# Enfermaria, Catálogos de Leito e Leitos
+# Catálogos de Leito, Quartos e Leitos
 # ==========================================
-
-class EnfermariaSerializer(serializers.ModelSerializer):
-    setor_id = serializers.PrimaryKeyRelatedField(
-        source="setor",
-        queryset=Setor.objects.all(),
-        required=False,
-        allow_null=True,
-    )
-    setor = SetorSerializer(read_only=True)
-    total_leitos = serializers.IntegerField(read_only=True)
-    leitos_disponiveis = serializers.IntegerField(read_only=True)
-
-    class Meta:
-        model = Enfermaria
-        fields = [
-            "id",
-            "nome",
-            "descricao",
-            "setor_id",
-            "capacidade_leitos",
-            "ativo",
-            "setor",
-            "total_leitos",
-            "leitos_disponiveis",
-            "criado_em",
-            "atualizado_em",
-        ]
-        read_only_fields = ["id", "setor", "total_leitos", "leitos_disponiveis", "criado_em", "atualizado_em"]
 
 
 class TipoLeitoSerializer(serializers.ModelSerializer):
@@ -149,17 +120,17 @@ class AtributoLeitoSerializer(serializers.ModelSerializer):
 
 
 class QuartoSerializer(serializers.ModelSerializer):
-    enfermaria_id = serializers.IntegerField()
-    enfermaria = serializers.SerializerMethodField()
+    setor_id = serializers.IntegerField()
+    setor = serializers.SerializerMethodField()
 
     class Meta:
         model = Quarto
-        fields = ["id", "nome", "is_isolamento", "enfermaria_id", "enfermaria"]
-        read_only_fields = ["id", "enfermaria"]
+        fields = ["id", "nome", "is_isolamento", "setor_id", "setor"]
+        read_only_fields = ["id", "setor"]
 
-    def get_enfermaria(self, obj: Quarto):
-        if obj.enfermaria_id and obj.enfermaria:
-            return {"id": obj.enfermaria_id, "nome": obj.enfermaria.nome}
+    def get_setor(self, obj: Quarto):
+        if obj.setor_id and obj.setor:
+            return {"id": obj.setor_id, "nome": obj.setor.nome}
         return None
 
     def validate_nome(self, value: str) -> str:
@@ -167,6 +138,14 @@ class QuartoSerializer(serializers.ModelSerializer):
         if not val:
             raise serializers.ValidationError("Nome é obrigatório.")
         return val
+
+    def validate_setor_id(self, value: int) -> int:
+        setor = Setor.objects.filter(pk=value, ativo=True).first()
+        if not setor:
+            raise serializers.ValidationError("Setor não encontrado ou inativo.")
+        if not setor.possui_leitos:
+            raise serializers.ValidationError("O setor selecionado não está configurado como unidade de internação (possui leitos).")
+        return value
 
 
 def _normalizar_tipo_leito_id(valor):
@@ -189,7 +168,7 @@ def _normalizar_status_leito_id(valor):
 
 
 class LeitoResponseSerializer(serializers.ModelSerializer):
-    enfermaria_id = serializers.IntegerField(read_only=True)
+    setor_id = serializers.IntegerField(read_only=True)
     tipo_id = serializers.IntegerField(read_only=True)
     status_id = serializers.IntegerField(read_only=True)
     quarto_id = serializers.IntegerField(read_only=True, allow_null=True)
@@ -201,14 +180,14 @@ class LeitoResponseSerializer(serializers.ModelSerializer):
     quarto = QuartoSerializer(read_only=True)
     atributo_leito = AtributoLeitoSerializer(read_only=True)
     disponivel = serializers.BooleanField(read_only=True)
-    enfermaria = EnfermariaSerializer(read_only=True)
+    setor = SetorSerializer(read_only=True)
 
     class Meta:
         model = Leito
         fields = [
             "id",
             "numero",
-            "enfermaria_id",
+            "setor_id",
             "tipo_id",
             "status_id",
             "quarto_id",
@@ -220,7 +199,7 @@ class LeitoResponseSerializer(serializers.ModelSerializer):
             "quarto",
             "atributo_leito",
             "disponivel",
-            "enfermaria",
+            "setor",
             "criado_em",
             "atualizado_em",
         ]
@@ -228,7 +207,7 @@ class LeitoResponseSerializer(serializers.ModelSerializer):
 
 class LeitoWriteSerializer(serializers.ModelSerializer):
     numero = serializers.CharField(max_length=100)
-    enfermaria_id = serializers.IntegerField()
+    setor_id = serializers.IntegerField()
     tipo_id = serializers.IntegerField(required=False)
     status_id = serializers.IntegerField(required=False)
     quarto_id = serializers.IntegerField(required=False, allow_null=True)
@@ -239,12 +218,47 @@ class LeitoWriteSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "numero",
-            "enfermaria_id",
+            "setor_id",
             "tipo_id",
             "status_id",
             "quarto_id",
             "atributo_leito_id",
         ]
+
+    def validate(self, attrs):
+        setor_id = attrs.get("setor_id", self.instance.setor_id if self.instance else None)
+        if setor_id is not None:
+            setor = Setor.objects.filter(pk=setor_id, ativo=True).first()
+            if not setor:
+                raise serializers.ValidationError({"setor_id": "Setor não encontrado ou inativo."})
+            if not setor.possui_leitos:
+                raise serializers.ValidationError(
+                    {"setor_id": "O setor selecionado não está configurado para possuir leitos."}
+                )
+            mudou_setor = self.instance is None or self.instance.setor_id != setor.id
+            if mudou_setor and setor.capacidade_leitos > 0:
+                qtd_atual = Leito.objects.filter(setor_id=setor.id).count()
+                if qtd_atual >= setor.capacidade_leitos:
+                    raise serializers.ValidationError(
+                        {
+                            "setor_id": (
+                                f"O setor '{setor.nome}' atingiu sua capacidade máxima de "
+                                f"{setor.capacidade_leitos} leito(s)."
+                            )
+                        }
+                    )
+
+        quarto_id = attrs.get("quarto_id", self.instance.quarto_id if self.instance else None)
+        if quarto_id is not None and setor_id is not None:
+            quarto = Quarto.objects.filter(pk=quarto_id).first()
+            if not quarto:
+                raise serializers.ValidationError({"quarto_id": "Quarto/Enfermaria não encontrado."})
+            if quarto.setor_id != setor_id:
+                raise serializers.ValidationError(
+                    {"quarto_id": "O quarto/enfermaria selecionado não pertence ao setor informado."}
+                )
+
+        return attrs
 
     def to_internal_value(self, data):
         ensure_default_leito_catalogs()
@@ -369,9 +383,9 @@ class PacienteListagemSerializer(serializers.ModelSerializer):
         fields = ["id", "nome", "numero_prontuario", "cpf"]
 
 
-class EnfermariaListagemSerializer(serializers.ModelSerializer):
+class SetorListagemSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Enfermaria
+        model = Setor
         fields = ["id", "nome"]
 
 
@@ -382,9 +396,9 @@ class LeitoListagemSerializer(serializers.ModelSerializer):
 
 
 class TransferenciaLeitoListagemSerializer(serializers.ModelSerializer):
-    enfermaria_origem = EnfermariaListagemSerializer(read_only=True)
+    setor_origem = SetorListagemSerializer(read_only=True)
     leito_origem = LeitoListagemSerializer(read_only=True)
-    enfermaria_destino = EnfermariaListagemSerializer(read_only=True)
+    setor_destino = SetorListagemSerializer(read_only=True)
     leito_destino = LeitoListagemSerializer(read_only=True)
 
     class Meta:
@@ -392,22 +406,22 @@ class TransferenciaLeitoListagemSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "data_transferencia",
-            "enfermaria_origem",
+            "setor_origem",
             "leito_origem",
-            "enfermaria_destino",
+            "setor_destino",
             "leito_destino",
         ]
 
 
 class TransferenciaLeitoResponseSerializer(serializers.ModelSerializer):
     internacao_id = serializers.IntegerField(read_only=True)
-    enfermaria_origem_id = serializers.IntegerField(read_only=True)
+    setor_origem_id = serializers.IntegerField(read_only=True)
     leito_origem_id = serializers.IntegerField(read_only=True)
-    enfermaria_destino_id = serializers.IntegerField(read_only=True)
+    setor_destino_id = serializers.IntegerField(read_only=True)
     leito_destino_id = serializers.IntegerField(read_only=True)
-    enfermaria_origem = EnfermariaSerializer(read_only=True)
+    setor_origem = SetorSerializer(read_only=True)
     leito_origem = LeitoResponseSerializer(read_only=True)
-    enfermaria_destino = EnfermariaSerializer(read_only=True)
+    setor_destino = SetorSerializer(read_only=True)
     leito_destino = LeitoResponseSerializer(read_only=True)
 
     class Meta:
@@ -415,24 +429,24 @@ class TransferenciaLeitoResponseSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "internacao_id",
-            "enfermaria_origem_id",
+            "setor_origem_id",
             "leito_origem_id",
-            "enfermaria_destino_id",
+            "setor_destino_id",
             "leito_destino_id",
             "motivo",
             "data_transferencia",
-            "enfermaria_origem",
+            "setor_origem",
             "leito_origem",
-            "enfermaria_destino",
+            "setor_destino",
             "leito_destino",
         ]
 
 
 class TransferenciaLeitoCreateSerializer(serializers.Serializer):
     internacao_id = serializers.IntegerField()
-    enfermaria_origem_id = serializers.IntegerField()
+    setor_origem_id = serializers.IntegerField()
     leito_origem_id = serializers.IntegerField()
-    enfermaria_destino_id = serializers.IntegerField()
+    setor_destino_id = serializers.IntegerField()
     leito_destino_id = serializers.IntegerField()
     motivo = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
@@ -476,7 +490,7 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
     quant_dias = serializers.IntegerField(read_only=True)
     paciente = PacienteListagemSerializer(read_only=True)
-    enfermaria = EnfermariaListagemSerializer(read_only=True)
+    setor = SetorListagemSerializer(read_only=True)
     leito = LeitoListagemSerializer(read_only=True)
     transferencias = TransferenciaLeitoListagemSerializer(many=True, read_only=True)
     status_prescricao = serializers.SerializerMethodField()
@@ -498,7 +512,7 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
             "resumo_alta",
             "orientacoes_alta",
             "paciente",
-            "enfermaria",
+            "setor",
             "leito",
             "transferencias",
             "status_prescricao",
@@ -524,7 +538,7 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
 
 class InternacaoResponseSerializer(serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
-    enfermaria_id = serializers.IntegerField(read_only=True)
+    setor_id = serializers.IntegerField(read_only=True)
     leito_id = serializers.IntegerField(read_only=True)
     atendimento_id = serializers.IntegerField(read_only=True, allow_null=True)
     profissional_id = serializers.IntegerField(read_only=True, allow_null=True)
@@ -547,7 +561,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
     especialidade = ReferenciaNomeSerializer(read_only=True)
 
     paciente = PacienteSerializer(read_only=True)
-    enfermaria = EnfermariaSerializer(read_only=True)
+    setor = SetorSerializer(read_only=True)
     leito = LeitoResponseSerializer(read_only=True)
     profissional = ProfissionalSerializer(read_only=True)
     atendimento = AtendimentoResponseSerializer(read_only=True)
@@ -564,7 +578,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
             "id",
             "num_ficha",
             "paciente_id",
-            "enfermaria_id",
+            "setor_id",
             "leito_id",
             "atendimento_id",
             "profissional_id",
@@ -596,7 +610,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
             "clinica",
             "especialidade",
             "paciente",
-            "enfermaria",
+            "setor",
             "leito",
             "profissional",
             "atendimento",
@@ -643,7 +657,7 @@ class InternacaoCreateSerializer(serializers.Serializer):
     motivo_internacao = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=2000)
     acompanhante = AcompanhanteInputSerializer(required=False, allow_null=True)
     paciente_id = serializers.IntegerField()
-    enfermaria_id = serializers.IntegerField()
+    setor_id = serializers.IntegerField()
     leito_id = serializers.IntegerField()
     atendimento_id = serializers.IntegerField(required=False, allow_null=True)
     profissional_id = serializers.IntegerField(required=False, allow_null=True)
@@ -651,7 +665,7 @@ class InternacaoCreateSerializer(serializers.Serializer):
 
 class InternacaoUpdateSerializer(serializers.Serializer):
     leito_id = serializers.IntegerField(required=False, allow_null=True)
-    enfermaria_id = serializers.IntegerField(required=False, allow_null=True)
+    setor_id = serializers.IntegerField(required=False, allow_null=True)
     data_alta = serializers.DateTimeField(required=False, allow_null=True)
     data_internacao = serializers.DateTimeField(required=False, allow_null=True)
     status = serializers.ChoiceField(choices=StatusInternacao.choices, required=False, allow_null=True)

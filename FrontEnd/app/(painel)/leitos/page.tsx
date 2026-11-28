@@ -20,7 +20,7 @@ import {
 import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
-import { EnfermariaFormModal } from '@/components/enfermaria/EnfermariaFormModal';
+import { SetorFormModal } from '@/components/setor/SetorFormModal';
 import { LeitoFormModal } from '@/components/leito/LeitoFormModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
@@ -562,7 +562,7 @@ export default function QuadroLeitosPage() {
                           <Box color="fg.muted" flexShrink={0} display="flex">
                             <Icon icon="material-symbols:meeting-room-outline-rounded" width={16} height={16} />
                           </Box>
-                          <Text>{leito.enfermaria?.nome || '-'}</Text>
+                          <Text>{leito.setor?.nome || '-'}</Text>
                         </HStack>
                       </Table.Cell>
 
@@ -685,7 +685,7 @@ export default function QuadroLeitosPage() {
         onSuccess={() => carregarLeitos(paginaAtual)}
       />
 
-      <EnfermariaFormModal
+      <SetorFormModal
         isOpen={isEnfermariaModalOpen}
         onClose={() => setIsEnfermariaModalOpen(false)}
         onSuccess={() => {

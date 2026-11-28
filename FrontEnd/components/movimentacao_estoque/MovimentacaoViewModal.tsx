@@ -40,7 +40,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
       const nome = internacao.paciente?.nome || 'N/A';
       const prontuario = internacao.paciente?.numero_prontuario || 'N/A';
       const ficha = internacao.num_ficha || internacao.id;
-      const enf = internacao.enfermaria?.nome || 'N/A';
+      const enf = internacao.setor?.nome || 'N/A';
       const leito = internacao.leito?.numero || 'N/A';
       return `Internação: ${nome} (Pront: ${prontuario}) - Num. Ficha: ${ficha} - Enf: ${enf} / Leito: ${leito}`;
     }
@@ -56,7 +56,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
   const localDescricao = getDescricaoLocal();
 
   const textoLeito = internacao?.leito?.numero
-    ? `${internacao.leito.numero}${internacao.enfermaria?.nome ? ` - ${internacao.enfermaria.nome}` : ''}`
+    ? `${internacao.leito.numero}${internacao.setor?.nome ? ` - ${internacao.setor.nome}` : ''}`
     : 'N/A';
 
   const getInfoCabecalho = () => {

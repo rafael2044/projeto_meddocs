@@ -80,7 +80,7 @@ export interface ItemInternacaoRelatorio {
   nome_paciente: string;
   cpf_sus_paciente: string;
   data_nascimento?: string | null;
-  enfermaria_atual?: string | null;
+  setor_atual?: string | null;
   leito_atual?: string | null;
   historico_transferencias?: string | null;
   nome_profissional?: string | null;

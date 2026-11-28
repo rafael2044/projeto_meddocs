@@ -228,7 +228,7 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                 <Stack gap={4}>
                                     <Box>
                                         <Text fontSize="xs" color="fg.muted" mb={0.5}>Enfermaria / Setor</Text>
-                                        <Text fontWeight="medium" color="fg.primary" textTransform="uppercase">{internacao.enfermaria?.nome || '-'}</Text>
+                                        <Text fontWeight="medium" color="fg.primary" textTransform="uppercase">{internacao.setor?.nome || '-'}</Text>
                                     </Box>
                                     <Box>
                                         <HStack fontSize="xs" color="fg.muted" mb={0.5} gap={1}>
@@ -410,7 +410,7 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                                             Origem
                                                         </Text>
                                                         <Text fontWeight="semibold" color="fg.secondary" lineHeight="tight" textTransform="uppercase">
-                                                            {transf.enfermaria_origem?.nome || 'Enf. Desconhecida'}
+                                                            {transf.setor_origem?.nome || 'Setor Desconhecido'}
                                                         </Text>
                                                         <Text fontSize="xs" color="fg.muted" mt={0.5}>
                                                             Leito {transf.leito_origem?.numero || '-'}
@@ -434,7 +434,7 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                                             Destino
                                                         </Text>
                                                         <Text fontWeight="semibold" color={{ base: 'indigo.700', _dark: 'indigo.300' }} lineHeight="tight" textTransform="uppercase">
-                                                            {transf.enfermaria_destino?.nome || 'Enf. Desconhecida'}
+                                                            {transf.setor_destino?.nome || 'Setor Desconhecido'}
                                                         </Text>
                                                         <Text fontSize="xs" color="indigo.500" mt={0.5}>
                                                             Leito {transf.leito_destino?.numero || '-'}

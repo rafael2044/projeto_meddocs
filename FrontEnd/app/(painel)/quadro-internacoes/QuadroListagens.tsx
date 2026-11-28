@@ -17,7 +17,7 @@ import { Pagination } from '@/components/Pagination';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
 import { internacaoService } from '@/services/internacaoService';
 import { leitoService } from '@/services/leitoService';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import {
   CondicaoAlta,
   StatusInternacao,
@@ -27,7 +27,7 @@ import {
   type TransferenciaQuadro,
 } from '@/types/internacao/internacao';
 import type { Leito, Quarto, StatusLeito } from '@/types/internacao/leito';
-import type { Enfermaria } from '@/types/internacao/enfermaria';
+import type { Setor } from '@/types/estoque/estoque';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 import { getApiErrorMessage } from '@/utils/apiError';
 
@@ -305,10 +305,10 @@ function LeitosQuadro({
 }) {
   const [enfermariaId, setEnfermariaId] = useState('');
   const [quartoId, setQuartoId] = useState('');
-  const [opcoes, setOpcoes] = useState<{ enfermarias: Enfermaria[]; quartos: Quarto[] }>();
+  const [opcoes, setOpcoes] = useState<{ enfermarias: Setor[]; quartos: Quarto[] }>();
   const [erro, setErro] = useState('');
   const quartos = (opcoes?.quartos ?? []).filter(
-    (quarto) => !enfermariaId || quarto.enfermaria_id === Number(enfermariaId),
+    (quarto) => !enfermariaId || quarto.setor_id === Number(enfermariaId),
   );
   const nomesEnfermarias = new Map(opcoes?.enfermarias.map(({ id, nome }) => [id, nome]));
   const temFiltro = Boolean(enfermariaId || quartoId);
@@ -316,7 +316,10 @@ function LeitosQuadro({
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    void Promise.all([enfermariaService.listarParaSelecao(signal), leitoService.catalogos(signal)])
+    void Promise.all([
+      setorService.lists(0, 100, undefined, true, { possui_leitos: true }),
+      leitoService.catalogos(signal),
+    ])
       .then(([resposta, catalogos]) => {
         if (signal.aborted) return;
         setOpcoes({ enfermarias: resposta.dados, quartos: catalogos.quartos });
@@ -401,8 +404,8 @@ function LeitosQuadro({
                   {quartos.map((quarto) => (
                     <option key={quarto.id} value={quarto.id}>
                       {quarto.nome}
-                      {!enfermariaId && nomesEnfermarias.has(quarto.enfermaria_id)
-                        ? ` — ${nomesEnfermarias.get(quarto.enfermaria_id)}`
+                      {!enfermariaId && nomesEnfermarias.has(quarto.setor_id)
+                        ? ` — ${nomesEnfermarias.get(quarto.setor_id)}`
                         : ''}
                     </option>
                   ))}
@@ -455,7 +458,7 @@ function LeitosQuadro({
             <Text key="leito" as="span" fontWeight="semibold">
               {leito.numero}
             </Text>,
-            <Local key="local" enfermaria={leito.enfermaria?.nome} quarto={leito.quarto?.nome} />,
+            <Local key="local" enfermaria={leito.setor?.nome} quarto={leito.quarto?.nome} />,
             leito.tipo_leito?.descricao ?? tiposLeito[leito.tipo] ?? leito.tipo,
             <Badge
               key="status"
@@ -487,7 +490,7 @@ function LeitosQuadro({
               fontSize="xs"
               fontWeight="semibold"
               whiteSpace="nowrap"
-              onClick={() => verEnfermaria(leito.enfermaria_id)}
+              onClick={() => verEnfermaria(leito.setor_id)}
             >
               <Icon icon="lucide:map-pin" width={16} height={16} aria-hidden="true" />
               Ver enfermaria
@@ -596,12 +599,12 @@ export function QuadroListagens({
             <Paciente key="paciente" {...registro.internacao} />,
             <Local
               key="origem"
-              enfermaria={registro.enfermaria_origem?.nome}
+              enfermaria={registro.setor_origem?.nome}
               leito={registro.leito_origem?.numero}
             />,
             <Local
               key="destino"
-              enfermaria={registro.enfermaria_destino?.nome}
+              enfermaria={registro.setor_destino?.nome}
               leito={registro.leito_destino?.numero}
             />,
             <Text
@@ -631,7 +634,7 @@ export function QuadroListagens({
             <Paciente key="paciente" {...registro} />,
             <Local
               key="local"
-              enfermaria={registro.enfermaria?.nome}
+              enfermaria={registro.setor?.nome}
               leito={registro.leito?.numero}
             />,
             registro.status === StatusInternacao.OBITO ? 'Óbito' : 'Alta',

@@ -298,6 +298,6 @@ export interface CartaAntimicrobianoDados {
     internacao: Pick<Internacao, 'id' | 'data_internacao'> & {
         paciente?: { id: number; nome: string; numero_prontuario?: string | null; data_nascimento?: string | null } | null;
         leito?: { numero: string } | null;
-        enfermaria?: { nome: string } | null;
+        setor?: { nome: string } | null;
     };
 }

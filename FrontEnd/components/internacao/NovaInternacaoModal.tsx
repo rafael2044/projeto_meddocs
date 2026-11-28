@@ -21,7 +21,7 @@ import { getApiErrorMessage } from '@/utils/apiError';
 import { FichaInternacaoModal } from '@/components/internacao/FichaInternacaoModal';
 import { internacaoService } from '@/services/internacaoService';
 import { pacienteService } from '@/services/pacienteService';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
 import { maskCPF, removerMascara } from '@/utils/masks';
 import { Icon } from '@iconify/react';
@@ -107,7 +107,7 @@ export function NovaInternacaoModal({
 
   const carregarListasIniciais = async () => {
     try {
-      const resEnfermarias = await enfermariaService.listar(0, 100);
+      const resEnfermarias = await setorService.lists(0, 100, undefined, true, { possui_leitos: true });
       setEnfermarias(resEnfermarias.dados);
 
       // Se veio da página de atendimento médico com um paciente pré-definido
@@ -207,7 +207,7 @@ export function NovaInternacaoModal({
       const payload = {
         ...lerDadosAdmissao(e.currentTarget),
         paciente_id: pacienteSelecionado.id,
-        enfermaria_id: Number(enfermariaId),
+        setor_id: Number(enfermariaId),
         leito_id: Number(leitoId),
         atendimento_id: atendimentoIdPrevio || undefined,
       };

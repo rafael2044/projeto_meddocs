@@ -22,12 +22,12 @@ import { Can } from '@/components/Can';
 import { Icon } from '@iconify/react';
 import { CardSkeleton, EmptyState } from '@/components/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
 import { internacaoService } from '@/services/internacaoService';
 import { StatusInternacao, type Internacao } from '@/types/internacao/internacao';
 import { StatusLeito, type Leito } from '@/types/internacao/leito';
-import type { Enfermaria } from '@/types/internacao/enfermaria';
+import type { Setor } from '@/types/estoque/estoque';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { QuadroListagens, type SituacaoLeito } from './QuadroListagens';
 
@@ -71,7 +71,7 @@ export default function QuadroInternacoesPage() {
   const { user, permissions } = useAuth();
   const autorizado =
     user?.role_nome === 'ADMINISTRADOR' ||
-    ['internacao:pagina', 'internacao:ler', 'enfermaria:ler', 'leito:ler'].every(
+    ['internacao:pagina', 'internacao:ler', 'setor:ler', 'leito:ler'].every(
       (permissao) => permissions.includes(permissao),
     );
 
@@ -359,7 +359,7 @@ function Quadro() {
   );
 }
 
-type Resumo = Enfermaria & {
+type Resumo = Setor & {
   leitos: Leito[];
   ocupados: number;
   livres: number;
@@ -381,7 +381,7 @@ function Enfermarias({
     const { signal } = controller;
 
     Promise.all([
-      listarTudo(enfermariaService.listar, 100, signal),
+      listarTudo((skip, limit) => setorService.lists(skip, limit, undefined, true, { possui_leitos: true }), 100, signal),
       listarTudo(leitoService.listar, 500, signal),
     ])
       .then(([lista, leitos]) => {
@@ -399,7 +399,7 @@ function Enfermarias({
           ]),
         );
         for (const leito of leitos) {
-          const resumo = resumos.get(leito.enfermaria_id);
+          const resumo = resumos.get(leito.setor_id);
           if (!resumo) continue;
           resumo.leitos.push(leito);
           if (leito.status === StatusLeito.OCUPADO) resumo.ocupados++;

@@ -1,15 +1,25 @@
 import { api } from '@/services/api';
 import { Setor, SetorCreate, SetorUpdate } from '@/types/estoque/estoque';
 import { PaginatedResponse } from '@/types/core/paginacao';
-import type { AuxiliaresFinanceiros } from '@/types/financeiro/contaPagar';
 
 export const setorService = {
-  listarCentrosCusto: async (): Promise<AuxiliaresFinanceiros['centros_custo']> => {
-    const response = await api.get('/api/v1/setores/centros-custo');
-    return response.data;
-  },
-  lists: async (skip = 0, limit = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<Setor>> => {
-    const response = await api.get('/api/v1/setores/', { params: { skip, limit, nome, ativo } });
+  lists: async (
+    skip = 0,
+    limit = 10,
+    nome?: string,
+    ativo?: boolean,
+    filtros?: { possui_leitos?: boolean; is_centro_de_custo?: boolean }
+  ): Promise<PaginatedResponse<Setor>> => {
+    const response = await api.get('/api/v1/setores/', {
+      params: {
+        skip,
+        limit,
+        nome,
+        ativo,
+        possui_leitos: filtros?.possui_leitos,
+        is_centro_de_custo: filtros?.is_centro_de_custo,
+      },
+    });
     return response.data;
   },
   create: async (dados: SetorCreate): Promise<Setor> => {
@@ -22,5 +32,5 @@ export const setorService = {
   },
   delete: async (id: number): Promise<void> => {
     await api.delete(`/api/v1/setores/${id}`);
-  }
+  },
 };

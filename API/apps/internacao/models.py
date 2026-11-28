@@ -166,39 +166,8 @@ class TipoHemocomponente(models.TextChoices):
 
 
 # ==========================================
-# Enfermaria, Catálogos de Leito e Leitos
+# Catálogos de Leito, Quartos e Leitos
 # ==========================================
-
-class Enfermaria(models.Model):
-    nome = models.CharField(max_length=150)
-    descricao = models.CharField(max_length=255, null=True, blank=True)
-    setor = models.ForeignKey(
-        "accounts.Setor",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        db_column="setor_id",
-        related_name="enfermarias",
-    )
-    capacidade_leitos = models.IntegerField(default=0)
-    ativo = models.BooleanField(default=True)
-    criado_em = models.DateTimeField(default=timezone.now)
-    atualizado_em = models.DateTimeField(auto_now=True, null=True)
-
-    class Meta:
-        db_table = "enfermarias"
-
-    @property
-    def total_leitos(self) -> int:
-        if hasattr(self, "_prefetched_objects_cache") and "leitos" in self._prefetched_objects_cache:
-            return len(self.leitos.all())
-        return self.leitos.count()
-
-    @property
-    def leitos_disponiveis(self) -> int:
-        if hasattr(self, "_prefetched_objects_cache") and "leitos" in self._prefetched_objects_cache:
-            return sum(1 for leito in self.leitos.all() if leito.disponivel)
-        return sum(1 for leito in self.leitos.select_related("status").all() if leito.disponivel)
 
 
 class TipoLeito(models.Model):
@@ -236,10 +205,10 @@ class AtributoLeito(models.Model):
 class Quarto(models.Model):
     nome = models.CharField(max_length=120)
     is_isolamento = models.BooleanField(default=False)
-    enfermaria = models.ForeignKey(
-        Enfermaria,
+    setor = models.ForeignKey(
+        "accounts.Setor",
         on_delete=models.RESTRICT,
-        db_column="enfermaria_id",
+        db_column="setor_id",
         related_name="quartos",
     )
 
@@ -247,18 +216,18 @@ class Quarto(models.Model):
         db_table = "quartos"
         constraints = [
             models.UniqueConstraint(
-                fields=["enfermaria", "nome"],
-                name="uq_quartos_enfermaria_nome",
+                fields=["setor", "nome"],
+                name="uq_quartos_setor_nome",
             )
         ]
 
 
 class Leito(models.Model):
     numero = models.CharField(max_length=100)
-    enfermaria = models.ForeignKey(
-        Enfermaria,
-        on_delete=models.CASCADE,
-        db_column="enfermaria_id",
+    setor = models.ForeignKey(
+        "accounts.Setor",
+        on_delete=models.RESTRICT,
+        db_column="setor_id",
         related_name="leitos",
     )
     tipo = models.ForeignKey(
@@ -374,10 +343,10 @@ class Internacao(models.Model):
         db_column="paciente_id",
         related_name="internacoes",
     )
-    enfermaria = models.ForeignKey(
-        Enfermaria,
-        on_delete=models.CASCADE,
-        db_column="enfermaria_id",
+    setor = models.ForeignKey(
+        "accounts.Setor",
+        on_delete=models.RESTRICT,
+        db_column="setor_id",
         related_name="internacoes",
     )
     leito = models.ForeignKey(
@@ -508,10 +477,10 @@ class TransferenciaLeito(models.Model):
         db_column="internacao_id",
         related_name="transferencias",
     )
-    enfermaria_origem = models.ForeignKey(
-        Enfermaria,
-        on_delete=models.CASCADE,
-        db_column="enfermaria_origem_id",
+    setor_origem = models.ForeignKey(
+        "accounts.Setor",
+        on_delete=models.RESTRICT,
+        db_column="setor_origem_id",
         related_name="+",
     )
     leito_origem = models.ForeignKey(
@@ -520,10 +489,10 @@ class TransferenciaLeito(models.Model):
         db_column="leito_origem_id",
         related_name="+",
     )
-    enfermaria_destino = models.ForeignKey(
-        Enfermaria,
-        on_delete=models.CASCADE,
-        db_column="enfermaria_destino_id",
+    setor_destino = models.ForeignKey(
+        "accounts.Setor",
+        on_delete=models.RESTRICT,
+        db_column="setor_destino_id",
         related_name="+",
     )
     leito_destino = models.ForeignKey(

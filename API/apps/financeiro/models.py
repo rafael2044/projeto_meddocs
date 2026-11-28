@@ -59,15 +59,6 @@ class CategoriaDespesa(models.Model):
         ordering = ["nome"]
 
 
-class CentroCusto(models.Model):
-    nome = models.CharField(max_length=100, unique=True)
-    ativo = models.BooleanField(default=True)
-
-    class Meta:
-        db_table = "centros_custo"
-        ordering = ["nome"]
-
-
 class BeneficiarioFinanceiro(models.Model):
     nome = models.CharField(max_length=255, db_index=True)
     documento = models.CharField(max_length=20, null=True, blank=True, db_index=True)
@@ -268,7 +259,7 @@ class RecorrenciaContaPagar(models.Model):
         related_name="+",
     )
     centro_custo = models.ForeignKey(
-        CentroCusto,
+        "accounts.Setor",
         on_delete=models.RESTRICT,
         db_column="centro_custo_id",
         related_name="+",
@@ -339,7 +330,7 @@ class ContaPagar(models.Model):
         db_index=True,
     )
     centro_custo = models.ForeignKey(
-        CentroCusto,
+        "accounts.Setor",
         on_delete=models.RESTRICT,
         db_column="centro_custo_id",
         related_name="contas_pagar",
@@ -432,7 +423,7 @@ class ContaPagarRateio(models.Model):
         db_index=True,
     )
     centro_custo = models.ForeignKey(
-        CentroCusto,
+        "accounts.Setor",
         on_delete=models.RESTRICT,
         db_column="centro_custo_id",
         related_name="+",
@@ -534,7 +525,7 @@ class ContratoProfissional(models.Model):
         related_name="+",
     )
     centro_custo = models.ForeignKey(
-        CentroCusto,
+        "accounts.Setor",
         on_delete=models.RESTRICT,
         db_column="centro_custo_id",
         related_name="+",

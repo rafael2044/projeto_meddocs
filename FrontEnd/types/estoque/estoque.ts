@@ -8,24 +8,32 @@ import { Prescricao } from "@/types/internacao/prescricao";
 import { UnidadeMedidaResumo } from "@/types/estoque/unidadeMedida";
 
 export interface Setor {
-  centro_custo_id?: number | null;
   id: number;
   nome: string;
   descricao?: string;
   ativo: boolean;
+  is_centro_de_custo?: boolean;
+  possui_leitos?: boolean;
+  capacidade_leitos?: number;
+  total_leitos?: number;
+  leitos_disponiveis?: number;
 }
 
 export interface SetorCreate {
-  centro_custo_id?: number | null;
   nome: string;
   descricao?: string;
+  is_centro_de_custo?: boolean;
+  possui_leitos?: boolean;
+  capacidade_leitos?: number;
 }
 
 export interface SetorUpdate {
-  centro_custo_id?: number | null;
   nome?: string;
   descricao?: string;
   ativo?: boolean;
+  is_centro_de_custo?: boolean;
+  possui_leitos?: boolean;
+  capacidade_leitos?: number;
 }
 
 export interface Estoque {

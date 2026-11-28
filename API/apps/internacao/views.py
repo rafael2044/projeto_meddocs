@@ -11,8 +11,9 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import Especialidade, Profissional
+from apps.accounts.models import Especialidade, Profissional, Setor
 from apps.accounts.permissions import require_permission
+from apps.accounts.serializers import SetorSerializer
 from apps.assistencial.models import CID, Exame, Paciente, Procedimento
 from apps.core.pagination import MedDocsPagination
 from apps.estoque.models import CategoriaProduto, ModalidadeCadastro, Produto, StatusCadastro, UnidadeMedida, ViaAdministracao
@@ -22,7 +23,6 @@ from apps.internacao.models import (
     BolsaSangue,
     CondicaoAlta,
     Dieta,
-    Enfermaria,
     EscalaBraden,
     EscalaGlasgow,
     EscalaNews,
@@ -76,8 +76,6 @@ from apps.internacao.serializers import (
     BolsaSangueSerializer,
     DietaResponseSerializer,
     DietaWriteSerializer,
-    EnfermariaListagemSerializer,
-    EnfermariaSerializer,
     EscalaBradenSerializer,
     EscalaGlasgowSerializer,
     EscalaNewsSerializer,
@@ -134,47 +132,14 @@ def _paginate_queryset(request, qs, serializer_class, context=None):
 
 
 # ==========================================
-# Enfermarias, Catálogos de Leito e Leitos
+# Catálogos de Leito, Quartos e Leitos
 # ==========================================
-
-class EnfermariaViewSet(viewsets.ModelViewSet):
-    queryset = Enfermaria.objects.select_related("setor").prefetch_related("leitos__status").order_by("id")
-    serializer_class = EnfermariaSerializer
-
-    def get_permissions(self):
-        if self.action in ["list", "retrieve"]:
-            return [require_permission("enfermaria:ler")()]
-        if self.action == "create":
-            return [require_permission("enfermaria:criar")()]
-        if self.action in ["update", "partial_update"]:
-            return [require_permission("enfermaria:atualizar")()]
-        if self.action == "destroy":
-            return [require_permission("enfermaria:excluir")()]
-        return super().get_permissions()
-
-    def get_queryset(self):
-        qs = super().get_queryset()
-        setor_id = self.request.query_params.get("setor_id")
-        ativo = self.request.query_params.get("ativo")
-        busca = self.request.query_params.get("nome") or self.request.query_params.get("busca")
-        if setor_id:
-            qs = qs.filter(setor_id=setor_id)
-        if ativo is not None and ativo != "":
-            qs = qs.filter(ativo=ativo.lower() in ("true", "1"))
-        if busca:
-            qs = qs.filter(nome__icontains=busca)
-        return qs
-
-    def perform_destroy(self, instance):
-        instance.ativo = False
-        instance.save(update_fields=["ativo", "atualizado_em"])
-
 
 class BaseCatalogoLeitoViewSet(viewsets.ModelViewSet):
     permission_prefix = "leito"
 
     def get_permissions(self):
-        if self.action in ["list", "retrieve", "enfermarias"]:
+        if self.action in ["list", "retrieve", "setores"]:
             return [require_permission(f"{self.permission_prefix}:ler")()]
         if self.action == "create":
             return [require_permission(f"{self.permission_prefix}:criar")()]
@@ -243,31 +208,35 @@ class AtributoLeitoViewSet(BaseCatalogoLeitoViewSet):
 
 class QuartoViewSet(BaseCatalogoLeitoViewSet):
     permission_prefix = "quarto"
-    queryset = Quarto.objects.select_related("enfermaria").order_by("id")
+    queryset = Quarto.objects.select_related("setor").order_by("id")
     serializer_class = QuartoSerializer
 
     def get_queryset(self):
         qs = super().get_queryset()
-        enfermaria_id = self.request.query_params.get("enfermaria_id")
+        setor_id = self.request.query_params.get("setor_id")
         is_isolamento = self.request.query_params.get("is_isolamento")
         busca = self.request.query_params.get("nome") or self.request.query_params.get("busca")
-        if enfermaria_id:
-            qs = qs.filter(enfermaria_id=enfermaria_id)
+        if setor_id:
+            qs = qs.filter(setor_id=setor_id)
         if is_isolamento is not None and is_isolamento != "":
             qs = qs.filter(is_isolamento=is_isolamento.lower() in ("true", "1"))
         if busca:
             qs = qs.filter(nome__icontains=busca)
         return qs
 
-    @action(detail=False, methods=["get"], url_path="enfermarias")
-    def enfermarias(self, request):
-        enfs = Enfermaria.objects.select_related("setor").prefetch_related("leitos__status").filter(ativo=True).order_by("nome")
-        return Response(EnfermariaSerializer(enfs, many=True).data)
+    @action(detail=False, methods=["get"], url_path="setores")
+    def setores(self, request):
+        setores = (
+            Setor.objects.prefetch_related("leitos__status")
+            .filter(ativo=True, possui_leitos=True)
+            .order_by("nome")
+        )
+        return Response(SetorSerializer(setores, many=True).data)
 
 
 class LeitoViewSet(viewsets.ModelViewSet):
     queryset = Leito.objects.select_related(
-        "enfermaria__setor",
+        "setor",
         "tipo",
         "status",
         "quarto",
@@ -293,14 +262,14 @@ class LeitoViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         ensure_default_leito_catalogs()
         qs = super().get_queryset()
-        enfermaria_id = self.request.query_params.get("enfermaria_id")
+        setor_id = self.request.query_params.get("setor_id")
         tipo = self.request.query_params.get("tipo") or self.request.query_params.get("tipo_id")
         status_param = self.request.query_params.get("status") or self.request.query_params.get("status_id")
         disponivel = self.request.query_params.get("disponivel")
         busca = self.request.query_params.get("busca")
 
-        if enfermaria_id:
-            qs = qs.filter(enfermaria_id=enfermaria_id)
+        if setor_id:
+            qs = qs.filter(setor_id=setor_id)
         if tipo:
             tid = _normalizar_tipo_leito_id(tipo)
             if isinstance(tid, int):
@@ -319,10 +288,10 @@ class LeitoViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="catalogos")
     def catalogos(self, request):
         ensure_default_leito_catalogs()
-        enfermaria_id = request.query_params.get("enfermaria_id")
-        quartos_qs = Quarto.objects.order_by("nome")
-        if enfermaria_id:
-            quartos_qs = quartos_qs.filter(enfermaria_id=enfermaria_id)
+        setor_id = request.query_params.get("setor_id")
+        quartos_qs = Quarto.objects.select_related("setor").order_by("nome")
+        if setor_id:
+            quartos_qs = quartos_qs.filter(setor_id=setor_id)
         return Response(
             {
                 "tipos": TipoLeitoSerializer(TipoLeito.objects.filter(status=True).order_by("id"), many=True).data,
@@ -390,7 +359,7 @@ class InternacaoViewSet(viewsets.ViewSet):
         return (
             Internacao.objects.select_related(
                 "paciente",
-                "enfermaria__setor",
+                "setor",
                 "leito__tipo",
                 "leito__status",
                 "profissional__conselho",
@@ -404,9 +373,9 @@ class InternacaoViewSet(viewsets.ViewSet):
                 "especialidade",
             )
             .prefetch_related(
-                "transferencias__enfermaria_origem",
+                "transferencias__setor_origem",
                 "transferencias__leito_origem",
-                "transferencias__enfermaria_destino",
+                "transferencias__setor_destino",
                 "transferencias__leito_destino",
                 "prescricoes",
                 "acompanhantes__vinculo",
@@ -417,14 +386,14 @@ class InternacaoViewSet(viewsets.ViewSet):
     def list(self, request):
         qs = self._get_queryset()
         paciente_id = request.query_params.get("paciente_id")
-        enfermaria_id = request.query_params.get("enfermaria_id")
+        setor_id = request.query_params.get("setor_id")
         status_param = request.query_params.get("status")
         busca = request.query_params.get("busca")
 
         if paciente_id:
             qs = qs.filter(paciente_id=paciente_id)
-        if enfermaria_id:
-            qs = qs.filter(enfermaria_id=enfermaria_id)
+        if setor_id:
+            qs = qs.filter(setor_id=setor_id)
         if status_param:
             qs = qs.filter(status=status_param)
         if busca:
@@ -470,7 +439,7 @@ class InternacaoViewSet(viewsets.ViewSet):
         payload.setdefault("internacao_id", int(pk))
         internacao_atual = Internacao.objects.filter(pk=pk).first()
         if internacao_atual:
-            payload.setdefault("enfermaria_origem_id", internacao_atual.enfermaria_id)
+            payload.setdefault("setor_origem_id", internacao_atual.setor_id)
             payload.setdefault("leito_origem_id", internacao_atual.leito_id)
         serializer = TransferenciaLeitoCreateSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
@@ -565,9 +534,9 @@ class InternacaoViewSet(viewsets.ViewSet):
         qs = (
             TransferenciaLeito.objects.select_related(
                 "internacao__paciente",
-                "enfermaria_origem",
+                "setor_origem",
                 "leito_origem",
-                "enfermaria_destino",
+                "setor_destino",
                 "leito_destino",
             )
             .order_by("-data_transferencia", "-id")
@@ -583,9 +552,9 @@ class InternacaoViewSet(viewsets.ViewSet):
                 "id": t.id,
                 "data_transferencia": t.data_transferencia,
                 "motivo": t.motivo,
-                "enfermaria_origem": {"id": t.enfermaria_origem.id, "nome": t.enfermaria_origem.nome} if t.enfermaria_origem else None,
+                "setor_origem": {"id": t.setor_origem.id, "nome": t.setor_origem.nome} if t.setor_origem else None,
                 "leito_origem": {"id": t.leito_origem.id, "numero": t.leito_origem.numero} if t.leito_origem else None,
-                "enfermaria_destino": {"id": t.enfermaria_destino.id, "nome": t.enfermaria_destino.nome} if t.enfermaria_destino else None,
+                "setor_destino": {"id": t.setor_destino.id, "nome": t.setor_destino.nome} if t.setor_destino else None,
                 "leito_destino": {"id": t.leito_destino.id, "numero": t.leito_destino.numero} if t.leito_destino else None,
                 "internacao": {
                     "id": t.internacao.id,
@@ -600,7 +569,7 @@ class InternacaoViewSet(viewsets.ViewSet):
     @action(detail=False, methods=["get"], url_path="transferencias/pacientes")
     def listar_pacientes_transferiveis(self, request):
         qs = (
-            Internacao.objects.select_related("paciente", "enfermaria", "leito")
+            Internacao.objects.select_related("paciente", "setor", "leito")
             .filter(status=StatusInternacao.ATIVA)
             .order_by("paciente__nome")
         )
@@ -612,10 +581,10 @@ class InternacaoViewSet(viewsets.ViewSet):
                 {
                     "id": i.id,
                     "num_ficha": i.num_ficha,
-                    "enfermaria_id": i.enfermaria_id,
+                    "setor_id": i.setor_id,
                     "leito_id": i.leito_id,
                     "paciente": {"nome": i.paciente.nome},
-                    "enfermaria": {"id": i.enfermaria.id, "nome": i.enfermaria.nome},
+                    "setor": {"id": i.setor.id, "nome": i.setor.nome},
                     "leito": {"id": i.leito.id, "numero": i.leito.numero},
                 }
                 for i in qs[:50]
@@ -625,7 +594,7 @@ class InternacaoViewSet(viewsets.ViewSet):
     @action(detail=False, methods=["get"], url_path="altas")
     def listar_altas(self, request):
         qs = (
-            Internacao.objects.select_related("paciente", "enfermaria", "leito")
+            Internacao.objects.select_related("paciente", "setor", "leito")
             .exclude(status=StatusInternacao.ATIVA)
             .order_by("-data_alta", "-id")
         )
@@ -643,7 +612,7 @@ class InternacaoViewSet(viewsets.ViewSet):
                 "status": i.status,
                 "condicao_alta": i.condicao_alta,
                 "paciente": {"nome": i.paciente.nome},
-                "enfermaria": {"id": i.enfermaria.id, "nome": i.enfermaria.nome} if i.enfermaria else None,
+                "setor": {"id": i.setor.id, "nome": i.setor.nome} if i.setor else None,
                 "leito": {"id": i.leito.id, "numero": i.leito.numero} if i.leito else None,
             }
             for i in page
@@ -660,7 +629,7 @@ class AcompanhantesQuadroView(APIView):
 
     def get(self, request):
         qs = (
-            Internacao.objects.select_related("paciente", "enfermaria", "leito")
+            Internacao.objects.select_related("paciente", "setor", "leito")
             .order_by("-data_internacao", "-id")
         )
         status_param = request.query_params.get("status")
@@ -679,10 +648,10 @@ class AcompanhantesQuadroView(APIView):
                 "id": i.id,
                 "num_ficha": i.num_ficha,
                 "status": i.status,
-                "enfermaria_id": i.enfermaria_id,
+                "setor_id": i.setor_id,
                 "leito_id": i.leito_id,
                 "paciente": {"nome": i.paciente.nome},
-                "enfermaria": {"id": i.enfermaria.id, "nome": i.enfermaria.nome},
+                "setor": {"id": i.setor.id, "nome": i.setor.nome},
                 "leito": {"id": i.leito.id, "numero": i.leito.numero},
             }
             for i in page
@@ -1438,7 +1407,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
             Prescricao.objects.select_related(
                 "profissional__conselho",
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
             )
             .prefetch_related(
@@ -1528,7 +1497,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
         qs = (
             Prescricao.objects.select_related(
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
                 "profissional",
                 "dispensada_por",
@@ -1617,7 +1586,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                     "internacao_id": p.internacao_id,
                     "num_ficha": intn.num_ficha if intn else None,
                     "paciente": intn.paciente.nome if intn and intn.paciente else "",
-                    "enfermaria": intn.enfermaria.nome if intn and intn.enfermaria else None,
+                    "setor": intn.setor.nome if intn and intn.setor else None,
                     "leito": intn.leito.numero if intn and intn.leito else None,
                     "profissional": p.profissional.nome if p.profissional else "",
                     "tipo": p.tipo,
@@ -1641,7 +1610,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
         presc = (
             Prescricao.objects.select_related(
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
                 "profissional",
                 "dispensada_por",
@@ -1660,7 +1629,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "internacao_id": presc.internacao_id,
                 "num_ficha": intn.num_ficha if intn else None,
                 "paciente": intn.paciente.nome if intn and intn.paciente else "",
-                "enfermaria": intn.enfermaria.nome if intn and intn.enfermaria else None,
+                "setor": intn.setor.nome if intn and intn.setor else None,
                 "leito": intn.leito.numero if intn and intn.leito else None,
                 "profissional": presc.profissional.nome if presc.profissional else "",
                 "tipo": presc.tipo,
@@ -1811,7 +1780,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
             TratamentoAntimicrobiano.objects.select_related(
                 "produto",
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
                 "prescricao_inicio__profissional",
             )
@@ -1842,7 +1811,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "id": t.id,
                 "paciente": t.internacao.paciente.nome if t.internacao and t.internacao.paciente else "",
                 "num_ficha": t.internacao.num_ficha if t.internacao else 0,
-                "enfermaria": t.internacao.enfermaria.nome if t.internacao and t.internacao.enfermaria else None,
+                "setor": t.internacao.setor.nome if t.internacao and t.internacao.setor else None,
                 "leito": t.internacao.leito.numero if t.internacao and t.internacao.leito else None,
                 "nome": t.produto.nome if t.produto else "",
                 "inicio": (t.prescricao_inicio.vigencia_inicio if t.prescricao_inicio else t.criado_em),
@@ -1967,7 +1936,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "produto",
                 "internacao__paciente",
                 "internacao__leito",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "prescricao_inicio__profissional__conselho",
             )
             .prefetch_related("prescricao_inicio__profissional__especialidades_vinculadas__especialidade")
@@ -2029,7 +1998,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                         "numero_prontuario": paciente.numero_prontuario,
                     },
                     "leito": {"numero": internacao.leito.numero} if internacao.leito else None,
-                    "enfermaria": {"nome": internacao.enfermaria.nome} if internacao.enfermaria else None,
+                    "setor": {"nome": internacao.setor.nome} if internacao.setor else None,
                 },
             }
         )
@@ -2064,7 +2033,7 @@ class InterConsultaViewSet(viewsets.ViewSet):
                 "profissional_solicitante__conselho",
                 "profissional_respondente__conselho",
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
             )
             .prefetch_related("internacao__transferencias", "internacao__prescricoes")
@@ -2331,7 +2300,7 @@ class PedidoBolsaSangueViewSet(viewsets.ViewSet):
         return (
             PedidoBolsaSangue.objects.select_related(
                 "internacao__paciente",
-                "internacao__enfermaria",
+                "internacao__setor",
                 "internacao__leito",
                 "usuario",
             )

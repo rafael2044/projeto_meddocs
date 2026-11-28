@@ -385,7 +385,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
       subtituloDestino = 'Estoque de destino';
     } else if (pedido.internacao) {
       destino = pedido.internacao.paciente?.nome || 'Paciente Internado';
-      const enf = pedido.internacao.enfermaria?.nome || 'N/A';
+      const enf = pedido.internacao.setor?.nome || 'N/A';
       const leito = pedido.internacao.leito?.numero || 'N/A';
       subtituloDestino = `Internação • Enf. ${enf} / Leito ${leito}`;
     } else if (pedido.atendimento || pedido.atendimento_id) {
@@ -619,7 +619,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     <Text>
                       Leito:{' '}
                       <Box as="strong" fontWeight="semibold" color="fg.primary">
-                        {pedido.internacao.leito?.numero || 'N/A'} • {pedido.internacao.enfermaria?.nome || 'N/A'}
+                        {pedido.internacao.leito?.numero || 'N/A'} • {pedido.internacao.setor?.nome || 'N/A'}
                       </Box>
                     </Text>
                     {pedido.prescricao?.profissional && (

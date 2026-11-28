@@ -433,6 +433,9 @@ export default function SetoresPage() {
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Descrição
                     </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      Atributos
+                    </Table.ColumnHeader>
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
                       Situação
                     </Table.ColumnHeader>
@@ -474,6 +477,26 @@ export default function SetoresPage() {
 
                       <Table.Cell px={5} py={3.5} fontSize="sm" color="fg.muted">
                         {setor.descricao || '—'}
+                      </Table.Cell>
+
+                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
+                        <HStack gap={1.5} wrap="wrap">
+                          {setor.is_centro_de_custo && (
+                            <Badge colorPalette="purple" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs">
+                              Centro de Custo
+                            </Badge>
+                          )}
+                          {setor.possui_leitos && (
+                            <Badge colorPalette="blue" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs">
+                              Internação ({setor.total_leitos ?? 0}/{setor.capacidade_leitos || '∞'} leitos)
+                            </Badge>
+                          )}
+                          {!setor.is_centro_de_custo && !setor.possui_leitos && (
+                            <Text fontSize="xs" color="fg.muted">
+                              Geral
+                            </Text>
+                          )}
+                        </HStack>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">

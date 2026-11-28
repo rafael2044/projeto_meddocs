@@ -290,7 +290,7 @@ export function EvolucaoViewModal({ isOpen, onClose, evolucao, evolucoes, intern
                       <GridItem colSpan={6}>
                         <Text as="span" fontWeight="bold">Unidade/Leito: </Text>
                         <Text as="span" textTransform="uppercase">
-                          {internacao.enfermaria?.nome} - {internacao.leito?.numero}
+                          {internacao.setor?.nome} - {internacao.leito?.numero}
                         </Text>
                       </GridItem>
                       <GridItem colSpan={6}>

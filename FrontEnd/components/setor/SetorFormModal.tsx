@@ -22,7 +22,6 @@ import { Pagination } from '@/components/Pagination';
 import { InfoModal } from '@/components/InfoModal';
 import { ProtectedModal } from '@/components/ProtectedModal';
 import { setorService } from '@/services/setorService';
-import { contaPagarService } from '@/services/contaPagarService';
 import { Setor } from '@/types/estoque/estoque';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -55,13 +54,9 @@ export function SetorFormModal({
   // Estados do Formulário
   const [nome, setNome] = useState('');
   const [descricao, setDescricao] = useState('');
-  const [centrosCusto, setCentrosCusto] = useState<
-    Awaited<ReturnType<typeof setorService.listarCentrosCusto>>
-  >([]);
-  const [centroCustoId, setCentroCustoId] = useState<number | null>(null);
-  const [nomeNovoCentro, setNomeNovoCentro] = useState<string | null>(null);
-  const [criandoCentro, setCriandoCentro] = useState(false);
-  const [centrosCarregados, setCentrosCarregados] = useState(false);
+  const [isCentroDeCusto, setIsCentroDeCusto] = useState(false);
+  const [possuiLeitos, setPossuiLeitos] = useState(false);
+  const [capacidadeLeitos, setCapacidadeLeitos] = useState<string>('0');
 
   // Estados da Listagem e Busca
   const [setores, setSetores] = useState<Setor[]>([]);
@@ -86,8 +81,9 @@ export function SetorFormModal({
     setSetorEditando(null);
     setNome('');
     setDescricao('');
-    setCentroCustoId(null);
-    setNomeNovoCentro(null);
+    setIsCentroDeCusto(false);
+    setPossuiLeitos(false);
+    setCapacidadeLeitos('0');
     setErro('');
   };
 
@@ -113,8 +109,9 @@ export function SetorFormModal({
       setSetorEditando(setorParaEditar ?? null);
       setNome(setorParaEditar?.nome ?? '');
       setDescricao(setorParaEditar?.descricao ?? '');
-      setCentroCustoId(setorParaEditar?.centro_custo_id ?? null);
-      setNomeNovoCentro(null);
+      setIsCentroDeCusto(Boolean(setorParaEditar?.is_centro_de_custo));
+      setPossuiLeitos(Boolean(setorParaEditar?.possui_leitos));
+      setCapacidadeLeitos(String(setorParaEditar?.capacidade_leitos ?? 0));
       setErro('');
     } else if (!isOpen) {
       resetarFormulario();
@@ -122,26 +119,6 @@ export function SetorFormModal({
       setErro('');
     }
   }, [isOpen, modoPagina, setorParaEditar]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let aberto = true;
-    setCentrosCarregados(false);
-    setorService
-      .listarCentrosCusto()
-      .then((centros) => {
-        if (aberto) {
-          setCentrosCusto(centros);
-          setCentrosCarregados(true);
-        }
-      })
-      .catch(() => {
-        if (aberto) toast.error('Não foi possível carregar os centros de custo.');
-      });
-    return () => {
-      aberto = false;
-    };
-  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && !somenteFormulario) {
@@ -153,45 +130,22 @@ export function SetorFormModal({
     setSetorEditando(setor);
     setNome(setor.nome);
     setDescricao(setor.descricao || '');
-    setCentroCustoId(setor.centro_custo_id ?? null);
-    setNomeNovoCentro(null);
+    setIsCentroDeCusto(Boolean(setor.is_centro_de_custo));
+    setPossuiLeitos(Boolean(setor.possui_leitos));
+    setCapacidadeLeitos(String(setor.capacidade_leitos ?? 0));
     setErro('');
-  };
-
-  const centroSugerido = centrosCusto.find(
-    (centro) =>
-      centro.ativo &&
-      centro.nome.trim().toLocaleLowerCase('pt-BR') ===
-        (nomeNovoCentro ?? nome).trim().toLocaleLowerCase('pt-BR')
-  );
-
-  const criarCentro = async () => {
-    if (!nomeNovoCentro?.trim() || criandoCentro) return;
-    setCriandoCentro(true);
-    try {
-      const centro = await contaPagarService.createCostCenter(nomeNovoCentro.trim());
-      setCentrosCusto((centros) => [...centros, centro]);
-      setCentroCustoId(centro.id);
-      setNomeNovoCentro(null);
-      toast.success('Centro de custo criado. Salve o setor para confirmar o vínculo.');
-    } catch (error) {
-      toast.error(
-        (error as AxiosError<ErrorResponse>).response?.data?.detail ||
-          'Erro ao criar o centro de custo.'
-      );
-    } finally {
-      setCriandoCentro(false);
-    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErro('');
 
-    if (nome.length < 3 || nome.length > 100) {
-      setErro('O nome deve ter entre 3 e 100 caracteres.');
+    if (nome.length < 2 || nome.length > 100) {
+      setErro('O nome deve ter entre 2 e 100 caracteres.');
       return;
     }
+
+    const capNum = possuiLeitos ? Math.max(0, parseInt(capacidadeLeitos || '0', 10) || 0) : 0;
 
     setLoadingForm(true);
 
@@ -199,7 +153,9 @@ export function SetorFormModal({
       const payload = {
         nome: nome.toUpperCase(),
         descricao: descricao || undefined,
-        centro_custo_id: centroCustoId,
+        is_centro_de_custo: isCentroDeCusto,
+        possui_leitos: possuiLeitos,
+        capacidade_leitos: capNum,
       };
 
       if (setorEditando) {
@@ -480,138 +436,79 @@ export function SetorFormModal({
                   />
                 </Box>
 
-                <Stack gap={2}>
-                  <Box>
-                    <Text
-                      as="label"
-                      display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
-                      mb={1.5}
-                    >
-                      Centro de custo (opcional)
-                    </Text>
-                    <NativeSelect.Root size="sm" disabled={!centrosCarregados || criandoCentro}>
-                      <NativeSelect.Field
-                        value={centroCustoId ?? ''}
-                        onChange={(e) =>
-                          setCentroCustoId(e.target.value ? Number(e.target.value) : null)
-                        }
+                <Stack gap={3} p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                  <Flex as="label" align="flex-start" gap={2.5} cursor="pointer">
+                    <input
+                      type="checkbox"
+                      checked={isCentroDeCusto}
+                      onChange={(e) => setIsCentroDeCusto(e.target.checked)}
+                      style={{ marginTop: 3 }}
+                    />
+                    <Box>
+                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                        É Centro de Custo (Financeiro)
+                      </Text>
+                      <Text fontSize="11px" color="fg.muted">
+                        Habilita este setor em Contas a Pagar, Recorrências e Relatórios Financeiros.
+                      </Text>
+                    </Box>
+                  </Flex>
+
+                  <Flex as="label" align="flex-start" gap={2.5} cursor="pointer">
+                    <input
+                      type="checkbox"
+                      checked={possuiLeitos}
+                      onChange={(e) => {
+                        setPossuiLeitos(e.target.checked);
+                        if (!e.target.checked) setCapacidadeLeitos('0');
+                      }}
+                      style={{ marginTop: 3 }}
+                    />
+                    <Box>
+                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Possui Leitos (Unidade de Internação)
+                      </Text>
+                      <Text fontSize="11px" color="fg.muted">
+                        Permite vincular Quartos / Enfermarias, Leitos e Internações a este setor.
+                      </Text>
+                    </Box>
+                  </Flex>
+
+                  {possuiLeitos && (
+                    <Box pt={1}>
+                      <Text
+                        as="label"
+                        display="block"
+                        fontSize="10px"
+                        fontWeight="black"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                        mb={1}
+                      >
+                        Capacidade Máxima de Leitos
+                      </Text>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={capacidadeLeitos}
+                        onChange={(e) => setCapacidadeLeitos(e.target.value)}
+                        placeholder="0 (sem limite)"
                         w="full"
-                        rounded="xl"
+                        px={3.5}
+                        py={2}
+                        h="auto"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.surface"
-                        px={3}
-                        py={2}
-                        h="auto"
+                        rounded="xl"
                         fontSize="sm"
                         color="fg.primary"
-                      >
-                        <option value="">Sem vínculo</option>
-                        {centrosCusto
-                          .filter((centro) => centro.ativo || centro.id === centroCustoId)
-                          .map((centro) => (
-                            <option key={centro.id} value={centro.id}>
-                              {centro.nome}
-                              {centro.ativo ? '' : ' (inativo)'}
-                            </option>
-                          ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
-                  </Box>
-
-                  {centrosCarregados && centroSugerido && centroSugerido.id !== centroCustoId && (
-                    <Button
-                      type="button"
-                      variant="plain"
-                      size="xs"
-                      justifyContent="flex-start"
-                      h="auto"
-                      p={0}
-                      disabled={criandoCentro}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      onClick={() => {
-                        setCentroCustoId(centroSugerido.id);
-                        setNomeNovoCentro(null);
-                      }}
-                    >
-                      Usar {centroSugerido.nome}
-                    </Button>
+                      />
+                      <Text fontSize="11px" color="fg.muted" mt={1}>
+                        Informe a quantidade máxima de leitos permitida no setor (0 = sem limite).
+                      </Text>
+                    </Box>
                   )}
-
-                  <Can permission="conta_pagar:criar">
-                    {centrosCarregados &&
-                      (nomeNovoCentro === null ? (
-                        <Button
-                          type="button"
-                          variant="plain"
-                          size="xs"
-                          justifyContent="flex-start"
-                          h="auto"
-                          p={0}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          onClick={() => setNomeNovoCentro(nome.trim())}
-                        >
-                          Criar centro de custo
-                        </Button>
-                      ) : (
-                        <Flex wrap="wrap" align="center" gap={2}>
-                          <Input
-                            aria-label="Nome do novo centro de custo"
-                            value={nomeNovoCentro}
-                            maxLength={100}
-                            disabled={criandoCentro}
-                            onChange={(e) => setNomeNovoCentro(e.target.value)}
-                            placeholder="Nome do centro de custo"
-                            w="full"
-                            rounded="xl"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            px={3}
-                            py={2}
-                            h="auto"
-                            fontSize="sm"
-                            color="fg.primary"
-                          />
-                          <Button
-                            type="button"
-                            variant="plain"
-                            size="xs"
-                            h="auto"
-                            p={0}
-                            disabled={criandoCentro || !nomeNovoCentro.trim() || !!centroSugerido}
-                            onClick={criarCentro}
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          >
-                            {criandoCentro ? 'Criando...' : 'Confirmar criação'}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="plain"
-                            size="xs"
-                            h="auto"
-                            p={0}
-                            disabled={criandoCentro}
-                            onClick={() => setNomeNovoCentro(null)}
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
-                          >
-                            Cancelar criação
-                          </Button>
-                        </Flex>
-                      ))}
-                  </Can>
                 </Stack>
 
                 <Flex
@@ -666,7 +563,7 @@ export function SetorFormModal({
 
                   <Button
                     type="submit"
-                    disabled={loadingForm || criandoCentro || nomeNovoCentro !== null || !nome.trim()}
+                    disabled={loadingForm || !nome.trim()}
                     flex={somenteFormulario ? 1 : undefined}
                     w={somenteFormulario ? undefined : 'full'}
                     py={2.5}

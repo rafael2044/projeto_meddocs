@@ -833,7 +833,7 @@ class RelatorioViewSet(viewsets.ViewSet):
             RelatorioService.generate_internacao_report(
                 data_inicio=data_inicio,
                 data_fim=data_fim,
-                enfermaria_id=int(request.query_params["enfermaria_id"]) if request.query_params.get("enfermaria_id") else None,
+                setor_id=int(request.query_params["setor_id"]) if request.query_params.get("setor_id") else None,
                 status=request.query_params.get("status"),
             )
         )

@@ -48,7 +48,7 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
   const atendimento = pedido.atendimento;
   const paciente = internacao?.paciente || atendimento?.paciente;
   const textoLeito = internacao?.leito?.numero
-    ? `${internacao.leito.numero} ${internacao.enfermaria?.nome ? `- ${internacao.enfermaria.nome}` : ''}`
+    ? `${internacao.leito.numero} ${internacao.setor?.nome ? `- ${internacao.setor.nome}` : ''}`
     : 'N/A';
 
   const getDescricaoLocal = () => {
@@ -57,7 +57,7 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
       const nome = pedido.internacao.paciente?.nome || 'N/A';
       const prontuario = pedido.internacao.paciente?.numero_prontuario || 'N/A';
       const ficha = pedido.internacao?.num_ficha || pedido.internacao.id;
-      const enf = pedido.internacao.enfermaria?.nome || 'N/A';
+      const enf = pedido.internacao.setor?.nome || 'N/A';
       const leito = pedido.internacao.leito?.numero || 'N/A';
       return `INTERNAÇÃO: ${nome} (PRONT: ${prontuario}) - NUM. FICHA: ${ficha} - ENF: ${enf} / LEITO: ${leito}`;
     }

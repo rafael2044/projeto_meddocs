@@ -241,7 +241,7 @@ export function RelatorioInternacaoViewModal({ isOpen, onClose, dados }: Relator
                                                         <Table.Cell px="2" py="3" textAlign="center" fontWeight="bold" color="slate.700">{item.dias_internado}</Table.Cell>
                                                         <Table.Cell px="2" py="3" textAlign="center" textTransform="uppercase" fontWeight="medium">{item.status}</Table.Cell>
                                                         <Table.Cell px="2" py="3" textTransform="uppercase">
-                                                            {item.enfermaria_atual} <br /> <Text as="span" fontSize="0.625rem">Leito {item.leito_atual}</Text>
+                                                            {item.setor_atual} <br /> <Text as="span" fontSize="0.625rem">Leito {item.leito_atual}</Text>
                                                         </Table.Cell>
                                                         <Table.Cell px="2" py="3" fontSize="0.625rem" textTransform="uppercase" color="slate.500" maxW="200px">
                                                             {item.historico_transferencias || 'Permanece na origem'}

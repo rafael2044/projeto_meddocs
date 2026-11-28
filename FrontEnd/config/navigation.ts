@@ -141,11 +141,10 @@ export const navigationGroups: NavigationGroup[] = [
         items: [
           { name: 'Cadastros da Internação', icon: 'lucide:list-checks', path: '/cadastros-internacao', requiredPermission: 'configuracao:atualizar' },
           { name: 'Leitos', icon: 'lucide:bed', path: '/leitos', requiredPermission: 'leito:pagina' },
-          { name: 'Enfermarias', icon: 'material-symbols:meeting-room-outline-rounded', path: '/enfermarias', requiredPermission: 'enfermaria:pagina' },
           { name: 'Tipos de Leito', icon: 'lucide:list', path: '/tipos-leito', requiredPermission: 'tipo_leito:pagina' },
           { name: 'Status de Leito', icon: 'lucide:activity', path: '/status-leito', requiredPermission: 'status_leito:pagina' },
           { name: 'Atributos de Leito', icon: 'lucide:tags', path: '/atributos-leito', requiredPermission: 'atributo_leito:pagina' },
-          { name: 'Quartos', icon: 'lucide:door-open', path: '/quartos', requiredPermission: 'quarto:pagina' },
+          { name: 'Quartos / Enfermarias', icon: 'lucide:door-open', path: '/quartos', requiredPermission: 'quarto:pagina' },
         ],
       },
       {
@@ -208,7 +207,6 @@ export const navigationGroups: NavigationGroup[] = [
         items: [
           { name: 'Categorias de Despesa', icon: 'lucide:tags', path: '/categorias-despesa', requiredPermission: 'conta_pagar:pagina' },
           { name: 'Tipos de Material', icon: 'lucide:package-search', path: '/tipos-material', requiredPermission: 'nota_fiscal:pagina' },
-          { name: 'Centros de Custo', icon: 'lucide:building-2', path: '/centros-custo', requiredPermission: 'conta_pagar:pagina' },
           { name: 'Outros Beneficiários', icon: 'lucide:contact-round', path: '/beneficiarios-financeiros', requiredPermission: 'beneficiario_financeiro:ler' },
         ],
       },

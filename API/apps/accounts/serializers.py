@@ -293,12 +293,28 @@ class ProfissionalWriteSerializer(serializers.ModelSerializer):
 class SetorSerializer(serializers.ModelSerializer):
     nome = serializers.CharField(min_length=2, max_length=100)
     descricao = serializers.CharField(max_length=255, required=False, allow_null=True, allow_blank=True)
-    centro_custo_id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
+    is_centro_de_custo = serializers.BooleanField(required=False, default=False)
+    possui_leitos = serializers.BooleanField(required=False, default=False)
+    capacidade_leitos = serializers.IntegerField(required=False, default=0, min_value=0)
+    total_leitos = serializers.IntegerField(read_only=True)
+    leitos_disponiveis = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Setor
-        fields = ["id", "nome", "descricao", "ativo", "centro_custo_id", "criado_em", "atualizado_em"]
-        read_only_fields = ["id", "criado_em", "atualizado_em"]
+        fields = [
+            "id",
+            "nome",
+            "descricao",
+            "ativo",
+            "is_centro_de_custo",
+            "possui_leitos",
+            "capacidade_leitos",
+            "total_leitos",
+            "leitos_disponiveis",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = ["id", "total_leitos", "leitos_disponiveis", "criado_em", "atualizado_em"]
 
     def validate_nome(self, value):
         cleaned = value.strip()
@@ -308,6 +324,45 @@ class SetorSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError("Este setor já está cadastrado no sistema.")
         return cleaned
+
+    def validate(self, attrs):
+        possui_leitos = attrs.get(
+            "possui_leitos",
+            self.instance.possui_leitos if self.instance else False,
+        )
+        capacidade = attrs.get(
+            "capacidade_leitos",
+            self.instance.capacidade_leitos if self.instance else 0,
+        )
+
+        if not possui_leitos:
+            if self.instance and (self.instance.leitos.exists() or self.instance.quartos.exists()):
+                raise serializers.ValidationError(
+                    {
+                        "possui_leitos": (
+                            "Não é possível desmarcar 'Possui leitos' enquanto houver quartos ou leitos vinculados a este setor."
+                        )
+                    }
+                )
+            attrs["capacidade_leitos"] = 0
+        else:
+            if capacidade < 0:
+                raise serializers.ValidationError(
+                    {"capacidade_leitos": "A capacidade de leitos deve ser maior ou igual a zero."}
+                )
+            if self.instance and capacidade > 0:
+                qtd_atual = self.instance.leitos.count()
+                if capacidade < qtd_atual:
+                    raise serializers.ValidationError(
+                        {
+                            "capacidade_leitos": (
+                                f"A capacidade de leitos ({capacidade}) não pode ser menor que a "
+                                f"quantidade de leitos já cadastrados ({qtd_atual})."
+                            )
+                        }
+                    )
+
+        return attrs
 
 
 class UsuarioResponseSerializer(serializers.ModelSerializer):

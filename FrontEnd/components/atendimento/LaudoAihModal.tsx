@@ -19,8 +19,8 @@ import {
 import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
 import { Atendimento } from '@/types/assistencial/atendimento';
-import { Enfermaria } from '@/types/internacao/enfermaria';
-import { enfermariaService } from '@/services/enfermariaService';
+import type { Setor } from '@/types/estoque/estoque';
+import { setorService } from '@/services/setorService';
 import { atendimentoService } from '@/services/atendimentoService';
 import { maskCPF, maskTelefone } from '@/utils/masks';
 import { exportToPDF } from '@/utils/pdfExport';
@@ -41,7 +41,7 @@ export function LaudoAihModal({ isOpen, onClose, atendimento }: LaudoAihModalPro
   const [procedimentoSolicitado, setProcedimentoSolicitado] = useState('');
   const [clinica, setClinica] = useState<string>('');
   const [caraterInternacao, setCaraterInternacao] = useState('URGÊNCIA/EMERGÊNCIA');
-  const [enfermarias, setEnfermarias] = useState<Enfermaria[]>([]);
+  const [enfermarias, setEnfermarias] = useState<Setor[]>([]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -82,8 +82,8 @@ export function LaudoAihModal({ isOpen, onClose, atendimento }: LaudoAihModalPro
 
   const carregarEnfermarias = async () => {
     try {
-      const res = await enfermariaService.listar(0, 100);
-      setEnfermarias(res.dados || res);
+      const res = await setorService.lists(0, 100, undefined, true, { possui_leitos: true });
+      setEnfermarias(res.dados || []);
     } catch (error) {
       console.error(error);
     }

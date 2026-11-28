@@ -9,11 +9,11 @@ export const internacaoService = {
     paciente_id?: number,
     paciente_cpf?: string,
     status?: string,
-    enfermaria_id?: number,
+    setor_id?: number,
     leito_id?: number
   ): Promise<{ dados: Internacao[]; total: number; total_paginas: number }> => {
     const response = await api.get('/api/v1/internacoes/', {
-      params: { skip, limit, paciente_id, paciente_cpf, status, enfermaria_id, leito_id }
+      params: { skip, limit, paciente_id, paciente_cpf, status, setor_id, leito_id }
     });
     return response.data;
   },

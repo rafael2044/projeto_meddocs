@@ -153,7 +153,7 @@ export function useMovimentacoes() {
         paciente_nome: movCompleta.internacao?.paciente?.nome,
         paciente_prontuario: movCompleta.internacao?.paciente?.numero_prontuario || movCompleta.internacao?.paciente?.id,
         leito: movCompleta.internacao?.leito?.numero,
-        enfermaria: movCompleta.internacao?.enfermaria?.nome,
+        enfermaria: movCompleta.internacao?.setor?.nome,
         data_internacao: movCompleta.internacao?.data_internacao,
         atendimento_id: movCompleta.atendimento_id,
         atendimento: movCompleta.atendimento,

@@ -1,8 +1,8 @@
 import { useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
-import { Enfermaria } from '@/types/internacao/enfermaria';
+import type { Setor } from '@/types/estoque/estoque';
 import type { CatalogosLeito, Leito } from '@/types/internacao/leito';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -12,7 +12,7 @@ export function useQuadroLeitos() {
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState('');
 
-    const [enfermarias, setEnfermarias] = useState<Enfermaria[]>([]);
+    const [enfermarias, setEnfermarias] = useState<Setor[]>([]);
     const [catalogos, setCatalogos] = useState<CatalogosLeito>();
 
     const [filtroNumero, setFiltroNumero] = useState('');
@@ -51,10 +51,10 @@ export function useQuadroLeitos() {
 
     async function carregarEnfermariasParaFiltro() {
         try {
-            const res = await enfermariaService.listar(0, 100);
+            const res = await setorService.lists(0, 100, undefined, true, { possui_leitos: true });
             setEnfermarias(res.dados);
         } catch (error) {
-            console.error('Erro ao carregar enfermarias para o filtro:', error);
+            console.error('Erro ao carregar setores para o filtro:', error);
         }
     }
 

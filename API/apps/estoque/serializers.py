@@ -757,7 +757,6 @@ class MovimentacaoEstoqueDetalheSerializer(serializers.ModelSerializer):
             "id",
             "tipo",
             "setor_id",
-            "centro_custo_id",
             "data_movimentacao",
             "numero_nota_fiscal",
             "fornecedor_id",
@@ -1057,7 +1056,7 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
             return None
         from apps.internacao.models import Internacao
         intn = (
-            Internacao.objects.select_related("paciente", "leito", "enfermaria")
+            Internacao.objects.select_related("paciente", "leito", "setor")
             .filter(id=obj.internacao_id)
             .first()
         )
@@ -1076,7 +1075,7 @@ class PedidoEstoqueDetalheSerializer(serializers.ModelSerializer):
                 else None
             ),
             "leito": {"id": intn.leito.id, "numero": intn.leito.numero} if intn.leito_id else None,
-            "enfermaria": {"id": intn.enfermaria.id, "nome": intn.enfermaria.nome} if intn.enfermaria_id else None,
+            "setor": {"id": intn.setor.id, "nome": intn.setor.nome} if intn.setor_id else None,
         }
 
     def get_prescricao(self, obj):

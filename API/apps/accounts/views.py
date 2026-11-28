@@ -419,7 +419,7 @@ class ProfissionalViewSet(viewsets.ModelViewSet):
 
 
 class SetorViewSet(viewsets.ModelViewSet):
-    queryset = Setor.objects.all().order_by("id")
+    queryset = Setor.objects.prefetch_related("leitos__status").order_by("nome")
     serializer_class = SetorSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
@@ -427,7 +427,6 @@ class SetorViewSet(viewsets.ModelViewSet):
         action_map = {
             "list": "setor:ler",
             "retrieve": "setor:ler",
-            "centros_custo": "setor:ler",
             "create": "setor:criar",
             "partial_update": "setor:atualizar",
             "destroy": "setor:excluir",
@@ -438,25 +437,31 @@ class SetorViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
         nome = self.request.query_params.get("nome")
         ativo = self.request.query_params.get("ativo")
+        possui_leitos = self.request.query_params.get("possui_leitos")
+        is_centro_de_custo = self.request.query_params.get("is_centro_de_custo")
         if nome:
             qs = qs.filter(nome__icontains=nome)
         if ativo is not None:
             qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
+        if possui_leitos is not None:
+            qs = qs.filter(possui_leitos=possui_leitos.lower() in {"true", "1"})
+        if is_centro_de_custo is not None:
+            qs = qs.filter(is_centro_de_custo=is_centro_de_custo.lower() in {"true", "1"})
         return qs
 
-    @action(detail=False, methods=["get"], url_path="centros-custo")
-    def centros_custo(self, request):
-        from apps.financeiro.models import CentroCusto
-
-        centros = CentroCusto.objects.filter(ativo=True).order_by("nome")
-        return Response([{"id": c.id, "nome": c.nome, "ativo": c.ativo} for c in centros])
-
     def perform_destroy(self, instance: Setor):
+        from django.db.models.deletion import RestrictedError
+
         try:
             instance.delete()
-        except ProtectedError as exc:
+        except (ProtectedError, RestrictedError) as exc:
             raise ValidationError(
-                {"detail": "Não é possível deletar, pois existem movimentações ou pedidos vinculados a este setor."}
+                {
+                    "detail": (
+                        "Não é possível deletar, pois existem movimentações, pedidos, "
+                        "contas financeiras, quartos ou leitos vinculados a este setor."
+                    )
+                }
             ) from exc
 
 

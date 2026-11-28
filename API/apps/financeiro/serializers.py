@@ -2,14 +2,13 @@ from datetime import date
 from decimal import Decimal
 from rest_framework import serializers
 
-from apps.accounts.models import Profissional
+from apps.accounts.models import Profissional, Setor
 from apps.estoque.models import Fornecedor
 from apps.financeiro.models import (
     ApuracaoContratoProfissional,
     BeneficiarioFinanceiro,
     Boleto,
     CategoriaDespesa,
-    CentroCusto,
     ContaPagar,
     ContaPagarRateio,
     ContratoProfissional,
@@ -59,7 +58,7 @@ class CentroCustoSerializer(serializers.ModelSerializer):
     ativo = serializers.BooleanField(default=True, required=False)
 
     class Meta:
-        model = CentroCusto
+        model = Setor
         fields = ["id", "nome", "ativo"]
         read_only_fields = ["id"]
 

@@ -274,11 +274,11 @@ function InterConsultaViewContent({ onClose, interConsultaId, onParecerRegistrad
                             {interConsulta.internacao.quant_dias ?? 0} dia(s)
                           </Text>
                         </Box>
-                        {interConsulta.internacao.enfermaria && (
+                        {interConsulta.internacao.setor && (
                           <Box>
                             <Text fontSize="0.625rem" fontWeight="bold" color="fg.muted" textTransform="uppercase">Enfermaria</Text>
                             <Text fontSize="sm" fontWeight="bold" color="fg.secondary">
-                              {interConsulta.internacao.enfermaria.nome}
+                              {interConsulta.internacao.setor.nome}
                             </Text>
                           </Box>
                         )}

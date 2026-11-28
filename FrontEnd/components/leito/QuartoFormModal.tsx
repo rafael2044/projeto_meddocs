@@ -17,11 +17,11 @@ import {
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
-import { catalogoLeitoService, type EnfermariaCatalogoLeito } from '@/services/catalogoLeitoService';
+import { catalogoLeitoService, type SetorCatalogoLeito } from '@/services/catalogoLeitoService';
 import type { Quarto } from '@/types/internacao/leito';
 import { getApiErrorMessage } from '@/utils/apiError';
 
-export type QuartoCatalogo = Quarto & { enfermaria?: EnfermariaCatalogoLeito };
+export type QuartoCatalogo = Quarto & { setor?: SetorCatalogoLeito };
 
 interface QuartoFormModalProps {
   isOpen: boolean;
@@ -38,22 +38,22 @@ export function QuartoFormModal(props: QuartoFormModalProps) {
 function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoFormModalProps) {
   const tituloId = useId();
   const [nome, setNome] = useState(quartoParaEditar?.nome ?? '');
-  const [enfermariaId, setEnfermariaId] = useState(String(quartoParaEditar?.enfermaria_id ?? ''));
+  const [setorId, setSetorId] = useState(String(quartoParaEditar?.setor_id ?? ''));
   const [isIsolamento, setIsIsolamento] = useState(Boolean(quartoParaEditar?.is_isolamento));
-  const [enfermarias, setEnfermarias] = useState<EnfermariaCatalogoLeito[]>();
+  const [setores, setSetores] = useState<SetorCatalogoLeito[]>();
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
     void catalogoLeitoService
-      .enfermarias(controller.signal)
+      .setores(controller.signal)
       .then((dados) => {
-        if (!controller.signal.aborted) setEnfermarias(dados);
+        if (!controller.signal.aborted) setSetores(dados);
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setErro(getApiErrorMessage(error, 'Não foi possível carregar as enfermarias.'));
+          setErro(getApiErrorMessage(error, 'Não foi possível carregar os setores de internação.'));
         }
       });
     return () => controller.abort();
@@ -68,8 +68,8 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
       setErro('Preencha o campo Nome.');
       return;
     }
-    if (!enfermariaId) {
-      setErro('Selecione uma enfermaria.');
+    if (!setorId) {
+      setErro('Selecione um setor.');
       return;
     }
 
@@ -80,7 +80,7 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
       await catalogoLeitoService.quartos.salvar(
         {
           nome: nomeLimpo,
-          enfermaria_id: Number(enfermariaId),
+          setor_id: Number(setorId),
           is_isolamento: isIsolamento,
         },
         quartoParaEditar?.id
@@ -149,7 +149,7 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
               <Icon icon="lucide:door-open" width={20} height={20} />
             </Flex>
             <Heading as="h2" id={tituloId} fontSize="lg" fontWeight="bold" color="fg.primary">
-              {quartoParaEditar ? 'Editar Quarto' : 'Novo Quarto'}
+              {quartoParaEditar ? 'Editar Quarto / Enfermaria' : 'Novo Quarto / Enfermaria'}
             </Heading>
           </HStack>
           <IconButton
@@ -228,17 +228,17 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                   color="fg.secondary"
                   mb={1.5}
                 >
-                  Enfermaria{' '}
+                  Setor{' '}
                   <Text as="span" color="red.500">
                     *
                   </Text>
                 </chakra.label>
-                <NativeSelect.Root disabled={!enfermarias?.length}>
+                <NativeSelect.Root disabled={!setores?.length}>
                   <NativeSelect.Field
-                    name="enfermaria_id"
+                    name="setor_id"
                     aria-required="true"
-                    value={enfermariaId}
-                    onChange={(event) => setEnfermariaId(event.target.value)}
+                    value={setorId}
+                    onChange={(event) => setSetorId(event.target.value)}
                     h={10}
                     fontSize="sm"
                     rounded="xl"
@@ -247,15 +247,15 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                     color="fg.primary"
                   >
                     <option value="">
-                      {!enfermarias
-                        ? 'Carregando enfermarias…'
-                        : enfermarias.length
+                      {!setores
+                        ? 'Carregando setores…'
+                        : setores.length
                           ? 'Selecione'
-                          : 'Nenhuma enfermaria cadastrada'}
+                          : 'Nenhum setor com leitos cadastrado'}
                     </option>
-                    {enfermarias?.map((enfermaria) => (
-                      <option key={enfermaria.id} value={enfermaria.id}>
-                        {enfermaria.nome}
+                    {setores?.map((setor) => (
+                      <option key={setor.id} value={setor.id}>
+                        {setor.nome}
                       </option>
                     ))}
                   </NativeSelect.Field>
@@ -315,7 +315,7 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
           </Button>
           <Button
             type="submit"
-            disabled={ocupado || !enfermarias?.length}
+            disabled={ocupado || !setores?.length}
             rounded="xl"
             bg="blue.600"
             _hover={{ bg: 'blue.700' }}

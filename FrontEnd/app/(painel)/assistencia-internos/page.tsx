@@ -583,7 +583,7 @@ export default function InternacoesPage() {
                               <Box color="blue.500" flexShrink={0} display="inline-flex">
                                 <Icon icon="lucide:map-pin" width={14} height={14} />
                               </Box>
-                              <Text as="span">{int.enfermaria?.nome} · Leito {int.leito?.numero}</Text>
+                              <Text as="span">{int.setor?.nome} · Leito {int.leito?.numero}</Text>
                             </HStack>
                             <HStack gap={1.5}>
                               <Box color="emerald.500" flexShrink={0} display="inline-flex">
@@ -731,7 +731,7 @@ export default function InternacoesPage() {
                           gap={1}
                         >
                           <Icon icon="lucide:bed-double" width={12} height={12} />
-                          {internacaoSelecionada.enfermaria?.nome || 'Sem enfermaria'} · Leito {internacaoSelecionada.leito?.numero || 'N/I'}
+                          {internacaoSelecionada.setor?.nome || 'Sem setor'} · Leito {internacaoSelecionada.leito?.numero || 'N/I'}
                         </Badge>
                       </Flex>
                     </Box>

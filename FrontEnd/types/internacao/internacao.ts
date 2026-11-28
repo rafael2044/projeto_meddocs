@@ -21,14 +21,14 @@ export enum StatusPrescricao {
 export interface TransferenciaLeito {
     id: number;
     internacao_id: number;
-    enfermaria_origem_id: number;
+    setor_origem_id: number;
     leito_origem_id: number;
-    enfermaria_destino_id: number;
+    setor_destino_id: number;
     leito_destino_id: number;
     data_transferencia: string;
-    enfermaria_origem?: { nome: string };
+    setor_origem?: { nome: string };
     leito_origem?: { numero: string };
-    enfermaria_destino?: { nome: string };
+    setor_destino?: { nome: string };
     leito_destino?: { numero: string };
 }
 
@@ -39,14 +39,14 @@ export interface InternacaoQuadro {
 }
 
 export interface InternacaoTransferivel extends InternacaoQuadro {
-    enfermaria_id: number;
+    setor_id: number;
     leito_id: number;
-    enfermaria: { nome: string };
+    setor: { nome: string };
     leito: { numero: string };
 }
 
 export interface TransferenciaQuadro extends Pick<TransferenciaLeito,
-    'id' | 'data_transferencia' | 'enfermaria_origem' | 'leito_origem' | 'enfermaria_destino' | 'leito_destino'> {
+    'id' | 'data_transferencia' | 'setor_origem' | 'leito_origem' | 'setor_destino' | 'leito_destino'> {
     internacao: InternacaoQuadro;
     motivo: string | null;
 }
@@ -55,7 +55,7 @@ export interface AltaQuadro extends InternacaoQuadro {
     data_alta: string | null;
     status: StatusInternacao.ALTA | StatusInternacao.OBITO;
     condicao_alta: CondicaoAlta | null;
-    enfermaria: { nome: string } | null;
+    setor: { nome: string } | null;
     leito: { numero: string } | null;
 }
 
@@ -118,7 +118,7 @@ export interface Internacao extends DadosAdmissao {
     id: number;
     num_ficha: number;
     paciente_id: number;
-    enfermaria_id: number;
+    setor_id: number;
     leito_id: number;
     atendimento_id?: number;
     profissional_id?: number;
@@ -130,7 +130,7 @@ export interface Internacao extends DadosAdmissao {
     criado_em?: string;
     atualizado_em?: string;
     paciente?: Paciente;
-    enfermaria?: { nome: string };
+    setor?: { nome: string };
     leito?: { id?: number; numero: string };
     diagnostico_alta?: string;
     resumo_alta?: string;
@@ -147,7 +147,7 @@ export interface Internacao extends DadosAdmissao {
 
 export interface InternacaoCreate extends DadosAdmissao {
     paciente_id: number;
-    enfermaria_id: number;
+    setor_id: number;
     leito_id: number;
     atendimento_id?: number;
     profissional_id?: number;
@@ -155,7 +155,7 @@ export interface InternacaoCreate extends DadosAdmissao {
 
 export interface InternacaoUpdate {
     leito_id?: number;
-    enfermaria_id?: number;
+    setor_id?: number;
     data_alta?: string;
     status?: StatusInternacao;
     diagnostico_alta?: string;

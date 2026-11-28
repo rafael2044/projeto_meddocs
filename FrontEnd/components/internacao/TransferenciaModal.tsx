@@ -17,10 +17,10 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { internacaoService } from '@/services/internacaoService';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
 import type { Internacao, InternacaoTransferivel } from '@/types/internacao/internacao';
-import type { Enfermaria } from '@/types/internacao/enfermaria';
+import type { Setor } from '@/types/estoque/estoque';
 import type { Leito } from '@/types/internacao/leito';
 import { getApiErrorMessage } from '@/utils/apiError';
 
@@ -146,7 +146,7 @@ function BuscaPaciente({ selecionar }: { selecionar: (internacao: InternacaoTran
                     {item.paciente.nome}
                   </Text>
                   <Text fontSize="xs" color="fg.muted">
-                    Ficha {item.num_ficha} · {item.enfermaria.nome} · Leito {item.leito.numero}
+                    Ficha {item.num_ficha} · {item.setor.nome} · Leito {item.leito.numero}
                   </Text>
                 </chakra.button>
               </chakra.li>
@@ -176,7 +176,7 @@ function TransferenciaForm({
   const formId = useId();
   const [selecionada, setSelecionada] = useState<InternacaoTransferivel>();
   const paciente = internacao ?? selecionada;
-  const [enfermarias, setEnfermarias] = useState<Enfermaria[]>();
+  const [enfermarias, setEnfermarias] = useState<Setor[]>();
   const [enfermariaId, setEnfermariaId] = useState('');
   const [leitoId, setLeitoId] = useState('');
   const [opcoesLeito, setOpcoesLeito] = useState<{
@@ -194,14 +194,14 @@ function TransferenciaForm({
 
   useEffect(() => {
     const controller = new AbortController();
-    void enfermariaService
-      .listarParaSelecao(controller.signal)
+    void setorService
+      .lists(0, 100, undefined, true, { possui_leitos: true })
       .then((resposta) => {
         if (!controller.signal.aborted) setEnfermarias(resposta.dados);
       })
       .catch((error) => {
         if (!controller.signal.aborted)
-          setErroEnfermarias(getApiErrorMessage(error, 'Não foi possível carregar as enfermarias.'));
+          setErroEnfermarias(getApiErrorMessage(error, 'Não foi possível carregar os setores.'));
       });
     return () => controller.abort();
   }, []);
@@ -237,7 +237,7 @@ function TransferenciaForm({
     setIsSubmitting(true);
     try {
       await internacaoService.transferirLeito(paciente.id, {
-        enfermaria_id: Number(enfermariaId),
+        setor_id: Number(enfermariaId),
         leito_id: Number(leitoId),
       });
       toast.success('Paciente transferido com sucesso.');
@@ -342,7 +342,7 @@ function TransferenciaForm({
                         {paciente.paciente?.nome}
                       </Text>
                       <Text mt={1} fontSize="xs" color="fg.secondary">
-                        Ficha {paciente.num_ficha} · {paciente.enfermaria?.nome ?? 'Enfermaria'} · Leito{' '}
+                        Ficha {paciente.num_ficha} · {paciente.setor?.nome ?? 'Setor'} · Leito{' '}
                         {paciente.leito?.numero ?? '—'}
                       </Text>
                     </Box>
@@ -391,7 +391,7 @@ function TransferenciaForm({
                               {enfermarias?.map((item) => (
                                 <option key={item.id} value={item.id}>
                                   {item.nome}
-                                  {item.id === paciente.enfermaria_id ? ' (atual)' : ''}
+                                  {item.id === paciente.setor_id ? ' (atual)' : ''}
                                 </option>
                               ))}
                             </NativeSelect.Field>

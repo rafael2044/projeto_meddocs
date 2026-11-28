@@ -1,6 +1,5 @@
 export * from './balancoHidrico';
 export * from './bancoSangue';
-export * from './enfermaria';
 export * from './evolucao';
 export * from './hemocomponente';
 export * from './inalador';

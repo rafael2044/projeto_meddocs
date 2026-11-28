@@ -7,9 +7,9 @@ from django.db import transaction
 from apps.accounts.models import Conselho, Permission, Role, RolePermission
 from apps.assistencial.models import CID, Exame, Procedimento
 from apps.core.models import Configuracao
-from apps.estoque.models import CategoriaProduto, FormaFarmaceutica, TipoDosagem, UnidadeMedida, ViaAdministracao
+from apps.estoque.models import CategoriaProduto, FormaFarmaceutica, GrupoFarmacologico, TipoDosagem, UnidadeMedida, ViaAdministracao
 from apps.financeiro.models import CategoriaDespesa, TipoMaterialNota
-from apps.internacao.models import Monitorizacao, TipoDietaMedica, ensure_default_leito_catalogs
+from apps.internacao.models import Monitorizacao, OpcaoInternacao, TipoDietaMedica, ensure_default_leito_catalogs
 
 
 DEFAULT_ROLES = [
@@ -136,12 +136,7 @@ DEFAULT_PERMISSIONS = [
     ("pacote_paciente:ler", "Visualizar pacotes de pacientes"),
     ("pacote_paciente:atualizar", "Editar pacote do paciente"),
     ("pacote_paciente:desativar", "Desativar pacote do paciente"),
-    # 0003 - Enfermaria, Leito & Internação
-    ("enfermaria:pagina", "Acesso à página de enfermarias"),
-    ("enfermaria:criar", "Criar uma nova enfermaria"),
-    ("enfermaria:ler", "Visualizar dados de uma enfermaria"),
-    ("enfermaria:atualizar", "Editar dados de uma enfermaria"),
-    ("enfermaria:excluir", "Excluir uma enfermaria"),
+    # 0003 - Leito & Internação
     ("leito:pagina", "Acesso à página de leitos"),
     ("leito:criar", "Criar um novo leito"),
     ("leito:ler", "Visualizar dados de um leito"),
@@ -446,9 +441,9 @@ ROLE_DEFAULT_PERMISSIONS = {
         "agendamento:pagina", "agendamento:criar", "agendamento:ler", "agendamento:atualizar", "agendamento:atualizar_status", "agendamento:cancelar",
         "cid:ler", "exame:ler", "procedimento:ler", "produto:ler", "pacote:pagina", "pacote:ler",
         "pacote_paciente:pagina", "pacote_paciente:criar", "pacote_paciente:ler", "pacote_paciente:atualizar", "pacote_paciente:desativar",
-        "enfermaria:ler", "leito:ler", "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar",
+        "setor:ler", "leito:ler", "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar",
         "dashboard:pagina", "dashboard:recepcao", "dashboard:pagina_geral",
-        "estoque:ler", "pedido_estoque:pagina", "pedido_estoque:criar", "pedido_estoque:ler", "setor:ler",
+        "estoque:ler", "pedido_estoque:pagina", "pedido_estoque:criar", "pedido_estoque:ler",
         "lote:ler", "saldo_estoque:ler", "tipo_dosagem:pagina", "tipo_dosagem:criar", "tipo_dosagem:ler", "tipo_dosagem:atualizar",
         "via_administracao:pagina", "via_administracao:criar", "via_administracao:ler", "via_administracao:atualizar",
         "monitorizacao:pagina", "monitorizacao:criar", "monitorizacao:ler", "monitorizacao:atualizar",
@@ -462,7 +457,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "atendimento:pagina", "atendimento:fila:pagina", "atendimento:ler", "atendimento:atualizar", "atendimento:atualizar_status",
         "agendamento:ler", "cid:ler", "exame:ler", "procedimento:ler", "produto:ler",
         "pacote:ler", "pacote_paciente:ler",
-        "enfermaria:pagina", "enfermaria:ler", "leito:ler",
+        "setor:ler", "leito:ler",
         "internacao:pagina", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
         "dashboard:pagina", "dashboard:atendimento",
         "estoque:ler",
@@ -485,7 +480,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "atendimento:pagina", "atendimento:triagem:pagina", "atendimento:ler", "atendimento:atualizar", "atendimento:atualizar_status",
         "agendamento:ler", "cid:ler", "exame:ler", "procedimento:ler", "produto:ler",
         "pacote:ler", "pacote_paciente:ler",
-        "enfermaria:pagina", "enfermaria:ler",
+        "setor:ler",
         "leito:pagina", "leito:criar", "leito:ler", "leito:atualizar",
         "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
         "dashboard:pagina", "dashboard:triagem",
@@ -503,7 +498,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "atendimento:pagina", "atendimento:triagem:pagina", "atendimento:ler", "atendimento:atualizar", "atendimento:atualizar_status",
         "agendamento:ler", "cid:ler", "exame:ler", "procedimento:ler", "produto:ler",
         "pacote:ler", "pacote_paciente:ler",
-        "enfermaria:pagina", "enfermaria:ler",
+        "setor:ler",
         "leito:pagina", "leito:criar", "leito:ler", "leito:atualizar",
         "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
         "dashboard:pagina", "dashboard:triagem",
@@ -586,7 +581,7 @@ class Command(BaseCommand):
                     if pn in perms_by_name and perms_by_name[pn].id not in existing
                 ]
                 if novos:
-                    RolePermission.objects.bulk_create(novos)
+                    RolePermission.objects.bulk_create(novos, ignore_conflicts=True)
 
             # 2. Configurações padrão (0006, 0007, 0009, 0010, 0027)
             default_configs = [
@@ -699,6 +694,100 @@ class Command(BaseCommand):
                 "Dieta Enteral",
             ):
                 TipoDietaMedica.objects.get_or_create(nome=nome, defaults={"ativo": True})
+
+            opcoes_internacao_padrao = {
+                "procedencia": (
+                    "Demanda Espontânea",
+                    "Pronto-Socorro / Emergência",
+                    "Ambulatório",
+                    "Transferência Externa (Outro Hospital)",
+                    "UPA / Pronto Atendimento",
+                    "SAMU / Resgate",
+                    "UBS / Atenção Básica",
+                    "Central de Regulação",
+                ),
+                "carater": (
+                    "Eletivo",
+                    "Urgência",
+                    "Emergência",
+                    "Acidente no Local de Trabalho",
+                    "Acidente no Trajeto para o Trabalho",
+                    "Outros Tipos de Acidente de Trânsito",
+                    "Outros Tipos de Lesões e Envenenamentos",
+                ),
+                "clinica": (
+                    "Geral",
+                    "Obstetrícia",
+                ),
+                "vinculo": (
+                    "Mãe",
+                    "Pai",
+                    "Filho(a)",
+                    "Cônjuge / Companheiro(a)",
+                    "Irmão(ã)",
+                    "Avô / Avó",
+                    "Neto(a)",
+                    "Tio(a)",
+                    "Sobrinho(a)",
+                    "Primo(a)",
+                    "Cunhado(a)",
+                    "Genro / Nora",
+                    "Amigo(a)",
+                    "Cuidador(a)",
+                    "Responsável Legal",
+                    "Outro",
+                ),
+            }
+            for tipo_opcao, nomes_opcao in opcoes_internacao_padrao.items():
+                for nome_opcao in nomes_opcao:
+                    OpcaoInternacao.objects.get_or_create(
+                        tipo=tipo_opcao,
+                        nome=nome_opcao,
+                        defaults={"ativo": True},
+                    )
+
+            for nome_grupo in (
+                "Analgésicos e Antipiréticos",
+                "Analgésicos Opioides",
+                "Anestésicos Gerais",
+                "Anestésicos Locais",
+                "Ansiolíticos e Hipnóticos",
+                "Anti-hipertensivos",
+                "Anti-histamínicos",
+                "Anti-inflamatórios Esteroidais (Corticoides)",
+                "Anti-inflamatórios Não Esteroidais (AINEs)",
+                "Antiagregantes Plaquetários",
+                "Antiarrítmicos",
+                "Antibacterianos / Antibióticos",
+                "Anticoagulantes",
+                "Anticonvulsivantes / Antiepilépticos",
+                "Antidepressivos",
+                "Antidiabéticos / Hipoglicemiantes",
+                "Antieméticos e Procinéticos",
+                "Antiespasmódicos",
+                "Antifúngicos",
+                "Antimicrobianos",
+                "Antiparasitários",
+                "Antipsicóticos / Neurolépticos",
+                "Antivirais",
+                "Bloqueadores Neuromusculares",
+                "Broncodilatadores",
+                "Diuréticos",
+                "Eletrólitos e Soluções Parenterais",
+                "Gastroprotetores / Inibidores da Bomba de Prótons",
+                "Hemostáticos e Antifibrinolíticos",
+                "Hormônios e Insulinas",
+                "Imunossupressores",
+                "Laxantes",
+                "Mucolíticos e Expectorantes",
+                "Relaxantes Musculares",
+                "Sedativos",
+                "Soluções Antissépticas e Desinfetantes",
+                "Vasoativos / Inotrópicos",
+                "Vasodilatadores",
+                "Vitaminas e Suplementos",
+            ):
+                GrupoFarmacologico.objects.get_or_create(nome=nome_grupo)
 
             # 4. Importar dados de dados_iniciais/data_to_import.json (0002)
             file_path = Path(settings.BASE_DIR) / "dados_iniciais" / "data_to_import.json"

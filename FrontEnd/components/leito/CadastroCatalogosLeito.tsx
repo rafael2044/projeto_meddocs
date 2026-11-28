@@ -18,7 +18,7 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { CadastroCatalogoPage } from '@/components/CadastroCatalogoPage';
-import { catalogoLeitoService, type EnfermariaCatalogoLeito } from '@/services/catalogoLeitoService';
+import { catalogoLeitoService, type SetorCatalogoLeito } from '@/services/catalogoLeitoService';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 import { getApiErrorMessage } from '@/utils/apiError';
 
@@ -30,8 +30,8 @@ type Registro = {
   ativo?: boolean;
   bloqueia_leito?: boolean;
   is_isolamento?: boolean;
-  enfermaria_id?: number;
-  enfermaria?: EnfermariaCatalogoLeito;
+  setor_id?: number;
+  setor?: SetorCatalogoLeito;
 };
 type Listar<T> = (skip: number, limit: number, nome?: string, ativo?: boolean) => Promise<PaginatedResponse<T>>;
 
@@ -101,14 +101,14 @@ const definicoes: Record<Catalogo, Definicao> = {
     })),
   },
   quartos: {
-    titulo: 'Quartos',
-    subtitulo: 'Gerencie os quartos por enfermaria e identifique os de isolamento.',
-    novo: 'Novo quarto',
+    titulo: 'Quartos / Enfermarias',
+    subtitulo: 'Gerencie os quartos / enfermarias por setor e identifique os de isolamento.',
+    novo: 'Novo quarto / enfermaria',
     icone: 'lucide:door-open',
     permissao: 'quarto',
     listar: catalogoLeitoService.quartos.listar,
     colunas: [
-      { titulo: 'Enfermaria', render: (item) => item.enfermaria?.nome ?? '—' },
+      { titulo: 'Setor', render: (item) => item.setor?.nome ?? '—' },
       { titulo: 'Isolamento', render: (item) => (item.is_isolamento ? 'Sim' : 'Não') },
     ],
   },
@@ -127,8 +127,8 @@ function EditorCatalogo({
 }) {
   const titulo = useId();
   const config = definicoes[catalogo];
-  const [enfermarias, setEnfermarias] = useState<EnfermariaCatalogoLeito[]>();
-  const [enfermariaId, setEnfermariaId] = useState(String(registro?.enfermaria_id ?? ''));
+  const [enfermarias, setEnfermarias] = useState<SetorCatalogoLeito[]>();
+  const [enfermariaId, setEnfermariaId] = useState(String(registro?.setor_id ?? ''));
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const statusFixo = catalogo === 'status' && statusOperacional(registro);
@@ -137,13 +137,13 @@ function EditorCatalogo({
     if (catalogo !== 'quartos') return;
     const controller = new AbortController();
     void catalogoLeitoService
-      .enfermarias(controller.signal)
+      .setores(controller.signal)
       .then((dados) => {
         if (!controller.signal.aborted) setEnfermarias(dados);
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setErro(getApiErrorMessage(error, 'Não foi possível carregar as enfermarias.'));
+          setErro(getApiErrorMessage(error, 'Não foi possível carregar os setores de internação.'));
         }
       });
     return () => controller.abort();
@@ -195,7 +195,7 @@ function EditorCatalogo({
           await catalogoLeitoService.quartos.salvar(
             {
               nome,
-              enfermaria_id: Number(campos.get('enfermaria_id')),
+              setor_id: Number(campos.get('enfermaria_id')),
               is_isolamento: campos.has('is_isolamento'),
             },
             id

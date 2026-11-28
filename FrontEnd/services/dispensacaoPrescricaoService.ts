@@ -14,7 +14,7 @@ export interface PrescricaoParaDispensacao {
   internacao_id: number;
   num_ficha: number | null;
   paciente: string;
-  enfermaria: string | null;
+  setor: string | null;
   leito: string | null;
   profissional: string;
   tipo: string;

@@ -118,7 +118,7 @@ export function FichaHemoterapia({ prescricao, internacao, user }: FichaHemotera
         </GridItem>
 
         <GridItem colSpan={2} p="1" borderRightWidth="1px" borderColor="black">
-          Clínica/Unidade: <b>{internacao.enfermaria?.nome} - Leito {internacao.leito?.numero}</b>
+          Clínica/Unidade: <b>{internacao.setor?.nome} - Leito {internacao.leito?.numero}</b>
         </GridItem>
         <Box p="1" borderRightWidth="1px" borderColor="black">
           Data Internação: <b>{new Date(internacao.data_internacao).toLocaleDateString('pt-BR')}</b>

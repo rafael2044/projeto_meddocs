@@ -13,7 +13,7 @@ export interface PacienteSimplificado {
     cpf?: string | null;
 }
 
-export interface EnfermariaSimplificada {
+export interface SetorSimplificado {
     id: number;
     nome: string;
 }
@@ -30,7 +30,7 @@ export interface InternacaoSimplificada {
     status: string;
     quant_dias?: number | null;
     paciente?: PacienteSimplificado | null;
-    enfermaria?: EnfermariaSimplificada | null;
+    setor?: SetorSimplificado | null;
     leito?: LeitoSimplificado | null;
 }
 

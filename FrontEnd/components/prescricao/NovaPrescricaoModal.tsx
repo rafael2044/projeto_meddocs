@@ -935,7 +935,7 @@ export function NovaPrescricaoModal({
                     Leito:{' '}
                     <Box as="strong" fontWeight="semibold" color="fg.primary">
                       {internacao.leito?.numero || 'N/I'}
-                      {internacao.enfermaria?.nome ? ` • ${internacao.enfermaria.nome}` : ''}
+                      {internacao.setor?.nome ? ` • ${internacao.setor.nome}` : ''}
                     </Box>
                   </Text>
                 </Flex>

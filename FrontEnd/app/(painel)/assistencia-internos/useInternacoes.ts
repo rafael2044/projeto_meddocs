@@ -1,8 +1,8 @@
 import { useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { internacaoService } from '@/services/internacaoService';
-import { enfermariaService } from '@/services/enfermariaService';
-import { Enfermaria } from '@/types/internacao/enfermaria';
+import { setorService } from '@/services/setorService';
+import type { Setor } from '@/types/estoque/estoque';
 import { Internacao, StatusInternacao } from '@/types/internacao/internacao';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -13,7 +13,7 @@ export function useInternacoes() {
     const [erro, setErro] = useState('');
 
     // Filtros (Dropdowns)
-    const [enfermarias, setEnfermarias] = useState<Enfermaria[]>([]);
+    const [enfermarias, setEnfermarias] = useState<Setor[]>([]);
     const [filtroCpf, setFiltroCpf] = useState('');
     const [filtroEnfermariaId, setFiltroEnfermariaId] = useState('');
     const [filtroStatus, setFiltroStatus] = useState<StatusInternacao | ''>(StatusInternacao.ATIVA);
@@ -58,10 +58,10 @@ export function useInternacoes() {
 
     async function carregarEnfermariasParaFiltro() {
         try {
-            const res = await enfermariaService.listar(0, 100);
+            const res = await setorService.lists(0, 100, undefined, true, { possui_leitos: true });
             setEnfermarias(res.dados);
         } catch (error) {
-            console.error('Erro ao carregar enfermarias:', error);
+            console.error('Erro ao carregar setores de internação:', error);
         }
     }
 

@@ -89,7 +89,7 @@ export function DispensarPrescricaoModal({
 
   const isReadOnly = somenteLeitura || detalhe.dispensacao_status === 'DISPENSADA';
   const localInternacao = [
-    detalhe.enfermaria,
+    detalhe.setor,
     detalhe.leito ? `Leito ${detalhe.leito}` : null,
   ]
     .filter(Boolean)

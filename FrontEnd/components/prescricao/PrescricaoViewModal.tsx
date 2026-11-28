@@ -30,7 +30,7 @@ interface PrescricaoViewModalProps {
   internacao: Pick<Internacao, 'data_internacao'> & {
     paciente?: Pick<NonNullable<Internacao['paciente']>, 'id' | 'nome' | 'numero_prontuario' | 'data_nascimento'>;
     leito?: { numero: string };
-    enfermaria?: { nome: string };
+    setor?: { nome: string };
   };
 }
 
@@ -396,7 +396,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
                         <Box>Data Internação: <b>{new Date(internacao.data_internacao).toLocaleDateString('pt-BR')}</b></Box>
                         <Box>Data Prescrição: <b>{new Date(prescricao.criado_em).toLocaleString('pt-BR')}</b></Box>
                         <Box>Vigência: <b>{prescricao.vigencia_fim ? new Date(prescricao.vigencia_fim).toLocaleString('pt-BR') : 'N/I'}</b></Box>
-                        <Box>Acomodação: <b>{internacao.leito?.numero || 'N/A'} - {internacao.enfermaria?.nome}</b></Box>
+                        <Box>Acomodação: <b>{internacao.leito?.numero || 'N/A'} - {internacao.setor?.nome}</b></Box>
                       </Grid>
                     </Flex>
 

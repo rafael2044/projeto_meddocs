@@ -87,7 +87,7 @@ export function CartaAntimicrobiano({ prescricao, internacao, user }: CartaAntim
           Data de Internação: <b>{new Date(internacao.data_internacao).toLocaleString('pt-BR')}</b>
         </Box>
         <Box p="2" borderRightWidth="1px" borderBottomWidth="1px" borderColor="black">
-          Unidade: <Box as="b" textTransform="uppercase">{internacao.leito?.numero} - {internacao.enfermaria?.nome}</Box>
+          Unidade: <Box as="b" textTransform="uppercase">{internacao.leito?.numero} - {internacao.setor?.nome}</Box>
         </Box>
         <Box p="2" borderBottomWidth="1px" borderColor="black">
           Data de Nascimento: <b>{internacao.paciente?.data_nascimento ? new Date(internacao.paciente.data_nascimento).toLocaleDateString('pt-BR') : '--'}</b>

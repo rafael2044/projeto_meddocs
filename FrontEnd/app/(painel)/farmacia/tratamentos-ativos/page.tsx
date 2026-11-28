@@ -557,7 +557,7 @@ function Tratamentos() {
                       </Text>
                       <Text as="span" fontSize="xs" color="fg.muted">
                         {[
-                          tratamento.enfermaria,
+                          tratamento.setor,
                           tratamento.leito ? `Leito ${tratamento.leito}` : null,
                         ]
                           .filter(Boolean)

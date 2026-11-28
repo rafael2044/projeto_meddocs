@@ -82,7 +82,7 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
   const pacienteNome = internacao?.paciente?.nome || atendimento?.paciente?.nome || dados.paciente_nome;
   const pacienteProntuario = internacao?.paciente?.numero_prontuario || atendimento?.paciente?.numero_prontuario || internacao?.paciente?.id || dados.paciente_prontuario;
   const leito = internacao?.leito?.numero || dados.leito;
-  const enfermaria = internacao?.enfermaria?.nome || dados.enfermaria;
+  const enfermaria = internacao?.setor?.nome || dados.enfermaria;
   const dataInternacao = internacao?.data_internacao || dados.data_internacao;
   const internacaoId = internacao?.id || dados.internacao_id;
   const atendimentoId = atendimento?.id || dados.atendimento_id;

@@ -553,7 +553,6 @@ class MovimentacaoEstoque(AuditableModelMixin, models.Model):
         db_column="setor_id",
         related_name="movimentacoes",
     )
-    centro_custo_id = models.IntegerField(null=True, blank=True, db_index=True)
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

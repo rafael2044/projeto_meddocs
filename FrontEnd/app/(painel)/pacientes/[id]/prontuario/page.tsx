@@ -411,7 +411,7 @@ function ProntuarioPacienteConteudo() {
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
-                {r.enfermaria || '—'}
+                {r.setor || '—'}
               </Text>
               {r.leito && (
                 <Text fontSize="2xs" color="fg.muted">
@@ -465,7 +465,7 @@ function ProntuarioPacienteConteudo() {
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
-                {r.enfermaria || '—'}
+                {r.setor || '—'}
               </Text>
               {r.leito && (
                 <Text fontSize="2xs" color="fg.muted">

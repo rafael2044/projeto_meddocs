@@ -468,7 +468,7 @@ class ProntuarioRegistrosView(APIView):
                     ],
                     "descricao": a.queixa_principal or a.anamnese,
                     "data_internacao": None,
-                    "enfermaria": None,
+                    "setor": None,
                     "leito": None,
                 }
                 for a in page
@@ -502,7 +502,7 @@ class ProntuarioRegistrosView(APIView):
                         "tem_laudo": laudo_atual is not None,
                         "descricao": f.indicacao_clinica or f.observacoes,
                         "data_internacao": None,
-                        "enfermaria": None,
+                        "setor": None,
                         "leito": None,
                     }
                 )
@@ -527,7 +527,7 @@ class ProntuarioRegistrosView(APIView):
                     "exame": ag.exame.nome if ag.exame else (ag.tipo_exame.nome if ag.tipo_exame else None),
                     "descricao": ag.observacoes,
                     "data_internacao": None,
-                    "enfermaria": None,
+                    "setor": None,
                     "leito": None,
                 }
                 for ag in page
@@ -538,7 +538,7 @@ class ProntuarioRegistrosView(APIView):
             from apps.internacao.models import Internacao
 
             qs = (
-                Internacao.objects.select_related("profissional", "medico", "enfermaria", "leito")
+                Internacao.objects.select_related("profissional", "medico", "setor", "leito")
                 .filter(paciente_id=paciente_id)
                 .order_by("-data_internacao", "-id")
             )
@@ -554,7 +554,7 @@ class ProntuarioRegistrosView(APIView):
                     "data_internacao": i.data_internacao,
                     "data_alta": i.data_alta,
                     "condicao_alta": i.condicao_alta,
-                    "enfermaria": i.enfermaria.nome if i.enfermaria else None,
+                    "setor": i.setor.nome if i.setor else None,
                     "leito": i.leito.numero if i.leito else None,
                 }
                 for i in page
@@ -565,7 +565,7 @@ class ProntuarioRegistrosView(APIView):
             from apps.internacao.models import Prescricao
 
             qs = (
-                Prescricao.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                Prescricao.objects.select_related("profissional", "internacao__setor", "internacao__leito")
                 .filter(internacao__paciente_id=paciente_id)
                 .order_by("-criado_em", "-id")
             )
@@ -580,7 +580,7 @@ class ProntuarioRegistrosView(APIView):
                     "profissional": p.profissional.nome if p.profissional else None,
                     "descricao": p.orientacoes_gerais,
                     "data_internacao": p.internacao.data_internacao if p.internacao else None,
-                    "enfermaria": p.internacao.enfermaria.nome if p.internacao and p.internacao.enfermaria else None,
+                    "setor": p.internacao.setor.nome if p.internacao and p.internacao.setor else None,
                     "leito": p.internacao.leito.numero if p.internacao and p.internacao.leito else None,
                 }
                 for p in page
@@ -591,7 +591,7 @@ class ProntuarioRegistrosView(APIView):
             from apps.internacao.models import Evolucao
 
             qs = (
-                Evolucao.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                Evolucao.objects.select_related("profissional", "internacao__setor", "internacao__leito")
                 .filter(internacao__paciente_id=paciente_id)
                 .order_by("-data_evolucao", "-id")
             )
@@ -611,7 +611,7 @@ class ProntuarioRegistrosView(APIView):
                     "plano": e.plano,
                     "descricao_livre": e.descricao_livre,
                     "data_internacao": e.internacao.data_internacao if e.internacao else None,
-                    "enfermaria": e.internacao.enfermaria.nome if e.internacao and e.internacao.enfermaria else None,
+                    "setor": e.internacao.setor.nome if e.internacao and e.internacao.setor else None,
                     "leito": e.internacao.leito.numero if e.internacao and e.internacao.leito else None,
                 }
                 for e in page
@@ -623,7 +623,7 @@ class ProntuarioRegistrosView(APIView):
 
             qs = (
                 InterConsulta.objects.select_related(
-                    "internacao__enfermaria",
+                    "internacao__setor",
                     "internacao__leito",
                     "especialidade_solicitada",
                     "profissional_solicitante",
@@ -648,7 +648,7 @@ class ProntuarioRegistrosView(APIView):
                     "descricao": ic.motivo,
                     "parecer": ic.parecer,
                     "data_internacao": ic.internacao.data_internacao if ic.internacao else None,
-                    "enfermaria": ic.internacao.enfermaria.nome if ic.internacao and ic.internacao.enfermaria else None,
+                    "setor": ic.internacao.setor.nome if ic.internacao and ic.internacao.setor else None,
                     "leito": ic.internacao.leito.numero if ic.internacao and ic.internacao.leito else None,
                 }
                 for ic in page
@@ -659,7 +659,7 @@ class ProntuarioRegistrosView(APIView):
             from apps.internacao.models import SinalVital
 
             qs = (
-                SinalVital.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                SinalVital.objects.select_related("profissional", "internacao__setor", "internacao__leito")
                 .filter(internacao__paciente_id=paciente_id)
                 .order_by("-data_registro", "-hora_registro", "-id")
             )
@@ -682,7 +682,7 @@ class ProntuarioRegistrosView(APIView):
                     "escala_dor": sv.escala_dor,
                     "descricao": sv.observacoes,
                     "data_internacao": sv.internacao.data_internacao if sv.internacao else None,
-                    "enfermaria": sv.internacao.enfermaria.nome if sv.internacao and sv.internacao.enfermaria else None,
+                    "setor": sv.internacao.setor.nome if sv.internacao and sv.internacao.setor else None,
                     "leito": sv.internacao.leito.numero if sv.internacao and sv.internacao.leito else None,
                 }
                 for sv in page
@@ -695,7 +695,7 @@ class ProntuarioRegistrosView(APIView):
             qs = (
                 PedidoBolsaSangue.objects.select_related(
                     "usuario",
-                    "internacao__enfermaria",
+                    "internacao__setor",
                     "internacao__leito",
                 )
                 .prefetch_related("itens__hemocomponente")
@@ -718,7 +718,7 @@ class ProntuarioRegistrosView(APIView):
                     ],
                     "descricao": pb.observacao,
                     "data_internacao": pb.internacao.data_internacao if pb.internacao else None,
-                    "enfermaria": pb.internacao.enfermaria.nome if pb.internacao and pb.internacao.enfermaria else None,
+                    "setor": pb.internacao.setor.nome if pb.internacao and pb.internacao.setor else None,
                     "leito": pb.internacao.leito.numero if pb.internacao and pb.internacao.leito else None,
                 }
                 for pb in page
@@ -749,7 +749,7 @@ class ProntuarioRegistrosView(APIView):
                     "ativo": pp.ativo,
                     "descricao": None,
                     "data_internacao": None,
-                    "enfermaria": None,
+                    "setor": None,
                     "leito": None,
                 }
                 for pp in page

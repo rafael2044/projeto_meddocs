@@ -19,9 +19,9 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 
-import { Enfermaria } from '@/types/internacao/enfermaria';
+import type { Setor } from '@/types/estoque/estoque';
 import type { CatalogosLeito, Leito, LeitoCreate } from '@/types/internacao/leito';
-import { enfermariaService } from '@/services/enfermariaService';
+import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
 import { getApiErrorMessage } from '@/utils/apiError';
 
@@ -42,11 +42,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
   const [numero, setNumero] = useState(leitoParaEditar?.numero ?? '');
   const [tipo, setTipo] = useState(leitoParaEditar?.tipo_id.toString() ?? '');
   const [status, setStatus] = useState(leitoParaEditar?.status_id.toString() ?? statusInicial);
-  const [enfermariaId, setEnfermariaId] = useState(leitoParaEditar?.enfermaria_id.toString() ?? '');
+  const [setorId, setSetorId] = useState(leitoParaEditar?.setor_id.toString() ?? '');
   const [quartoId, setQuartoId] = useState(leitoParaEditar?.quarto_id?.toString() ?? '');
   const [atributoId, setAtributoId] = useState(leitoParaEditar?.atributo_leito_id?.toString() ?? '');
 
-  const [enfermarias, setEnfermarias] = useState<Enfermaria[]>([]);
+  const [setores, setSetores] = useState<Setor[]>([]);
   const [catalogos, setCatalogos] = useState<CatalogosLeito>();
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
@@ -55,7 +55,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
     setNumero('');
     setTipo('');
     setStatus(statusInicial);
-    setEnfermariaId('');
+    setSetorId('');
     setQuartoId('');
     setAtributoId('');
     setErro('');
@@ -63,10 +63,13 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
 
   useEffect(() => {
     const controller = new AbortController();
-    void Promise.all([enfermariaService.listar(0, 100), leitoService.catalogos(controller.signal)])
+    void Promise.all([
+      setorService.lists(0, 100, undefined, true, { possui_leitos: true }),
+      leitoService.catalogos(controller.signal),
+    ])
       .then(([resposta, dados]) => {
         if (controller.signal.aborted) return;
-        setEnfermarias(resposta.dados);
+        setSetores(resposta.dados);
         setCatalogos(dados);
       })
       .catch((error) => {
@@ -77,11 +80,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
     return () => controller.abort();
   }, []);
 
-  const quartos = catalogos?.quartos.filter((quarto) => quarto.enfermaria_id === Number(enfermariaId));
+  const quartos = catalogos?.quartos.filter((quarto) => quarto.setor_id === Number(setorId));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!catalogos || !enfermariaId || !tipo || !status) return setErro('Preencha os campos obrigatórios.');
+    if (!catalogos || !setorId || !tipo || !status) return setErro('Preencha os campos obrigatórios.');
 
     setLoading(true);
     setErro('');
@@ -91,7 +94,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
         numero,
         tipo_id: Number(tipo),
         status_id: Number(status),
-        enfermaria_id: Number(enfermariaId),
+        setor_id: Number(setorId),
         quarto_id: quartoId ? Number(quartoId) : null,
         atributo_leito_id: atributoId ? Number(atributoId) : null,
       };
@@ -263,7 +266,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                     color="fg.secondary"
                     mb={1.5}
                   >
-                    Enfermaria / Setor{' '}
+                    Setor{' '}
                     <Text as="span" color="red.500">
                       *
                     </Text>
@@ -279,13 +282,13 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                       zIndex={1}
                       display="flex"
                     >
-                      <Icon icon="material-symbols:meeting-room-outline-rounded" width={16} height={16} />
+                      <Icon icon="lucide:building-2" width={16} height={16} />
                     </Box>
                     <NativeSelect.Root>
                       <NativeSelect.Field
-                        value={enfermariaId}
+                        value={setorId}
                         onChange={(e) => {
-                          setEnfermariaId(e.target.value);
+                          setSetorId(e.target.value);
                           setQuartoId('');
                         }}
                         aria-required="true"
@@ -298,10 +301,10 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         borderColor="border.subtle"
                         color="fg.primary"
                       >
-                        <option value="">Selecione uma enfermaria...</option>
-                        {enfermarias.map((enf) => (
-                          <option key={enf.id} value={enf.id}>
-                            {enf.nome}
+                        <option value="">Selecione um setor...</option>
+                        {setores.map((setor) => (
+                          <option key={setor.id} value={setor.id}>
+                            {setor.nome}
                           </option>
                         ))}
                       </NativeSelect.Field>

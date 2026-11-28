@@ -8,7 +8,6 @@ import { conselhoService } from '@/services/conselhoService';
 import { movimentacaoService } from '@/services/movimentacaoService';
 import { produtoService } from '@/services/produtoService';
 import { setorService } from '@/services/setorService';
-import { enfermariaService } from '@/services/enfermariaService';
 import { estoqueService } from '@/services/estoqueService';
 import { categoriaProdutoService } from '@/services/categoriaProdutoService';
 
@@ -16,7 +15,6 @@ import { MovimentacaoEstoque, Produto, Setor, TipoMovimentacao, Estoque } from '
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
 import { StatusInternacao } from '@/types/internacao/internacao';
 import { Conselho, Especialidade, Profissional } from '@/types/accounts/profissional';
-import { Enfermaria } from '@/types/internacao/enfermaria';
 import { AgrupamentoDespesas, RelatorioAtendimentos, RelatorioDespesas, RelatorioFinanceiro, RelatorioInternacao, RelatorioEstoqueResponse, RelatorioPorPaciente } from '@/types/relatorios/relatorios';
 import { Paciente } from '@/types/assistencial/paciente';
 import { pacienteService } from '@/services/pacienteService';
@@ -65,8 +63,8 @@ export function useRelatorios() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [conselhos, setConselhos] = useState<Conselho[]>([]);
 
-  // Listas de Apoio: Enfermarias
-  const [enfermarias, setEnfermarias] = useState<Enfermaria[]>([]);
+  // Listas de Apoio: Setores de Internação
+  const [enfermarias, setEnfermarias] = useState<Setor[]>([]);
 
   // Listas de Apoio Estoque
   const [produtos, setProdutos] = useState<Produto[]>([]);
@@ -104,7 +102,7 @@ export function useRelatorios() {
           especialidadeService.listar(0, 100),
           profissionalService.listar(0, 100),
           conselhoService.listar(0, 100),
-          enfermariaService.listar(0, 100),
+          setorService.lists(0, 100, undefined, true, { possui_leitos: true }),
           contaPagarService.auxiliaries().catch(() => ({ categorias: [], centros_custo: [] }))
         ]);
         setEspecialidades(resEspec.dados || []);

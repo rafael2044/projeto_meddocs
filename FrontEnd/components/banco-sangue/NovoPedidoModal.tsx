@@ -369,7 +369,7 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                         {internacaoSelecionada.paciente?.nome}
                       </Text>
                       <Text fontSize="xs" color="fg.secondary" mt={0.5}>
-                        Localização: {internacaoSelecionada.enfermaria?.nome} · Leito {internacaoSelecionada.leito?.numero}
+                        Localização: {internacaoSelecionada.setor?.nome} · Leito {internacaoSelecionada.leito?.numero}
                       </Text>
                     </Box>
                   )}

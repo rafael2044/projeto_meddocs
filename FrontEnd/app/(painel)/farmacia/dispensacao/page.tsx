@@ -597,7 +597,7 @@ function DispensacaoPrescricoes() {
                           {presc.paciente}
                         </Text>
                         <Text as="span" fontSize="xs" color="fg.muted">
-                          {[presc.enfermaria, presc.leito ? `Leito ${presc.leito}` : null]
+                          {[presc.setor, presc.leito ? `Leito ${presc.leito}` : null]
                             .filter(Boolean)
                             .join(' • ') || 'Sem leito informado'}
                         </Text>

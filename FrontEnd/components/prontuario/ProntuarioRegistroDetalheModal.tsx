@@ -110,7 +110,7 @@ export function ProntuarioRegistroDetalheModal({
           paciente,
           data_internacao: registro.data_internacao ?? registro.data,
           leito: registro.leito ? { numero: registro.leito } : undefined,
-          enfermaria: registro.enfermaria ? { nome: registro.enfermaria } : undefined,
+          setor: registro.setor ? { nome: registro.setor } : undefined,
         }}
       />
     );
@@ -145,9 +145,9 @@ export function ProntuarioRegistroDetalheModal({
             </Text>
           </HStack>
 
-          {(registro.enfermaria || registro.leito) && (
+          {(registro.setor || registro.leito) && (
             <Text fontSize="xs" color="fg.muted">
-              Local: {[registro.enfermaria, registro.leito ? `Leito ${registro.leito}` : null].filter(Boolean).join(' • ')}
+              Local: {[registro.setor, registro.leito ? `Leito ${registro.leito}` : null].filter(Boolean).join(' • ')}
             </Text>
           )}
 

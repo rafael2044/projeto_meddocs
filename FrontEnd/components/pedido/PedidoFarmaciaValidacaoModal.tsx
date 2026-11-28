@@ -132,7 +132,7 @@ export function PedidoFarmaciaValidacaoModal({
   const pacienteNome =
     pedido.internacao?.paciente?.nome || pedido.atendimento?.paciente?.nome || 'Paciente não informado';
   const localInternacao = [
-    pedido.internacao?.enfermaria?.nome,
+    pedido.internacao?.setor?.nome,
     pedido.internacao?.leito?.numero ? `Leito ${pedido.internacao.leito.numero}` : null,
   ]
     .filter(Boolean)

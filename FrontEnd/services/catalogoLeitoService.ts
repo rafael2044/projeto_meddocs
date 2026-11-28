@@ -2,8 +2,8 @@ import { api } from '@/services/api';
 import type { AtributoLeito, Quarto, StatusLeitoCadastro, TipoLeitoCadastro } from '@/types/internacao/leito';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 
-export type EnfermariaCatalogoLeito = { id: number; nome: string };
-type QuartoCatalogo = Quarto & { enfermaria: EnfermariaCatalogoLeito };
+export type SetorCatalogoLeito = { id: number; nome: string };
+type QuartoCatalogo = Quarto & { setor: SetorCatalogoLeito };
 
 function servicoCatalogo<Registro, Dados>(recurso: string) {
   const rota = `/api/v1/${recurso}/`;
@@ -27,8 +27,8 @@ export const catalogoLeitoService = {
   status: servicoCatalogo<StatusLeitoCadastro, Pick<StatusLeitoCadastro, 'descricao' | 'bloqueia_leito' | 'status'>>('status-leito'),
   atributos: servicoCatalogo<AtributoLeito, Pick<AtributoLeito, 'nome' | 'descricao' | 'status'>>('atributos-leito'),
   quartos: servicoCatalogo<QuartoCatalogo, Omit<Quarto, 'id'>>('quartos'),
-  async enfermarias(signal: AbortSignal) {
-    const { data } = await api.get<EnfermariaCatalogoLeito[]>('/api/v1/quartos/enfermarias', { signal });
+  async setores(signal?: AbortSignal) {
+    const { data } = await api.get<SetorCatalogoLeito[]>('/api/v1/quartos/setores', { signal });
     return data;
   },
 };

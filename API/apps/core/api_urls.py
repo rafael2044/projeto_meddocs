@@ -73,7 +73,6 @@ from apps.internacao.views import (
     AtributoLeitoViewSet,
     BolsaSangueViewSet,
     DietaViewSet,
-    EnfermariaViewSet,
     HemocomponenteViewSet,
     InaladorViewSet,
     InterConsultaViewSet,
@@ -158,7 +157,6 @@ router.register(r"movimentacoes-estoque", MovimentacaoEstoqueViewSet, basename="
 router.register(r"pedidos-estoque", PedidoEstoqueViewSet, basename="pedidos-estoque")
 
 # Internação, Leitos, Cuidados, Prescrição e Banco de Sangue
-router.register(r"enfermarias", EnfermariaViewSet, basename="enfermarias")
 router.register(r"tipos-leito", TipoLeitoViewSet, basename="tipos-leito")
 router.register(r"status-leito", StatusLeitoViewSet, basename="status-leito")
 router.register(r"atributos-leito", AtributoLeitoViewSet, basename="atributos-leito")

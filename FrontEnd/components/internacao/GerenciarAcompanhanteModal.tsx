@@ -268,7 +268,7 @@ export function GerenciarAcompanhanteModal({
                   fontSize="xs"
                   fontWeight="semibold"
                 >
-                  {ficha.enfermaria.nome} · Leito {ficha.leito.numero}
+                  {ficha.setor.nome} · Leito {ficha.leito.numero}
                 </Badge>
               </Flex>
             </Box>

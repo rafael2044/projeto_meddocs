@@ -40,7 +40,7 @@ export interface ProntuarioRegistro {
   descricao: string | null;
   data_internacao: string | null;
   leito: string | null;
-  enfermaria: string | null;
+  setor: string | null;
 
   // Atendimentos / Exames / Agendamentos
   especialidade?: string | null;

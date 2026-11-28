@@ -266,7 +266,7 @@ function GerenciamentoAcompanhantes() {
                       {item.num_ficha}
                     </Table.Cell>
                     <Table.Cell px={5} py={3.5}>
-                      {item.enfermaria.nome}
+                      {item.setor.nome}
                     </Table.Cell>
                     <Table.Cell px={5} py={3.5}>
                       {item.leito.numero}

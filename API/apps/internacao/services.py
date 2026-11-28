@@ -24,7 +24,6 @@ from apps.internacao.models import (
     AcompanhanteInternacao,
     BolsaSangue,
     CondicaoAlta,
-    Enfermaria,
     Hemocomponente,
     Inalador,
     Internacao,
@@ -99,15 +98,15 @@ class InternacaoService:
             if Internacao.objects.filter(paciente_id=paciente.id, status=StatusInternacao.ATIVA).exists():
                 raise ValidationError({"detail": "O paciente já possui uma internação ativa."})
 
-            enfermaria = Enfermaria.objects.filter(id=dados["enfermaria_id"], ativo=True).first()
-            if not enfermaria:
-                raise NotFound("Enfermaria não encontrada ou inativa.")
+            setor = Setor.objects.filter(id=dados["setor_id"], ativo=True, possui_leitos=True).first()
+            if not setor:
+                raise NotFound("Setor de internação não encontrado, inativo ou sem permissão para leitos.")
 
             leito = Leito.objects.select_for_update().select_related("status").filter(id=dados["leito_id"]).first()
             if not leito:
                 raise NotFound("Leito não encontrado.")
-            if leito.enfermaria_id != enfermaria.id:
-                raise ValidationError({"detail": "O leito selecionado não pertence à enfermaria informada."})
+            if leito.setor_id != setor.id:
+                raise ValidationError({"detail": "O leito selecionado não pertence ao setor informado."})
             if not leito.disponivel:
                 raise ValidationError({"detail": "O leito selecionado não está disponível."})
 
@@ -139,7 +138,7 @@ class InternacaoService:
             internacao = Internacao.objects.create(
                 num_ficha=cls._gerar_num_ficha(),
                 paciente_id=paciente.id,
-                enfermaria_id=enfermaria.id,
+                setor_id=setor.id,
                 leito_id=leito.id,
                 atendimento_id=dados.get("atendimento_id"),
                 profissional_id=dados.get("profissional_id") or medico.id,
@@ -184,9 +183,9 @@ class InternacaoService:
                 raise ValidationError({"detail": "Apenas internações ativas podem ter transferência de leito."})
 
             leito_origem_id = dados.get("leito_origem_id") or internacao.leito_id
-            enfermaria_origem_id = dados.get("enfermaria_origem_id") or internacao.enfermaria_id
+            setor_origem_id = dados.get("setor_origem_id") or internacao.setor_id
             leito_destino_id = dados["leito_destino_id"]
-            enfermaria_destino_id = dados["enfermaria_destino_id"]
+            setor_destino_id = dados["setor_destino_id"]
 
             if leito_origem_id == leito_destino_id:
                 raise ValidationError({"detail": "O leito de destino deve ser diferente do leito de origem."})
@@ -195,8 +194,8 @@ class InternacaoService:
             leito_destino = Leito.objects.select_for_update().select_related("status").filter(id=leito_destino_id).first()
             if not leito_destino:
                 raise NotFound("Leito de destino não encontrado.")
-            if leito_destino.enfermaria_id != enfermaria_destino_id:
-                raise ValidationError({"detail": "O leito de destino não pertence à enfermaria de destino."})
+            if leito_destino.setor_id != setor_destino_id:
+                raise ValidationError({"detail": "O leito de destino não pertence ao setor de destino."})
             if not leito_destino.disponivel:
                 raise ValidationError({"detail": "O leito de destino não está disponível."})
 
@@ -207,15 +206,15 @@ class InternacaoService:
             leito_destino.status_id = int(StatusLeitoPadrao.OCUPADO)
             leito_destino.save(update_fields=["status_id", "atualizado_em"])
 
-            internacao.enfermaria_id = enfermaria_destino_id
+            internacao.setor_id = setor_destino_id
             internacao.leito_id = leito_destino_id
-            internacao.save(update_fields=["enfermaria_id", "leito_id", "atualizado_em"])
+            internacao.save(update_fields=["setor_id", "leito_id", "atualizado_em"])
 
             transferencia = TransferenciaLeito.objects.create(
                 internacao=internacao,
-                enfermaria_origem_id=enfermaria_origem_id,
+                setor_origem_id=setor_origem_id,
                 leito_origem_id=leito_origem_id,
-                enfermaria_destino_id=enfermaria_destino_id,
+                setor_destino_id=setor_destino_id,
                 leito_destino_id=leito_destino_id,
                 motivo=dados.get("motivo"),
             )
@@ -574,13 +573,7 @@ class PrescricaoService:
 
     @staticmethod
     def _obter_setor_por_internacao(internacao: Internacao) -> int | None:
-        if internacao.enfermaria and internacao.enfermaria.setor_id:
-            return internacao.enfermaria.setor_id
-        nome_enf = internacao.enfermaria.nome if internacao.enfermaria else None
-        if not nome_enf:
-            return None
-        setor = Setor.objects.filter(nome__iexact=nome_enf, ativo=True).first()
-        return setor.id if setor else None
+        return internacao.setor_id
 
     @classmethod
     def _adicionar_item_estoque(
@@ -1522,7 +1515,7 @@ class PrescricaoService:
     ) -> tuple[Prescricao, PedidoEstoque | None]:
         prescricao = (
             Prescricao.objects.select_for_update()
-            .select_related("internacao__paciente", "internacao__enfermaria", "internacao__leito", "profissional")
+            .select_related("internacao__paciente", "internacao__setor", "internacao__leito", "profissional")
             .filter(id=prescricao_id)
             .first()
         )

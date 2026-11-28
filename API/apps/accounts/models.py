@@ -168,7 +168,9 @@ class Setor(models.Model):
     nome = models.CharField(max_length=100, unique=True)
     descricao = models.CharField(max_length=255, null=True, blank=True)
     ativo = models.BooleanField(default=True)
-    centro_custo_id = models.IntegerField(null=True, blank=True, db_index=True)
+    is_centro_de_custo = models.BooleanField(default=False, db_index=True)
+    possui_leitos = models.BooleanField(default=False, db_index=True)
+    capacidade_leitos = models.IntegerField(default=0)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
 
@@ -178,6 +180,18 @@ class Setor(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def total_leitos(self) -> int:
+        if hasattr(self, "_prefetched_objects_cache") and "leitos" in self._prefetched_objects_cache:
+            return len(self.leitos.all())
+        return self.leitos.count()
+
+    @property
+    def leitos_disponiveis(self) -> int:
+        if hasattr(self, "_prefetched_objects_cache") and "leitos" in self._prefetched_objects_cache:
+            return sum(1 for leito in self.leitos.all() if leito.disponivel)
+        return sum(1 for leito in self.leitos.select_related("status").all() if leito.disponivel)
 
 
 class UsuarioManager(BaseUserManager):

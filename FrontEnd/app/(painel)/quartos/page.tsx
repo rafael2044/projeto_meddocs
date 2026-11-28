@@ -162,7 +162,7 @@ export default function QuartosPage() {
                   )}
                 </Flex>
                 <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie os quartos por enfermaria e identifique os de isolamento.
+                  Gerencie os quartos / enfermarias por setor e identifique os de isolamento.
                 </Text>
               </Box>
             </HStack>
@@ -401,7 +401,7 @@ export default function QuartosPage() {
                       Nome
                     </Table.ColumnHeader>
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Enfermaria
+                      Setor
                     </Table.ColumnHeader>
                     <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
                       Isolamento
@@ -447,7 +447,7 @@ export default function QuartosPage() {
                           <Box color="fg.muted" flexShrink={0} display="flex">
                             <Icon icon="material-symbols:meeting-room-outline-rounded" width={16} height={16} />
                           </Box>
-                          <Text>{quarto.enfermaria?.nome ?? '—'}</Text>
+                          <Text>{quarto.setor?.nome ?? '—'}</Text>
                         </HStack>
                       </Table.Cell>
 

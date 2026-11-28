@@ -18,7 +18,7 @@ from django.http import FileResponse, HttpResponse
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
-from apps.accounts.models import Conselho, Profissional, TipoProfissional
+from apps.accounts.models import Conselho, Profissional, Setor, TipoProfissional
 from apps.assistencial.models import (
     Agendamento,
     Atendimento,
@@ -46,7 +46,6 @@ from apps.financeiro.models import (
     BeneficiarioFinanceiro,
     Boleto,
     CategoriaDespesa,
-    CentroCusto,
     ContaPagar,
     ContaPagarRateio,
     ContratoProfissional,
@@ -396,7 +395,7 @@ class FinanceiroDocumentoService:
             if gerar_conta:
                 if not CategoriaDespesa.objects.filter(id=cat_id).exists():
                     raise NotFound("Categoria de despesa não encontrada.")
-                if not CentroCusto.objects.filter(id=cc_id).exists():
+                if not Setor.objects.filter(id=cc_id, is_centro_de_custo=True).exists():
                     raise NotFound("Centro de custo não encontrado.")
 
             boleto_values = {
@@ -655,7 +654,7 @@ class ContaPagarService:
     @staticmethod
     def auxiliares(incluir_inativos: bool = False) -> dict:
         cat_qs = CategoriaDespesa.objects.all()
-        cc_qs = CentroCusto.objects.all()
+        cc_qs = Setor.objects.filter(is_centro_de_custo=True)
         if not incluir_inativos:
             cat_qs = cat_qs.filter(ativo=True)
             cc_qs = cc_qs.filter(ativo=True)
@@ -687,21 +686,27 @@ class ContaPagarService:
         return item
 
     @staticmethod
-    def criar_centro_custo(nome: str) -> CentroCusto:
+    def criar_centro_custo(nome: str) -> Setor:
         nome = nome.strip()
-        if CentroCusto.objects.filter(nome__iexact=nome).exists():
-            raise ValidationError({"detail": "Este centro de custo já está cadastrado."})
-        return CentroCusto.objects.create(nome=nome, ativo=True)
+        existente = Setor.objects.filter(nome__iexact=nome).first()
+        if existente:
+            if existente.is_centro_de_custo:
+                raise ValidationError({"detail": "Este centro de custo já está cadastrado."})
+            existente.is_centro_de_custo = True
+            existente.ativo = True
+            existente.save(update_fields=["is_centro_de_custo", "ativo", "atualizado_em"])
+            return existente
+        return Setor.objects.create(nome=nome, ativo=True, is_centro_de_custo=True)
 
     @staticmethod
-    def atualizar_centro_custo(item_id: int, dados: dict) -> CentroCusto:
-        item = CentroCusto.objects.filter(id=item_id).first()
+    def atualizar_centro_custo(item_id: int, dados: dict) -> Setor:
+        item = Setor.objects.filter(id=item_id, is_centro_de_custo=True).first()
         if not item:
             raise NotFound("Centro de custo não encontrado.")
         if dados.get("nome"):
             nome = dados["nome"].strip()
-            if CentroCusto.objects.filter(nome__iexact=nome).exclude(id=item_id).exists():
-                raise ValidationError({"detail": "Já existe outro centro de custo com este nome."})
+            if Setor.objects.filter(nome__iexact=nome).exclude(id=item_id).exists():
+                raise ValidationError({"detail": "Já existe outro setor/centro de custo com este nome."})
             item.nome = nome
         if dados.get("ativo") is not None:
             item.ativo = dados["ativo"]
@@ -742,7 +747,7 @@ class ContaPagarService:
             (Profissional, dados.get("profissional_id"), "Profissional"),
             (BeneficiarioFinanceiro, dados.get("beneficiario_id"), "Beneficiário"),
             (CategoriaDespesa, dados.get("categoria_id"), "Categoria"),
-            (CentroCusto, dados.get("centro_custo_id"), "Centro de custo"),
+            (Setor, dados.get("centro_custo_id"), "Centro de custo"),
             (NotaFiscal, dados.get("nota_fiscal_id"), "Nota fiscal"),
             (Boleto, dados.get("boleto_id"), "Boleto"),
         )
@@ -750,7 +755,7 @@ class ContaPagarService:
             if ident and not model_cls.objects.filter(id=ident).exists():
                 raise NotFound(f"{label} não encontrado.")
         for r in dados.get("rateios") or []:
-            if not CentroCusto.objects.filter(id=r["centro_custo_id"]).exists():
+            if not Setor.objects.filter(id=r["centro_custo_id"], is_centro_de_custo=True).exists():
                 raise NotFound("Centro de custo do rateio não encontrado.")
         boleto_id = dados.get("boleto_id")
         if boleto_id and ContaPagar.objects.filter(boleto_id=boleto_id).exclude(id=conta_id or 0).exists():
@@ -1301,7 +1306,7 @@ class ContaPagarService:
                 raise NotFound("Profissional não encontrado.")
             if prof.tipo_de_profissional != TipoProfissional.MEDICO:
                 raise ValidationError({"detail": "A apuração por consultas está disponível apenas para profissionais médicos."})
-            if not CategoriaDespesa.objects.filter(id=dados["categoria_id"]).exists() or not CentroCusto.objects.filter(id=dados["centro_custo_id"]).exists():
+            if not CategoriaDespesa.objects.filter(id=dados["categoria_id"]).exists() or not Setor.objects.filter(id=dados["centro_custo_id"], is_centro_de_custo=True).exists():
                 raise NotFound("Categoria ou centro de custo não encontrado.")
             if dados.get("data_fim") and dados["data_fim"] < dados["data_inicio"]:
                 raise ValidationError({"detail": "A data final deve ser posterior à data inicial."})
@@ -1322,7 +1327,7 @@ class ContaPagarService:
             contrato = self.obter_contrato(contrato_id, bloquear=True)
             if "categoria_id" in dados and not CategoriaDespesa.objects.filter(id=dados["categoria_id"]).exists():
                 raise NotFound("Categoria não encontrada.")
-            if "centro_custo_id" in dados and not CentroCusto.objects.filter(id=dados["centro_custo_id"]).exists():
+            if "centro_custo_id" in dados and not Setor.objects.filter(id=dados["centro_custo_id"], is_centro_de_custo=True).exists():
                 raise NotFound("Centro de custo não encontrado.")
             if dados.get("data_fim") and dados["data_fim"] < contrato.data_inicio:
                 raise ValidationError({"detail": "A data final deve ser posterior à data inicial."})
@@ -2347,17 +2352,17 @@ class RelatorioService:
         cls,
         data_inicio: str,
         data_fim: str,
-        enfermaria_id: int | None = None,
+        setor_id: int | None = None,
         status: str | None = None,
     ) -> dict:
         ini, fim = cls._parse_datas(data_inicio, data_fim)
         qs = (
-            Internacao.objects.select_related("paciente", "enfermaria", "leito", "profissional")
-            .prefetch_related("transferencias__enfermaria_origem", "transferencias__enfermaria_destino")
+            Internacao.objects.select_related("paciente", "setor", "leito", "profissional")
+            .prefetch_related("transferencias__setor_origem", "transferencias__setor_destino")
             .filter(data_internacao__date__gte=ini, data_internacao__date__lte=fim)
         )
-        if enfermaria_id:
-            qs = qs.filter(enfermaria_id=enfermaria_id)
+        if setor_id:
+            qs = qs.filter(setor_id=setor_id)
         if status:
             qs = qs.filter(status=status)
 
@@ -2367,8 +2372,8 @@ class RelatorioService:
             cpf_sus = (intn.paciente.cpf or intn.paciente.cartao_sus or "N/A") if intn.paciente else "N/A"
             movs = []
             for tr in intn.transferencias.all():
-                orig = tr.enfermaria_origem.nome if tr.enfermaria_origem else "Desconhecida"
-                dest = tr.enfermaria_destino.nome if tr.enfermaria_destino else "Desconhecida"
+                orig = tr.setor_origem.nome if tr.setor_origem else "Desconhecida"
+                dest = tr.setor_destino.nome if tr.setor_destino else "Desconhecida"
                 movs.append(f"{orig} ➔ {dest}")
             transf_str = " | ".join(movs) if movs else None
 
@@ -2383,7 +2388,7 @@ class RelatorioService:
                 "nome_paciente": intn.paciente.nome if intn.paciente else "N/A",
                 "cpf_sus_paciente": cpf_sus,
                 "data_nascimento": intn.paciente.data_nascimento if intn.paciente else None,
-                "enfermaria_atual": intn.enfermaria.nome if intn.enfermaria else "N/A",
+                "setor_atual": intn.setor.nome if intn.setor else "N/A",
                 "leito_atual": intn.leito.numero if intn.leito else "N/A",
                 "historico_transferencias": transf_str,
                 "nome_profissional": intn.profissional.nome if intn.profissional else "N/A",

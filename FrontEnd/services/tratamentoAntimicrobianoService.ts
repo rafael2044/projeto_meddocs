@@ -42,7 +42,7 @@ export interface TratamentoAtivo {
   id: number;
   paciente: string;
   num_ficha: number;
-  enfermaria?: string | null;
+  setor?: string | null;
   leito?: string | null;
   nome: string;
   inicio: string;

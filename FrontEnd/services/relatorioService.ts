@@ -50,12 +50,12 @@ export const relatorioService = {
     return response.data;
   },
 
-  obterRelatorioInternacao: async (dataInicio: string, dataFim: string, enfermaria_id?: number | string, status?: string): Promise<any> => {
+  obterRelatorioInternacao: async (dataInicio: string, dataFim: string, setor_id?: number | string, status?: string): Promise<any> => {
     const response = await api.get('/api/v1/relatorios/internacao/', {
       params: {
         data_inicio: dataInicio,
         data_fim: dataFim,
-        enfermaria_id,
+        setor_id,
         status,
       },
     });

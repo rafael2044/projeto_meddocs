@@ -384,14 +384,10 @@ class MovimentacaoEstoqueService:
             raise ValidationError({"detail": "Informe ao menos um item."})
 
         tipo_mov = data["tipo"]
-        centro_custo_id = None
-        if origem_devolucao is not None:
-            centro_custo_id = origem_devolucao.centro_custo_id
-        elif data.get("setor_id"):
+        if origem_devolucao is None and data.get("setor_id"):
             setor = Setor.objects.filter(pk=data["setor_id"], ativo=True).first()
             if not setor:
                 raise NotFound("Setor não encontrado ou inativo.")
-            centro_custo_id = setor.centro_custo_id
 
         if data.get("fornecedor_id"):
             forn = Fornecedor.objects.filter(pk=data["fornecedor_id"], ativo=True).first()
@@ -405,7 +401,6 @@ class MovimentacaoEstoqueService:
         mov = MovimentacaoEstoque.objects.create(
             tipo=tipo_mov,
             setor_id=data.get("setor_id"),
-            centro_custo_id=centro_custo_id,
             usuario_id=usuario_id,
             fornecedor_id=data.get("fornecedor_id"),
             nota_fiscal_id=data.get("nota_fiscal_id"),

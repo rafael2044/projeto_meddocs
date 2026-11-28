@@ -164,8 +164,8 @@ export function ReceituarioPsicotropico({ prescricao, internacao, user }: Receit
         <GridItem colSpan={1}>Ficha: <b>{internacao.id}</b></GridItem>
         <GridItem colSpan={5}>Paciente: <Box as="b" textTransform="uppercase">{internacao.paciente?.nome}</Box></GridItem>
         <GridItem colSpan={6}>Mãe: <Box as="b" textTransform="uppercase">{internacao.paciente?.nome_mae || '--'}</Box></GridItem>
-        <GridItem colSpan={3}>Unidade: <Box as="b" textTransform="uppercase">{internacao.enfermaria?.nome}</Box></GridItem>
-        <GridItem colSpan={1}>Aposento: <Box as="b" textTransform="uppercase">{internacao.enfermaria?.nome || '--'}</Box></GridItem>
+        <GridItem colSpan={3}>Unidade: <Box as="b" textTransform="uppercase">{internacao.setor?.nome}</Box></GridItem>
+        <GridItem colSpan={1}>Aposento: <Box as="b" textTransform="uppercase">{internacao.setor?.nome || '--'}</Box></GridItem>
         <GridItem colSpan={1}>Leito: <b>{internacao.leito?.numero}</b></GridItem>
         <GridItem colSpan={1}>Convênio: <b></b></GridItem>
         <GridItem colSpan={3}>Data Nasc.: <b>{internacao.paciente?.data_nascimento ? new Date(internacao.paciente.data_nascimento).toLocaleDateString('pt-BR') : '--'}</b></GridItem>
