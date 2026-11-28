@@ -29,7 +29,6 @@ export const navigationGroups: NavigationGroup[] = [
     standalone: true,
     items: [
       { name: 'Pacientes', icon: 'mdi:users-outline', path: '/pacientes', requiredPermission: 'paciente:pagina' },
-      { name: 'Prontuário', icon: 'lucide:folder-heart', path: '/prontuario', requiredPermission: 'paciente:ler' },
     ],
   },
   {

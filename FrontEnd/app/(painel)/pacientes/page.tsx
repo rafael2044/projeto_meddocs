@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Badge,
   Box,
@@ -30,6 +31,7 @@ import { usePacientes } from './usePacientes';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 
 export default function PacientesPage() {
+  const router = useRouter();
   const {
     pacientes,
     loading,
@@ -662,70 +664,95 @@ export default function PacientesPage() {
 
                         {/* AÇÕES */}
                         <Table.Cell px={5} py={3.5} textAlign="right">
-                          <HStack
-                            display="inline-flex"
-                            justify="flex-end"
-                            gap={1}
-                            bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                            p={1}
-                            rounded="xl"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                          >
+                          <HStack display="inline-flex" justify="flex-end" gap={2}>
                             <Can permission="paciente:ler">
-                              <IconButton
+                              <Button
                                 type="button"
-                                aria-label="Visualizar Prontuário"
-                                title="Visualizar Prontuário"
-                                variant="ghost"
                                 size="xs"
-                                onClick={() => handleVisualizarPaciente(paciente.id)}
-                                color="fg.muted"
-                                rounded="lg"
+                                onClick={() => router.push(`/pacientes/${paciente.id}/prontuario`)}
+                                px={3}
+                                py={1.5}
+                                h="auto"
+                                rounded="xl"
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'blue.200', _dark: 'rgba(37, 99, 235, 0.45)' }}
                                 _hover={{
-                                  color: { base: 'emerald.600', _dark: 'emerald.400' },
-                                  bg: 'bg.surface',
+                                  bg: { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.5)' },
                                 }}
                               >
-                                <Icon icon="lucide:eye" width={16} height={16} />
-                              </IconButton>
+                                <Icon icon="lucide:folder-heart" width={14} height={14} />
+                                Ver Prontuário
+                              </Button>
                             </Can>
-                            <Can permission="paciente:atualizar">
-                              <IconButton
-                                type="button"
-                                aria-label="Editar Cadastro"
-                                title="Editar Cadastro"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => handleEditarPaciente(paciente.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:pencil" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                            <Can permission="paciente:excluir">
-                              <IconButton
-                                type="button"
-                                aria-label="Excluir Paciente"
-                                title="Excluir Paciente"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => setPacienteParaExcluir(paciente)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'red.600', _dark: 'red.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
-                              </IconButton>
-                            </Can>
+                            <HStack
+                              display="inline-flex"
+                              justify="flex-end"
+                              gap={1}
+                              bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
+                              p={1}
+                              rounded="xl"
+                              borderWidth="1px"
+                              borderColor="border.subtle"
+                            >
+                              <Can permission="paciente:ler">
+                                <IconButton
+                                  type="button"
+                                  aria-label="Visualizar Ficha Cadastral"
+                                  title="Visualizar Ficha Cadastral"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => handleVisualizarPaciente(paciente.id)}
+                                  color="fg.muted"
+                                  rounded="lg"
+                                  _hover={{
+                                    color: { base: 'emerald.600', _dark: 'emerald.400' },
+                                    bg: 'bg.surface',
+                                  }}
+                                >
+                                  <Icon icon="lucide:eye" width={16} height={16} />
+                                </IconButton>
+                              </Can>
+                              <Can permission="paciente:atualizar">
+                                <IconButton
+                                  type="button"
+                                  aria-label="Editar Cadastro"
+                                  title="Editar Cadastro"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => handleEditarPaciente(paciente.id)}
+                                  color="fg.muted"
+                                  rounded="lg"
+                                  _hover={{
+                                    color: { base: 'blue.600', _dark: 'blue.400' },
+                                    bg: 'bg.surface',
+                                  }}
+                                >
+                                  <Icon icon="lucide:pencil" width={16} height={16} />
+                                </IconButton>
+                              </Can>
+                              <Can permission="paciente:excluir">
+                                <IconButton
+                                  type="button"
+                                  aria-label="Excluir Paciente"
+                                  title="Excluir Paciente"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => setPacienteParaExcluir(paciente)}
+                                  color="fg.muted"
+                                  rounded="lg"
+                                  _hover={{
+                                    color: { base: 'red.600', _dark: 'red.400' },
+                                    bg: 'bg.surface',
+                                  }}
+                                >
+                                  <Icon icon="lucide:trash-2" width={16} height={16} />
+                                </IconButton>
+                              </Can>
+                            </HStack>
                           </HStack>
                         </Table.Cell>
                       </Table.Row>

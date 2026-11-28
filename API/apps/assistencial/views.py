@@ -360,10 +360,50 @@ class ProntuarioBuscarPacientesView(APIView):
 
 ABAS_PRONTUARIO = {
     "atendimentos": ("Atendimentos", "atendimento:ler"),
+    "exames": ("Exames e Laudos", "ficha_exame:ler"),
+    "agendamentos": ("Agendamentos", "agendamento:ler"),
     "internacoes": ("Internações", "internacao:ler"),
     "prescricoes": ("Prescrições", "prescricao:ler"),
     "evolucoes": ("Evoluções", "evolucao:ler"),
+    "interconsultas": ("Interconsultas", "inter_consulta:listar"),
+    "sinais_vitais": ("Sinais Vitais", "sinal_vital:ler"),
+    "hemoterapia": ("Hemoterapia", "banco_sangue:pedido:ler"),
+    "pacotes": ("Pacotes", "pacote_paciente:ler"),
 }
+
+
+def _contar_registros_prontuario(paciente_id: int, tipo: str) -> int:
+    if tipo == "atendimentos":
+        return Atendimento.objects.filter(paciente_id=paciente_id).count()
+    if tipo == "exames":
+        return FichaExame.objects.filter(paciente_id=paciente_id).count()
+    if tipo == "agendamentos":
+        return Agendamento.objects.filter(paciente_id=paciente_id).count()
+    if tipo == "pacotes":
+        return PacotePaciente.objects.filter(paciente_id=paciente_id).count()
+
+    from apps.internacao.models import (
+        Evolucao,
+        InterConsulta,
+        Internacao,
+        PedidoBolsaSangue,
+        Prescricao,
+        SinalVital,
+    )
+
+    if tipo == "internacoes":
+        return Internacao.objects.filter(paciente_id=paciente_id).count()
+    if tipo == "prescricoes":
+        return Prescricao.objects.filter(internacao__paciente_id=paciente_id).count()
+    if tipo == "evolucoes":
+        return Evolucao.objects.filter(internacao__paciente_id=paciente_id).count()
+    if tipo == "interconsultas":
+        return InterConsulta.objects.filter(internacao__paciente_id=paciente_id).count()
+    if tipo == "sinais_vitais":
+        return SinalVital.objects.filter(internacao__paciente_id=paciente_id).count()
+    if tipo == "hemoterapia":
+        return PedidoBolsaSangue.objects.filter(internacao__paciente_id=paciente_id).count()
+    return 0
 
 
 class ProntuarioResumoView(APIView):
@@ -373,18 +413,17 @@ class ProntuarioResumoView(APIView):
         paciente = get_object_or_404(Paciente, pk=paciente_id)
         user = request.user
         abas = [
-            {"id": tipo, "titulo": titulo}
+            {
+                "id": tipo,
+                "titulo": titulo,
+                "total": _contar_registros_prontuario(paciente.id, tipo),
+            }
             for tipo, (titulo, perm) in ABAS_PRONTUARIO.items()
             if user.has_meddocs_permission(perm)
         ]
         return Response(
             {
-                "paciente": {
-                    "id": paciente.id,
-                    "nome": paciente.nome,
-                    "numero_prontuario": paciente.numero_prontuario,
-                    "data_nascimento": paciente.data_nascimento,
-                },
+                "paciente": PacienteSerializer(paciente).data,
                 "abas": abas,
             }
         )
@@ -405,7 +444,8 @@ class ProntuarioRegistrosView(APIView):
 
         if tipo == "atendimentos":
             qs = (
-                Atendimento.objects.select_related("profissional")
+                Atendimento.objects.select_related("profissional", "especialidade", "cid")
+                .prefetch_related("procedimentos_vinculados__procedimento")
                 .filter(paciente_id=paciente_id)
                 .order_by("-criado_em", "-id")
             )
@@ -417,12 +457,80 @@ class ProntuarioRegistrosView(APIView):
                     "ficha": a.num_ficha,
                     "status": a.status,
                     "profissional": a.profissional.nome if a.profissional else None,
-                    "descricao": None,
+                    "especialidade": a.especialidade.nome if a.especialidade else None,
+                    "modalidade": a.modalidade,
+                    "desfecho": a.desfecho,
+                    "cid": f"{a.cid.codigo} - {a.cid.descricao}" if a.cid else None,
+                    "procedimentos": [
+                        ap.procedimento.nome
+                        for ap in a.procedimentos_vinculados.all()
+                        if ap.procedimento_id
+                    ],
+                    "descricao": a.queixa_principal or a.anamnese,
                     "data_internacao": None,
                     "enfermaria": None,
                     "leito": None,
                 }
                 for a in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "exames":
+            qs = (
+                FichaExame.objects.select_related("profissional", "especialidade", "tipo_exame", "exame")
+                .prefetch_related("laudos")
+                .filter(paciente_id=paciente_id)
+                .order_by("-criado_em", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = []
+            for f in page:
+                laudos_list = list(f.laudos.all())
+                laudo_atual = laudos_list[0] if laudos_list else None
+                dados.append(
+                    {
+                        "id": f.id,
+                        "data": f.data_abertura or f.criado_em,
+                        "ficha": f.num_ficha,
+                        "status": f.status,
+                        "profissional": f.profissional.nome if f.profissional else None,
+                        "especialidade": f.especialidade.nome if f.especialidade else None,
+                        "exame": f.exame.nome if f.exame else None,
+                        "tipo_exame": f.tipo_exame.nome if f.tipo_exame else None,
+                        "modalidade": f.modalidade,
+                        "laudo_id": laudo_atual.id if laudo_atual else None,
+                        "tem_laudo": laudo_atual is not None,
+                        "descricao": f.indicacao_clinica or f.observacoes,
+                        "data_internacao": None,
+                        "enfermaria": None,
+                        "leito": None,
+                    }
+                )
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "agendamentos":
+            qs = (
+                Agendamento.objects.select_related("profissional", "especialidade", "exame", "tipo_exame")
+                .filter(paciente_id=paciente_id)
+                .order_by("-data_hora", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": ag.id,
+                    "data": ag.data_hora,
+                    "ficha": None,
+                    "status": ag.status,
+                    "tipo": ag.tipo,
+                    "profissional": ag.profissional.nome if ag.profissional else None,
+                    "especialidade": ag.especialidade.nome if ag.especialidade else None,
+                    "exame": ag.exame.nome if ag.exame else (ag.tipo_exame.nome if ag.tipo_exame else None),
+                    "descricao": ag.observacoes,
+                    "data_internacao": None,
+                    "enfermaria": None,
+                    "leito": None,
+                }
+                for ag in page
             ]
             return paginator.get_paginated_response(dados)
 
@@ -444,6 +552,8 @@ class ProntuarioRegistrosView(APIView):
                     "profissional": (i.medico.nome if i.medico else (i.profissional.nome if i.profissional else None)),
                     "descricao": i.motivo_internacao,
                     "data_internacao": i.data_internacao,
+                    "data_alta": i.data_alta,
+                    "condicao_alta": i.condicao_alta,
                     "enfermaria": i.enfermaria.nome if i.enfermaria else None,
                     "leito": i.leito.numero if i.leito else None,
                 }
@@ -466,6 +576,7 @@ class ProntuarioRegistrosView(APIView):
                     "data": p.criado_em,
                     "ficha": str(p.internacao.num_ficha) if p.internacao else None,
                     "status": p.status,
+                    "tipo": p.tipo,
                     "profissional": p.profissional.nome if p.profissional else None,
                     "descricao": p.orientacoes_gerais,
                     "data_internacao": p.internacao.data_internacao if p.internacao else None,
@@ -491,13 +602,157 @@ class ProntuarioRegistrosView(APIView):
                     "data": e.data_evolucao,
                     "ficha": str(e.internacao.num_ficha) if e.internacao else None,
                     "status": e.tipo,
+                    "tipo": e.tipo,
                     "profissional": e.profissional.nome if e.profissional else None,
                     "descricao": e.descricao_livre or e.avaliacao or e.subjetivo,
+                    "subjetivo": e.subjetivo,
+                    "objetivo": e.objetivo,
+                    "avaliacao": e.avaliacao,
+                    "plano": e.plano,
+                    "descricao_livre": e.descricao_livre,
                     "data_internacao": e.internacao.data_internacao if e.internacao else None,
                     "enfermaria": e.internacao.enfermaria.nome if e.internacao and e.internacao.enfermaria else None,
                     "leito": e.internacao.leito.numero if e.internacao and e.internacao.leito else None,
                 }
                 for e in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "interconsultas":
+            from apps.internacao.models import InterConsulta
+
+            qs = (
+                InterConsulta.objects.select_related(
+                    "internacao__enfermaria",
+                    "internacao__leito",
+                    "especialidade_solicitada",
+                    "profissional_solicitante",
+                    "profissional_respondente",
+                )
+                .filter(internacao__paciente_id=paciente_id)
+                .order_by("-data_solicitacao", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": ic.id,
+                    "data": ic.data_solicitacao,
+                    "ficha": str(ic.internacao.num_ficha) if ic.internacao else None,
+                    "status": ic.status,
+                    "prioridade": ic.prioridade,
+                    "especialidade": ic.especialidade_solicitada.nome if ic.especialidade_solicitada else None,
+                    "profissional": ic.profissional_solicitante.nome if ic.profissional_solicitante else None,
+                    "profissional_respondente": (
+                        ic.profissional_respondente.nome if ic.profissional_respondente else None
+                    ),
+                    "descricao": ic.motivo,
+                    "parecer": ic.parecer,
+                    "data_internacao": ic.internacao.data_internacao if ic.internacao else None,
+                    "enfermaria": ic.internacao.enfermaria.nome if ic.internacao and ic.internacao.enfermaria else None,
+                    "leito": ic.internacao.leito.numero if ic.internacao and ic.internacao.leito else None,
+                }
+                for ic in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "sinais_vitais":
+            from apps.internacao.models import SinalVital
+
+            qs = (
+                SinalVital.objects.select_related("profissional", "internacao__enfermaria", "internacao__leito")
+                .filter(internacao__paciente_id=paciente_id)
+                .order_by("-data_registro", "-hora_registro", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": sv.id,
+                    "data": datetime.combine(sv.data_registro, sv.hora_registro).isoformat(),
+                    "ficha": str(sv.internacao.num_ficha) if sv.internacao else None,
+                    "status": None,
+                    "profissional": sv.profissional.nome if sv.profissional else None,
+                    "temperatura": float(sv.temperatura),
+                    "frequencia_cardiaca": sv.frequencia_cardiaca,
+                    "pas": sv.pas,
+                    "pad": sv.pad,
+                    "pam": float(sv.pam),
+                    "frequencia_respiratoria": sv.frequencia_respiratoria,
+                    "saturacao_o2": sv.saturacao_o2,
+                    "glicemia": sv.glicemia,
+                    "escala_dor": sv.escala_dor,
+                    "descricao": sv.observacoes,
+                    "data_internacao": sv.internacao.data_internacao if sv.internacao else None,
+                    "enfermaria": sv.internacao.enfermaria.nome if sv.internacao and sv.internacao.enfermaria else None,
+                    "leito": sv.internacao.leito.numero if sv.internacao and sv.internacao.leito else None,
+                }
+                for sv in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "hemoterapia":
+            from apps.internacao.models import PedidoBolsaSangue
+
+            qs = (
+                PedidoBolsaSangue.objects.select_related(
+                    "usuario",
+                    "internacao__enfermaria",
+                    "internacao__leito",
+                )
+                .prefetch_related("itens__hemocomponente")
+                .filter(internacao__paciente_id=paciente_id)
+                .order_by("-data_pedido", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": pb.id,
+                    "data": pb.data_pedido,
+                    "ficha": pb.codigo_pedido,
+                    "status": pb.status,
+                    "profissional": pb.usuario.nome if pb.usuario else None,
+                    "tipo_sanguineo": pb.tipo_sanguineo_paciente,
+                    "itens": [
+                        f"{item.hemocomponente.nome} ({item.quantidade_atendida}/{item.quantidade_solicitada})"
+                        for item in pb.itens.all()
+                        if item.hemocomponente_id
+                    ],
+                    "descricao": pb.observacao,
+                    "data_internacao": pb.internacao.data_internacao if pb.internacao else None,
+                    "enfermaria": pb.internacao.enfermaria.nome if pb.internacao and pb.internacao.enfermaria else None,
+                    "leito": pb.internacao.leito.numero if pb.internacao and pb.internacao.leito else None,
+                }
+                for pb in page
+            ]
+            return paginator.get_paginated_response(dados)
+
+        if tipo == "pacotes":
+            qs = (
+                PacotePaciente.objects.select_related("pacote__especialidade")
+                .filter(paciente_id=paciente_id)
+                .order_by("-criado_em", "-id")
+            )
+            page = paginator.paginate_queryset(qs, request, view=self)
+            dados = [
+                {
+                    "id": pp.id,
+                    "data": pp.criado_em,
+                    "ficha": None,
+                    "status": "ATIVO" if pp.ativo else "INATIVO",
+                    "profissional": None,
+                    "pacote": pp.pacote.nome if pp.pacote else None,
+                    "especialidade": (
+                        pp.pacote.especialidade.nome if pp.pacote and pp.pacote.especialidade else None
+                    ),
+                    "sessoes_totais": pp.sessoes_totais,
+                    "sessoes_restantes": pp.sessoes_restantes,
+                    "valor_final": float(pp.valor_final),
+                    "ativo": pp.ativo,
+                    "descricao": None,
+                    "data_internacao": None,
+                    "enfermaria": None,
+                    "leito": None,
+                }
+                for pp in page
             ]
             return paginator.get_paginated_response(dados)
 

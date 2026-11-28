@@ -8,4 +8,5 @@ export * from './paciente';
 export * from './pacientePacote';
 export * from './pacote';
 export * from './procedimento';
+export * from './prontuario';
 export * from './salaAtendimento';
