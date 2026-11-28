@@ -127,7 +127,7 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    title: 'Cadastros da Unidade',
+    title: 'Gerenciamento da Unidade',
     pinToBottom: true,
     icon: 'lucide:folder-cog',
     items: [],
