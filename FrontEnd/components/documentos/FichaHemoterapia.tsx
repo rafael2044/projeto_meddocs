@@ -21,7 +21,7 @@ interface FichaHemoterapiaProps {
 }
 
 export function FichaHemoterapia({ prescricao, internacao, user }: FichaHemoterapiaProps) {
-  const itensHemo = prescricao.itens.filter(it => it.item_tipo === 'HEMOTERAPIA');
+  const itensHemo = prescricao.itens.filter(it => !it.cancelado && it.item_tipo === 'HEMOTERAPIA');
 
   if (itensHemo.length === 0) return null;
 

@@ -45,6 +45,8 @@ const PrescricoesModal = dynamic(() => import('@/components/prescricao/Prescrico
 const NovaPrescricaoModal = dynamic(() => import('@/components/prescricao/NovaPrescricaoModal').then(m => m.NovaPrescricaoModal));
 const InterConsultasPendentesModal = dynamic(() => import('@/components/prescricao/InterConsultasPendentesModal').then(m => m.InterConsultasPendentesModal));
 const InterConsultasInternacaoModal = dynamic(() => import('@/components/prescricao/InterConsultasInternacaoModal').then(m => m.InterConsultasInternacaoModal));
+const LaudoAihModal = dynamic(() => import('@/components/atendimento/LaudoAihModal').then(m => m.LaudoAihModal));
+const LaudoAihViewModal = dynamic(() => import('@/components/atendimento/LaudoAihViewModal').then(m => m.LaudoAihViewModal));
 
 export default function InternacoesPage() {
   const [isSinaisVitaisOpen, setIsSinaisVitaisOpen] = useState(false);
@@ -92,6 +94,8 @@ export default function InternacoesPage() {
   const [isNovaPrescricaoExtraOpen, setIsNovaPrescricaoExtraOpen] = useState(false);
   const [isInterConsultasPendentesOpen, setIsInterConsultasPendentesOpen] = useState(false);
   const [isInterConsultasInternacaoOpen, setIsInterConsultasInternacaoOpen] = useState(false);
+  const [internacaoParaPreencherAih, setInternacaoParaPreencherAih] = useState<Internacao | null>(null);
+  const [laudoAihIdVisualizando, setLaudoAihIdVisualizando] = useState<number | null>(null);
   const [totalInterConsultasPendentes, setTotalInterConsultasPendentes] = useState(0);
 
   const { user } = useAuth();
@@ -572,6 +576,23 @@ export default function InternacoesPage() {
                               Prontuário {int.paciente?.numero_prontuario || 'N/A'}
                             </Badge>
                             {renderBadgeStatus(int.status)}
+                            {!int.laudo_aih_id && (
+                              <Badge
+                                colorPalette="amber"
+                                variant="solid"
+                                rounded="md"
+                                px={2}
+                                py={0.5}
+                                fontSize="11px"
+                                fontWeight="semibold"
+                                display="inline-flex"
+                                alignItems="center"
+                                gap={1}
+                              >
+                                <Icon icon="lucide:alert-triangle" width={11} height={11} />
+                                AIH Pendente
+                              </Badge>
+                            )}
                           </Flex>
 
                           <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
@@ -761,6 +782,96 @@ export default function InternacoesPage() {
                 {/* Conteúdo Rolável do Painel Clínico */}
                 <Box flex={1} overflowY="auto" p={5}>
                   <Stack gap={5}>
+                    {/* Alerta / Ação de Laudo AIH */}
+                    {!internacaoSelecionada.laudo_aih_id ? (
+                      <Flex
+                        align={{ base: 'flex-start', sm: 'center' }}
+                        justify="space-between"
+                        direction={{ base: 'column', sm: 'row' }}
+                        gap={3}
+                        p={3.5}
+                        rounded="2xl"
+                        borderWidth="1px"
+                        borderColor={{ base: 'amber.300', _dark: 'amber.700' }}
+                        bg={{ base: 'amber.50', _dark: 'amber.900/20' }}
+                      >
+                        <Flex align="flex-start" gap={2.5}>
+                          <Box color={{ base: 'amber.600', _dark: 'amber.400' }} mt={0.5} flexShrink={0}>
+                            <Icon icon="lucide:alert-triangle" width={18} height={18} />
+                          </Box>
+                          <Box>
+                            <Text fontSize="xs" fontWeight="bold" color={{ base: 'amber.900', _dark: 'amber.200' }}>
+                              Laudo AIH Pendente
+                            </Text>
+                            <Text fontSize="11px" color={{ base: 'amber.800', _dark: 'amber.300' }} mt={0.5}>
+                              Esta internação ainda não possui Laudo AIH vinculado.
+                            </Text>
+                          </Box>
+                        </Flex>
+                        <Button
+                          type="button"
+                          size="xs"
+                          colorPalette="amber"
+                          rounded="xl"
+                          px={3.5}
+                          py={2}
+                          h="auto"
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          flexShrink={0}
+                          gap={1.5}
+                          onClick={async () => {
+                            const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
+                            if (completa) {
+                              setInternacaoParaPreencherAih(completa);
+                            }
+                          }}
+                        >
+                          <Icon icon="lucide:file-plus-2" width={14} height={14} />
+                          Preencher Laudo AIH
+                        </Button>
+                      </Flex>
+                    ) : (
+                      <Flex
+                        align="center"
+                        justify="space-between"
+                        gap={3}
+                        px={3.5}
+                        py={2.5}
+                        rounded="2xl"
+                        borderWidth="1px"
+                        borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+                        bg={{ base: 'emerald.50', _dark: 'emerald.900/20' }}
+                      >
+                        <HStack gap={2}>
+                          <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
+                            <Icon icon="lucide:file-check-2" width={16} height={16} />
+                          </Box>
+                          <Text fontSize="xs" fontWeight="semibold" color={{ base: 'emerald.800', _dark: 'emerald.200' }}>
+                            Laudo AIH registrado
+                          </Text>
+                        </HStack>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          colorPalette="emerald"
+                          rounded="lg"
+                          px={2.5}
+                          fontSize="xs"
+                          gap={1.5}
+                          onClick={() => {
+                            if (internacaoSelecionada.laudo_aih_id) {
+                              setLaudoAihIdVisualizando(internacaoSelecionada.laudo_aih_id);
+                            }
+                          }}
+                        >
+                          <Icon icon="lucide:printer" width={13} height={13} />
+                          Ver / Imprimir AIH
+                        </Button>
+                      </Flex>
+                    )}
+
                     {/* Resumo Clínico e Status da Prescrição */}
                     <Stack
                       p={4}
@@ -1177,6 +1288,23 @@ export default function InternacoesPage() {
           onClose={() => setIsInterConsultasInternacaoOpen(false)}
           internacaoId={internacaoSelecionada.id}
           pacienteNome={internacaoSelecionada.paciente?.nome}
+        />
+      )}
+      {internacaoParaPreencherAih && (
+        <LaudoAihModal
+          isOpen
+          internacao={internacaoParaPreencherAih}
+          onClose={() => setInternacaoParaPreencherAih(null)}
+          onSaved={async () => {
+            await carregarInternacoes(paginaAtual);
+          }}
+        />
+      )}
+      {laudoAihIdVisualizando && (
+        <LaudoAihViewModal
+          isOpen
+          laudoId={laudoAihIdVisualizando}
+          onClose={() => setLaudoAihIdVisualizando(null)}
         />
       )}
 

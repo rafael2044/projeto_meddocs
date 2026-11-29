@@ -3,7 +3,6 @@ import {
   Atendimento,
   AtendimentoCreate,
   AtendimentoUpdate,
-  LaudoAih,
   StatusAtendimento,
 } from "@/types/assistencial/atendimento";
 
@@ -70,14 +69,6 @@ export const atendimentoService = {
     const response = await api.get(
       `/api/v1/atendimentos/agendamento/${agendamentoId}`,
     );
-    return response.data;
-  },
-
-  salvarDadosLaudoAih: async (id: number, dadosLaudo: LaudoAih) => {
-    const payload = {
-      dados_laudo_aih: dadosLaudo,
-    };
-    const response = await api.patch(`/api/v1/atendimentos/${id}`, payload);
     return response.data;
   },
 };

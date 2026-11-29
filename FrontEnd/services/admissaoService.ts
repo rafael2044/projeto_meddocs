@@ -9,7 +9,7 @@ export const cadastrosInternacao = {
 
 export type TipoCadastroInternacao = keyof typeof cadastrosInternacao;
 export type TipoBuscaInternacao = 'procedimento' | 'cid' | 'medico' | 'especialidade';
-export type ReferenciaInternacao = { id: number; nome: string };
+export type ReferenciaInternacao = { id: number; nome: string; codigo?: string; descricao?: string };
 export type OpcaoInternacao = ReferenciaInternacao & { ativo: boolean };
 
 const base = '/api/v1/internacoes';

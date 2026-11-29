@@ -21,14 +21,9 @@ export enum ModalidadeAtendimento {
   PACOTE = 'PACOTE',
 }
 
-export interface LaudoAih {
-  sinais_sintomas: string;
-  condicoes_justificam: string;
-  resultados_provas: string;
-  procedimento_solicitado: string;
-  clinica: string;
-  carater_internacao: string;
-}
+import type { LaudoAih } from '@/types/internacao/laudoAih';
+
+export type { LaudoAih };
 
 export interface Atendimento {
   id: number;
@@ -53,7 +48,7 @@ export interface Atendimento {
   escala_de_dor?: number;
   data_inicio_triagem?: string;
   data_termino_triagem?: string;
-  dados_laudo_aih?: LaudoAih;
+  laudo_aih?: LaudoAih | null;
   profissional?: {
     nome: string;
     registro_conselho: string;
@@ -188,5 +183,4 @@ export interface AtendimentoUpdate {
   produtos?: ProdutoPrescritoCreate[];
   valor?: number;
   status?: StatusAtendimento;
-  dados_laudo_aih?: LaudoAih;
 }

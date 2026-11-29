@@ -84,6 +84,7 @@ from apps.internacao.views import (
     InternacaoViewSet,
     InternacaoVisitantesView,
     ItemBalancoHidricoViewSet,
+    LaudoAihViewSet,
     LeitoViewSet,
     ModeloEvolucaoViewSet,
     ModeloPrescricaoViewSet,
@@ -162,6 +163,7 @@ router.register(r"status-leito", StatusLeitoViewSet, basename="status-leito")
 router.register(r"atributos-leito", AtributoLeitoViewSet, basename="atributos-leito")
 router.register(r"quartos", QuartoViewSet, basename="quartos")
 router.register(r"leitos", LeitoViewSet, basename="leitos")
+router.register(r"laudos-aih", LaudoAihViewSet, basename="laudos-aih")
 router.register(r"internacoes", InternacaoViewSet, basename="internacoes")
 router.register(r"itens-balanco", ItemBalancoHidricoViewSet, basename="itens-balanco")
 router.register(r"modelos-evolucao", ModeloEvolucaoViewSet, basename="modelos-evolucao")

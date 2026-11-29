@@ -253,7 +253,12 @@ export interface PrescricaoItem {
     item_nome: string;
     horario_inicio?: string;
     
-    detalhes_json?: DetalhesPrescricaoItem; 
+    detalhes_json?: DetalhesPrescricaoItem;
+    cancelado?: boolean;
+    cancelado_em?: string | null;
+    cancelado_por_usuario_id?: number | null;
+    cancelado_por_nome?: string | null;
+    motivo_cancelamento?: string | null;
 }
 
 export interface Prescricao {
@@ -293,7 +298,7 @@ export interface CartaAntimicrobianoDados {
             conselho?: { sigla: string } | null;
             especialidades?: { nome: string }[];
         } | null;
-        itens: Pick<PrescricaoItem, 'produto_id' | 'item_nome' | 'detalhes_json' | 'continuacao_antimicrobiano'>[];
+        itens: Pick<PrescricaoItem, 'produto_id' | 'item_nome' | 'detalhes_json' | 'continuacao_antimicrobiano' | 'cancelado'>[];
     };
     internacao: Pick<Internacao, 'id' | 'data_internacao'> & {
         paciente?: { id: number; nome: string; numero_prontuario?: string | null; data_nascimento?: string | null } | null;

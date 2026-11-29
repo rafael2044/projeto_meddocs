@@ -99,7 +99,7 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
     { titulo: 'Frequência respiratória', valor: atendimento.frequencia_respiratoria, unidade: 'irpm' },
     { titulo: 'Escala de dor', valor: atendimento.escala_de_dor },
   ].filter(({ valor }) => valor != null && valor !== '');
-  const laudo = atendimento.dados_laudo_aih;
+  const laudo = atendimento.laudo_aih;
 
   return (
     <VStack align="stretch" gap={4}>
@@ -189,9 +189,9 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
             <CampoClinico titulo="Sinais e sintomas">{laudo.sinais_sintomas}</CampoClinico>
             <CampoClinico titulo="Justificativa da internação">{laudo.condicoes_justificam}</CampoClinico>
             <CampoClinico titulo="Resultados de provas diagnósticas">{laudo.resultados_provas}</CampoClinico>
-            <CampoClinico titulo="Procedimento solicitado">{laudo.procedimento_solicitado}</CampoClinico>
-            <CampoClinico titulo="Clínica">{laudo.clinica}</CampoClinico>
-            <CampoClinico titulo="Caráter da internação">{laudo.carater_internacao}</CampoClinico>
+            <CampoClinico titulo="Procedimento solicitado">{laudo.procedimento?.nome}</CampoClinico>
+            <CampoClinico titulo="Clínica">{laudo.clinica?.nome}</CampoClinico>
+            <CampoClinico titulo="Caráter da internação">{laudo.carater?.nome}</CampoClinico>
           </VStack>
         </Box>
       )}

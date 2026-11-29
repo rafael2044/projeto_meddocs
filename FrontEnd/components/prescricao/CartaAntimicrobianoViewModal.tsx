@@ -62,7 +62,7 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
     <Flex
       position="fixed"
       inset="0"
-      zIndex={80}
+      zIndex={130}
       align="center"
       justify="center"
       bg="rgba(15, 23, 42, 0.6)"

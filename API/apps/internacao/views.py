@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Especialidade, Profissional, Setor
-from apps.accounts.permissions import require_permission
+from apps.accounts.permissions import require_any_permission, require_permission
 from apps.accounts.serializers import SetorSerializer
 from apps.assistencial.models import CID, Exame, Paciente, Procedimento
 from apps.core.pagination import MedDocsPagination
@@ -32,6 +32,7 @@ from apps.internacao.models import (
     InterConsulta,
     Internacao,
     ItemBalancoHidrico,
+    LaudoAih,
     Leito,
     ModeloEvolucao,
     ModeloPrescricao,
@@ -88,6 +89,9 @@ from apps.internacao.serializers import (
     InternacaoResponseSerializer,
     InternacaoUpdateSerializer,
     ItemBalancoHidricoSerializer,
+    LaudoAihCancelarSerializer,
+    LaudoAihCreateSerializer,
+    LaudoAihResponseSerializer,
     LeitoListagemSerializer,
     LeitoResponseSerializer,
     LeitoWriteSerializer,
@@ -118,6 +122,7 @@ from apps.internacao.services import (
     AcompanhanteService,
     ConflictError,
     InternacaoService,
+    LaudoAihService,
     PrescricaoService,
     TratamentoAntimicrobianoService,
     UnprocessableEntityError,
@@ -330,14 +335,121 @@ class LeitoViewSet(viewsets.ModelViewSet):
 TIPOS_CADASTRO_INTERNACAO = {"procedencia", "carater", "clinica", "vinculo"}
 
 
+class LaudoAihViewSet(viewsets.ViewSet):
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [
+                require_any_permission(
+                    "internacao:ler",
+                    "atendimento:ler",
+                    "atendimento:atualizar",
+                    "evolucao:ler",
+                    "prescricao:ler",
+                )()
+            ]
+        if self.action == "create":
+            return [
+                require_any_permission(
+                    "atendimento:atualizar",
+                    "atendimento:criar",
+                    "internacao:criar",
+                    "internacao:atualizar",
+                    "evolucao:criar",
+                    "prescricao:criar",
+                )()
+            ]
+        if self.action == "cancelar":
+            return [
+                require_any_permission(
+                    "internacao:criar",
+                    "internacao:atualizar",
+                    "atendimento:atualizar",
+                )()
+            ]
+        return [require_permission("internacao:ler")()]
+
+    def _get_queryset(self):
+        return (
+            LaudoAih.objects.select_related(
+                "paciente",
+                "atendimento",
+                "internacao",
+                "medico_solicitante__conselho",
+                "especialidade",
+                "cid_principal",
+                "cid_secundario",
+                "cid_causas_associadas",
+                "procedimento",
+                "carater",
+                "clinica",
+                "setor_sugerido",
+            )
+            .order_by("-criado_em", "-id")
+        )
+
+    def list(self, request):
+        qs = self._get_queryset()
+        status_param = request.query_params.get("status")
+        paciente_id = request.query_params.get("paciente_id")
+        atendimento_id = request.query_params.get("atendimento_id")
+        busca = (request.query_params.get("busca") or "").strip()
+
+        if status_param:
+            qs = qs.filter(status=status_param)
+        if paciente_id:
+            qs = qs.filter(paciente_id=paciente_id)
+        if atendimento_id:
+            qs = qs.filter(atendimento_id=atendimento_id)
+        if busca:
+            qs = qs.filter(
+                Q(paciente__nome__icontains=busca)
+                | Q(paciente__cpf__icontains=busca)
+                | Q(paciente__numero_prontuario__icontains=busca)
+                | Q(medico_solicitante__nome__icontains=busca)
+            )
+        return _paginate_queryset(request, qs, LaudoAihResponseSerializer)
+
+    def retrieve(self, request, pk=None):
+        laudo = self._get_queryset().filter(pk=pk).first()
+        if not laudo:
+            raise NotFound("Laudo AIH não encontrado.")
+        return Response(LaudoAihResponseSerializer(laudo).data)
+
+    def create(self, request):
+        serializer = LaudoAihCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        laudo = LaudoAihService.criar_laudo(serializer.validated_data, user=request.user)
+        laudo = self._get_queryset().get(pk=laudo.pk)
+        return Response(LaudoAihResponseSerializer(laudo).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="cancelar")
+    def cancelar(self, request, pk=None):
+        serializer = LaudoAihCancelarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        laudo = LaudoAihService.cancelar_solicitacao(
+            int(pk),
+            serializer.validated_data["motivo_cancelamento"],
+        )
+        laudo = self._get_queryset().get(pk=laudo.pk)
+        return Response(LaudoAihResponseSerializer(laudo).data)
+
+
 class InternacaoViewSet(viewsets.ViewSet):
     def get_permissions(self):
+        if self.action in ["listar_opcoes", "buscar_referencias"]:
+            return [
+                require_any_permission(
+                    "internacao:ler",
+                    "atendimento:ler",
+                    "atendimento:atualizar",
+                    "evolucao:criar",
+                    "prescricao:criar",
+                )()
+            ]
         if self.action in [
             "list",
             "retrieve",
-            "listar_opcoes",
             "listar_ou_criar_cadastro",
-            "buscar_referencias",
             "listar_transferencias",
             "listar_pacientes_transferiveis",
             "listar_altas",
@@ -364,6 +476,16 @@ class InternacaoViewSet(viewsets.ViewSet):
                 "leito__status",
                 "profissional__conselho",
                 "atendimento",
+                "laudo_aih__paciente",
+                "laudo_aih__medico_solicitante__conselho",
+                "laudo_aih__especialidade",
+                "laudo_aih__cid_principal",
+                "laudo_aih__cid_secundario",
+                "laudo_aih__cid_causas_associadas",
+                "laudo_aih__procedimento",
+                "laudo_aih__carater",
+                "laudo_aih__clinica",
+                "laudo_aih__setor_sugerido",
                 "procedimento",
                 "procedencia",
                 "cid_principal",
@@ -510,8 +632,8 @@ class InternacaoViewSet(viewsets.ViewSet):
         if tipo == "procedimento":
             qs = Procedimento.objects.filter(ativo=True).order_by("nome")
             if termo:
-                qs = qs.filter(nome__icontains=termo)
-            return Response([{"id": p.id, "nome": p.nome} for p in qs[:30]])
+                qs = qs.filter(Q(nome__icontains=termo) | Q(codigo__icontains=termo))
+            return Response([{"id": p.id, "codigo": p.codigo, "nome": p.nome} for p in qs[:30]])
         if tipo == "cid":
             qs = CID.objects.order_by("codigo")
             if termo:
@@ -1398,7 +1520,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
             return [require_permission("prescricao:ler")()]
         if self.action == "create":
             return [require_permission("prescricao:criar")()]
-        if self.action in ["update", "partial_update", "cancelar", "suspender_tratamento"]:
+        if self.action in ["update", "partial_update", "cancelar", "cancelar_itens", "suspender_tratamento"]:
             return [require_permission("prescricao:atualizar")()]
         return [require_permission("prescricao:ler")()]
 
@@ -1418,6 +1540,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "itens__monitorizacao",
                 "itens__inalador",
                 "itens__hemocomponente",
+                "itens__cancelado_por_usuario",
                 "internacao__transferencias",
                 "internacao__prescricoes",
             )
@@ -1481,6 +1604,18 @@ class PrescricaoViewSet(viewsets.ViewSet):
         if len(motivo) < 3:
             raise ValidationError({"motivo": "Informe um motivo com ao menos 3 caracteres."})
         presc = PrescricaoService.cancelar_prescricao(int(pk), motivo, request.user)
+        presc = self._get_queryset().get(pk=presc.pk)
+        return Response(PrescricaoResponseSerializer(presc).data)
+
+    @action(detail=True, methods=["post"], url_path="cancelar-itens")
+    def cancelar_itens(self, request, pk=None):
+        item_ids = request.data.get("item_ids")
+        if not isinstance(item_ids, list) or not item_ids:
+            raise ValidationError({"item_ids": "Informe ao menos um item para cancelar."})
+        motivo = (request.data.get("motivo") or "").strip()
+        if len(motivo) < 3:
+            raise ValidationError({"motivo": "Informe um motivo com ao menos 3 caracteres."})
+        presc = PrescricaoService.cancelar_itens(int(pk), item_ids, motivo, request.user)
         presc = self._get_queryset().get(pk=presc.pk)
         return Response(PrescricaoResponseSerializer(presc).data)
 
@@ -1712,7 +1847,16 @@ class PrescricaoViewSet(viewsets.ViewSet):
         )
         inicio_dt = presc.vigencia_inicio if presc and presc.vigencia_inicio else trat.criado_em
         ativo = trat.status == StatusTratamentoAntimicrobiano.ATIVO and trat.suspenso_em is None
+        dia_inicial = TratamentoAntimicrobianoService._extrair_dia_inicial(item_orig)
+        hoje = timezone.localdate()
+        dia_calendario = dia_inicial + max(0, (hoje - trat.data_inicio).days)
+        dia_exibicao = min(trat.duracao_prevista_dias, max(trat.dia_atual, dia_calendario))
+        vencido = TratamentoAntimicrobianoService.esta_vencido(
+            trat, referencia=hoje, dia_inicial=dia_inicial
+        )
+        continuar = bool(ativo and not vencido)
         carta = dict(item_orig.detalhes_json or {}) if item_orig else {}
+        carta["is_antimicrobiano"] = True
         if item_orig and item_orig.horario_inicio and "horario_inicio" not in carta:
             carta["horario_inicio"] = item_orig.horario_inicio
 
@@ -1727,11 +1871,11 @@ class PrescricaoViewSet(viewsets.ViewSet):
             "data_inicio": trat.data_inicio,
             "prescricao_origem_id": presc.id if presc else None,
             "prescricao_inicio_id": trat.prescricao_inicio_id,
-            "dia": min(trat.dia_atual, trat.duracao_prevista_dias),
-            "dia_atual": trat.dia_atual,
+            "dia": dia_exibicao,
+            "dia_atual": dia_exibicao,
             "duracao": trat.duracao_prevista_dias,
             "duracao_prevista_dias": trat.duracao_prevista_dias,
-            "continuar": False,
+            "continuar": continuar,
             "ativo": ativo,
             "status": trat.status,
             "suspenso_em": trat.suspenso_em,

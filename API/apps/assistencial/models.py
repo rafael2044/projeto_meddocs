@@ -460,7 +460,6 @@ class Atendimento(models.Model):
         choices=StatusAtendimento.choices,
         default=StatusAtendimento.AGUARDANDO_TRIAGEM,
     )
-    dados_laudo_aih = models.JSONField(null=True, blank=True)
     senha = models.ForeignKey(
         FilaSenha,
         on_delete=models.SET_NULL,

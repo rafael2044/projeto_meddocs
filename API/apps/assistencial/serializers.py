@@ -619,6 +619,44 @@ class AtendimentoResponseSerializer(serializers.ModelSerializer):
     especialidade = EspecialidadeSerializer(read_only=True)
     agendamento = AgendamentoSerializer(read_only=True)
     senha = FilaSenhaResponseSerializer(read_only=True)
+    laudo_aih = serializers.SerializerMethodField()
+
+    def get_laudo_aih(self, obj):
+        try:
+            laudo = obj.laudo_aih
+        except Exception:
+            return None
+        if not laudo:
+            return None
+        return {
+            "id": laudo.id,
+            "paciente_id": laudo.paciente_id,
+            "atendimento_id": laudo.atendimento_id,
+            "medico_solicitante_id": laudo.medico_solicitante_id,
+            "especialidade_id": laudo.especialidade_id,
+            "cid_principal_id": laudo.cid_principal_id,
+            "cid_secundario_id": laudo.cid_secundario_id,
+            "cid_causas_associadas_id": laudo.cid_causas_associadas_id,
+            "procedimento_id": laudo.procedimento_id,
+            "carater_id": laudo.carater_id,
+            "clinica_id": laudo.clinica_id,
+            "setor_sugerido_id": laudo.setor_sugerido_id,
+            "sinais_sintomas": laudo.sinais_sintomas,
+            "condicoes_justificam": laudo.condicoes_justificam,
+            "resultados_provas": laudo.resultados_provas,
+            "mesmo_estabelecimento_executante": laudo.mesmo_estabelecimento_executante,
+            "status": laudo.status,
+            "motivo_cancelamento": laudo.motivo_cancelamento,
+            "cid_principal": {"id": laudo.cid_principal.id, "codigo": laudo.cid_principal.codigo, "descricao": laudo.cid_principal.descricao} if laudo.cid_principal_id else None,
+            "cid_secundario": {"id": laudo.cid_secundario.id, "codigo": laudo.cid_secundario.codigo, "descricao": laudo.cid_secundario.descricao} if laudo.cid_secundario_id else None,
+            "cid_causas_associadas": {"id": laudo.cid_causas_associadas.id, "codigo": laudo.cid_causas_associadas.codigo, "descricao": laudo.cid_causas_associadas.descricao} if laudo.cid_causas_associadas_id else None,
+            "procedimento": {"id": laudo.procedimento.id, "codigo": laudo.procedimento.codigo, "nome": laudo.procedimento.nome} if laudo.procedimento_id else None,
+            "carater": {"id": laudo.carater.id, "nome": laudo.carater.nome} if laudo.carater_id else None,
+            "clinica": {"id": laudo.clinica.id, "nome": laudo.clinica.nome} if laudo.clinica_id else None,
+            "setor_sugerido": {"id": laudo.setor_sugerido.id, "nome": laudo.setor_sugerido.nome} if laudo.setor_sugerido_id else None,
+            "criado_em": laudo.criado_em,
+            "atualizado_em": laudo.atualizado_em,
+        }
 
     class Meta:
         model = Atendimento
@@ -648,7 +686,7 @@ class AtendimentoResponseSerializer(serializers.ModelSerializer):
             "escala_de_dor",
             "status",
             "valor",
-            "dados_laudo_aih",
+            "laudo_aih",
             "senha_id",
             "cid",
             "exames",
@@ -701,7 +739,6 @@ class AtendimentoUpdateSerializer(serializers.Serializer):
     exames = ExameSolicitadoInputSerializer(many=True, required=False, allow_null=True)
     produtos = ProdutoPrescritoInputSerializer(many=True, required=False, allow_null=True)
     procedimentos = ProcedimentoRealizadoInputSerializer(many=True, required=False, allow_null=True)
-    dados_laudo_aih = serializers.DictField(required=False, allow_null=True)
 
 
 class LaudoExameSerializer(serializers.ModelSerializer):

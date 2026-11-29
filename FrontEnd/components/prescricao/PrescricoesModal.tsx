@@ -25,6 +25,7 @@ import { PrescricaoViewModal } from './PrescricaoViewModal';
 import { AcompanhamentoAntimicrobiano } from './AcompanhamentoAntimicrobiano';
 import { NovaPrescricaoModal } from './NovaPrescricaoModal';
 import { CartaAntimicrobianoViewModal } from './CartaAntimicrobianoViewModal';
+import { CancelarItensPrescricaoModal } from './CancelarItensPrescricaoModal';
 import { FichaHemoterapiaViewModal } from './FichaHemoterapiaViewModal';
 import { ReceituarioPsicotropicoViewModal } from './ReceituarioPsicotropicoViewModal';
 import toast from 'react-hot-toast';
@@ -58,6 +59,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
   const [isNovaPrescricaoOpen, setIsNovaPrescricaoOpen] = useState(false);
   const [dadosParaRepetir, setDadosParaRepetir] = useState<any>(null);
   const [prescricaoParaCancelar, setPrescricaoParaCancelar] = useState<Prescricao | null>(null);
+  const [prescricaoParaCancelarItens, setPrescricaoParaCancelarItens] = useState<Prescricao | null>(null);
   const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [cancelando, setCancelando] = useState(false);
 
@@ -96,7 +98,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
 
   const handleRepetirPrescricao = (prescricao: Prescricao) => {
     // Prepara os itens para o NovaPrescricaoModal
-    const itensFormatados = prescricao.itens.filter(it => !it.tratamento_id).map(it => {
+    const itensFormatados = prescricao.itens.filter(it => !it.cancelado && !it.tratamento_id).map(it => {
       // Garante que detalhes_json seja um objeto
       const detalhes = typeof it.detalhes_json === 'string'
         ? JSON.parse(it.detalhes_json)
@@ -608,22 +610,37 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                             </Can>
                             <Can permission='prescricao:atualizar'>
                               {presc.status === StatusPrescricaoClinica.ATIVA && (
-                                <IconButton
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setPrescricaoParaCancelar(presc);
-                                    setMotivoCancelamento('');
-                                  }}
-                                  color="fg.muted"
-                                  _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' } }}
-                                  rounded="xl"
-                                  title="Cancelar prescrição"
-                                  aria-label="Cancelar prescrição"
-                                >
-                                  <Icon icon="lucide:ban" width={16} height={16} />
-                                </IconButton>
+                                <>
+                                  <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setPrescricaoParaCancelarItens(presc)}
+                                    color="fg.muted"
+                                    _hover={{ color: 'orange.600', bg: { base: 'orange.50', _dark: 'rgba(154, 52, 18, 0.2)' } }}
+                                    rounded="xl"
+                                    title="Cancelar itens da prescrição"
+                                    aria-label="Cancelar itens da prescrição"
+                                  >
+                                    <Icon icon="lucide:list-x" width={16} height={16} />
+                                  </IconButton>
+                                  <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      setPrescricaoParaCancelar(presc);
+                                      setMotivoCancelamento('');
+                                    }}
+                                    color="fg.muted"
+                                    _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' } }}
+                                    rounded="xl"
+                                    title="Cancelar prescrição inteira"
+                                    aria-label="Cancelar prescrição inteira"
+                                  >
+                                    <Icon icon="lucide:ban" width={16} height={16} />
+                                  </IconButton>
+                                </>
                               )}
                             </Can>
                           </HStack>
@@ -659,14 +676,15 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
             setIsPrescricaoViewOpen(false);
 
             // Cadeia sequencial: Antimicrobiano -> Hemoterapia -> Psicotrópico
-            const temAntimicrobiano = currentPresc?.itens?.some(it => {
+            const itensAtivosPresc = (currentPresc?.itens || []).filter(it => !it.cancelado);
+            const temAntimicrobiano = itensAtivosPresc.some(it => {
               const d = typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
-              return !it.continuacao_antimicrobiano && d?.is_antimicrobiano;
+              return d?.is_antimicrobiano;
             });
 
-            const temHemoterapia = currentPresc?.itens?.some(it => it.item_tipo === ItemTipo.HEMOTERAPIA);
+            const temHemoterapia = itensAtivosPresc.some(it => it.item_tipo === ItemTipo.HEMOTERAPIA);
 
-            const temPsicotropico = currentPresc?.itens?.some(it => {
+            const temPsicotropico = itensAtivosPresc.some(it => {
               const d = typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
               return d?.is_psicotropico;
             });
@@ -752,6 +770,18 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
           }}
           initialData={dadosParaRepetir}
           tipo={dadosParaRepetir?.tipo}
+        />
+      )}
+
+      {prescricaoParaCancelarItens && (
+        <CancelarItensPrescricaoModal
+          isOpen
+          prescricao={prescricaoParaCancelarItens}
+          onClose={() => setPrescricaoParaCancelarItens(null)}
+          onSuccess={async () => {
+            await carregarPrescricoes();
+            onSuccess?.();
+          }}
         />
       )}
 

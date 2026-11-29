@@ -20,6 +20,7 @@ interface ReceituarioPsicotropicoProps {
 
 export function ReceituarioPsicotropico({ prescricao, internacao, user }: ReceituarioPsicotropicoProps) {
   const psicotropicos = prescricao.itens.filter(it => {
+    if (it.cancelado) return false;
     const d: any = typeof it.detalhes_json === "string" ? JSON.parse(it.detalhes_json) : (it.detalhes_json || {});
     return d.is_psicotropico;
   });

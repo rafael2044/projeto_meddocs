@@ -26,8 +26,10 @@ from apps.internacao.models import (
     CondicaoAlta,
     Hemocomponente,
     Inalador,
+    InterConsulta,
     Internacao,
     ItemTipoPrescricao,
+    LaudoAih,
     Leito,
     Monitorizacao,
     MovimentacaoBolsaSangue,
@@ -38,9 +40,12 @@ from apps.internacao.models import (
     PrescricaoItem,
     PrescricaoStatus,
     PrescricaoTipo,
+    PrioridadeInterConsulta,
     StatusBolsa,
     StatusDispensacaoPrescricao,
+    StatusInterConsulta,
     StatusInternacao,
+    StatusLaudoAih,
     StatusLeitoPadrao,
     StatusPedidoBolsa,
     StatusTratamentoAntimicrobiano,
@@ -135,15 +140,30 @@ class InternacaoService:
             if acomp_data:
                 vinculo_acomp = cls.validar_opcao_internacao(acomp_data.get("vinculo_id"), "vinculo")
 
+            laudo_aih = None
+            laudo_aih_id = dados.get("laudo_aih_id")
+            if laudo_aih_id:
+                laudo_aih = LaudoAih.objects.select_for_update().filter(id=laudo_aih_id).first()
+                if not laudo_aih:
+                    raise NotFound("Solicitação / Laudo AIH não encontrado.")
+                if laudo_aih.paciente_id != paciente.id:
+                    raise ValidationError({"detail": "O Laudo AIH informado pertence a outro paciente."})
+                if laudo_aih.status != StatusLaudoAih.SOLICITADA:
+                    raise ConflictError("Esta solicitação de internação já foi concluída ou cancelada.")
+                if Internacao.objects.filter(laudo_aih_id=laudo_aih.id).exists():
+                    raise ConflictError("Este Laudo AIH já está vinculado a uma internação.")
+
+            atendimento_id = dados.get("atendimento_id") or (laudo_aih.atendimento_id if laudo_aih else None)
+
             internacao = Internacao.objects.create(
                 num_ficha=cls._gerar_num_ficha(),
                 paciente_id=paciente.id,
                 setor_id=setor.id,
                 leito_id=leito.id,
-                atendimento_id=dados.get("atendimento_id"),
+                atendimento_id=atendimento_id,
                 profissional_id=dados.get("profissional_id") or medico.id,
                 data_internacao=dados.get("data_internacao") or timezone.now(),
-                laudo_aih=dados.get("laudo_aih", False),
+                laudo_aih=laudo_aih,
                 procedimento_id=procedimento_id,
                 procedencia=procedencia,
                 cid_principal_id=cid_id,
@@ -156,6 +176,10 @@ class InternacaoService:
                 motivo_internacao=dados.get("motivo_internacao"),
                 status=StatusInternacao.ATIVA,
             )
+
+            if laudo_aih:
+                laudo_aih.status = StatusLaudoAih.INTERNADA
+                laudo_aih.save(update_fields=["status", "atualizado_em"])
 
             leito.status_id = int(StatusLeitoPadrao.OCUPADO)
             leito.save(update_fields=["status_id", "atualizado_em"])
@@ -261,6 +285,185 @@ class InternacaoService:
             internacao.visitantes.filter(ativo=True).update(ativo=False, data_saida=agora)
 
             return internacao
+
+
+class LaudoAihService:
+    @classmethod
+    def criar_laudo(cls, dados: dict, user: Usuario | None = None) -> LaudoAih:
+        with transaction.atomic():
+            atendimento = None
+            internacao = None
+
+            atendimento_id = dados.get("atendimento_id")
+            internacao_id = dados.get("internacao_id")
+
+            if atendimento_id and internacao_id:
+                raise ValidationError({"detail": "Informe atendimento_id ou internacao_id, não ambos."})
+
+            if atendimento_id:
+                atendimento = Atendimento.objects.select_related("paciente", "profissional", "especialidade", "cid").filter(id=atendimento_id).first()
+                if not atendimento:
+                    raise NotFound("Atendimento não encontrado.")
+
+            if internacao_id:
+                internacao = (
+                    Internacao.objects.select_for_update()
+                    .select_related("paciente", "medico", "profissional", "especialidade", "cid_principal", "procedimento", "carater", "clinica", "setor")
+                    .filter(id=internacao_id)
+                    .first()
+                )
+                if not internacao:
+                    raise NotFound("Internação não encontrada.")
+                if internacao.laudo_aih_id:
+                    raise ConflictError("Esta internação já possui um Laudo AIH vinculado.")
+
+            paciente_id = dados.get("paciente_id")
+            if atendimento:
+                paciente_id = atendimento.paciente_id
+            elif internacao:
+                paciente_id = internacao.paciente_id
+
+            if not paciente_id:
+                raise ValidationError({"detail": "paciente_id é obrigatório."})
+
+            paciente = Paciente.objects.filter(id=paciente_id).first()
+            if not paciente:
+                raise NotFound("Paciente não encontrado.")
+
+            medico_id = dados.get("medico_solicitante_id")
+            if not medico_id and user and getattr(user, "profissional_id", None):
+                medico_id = user.profissional_id
+            if not medico_id and atendimento:
+                medico_id = atendimento.profissional_id
+            if not medico_id and internacao:
+                medico_id = internacao.medico_id or internacao.profissional_id
+            if not medico_id:
+                raise ValidationError({"detail": "Médico solicitante é obrigatório."})
+
+            medico = Profissional.objects.filter(id=medico_id).first()
+            if not medico:
+                raise UnprocessableEntityError("Médico solicitante inválido ou inativo.")
+
+            especialidade_id = dados.get("especialidade_id")
+            if especialidade_id is None and atendimento:
+                especialidade_id = atendimento.especialidade_id
+            elif especialidade_id is None and internacao:
+                especialidade_id = internacao.especialidade_id
+            if especialidade_id and not Especialidade.objects.filter(id=especialidade_id).exists():
+                raise UnprocessableEntityError("Especialidade inválida.")
+
+            cid_principal_id = dados.get("cid_principal_id")
+            if cid_principal_id is None and atendimento:
+                cid_principal_id = atendimento.cid_id
+            elif cid_principal_id is None and internacao:
+                cid_principal_id = internacao.cid_principal_id
+            if cid_principal_id and not CID.objects.filter(id=cid_principal_id).exists():
+                raise UnprocessableEntityError("CID principal inválido.")
+
+            cid_secundario_id = dados.get("cid_secundario_id")
+            if cid_secundario_id and not CID.objects.filter(id=cid_secundario_id).exists():
+                raise UnprocessableEntityError("CID secundário inválido.")
+
+            cid_causas_associadas_id = dados.get("cid_causas_associadas_id")
+            if cid_causas_associadas_id and not CID.objects.filter(id=cid_causas_associadas_id).exists():
+                raise UnprocessableEntityError("CID de causas associadas inválido.")
+
+            mesmo_estabelecimento_executante = bool(dados.get("mesmo_estabelecimento_executante", True))
+
+            procedimento_id = dados.get("procedimento_id")
+            if procedimento_id is None and internacao:
+                procedimento_id = internacao.procedimento_id
+            if procedimento_id and not Procedimento.objects.filter(id=procedimento_id).exists():
+                raise UnprocessableEntityError("Procedimento inválido.")
+
+            carater_id = dados.get("carater_id")
+            if carater_id is None and internacao:
+                carater_id = internacao.carater_id
+            if carater_id:
+                InternacaoService.validar_opcao_internacao(carater_id, "carater")
+
+            clinica_id = dados.get("clinica_id")
+            if clinica_id is None and internacao:
+                clinica_id = internacao.clinica_id
+            if clinica_id:
+                InternacaoService.validar_opcao_internacao(clinica_id, "clinica")
+
+            setor_sugerido_id = dados.get("setor_sugerido_id")
+            if setor_sugerido_id is None and internacao:
+                setor_sugerido_id = internacao.setor_id
+            if setor_sugerido_id and not Setor.objects.filter(id=setor_sugerido_id, ativo=True, possui_leitos=True).exists():
+                raise UnprocessableEntityError("Setor sugerido inválido, inativo ou sem permissão para leitos.")
+
+            # Se já existe laudo para este atendimento, atualiza se ainda não internado
+            if atendimento:
+                existente = LaudoAih.objects.select_for_update().filter(atendimento_id=atendimento.id).first()
+                if existente:
+                    if existente.status == StatusLaudoAih.INTERNADA:
+                        raise ConflictError("Este atendimento já possui um Laudo AIH vinculado a uma internação.")
+                    existente.medico_solicitante_id = medico.id
+                    existente.especialidade_id = especialidade_id
+                    existente.cid_principal_id = cid_principal_id
+                    existente.cid_secundario_id = cid_secundario_id
+                    existente.cid_causas_associadas_id = cid_causas_associadas_id
+                    existente.procedimento_id = procedimento_id
+                    existente.carater_id = carater_id
+                    existente.clinica_id = clinica_id
+                    existente.setor_sugerido_id = setor_sugerido_id
+                    existente.sinais_sintomas = dados["sinais_sintomas"]
+                    existente.condicoes_justificam = dados["condicoes_justificam"]
+                    existente.resultados_provas = dados.get("resultados_provas")
+                    existente.mesmo_estabelecimento_executante = mesmo_estabelecimento_executante
+                    existente.status = StatusLaudoAih.SOLICITADA
+                    existente.motivo_cancelamento = None
+                    existente.save()
+                    return existente
+
+            status_inicial = StatusLaudoAih.INTERNADA if internacao else StatusLaudoAih.SOLICITADA
+
+            laudo = LaudoAih.objects.create(
+                paciente_id=paciente.id,
+                atendimento_id=atendimento.id if atendimento else None,
+                medico_solicitante_id=medico.id,
+                especialidade_id=especialidade_id,
+                cid_principal_id=cid_principal_id,
+                cid_secundario_id=cid_secundario_id,
+                cid_causas_associadas_id=cid_causas_associadas_id,
+                procedimento_id=procedimento_id,
+                carater_id=carater_id,
+                clinica_id=clinica_id,
+                setor_sugerido_id=setor_sugerido_id,
+                sinais_sintomas=dados["sinais_sintomas"],
+                condicoes_justificam=dados["condicoes_justificam"],
+                resultados_provas=dados.get("resultados_provas"),
+                mesmo_estabelecimento_executante=mesmo_estabelecimento_executante,
+                status=status_inicial,
+            )
+
+            if internacao:
+                internacao.laudo_aih = laudo
+                update_fields = ["laudo_aih", "atualizado_em"]
+                if not internacao.cid_principal_id and cid_principal_id:
+                    internacao.cid_principal_id = cid_principal_id
+                    update_fields.append("cid_principal_id")
+                if not internacao.procedimento_id and procedimento_id:
+                    internacao.procedimento_id = procedimento_id
+                    update_fields.append("procedimento_id")
+                internacao.save(update_fields=update_fields)
+
+            return laudo
+
+    @classmethod
+    def cancelar_solicitacao(cls, laudo_id: int, motivo: str) -> LaudoAih:
+        with transaction.atomic():
+            laudo = LaudoAih.objects.select_for_update().filter(id=laudo_id).first()
+            if not laudo:
+                raise NotFound("Solicitação / Laudo AIH não encontrado.")
+            if laudo.status != StatusLaudoAih.SOLICITADA:
+                raise ConflictError("Apenas solicitações pendentes podem ser canceladas.")
+            laudo.status = StatusLaudoAih.CANCELADA
+            laudo.motivo_cancelamento = motivo.strip()
+            laudo.save(update_fields=["status", "motivo_cancelamento", "atualizado_em"])
+            return laudo
 
 
 # ==========================================
@@ -733,7 +936,18 @@ class PrescricaoService:
                                     "Tratamento antimicrobiano encerrado automaticamente: prazo previsto concluído."
                                 )
                             continuacao_atb = True
-                            novo_dia = dia_tratamento or (tratamento_obj.dia_atual + 1)
+                            item_orig_trat = (
+                                PrescricaoItem.objects.filter(tratamento_id=tratamento_obj.id)
+                                .only("id", "tratamento_id", "dia_tratamento", "detalhes_json")
+                                .order_by("id")
+                                .first()
+                            )
+                            dia_ini_trat = TratamentoAntimicrobianoService._extrair_dia_inicial(item_orig_trat)
+                            dia_calendario = dia_ini_trat + max(0, (vig_inicio.date() - tratamento_obj.data_inicio).days)
+                            novo_dia = dia_tratamento or min(
+                                tratamento_obj.duracao_prevista_dias,
+                                max(tratamento_obj.dia_atual, dia_calendario),
+                            )
                             dia_tratamento = novo_dia
                             tratamento_obj.dia_atual = novo_dia
                             tratamento_obj.save(update_fields=["dia_atual", "atualizado_em"])
@@ -787,6 +1001,34 @@ class PrescricaoService:
                     horario_inicio=item_data.get("horario_inicio"),
                     detalhes_json=detalhes,
                 )
+
+                # Cria registro de InterConsulta vinculado à prescrição quando solicitado
+                if item_tipo == ItemTipoPrescricao.INTER_CONSULTA and item_data.get("especialidade_id"):
+                    tipo_ic = str(detalhes.get("tipo_interconsulta") or detalhes.get("prioridade") or "").upper()
+                    prioridade_ic = (
+                        PrioridadeInterConsulta.EMERGENCIA
+                        if tipo_ic == "EMERGENCIA"
+                        else PrioridadeInterConsulta.URGENTE
+                        if tipo_ic == "URGENTE"
+                        else PrioridadeInterConsulta.ROTINA
+                    )
+                    motivo_ic = (
+                        detalhes.get("orientacao_original")
+                        or detalhes.get("motivo")
+                        or detalhes.get("observacao")
+                        or f"Interconsulta solicitada na prescrição #{prescricao.id}."
+                    )
+                    InterConsulta.objects.create(
+                        internacao=internacao,
+                        prescricao=prescricao,
+                        especialidade_solicitada_id=item_data["especialidade_id"],
+                        profissional_solicitante_id=profissional_id,
+                        prioridade=prioridade_ic,
+                        motivo=str(motivo_ic).strip(),
+                        hipotese_diagnostica=detalhes.get("hipotese_diagnostica") or None,
+                        status=StatusInterConsulta.PENDENTE,
+                    )
+                    continue
 
                 # Coleta de itens de estoque para geração automática do PedidoEstoque (PRESC-... / PED-...)
                 if item_tipo == ItemTipoPrescricao.HEMOTERAPIA and item_data.get("hemocomponente_id"):
@@ -1013,20 +1255,185 @@ class PrescricaoService:
             if prescricao.status == PrescricaoStatus.CANCELADA:
                 raise ValidationError({"detail": "Prescrição já está cancelada."})
 
+            agora = timezone.now()
             prescricao.status = PrescricaoStatus.CANCELADA
-            prescricao.cancelada_em = timezone.now()
+            prescricao.cancelada_em = agora
             prescricao.motivo_cancelamento = motivo
             prescricao.save(update_fields=["status", "cancelada_em", "motivo_cancelamento", "atualizado_em"])
 
             PedidoEstoque.objects.filter(
                 prescricao_id=prescricao.id,
                 status=StatusPedido.PENDENTE,
-            ).update(status=StatusPedido.CANCELADO, atualizado_em=timezone.now())
+            ).update(status=StatusPedido.CANCELADO, atualizado_em=agora)
 
             PedidoBolsaSangue.objects.filter(
                 prescricao_id=prescricao.id,
                 status=StatusPedidoBolsa.PENDENTE,
             ).update(status=StatusPedidoBolsa.CANCELADO)
+
+            # Suspende automaticamente apenas tratamentos antimicrobianos iniciados por esta prescrição
+            TratamentoAntimicrobiano.objects.filter(
+                prescricao_inicio_id=prescricao.id,
+                status=StatusTratamentoAntimicrobiano.ATIVO,
+            ).update(
+                status=StatusTratamentoAntimicrobiano.SUSPENSO,
+                suspenso_em=agora,
+                suspenso_por_usuario=usuario,
+                motivo_suspensao=f"Suspensão automática: prescrição #{prescricao.id} cancelada ({motivo}).",
+                atualizado_em=agora,
+            )
+
+            # Cancela automaticamente inter-consultas solicitadas por esta prescrição
+            InterConsulta.objects.filter(
+                prescricao_id=prescricao.id,
+                status__in=[StatusInterConsulta.PENDENTE, StatusInterConsulta.EM_ATENDIMENTO],
+            ).update(
+                status=StatusInterConsulta.CANCELADA,
+                atualizado_em=agora,
+            )
+
+            return prescricao
+
+    @classmethod
+    def cancelar_itens(
+        cls,
+        prescricao_id: int,
+        item_ids: list[int],
+        motivo: str,
+        usuario: Usuario,
+    ) -> Prescricao:
+        from apps.estoque.models import PedidoEstoqueItem
+
+        with transaction.atomic():
+            prescricao = (
+                Prescricao.objects.select_for_update()
+                .select_related("internacao")
+                .filter(id=prescricao_id)
+                .first()
+            )
+            if not prescricao:
+                raise NotFound("Prescrição não encontrada.")
+            if prescricao.status != PrescricaoStatus.ATIVA:
+                raise ValidationError({"detail": "Apenas itens de prescrições ativas podem ser cancelados."})
+            if prescricao.internacao and prescricao.internacao.status != StatusInternacao.ATIVA:
+                raise ValidationError({"detail": "A internação não está mais ativa."})
+
+            ids_limpos = list({int(i) for i in item_ids if i is not None})
+            if not ids_limpos:
+                raise ValidationError({"item_ids": "Selecione ao menos um item para cancelar."})
+
+            itens = list(
+                PrescricaoItem.objects.select_for_update()
+                .filter(id__in=ids_limpos, prescricao_id=prescricao.id, cancelado=False)
+            )
+            if not itens:
+                raise ValidationError({"detail": "Nenhum item ativo encontrado para cancelamento."})
+
+            agora = timezone.now()
+            motivo_limpo = motivo.strip()
+
+            tratamentos_ids: set[int] = set()
+            produtos_ids: set[int] = set()
+            hemo_ids: set[int] = set()
+            especialidades_ic_ids: set[int] = set()
+
+            for item in itens:
+                item.cancelado = True
+                item.cancelado_em = agora
+                item.cancelado_por_usuario = usuario
+                item.motivo_cancelamento = motivo_limpo
+                if item.tratamento_id:
+                    tratamentos_ids.add(item.tratamento_id)
+                if item.produto_id:
+                    produtos_ids.add(item.produto_id)
+                if item.item_tipo == ItemTipoPrescricao.HEMOTERAPIA and item.hemocomponente_id:
+                    hemo_ids.add(item.hemocomponente_id)
+                if item.item_tipo == ItemTipoPrescricao.INTER_CONSULTA and item.especialidade_id:
+                    especialidades_ic_ids.add(item.especialidade_id)
+
+            PrescricaoItem.objects.bulk_update(
+                itens,
+                ["cancelado", "cancelado_em", "cancelado_por_usuario", "motivo_cancelamento"],
+            )
+
+            # 1. Antimicrobiano: suspende apenas se o tratamento foi iniciado nesta mesma prescrição
+            if tratamentos_ids:
+                TratamentoAntimicrobiano.objects.filter(
+                    id__in=tratamentos_ids,
+                    prescricao_inicio_id=prescricao.id,
+                    status=StatusTratamentoAntimicrobiano.ATIVO,
+                ).update(
+                    status=StatusTratamentoAntimicrobiano.SUSPENSO,
+                    suspenso_em=agora,
+                    suspenso_por_usuario=usuario,
+                    motivo_suspensao=f"Suspensão automática: item cancelado na prescrição #{prescricao.id} ({motivo_limpo}).",
+                    atualizado_em=agora,
+                )
+
+            # 2. PedidoEstoque PENDENTE: remove itens pendentes dos produtos cancelados (se não houver outro item ativo do mesmo produto)
+            if produtos_ids:
+                produtos_ainda_ativos = set(
+                    PrescricaoItem.objects.filter(
+                        prescricao_id=prescricao.id,
+                        cancelado=False,
+                        produto_id__in=produtos_ids,
+                    ).values_list("produto_id", flat=True)
+                )
+                produtos_remover = produtos_ids - produtos_ainda_ativos
+                if produtos_remover:
+                    pedidos_pendentes = list(
+                        PedidoEstoque.objects.select_for_update().filter(
+                            prescricao_id=prescricao.id,
+                            status=StatusPedido.PENDENTE,
+                        )
+                    )
+                    for ped in pedidos_pendentes:
+                        PedidoEstoqueItem.objects.filter(
+                            pedido_id=ped.id,
+                            produto_id__in=produtos_remover,
+                        ).delete()
+                        if not PedidoEstoqueItem.objects.filter(pedido_id=ped.id).exists():
+                            ped.status = StatusPedido.CANCELADO
+                            ped.atualizado_em = agora
+                            ped.save(update_fields=["status", "atualizado_em"])
+
+            # 3. Hemoterapia / PedidoBolsaSangue PENDENTE
+            if hemo_ids:
+                hemo_ainda_ativos = set(
+                    PrescricaoItem.objects.filter(
+                        prescricao_id=prescricao.id,
+                        cancelado=False,
+                        item_tipo=ItemTipoPrescricao.HEMOTERAPIA,
+                        hemocomponente_id__in=hemo_ids,
+                    ).values_list("hemocomponente_id", flat=True)
+                )
+                hemo_remover = hemo_ids - hemo_ainda_ativos
+                if hemo_remover:
+                    pedidos_sangue = list(
+                        PedidoBolsaSangue.objects.select_for_update().filter(
+                            prescricao_id=prescricao.id,
+                            status=StatusPedidoBolsa.PENDENTE,
+                        )
+                    )
+                    for ped_s in pedidos_sangue:
+                        PedidoBolsaSangueItem.objects.filter(
+                            pedido_id=ped_s.id,
+                            hemocomponente_id__in=hemo_remover,
+                        ).delete()
+                        if not PedidoBolsaSangueItem.objects.filter(pedido_id=ped_s.id).exists():
+                            ped_s.status = StatusPedidoBolsa.CANCELADO
+                            ped_s.save(update_fields=["status"])
+
+            # 4. Inter-consulta vinculada à prescrição
+            if especialidades_ic_ids:
+                InterConsulta.objects.filter(
+                    prescricao_id=prescricao.id,
+                    especialidade_solicitada_id__in=especialidades_ic_ids,
+                    status__in=[StatusInterConsulta.PENDENTE, StatusInterConsulta.EM_ATENDIMENTO],
+                ).update(
+                    status=StatusInterConsulta.CANCELADA,
+                    atualizado_em=agora,
+                )
 
             return prescricao
 
@@ -1050,6 +1457,7 @@ class PrescricaoService:
             )
             .filter(
                 prescricao_id=prescricao.id,
+                cancelado=False,
                 item_tipo__in=[
                     ItemTipoPrescricao.MEDICACAO,
                     ItemTipoPrescricao.SORO,

@@ -25,11 +25,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
 import { internacaoService } from '@/services/internacaoService';
+import { laudoAihService } from '@/services/laudoAihService';
 import { StatusInternacao, type Internacao } from '@/types/internacao/internacao';
+import type { LaudoAih } from '@/types/internacao/laudoAih';
 import { StatusLeito, type Leito } from '@/types/internacao/leito';
 import type { Setor } from '@/types/estoque/estoque';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { QuadroListagens, type SituacaoLeito } from './QuadroListagens';
+import { SolicitacoesInternacaoAba } from './SolicitacoesInternacaoAba';
 
 const NovaInternacaoModal = dynamic(() =>
   import('@/components/internacao/NovaInternacaoModal').then(
@@ -88,6 +91,7 @@ export default function QuadroInternacoesPage() {
 
 const abasQuadro = [
   { chave: 'internacoes', rotulo: 'Internações', icone: 'lucide:hospital' },
+  { chave: 'solicitacoes', rotulo: 'Solicitações de Internação', icone: 'lucide:clipboard-plus' },
   { chave: 'transferencias', rotulo: 'Transferências', icone: 'lucide:arrow-left-right' },
   { chave: 'altas', rotulo: 'Altas', icone: 'lucide:log-out' },
   { chave: 'leitos', rotulo: 'Leitos', icone: 'lucide:bed-double' },
@@ -103,6 +107,21 @@ function Quadro() {
   const [transferenciaAberta, setTransferenciaAberta] = useState(false);
   const [isNovaInternacaoModalOpen, setIsNovaInternacaoModalOpen] =
     useState(false);
+  const [solicitacaoParaInternar, setSolicitacaoParaInternar] = useState<LaudoAih | null>(null);
+  const [totalSolicitacoesPendentes, setTotalSolicitacoesPendentes] = useState(0);
+
+  useEffect(() => {
+    let ativo = true;
+    laudoAihService
+      .listar({ status: 'SOLICITADA', limit: 1 })
+      .then((res) => {
+        if (ativo) setTotalSolicitacoesPendentes(res.total || 0);
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [revisao]);
 
   function focarAba(destino: AbaQuadro) {
     setAba(destino);
@@ -301,6 +320,19 @@ function Quadro() {
               >
                 <Icon icon={icone} width={16} height={16} aria-hidden="true" />
                 {rotulo}
+                {chave === 'solicitacoes' && totalSolicitacoesPendentes > 0 && (
+                  <Badge
+                    colorPalette="amber"
+                    variant="solid"
+                    rounded="full"
+                    px={2}
+                    py={0.5}
+                    fontSize="10px"
+                    lineHeight={1.2}
+                  >
+                    {totalSolicitacoesPendentes}
+                  </Badge>
+                )}
               </chakra.button>
             );
           })}
@@ -322,6 +354,15 @@ function Quadro() {
           {aba === chave &&
             (chave === 'internacoes' ? (
               <Enfermarias key={revisao} enfermariaId={enfermariaId} selecionar={setEnfermariaId} />
+            ) : chave === 'solicitacoes' ? (
+              <SolicitacoesInternacaoAba
+                revisao={revisao}
+                onConcluirInternacao={(sol) => {
+                  setSolicitacaoParaInternar(sol);
+                  setIsNovaInternacaoModalOpen(true);
+                }}
+                onAtualizado={() => setRevisao((valor) => valor + 1)}
+              />
             ) : (
               <QuadroListagens
                 aba={chave}
@@ -337,10 +378,14 @@ function Quadro() {
       ))}
 
       <Can permissions={['internacao:criar']}>
-        {aba === 'internacoes' && isNovaInternacaoModalOpen && (
+        {isNovaInternacaoModalOpen && (
           <NovaInternacaoModal
             isOpen
-            onClose={() => setIsNovaInternacaoModalOpen(false)}
+            solicitacaoAih={solicitacaoParaInternar}
+            onClose={() => {
+              setIsNovaInternacaoModalOpen(false);
+              setSolicitacaoParaInternar(null);
+            }}
             onSuccess={() => setRevisao((valor) => valor + 1)}
           />
         )}

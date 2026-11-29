@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Internacao, StatusInternacao } from '@/types/internacao/internacao';
 import { maskCPF } from '@/utils/masks';
 import { Icon } from '@iconify/react';
@@ -18,6 +20,10 @@ import {
     chakra,
 } from '@chakra-ui/react';
 
+const LaudoAihViewModal = dynamic(() =>
+    import('@/components/atendimento/LaudoAihViewModal').then((m) => m.LaudoAihViewModal),
+);
+
 interface InternacaoViewModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -25,6 +31,8 @@ interface InternacaoViewModalProps {
 }
 
 export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoViewModalProps) {
+    const [isAihOpen, setIsAihOpen] = useState(false);
+
     if (!isOpen || !internacao) return null;
 
     const formatarDataHora = (dataHoraStr?: string) => {
@@ -243,9 +251,25 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
 
                         {/* Dados da admissão */}
                         <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>
-                            <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
-                                Dados da admissão
-                            </Heading>
+                            <Flex justify="space-between" align="center" gap={2} flexWrap="wrap">
+                                <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
+                                    Dados da admissão
+                                </Heading>
+                                {internacao.laudo_aih_id && (
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        colorPalette="blue"
+                                        variant="subtle"
+                                        rounded="lg"
+                                        gap={1.5}
+                                        onClick={() => setIsAihOpen(true)}
+                                    >
+                                        <Icon icon="lucide:file-text" width={14} height={14} />
+                                        Visualizar / Imprimir Laudo AIH
+                                    </Button>
+                                )}
+                            </Flex>
                             <chakra.dl
                                 display="grid"
                                 gap={3}
@@ -254,7 +278,7 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                 m={0}
                             >
                                 {[
-                                    ['Laudo AIH', internacao.laudo_aih == null ? null : internacao.laudo_aih ? 'Sim' : 'Não'],
+                                    ['Laudo AIH', internacao.laudo_aih_id ? `Registrado (#${internacao.laudo_aih_id})` : 'Pendente'],
                                     ['Procedimento', internacao.procedimento?.nome],
                                     ['Procedência', internacao.procedencia?.nome],
                                     ['Diagnóstico principal (CID)', internacao.cid_principal && `${internacao.cid_principal.codigo} - ${internacao.cid_principal.descricao}`],
@@ -500,6 +524,14 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                     </Button>
                 </Flex>
             </Flex>
+            {isAihOpen && internacao.laudo_aih_id && (
+                <LaudoAihViewModal
+                    isOpen
+                    laudo={internacao.laudo_aih}
+                    laudoId={internacao.laudo_aih_id}
+                    onClose={() => setIsAihOpen(false)}
+                />
+            )}
         </Flex>
     );
 }

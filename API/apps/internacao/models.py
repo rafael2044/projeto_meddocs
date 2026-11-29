@@ -31,6 +31,12 @@ class StatusInternacao(models.TextChoices):
     EVASAO = "EVASAO", "EVASAO"
 
 
+class StatusLaudoAih(models.TextChoices):
+    SOLICITADA = "SOLICITADA", "SOLICITADA"
+    INTERNADA = "INTERNADA", "INTERNADA"
+    CANCELADA = "CANCELADA", "CANCELADA"
+
+
 class CondicaoAlta(models.TextChoices):
     CURADO = "CURADO", "CURADO"
     MELHORADO = "MELHORADO", "MELHORADO"
@@ -335,6 +341,110 @@ class OpcaoInternacao(models.Model):
         ]
 
 
+class LaudoAih(models.Model):
+    paciente = models.ForeignKey(
+        "assistencial.Paciente",
+        on_delete=models.CASCADE,
+        db_column="paciente_id",
+        related_name="laudos_aih",
+    )
+    atendimento = models.OneToOneField(
+        "assistencial.Atendimento",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="atendimento_id",
+        related_name="laudo_aih",
+    )
+    medico_solicitante = models.ForeignKey(
+        "accounts.Profissional",
+        on_delete=models.RESTRICT,
+        db_column="medico_solicitante_id",
+        related_name="laudos_aih_solicitados",
+    )
+    especialidade = models.ForeignKey(
+        "accounts.Especialidade",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="especialidade_id",
+        related_name="laudos_aih",
+    )
+    cid_principal = models.ForeignKey(
+        "assistencial.CID",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="cid_principal_id",
+        related_name="+",
+    )
+    cid_secundario = models.ForeignKey(
+        "assistencial.CID",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="cid_secundario_id",
+        related_name="+",
+    )
+    cid_causas_associadas = models.ForeignKey(
+        "assistencial.CID",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="cid_causas_associadas_id",
+        related_name="+",
+    )
+    procedimento = models.ForeignKey(
+        "assistencial.Procedimento",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="procedimento_id",
+        related_name="+",
+    )
+    carater = models.ForeignKey(
+        OpcaoInternacao,
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="carater_id",
+        related_name="+",
+    )
+    clinica = models.ForeignKey(
+        OpcaoInternacao,
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="clinica_id",
+        related_name="+",
+    )
+    setor_sugerido = models.ForeignKey(
+        "accounts.Setor",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="setor_sugerido_id",
+        related_name="laudos_aih_sugeridos",
+    )
+    sinais_sintomas = models.TextField()
+    condicoes_justificam = models.TextField()
+    resultados_provas = models.TextField(null=True, blank=True)
+    mesmo_estabelecimento_executante = models.BooleanField(default=True)
+    status = models.CharField(
+        max_length=20,
+        choices=StatusLaudoAih.choices,
+        default=StatusLaudoAih.SOLICITADA,
+        db_index=True,
+    )
+    motivo_cancelamento = models.TextField(null=True, blank=True)
+    criado_em = models.DateTimeField(default=timezone.now)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "laudos_aih"
+        ordering = ["-criado_em", "-id"]
+
+
 class Internacao(models.Model):
     num_ficha = models.IntegerField(unique=True, db_index=True)
     paciente = models.ForeignKey(
@@ -372,7 +482,14 @@ class Internacao(models.Model):
         related_name="internacoes",
     )
     data_internacao = models.DateTimeField(default=timezone.now)
-    laudo_aih = models.BooleanField(null=True, blank=True)
+    laudo_aih = models.OneToOneField(
+        LaudoAih,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="laudo_aih_id",
+        related_name="internacao",
+    )
     procedimento = models.ForeignKey(
         "assistencial.Procedimento",
         on_delete=models.RESTRICT,
@@ -1392,6 +1509,17 @@ class PrescricaoItem(models.Model):
     item_nome = models.CharField(max_length=255)
     horario_inicio = models.CharField(max_length=10, null=True, blank=True)
     detalhes_json = models.JSONField(null=True, blank=True)
+    cancelado = models.BooleanField(default=False, db_index=True)
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+    cancelado_por_usuario = models.ForeignKey(
+        "accounts.Usuario",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="cancelado_por_usuario_id",
+        related_name="+",
+    )
+    motivo_cancelamento = models.TextField(null=True, blank=True)
     criado_em = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -1407,6 +1535,15 @@ class InterConsulta(models.Model):
         Internacao,
         on_delete=models.CASCADE,
         db_column="internacao_id",
+        related_name="inter_consultas",
+        db_index=True,
+    )
+    prescricao = models.ForeignKey(
+        Prescricao,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="prescricao_id",
         related_name="inter_consultas",
         db_index=True,
     )

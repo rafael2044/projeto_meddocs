@@ -49,5 +49,13 @@ export const prescricaoService = {
   cancelar: async (id: number, motivo: string): Promise<Prescricao> => {
     const response = await api.post(`/api/v1/prescricoes/${id}/cancelar`, { motivo });
     return response.data;
+  },
+
+  cancelarItens: async (id: number, item_ids: number[], motivo: string): Promise<Prescricao> => {
+    const response = await api.post(`/api/v1/prescricoes/${id}/cancelar-itens`, {
+      item_ids,
+      motivo,
+    });
+    return response.data;
   }
 };

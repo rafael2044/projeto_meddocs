@@ -60,6 +60,7 @@ export interface AltaQuadro extends InternacaoQuadro {
 }
 
 import { Paciente } from "@/types/assistencial/paciente";
+import type { LaudoAih } from "./laudoAih";
 
 type ReferenciaAdmissao = { id: number; nome: string };
 
@@ -91,7 +92,7 @@ export interface InternacaoAcompanhantes extends InternacaoTransferivel {
 }
 
 export interface DadosAdmissao {
-    laudo_aih?: boolean | null;
+    laudo_aih_id?: number | null;
     data_internacao?: string;
     procedimento_id?: number | null;
     procedencia_id?: number | null;
@@ -107,6 +108,7 @@ export interface DadosAdmissao {
 }
 
 export interface Internacao extends DadosAdmissao {
+    laudo_aih?: LaudoAih | null;
     procedimento?: ReferenciaAdmissao | null;
     procedencia?: ReferenciaAdmissao | null;
     carater?: ReferenciaAdmissao | null;

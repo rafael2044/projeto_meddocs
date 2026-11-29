@@ -34,6 +34,7 @@ from apps.internacao.models import (
     Internacao,
     ItemBalancoHidrico,
     ItemTipoPrescricao,
+    LaudoAih,
     Leito,
     ModeloEvolucao,
     ModeloPrescricao,
@@ -54,6 +55,7 @@ from apps.internacao.models import (
     StatusBolsa,
     StatusInterConsulta,
     StatusInternacao,
+    StatusLaudoAih,
     StatusLeito,
     StatusLeitoPadrao,
     StatusPedidoBolsa,
@@ -486,8 +488,116 @@ def calcular_info_prescricao_internacao(internacao: Internacao) -> dict:
     }
 
 
+class ProcedimentoResumoSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    codigo = serializers.CharField(read_only=True)
+    nome = serializers.CharField(read_only=True)
+
+
+class LaudoAihResponseSerializer(serializers.ModelSerializer):
+    paciente_id = serializers.IntegerField(read_only=True)
+    atendimento_id = serializers.IntegerField(read_only=True, allow_null=True)
+    medico_solicitante_id = serializers.IntegerField(read_only=True)
+    especialidade_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cid_principal_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cid_secundario_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cid_causas_associadas_id = serializers.IntegerField(read_only=True, allow_null=True)
+    procedimento_id = serializers.IntegerField(read_only=True, allow_null=True)
+    carater_id = serializers.IntegerField(read_only=True, allow_null=True)
+    clinica_id = serializers.IntegerField(read_only=True, allow_null=True)
+    setor_sugerido_id = serializers.IntegerField(read_only=True, allow_null=True)
+    internacao_id = serializers.SerializerMethodField()
+
+    paciente = PacienteSerializer(read_only=True)
+    medico_solicitante = ProfissionalSerializer(read_only=True)
+    especialidade = EspecialidadeSerializer(read_only=True)
+    cid_principal = CIDSerializer(read_only=True)
+    cid_secundario = CIDSerializer(read_only=True)
+    cid_causas_associadas = CIDSerializer(read_only=True)
+    procedimento = ProcedimentoResumoSerializer(read_only=True)
+    carater = ReferenciaNomeSerializer(read_only=True)
+    clinica = ReferenciaNomeSerializer(read_only=True)
+    setor_sugerido = SetorListagemSerializer(read_only=True)
+    estabelecimento = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LaudoAih
+        fields = [
+            "id",
+            "paciente_id",
+            "atendimento_id",
+            "internacao_id",
+            "medico_solicitante_id",
+            "especialidade_id",
+            "cid_principal_id",
+            "cid_secundario_id",
+            "cid_causas_associadas_id",
+            "procedimento_id",
+            "carater_id",
+            "clinica_id",
+            "setor_sugerido_id",
+            "sinais_sintomas",
+            "condicoes_justificam",
+            "resultados_provas",
+            "mesmo_estabelecimento_executante",
+            "status",
+            "motivo_cancelamento",
+            "paciente",
+            "medico_solicitante",
+            "especialidade",
+            "cid_principal",
+            "cid_secundario",
+            "cid_causas_associadas",
+            "procedimento",
+            "carater",
+            "clinica",
+            "setor_sugerido",
+            "estabelecimento",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+    def get_internacao_id(self, obj):
+        try:
+            return obj.internacao.id if obj.internacao else None
+        except Exception:
+            return None
+
+    def get_estabelecimento(self, obj):
+        from apps.core.services import ConfiguracaoClinicaService
+
+        dados = ConfiguracaoClinicaService.obter()
+        nome = (dados.get("nome_fantasia") or dados.get("razao_social") or "").strip()
+        cnes = (dados.get("cnes") or "").strip()
+        return {"nome": nome, "cnes": cnes}
+
+
+class LaudoAihCreateSerializer(serializers.Serializer):
+    paciente_id = serializers.IntegerField(required=False, allow_null=True)
+    atendimento_id = serializers.IntegerField(required=False, allow_null=True)
+    internacao_id = serializers.IntegerField(required=False, allow_null=True)
+    medico_solicitante_id = serializers.IntegerField(required=False, allow_null=True)
+    especialidade_id = serializers.IntegerField(required=False, allow_null=True)
+    cid_principal_id = serializers.IntegerField(required=False, allow_null=True)
+    cid_secundario_id = serializers.IntegerField(required=False, allow_null=True)
+    cid_causas_associadas_id = serializers.IntegerField(required=False, allow_null=True)
+    procedimento_id = serializers.IntegerField(required=False, allow_null=True)
+    carater_id = serializers.IntegerField(required=False, allow_null=True)
+    clinica_id = serializers.IntegerField(required=False, allow_null=True)
+    setor_sugerido_id = serializers.IntegerField(required=False, allow_null=True)
+    sinais_sintomas = serializers.CharField(allow_blank=False, trim_whitespace=True)
+    condicoes_justificam = serializers.CharField(allow_blank=False, trim_whitespace=True)
+    resultados_provas = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    mesmo_estabelecimento_executante = serializers.BooleanField(required=False, default=True)
+
+
+class LaudoAihCancelarSerializer(serializers.Serializer):
+    motivo_cancelamento = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
+
+
 class InternacaoListagemSerializer(serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
+    laudo_aih_id = serializers.IntegerField(read_only=True, allow_null=True)
     quant_dias = serializers.IntegerField(read_only=True)
     paciente = PacienteListagemSerializer(read_only=True)
     setor = SetorListagemSerializer(read_only=True)
@@ -503,6 +613,7 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
             "id",
             "num_ficha",
             "paciente_id",
+            "laudo_aih_id",
             "data_internacao",
             "data_alta",
             "quant_dias",
@@ -542,6 +653,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
     leito_id = serializers.IntegerField(read_only=True)
     atendimento_id = serializers.IntegerField(read_only=True, allow_null=True)
     profissional_id = serializers.IntegerField(read_only=True, allow_null=True)
+    laudo_aih_id = serializers.IntegerField(read_only=True, allow_null=True)
     procedimento_id = serializers.IntegerField(read_only=True, allow_null=True)
     procedencia_id = serializers.IntegerField(read_only=True, allow_null=True)
     cid_principal_id = serializers.IntegerField(read_only=True, allow_null=True)
@@ -565,6 +677,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
     leito = LeitoResponseSerializer(read_only=True)
     profissional = ProfissionalSerializer(read_only=True)
     atendimento = AtendimentoResponseSerializer(read_only=True)
+    laudo_aih = LaudoAihResponseSerializer(read_only=True)
     transferencias = TransferenciaLeitoResponseSerializer(many=True, read_only=True)
 
     status_prescricao = serializers.SerializerMethodField()
@@ -582,6 +695,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
             "leito_id",
             "atendimento_id",
             "profissional_id",
+            "laudo_aih_id",
             "laudo_aih",
             "procedimento_id",
             "procedencia_id",
@@ -644,7 +758,7 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
 
 class InternacaoCreateSerializer(serializers.Serializer):
     data_internacao = serializers.DateTimeField(required=False)
-    laudo_aih = serializers.BooleanField(default=False)
+    laudo_aih_id = serializers.IntegerField(required=False, allow_null=True)
     procedimento_id = serializers.IntegerField(required=False, allow_null=True)
     procedencia_id = serializers.IntegerField()
     cid_principal_id = serializers.IntegerField(required=False, allow_null=True)
@@ -1334,6 +1448,8 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
     monitorizacao_id = serializers.IntegerField(read_only=True, allow_null=True)
     inalador_id = serializers.IntegerField(read_only=True, allow_null=True)
     hemocomponente_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cancelado_por_usuario_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cancelado_por_nome = serializers.SerializerMethodField()
 
     produto = ReferenciaNomeSerializer(read_only=True)
     exame = ReferenciaNomeSerializer(read_only=True)
@@ -1363,6 +1479,11 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
             "item_nome",
             "horario_inicio",
             "detalhes_json",
+            "cancelado",
+            "cancelado_em",
+            "cancelado_por_usuario_id",
+            "cancelado_por_nome",
+            "motivo_cancelamento",
             "produto",
             "exame",
             "procedimento",
@@ -1371,6 +1492,12 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
             "inalador",
             "hemocomponente",
         ]
+
+    def get_cancelado_por_nome(self, obj):
+        u = getattr(obj, "cancelado_por_usuario", None)
+        if not u:
+            return None
+        return getattr(u, "nome", None) or getattr(u, "username", None) or getattr(u, "email", None)
 
 
 class PrescricaoResponseSerializer(serializers.ModelSerializer):

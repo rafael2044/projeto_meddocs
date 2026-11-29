@@ -16,6 +16,7 @@ import {
 import { Pagination } from '@/components/Pagination';
 import { AtendimentoViewModal } from '@/components/atendimento/AtendimentoViewModal';
 import { LaudoAihModal } from '@/components/atendimento/LaudoAihModal';
+import { LaudoAihViewModal } from '@/components/atendimento/LaudoAihViewModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { maskCPF } from '@/utils/masks';
 import { useAtendimentos } from './useAtendimentos';
@@ -474,14 +475,25 @@ export default function ProntuariosPage() {
         atendimento={atendimentoSelecionado}
       />
 
-      <LaudoAihModal
-        isOpen={isLaudoModalOpen}
-        onClose={() => {
-          setIsLaudoModalOpen(false);
-          setAtendimentoParaLaudo(null);
-        }}
-        atendimento={atendimentoParaLaudo}
-      />
+      {isLaudoModalOpen && atendimentoParaLaudo?.laudo_aih?.id ? (
+        <LaudoAihViewModal
+          isOpen
+          laudoId={atendimentoParaLaudo.laudo_aih.id}
+          onClose={() => {
+            setIsLaudoModalOpen(false);
+            setAtendimentoParaLaudo(null);
+          }}
+        />
+      ) : (
+        <LaudoAihModal
+          isOpen={isLaudoModalOpen}
+          onClose={() => {
+            setIsLaudoModalOpen(false);
+            setAtendimentoParaLaudo(null);
+          }}
+          atendimento={atendimentoParaLaudo}
+        />
+      )}
     </ProtectedRoute>
   );
 }

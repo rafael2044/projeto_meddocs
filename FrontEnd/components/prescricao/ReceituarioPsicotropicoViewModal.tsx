@@ -65,7 +65,7 @@ export function ReceituarioPsicotropicoViewModal({ isOpen, onClose, prescricao, 
     <Flex
       position="fixed"
       inset="0"
-      zIndex={90}
+      zIndex={130}
       align="center"
       justify="center"
       bg="rgba(15, 23, 42, 0.6)"

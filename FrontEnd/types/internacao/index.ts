@@ -5,6 +5,7 @@ export * from './hemocomponente';
 export * from './inalador';
 export * from './interConsulta';
 export * from './internacao';
+export * from './laudoAih';
 export * from './leito';
 export * from './modeloPrescricao';
 export * from './monitorizacao';

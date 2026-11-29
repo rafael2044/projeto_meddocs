@@ -23,6 +23,7 @@ import { internacaoService } from '@/services/internacaoService';
 import { pacienteService } from '@/services/pacienteService';
 import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
+import type { LaudoAih } from '@/types/internacao/laudoAih';
 import { maskCPF, removerMascara } from '@/utils/masks';
 import { Icon } from '@iconify/react';
 
@@ -32,6 +33,7 @@ interface NovaInternacaoModalProps {
   onSuccess?: () => void;
   atendimentoIdPrevio?: number;
   pacienteIdPrevio?: number;
+  solicitacaoAih?: LaudoAih | null;
 }
 
 function SecaoCabecalho({ icone, titulo, subtitulo }: { icone: string; titulo: string; subtitulo: string }) {
@@ -61,7 +63,8 @@ export function NovaInternacaoModal({
   onClose,
   onSuccess,
   atendimentoIdPrevio,
-  pacienteIdPrevio
+  pacienteIdPrevio,
+  solicitacaoAih,
 }: NovaInternacaoModalProps) {
   const [step, setStep] = useState<'FORM' | 'PRINT'>('FORM');
   const [salvando, setSalvando] = useState(false);
@@ -93,9 +96,17 @@ export function NovaInternacaoModal({
       setTipoBusca('cpf');
       setTermoBusca('');
       setResultadosBusca([]);
+      setErro('');
+      setLeitoId('');
+      setEnfermariaId(solicitacaoAih?.setor_sugerido_id ? String(solicitacaoAih.setor_sugerido_id) : '');
+      if (solicitacaoAih?.paciente) {
+        setPacienteSelecionado(solicitacaoAih.paciente);
+      } else if (!pacienteIdPrevio) {
+        setPacienteSelecionado(null);
+      }
       carregarListasIniciais();
     }
-  }, [isOpen]);
+  }, [isOpen, solicitacaoAih?.id]);
 
   useEffect(() => {
     if (enfermariaId) {
@@ -110,9 +121,12 @@ export function NovaInternacaoModal({
       const resEnfermarias = await setorService.lists(0, 100, undefined, true, { possui_leitos: true });
       setEnfermarias(resEnfermarias.dados);
 
-      // Se veio da página de atendimento médico com um paciente pré-definido
-      if (pacienteIdPrevio) {
-        const paciente = await pacienteService.obterPorId(pacienteIdPrevio);
+      // Se veio da página de atendimento médico ou solicitação AIH com um paciente pré-definido
+      const idPacienteAlvo = solicitacaoAih?.paciente_id || pacienteIdPrevio;
+      if (solicitacaoAih?.paciente) {
+        setPacienteSelecionado(solicitacaoAih.paciente);
+      } else if (idPacienteAlvo) {
+        const paciente = await pacienteService.obterPorId(idPacienteAlvo);
         if (paciente) setPacienteSelecionado(paciente);
       }
     } catch (error) {
@@ -204,12 +218,14 @@ export function NovaInternacaoModal({
     setSalvando(true);
 
     try {
+      const dadosAdmissao = lerDadosAdmissao(e.currentTarget);
       const payload = {
-        ...lerDadosAdmissao(e.currentTarget),
+        ...dadosAdmissao,
+        laudo_aih_id: solicitacaoAih?.id ?? dadosAdmissao.laudo_aih_id,
         paciente_id: pacienteSelecionado.id,
         setor_id: Number(enfermariaId),
         leito_id: Number(leitoId),
-        atendimento_id: atendimentoIdPrevio || undefined,
+        atendimento_id: atendimentoIdPrevio ?? solicitacaoAih?.atendimento_id ?? undefined,
       };
 
       const response = await internacaoService.create(payload);
@@ -634,7 +650,7 @@ export function NovaInternacaoModal({
                   </Grid>
                 </Stack>
 
-                <DadosAdmissaoCampos />
+                <DadosAdmissaoCampos key={solicitacaoAih?.id ?? 'direta'} solicitacaoAih={solicitacaoAih} />
               </Stack>
             </chakra.form>
           </Box>

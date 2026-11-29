@@ -444,25 +444,91 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
                                 <Table.Body>
                                   {itens.map((item, index) => {
                                     const { dose, via, freq, obs, hInicio } = formatItemInfo(item);
+                                    const cancelado = Boolean(item.cancelado);
 
                                     return (
-                                      <Table.Row key={item.id || index} borderBottomWidth="1px" borderColor="gray.100" bg="transparent">
-                                        <Table.Cell py={1.5} textAlign="center" fontWeight="bold" color="black">{index + 1}</Table.Cell>
-                                        <Table.Cell py={1.5} pr={2} color="black">
-                                          <Box as="span" fontWeight="bold" textTransform="uppercase">{item.item_nome || (item as any).medicamento_nome}</Box>
+                                      <Table.Row
+                                        key={item.id || index}
+                                        borderBottomWidth="1px"
+                                        borderColor="gray.100"
+                                        bg={cancelado ? 'red.50' : 'transparent'}
+                                      >
+                                        <Table.Cell
+                                          py={1.5}
+                                          textAlign="center"
+                                          fontWeight="bold"
+                                          color={cancelado ? 'gray.500' : 'black'}
+                                          textDecoration={cancelado ? 'line-through' : 'none'}
+                                        >
+                                          {index + 1}
+                                        </Table.Cell>
+                                        <Table.Cell py={1.5} pr={2} color={cancelado ? 'gray.500' : 'black'}>
+                                          <Box
+                                            as="span"
+                                            fontWeight="bold"
+                                            textTransform="uppercase"
+                                            textDecoration={cancelado ? 'line-through' : 'none'}
+                                          >
+                                            {item.item_nome || (item as any).medicamento_nome}
+                                          </Box>
+                                          {cancelado && (
+                                            <Box
+                                              as="span"
+                                              ml={1.5}
+                                              px={1.5}
+                                              py={0.5}
+                                              rounded="sm"
+                                              bg="red.600"
+                                              color="white"
+                                              fontSize="9px"
+                                              fontWeight="bold"
+                                              textTransform="uppercase"
+                                            >
+                                              CANCELADO
+                                            </Box>
+                                          )}
                                           {obs && (
-                                            <Text fontSize="9px" fontStyle="italic" color="gray.600" mt={0.5} ml={2}>
+                                            <Text
+                                              fontSize="9px"
+                                              fontStyle="italic"
+                                              color="gray.600"
+                                              mt={0.5}
+                                              ml={2}
+                                              textDecoration={cancelado ? 'line-through' : 'none'}
+                                            >
                                               Obs: {obs}
                                             </Text>
                                           )}
+                                          {cancelado && (
+                                            <Text fontSize="9px" color="red.700" fontWeight="semibold" mt={0.5}>
+                                              Cancelado
+                                              {item.cancelado_em
+                                                ? ` em ${new Date(item.cancelado_em).toLocaleString('pt-BR')}`
+                                                : ''}
+                                              {item.cancelado_por_nome ? ` por ${item.cancelado_por_nome}` : ''}
+                                              {item.motivo_cancelamento ? ` — ${item.motivo_cancelamento}` : ''}
+                                            </Text>
+                                          )}
                                         </Table.Cell>
-                                        <Table.Cell py={1.5} textTransform="uppercase" fontWeight="medium" color="black">
+                                        <Table.Cell
+                                          py={1.5}
+                                          textTransform="uppercase"
+                                          fontWeight="medium"
+                                          color={cancelado ? 'gray.500' : 'black'}
+                                          textDecoration={cancelado ? 'line-through' : 'none'}
+                                        >
                                           {dose} {via && dose ? `- ${via}` : via}
                                         </Table.Cell>
-                                        <Table.Cell py={1.5} textTransform="uppercase" fontWeight="medium" color="black">
+                                        <Table.Cell
+                                          py={1.5}
+                                          textTransform="uppercase"
+                                          fontWeight="medium"
+                                          color={cancelado ? 'gray.500' : 'black'}
+                                          textDecoration={cancelado ? 'line-through' : 'none'}
+                                        >
                                           {freq || '--'}
                                           {hInicio && (
-                                            <Text fontSize="9px" color="blue.600" fontWeight="bold">
+                                            <Text fontSize="9px" color={cancelado ? 'gray.500' : 'blue.600'} fontWeight="bold">
                                               Início: {hInicio}
                                             </Text>
                                           )}

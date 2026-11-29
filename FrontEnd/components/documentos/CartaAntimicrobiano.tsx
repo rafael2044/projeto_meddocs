@@ -17,7 +17,7 @@ interface CartaAntimicrobianoProps extends CartaAntimicrobianoDados {
 }
 
 export function CartaAntimicrobiano({ prescricao, internacao, user }: CartaAntimicrobianoProps) {
-  const antimicrobianos = prescricao.itens.filter(it => !it.continuacao_antimicrobiano && (it.detalhes_json as any)?.is_antimicrobiano);
+  const antimicrobianos = prescricao.itens.filter(it => !it.cancelado && (it.detalhes_json as any)?.is_antimicrobiano);
 
   if (antimicrobianos.length === 0) return null;
 

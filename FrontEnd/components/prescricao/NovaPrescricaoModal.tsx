@@ -243,10 +243,16 @@ export function NovaPrescricaoModal({
 
   useEffect(() => {
     if (isOpen && initialData) {
-      setItensPrescricao((initialData.itens || []).filter((item) => !item.tratamento_id && item.item_tipo !== ItemTipo.INTER_CONSULTA));
+      const itensIniciais = (initialData.itens || []).filter(
+        (item) => !item.cancelado && !item.tratamento_id && item.item_tipo !== ItemTipo.INTER_CONSULTA,
+      );
+      setItensPrescricao((atuais) => [
+        ...itensIniciais,
+        ...atuais.filter((item) => item.tratamento_id),
+      ]);
       setOrientacoesGerais(initialData.orientacoes_gerais || '');
     } else if (isOpen && !initialData) {
-      setItensPrescricao([]);
+      setItensPrescricao((atuais) => atuais.filter((item) => item.tratamento_id));
       setOrientacoesGerais('');
       if (tipo === TipoPrescricao.ATUAL && internacao.status_prescricao === StatusPrescricao.NAO_EXISTE) {
         setShowModeloSelect(true);
@@ -296,7 +302,7 @@ export function NovaPrescricaoModal({
       const ultima = res.dados[0];
 
       const itensFormatados = ultima.itens
-        .filter((it) => !it.tratamento_id && it.item_tipo !== ItemTipo.INTER_CONSULTA)
+        .filter((it) => !it.cancelado && !it.tratamento_id && it.item_tipo !== ItemTipo.INTER_CONSULTA)
         .map((it) => {
           const detalhes =
             typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
@@ -657,7 +663,6 @@ export function NovaPrescricaoModal({
 
       const itensParaChecar = response.itens || itensPrescricao;
       const temAntimicrobiano = itensParaChecar.some((it: any) => {
-        if (it.continuacao_antimicrobiano || it.continuacao) return false;
         const d = typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
         return it.is_antimicrobiano || d?.is_antimicrobiano;
       });

@@ -21,6 +21,7 @@ import {
   type TipoCadastroInternacao,
 } from '@/services/admissaoService';
 import type { DadosAdmissao } from '@/types/internacao/internacao';
+import type { LaudoAih } from '@/types/internacao/laudoAih';
 
 function Campo({
   rotulo,
@@ -117,15 +118,21 @@ function SelectOpcoes({
   tipo,
   obrigatorio,
   icone,
+  valorInicial,
 }: {
   rotulo: string;
   nome: string;
   tipo: TipoCadastroInternacao;
   obrigatorio?: boolean;
   icone: string;
+  valorInicial?: number | null;
 }) {
   const [opcoes, setOpcoes] = useState<ReferenciaInternacao[]>([]);
+  const [valor, setValor] = useState<string>(valorInicial ? String(valorInicial) : '');
   const [status, setStatus] = useState('Carregando opções…');
+  useEffect(() => {
+    setValor(valorInicial ? String(valorInicial) : '');
+  }, [valorInicial]);
   useEffect(() => {
     let ativo = true;
     admissaoService
@@ -148,6 +155,8 @@ function SelectOpcoes({
       <NativeSelect.Root>
         <NativeSelect.Field
           name={nome}
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
           aria-required={obrigatorio ? 'true' : undefined}
           pl={10}
           pr={8}
@@ -169,24 +178,40 @@ function SelectOpcoes({
   );
 }
 
+function rotuloReferencia(item: ReferenciaInternacao, tipo: TipoBuscaInternacao) {
+  if (tipo === 'cid' && item.codigo) {
+    return `${item.codigo} - ${item.descricao || item.nome || ''}`;
+  }
+  return item.nome || item.descricao || '';
+}
+
 function BuscaSelect({
   rotulo,
   nome,
   tipo,
   obrigatorio,
+  valorInicial,
 }: {
   rotulo: string;
   nome: string;
   tipo: TipoBuscaInternacao;
   obrigatorio?: boolean;
+  valorInicial?: ReferenciaInternacao | null;
 }) {
   const listaId = useId();
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState('');
   const [resultados, setResultados] = useState<ReferenciaInternacao[]>([]);
-  const [selecionado, setSelecionado] = useState<ReferenciaInternacao>();
+  const [selecionado, setSelecionado] = useState<ReferenciaInternacao | undefined>(
+    valorInicial ?? undefined,
+  );
   const [destaque, setDestaque] = useState(-1);
   const [status, setStatus] = useState('Carregando opções…');
+
+  useEffect(() => {
+    setSelecionado(valorInicial ?? undefined);
+    setBusca('');
+  }, [valorInicial?.id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -246,7 +271,7 @@ function BuscaSelect({
               ? 'Buscar por nome ou código'
               : 'Buscar por nome'
           }
-          value={selecionado?.nome ?? busca}
+          value={selecionado ? rotuloReferencia(selecionado, tipo) : busca}
           onFocus={() => setAberto(true)}
           onClick={() => setAberto(true)}
           onBlur={() => {
@@ -343,7 +368,7 @@ function BuscaSelect({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selecionar(item)}
               >
-                {item.nome}
+                {rotuloReferencia(item, tipo)}
               </chakra.li>
             ))}
           </chakra.ul>
@@ -353,40 +378,107 @@ function BuscaSelect({
   );
 }
 
-export function DadosAdmissaoCampos() {
+export function DadosAdmissaoCampos({
+  solicitacaoAih,
+}: {
+  solicitacaoAih?: LaudoAih | null;
+}) {
   const [incluirAcompanhante, setIncluirAcompanhante] = useState(false);
   const [inicio] = useState(() => {
     const agora = new Date();
     return new Date(agora.getTime() - agora.getTimezoneOffset() * 60_000).toISOString();
   });
 
+  const procInicial: ReferenciaInternacao | null = solicitacaoAih?.procedimento
+    ? {
+        id: solicitacaoAih.procedimento.id,
+        nome: solicitacaoAih.procedimento.nome,
+        codigo: solicitacaoAih.procedimento.codigo,
+      }
+    : null;
+
+  const cidInicial: ReferenciaInternacao | null = solicitacaoAih?.cid_principal
+    ? {
+        id: solicitacaoAih.cid_principal.id,
+        nome: `${solicitacaoAih.cid_principal.codigo} - ${solicitacaoAih.cid_principal.descricao}`,
+        codigo: solicitacaoAih.cid_principal.codigo,
+        descricao: solicitacaoAih.cid_principal.descricao,
+      }
+    : null;
+
+  const medicoInicial: ReferenciaInternacao | null = solicitacaoAih?.medico_solicitante
+    ? {
+        id: solicitacaoAih.medico_solicitante.id,
+        nome: solicitacaoAih.medico_solicitante.nome,
+      }
+    : null;
+
+  const especialidadeInicial: ReferenciaInternacao | null = solicitacaoAih?.especialidade
+    ? {
+        id: solicitacaoAih.especialidade.id,
+        nome: solicitacaoAih.especialidade.nome,
+      }
+    : null;
+
   return (
     <>
-      <Secao titulo="Laudo AIH" subtitulo="Informe se há laudo e o procedimento" icone="lucide:file-text">
-        <chakra.fieldset
-          display="flex"
-          flexWrap="wrap"
-          alignItems="center"
-          gap={4}
-          fontSize="sm"
-          color="fg.secondary"
-          border="none"
-          p={0}
-          m={0}
-        >
-          <chakra.legend mb={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Possui laudo AIH? <Text as="span" color="rose.500">*</Text>
-          </chakra.legend>
-          <chakra.label display="flex" alignItems="center" gap={2} fontWeight="medium" cursor="pointer">
-            <chakra.input h={4} w={4} accentColor="blue.600" type="radio" name="laudo_aih" value="sim" required />
-            Sim
-          </chakra.label>
-          <chakra.label display="flex" alignItems="center" gap={2} fontWeight="medium" cursor="pointer">
-            <chakra.input h={4} w={4} accentColor="blue.600" type="radio" name="laudo_aih" value="nao" required />
-            Não
-          </chakra.label>
-        </chakra.fieldset>
-        <BuscaSelect rotulo="Procedimento (opcional)" nome="procedimento_id" tipo="procedimento" />
+      <Secao titulo="Laudo AIH" subtitulo="Vínculo com o Laudo AIH e procedimento" icone="lucide:file-text">
+        <GridItem colSpan={{ base: 1, sm: 2 }}>
+          {solicitacaoAih ? (
+            <Flex
+              align="start"
+              gap={2.5}
+              rounded="xl"
+              borderWidth="1px"
+              borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+              bg={{ base: 'emerald.50', _dark: 'emerald.900/20' }}
+              p={3}
+            >
+              <input type="hidden" name="laudo_aih_id" value={solicitacaoAih.id} />
+              <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} mt={0.5} flexShrink={0}>
+                <Icon icon="lucide:file-check-2" width={18} height={18} />
+              </Box>
+              <Box>
+                <Text fontSize="xs" fontWeight="bold" color={{ base: 'emerald.800', _dark: 'emerald.200' }}>
+                  Laudo AIH #{solicitacaoAih.id} vinculado automaticamente
+                </Text>
+                <Text fontSize="xs" color={{ base: 'emerald.700', _dark: 'emerald.300' }} mt={0.5}>
+                  Os campos abaixo foram pré-preenchidos com os dados informados pelo médico solicitante.
+                </Text>
+              </Box>
+            </Flex>
+          ) : (
+            <Flex
+              align="start"
+              gap={2.5}
+              rounded="xl"
+              borderWidth="1px"
+              borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
+              bg={{ base: 'amber.50', _dark: 'amber.900/20' }}
+              p={3}
+            >
+              <Box color={{ base: 'amber.600', _dark: 'amber.400' }} mt={0.5} flexShrink={0}>
+                <Icon icon="lucide:alert-triangle" width={18} height={18} />
+              </Box>
+              <Box>
+                <Text fontSize="xs" fontWeight="bold" color={{ base: 'amber.800', _dark: 'amber.200' }}>
+                  Internação sem Laudo AIH prévio
+                </Text>
+                <Text fontSize="xs" color={{ base: 'amber.700', _dark: 'amber.300' }} mt={0.5}>
+                  O paciente ficará com aviso de AIH pendente para preenchimento pelo médico em Assistência aos Internados.
+                </Text>
+              </Box>
+            </Flex>
+          )}
+        </GridItem>
+        <GridItem colSpan={{ base: 1, sm: 2 }}>
+          <BuscaSelect
+            rotulo="Procedimento (opcional)"
+            nome="procedimento_id"
+            tipo="procedimento"
+            valorInicial={procInicial}
+          />
+        </GridItem>
       </Secao>
 
       <Secao titulo="Dados da Internação" subtitulo="Data, procedência, caráter e diagnóstico" icone="lucide:clipboard-list">
@@ -419,8 +511,20 @@ export function DadosAdmissaoCampos() {
           />
         </Campo>
         <SelectOpcoes rotulo="Procedência" nome="procedencia_id" tipo="procedencia" icone="lucide:map-pin" obrigatorio />
-        <SelectOpcoes rotulo="Caráter da internação" nome="carater_id" tipo="carater" icone="lucide:siren" obrigatorio />
-        <BuscaSelect rotulo="Diagnóstico principal (CID) (opcional)" nome="cid_principal_id" tipo="cid" />
+        <SelectOpcoes
+          rotulo="Caráter da internação"
+          nome="carater_id"
+          tipo="carater"
+          icone="lucide:siren"
+          obrigatorio
+          valorInicial={solicitacaoAih?.carater_id}
+        />
+        <BuscaSelect
+          rotulo="Diagnóstico principal (CID) (opcional)"
+          nome="cid_principal_id"
+          tipo="cid"
+          valorInicial={cidInicial}
+        />
         <Campo rotulo="Setor de origem (opcional)" icone="lucide:building-2">
           <Input
             pl={10}
@@ -455,6 +559,7 @@ export function DadosAdmissaoCampos() {
               bg="bg.surface"
               fontSize="sm"
               name="motivo_internacao"
+              defaultValue={solicitacaoAih?.condicoes_justificam || ''}
               maxLength={2000}
               rows={2}
             />
@@ -463,9 +568,28 @@ export function DadosAdmissaoCampos() {
       </Secao>
 
       <Secao titulo="Profissional Responsável" subtitulo="Médico, clínica e especialidade" icone="lucide:stethoscope">
-        <BuscaSelect rotulo="Médico da internação" nome="medico_id" tipo="medico" obrigatorio />
-        <SelectOpcoes rotulo="Clínica de atendimento" nome="clinica_id" tipo="clinica" icone="lucide:hospital" obrigatorio />
-        <BuscaSelect rotulo="Especialidade" nome="especialidade_id" tipo="especialidade" obrigatorio />
+        <BuscaSelect
+          rotulo="Médico da internação"
+          nome="medico_id"
+          tipo="medico"
+          obrigatorio
+          valorInicial={medicoInicial}
+        />
+        <SelectOpcoes
+          rotulo="Clínica de atendimento"
+          nome="clinica_id"
+          tipo="clinica"
+          icone="lucide:hospital"
+          obrigatorio
+          valorInicial={solicitacaoAih?.clinica_id}
+        />
+        <BuscaSelect
+          rotulo="Especialidade"
+          nome="especialidade_id"
+          tipo="especialidade"
+          obrigatorio
+          valorInicial={especialidadeInicial}
+        />
       </Secao>
 
       <Secao titulo="Acompanhante" subtitulo="Dados do acompanhante, se houver" icone="lucide:users">
@@ -547,7 +671,7 @@ export function lerDadosAdmissao(formulario: HTMLFormElement): DadosAdmissao {
   const texto = (chave: string) => String(dados.get(chave) ?? '').trim();
   const id = (chave: string) => Number(texto(chave)) || undefined;
   return {
-    laudo_aih: texto('laudo_aih') === 'sim',
+    laudo_aih_id: id('laudo_aih_id'),
     data_internacao: new Date(`${texto('data')}T${texto('hora')}`).toISOString(),
     procedimento_id: id('procedimento_id'),
     procedencia_id: id('procedencia_id'),
