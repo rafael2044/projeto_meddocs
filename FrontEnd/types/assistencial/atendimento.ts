@@ -139,6 +139,16 @@ export interface Atendimento {
     cartao_sus?: string;
     endereco?: string;
     criado_em: string;
+    possui_alergias?: boolean;
+    alergias_ativas?: {
+      id: number;
+      categoria?: string;
+      principio_ativo_id: number | null;
+      principio_ativo_nome?: string | null;
+      descricao: string;
+      gravidade: string;
+      reacao?: string | null;
+    }[];
   };
 
   cid?: {
@@ -153,13 +163,20 @@ export interface Atendimento {
     exame_id?: number;
   }];
   produtos?: {
+    registro_id?: number;
     id: number;
     nome: string;
     produto_id?: number;
     dosagem?: string;
     tipo_dosagem?: string;
+    tipo_dosagem_id?: number | null;
     via?: string;
-    observacoes?: string
+    frequencia?: string | null;
+    se_necessario?: boolean;
+    observacoes?: string;
+    prescricao_id?: number | null;
+    prescricao_status?: string | null;
+    criado_em?: string;
   }[];
   procedimentos?: {
     id: number;
@@ -196,11 +213,16 @@ export interface AtendimentoCreate {
 }
 
 export interface ProdutoPrescritoCreate {
+  registro_id?: number | null;
   produto_id: number;
   dosagem: string;
   tipo_dosagem: string;
+  tipo_dosagem_id?: number | null;
   via: string;
+  frequencia?: string | null;
+  se_necessario?: boolean;
   observacoes?: string;
+  prescricao_id?: number | null;
 }
 
 export interface ExameSolicitadoCreate {

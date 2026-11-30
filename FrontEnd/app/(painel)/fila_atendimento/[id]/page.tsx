@@ -75,6 +75,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
     desfecho, setDesfecho,
     isFinalizado,
     iniciarAdicaoProcedimento, iniciarAdicaoExame, iniciarAdicaoMedicamento,
+    editarMedicamento, removerMedicamento,
     confirmarProcedimento, confirmarExame, confirmarMedicamento,
     abrirHistorico, adicionarCid, handlePreSubmit, finalizarAtendimento
   } = useSalaConsulta(atendimentoId);
@@ -113,7 +114,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 type="button"
                 aria-label="Voltar"
                 title="Voltar"
-                onClick={() => router.push('/atendimentos')}
+                onClick={() => router.push('/fila_atendimento')}
                 w={10}
                 h={10}
                 minW={10}
@@ -478,13 +479,41 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                         </Flex>
                         <Box>
                           <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                            Receituário (Medicamentos)
+                            Prescrição de Medicamentos (Unidade)
                           </Heading>
                           <Text fontSize="11px" color="fg.muted">
-                            Prescrição de medicamentos com posologia e via de administração
+                            Medicamentos enviados à farmácia ao pausar para reavaliação ou finalizar o atendimento
                           </Text>
                         </Box>
                       </Flex>
+                      {atendimento?.paciente?.alergias_ativas && atendimento.paciente.alergias_ativas.length > 0 && (
+                        <Flex
+                          align="flex-start"
+                          gap={2.5}
+                          px={3.5}
+                          py={2.5}
+                          rounded="xl"
+                          bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
+                          borderWidth="1px"
+                          borderColor={{ base: 'rose.200', _dark: 'rose.900' }}
+                          color={{ base: 'rose.700', _dark: 'rose.300' }}
+                          fontSize="xs"
+                        >
+                          <Box flexShrink={0} mt={0.5}>
+                            <Icon icon="lucide:shield-alert" width={16} height={16} />
+                          </Box>
+                          <Box>
+                            <Text fontWeight="bold">
+                              Alerta de Alergia Ativa ({atendimento.paciente.alergias_ativas.length})
+                            </Text>
+                            <Text fontSize="11px" mt={0.5}>
+                              {atendimento.paciente.alergias_ativas
+                                .map((al) => `${al.principio_ativo_nome || al.descricao} (${al.gravidade})`)
+                                .join(' • ')}
+                            </Text>
+                          </Box>
+                        </Flex>
+                      )}
                       <BuscadorAutocomplete
                         items={listaMedicamentos}
                         placeholder="Pesquisar medicamento..."
@@ -493,57 +522,134 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       />
                       {medicamentosSelecionados.length > 0 && (
                         <Stack gap={2.5} pt={1}>
-                          {medicamentosSelecionados.map((med, idx) => (
-                            <Flex
-                              key={idx}
-                              direction="column"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              px={4}
-                              py={3}
-                              rounded="xl"
-                              fontSize="sm"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              shadow="2xs"
-                            >
-                              <Flex justify="space-between" align="flex-start" fontWeight="semibold" fontSize="xs" mb={2}>
-                                <Text as="span">{med.nome} {med.concentracaoBase ? `(${med.concentracaoBase})` : ''}</Text>
-                                <chakra.button
-                                  type="button"
-                                  onClick={() => setMedicamentosSelecionados(medicamentosSelecionados.filter(m => m.produto_id !== med.produto_id))}
-                                  color="fg.muted"
-                                  _hover={{ color: 'rose.500' }}
-                                  p={1}
-                                  mt={-1}
-                                  mr={-1}
-                                  cursor="pointer"
-                                >
-                                  <Icon icon="lucide:x" width={16} height={16} />
-                                </chakra.button>
-                              </Flex>
-                              <SimpleGrid
-                                columns={{ base: 1, sm: 2 }}
-                                gap={2}
-                                fontSize="xs"
-                                fontWeight="medium"
-                                color="fg.secondary"
-                                bg="bg.subtle"
-                                p={2.5}
-                                rounded="lg"
+                          {medicamentosSelecionados.map((med, idx) => {
+                            const isBloqueado = Boolean(med.prescricao_id);
+                            return (
+                              <Flex
+                                key={med._uid || idx}
+                                direction="column"
+                                bg="bg.surface"
+                                color="fg.primary"
+                                px={4}
+                                py={3}
+                                rounded="xl"
+                                fontSize="sm"
                                 borderWidth="1px"
-                                borderColor="border.subtle"
+                                borderColor={isBloqueado ? { base: 'emerald.200', _dark: 'emerald.900' } : 'border.subtle'}
+                                shadow="2xs"
                               >
-                                <Text as="span">Dose: <strong>{med.dosagem} {med.tipo_dosagem}</strong></Text>
-                                <Text as="span">Via: <strong>{med.via}</strong></Text>
-                              </SimpleGrid>
-                              {med.observacoes && (
-                                <Text as="span" color="fg.muted" mt={2} fontSize="xs">
-                                  Obs: {med.observacoes}
-                                </Text>
-                              )}
-                            </Flex>
-                          ))}
+                                <Flex justify="space-between" align="flex-start" gap={2} fontWeight="semibold" fontSize="xs" mb={2}>
+                                  <Flex align="center" wrap="wrap" gap={2}>
+                                    <Text as="span">
+                                      {med.nome} {med.concentracaoBase ? `(${med.concentracaoBase})` : ''}
+                                    </Text>
+                                    {isBloqueado ? (
+                                      <>
+                                        <Badge
+                                          display="inline-flex"
+                                          alignItems="center"
+                                          gap={1}
+                                          px={2}
+                                          py={0.5}
+                                          rounded="full"
+                                          fontSize="2xs"
+                                          bg={{ base: 'emerald.50', _dark: 'emerald.950/50' }}
+                                          color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                                          borderWidth="1px"
+                                          borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                                        >
+                                          <Icon icon="lucide:lock" width={11} height={11} />
+                                          Prescrição #{med.prescricao_id}
+                                        </Badge>
+                                        {med.prescricao_status && (
+                                          <Badge
+                                            px={2}
+                                            py={0.5}
+                                            rounded="full"
+                                            fontSize="2xs"
+                                            bg={med.prescricao_status === 'DISPENSADA' ? { base: 'blue.50', _dark: 'blue.950/50' } : { base: 'amber.50', _dark: 'amber.950/50' }}
+                                            color={med.prescricao_status === 'DISPENSADA' ? { base: 'blue.700', _dark: 'blue.300' } : { base: 'amber.700', _dark: 'amber.300' }}
+                                          >
+                                            {med.prescricao_status === 'DISPENSADA' ? 'Triada / Dispensada' : 'Aguardando farmácia'}
+                                          </Badge>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <Badge
+                                        px={2}
+                                        py={0.5}
+                                        rounded="full"
+                                        fontSize="2xs"
+                                        bg={{ base: 'blue.50', _dark: 'blue.950/50' }}
+                                        color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                      >
+                                        Nova prescrição
+                                      </Badge>
+                                    )}
+                                    {med.se_necessario && (
+                                      <Badge
+                                        px={2}
+                                        py={0.5}
+                                        rounded="full"
+                                        fontSize="2xs"
+                                        bg={{ base: 'amber.50', _dark: 'amber.950/50' }}
+                                        color={{ base: 'amber.700', _dark: 'amber.300' }}
+                                      >
+                                        Se necessário
+                                      </Badge>
+                                    )}
+                                  </Flex>
+                                  {!isBloqueado && !isFinalizado && (
+                                    <Flex align="center" gap={0.5} mt={-1} mr={-1} flexShrink={0}>
+                                      <chakra.button
+                                        type="button"
+                                        title="Editar medicação"
+                                        onClick={() => editarMedicamento(med._uid)}
+                                        color="fg.muted"
+                                        _hover={{ color: 'blue.500' }}
+                                        p={1}
+                                        cursor="pointer"
+                                      >
+                                        <Icon icon="lucide:pencil" width={14} height={14} />
+                                      </chakra.button>
+                                      <chakra.button
+                                        type="button"
+                                        title="Remover medicação"
+                                        onClick={() => removerMedicamento(med._uid)}
+                                        color="fg.muted"
+                                        _hover={{ color: 'rose.500' }}
+                                        p={1}
+                                        cursor="pointer"
+                                      >
+                                        <Icon icon="lucide:x" width={16} height={16} />
+                                      </chakra.button>
+                                    </Flex>
+                                  )}
+                                </Flex>
+                                <SimpleGrid
+                                  columns={{ base: 1, sm: 3 }}
+                                  gap={2}
+                                  fontSize="xs"
+                                  fontWeight="medium"
+                                  color="fg.secondary"
+                                  bg="bg.subtle"
+                                  p={2.5}
+                                  rounded="lg"
+                                  borderWidth="1px"
+                                  borderColor="border.subtle"
+                                >
+                                  <Text as="span">Dose: <strong>{med.dosagem} {med.tipo_dosagem}</strong></Text>
+                                  <Text as="span">Via: <strong>{med.via}</strong></Text>
+                                  <Text as="span">Frequência: <strong>{med.frequencia || 'Dose única'}</strong></Text>
+                                </SimpleGrid>
+                                {med.observacoes && (
+                                  <Text as="span" color="fg.muted" mt={2} fontSize="xs">
+                                    Obs: {med.observacoes}
+                                  </Text>
+                                )}
+                              </Flex>
+                            );
+                          })}
                         </Stack>
                       )}
                     </Stack>
@@ -1612,14 +1718,16 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
           p={4}
           backdropFilter="blur(4px)"
         >
-          <Box
+          <Flex
+            direction="column"
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
             rounded="2xl"
             shadow="2xl"
             w="full"
-            maxW="md"
+            maxW="2xl"
+            maxH="92vh"
             overflow="hidden"
           >
             <Flex
@@ -1630,6 +1738,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               bg="bg.subtle"
               align="center"
               gap={3}
+              flexShrink={0}
             >
               <Flex
                 w={10}
@@ -1646,7 +1755,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               </Flex>
               <Box minW={0}>
                 <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
-                  Prescrever Medicamento
+                  {medicamentoTemp._editUid ? 'Editar Medicamento' : 'Prescrever Medicamento'}
                 </Heading>
                 <Text fontSize="xs" color="blue.600" _dark={{ color: 'blue.400' }} fontWeight="semibold" truncate>
                   {medicamentoTemp.nome}
@@ -1654,7 +1763,8 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               </Box>
             </Flex>
 
-            <Stack p={6} gap={4}>
+            <Box overflowY="auto" flex={1}>
+              <Stack p={6} gap={4}>
               <SimpleGrid columns={2} gap={4}>
                 <Box>
                   <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
@@ -1718,7 +1828,18 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       <NativeSelect.Field
                         aria-required="true"
                         value={medicamentoTemp.tipo_dosagem}
-                        onChange={e => setMedicamentoTemp({ ...medicamentoTemp, tipo_dosagem: e.target.value })}
+                        onChange={(e) => {
+                          const nomeSel = e.target.value;
+                          const dosagemVinc = (medicamentoTemp.dosagensDisponiveis || []).find(
+                            (d: any) => d.tipo_dosagem?.nome === nomeSel
+                          );
+                          const dosagemCat = listaTiposDosagem.find((t) => t.nome === nomeSel);
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            tipo_dosagem: nomeSel,
+                            tipo_dosagem_id: dosagemVinc?.tipo_dosagem_id ?? dosagemVinc?.tipo_dosagem?.id ?? dosagemCat?.id ?? null,
+                          });
+                        }}
                         pl={10}
                         pr={8}
                         py={2.5}
@@ -1793,15 +1914,436 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 </Box>
               </Box>
 
+              {/* Frequência de Administração (padrão MedicacaoFormModal) */}
+              <Box p={4} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                <Stack gap={3.5}>
+                  <Flex
+                    flexWrap="wrap"
+                    align="center"
+                    justify="space-between"
+                    gap={2}
+                    pb={2}
+                    borderBottomWidth="1px"
+                    borderColor="border.subtle"
+                  >
+                    <Flex align="center" gap={2}>
+                      <Flex
+                        w={7}
+                        h={7}
+                        rounded="lg"
+                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        align="center"
+                        justify="center"
+                        flexShrink={0}
+                      >
+                        <Icon icon="lucide:clock" width={15} height={15} />
+                      </Flex>
+                      <Box>
+                        <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
+                          Frequência de Administração
+                        </Heading>
+                        <Text fontSize="11px" color="fg.muted">
+                          Use um atalho rápido ou personalize o intervalo abaixo
+                        </Text>
+                      </Box>
+                    </Flex>
+
+                    <Flex flexWrap="wrap" align="center" gap={1}>
+                      {[
+                        { label: 'Dose única', tipo: 'UNICA', valor: '' },
+                        { label: '4/4h', tipo: 'DE', valor: '4' },
+                        { label: '6/6h', tipo: 'DE', valor: '6' },
+                        { label: '8/8h', tipo: 'DE', valor: '8' },
+                        { label: '12/12h', tipo: 'DE', valor: '12' },
+                        { label: '24/24h', tipo: 'DE', valor: '24' },
+                        { label: '1x/dia', tipo: 'VEZES', valor: '1' },
+                        { label: 'Contínua', tipo: 'CONTINUA', valor: '' },
+                      ].map((atalho) => {
+                        const freqTipoAtual = medicamentoTemp.frequencia_tipo || 'UNICA';
+                        const freqValorAtual = medicamentoTemp.frequencia_valor || '';
+                        const ativo =
+                          freqTipoAtual === atalho.tipo &&
+                          (atalho.tipo === 'CONTINUA' ||
+                            atalho.tipo === 'UNICA' ||
+                            freqValorAtual === atalho.valor);
+                        return (
+                          <Button
+                            key={atalho.label}
+                            type="button"
+                            size="2xs"
+                            variant={ativo ? 'solid' : 'outline'}
+                            colorPalette={ativo ? 'blue' : 'slate'}
+                            onClick={() =>
+                              setMedicamentoTemp({
+                                ...medicamentoTemp,
+                                frequencia_tipo: atalho.tipo,
+                                frequencia_valor: atalho.valor,
+                              })
+                            }
+                            px={2.5}
+                            py={1}
+                            rounded="lg"
+                            fontSize="11px"
+                            fontWeight="semibold"
+                            bg={ativo ? undefined : 'bg.surface'}
+                          >
+                            {atalho.label}
+                          </Button>
+                        );
+                      })}
+                    </Flex>
+                  </Flex>
+
+                  <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2.5}>
+                    <chakra.label
+                      onClick={() =>
+                        setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'DE' })
+                      }
+                      display="flex"
+                      alignItems="center"
+                      gap={2}
+                      p={2.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      cursor="pointer"
+                      transition="all 0.15s"
+                      bg={
+                        medicamentoTemp.frequencia_tipo === 'DE'
+                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          : 'bg.surface'
+                      }
+                      borderColor={
+                        medicamentoTemp.frequencia_tipo === 'DE'
+                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          : 'border.subtle'
+                      }
+                    >
+                      <chakra.input
+                        type="radio"
+                        name="freq_amb"
+                        checked={medicamentoTemp.frequencia_tipo === 'DE'}
+                        onChange={() =>
+                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'DE' })
+                        }
+                        w={4}
+                        h={4}
+                        accentColor="var(--chakra-colors-blue-600)"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        De
+                      </Text>
+                      <Input
+                        type="text"
+                        size="xs"
+                        disabled={medicamentoTemp.frequencia_tipo !== 'DE'}
+                        value={
+                          medicamentoTemp.frequencia_tipo === 'DE'
+                            ? medicamentoTemp.frequencia_valor || ''
+                            : ''
+                        }
+                        onChange={(e) =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            frequencia_valor: e.target.value,
+                          })
+                        }
+                        placeholder="8"
+                        w={14}
+                        px={2}
+                        py={1}
+                        bg="bg.surface"
+                        borderColor="border.subtle"
+                        rounded="lg"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        textAlign="center"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        em{' '}
+                        {medicamentoTemp.frequencia_tipo === 'DE' &&
+                        medicamentoTemp.frequencia_valor
+                          ? medicamentoTemp.frequencia_valor
+                          : '...'}{' '}
+                        hora(s)
+                      </Text>
+                    </chakra.label>
+
+                    <chakra.label
+                      onClick={() =>
+                        setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'VEZES' })
+                      }
+                      display="flex"
+                      alignItems="center"
+                      gap={2}
+                      p={2.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      cursor="pointer"
+                      transition="all 0.15s"
+                      bg={
+                        medicamentoTemp.frequencia_tipo === 'VEZES'
+                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          : 'bg.surface'
+                      }
+                      borderColor={
+                        medicamentoTemp.frequencia_tipo === 'VEZES'
+                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          : 'border.subtle'
+                      }
+                    >
+                      <chakra.input
+                        type="radio"
+                        name="freq_amb"
+                        checked={medicamentoTemp.frequencia_tipo === 'VEZES'}
+                        onChange={() =>
+                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'VEZES' })
+                        }
+                        w={4}
+                        h={4}
+                        accentColor="var(--chakra-colors-blue-600)"
+                      />
+                      <Input
+                        type="text"
+                        size="xs"
+                        disabled={medicamentoTemp.frequencia_tipo !== 'VEZES'}
+                        value={
+                          medicamentoTemp.frequencia_tipo === 'VEZES'
+                            ? medicamentoTemp.frequencia_valor || ''
+                            : ''
+                        }
+                        onChange={(e) =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            frequencia_valor: e.target.value,
+                          })
+                        }
+                        placeholder="1"
+                        w={14}
+                        px={2}
+                        py={1}
+                        bg="bg.surface"
+                        borderColor="border.subtle"
+                        rounded="lg"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        textAlign="center"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        vez(es) ao dia
+                      </Text>
+                    </chakra.label>
+
+                    <chakra.label
+                      onClick={() =>
+                        setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'AS' })
+                      }
+                      display="flex"
+                      alignItems="center"
+                      gap={2}
+                      p={2.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      cursor="pointer"
+                      transition="all 0.15s"
+                      bg={
+                        medicamentoTemp.frequencia_tipo === 'AS'
+                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          : 'bg.surface'
+                      }
+                      borderColor={
+                        medicamentoTemp.frequencia_tipo === 'AS'
+                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          : 'border.subtle'
+                      }
+                    >
+                      <chakra.input
+                        type="radio"
+                        name="freq_amb"
+                        checked={medicamentoTemp.frequencia_tipo === 'AS'}
+                        onChange={() =>
+                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'AS' })
+                        }
+                        w={4}
+                        h={4}
+                        accentColor="var(--chakra-colors-blue-600)"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Às
+                      </Text>
+                      <Input
+                        type="text"
+                        size="xs"
+                        disabled={medicamentoTemp.frequencia_tipo !== 'AS'}
+                        value={
+                          medicamentoTemp.frequencia_tipo === 'AS'
+                            ? medicamentoTemp.frequencia_valor || ''
+                            : ''
+                        }
+                        onChange={(e) =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            frequencia_valor: e.target.value,
+                          })
+                        }
+                        placeholder="08, 14, 20"
+                        w={24}
+                        px={2}
+                        py={1}
+                        bg="bg.surface"
+                        borderColor="border.subtle"
+                        rounded="lg"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        hora(s)
+                      </Text>
+                    </chakra.label>
+
+                    <chakra.label
+                      onClick={() =>
+                        setMedicamentoTemp({
+                          ...medicamentoTemp,
+                          frequencia_tipo: 'CONTINUA',
+                          frequencia_valor: '',
+                        })
+                      }
+                      display="flex"
+                      alignItems="center"
+                      gap={2}
+                      p={2.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      cursor="pointer"
+                      transition="all 0.15s"
+                      bg={
+                        medicamentoTemp.frequencia_tipo === 'CONTINUA'
+                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          : 'bg.surface'
+                      }
+                      borderColor={
+                        medicamentoTemp.frequencia_tipo === 'CONTINUA'
+                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          : 'border.subtle'
+                      }
+                    >
+                      <chakra.input
+                        type="radio"
+                        name="freq_amb"
+                        checked={medicamentoTemp.frequencia_tipo === 'CONTINUA'}
+                        onChange={() =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            frequencia_tipo: 'CONTINUA',
+                            frequencia_valor: '',
+                          })
+                        }
+                        w={4}
+                        h={4}
+                        accentColor="var(--chakra-colors-blue-600)"
+                      />
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Contínua
+                      </Text>
+                    </chakra.label>
+                  </SimpleGrid>
+
+                  <Flex align="center" justify="space-between" gap={3} flexWrap="wrap">
+                    <chakra.label
+                      onClick={() =>
+                        setMedicamentoTemp({
+                          ...medicamentoTemp,
+                          frequencia_tipo: 'UNICA',
+                          frequencia_valor: '',
+                        })
+                      }
+                      display="inline-flex"
+                      alignItems="center"
+                      gap={2}
+                      px={3}
+                      py={1.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      cursor="pointer"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.secondary"
+                      bg={
+                        (medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'
+                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          : 'bg.surface'
+                      }
+                      borderColor={
+                        (medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'
+                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          : 'border.subtle'
+                      }
+                    >
+                      <chakra.input
+                        type="radio"
+                        name="freq_amb"
+                        checked={(medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'}
+                        onChange={() =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            frequencia_tipo: 'UNICA',
+                            frequencia_valor: '',
+                          })
+                        }
+                        w={3.5}
+                        h={3.5}
+                        accentColor="var(--chakra-colors-blue-600)"
+                      />
+                      Dose única
+                    </chakra.label>
+
+                    <chakra.label
+                      display="inline-flex"
+                      alignItems="center"
+                      gap={2}
+                      px={3}
+                      py={1.5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      borderColor={medicamentoTemp.se_necessario ? 'amber.400' : 'border.subtle'}
+                      bg={
+                        medicamentoTemp.se_necessario
+                          ? { base: 'amber.50', _dark: 'amber.950/30' }
+                          : 'bg.surface'
+                      }
+                      cursor="pointer"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.primary"
+                    >
+                      <chakra.input
+                        type="checkbox"
+                        checked={Boolean(medicamentoTemp.se_necessario)}
+                        onChange={(e) =>
+                          setMedicamentoTemp({
+                            ...medicamentoTemp,
+                            se_necessario: e.target.checked,
+                          })
+                        }
+                        w={3.5}
+                        h={3.5}
+                      />
+                      Se necessário (S/N)
+                    </chakra.label>
+                  </Flex>
+                </Stack>
+              </Box>
+
               <Box>
                 <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                  Frequência / Observações
+                  Observações / Orientações de Aplicação
                 </chakra.label>
                 <Textarea
                   rows={2}
                   value={medicamentoTemp.observacoes}
                   onChange={e => setMedicamentoTemp({ ...medicamentoTemp, observacoes: e.target.value })}
-                  placeholder="Ex: De 8 em 8 horas..."
+                  placeholder="Ex: Diluir em 100 mL de SF 0,9% e infundir em 30 min..."
                   w="full"
                   px={3.5}
                   py={2.5}
@@ -1817,7 +2359,8 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   }}
                 />
               </Box>
-            </Stack>
+              </Stack>
+            </Box>
 
             <Flex
               px={6}
@@ -1827,6 +2370,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               bg="bg.subtle"
               justify="flex-end"
               gap={2.5}
+              flexShrink={0}
             >
               <Button
                 type="button"
@@ -1862,10 +2406,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 shadow="xs"
                 gap={2}
               >
-                <Icon icon="lucide:check" width={16} height={16} /> Adicionar
+                <Icon icon="lucide:check" width={16} height={16} />{' '}
+                {medicamentoTemp._editUid ? 'Salvar Alterações' : 'Adicionar'}
               </Button>
             </Flex>
-          </Box>
+          </Flex>
         </Flex>
       )}
 

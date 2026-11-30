@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { interConsultaService } from '@/services/interConsultaService';
 import { usuarioService } from '@/services/usuarioService';
 import { StatusInterConsulta } from '@/types/internacao/interConsulta';
+import type { TipoEscala } from '@/services/escalaAssistencialService';
 import {
   Badge,
   Box,
@@ -51,7 +52,15 @@ const LaudoAihViewModal = dynamic(() => import('@/components/atendimento/LaudoAi
 export default function InternacoesPage() {
   const [isSinaisVitaisOpen, setIsSinaisVitaisOpen] = useState(false);
   const [isBalancoHidricoOpen, setIsBalancoHidricoOpen] = useState(false);
-  const [isEscalasAssistenciaisOpen, setIsEscalasAssistenciaisOpen] = useState(false);
+  const [escalaAssistencialAberta, setEscalaAssistencialAberta] = useState<TipoEscala | null>(null);
+  const [submenusAbertos, setSubmenusAbertos] = useState<Record<'monitorizacao' | 'escalas' | 'gestao', boolean>>({
+    monitorizacao: false,
+    escalas: false,
+    gestao: true,
+  });
+  const alternarSubmenu = (chave: 'monitorizacao' | 'escalas' | 'gestao') => {
+    setSubmenusAbertos((prev) => ({ ...prev, [chave]: !prev[chave] }));
+  };
   const {
     internacoes,
     loading,
@@ -1026,38 +1035,6 @@ export default function InternacoesPage() {
                           />
                         </Can>
 
-                        <Can permissions={['sinal_vital:pagina', 'balanco_hidrico:pagina', 'escala_assistencial:pagina']}>
-                          <Stack gap={2.5}>
-                            <Can permission="sinal_vital:pagina">
-                              <ActionButton
-                                icon={<Icon icon="lucide:heart-pulse" width={20} height={20} />}
-                                label="Sinais Vitais"
-                                description="Consultar os registros desta internação"
-                                onClick={() => setIsSinaisVitaisOpen(true)}
-                                color="sky"
-                              />
-                            </Can>
-                            <Can permission="balanco_hidrico:pagina">
-                              <ActionButton
-                                icon={<Icon icon="lucide:droplets" width={20} height={20} />}
-                                label="Balanço Hídrico"
-                                description="Acompanhar entradas e saídas de líquidos"
-                                onClick={() => setIsBalancoHidricoOpen(true)}
-                                color="sky"
-                              />
-                            </Can>
-                            <Can permission="escala_assistencial:pagina">
-                              <ActionButton
-                                icon={<Icon icon="lucide:clipboard-check" width={20} height={20} />}
-                                label="Escalas Assistenciais"
-                                description="Registrar e consultar avaliações de Glasgow, Braden e NEWS"
-                                onClick={() => setIsEscalasAssistenciaisOpen(true)}
-                                color="blue"
-                              />
-                            </Can>
-                          </Stack>
-                        </Can>
-
                         {internacaoSelecionada.status === StatusInternacao.ATIVA && (
                           <Can permissions={['prescricao:pagina', 'prescricao:criar']} matchAll>
                             <ActionButton
@@ -1123,17 +1100,93 @@ export default function InternacoesPage() {
                       </Grid>
                     </Stack>
 
-                    {/* SEÇÃO 2: Gestão do Leito e Documentação */}
-                    <Stack gap={2.5} pt={1}>
-                      <HStack gap={2} px={1}>
-                        <Box color="fg.muted" display="inline-flex">
-                          <Icon icon="lucide:folder-kanban" width={16} height={16} />
-                        </Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.secondary">
-                          Gestão do Leito e Documentos
-                        </Heading>
-                      </HStack>
+                    {/* SUBMENU: Monitorização e Enfermagem */}
+                    <Can permissions={['sinal_vital:pagina', 'balanco_hidrico:pagina']}>
+                      <ActionSubmenu
+                        icon={<Icon icon="lucide:activity" width={18} height={18} />}
+                        title="Monitorização e Enfermagem"
+                        subtitle="Sinais vitais e balanço hídrico do paciente"
+                        badge="2 ações"
+                        color="sky"
+                        isOpen={submenusAbertos.monitorizacao}
+                        onToggle={() => alternarSubmenu('monitorizacao')}
+                      >
+                        <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={2.5}>
+                          <Can permission="sinal_vital:pagina">
+                            <ActionButton
+                              icon={<Icon icon="lucide:heart-pulse" width={20} height={20} />}
+                              label="Sinais Vitais"
+                              description="Registrar e consultar aferições"
+                              onClick={() => setIsSinaisVitaisOpen(true)}
+                              color="sky"
+                            />
+                          </Can>
+                          <Can permission="balanco_hidrico:pagina">
+                            <ActionButton
+                              icon={<Icon icon="lucide:droplets" width={20} height={20} />}
+                              label="Balanço Hídrico"
+                              description="Entradas e saídas de líquidos"
+                              onClick={() => setIsBalancoHidricoOpen(true)}
+                              color="sky"
+                            />
+                          </Can>
+                        </Grid>
+                      </ActionSubmenu>
+                    </Can>
 
+                    {/* SUBMENU: Escalas Assistenciais */}
+                    <Can permission="escala_assistencial:pagina">
+                      <ActionSubmenu
+                        icon={<Icon icon="lucide:clipboard-check" width={18} height={18} />}
+                        title="Escalas Assistenciais"
+                        subtitle="Glasgow, Braden, NEWS e Fugulin (complexidade assistencial)"
+                        badge="4 escalas"
+                        color="blue"
+                        isOpen={submenusAbertos.escalas}
+                        onToggle={() => alternarSubmenu('escalas')}
+                      >
+                        <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={2.5}>
+                          <ActionButton
+                            icon={<Icon icon="lucide:brain" width={20} height={20} />}
+                            label="Escala de Glasgow"
+                            description="Avaliação neurológica (GCS-P)"
+                            onClick={() => setEscalaAssistencialAberta('glasgow')}
+                            color="blue"
+                          />
+                          <ActionButton
+                            icon={<Icon icon="lucide:shield-alert" width={20} height={20} />}
+                            label="Escala de Braden"
+                            description="Risco de lesão por pressão"
+                            onClick={() => setEscalaAssistencialAberta('braden')}
+                            color="amber"
+                          />
+                          <ActionButton
+                            icon={<Icon icon="lucide:activity" width={20} height={20} />}
+                            label="Escala NEWS"
+                            description="Escore de alerta precoce"
+                            onClick={() => setEscalaAssistencialAberta('news')}
+                            color="purple"
+                          />
+                          <ActionButton
+                            icon={<Icon icon="lucide:layers" width={20} height={20} />}
+                            label="Escala de Fugulin"
+                            description="Classificação de complexidade (SCP)"
+                            onClick={() => setEscalaAssistencialAberta('fugulin')}
+                            color="emerald"
+                          />
+                        </Grid>
+                      </ActionSubmenu>
+                    </Can>
+
+                    {/* SUBMENU: Gestão do Leito e Documentos */}
+                    <ActionSubmenu
+                      icon={<Icon icon="lucide:folder-kanban" width={18} height={18} />}
+                      title="Gestão do Leito e Documentos"
+                      subtitle="Ficha, Laudo AIH, transferência e alta médica"
+                      color="slate"
+                      isOpen={submenusAbertos.gestao}
+                      onToggle={() => alternarSubmenu('gestao')}
+                    >
                       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={2.5}>
                         <ActionButton
                           icon={<Icon icon="lucide:eye" width={20} height={20} />}
@@ -1229,7 +1282,7 @@ export default function InternacoesPage() {
                           </GridItem>
                         )}
                       </Grid>
-                    </Stack>
+                    </ActionSubmenu>
                   </Stack>
                 </Box>
               </>
@@ -1292,11 +1345,15 @@ export default function InternacoesPage() {
           ativa={internacaoSelecionada.status === StatusInternacao.ATIVA}
           onClose={() => setIsBalancoHidricoOpen(false)} />
       )}
-      {internacaoSelecionada && isEscalasAssistenciaisOpen && (
-        <EscalasAssistenciaisModal key={internacaoSelecionada.id} internacaoId={internacaoSelecionada.id}
+      {internacaoSelecionada && escalaAssistencialAberta && (
+        <EscalasAssistenciaisModal
+          key={`${internacaoSelecionada.id}-${escalaAssistencialAberta}`}
+          internacaoId={internacaoSelecionada.id}
           pacienteNome={internacaoSelecionada.paciente?.nome ?? 'Paciente internado'}
           ativa={internacaoSelecionada.status === StatusInternacao.ATIVA}
-          onClose={() => setIsEscalasAssistenciaisOpen(false)} />
+          escalaUnica={escalaAssistencialAberta}
+          onClose={() => setEscalaAssistencialAberta(null)}
+        />
       )}
       {internacaoSelecionada && isPrescricoesModalOpen && <PrescricoesModal isOpen onClose={() => setIsPrescricoesModalOpen(false)} internacao={internacaoSelecionada} onSuccess={() => { setInternacaoSelecionada(prev => prev ? ({ ...prev, data_ultima_prescricao: new Date().toISOString(), tem_prescricao_valida: true, status_prescricao: StatusPrescricao.VALIDA }) : null); carregarInternacoes(paginaAtual); }} />}
       {internacaoSelecionada && isNovaPrescricaoExtraOpen && <NovaPrescricaoModal isOpen onClose={() => setIsNovaPrescricaoExtraOpen(false)} internacao={internacaoSelecionada} tipo={TipoPrescricao.EXTRA} onSuccess={() => { setInternacaoSelecionada(prev => prev ? ({ ...prev, data_ultima_prescricao: new Date().toISOString(), tem_prescricao_valida: true, status_prescricao: StatusPrescricao.VALIDA }) : null); carregarInternacoes(paginaAtual); }} />}
@@ -1523,6 +1580,127 @@ export default function InternacoesPage() {
       )}
 
     </ProtectedRoute>
+  );
+}
+
+// Submenu expansível interno do painel de ações
+interface ActionSubmenuProps {
+  icon: ReactNode;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  color?: 'blue' | 'sky' | 'purple' | 'orange' | 'emerald' | 'amber' | 'slate';
+  isOpen: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}
+
+function ActionSubmenu({
+  icon,
+  title,
+  subtitle,
+  badge,
+  color = 'slate',
+  isOpen,
+  onToggle,
+  children,
+}: ActionSubmenuProps) {
+  const iconColors: Record<
+    NonNullable<ActionSubmenuProps['color']>,
+    { bg: { base: string; _dark: string }; color: { base: string; _dark: string } }
+  > = {
+    blue: { bg: { base: 'blue.100', _dark: 'blue.900/30' }, color: { base: 'blue.600', _dark: 'blue.400' } },
+    sky: { bg: { base: 'sky.100', _dark: 'sky.900/30' }, color: { base: 'sky.600', _dark: 'sky.400' } },
+    purple: { bg: { base: 'violet.100', _dark: 'violet.900/30' }, color: { base: 'violet.600', _dark: 'violet.400' } },
+    orange: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
+    emerald: { bg: { base: 'emerald.100', _dark: 'emerald.900/30' }, color: { base: 'emerald.600', _dark: 'emerald.400' } },
+    amber: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
+    slate: { bg: { base: 'slate.100', _dark: 'slate.800' }, color: { base: 'slate.600', _dark: 'slate.300' } },
+  };
+
+  return (
+    <Box
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor={isOpen ? { base: 'blue.200', _dark: 'blue.900/60' } : 'border.subtle'}
+      bg="bg.subtle"
+      overflow="hidden"
+      transition="border-color 0.15s"
+    >
+      <chakra.button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        w="full"
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={3}
+        px={3.5}
+        py={3}
+        bg="bg.surface"
+        textAlign="left"
+        cursor="pointer"
+        _hover={{ bg: 'bg.subtle' }}
+        transition="background-color 0.15s"
+      >
+        <Flex align="center" gap={3} minW={0} flex={1}>
+          <Flex
+            w={9}
+            h={9}
+            rounded="xl"
+            align="center"
+            justify="center"
+            flexShrink={0}
+            bg={iconColors[color].bg}
+            color={iconColors[color].color}
+          >
+            {icon}
+          </Flex>
+          <Box minW={0} flex={1}>
+            <HStack gap={2} align="center" flexWrap="wrap">
+              <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                {title}
+              </Text>
+              {badge && (
+                <Badge
+                  rounded="full"
+                  px={2}
+                  py={0.5}
+                  fontSize="2xs"
+                  fontWeight="semibold"
+                  bg="bg.subtle"
+                  color="fg.muted"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  textTransform="none"
+                >
+                  {badge}
+                </Badge>
+              )}
+            </HStack>
+            <Text fontSize="11px" color="fg.muted" truncate mt={0.5}>
+              {subtitle}
+            </Text>
+          </Box>
+        </Flex>
+        <Box
+          color="fg.muted"
+          flexShrink={0}
+          display="inline-flex"
+          transform={isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}
+          transition="transform 0.2s"
+        >
+          <Icon icon="lucide:chevron-down" width={16} height={16} />
+        </Box>
+      </chakra.button>
+
+      {isOpen && (
+        <Box p={3} borderTopWidth="1px" borderColor="border.subtle">
+          {children}
+        </Box>
+      )}
+    </Box>
   );
 }
 

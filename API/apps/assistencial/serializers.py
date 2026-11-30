@@ -198,6 +198,39 @@ class PacoteSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "especialidade", "criado_em", "atualizado_em"]
 
 
+def _obter_internacao_ativa_paciente(obj):
+    cache_attr = "_internacao_ativa_cache"
+    if hasattr(obj, cache_attr):
+        return getattr(obj, cache_attr)
+
+    prefetched = getattr(obj, "_internacoes_ativas", None)
+    if prefetched is not None:
+        intn = prefetched[0] if prefetched else None
+    else:
+        from apps.internacao.models import Internacao, StatusInternacao
+
+        intn = (
+            Internacao.objects.select_related("setor", "leito")
+            .filter(paciente_id=obj.id, status=StatusInternacao.ATIVA)
+            .order_by("-data_internacao", "-id")
+            .first()
+        )
+    setattr(obj, cache_attr, intn)
+    return intn
+
+
+def _serializar_internacao_ativa(intn):
+    if not intn:
+        return None
+    return {
+        "id": intn.id,
+        "num_ficha": intn.num_ficha,
+        "setor": intn.setor.nome if intn.setor_id else None,
+        "leito": intn.leito.numero if intn.leito_id else None,
+        "data_internacao": intn.data_internacao,
+    }
+
+
 class PacienteSerializer(serializers.ModelSerializer):
     numero_prontuario = serializers.CharField(read_only=True)
     nome = serializers.CharField(min_length=3, max_length=100)
@@ -205,6 +238,8 @@ class PacienteSerializer(serializers.ModelSerializer):
     sexo = serializers.ChoiceField(choices=["M", "F"])
     possui_alergias = serializers.SerializerMethodField()
     alergias_ativas = serializers.SerializerMethodField()
+    esta_internado = serializers.SerializerMethodField()
+    internacao_ativa = serializers.SerializerMethodField()
 
     class Meta:
         model = Paciente
@@ -226,10 +261,27 @@ class PacienteSerializer(serializers.ModelSerializer):
             "nega_alergias",
             "possui_alergias",
             "alergias_ativas",
+            "esta_internado",
+            "internacao_ativa",
             "criado_em",
             "atualizado_em",
         ]
-        read_only_fields = ["id", "numero_prontuario", "possui_alergias", "alergias_ativas", "criado_em", "atualizado_em"]
+        read_only_fields = [
+            "id",
+            "numero_prontuario",
+            "possui_alergias",
+            "alergias_ativas",
+            "esta_internado",
+            "internacao_ativa",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+    def get_esta_internado(self, obj):
+        return _obter_internacao_ativa_paciente(obj) is not None
+
+    def get_internacao_ativa(self, obj):
+        return _serializar_internacao_ativa(_obter_internacao_ativa_paciente(obj))
 
     def _alergias_ativas(self, obj):
         cache_attr = "_alergias_ativas_cache"
@@ -301,9 +353,28 @@ class PacienteSerializer(serializers.ModelSerializer):
 
 
 class PacienteListagemSerializer(serializers.ModelSerializer):
+    esta_internado = serializers.SerializerMethodField()
+    internacao_ativa = serializers.SerializerMethodField()
+
     class Meta:
         model = Paciente
-        fields = ["id", "numero_prontuario", "nome", "cpf", "cartao_sus", "data_nascimento", "telefone"]
+        fields = [
+            "id",
+            "numero_prontuario",
+            "nome",
+            "cpf",
+            "cartao_sus",
+            "data_nascimento",
+            "telefone",
+            "esta_internado",
+            "internacao_ativa",
+        ]
+
+    def get_esta_internado(self, obj):
+        return _obter_internacao_ativa_paciente(obj) is not None
+
+    def get_internacao_ativa(self, obj):
+        return _serializar_internacao_ativa(_obter_internacao_ativa_paciente(obj))
 
 
 class PacoteSimplesSerializer(serializers.ModelSerializer):
@@ -629,11 +700,16 @@ class ExameSolicitadoInputSerializer(serializers.Serializer):
 
 
 class ProdutoPrescritoInputSerializer(serializers.Serializer):
+    registro_id = serializers.IntegerField(required=False, allow_null=True)
     produto_id = serializers.IntegerField()
     dosagem = serializers.CharField(min_length=1, max_length=100)
     tipo_dosagem = serializers.CharField(min_length=1, max_length=50)
+    tipo_dosagem_id = serializers.IntegerField(required=False, allow_null=True)
     via = serializers.CharField(min_length=1, max_length=50)
+    frequencia = serializers.CharField(max_length=100, required=False, allow_null=True, allow_blank=True)
+    se_necessario = serializers.BooleanField(required=False, default=False)
     observacoes = serializers.CharField(max_length=500, required=False, allow_null=True, allow_blank=True)
+    prescricao_id = serializers.IntegerField(required=False, allow_null=True)
 
 
 class ProcedimentoRealizadoInputSerializer(serializers.Serializer):

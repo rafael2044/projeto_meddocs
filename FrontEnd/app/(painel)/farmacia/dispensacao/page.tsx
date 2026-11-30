@@ -597,9 +597,11 @@ function DispensacaoPrescricoes() {
                           {presc.paciente}
                         </Text>
                         <Text as="span" fontSize="xs" color="fg.muted">
-                          {[presc.setor, presc.leito ? `Leito ${presc.leito}` : null]
-                            .filter(Boolean)
-                            .join(' • ') || 'Sem leito informado'}
+                          {presc.origem === 'AMBULATORIAL' || presc.atendimento_id
+                            ? `Ambulatório • Atendimento #${presc.atendimento_id ?? presc.num_ficha ?? '—'}`
+                            : [presc.setor, presc.leito ? `Leito ${presc.leito}` : null]
+                                .filter(Boolean)
+                                .join(' • ') || 'Sem leito informado'}
                         </Text>
                       </Table.Cell>
 
@@ -607,7 +609,23 @@ function DispensacaoPrescricoes() {
                         <Text display="block" fontSize="xs" fontWeight="medium" color="fg.primary">
                           {presc.profissional || '—'}
                         </Text>
-                        <Badge px={1.5} py={0} mt={0.5} rounded="md" fontSize="2xs" bg="bg.subtle" color="fg.muted">
+                        <Badge
+                          px={1.5}
+                          py={0}
+                          mt={0.5}
+                          rounded="md"
+                          fontSize="2xs"
+                          bg={
+                            presc.tipo === 'AMBULATORIAL'
+                              ? { base: 'teal.50', _dark: 'teal.950/60' }
+                              : 'bg.subtle'
+                          }
+                          color={
+                            presc.tipo === 'AMBULATORIAL'
+                              ? { base: 'teal.700', _dark: 'teal.300' }
+                              : 'fg.muted'
+                          }
+                        >
                           {presc.tipo}
                         </Badge>
                       </Table.Cell>

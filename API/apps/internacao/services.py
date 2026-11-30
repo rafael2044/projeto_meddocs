@@ -1,5 +1,6 @@
 import math
 import random
+import re
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from django.conf import settings
@@ -940,6 +941,148 @@ class PrescricaoService:
                 "diluente_de_nome": diluente_de_nome,
             }
         )
+
+    @classmethod
+    def criar_prescricao_ambulatorial(
+        cls,
+        atendimento,
+        itens_atendimento: list,
+        usuario: Usuario,
+    ) -> Prescricao:
+        from apps.assistencial.models import AtendimentoProduto
+
+        if not itens_atendimento:
+            raise ValidationError({"detail": "Nenhum medicamento pendente para prescrever."})
+
+        profissional_id = atendimento.profissional_id or getattr(usuario, "profissional_id", None)
+        if not profissional_id:
+            raise ValidationError(
+                {"detail": "É necessário um profissional vinculado ao atendimento para gerar a prescrição."}
+            )
+
+        with transaction.atomic():
+            alergias_ativas_paciente = list(
+                PacienteAlergia.objects.select_related("principio_ativo").filter(
+                    paciente_id=atendimento.paciente_id,
+                    ativo=True,
+                    principio_ativo_id__isnull=False,
+                )
+            )
+            alergias_por_pa = {a.principio_ativo_id: a for a in alergias_ativas_paciente}
+
+            agora = timezone.now()
+            versao = Prescricao.objects.filter(atendimento_id=atendimento.id).count() + 1
+
+            prescricao = Prescricao.objects.create(
+                internacao=None,
+                atendimento=atendimento,
+                profissional_id=profissional_id,
+                tipo=PrescricaoTipo.AMBULATORIAL,
+                status=PrescricaoStatus.ATIVA,
+                vigencia_inicio=agora,
+                vigencia_fim=agora + timedelta(hours=24),
+                assinada_em=agora,
+                versao=versao,
+                orientacoes_gerais=atendimento.conduta or None,
+                dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
+            )
+
+            for idx, vinc in enumerate(itens_atendimento):
+                produto = (
+                    Produto.objects.select_related(
+                        "categoria",
+                        "unidade",
+                        "unidade_dispensacao_rel",
+                        "medicamento__solvente_reconstituicao__produto",
+                    )
+                    .prefetch_related(
+                        "medicamento__dosagens__tipo_dosagem",
+                        "medicamento__solvente_reconstituicao__dosagens__tipo_dosagem",
+                    )
+                    .filter(id=vinc.produto_id, ativo=True)
+                    .first()
+                )
+                if not produto:
+                    raise NotFound(f"Produto ID {vinc.produto_id} não encontrado ou inativo.")
+
+                if alergias_por_pa:
+                    conflitos = list(
+                        MedicamentoPrincipioAtivo.objects.select_related("principio_ativo", "medicamento__produto")
+                        .filter(
+                            medicamento__produto_id=produto.id,
+                            principio_ativo_id__in=list(alergias_por_pa.keys()),
+                        )
+                    )
+                    if conflitos:
+                        vinculo = conflitos[0]
+                        alergia = alergias_por_pa[vinculo.principio_ativo_id]
+                        pa_nome = (
+                            vinculo.principio_ativo.nome if vinculo.principio_ativo_id else alergia.descricao
+                        )
+                        reacao_txt = f" Reação registrada: {alergia.reacao}." if alergia.reacao else ""
+                        raise UnprocessableEntityError(
+                            f"Bloqueio por alergia: o paciente possui alergia ({alergia.gravidade}) ao princípio ativo "
+                            f"'{pa_nome}', presente no medicamento '{produto.nome}'.{reacao_txt}"
+                        )
+
+                cat_flags = ProdutoEstoqueHelper.regras_categoria_produto(produto)
+                freq_txt = (vinc.frequencia or "").strip() or (
+                    "Se necessário" if vinc.se_necessario else "DOSE ÚNICA"
+                )
+                freq_tipo = None
+                freq_valor = None
+                m_de = re.search(r"DE\s+(\d+)\s+EM\s+(\d+)\s+HORA", freq_txt, re.IGNORECASE)
+                m_vezes = re.search(r"(\d+)\s+VEZ", freq_txt, re.IGNORECASE)
+                m_as = re.search(r"[ÀA]S\s+(.+?)\s+HORA", freq_txt, re.IGNORECASE)
+                if m_de:
+                    freq_tipo, freq_valor = "DE", m_de.group(1)
+                elif m_vezes:
+                    freq_tipo, freq_valor = "VEZES", m_vezes.group(1)
+                elif m_as:
+                    freq_tipo, freq_valor = "AS", m_as.group(1).strip()
+                elif "CONT" in freq_txt.upper():
+                    freq_tipo, freq_valor = "CONTINUA", ""
+                detalhes = {
+                    "dose_quantidade": vinc.dosagem,
+                    "dose_unidade": vinc.tipo_dosagem,
+                    "tipo_dosagem_id": vinc.tipo_dosagem_id,
+                    "via_administracao": vinc.via,
+                    "frequencia": freq_txt,
+                    "frequencia_original": freq_txt,
+                    "frequencia_tipo": freq_tipo,
+                    "frequencia_valor": freq_valor,
+                    "se_necessario": bool(vinc.se_necessario),
+                    "orientacao": vinc.observacoes or "",
+                    "is_antimicrobiano": cat_flags.get("is_antimicrobiano", False),
+                    "is_psicotropico": cat_flags.get("is_psicotropico", False),
+                    "origem_atendimento_produto_id": vinc.id,
+                }
+
+                if hasattr(produto, "medicamento"):
+                    med: Medicamento = produto.medicamento
+                    if med.exige_reconstituicao and med.solvente_reconstituicao_id:
+                        solv_med = med.solvente_reconstituicao
+                        detalhes["reconstituicao"] = {
+                            "solvente_id": solv_med.produto_id if solv_med else med.solvente_reconstituicao_id,
+                            "solvente_medicamento_id": med.solvente_reconstituicao_id,
+                            "solvente_nome": (solv_med.nome or solv_med.produto.nome) if solv_med else None,
+                            "volume": str(med.volume_reconstituicao) if med.volume_reconstituicao is not None else None,
+                            "concentracao_resultante": med.concentracao_resultante_reconstituicao,
+                        }
+
+                PrescricaoItem.objects.create(
+                    prescricao=prescricao,
+                    item_tipo=ItemTipoPrescricao.MEDICACAO,
+                    ordem=idx,
+                    produto_id=produto.id,
+                    item_nome=produto.nome,
+                    detalhes_json=detalhes,
+                )
+
+            AtendimentoProduto.objects.filter(id__in=[v.id for v in itens_atendimento]).update(
+                prescricao=prescricao
+            )
+            return prescricao
 
     @classmethod
     def criar_prescricao(cls, dados: dict, usuario: Usuario) -> Prescricao:
@@ -2097,7 +2240,13 @@ class PrescricaoService:
     ) -> tuple[Prescricao, PedidoEstoque | None]:
         prescricao = (
             Prescricao.objects.select_for_update()
-            .select_related("internacao__paciente", "internacao__setor", "internacao__leito", "profissional")
+            .select_related(
+                "internacao__paciente",
+                "internacao__setor",
+                "internacao__leito",
+                "atendimento__paciente",
+                "profissional",
+            )
             .filter(id=prescricao_id)
             .first()
         )
@@ -2163,14 +2312,20 @@ class PrescricaoService:
         pedido_gerado: PedidoEstoque | None = None
 
         if itens_pedido_payload:
-            setor_id = cls._obter_setor_por_internacao(prescricao.internacao)
+            setor_id = cls._obter_setor_por_internacao(prescricao.internacao) if prescricao.internacao else None
+            obs_origem = (
+                f"Dispensação farmacêutica da Prescrição #{prescricao.id} (Internação #{prescricao.internacao_id})"
+                if prescricao.internacao_id
+                else f"Dispensação farmacêutica da Prescrição Ambulatorial #{prescricao.id} (Atendimento #{prescricao.atendimento_id})"
+            )
             pedido_gerado = PedidoEstoqueService.criar_pedido(
                 data={
                     "estoque_origem_id": int(estoque_origem_id) if estoque_origem_id else None,
                     "setor_id": setor_id,
                     "internacao_id": prescricao.internacao_id,
+                    "atendimento_id": prescricao.atendimento_id,
                     "prescricao_id": prescricao.id,
-                    "observacao": f"Dispensação farmacêutica da Prescrição #{prescricao.id} (Internação #{prescricao.internacao_id})",
+                    "observacao": obs_origem,
                     "itens": itens_pedido_payload,
                 },
                 usuario_id=usuario.id,

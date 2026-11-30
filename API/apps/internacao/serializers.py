@@ -26,6 +26,7 @@ from apps.internacao.models import (
     CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
+    EscalaFugulin,
     EscalaGlasgow,
     EscalaNews,
     Evolucao,
@@ -1082,6 +1083,60 @@ class EscalaNewsSerializer(serializers.ModelSerializer):
         ]
 
 
+class EscalaFugulinSerializer(serializers.ModelSerializer):
+    internacao_id = serializers.IntegerField(read_only=True)
+    usuario_id = serializers.IntegerField(read_only=True)
+    usuario = ReferenciaNomeSerializer(read_only=True)
+    data_hora_registro = serializers.DateTimeField(required=False)
+    score_total = serializers.IntegerField(read_only=True)
+    classificacao = serializers.CharField(read_only=True)
+
+    estado_mental = serializers.IntegerField(min_value=1, max_value=4)
+    oxigenacao = serializers.IntegerField(min_value=1, max_value=4)
+    sinais_vitais = serializers.IntegerField(min_value=1, max_value=4)
+    motilidade = serializers.IntegerField(min_value=1, max_value=4)
+    deambulacao = serializers.IntegerField(min_value=1, max_value=4)
+    alimentacao = serializers.IntegerField(min_value=1, max_value=4)
+    cuidado_corporal = serializers.IntegerField(min_value=1, max_value=4)
+    eliminacoes = serializers.IntegerField(min_value=1, max_value=4)
+    terapeutica = serializers.IntegerField(min_value=1, max_value=4)
+    integridade_cutanea = serializers.IntegerField(min_value=1, max_value=4)
+    curativo = serializers.IntegerField(min_value=1, max_value=4)
+    tempo_curativo = serializers.IntegerField(min_value=1, max_value=4)
+
+    class Meta:
+        model = EscalaFugulin
+        fields = [
+            "id",
+            "internacao_id",
+            "usuario_id",
+            "usuario",
+            "data_hora_registro",
+            "estado_mental",
+            "oxigenacao",
+            "sinais_vitais",
+            "motilidade",
+            "deambulacao",
+            "alimentacao",
+            "cuidado_corporal",
+            "eliminacoes",
+            "terapeutica",
+            "integridade_cutanea",
+            "curativo",
+            "tempo_curativo",
+            "score_total",
+            "classificacao",
+        ]
+        read_only_fields = [
+            "id",
+            "internacao_id",
+            "usuario_id",
+            "usuario",
+            "score_total",
+            "classificacao",
+        ]
+
+
 class ModeloEvolucaoSerializer(serializers.ModelSerializer):
     titulo = serializers.CharField(source="nome", max_length=255)
     conselho_id = serializers.IntegerField(required=False, allow_null=True)
@@ -1601,7 +1656,8 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
 
 
 class PrescricaoResponseSerializer(serializers.ModelSerializer):
-    internacao_id = serializers.IntegerField(read_only=True)
+    internacao_id = serializers.IntegerField(read_only=True, allow_null=True)
+    atendimento_id = serializers.IntegerField(read_only=True, allow_null=True)
     profissional_id = serializers.IntegerField(read_only=True)
     prescricao_origem_id = serializers.IntegerField(read_only=True, allow_null=True)
     profissional = ProfissionalSerializer(read_only=True)
@@ -1613,6 +1669,7 @@ class PrescricaoResponseSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "internacao_id",
+            "atendimento_id",
             "profissional_id",
             "tipo",
             "status",

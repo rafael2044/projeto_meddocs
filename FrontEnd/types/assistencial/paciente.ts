@@ -7,6 +7,14 @@ export interface PacienteAlergiaResumo {
   reacao?: string | null;
 }
 
+export interface PacienteInternacaoAtivaResumo {
+  id: number;
+  num_ficha?: number | null;
+  setor?: string | null;
+  leito?: string | null;
+  data_internacao?: string | null;
+}
+
 export interface Paciente {
   id: number;
   numero_prontuario: string;
@@ -25,6 +33,11 @@ export interface Paciente {
   nega_alergias?: boolean;
   possui_alergias?: boolean;
   alergias_ativas?: PacienteAlergiaResumo[];
+  esta_internado?: boolean;
+  internacao_ativa?: PacienteInternacaoAtivaResumo | null;
 }
 
-export type PacienteFormData = Omit<Paciente, 'id' | 'numero_prontuario' | 'possui_alergias' | 'alergias_ativas'>;
+export type PacienteFormData = Omit<
+  Paciente,
+  'id' | 'numero_prontuario' | 'possui_alergias' | 'alergias_ativas' | 'esta_internado' | 'internacao_ativa'
+>;

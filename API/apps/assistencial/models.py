@@ -519,14 +519,21 @@ class Atendimento(models.Model):
     def produtos(self):
         return [
             {
+                "registro_id": v.id,
                 "id": v.produto.id,
                 "nome": v.produto.nome,
                 "dosagem": v.dosagem,
                 "tipo_dosagem": v.tipo_dosagem,
+                "tipo_dosagem_id": v.tipo_dosagem_id,
                 "via": v.via,
+                "frequencia": v.frequencia,
+                "se_necessario": v.se_necessario,
                 "observacoes": v.observacoes,
+                "prescricao_id": v.prescricao_id,
+                "prescricao_status": v.prescricao.dispensacao_status if v.prescricao_id else None,
+                "criado_em": v.criado_em,
             }
-            for v in self.produtos_vinculados.select_related("produto").all()
+            for v in self.produtos_vinculados.select_related("produto", "prescricao").order_by("id")
         ]
 
 
@@ -590,15 +597,24 @@ class AtendimentoProduto(models.Model):
     )
     dosagem = models.CharField(max_length=100)
     tipo_dosagem = models.CharField(max_length=50)
+    tipo_dosagem_id = models.IntegerField(null=True, blank=True)
     via = models.CharField(max_length=50)
+    frequencia = models.CharField(max_length=100, null=True, blank=True)
+    se_necessario = models.BooleanField(default=False)
     observacoes = models.CharField(max_length=500, null=True, blank=True)
+    prescricao = models.ForeignKey(
+        "internacao.Prescricao",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="prescricao_id",
+        related_name="atendimento_produtos",
+        db_index=True,
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "atendimento_produto"
-        constraints = [
-            models.UniqueConstraint(fields=["atendimento", "produto"], name="uq_atendimento_produto"),
-        ]
 
 
 class StatusFichaExame(models.TextChoices):

@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -73,6 +74,7 @@ class PrescricaoTipo(models.TextChoices):
     ATUAL = "ATUAL", "ATUAL"
     EXTRA = "EXTRA", "EXTRA"
     FUTURA = "FUTURA", "FUTURA"
+    AMBULATORIAL = "AMBULATORIAL", "AMBULATORIAL"
 
 
 class PrescricaoStatus(models.TextChoices):
@@ -1028,6 +1030,69 @@ class EscalaNews(models.Model):
         return sum(self.pontos_parciais.values())
 
 
+class EscalaFugulin(models.Model):
+    internacao = models.ForeignKey(
+        Internacao,
+        on_delete=models.CASCADE,
+        db_column="internacao_id",
+        related_name="escalas_fugulin",
+        db_index=True,
+    )
+    usuario = models.ForeignKey(
+        "accounts.Usuario",
+        on_delete=models.RESTRICT,
+        db_column="usuario_id",
+        related_name="+",
+        db_index=True,
+    )
+    data_hora_registro = models.DateTimeField(default=timezone.now)
+    estado_mental = models.IntegerField()
+    oxigenacao = models.IntegerField()
+    sinais_vitais = models.IntegerField()
+    motilidade = models.IntegerField()
+    deambulacao = models.IntegerField()
+    alimentacao = models.IntegerField()
+    cuidado_corporal = models.IntegerField()
+    eliminacoes = models.IntegerField()
+    terapeutica = models.IntegerField()
+    integridade_cutanea = models.IntegerField()
+    curativo = models.IntegerField()
+    tempo_curativo = models.IntegerField()
+
+    class Meta:
+        db_table = "escalas_fugulin"
+
+    @property
+    def score_total(self) -> int:
+        return (
+            self.estado_mental
+            + self.oxigenacao
+            + self.sinais_vitais
+            + self.motilidade
+            + self.deambulacao
+            + self.alimentacao
+            + self.cuidado_corporal
+            + self.eliminacoes
+            + self.terapeutica
+            + self.integridade_cutanea
+            + self.curativo
+            + self.tempo_curativo
+        )
+
+    @property
+    def classificacao(self) -> str:
+        score = self.score_total
+        if score <= 17:
+            return "Cuidados Mínimos"
+        if score <= 22:
+            return "Cuidados Intermediários"
+        if score <= 28:
+            return "Alta Dependência"
+        if score <= 34:
+            return "Cuidados Semi-Intensivos"
+        return "Cuidados Intensivos"
+
+
 class ModeloEvolucao(models.Model):
     nome = models.CharField(max_length=255)
     conselho = models.ForeignKey(
@@ -1384,7 +1449,18 @@ class Prescricao(models.Model):
     internacao = models.ForeignKey(
         Internacao,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         db_column="internacao_id",
+        related_name="prescricoes",
+        db_index=True,
+    )
+    atendimento = models.ForeignKey(
+        "assistencial.Atendimento",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_column="atendimento_id",
         related_name="prescricoes",
         db_index=True,
     )
@@ -1442,6 +1518,15 @@ class Prescricao(models.Model):
 
     class Meta:
         db_table = "prescricoes"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    (Q(internacao__isnull=False) & Q(atendimento__isnull=True))
+                    | (Q(internacao__isnull=True) & Q(atendimento__isnull=False))
+                ),
+                name="ck_prescricao_origem_unica",
+            ),
+        ]
 
 
 class TratamentoAntimicrobiano(models.Model):

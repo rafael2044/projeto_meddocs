@@ -1,6 +1,6 @@
 from datetime import datetime
 from django.db import transaction
-from django.db.models import Case, IntegerField, Q, When
+from django.db.models import Case, IntegerField, Prefetch, Q, When
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -322,7 +322,17 @@ class PacienteViewSet(viewsets.ModelViewSet):
         return [require_permission(action_map.get(self.action, "paciente:ler"))()]
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        from apps.internacao.models import Internacao, StatusInternacao
+
+        qs = super().get_queryset().prefetch_related(
+            Prefetch(
+                "internacoes",
+                queryset=Internacao.objects.select_related("setor", "leito")
+                .filter(status=StatusInternacao.ATIVA)
+                .order_by("-data_internacao", "-id"),
+                to_attr="_internacoes_ativas",
+            )
+        )
         nome = self.request.query_params.get("nome")
         cpf = self.request.query_params.get("cpf")
         cartao_sus = self.request.query_params.get("cartao_sus")
@@ -1320,6 +1330,25 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         data = serializer.validated_data
 
         paciente = get_object_or_404(Paciente, pk=data["paciente_id"])
+        from apps.internacao.models import Internacao, StatusInternacao
+
+        internacao_ativa = (
+            Internacao.objects.select_related("setor", "leito")
+            .filter(paciente_id=paciente.id, status=StatusInternacao.ATIVA)
+            .first()
+        )
+        if internacao_ativa:
+            partes_local = [
+                internacao_ativa.setor.nome if internacao_ativa.setor_id else None,
+                f"Leito {internacao_ativa.leito.numero}" if internacao_ativa.leito_id else None,
+            ]
+            local_txt = " • ".join(p for p in partes_local if p)
+            detalhe_local = f" ({local_txt})" if local_txt else ""
+            raise ConflictError(
+                f"Este paciente encontra-se internado{detalhe_local} e não pode receber atendimento ambulatorial. "
+                "O acompanhamento médico deve ser realizado diretamente pelo módulo de Internações e Evoluções."
+            )
+
         profissional = get_object_or_404(Profissional, pk=data["profissional_id"])
         agendamento = None
 
@@ -1473,84 +1502,51 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
                 )
 
         if produtos is not None:
-            atendimento.produtos_vinculados.all().delete()
+            locked_ids = set(
+                atendimento.produtos_vinculados.filter(prescricao__isnull=False).values_list("id", flat=True)
+            )
+            atendimento.produtos_vinculados.filter(prescricao__isnull=True).delete()
             for item in produtos:
+                reg_id = item.get("registro_id")
+                if (reg_id and reg_id in locked_ids) or item.get("prescricao_id"):
+                    continue
                 AtendimentoProduto.objects.create(
                     atendimento=atendimento,
                     produto_id=item["produto_id"],
                     dosagem=item["dosagem"],
                     tipo_dosagem=item["tipo_dosagem"],
+                    tipo_dosagem_id=item.get("tipo_dosagem_id"),
                     via=item["via"],
-                    observacoes=item.get("observacoes"),
+                    frequencia=(item.get("frequencia") or "").strip() or None,
+                    se_necessario=bool(item.get("se_necessario", False)),
+                    observacoes=(item.get("observacoes") or "").strip() or None,
                 )
 
-        self._gerar_pedido_estoque_atendimento(atendimento)
+        self._gerar_prescricao_ambulatorial_atendimento(atendimento)
         return atendimento
 
-    def _obter_estoque_origem_produto(self, produto) -> int | None:
-        if produto.estoque_padrao_id:
-            return produto.estoque_padrao_id
-        from apps.estoque.models import SaldoEstoque
-
-        saldo = (
-            SaldoEstoque.objects.filter(produto_id=produto.id, quantidade__gt=0)
-            .order_by("-quantidade")
-            .first()
-        )
-        return saldo.estoque_id if saldo else None
-
-    def _gerar_pedido_estoque_atendimento(self, atendimento: Atendimento):
+    def _gerar_prescricao_ambulatorial_atendimento(self, atendimento: Atendimento):
         if atendimento.status not in {
+            StatusAtendimento.AGUARDANDO_REAVALIACAO,
             StatusAtendimento.FATURAMENTO_PENDENTE,
             StatusAtendimento.FATURAMENTO_FINALIZADO,
             StatusAtendimento.ATENDIMENTO_FINALIZADO,
         }:
             return
-        from apps.estoque.models import PedidoEstoque
-        from apps.estoque.services import PedidoEstoqueService
-
-        if PedidoEstoque.objects.filter(atendimento_id=atendimento.id).exists():
-            return
-
-        itens_por_estoque: dict[int, list[dict]] = {}
-        for vinc in atendimento.produtos_vinculados.select_related("produto__medicamento").all():
-            estoque_origem_id = self._obter_estoque_origem_produto(vinc.produto)
-            if not estoque_origem_id:
-                continue
-            med = getattr(vinc.produto, "medicamento", None)
-            dosagem_obj = med.dosagens.first() if med else None
-            tipo_dosagem_id = dosagem_obj.tipo_dosagem_id if dosagem_obj else None
-
-            itens_por_estoque.setdefault(estoque_origem_id, []).append(
-                {
-                    "produto_id": vinc.produto_id,
-                    "quantidade_solicitada": 1,
-                    "tipo_dosagem_id": tipo_dosagem_id,
-                }
-            )
-
-        usuario_id = (
-            atendimento.profissional.usuario.id
-            if (atendimento.profissional and hasattr(atendimento.profissional, "usuario") and atendimento.profissional.usuario)
-            else self.request.user.id
+        pendentes = list(
+            atendimento.produtos_vinculados.select_related("produto")
+            .filter(prescricao__isnull=True)
+            .order_by("id")
         )
-        nome_pac = atendimento.paciente.nome if atendimento.paciente_id else "Não informado"
-        nome_prof = atendimento.profissional.nome if atendimento.profissional_id else "Não informado"
+        if not pendentes:
+            return
+        from apps.internacao.services import PrescricaoService
 
-        for estoque_id, itens in itens_por_estoque.items():
-            PedidoEstoqueService.criar_pedido(
-                {
-                    "atendimento_id": atendimento.id,
-                    "estoque_origem_id": estoque_id,
-                    "setor_id": None,
-                    "observacao": (
-                        f"Pedido de medicação automático - Num. Ficha: {atendimento.id} - "
-                        f"Paciente: {nome_pac} - Médico Solicitante: {nome_prof}"
-                    ),
-                    "itens": itens,
-                },
-                usuario_id=usuario_id,
-            )
+        PrescricaoService.criar_prescricao_ambulatorial(
+            atendimento=atendimento,
+            itens_atendimento=pendentes,
+            usuario=self.request.user,
+        )
 
     @transaction.atomic
     def partial_update(self, request, *args, **kwargs):

@@ -88,12 +88,15 @@ export function DispensarPrescricaoModal({
   if (!isOpen || !detalhe) return null;
 
   const isReadOnly = somenteLeitura || detalhe.dispensacao_status === 'DISPENSADA';
-  const localInternacao = [
-    detalhe.setor,
-    detalhe.leito ? `Leito ${detalhe.leito}` : null,
-  ]
-    .filter(Boolean)
-    .join(' • ');
+  const isAmbulatorial = detalhe.origem === 'AMBULATORIAL' || Boolean(detalhe.atendimento_id);
+  const localInternacao = isAmbulatorial
+    ? `Ambulatório • Atendimento #${detalhe.atendimento_id ?? detalhe.num_ficha ?? '—'}`
+    : [
+        detalhe.setor,
+        detalhe.leito ? `Leito ${detalhe.leito}` : null,
+      ]
+        .filter(Boolean)
+        .join(' • ');
 
   const abrirCarta = async (tratamentoId: number) => {
     if (abrindoCartaId !== null) return;
@@ -223,8 +226,16 @@ export function DispensarPrescricaoModal({
                     rounded="md"
                     fontSize="2xs"
                     fontWeight="bold"
-                    bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-                    color={{ base: 'blue.700', _dark: 'blue.300' }}
+                    bg={
+                      isAmbulatorial
+                        ? { base: 'teal.50', _dark: 'teal.950/60' }
+                        : { base: 'blue.50', _dark: 'blue.950/60' }
+                    }
+                    color={
+                      isAmbulatorial
+                        ? { base: 'teal.700', _dark: 'teal.300' }
+                        : { base: 'blue.700', _dark: 'blue.300' }
+                    }
                   >
                     {detalhe.tipo}
                   </Badge>

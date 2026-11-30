@@ -16,6 +16,7 @@ import { Icon } from '@iconify/react';
 import { Can } from '@/components/Can';
 import type {
   PontuacoesBraden,
+  PontuacoesFugulin,
   PontuacoesGlasgow,
   PontuacoesNews,
   TipoEscala,
@@ -26,8 +27,10 @@ import {
   camposBraden,
   camposGlasgow,
 } from './escalas';
+import { camposFugulin } from './fugulin';
 import { calcularNews, camposNews } from './news';
 import { PainelEscala } from './PainelEscala';
+import { PainelFugulin } from './PainelFugulin';
 
 const abas = [
   {
@@ -51,12 +54,20 @@ const abas = [
     icone: 'lucide:activity',
     totalCampos: camposNews.length,
   },
+  {
+    chave: 'fugulin',
+    rotulo: 'Escala de Fugulin',
+    subtitulo: 'Classificação de Complexidade Assistencial (SCP)',
+    icone: 'lucide:layers',
+    totalCampos: camposFugulin.length,
+  },
 ] as const;
 
 interface EscalasAssistenciaisModalProps {
   internacaoId: number;
   pacienteNome: string;
   ativa: boolean;
+  escalaUnica?: TipoEscala;
   onClose: () => void;
 }
 
@@ -72,14 +83,18 @@ function ConteudoEscalasAssistenciais({
   internacaoId,
   pacienteNome,
   ativa,
+  escalaUnica,
   onClose,
 }: EscalasAssistenciaisModalProps) {
   const id = useId();
   const botoes = useRef<Partial<Record<TipoEscala, HTMLButtonElement | null>>>({});
-  const [aba, setAba] = useState<TipoEscala>('glasgow');
+  const [aba, setAba] = useState<TipoEscala>(escalaUnica ?? 'glasgow');
+  const escalaAtual = escalaUnica ?? aba;
+  const infoEscalaUnica = escalaUnica ? abas.find((item) => item.chave === escalaUnica) : undefined;
   const [glasgow, setGlasgow] = useState<Partial<PontuacoesGlasgow>>({});
   const [braden, setBraden] = useState<Partial<PontuacoesBraden>>({});
   const [news, setNews] = useState<Partial<PontuacoesNews>>({});
+  const [fugulin, setFugulin] = useState<Partial<PontuacoesFugulin>>({});
   const [salvando, setSalvando] = useState(false);
 
   function navegarAbas(event: KeyboardEvent<HTMLButtonElement>) {
@@ -96,7 +111,7 @@ function ConteudoEscalasAssistenciais({
         destino = 'glasgow';
         break;
       case 'End':
-        destino = 'news';
+        destino = 'fugulin';
         break;
       default:
         return;
@@ -110,6 +125,7 @@ function ConteudoEscalasAssistenciais({
     glasgow: Object.values(glasgow).filter((v) => v !== undefined).length,
     braden: Object.values(braden).filter((v) => v !== undefined).length,
     news: Object.values(news).filter((v) => v !== undefined).length,
+    fugulin: Object.values(fugulin).filter((v) => v !== undefined).length,
   };
 
   return (
@@ -168,7 +184,7 @@ function ConteudoEscalasAssistenciais({
               bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               color={{ base: 'blue.600', _dark: 'blue.400' }}
             >
-              <Icon icon="lucide:clipboard-check" width={20} height={20} />
+              <Icon icon={infoEscalaUnica?.icone ?? 'lucide:clipboard-check'} width={20} height={20} />
             </Flex>
             <Box minW={0}>
               <Flex flexWrap="wrap" align="center" gap={2}>
@@ -180,7 +196,7 @@ function ConteudoEscalasAssistenciais({
                   letterSpacing="tight"
                   color="fg.primary"
                 >
-                  Escalas Assistenciais
+                  {infoEscalaUnica ? infoEscalaUnica.rotulo : 'Escalas Assistenciais'}
                 </Heading>
                 <Badge
                   colorPalette="blue"
@@ -194,7 +210,7 @@ function ConteudoEscalasAssistenciais({
                 >
                   <HStack gap={1.5}>
                     <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                    <Text as="span">Glasgow, Braden e NEWS</Text>
+                    <Text as="span">{infoEscalaUnica ? infoEscalaUnica.subtitulo : 'Glasgow, Braden e NEWS'}</Text>
                   </HStack>
                 </Badge>
                 {!ativa && (
@@ -241,7 +257,8 @@ function ConteudoEscalasAssistenciais({
           </IconButton>
         </Flex>
 
-        {/* Barra de Abas Segmentada */}
+        {/* Barra de Abas Segmentada (exibida apenas no modo multi-escala) */}
+        {!escalaUnica && (
         <Box
           flexShrink={0}
           borderBottomWidth="1px"
@@ -253,7 +270,7 @@ function ConteudoEscalasAssistenciais({
           <SimpleGrid
             role="tablist"
             aria-label="Escalas assistenciais"
-            columns={3}
+            columns={{ base: 2, sm: 4 }}
             gap={{ base: 1.5, sm: 2 }}
             rounded="2xl"
             borderWidth="1px"
@@ -366,6 +383,7 @@ function ConteudoEscalasAssistenciais({
             })}
           </SimpleGrid>
         </Box>
+        )}
 
         {/* Painéis das Abas */}
         {abas.map(({ chave }) => (
@@ -374,13 +392,13 @@ function ConteudoEscalasAssistenciais({
             role="tabpanel"
             id={`${id}-painel-${chave}`}
             aria-labelledby={`${id}-${chave}`}
-            hidden={aba !== chave}
-            display={aba === chave ? 'flex' : 'none'}
+            hidden={escalaAtual !== chave}
+            display={escalaAtual === chave ? 'flex' : 'none'}
             minH={0}
             flex={1}
             direction="column"
           >
-            {aba === chave &&
+            {escalaAtual === chave &&
               (chave === 'glasgow' ? (
                 <PainelEscala
                   escala="glasgow"
@@ -405,7 +423,7 @@ function ConteudoEscalasAssistenciais({
                   salvando={salvando}
                   setSalvando={setSalvando}
                 />
-              ) : (
+              ) : chave === 'news' ? (
                 <PainelEscala
                   escala="news"
                   campos={camposNews}
@@ -416,6 +434,16 @@ function ConteudoEscalasAssistenciais({
                   ativa={ativa}
                   salvando={salvando}
                   setSalvando={setSalvando}
+                />
+              ) : (
+                <PainelFugulin
+                  valores={fugulin}
+                  setValores={setFugulin}
+                  internacaoId={internacaoId}
+                  ativa={ativa}
+                  salvando={salvando}
+                  setSalvando={setSalvando}
+                  onClose={onClose}
                 />
               ))}
           </Flex>

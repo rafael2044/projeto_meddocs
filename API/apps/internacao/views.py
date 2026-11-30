@@ -25,6 +25,7 @@ from apps.internacao.models import (
     CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
+    EscalaFugulin,
     EscalaGlasgow,
     EscalaNews,
     Evolucao,
@@ -83,6 +84,7 @@ from apps.internacao.serializers import (
     DietaResponseSerializer,
     DietaWriteSerializer,
     EscalaBradenSerializer,
+    EscalaFugulinSerializer,
     EscalaGlasgowSerializer,
     EscalaNewsSerializer,
     EvolucaoSerializer,
@@ -1123,6 +1125,7 @@ class InternacaoEscalasAssistenciaisView(APIView):
         "glasgow": (EscalaGlasgow, EscalaGlasgowSerializer),
         "braden": (EscalaBraden, EscalaBradenSerializer),
         "news": (EscalaNews, EscalaNewsSerializer),
+        "fugulin": (EscalaFugulin, EscalaFugulinSerializer),
     }
 
     def get_permissions(self):
@@ -1606,6 +1609,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "internacao__paciente",
                 "internacao__setor",
                 "internacao__leito",
+                "atendimento__paciente",
             )
             .prefetch_related(
                 "itens__produto",
@@ -1709,6 +1713,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "internacao__paciente",
                 "internacao__setor",
                 "internacao__leito",
+                "atendimento__paciente",
                 "profissional",
                 "dispensada_por",
             )
@@ -1716,6 +1721,8 @@ class PrescricaoViewSet(viewsets.ViewSet):
             .exclude(dispensacao_status=StatusDispensacaoPrescricao.NAO_APLICAVEL)
             .order_by("-criado_em", "-id")
         )
+
+        origem_ativa_q = Q(internacao__status=StatusInternacao.ATIVA) | Q(atendimento_id__isnull=False)
 
         if disp_status == "EM_ABERTO":
             presc_ids_aguardando_baixa = list(
@@ -1726,19 +1733,23 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 ).values_list("prescricao_id", flat=True)
             )
             qs = qs.filter(
-                Q(
-                    dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
-                    status=PrescricaoStatus.ATIVA,
-                    internacao__status=StatusInternacao.ATIVA,
+                (
+                    Q(
+                        dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
+                        status=PrescricaoStatus.ATIVA,
+                    )
+                    & origem_ativa_q
                 )
                 | Q(id__in=presc_ids_aguardando_baixa)
             )
         elif disp_status == StatusDispensacaoPrescricao.PENDENTE:
             # Apenas prescrições ATIVAS ficam na fila de pendentes para triagem
             qs = qs.filter(
-                dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
-                status=PrescricaoStatus.ATIVA,
-                internacao__status=StatusInternacao.ATIVA,
+                Q(
+                    dispensacao_status=StatusDispensacaoPrescricao.PENDENTE,
+                    status=PrescricaoStatus.ATIVA,
+                )
+                & origem_ativa_q
             )
         elif disp_status == StatusPedido.VALIDADO:
             presc_ids_validados = list(
@@ -1762,7 +1773,10 @@ class PrescricaoViewSet(viewsets.ViewSet):
             qs = qs.filter(dispensacao_status=disp_status)
 
         if paciente:
-            qs = qs.filter(internacao__paciente__nome__icontains=paciente)
+            qs = qs.filter(
+                Q(internacao__paciente__nome__icontains=paciente)
+                | Q(atendimento__paciente__nome__icontains=paciente)
+            )
         if internacao_id and str(internacao_id).isdigit():
             qs = qs.filter(internacao_id=int(internacao_id))
 
@@ -1789,14 +1803,22 @@ class PrescricaoViewSet(viewsets.ViewSet):
         dados = []
         for p in page:
             intn = p.internacao
+            atend = p.atendimento
             qtd_itens_farm = sum(1 for it in p.itens.all() if it.item_tipo in tipos_farmacia)
+            paciente_nome = (
+                intn.paciente.nome
+                if intn and intn.paciente
+                else (atend.paciente.nome if atend and atend.paciente else "")
+            )
             dados.append(
                 {
                     "id": p.id,
                     "internacao_id": p.internacao_id,
-                    "num_ficha": intn.num_ficha if intn else None,
-                    "paciente": intn.paciente.nome if intn and intn.paciente else "",
-                    "setor": intn.setor.nome if intn and intn.setor else None,
+                    "atendimento_id": p.atendimento_id,
+                    "origem": "AMBULATORIAL" if p.atendimento_id else "INTERNACAO",
+                    "num_ficha": intn.num_ficha if intn else (atend.id if atend else None),
+                    "paciente": paciente_nome,
+                    "setor": intn.setor.nome if intn and intn.setor else ("Ambulatório" if atend else None),
                     "leito": intn.leito.numero if intn and intn.leito else None,
                     "profissional": p.profissional.nome if p.profissional else "",
                     "tipo": p.tipo,
@@ -1822,6 +1844,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
                 "internacao__paciente",
                 "internacao__setor",
                 "internacao__leito",
+                "atendimento__paciente",
                 "profissional",
                 "dispensada_por",
             )
@@ -1833,13 +1856,21 @@ class PrescricaoViewSet(viewsets.ViewSet):
 
         extraido = PrescricaoService.extrair_itens_para_dispensacao(presc)
         intn = presc.internacao
+        atend = presc.atendimento
+        paciente_nome = (
+            intn.paciente.nome
+            if intn and intn.paciente
+            else (atend.paciente.nome if atend and atend.paciente else "")
+        )
         return Response(
             {
                 "id": presc.id,
                 "internacao_id": presc.internacao_id,
-                "num_ficha": intn.num_ficha if intn else None,
-                "paciente": intn.paciente.nome if intn and intn.paciente else "",
-                "setor": intn.setor.nome if intn and intn.setor else None,
+                "atendimento_id": presc.atendimento_id,
+                "origem": "AMBULATORIAL" if presc.atendimento_id else "INTERNACAO",
+                "num_ficha": intn.num_ficha if intn else (atend.id if atend else None),
+                "paciente": paciente_nome,
+                "setor": intn.setor.nome if intn and intn.setor else ("Ambulatório" if atend else None),
                 "leito": intn.leito.numero if intn and intn.leito else None,
                 "profissional": presc.profissional.nome if presc.profissional else "",
                 "tipo": presc.tipo,

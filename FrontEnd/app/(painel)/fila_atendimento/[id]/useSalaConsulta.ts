@@ -129,9 +129,24 @@ export function useSalaConsulta(atendimentoId: number) {
       }
 
       if (dadosAtendimento.produtos && dadosAtendimento.produtos?.length > 0) {
-        setMedicamentosSelecionados(dadosAtendimento.produtos.map((p: any) => ({
-          produto_id: p.id, nome: p.nome, dosagem: p.dosagem, tipo_dosagem: p.tipo_dosagem, via: p.via, observacoes: p.observacoes || ''
-        })));
+        setMedicamentosSelecionados(
+          dadosAtendimento.produtos.map((p: any, idx: number) => ({
+            _uid: p.registro_id ? `db-${p.registro_id}` : `init-${idx}-${p.id}`,
+            registro_id: p.registro_id ?? null,
+            produto_id: p.id,
+            nome: p.nome,
+            dosagem: p.dosagem || '',
+            tipo_dosagem: p.tipo_dosagem || '',
+            tipo_dosagem_id: p.tipo_dosagem_id ?? null,
+            via: p.via || '',
+            frequencia: p.frequencia || 'Dose única',
+            se_necessario: Boolean(p.se_necessario),
+            observacoes: p.observacoes || '',
+            prescricao_id: p.prescricao_id ?? null,
+            prescricao_status: p.prescricao_status ?? null,
+            criado_em: p.criado_em ?? null,
+          }))
+        );
       }
     } catch (error) {
       setErro('Não foi possível carregar os dados da consulta ou os catálogos clínicos.');
@@ -159,25 +174,137 @@ export function useSalaConsulta(atendimentoId: number) {
   const iniciarAdicaoMedicamento = (idStr: string) => {
     if (!idStr) return;
     const med = listaMedicamentos.find(m => m.id === Number(idStr));
-    if (med && !medicamentosSelecionados.some(m => m.produto_id === med.id)) {
-      const dosagensMed = (med as any).medicamento?.dosagens || [];
-      const viasMed = (med as any).medicamento?.vias_administracao || [];
-      setMedicamentoTemp({ 
-        produto_id: med.id, 
-        nome: med.nome, 
-        dosagem: '', 
-        tipo_dosagem: dosagensMed?.[0]?.tipo_dosagem?.nome || listaTiposDosagem[0]?.nome || '', 
-        via: viasMed?.[0]?.via_administracao?.nome || listaViasAdministracao[0]?.nome || '', 
-        observacoes: '',
-        dosagensDisponiveis: dosagensMed,
-        viasDisponiveis: viasMed,
-      });
+    if (!med) return;
+
+    const alergiasAtivas = atendimento?.paciente?.alergias_ativas || [];
+    const principiosMed = ((med as any).medicamento?.principios_ativos || []) as {
+      principio_ativo_id?: number;
+      principio_ativo?: { id?: number; nome?: string };
+    }[];
+    if (alergiasAtivas.length > 0 && principiosMed.length > 0) {
+      const paIdsMed = new Set(
+        principiosMed
+          .map((p) => p.principio_ativo_id ?? p.principio_ativo?.id)
+          .filter((id): id is number => typeof id === 'number')
+      );
+      const conflito = alergiasAtivas.find(
+        (al) => al.principio_ativo_id !== null && paIdsMed.has(al.principio_ativo_id)
+      );
+      if (conflito) {
+        const paNome = conflito.principio_ativo_nome || conflito.descricao;
+        const reacao = conflito.reacao ? ` Reação: ${conflito.reacao}.` : '';
+        toast.error(
+          `Bloqueio por alergia (${conflito.gravidade}): paciente alérgico a "${paNome}", presente em "${med.nome}".${reacao}`,
+          { duration: 6000 }
+        );
+        return;
+      }
     }
+
+    const dosagensMed = (med as any).medicamento?.dosagens || [];
+    const viasMed = (med as any).medicamento?.vias_administracao || [];
+    const primeiraDosagem = dosagensMed?.[0];
+    setMedicamentoTemp({
+      _editUid: null,
+      produto_id: med.id,
+      nome: med.nome,
+      dosagem: '',
+      tipo_dosagem: primeiraDosagem?.tipo_dosagem?.nome || listaTiposDosagem[0]?.nome || '',
+      tipo_dosagem_id: primeiraDosagem?.tipo_dosagem_id ?? primeiraDosagem?.tipo_dosagem?.id ?? listaTiposDosagem[0]?.id ?? null,
+      via: viasMed?.[0]?.via_administracao?.nome || listaViasAdministracao[0]?.nome || '',
+      frequencia: 'DOSE ÚNICA',
+      frequencia_tipo: 'UNICA',
+      frequencia_valor: '',
+      se_necessario: false,
+      observacoes: '',
+      dosagensDisponiveis: dosagensMed,
+      viasDisponiveis: viasMed,
+    });
+  };
+
+  const parseFrequenciaExistente = (freq?: string | null): { tipo: string; valor: string } => {
+    const f = (freq || '').trim();
+    if (!f || f.toUpperCase() === 'DOSE ÚNICA' || f.toUpperCase() === 'DOSE UNICA') {
+      return { tipo: 'UNICA', valor: '' };
+    }
+    const mDe = f.match(/DE\s+(\d+)\s+EM\s+(\d+)\s+HORA/i);
+    if (mDe) return { tipo: 'DE', valor: mDe[1] };
+    const mVezes = f.match(/(\d+)\s+VEZ/i);
+    if (mVezes) return { tipo: 'VEZES', valor: mVezes[1] };
+    const mAs = f.match(/[ÀA]S\s+(.+?)\s+HORA/i);
+    if (mAs) return { tipo: 'AS', valor: mAs[1].trim() };
+    if (f.toUpperCase().includes('CONT')) return { tipo: 'CONTINUA', valor: '' };
+    return { tipo: 'UNICA', valor: '' };
+  };
+
+  const formatarFrequencia = (tipo?: string, valor?: string): string => {
+    const val = (valor || '').trim();
+    if (tipo === 'DE' && val) return `DE ${val} EM ${val} HORAS`;
+    if (tipo === 'VEZES' && val) return `${val} VEZES AO DIA`;
+    if (tipo === 'AS' && val) return `ÀS ${val} HORAS`;
+    if (tipo === 'CONTINUA') return 'CONTÍNUA';
+    return 'DOSE ÚNICA';
+  };
+
+  const editarMedicamento = (uid: string) => {
+    const item = medicamentosSelecionados.find((m) => m._uid === uid);
+    if (!item || item.prescricao_id) return;
+    const medCatalogo = listaMedicamentos.find((m) => m.id === item.produto_id);
+    const dosagensMed = (medCatalogo as any)?.medicamento?.dosagens || [];
+    const viasMed = (medCatalogo as any)?.medicamento?.vias_administracao || [];
+    const parsedFreq = parseFrequenciaExistente(item.frequencia);
+    setMedicamentoTemp({
+      ...item,
+      _editUid: uid,
+      frequencia_tipo: item.frequencia_tipo || parsedFreq.tipo,
+      frequencia_valor: item.frequencia_valor ?? parsedFreq.valor,
+      dosagensDisponiveis: dosagensMed,
+      viasDisponiveis: viasMed,
+    });
+  };
+
+  const removerMedicamento = (uid: string) => {
+    setMedicamentosSelecionados((prev) =>
+      prev.filter((m) => m._uid !== uid || Boolean(m.prescricao_id))
+    );
   };
 
   const confirmarProcedimento = () => { setProcedimentosSelecionados([...procedimentosSelecionados, procedimentoTemp]); setProcedimentoTemp(null); };
   const confirmarExame = () => { setExamesSelecionados([...examesSelecionados, exameTemp]); setExameTemp(null); };
-  const confirmarMedicamento = () => { setMedicamentosSelecionados([...medicamentosSelecionados, medicamentoTemp]); setMedicamentoTemp(null); };
+  const confirmarMedicamento = () => {
+    if (!medicamentoTemp) return;
+    const freqTipo = medicamentoTemp.frequencia_tipo || 'UNICA';
+    const freqValor = (medicamentoTemp.frequencia_valor || '').trim();
+    if ((freqTipo === 'DE' || freqTipo === 'VEZES' || freqTipo === 'AS') && !freqValor) {
+      toast.error('Informe o valor da frequência selecionada.');
+      return;
+    }
+    const frequenciaFinal = formatarFrequencia(freqTipo, freqValor);
+    const { _editUid, dosagensDisponiveis: _d, viasDisponiveis: _v, ...dadosItem } = medicamentoTemp;
+    const itemPronto = {
+      ...dadosItem,
+      frequencia: frequenciaFinal,
+      frequencia_tipo: freqTipo,
+      frequencia_valor: freqValor,
+    };
+    if (_editUid) {
+      setMedicamentosSelecionados((prev) =>
+        prev.map((m) => (m._uid === _editUid ? { ...m, ...itemPronto } : m))
+      );
+    } else {
+      setMedicamentosSelecionados((prev) => [
+        ...prev,
+        {
+          ...itemPronto,
+          _uid: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          registro_id: null,
+          prescricao_id: null,
+          prescricao_status: null,
+        },
+      ]);
+    }
+    setMedicamentoTemp(null);
+  };
 
   const abrirHistorico = async () => {
     if (!atendimento?.paciente_id) return;
@@ -231,7 +358,18 @@ export function useSalaConsulta(atendimentoId: number) {
         anamnese, conduta, cid_id: cidSelecionado?.id,
         procedimentos: procedimentosSelecionados.map(p => ({ procedimento_id: p.procedimento_id, observacoes: p.observacoes })),
         exames: examesSelecionados.map(e => ({ exame_id: e.exame_id, observacoes: e.observacoes })),
-        produtos: medicamentosSelecionados.map(m => ({ produto_id: m.produto_id, dosagem: m.dosagem, tipo_dosagem: m.tipo_dosagem, via: m.via, observacoes: m.observacoes })),
+        produtos: medicamentosSelecionados.map(m => ({
+          registro_id: m.registro_id ?? null,
+          produto_id: m.produto_id,
+          dosagem: m.dosagem,
+          tipo_dosagem: m.tipo_dosagem,
+          tipo_dosagem_id: m.tipo_dosagem_id ?? null,
+          via: m.via,
+          frequencia: m.frequencia || null,
+          se_necessario: Boolean(m.se_necessario),
+          observacoes: m.observacoes,
+          prescricao_id: m.prescricao_id ?? null,
+        })),
         desfecho, data_termino: dataTerminoStr, status: statusAposSave
       };
 
@@ -301,6 +439,8 @@ export function useSalaConsulta(atendimentoId: number) {
     iniciarAdicaoProcedimento,
     iniciarAdicaoExame,
     iniciarAdicaoMedicamento,
+    editarMedicamento,
+    removerMedicamento,
     confirmarProcedimento,
     confirmarExame,
     confirmarMedicamento,

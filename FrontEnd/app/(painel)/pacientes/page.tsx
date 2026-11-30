@@ -529,13 +529,61 @@ export default function PacientesPage() {
                               {obterIniciais(paciente.nome)}
                             </Flex>
                             <Box minW={0}>
-                              <Text fontWeight="semibold" color="fg.primary" truncate>
-                                {paciente.nome}
-                              </Text>
-                              <HStack gap={2} mt={0.5} fontSize="xs" color="fg.muted">
+                              <HStack gap={2} align="center" flexWrap="wrap">
+                                <Text fontWeight="semibold" color="fg.primary" truncate>
+                                  {paciente.nome}
+                                </Text>
+                                {paciente.esta_internado && (
+                                  <Badge
+                                    display="inline-flex"
+                                    alignItems="center"
+                                    gap={1}
+                                    px={2}
+                                    py={0.5}
+                                    rounded="full"
+                                    fontSize="2xs"
+                                    fontWeight="semibold"
+                                    bg={{ base: 'indigo.50', _dark: 'indigo.950/60' }}
+                                    color={{ base: 'indigo.700', _dark: 'indigo.300' }}
+                                    borderWidth="1px"
+                                    borderColor={{ base: 'indigo.200', _dark: 'indigo.800' }}
+                                    textTransform="none"
+                                    title={
+                                      [
+                                        'Paciente internado (atendimento apenas via Internações e Evoluções)',
+                                        paciente.internacao_ativa?.setor,
+                                        paciente.internacao_ativa?.leito
+                                          ? `Leito ${paciente.internacao_ativa.leito}`
+                                          : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' • ')
+                                    }
+                                  >
+                                    <Icon icon="lucide:bed-double" width={12} height={12} />
+                                    Internado
+                                  </Badge>
+                                )}
+                              </HStack>
+                              <HStack gap={2} mt={0.5} fontSize="xs" color="fg.muted" flexWrap="wrap">
                                 <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
                                   ID #{paciente.id}
                                 </Text>
+                                {paciente.esta_internado && (paciente.internacao_ativa?.setor || paciente.internacao_ativa?.leito) && (
+                                  <>
+                                    <Text color="border.strong">•</Text>
+                                    <Text fontSize="2xs" fontWeight="semibold" color={{ base: 'indigo.600', _dark: 'indigo.400' }}>
+                                      {[
+                                        paciente.internacao_ativa?.setor,
+                                        paciente.internacao_ativa?.leito
+                                          ? `Leito ${paciente.internacao_ativa.leito}`
+                                          : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' • ')}
+                                    </Text>
+                                  </>
+                                )}
                                 {paciente.cartao_sus && (
                                   <>
                                     <Text color="border.strong">•</Text>
@@ -681,8 +729,13 @@ export default function PacientesPage() {
                             <Can permissions={['atendimento:atualizar', 'atendimento:criar', 'internacao:criar', 'prescricao:criar', 'evolucao:criar']}>
                               <IconButton
                                 type="button"
-                                aria-label="Solicitar Internação"
-                                title="Solicitar Internação"
+                                aria-label={paciente.esta_internado ? 'Paciente já internado' : 'Solicitar Internação'}
+                                title={
+                                  paciente.esta_internado
+                                    ? 'Paciente já se encontra internado'
+                                    : 'Solicitar Internação'
+                                }
+                                disabled={Boolean(paciente.esta_internado)}
                                 variant="ghost"
                                 size="xs"
                                 onClick={() => setPacienteSolicitarInternacao(paciente)}

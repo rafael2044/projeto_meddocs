@@ -11,7 +11,9 @@ export interface PedidoGeradoResumo {
 
 export interface PrescricaoParaDispensacao {
   id: number;
-  internacao_id: number;
+  internacao_id: number | null;
+  atendimento_id?: number | null;
+  origem?: 'INTERNACAO' | 'AMBULATORIAL';
   num_ficha: number | null;
   paciente: string;
   setor: string | null;
