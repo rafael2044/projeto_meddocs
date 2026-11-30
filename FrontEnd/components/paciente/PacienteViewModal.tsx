@@ -17,6 +17,8 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { maskCPF, maskTelefone, maskCartaoSUS } from '@/utils/masks';
+import { useCan } from '@/components/Can';
+import { HistoricoSaudeCards } from '@/components/atendimento/historico-saude/HistoricoSaudeCards';
 
 interface PacienteViewModalProps {
   isOpen: boolean;
@@ -25,6 +27,10 @@ interface PacienteViewModalProps {
 }
 
 export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewModalProps) {
+  const podeEditarHistorico = useCan({
+    permissions: ['paciente:atualizar', 'atendimento:atualizar', 'atendimento:triagem:pagina'],
+  });
+
   if (!isOpen || !paciente) return null;
 
   const calcularIdade = (dataNasc?: string) => {
@@ -645,6 +651,43 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
                 </Stack>
               </GridItem>
             </Grid>
+
+            {/* HISTÓRICO DE SAÚDE PERSISTENTE */}
+            <Box
+              bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(15, 23, 42, 0.4)' }}
+              borderWidth="1px"
+              borderColor="border.subtle"
+              rounded="2xl"
+              p={5}
+            >
+              <Flex align="center" justify="space-between" gap={2} mb={4} flexWrap="wrap">
+                <HStack gap={2}>
+                  <Box color="rose.500" display="inline-flex">
+                    <Icon icon="lucide:heart-pulse" width={16} height={16} />
+                  </Box>
+                  <Heading
+                    as="h4"
+                    fontSize="xs"
+                    fontWeight="bold"
+                    textTransform="uppercase"
+                    letterSpacing="wider"
+                    color="fg.primary"
+                  >
+                    Histórico de Saúde Persistente
+                  </Heading>
+                </HStack>
+                <Text fontSize="xs" color="fg.muted">
+                  {podeEditarHistorico
+                    ? 'Você pode incluir ou atualizar registros diretamente abaixo'
+                    : 'Modo somente leitura'}
+                </Text>
+              </Flex>
+              <HistoricoSaudeCards
+                pacienteId={paciente.id}
+                paciente={paciente}
+                readOnly={!podeEditarHistorico}
+              />
+            </Box>
           </Stack>
         </Box>
 

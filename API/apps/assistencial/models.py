@@ -133,6 +133,7 @@ class Paciente(models.Model):
     email = models.CharField(max_length=100, null=True, blank=True)
     cartao_sus = models.CharField(max_length=15, unique=True, db_index=True, null=True, blank=True)
     endereco = models.CharField(max_length=255, null=True, blank=True)
+    nega_alergias = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
 
@@ -443,13 +444,28 @@ class Atendimento(models.Model):
     )
 
     # Atendimento Triagem
+    tipo_triagem = models.CharField(max_length=20, default="AMBULATORIAL", db_index=True)
     queixa_principal = models.TextField(null=True, blank=True)
-    pressao_arterial = models.CharField(max_length=10, null=True, blank=True)
+    fluxograma_triagem = models.CharField(max_length=150, null=True, blank=True)
+    pressao_arterial = models.CharField(max_length=15, null=True, blank=True)
+    pressao_sistolica = models.IntegerField(null=True, blank=True)
+    pressao_diastolica = models.IntegerField(null=True, blank=True)
+    pam = models.FloatField(null=True, blank=True)
     frequencia_card = models.IntegerField(null=True, blank=True)
     frequencia_respiratoria = models.IntegerField(null=True, blank=True)
     saturacao_oxigenio = models.FloatField(null=True, blank=True)
     temperatura = models.FloatField(null=True, blank=True)
+    peso = models.FloatField(null=True, blank=True)
+    altura = models.FloatField(null=True, blank=True)
+    glicemia = models.IntegerField(null=True, blank=True)
     escala_de_dor = models.FloatField(null=True, blank=True)
+    glasgow_ocular = models.IntegerField(null=True, blank=True)
+    glasgow_verbal = models.IntegerField(null=True, blank=True)
+    glasgow_motora = models.IntegerField(null=True, blank=True)
+    glasgow_total = models.IntegerField(null=True, blank=True)
+    classificacao_risco = models.CharField(max_length=25, null=True, blank=True, db_index=True)
+    prioridade_legal = models.CharField(max_length=30, null=True, blank=True)
+    dados_obstetricos = models.JSONField(null=True, blank=True)
     data_inicio_triagem = models.DateTimeField(null=True, blank=True)
     data_termino_triagem = models.DateTimeField(null=True, blank=True)
 
@@ -732,4 +748,156 @@ class Notificacao(models.Model):
 
     class Meta:
         db_table = "notificacoes"
+        ordering = ["-criado_em", "-id"]
+
+
+# ==========================================
+# Histórico de Saúde Persistente do Paciente
+# ==========================================
+
+class TipoTriagem(models.TextChoices):
+    AMBULATORIAL = "AMBULATORIAL", "Ambulatorial"
+    EMERGENCIA = "EMERGENCIA", "Emergência"
+    OBSTETRICA = "OBSTETRICA", "Obstétrica"
+
+
+class ClassificacaoRisco(models.TextChoices):
+    EMERGENCIA = "EMERGENCIA", "Emergência"
+    MUITO_URGENTE = "MUITO_URGENTE", "Muito Urgente"
+    URGENTE = "URGENTE", "Urgente"
+    POUCO_URGENTE = "POUCO_URGENTE", "Pouco Urgente"
+    NAO_URGENTE = "NAO_URGENTE", "Não Urgente"
+    FLUXO_BRANCO = "FLUXO_BRANCO", "Fluxo Branco"
+
+
+class PrioridadeLegal(models.TextChoices):
+    NENHUMA = "NENHUMA", "Sem prioridade"
+    IDOSO_80 = "IDOSO_80", "Idoso ≥ 80 anos"
+    IDOSO_60 = "IDOSO_60", "Idoso ≥ 60 anos"
+    AUTISMO = "AUTISMO", "Pessoa com TEA"
+    PCD = "PCD", "Pessoa com Deficiência"
+    CRIANCA_COLO = "CRIANCA_COLO", "Criança de Colo"
+    GESTANTE_LACTANTE = "GESTANTE_LACTANTE", "Gestante e Lactante"
+
+
+class CategoriaAlergia(models.TextChoices):
+    MEDICAMENTO = "MEDICAMENTO", "Medicamento"
+    ALIMENTO = "ALIMENTO", "Alimento"
+    MATERIAL = "MATERIAL", "Material"
+    AMBIENTAL = "AMBIENTAL", "Ambiental"
+
+
+class GravidadeAlergia(models.TextChoices):
+    LEVE = "LEVE", "Leve"
+    MODERADA = "MODERADA", "Moderada"
+    GRAVE = "GRAVE", "Grave"
+
+
+class TipoHistoricoSaude(models.TextChoices):
+    CONDICAO_PRE_EXISTENTE = "CONDICAO_PRE_EXISTENTE", "Condições Pré-existentes"
+    ANTECEDENTE_FAMILIAR = "ANTECEDENTE_FAMILIAR", "Antecedentes Familiares"
+    VULNERABILIDADE = "VULNERABILIDADE", "Vulnerabilidades"
+    VACINA = "VACINA", "Vacinas"
+
+
+class PacienteAlergia(models.Model):
+    paciente = models.ForeignKey(
+        Paciente,
+        on_delete=models.CASCADE,
+        db_column="paciente_id",
+        related_name="alergias",
+    )
+    categoria = models.CharField(
+        max_length=20,
+        choices=CategoriaAlergia.choices,
+        default=CategoriaAlergia.MEDICAMENTO,
+    )
+    principio_ativo = models.ForeignKey(
+        "estoque.PrincipioAtivo",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="principio_ativo_id",
+        related_name="+",
+    )
+    descricao = models.CharField(max_length=255)
+    gravidade = models.CharField(
+        max_length=20,
+        choices=GravidadeAlergia.choices,
+        default=GravidadeAlergia.LEVE,
+    )
+    reacao = models.TextField(null=True, blank=True)
+    observacoes = models.TextField(null=True, blank=True)
+    ativo = models.BooleanField(default=True, db_index=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="criado_por_id",
+        related_name="+",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "pacientes_alergias"
+        ordering = ["-criado_em", "-id"]
+
+
+class PacienteMedicamentoUso(models.Model):
+    paciente = models.ForeignKey(
+        Paciente,
+        on_delete=models.CASCADE,
+        db_column="paciente_id",
+        related_name="medicamentos_uso",
+    )
+    nome = models.CharField(max_length=255)
+    dose = models.CharField(max_length=50, null=True, blank=True)
+    unidade = models.CharField(max_length=50, null=True, blank=True)
+    via = models.CharField(max_length=80, null=True, blank=True)
+    intervalo = models.CharField(max_length=100, null=True, blank=True)
+    ativo = models.BooleanField(default=True, db_index=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="criado_por_id",
+        related_name="+",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "pacientes_medicamentos_uso"
+        ordering = ["-criado_em", "-id"]
+
+
+class PacienteHistoricoSaude(models.Model):
+    paciente = models.ForeignKey(
+        Paciente,
+        on_delete=models.CASCADE,
+        db_column="paciente_id",
+        related_name="historicos_saude",
+    )
+    tipo = models.CharField(
+        max_length=35,
+        choices=TipoHistoricoSaude.choices,
+        db_index=True,
+    )
+    itens = models.JSONField(default=list, blank=True)
+    outros = models.TextField(null=True, blank=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="criado_por_id",
+        related_name="+",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "pacientes_historicos_saude"
         ordering = ["-criado_em", "-id"]

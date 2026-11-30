@@ -5,6 +5,7 @@ import {
   Button,
   Flex,
   Grid,
+  HStack,
   NativeSelect,
   Stack,
   Table,
@@ -12,6 +13,9 @@ import {
   chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
+import { Can } from '@/components/Can';
+import { AltaHospitalarModal } from '@/components/internacao/AltaHospitalarModal';
+import { CancelarAltaHospitalarModal } from '@/components/internacao/CancelarAltaHospitalarModal';
 import { InternacaoViewModal } from '@/components/internacao/InternacaoViewModal';
 import { Pagination } from '@/components/Pagination';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
@@ -39,13 +43,18 @@ const dataHora = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const colunasTransferencias = ['Data e hora', 'Paciente', 'Origem', 'Destino', 'Motivo', 'Ações'];
-const colunasAltas = ['Data e hora', 'Paciente', 'Enfermaria e leito', 'Desfecho', 'Condição', 'Ações'];
+const colunasAltas = ['Alta Médica', 'Saída Hospitalar', 'Paciente', 'Enfermaria e leito', 'Situação', 'Condição', 'Ações'];
 const colunasLeitos = ['Leito', 'Enfermaria', 'Tipo', 'Status', 'Ações'];
 
-const condicoesAlta: Record<CondicaoAlta, string> = {
+const condicoesAlta: Record<string, string> = {
   [CondicaoAlta.MELHORA]: 'Melhora',
+  MELHORADO: 'Melhora',
+  CURADO: 'Curado',
   [CondicaoAlta.INALTERADO]: 'Inalterado',
   [CondicaoAlta.PIORA]: 'Piora',
+  A_PEDIDO: 'A Pedido',
+  TRANSFERIDO: 'Transferido',
+  EVASAO: 'Evasão',
   [CondicaoAlta.OBITO]: 'Óbito',
 };
 const tiposLeito: Record<string, string> = {
@@ -575,13 +584,17 @@ export function QuadroListagens({
   revisao,
   situacoesLeito,
   verEnfermaria,
+  onAtualizar,
 }: {
   aba: AbaListagem;
   revisao: number;
   situacoesLeito: Record<StatusLeito, SituacaoLeito>;
   verEnfermaria: (id: number) => void;
+  onAtualizar?: () => void;
 }) {
   const [detalhesId, setDetalhesId] = useState<number>();
+  const [altaHospitalarRegistro, setAltaHospitalarRegistro] = useState<AltaQuadro | null>(null);
+  const [cancelarAltaRegistro, setCancelarAltaRegistro] = useState<AltaQuadro | null>(null);
 
   return (
     <>
@@ -627,20 +640,87 @@ export function QuadroListagens({
           colunas={colunasAltas}
           tituloVazio="Nenhuma alta registrada"
           icone="lucide:log-out"
-          renderLinha={(registro) => [
-            <Text key="data" as="span" whiteSpace="nowrap">
-              {formatarData(registro.data_alta)}
-            </Text>,
-            <Paciente key="paciente" {...registro} />,
-            <Local
-              key="local"
-              enfermaria={registro.setor?.nome}
-              leito={registro.leito?.numero}
-            />,
-            registro.status === StatusInternacao.OBITO ? 'Óbito' : 'Alta',
-            registro.condicao_alta ? condicoesAlta[registro.condicao_alta] : '—',
-            <BotaoInternacao key="acao" registro={registro} abrir={setDetalhesId} />,
-          ]}
+          renderLinha={(registro) => {
+            const aguardandoHospitalar = registro.status === StatusInternacao.ATIVA;
+            const condicaoExibicao =
+              registro.condicao_alta_opcao?.nome ||
+              (registro.condicao_alta ? condicoesAlta[registro.condicao_alta] || registro.condicao_alta : '—');
+
+            return [
+              <Text key="alta-medica" as="span" whiteSpace="nowrap">
+                {formatarData(registro.data_alta_medica)}
+              </Text>,
+              <Text key="alta-hospitalar" as="span" whiteSpace="nowrap" color={aguardandoHospitalar ? 'fg.muted' : 'fg.primary'}>
+                {registro.data_alta ? formatarData(registro.data_alta) : 'Pendente'}
+              </Text>,
+              <Paciente key="paciente" {...registro} />,
+              <Local
+                key="local"
+                enfermaria={registro.setor?.nome}
+                leito={registro.leito?.numero}
+              />,
+              aguardandoHospitalar ? (
+                <Badge key="situacao" colorPalette="amber" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  Aguardando Alta Hospitalar
+                </Badge>
+              ) : registro.status === StatusInternacao.OBITO ? (
+                <Badge key="situacao" colorPalette="slate" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  Óbito
+                </Badge>
+              ) : (
+                <Badge key="situacao" colorPalette="emerald" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  Alta Hospitalar
+                </Badge>
+              ),
+              <Text key="condicao" as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                {condicaoExibicao}
+              </Text>,
+              <HStack key="acao" gap={1.5} flexWrap="nowrap">
+                {aguardandoHospitalar ? (
+                  <Can permissions={['internacao:realizar_alta', 'internacao:atualizar']}>
+                    <Button
+                      type="button"
+                      colorPalette="emerald"
+                      variant="solid"
+                      size="xs"
+                      rounded="lg"
+                      px={2.5}
+                      py={1.5}
+                      h="auto"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      whiteSpace="nowrap"
+                      onClick={() => setAltaHospitalarRegistro(registro)}
+                    >
+                      <Icon icon="lucide:log-out" width={14} height={14} aria-hidden="true" />
+                      Alta Hospitalar
+                    </Button>
+                  </Can>
+                ) : (
+                  <Can permissions={['internacao:realizar_alta', 'internacao:atualizar']}>
+                    <Button
+                      type="button"
+                      colorPalette="red"
+                      variant="subtle"
+                      size="xs"
+                      rounded="lg"
+                      px={2.5}
+                      py={1.5}
+                      h="auto"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      whiteSpace="nowrap"
+                      onClick={() => setCancelarAltaRegistro(registro)}
+                    >
+                      <Icon icon="lucide:undo-2" width={14} height={14} aria-hidden="true" />
+                      Cancelar Alta
+                    </Button>
+                  </Can>
+                )}
+                <BotaoInternacao registro={registro} abrir={setDetalhesId} />
+              </HStack>,
+            ];
+          }}
         />
       )}
       {aba === 'leitos' && (
@@ -657,6 +737,22 @@ export function QuadroListagens({
           fechar={() => setDetalhesId(undefined)}
         />
       )}
+      <AltaHospitalarModal
+        isOpen={!!altaHospitalarRegistro}
+        registro={altaHospitalarRegistro}
+        onClose={() => setAltaHospitalarRegistro(null)}
+        onSuccess={() => {
+          onAtualizar?.();
+        }}
+      />
+      <CancelarAltaHospitalarModal
+        isOpen={!!cancelarAltaRegistro}
+        registro={cancelarAltaRegistro}
+        onClose={() => setCancelarAltaRegistro(null)}
+        onSuccess={() => {
+          onAtualizar?.();
+        }}
+      />
     </>
   );
 }

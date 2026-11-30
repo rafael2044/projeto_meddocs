@@ -23,6 +23,7 @@ from apps.internacao.models import (
     AtributoLeito,
     BolsaSangue,
     CondicaoAlta,
+    CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
     EscalaGlasgow,
@@ -380,9 +381,38 @@ class VisitanteResponseSerializer(serializers.ModelSerializer):
 
 
 class PacienteListagemSerializer(serializers.ModelSerializer):
+    possui_alergias = serializers.SerializerMethodField()
+    alergias_ativas = serializers.SerializerMethodField()
+
     class Meta:
         model = Paciente
-        fields = ["id", "nome", "numero_prontuario", "cpf"]
+        fields = ["id", "nome", "numero_prontuario", "cpf", "nega_alergias", "possui_alergias", "alergias_ativas"]
+
+    def _alergias_ativas(self, obj):
+        cache_attr = "_alergias_ativas_cache"
+        if not hasattr(obj, cache_attr):
+            if hasattr(obj, "_prefetched_objects_cache") and "alergias" in obj._prefetched_objects_cache:
+                itens = [a for a in obj.alergias.all() if a.ativo]
+            else:
+                itens = list(obj.alergias.filter(ativo=True))
+            setattr(obj, cache_attr, itens)
+        return getattr(obj, cache_attr)
+
+    def get_possui_alergias(self, obj):
+        return len(self._alergias_ativas(obj)) > 0
+
+    def get_alergias_ativas(self, obj):
+        return [
+            {
+                "id": a.id,
+                "categoria": a.categoria,
+                "principio_ativo_id": a.principio_ativo_id,
+                "descricao": a.descricao,
+                "gravidade": a.gravidade,
+                "reacao": a.reacao,
+            }
+            for a in self._alergias_ativas(obj)
+        ]
 
 
 class SetorListagemSerializer(serializers.ModelSerializer):
@@ -595,13 +625,30 @@ class LaudoAihCancelarSerializer(serializers.Serializer):
     motivo_cancelamento = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
 
 
+class CondicaoAltaOpcaoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CondicaoAltaOpcao
+        fields = ["id", "nome", "codigo", "gera_obito", "ativo"]
+        read_only_fields = ["id"]
+
+    def validate_nome(self, value: str) -> str:
+        val = (value or "").strip()
+        if not val:
+            raise serializers.ValidationError("Nome é obrigatório.")
+        return val
+
+
 class InternacaoListagemSerializer(serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
     laudo_aih_id = serializers.IntegerField(read_only=True, allow_null=True)
+    condicao_alta_opcao_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cid_alta_id = serializers.IntegerField(read_only=True, allow_null=True)
     quant_dias = serializers.IntegerField(read_only=True)
     paciente = PacienteListagemSerializer(read_only=True)
     setor = SetorListagemSerializer(read_only=True)
     leito = LeitoListagemSerializer(read_only=True)
+    condicao_alta_opcao = CondicaoAltaOpcaoSerializer(read_only=True)
+    cid_alta = CIDSerializer(read_only=True)
     transferencias = TransferenciaLeitoListagemSerializer(many=True, read_only=True)
     status_prescricao = serializers.SerializerMethodField()
     tem_prescricao_valida = serializers.SerializerMethodField()
@@ -615,10 +662,15 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
             "paciente_id",
             "laudo_aih_id",
             "data_internacao",
+            "data_alta_medica",
             "data_alta",
             "quant_dias",
             "status",
             "condicao_alta",
+            "condicao_alta_opcao_id",
+            "condicao_alta_opcao",
+            "cid_alta_id",
+            "cid_alta",
             "diagnostico_alta",
             "resumo_alta",
             "orientacoes_alta",
@@ -661,12 +713,16 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
     medico_id = serializers.IntegerField(read_only=True, allow_null=True)
     clinica_id = serializers.IntegerField(read_only=True, allow_null=True)
     especialidade_id = serializers.IntegerField(read_only=True, allow_null=True)
+    condicao_alta_opcao_id = serializers.IntegerField(read_only=True, allow_null=True)
+    cid_alta_id = serializers.IntegerField(read_only=True, allow_null=True)
     quant_dias = serializers.IntegerField(read_only=True)
 
     acompanhante = AcompanhanteResponseSerializer(read_only=True)
     procedimento = ReferenciaNomeSerializer(read_only=True)
     procedencia = ReferenciaNomeSerializer(read_only=True)
     cid_principal = CIDSerializer(read_only=True)
+    cid_alta = CIDSerializer(read_only=True)
+    condicao_alta_opcao = CondicaoAltaOpcaoSerializer(read_only=True)
     carater = ReferenciaNomeSerializer(read_only=True)
     medico = ReferenciaNomeSerializer(read_only=True)
     clinica = ReferenciaNomeSerializer(read_only=True)
@@ -700,6 +756,8 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
             "procedimento_id",
             "procedencia_id",
             "cid_principal_id",
+            "cid_alta_id",
+            "cid_alta",
             "carater_id",
             "medico_id",
             "clinica_id",
@@ -708,13 +766,18 @@ class InternacaoResponseSerializer(serializers.ModelSerializer):
             "estabelecimento_solicitante",
             "motivo_internacao",
             "data_internacao",
+            "data_alta_medica",
             "data_alta",
             "quant_dias",
             "condicao_alta",
+            "condicao_alta_opcao_id",
+            "condicao_alta_opcao",
             "status",
             "diagnostico_alta",
             "resumo_alta",
             "orientacoes_alta",
+            "motivo_cancelamento_alta",
+            "alta_cancelada_em",
             "acompanhante",
             "procedimento",
             "procedencia",
@@ -780,13 +843,24 @@ class InternacaoCreateSerializer(serializers.Serializer):
 class InternacaoUpdateSerializer(serializers.Serializer):
     leito_id = serializers.IntegerField(required=False, allow_null=True)
     setor_id = serializers.IntegerField(required=False, allow_null=True)
+    data_alta_medica = serializers.DateTimeField(required=False, allow_null=True)
     data_alta = serializers.DateTimeField(required=False, allow_null=True)
     data_internacao = serializers.DateTimeField(required=False, allow_null=True)
     status = serializers.ChoiceField(choices=StatusInternacao.choices, required=False, allow_null=True)
+    cid_alta_id = serializers.IntegerField(required=False, allow_null=True)
     diagnostico_alta = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     resumo_alta = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     orientacoes_alta = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-    condicao_alta = serializers.ChoiceField(choices=CondicaoAlta.choices, required=False, allow_null=True)
+    condicao_alta_opcao_id = serializers.IntegerField(required=False, allow_null=True)
+    condicao_alta = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=150)
+
+
+class AltaHospitalarSerializer(serializers.Serializer):
+    data_alta = serializers.DateTimeField(required=True)
+
+
+class CancelarAltaHospitalarSerializer(serializers.Serializer):
+    motivo = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
 
 
 # ==========================================
@@ -1267,6 +1341,7 @@ class ModeloPrescricaoItemSerializer(serializers.ModelSerializer):
     monitorizacao_id = serializers.IntegerField(required=False, allow_null=True)
     inalador_id = serializers.IntegerField(required=False, allow_null=True)
     hemocomponente_id = serializers.IntegerField(required=False, allow_null=True)
+    principios_ativos_ids = serializers.SerializerMethodField()
 
     class Meta:
         model = ModeloPrescricaoItem
@@ -1286,8 +1361,20 @@ class ModeloPrescricaoItemSerializer(serializers.ModelSerializer):
             "item_nome",
             "horario_inicio",
             "detalhes_json",
+            "principios_ativos_ids",
             "criado_em",
         ]
+
+    def get_principios_ativos_ids(self, obj):
+        if not obj.produto_id:
+            return []
+        from apps.estoque.models import MedicamentoPrincipioAtivo
+
+        return list(
+            MedicamentoPrincipioAtivo.objects.filter(medicamento__produto_id=obj.produto_id).values_list(
+                "principio_ativo_id", flat=True
+            )
+        )
         read_only_fields = ["id", "modelo_id", "modelo_prescricao_id", "criado_em"]
 
 
@@ -1458,6 +1545,7 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
     monitorizacao = ReferenciaNomeSerializer(read_only=True)
     inalador = ReferenciaNomeSerializer(read_only=True)
     hemocomponente = ReferenciaNomeSerializer(read_only=True)
+    principios_ativos_ids = serializers.SerializerMethodField()
 
     class Meta:
         model = PrescricaoItem
@@ -1491,7 +1579,19 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
             "monitorizacao",
             "inalador",
             "hemocomponente",
+            "principios_ativos_ids",
         ]
+
+    def get_principios_ativos_ids(self, obj):
+        if not obj.produto_id:
+            return []
+        from apps.estoque.models import MedicamentoPrincipioAtivo
+
+        return list(
+            MedicamentoPrincipioAtivo.objects.filter(medicamento__produto_id=obj.produto_id).values_list(
+                "principio_ativo_id", flat=True
+            )
+        )
 
     def get_cancelado_por_nome(self, obj):
         u = getattr(obj, "cancelado_por_usuario", None)

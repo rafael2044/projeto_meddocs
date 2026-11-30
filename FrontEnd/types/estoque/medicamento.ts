@@ -29,14 +29,24 @@ export interface GrupoFarmacologico {
 export interface PrincipioAtivo {
   id: number;
   nome: string;
+  classe_terapeutica?: string | null;
+  descricao?: string | null;
+  status: boolean;
   ativo: boolean;
   criado_em: string;
   atualizado_em?: string | null;
 }
 
+export interface PrincipioAtivoPayload {
+  nome: string;
+  classe_terapeutica?: string | null;
+  descricao?: string | null;
+  status?: boolean;
+}
+
 export interface MedicamentoDosagemCreate {
   tipo_dosagem_id: number;
-  fator_conversao: number;
+  fator_conversao?: number;
 }
 
 export interface MedicamentoDosagemResponse {
@@ -95,6 +105,18 @@ export interface Medicamento {
   potencia?: string | null;
   composicao?: string | null;
   descricao?: string | null;
+  is_alta_vigilancia?: boolean;
+  is_dupla_checagem?: boolean;
+  is_refrigerado?: boolean;
+  is_fotossensivel?: boolean;
+  is_padronizado?: boolean;
+  permite_dose_fracionada?: boolean;
+  gera_dispensacao?: boolean;
+  permite_prescricao_ambulatorial?: boolean;
+  dose_maxima_mg_kg?: string | number | null;
+  validade_dias?: number | null;
+  condicoes_armazenamento?: string | null;
+  avisos_clinicos?: string | null;
   detalhes_json?: Record<string, unknown> | null;
   grupo_terapeutico?: GrupoFarmacologico | null;
   principios_ativos?: PrincipioAtivo[];
@@ -130,6 +152,18 @@ export interface MedicamentoCreate {
   potencia?: string;
   composicao?: string;
   descricao?: string;
+  is_alta_vigilancia?: boolean;
+  is_dupla_checagem?: boolean;
+  is_refrigerado?: boolean;
+  is_fotossensivel?: boolean;
+  is_padronizado?: boolean;
+  permite_dose_fracionada?: boolean;
+  gera_dispensacao?: boolean;
+  permite_prescricao_ambulatorial?: boolean;
+  dose_maxima_mg_kg?: string | number | null;
+  validade_dias?: number | null;
+  condicoes_armazenamento?: string | null;
+  avisos_clinicos?: string | null;
   detalhes_json?: Record<string, unknown>;
   principios_ativos_ids?: number[];
   dosagens?: MedicamentoDosagemCreate[];
@@ -161,6 +195,18 @@ export interface MedicamentoUpdate {
   potencia?: string;
   composicao?: string;
   descricao?: string;
+  is_alta_vigilancia?: boolean;
+  is_dupla_checagem?: boolean;
+  is_refrigerado?: boolean;
+  is_fotossensivel?: boolean;
+  is_padronizado?: boolean;
+  permite_dose_fracionada?: boolean;
+  gera_dispensacao?: boolean;
+  permite_prescricao_ambulatorial?: boolean;
+  dose_maxima_mg_kg?: string | number | null;
+  validade_dias?: number | null;
+  condicoes_armazenamento?: string | null;
+  avisos_clinicos?: string | null;
   detalhes_json?: Record<string, unknown>;
   principios_ativos_ids?: number[];
   dosagens?: MedicamentoDosagemCreate[];

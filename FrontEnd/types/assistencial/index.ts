@@ -4,6 +4,7 @@ export * from './clinico';
 export * from './fichaExame';
 export * from './filaSenha';
 export * from './guiche';
+export * from './historicoSaude';
 export * from './paciente';
 export * from './pacientePacote';
 export * from './pacote';

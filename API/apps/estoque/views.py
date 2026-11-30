@@ -12,7 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.permissions import HasMedDocsPermission, require_permission
+from apps.accounts.permissions import HasMedDocsPermission, require_any_permission, require_permission
 from apps.core.pagination import MedDocsPagination
 from apps.estoque.models import (
     PREFIXO_DISPENSACAO,
@@ -260,20 +260,64 @@ class GrupoFarmacologicoViewSet(viewsets.ModelViewSet):
 class PrincipioAtivoViewSet(viewsets.ModelViewSet):
     queryset = PrincipioAtivo.objects.all().order_by("nome")
     serializer_class = PrincipioAtivoSerializer
-    pagination_class = None
-    http_method_names = ["get", "post", "head", "options"]
+    pagination_class = MedDocsPagination
+    http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
 
     def get_permissions(self):
-        if self.action == "create":
-            return [require_permission("medicamento:criar")()]
-        return [require_permission("medicamento:ler")()]
+        action_map = {
+            "list": "medicamento:ler",
+            "retrieve": "medicamento:ler",
+            "create": "medicamento:criar",
+            "update": "medicamento:atualizar",
+            "partial_update": "medicamento:atualizar",
+            "destroy": "medicamento:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "medicamento:ler"))()]
 
     def get_queryset(self):
         qs = super().get_queryset()
-        nome = self.request.query_params.get("nome")
+        nome = (self.request.query_params.get("nome") or "").strip()
+        busca = (self.request.query_params.get("busca") or "").strip()
+        classe = (self.request.query_params.get("classe_terapeutica") or "").strip()
+        status_param = self.request.query_params.get("status")
+        if status_param is None:
+            status_param = self.request.query_params.get("ativo")
+
         if nome:
             qs = qs.filter(nome__icontains=nome)
+        if classe:
+            qs = qs.filter(classe_terapeutica__icontains=classe)
+        if busca:
+            qs = qs.filter(
+                Q(nome__icontains=busca)
+                | Q(classe_terapeutica__icontains=busca)
+                | Q(descricao__icontains=busca)
+            )
+        if status_param is not None and status_param != "":
+            qs = qs.filter(status=str(status_param).lower() in ("true", "1", "sim", "ativo"))
         return qs
+
+    def list(self, request, *args, **kwargs):
+        qs = self.filter_queryset(self.get_queryset())
+        if "skip" in request.query_params or "limit" in request.query_params or "offset" in request.query_params:
+            page = self.paginate_queryset(qs)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(qs, many=True)
+        return Response(serializer.data)
+
+    def perform_destroy(self, instance):
+        if MedicamentoPrincipioAtivo.objects.filter(principio_ativo=instance).exists():
+            raise ValidationError(
+                {"detail": "Não é possível excluir: existem medicamentos vinculados a este princípio ativo."}
+            )
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Não é possível excluir: existem registros vinculados a este princípio ativo."}
+            ) from exc
 
 
 class TipoDosagemViewSet(viewsets.ModelViewSet):
@@ -450,6 +494,7 @@ class ProdutoViewSet(viewsets.ModelViewSet):
         estoque_id = params.get("estoque_id")
         saldo_estoque_id = params.get("saldo_estoque_id")
         medicamento = params.get("medicamento")
+        gerenciado_por = params.get("gerenciado_por")
         ativo = params.get("ativo")
         apenas_com_saldo = params.get("apenas_com_saldo")
         para_pedido_material = params.get("para_pedido_material")
@@ -468,6 +513,8 @@ class ProdutoViewSet(viewsets.ModelViewSet):
         if medicamento is not None:
             has_med = medicamento.lower() in {"true", "1"}
             qs = qs.filter(medicamento__isnull=not has_med)
+        if gerenciado_por:
+            qs = qs.filter(gerenciado_por=gerenciado_por)
         if ativo is not None:
             qs = qs.filter(ativo=ativo.lower() in {"true", "1"})
         if apenas_com_saldo and apenas_com_saldo.lower() in {"true", "1"}:
@@ -532,9 +579,17 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [
+                require_any_permission(
+                    "medicamento:ler",
+                    "atendimento:ler",
+                    "atendimento:atualizar",
+                    "prescricao:criar",
+                    "prescricao:ler",
+                )()
+            ]
         action_map = {
-            "list": "medicamento:ler",
-            "retrieve": "medicamento:ler",
             "create": "medicamento:criar",
             "partial_update": "medicamento:atualizar",
         }
@@ -551,6 +606,7 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
         is_diluente = params.get("is_diluente")
         is_solucao_base = params.get("is_solucao_base")
         para_componente_solucao = params.get("para_componente_solucao")
+        permite_prescricao_ambulatorial = params.get("permite_prescricao_ambulatorial")
         tipo_apresentacao = params.get("tipo_apresentacao")
         excluir_tipo_apresentacao = params.get("excluir_tipo_apresentacao")
 
@@ -568,6 +624,10 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
             qs = qs.filter(is_diluente=is_diluente.lower() in {"true", "1"})
         if is_solucao_base is not None:
             qs = qs.filter(is_solucao_base=is_solucao_base.lower() in {"true", "1"})
+        if permite_prescricao_ambulatorial is not None:
+            qs = qs.filter(
+                permite_prescricao_ambulatorial=permite_prescricao_ambulatorial.lower() in {"true", "1"}
+            )
         if para_componente_solucao and para_componente_solucao.lower() in {"true", "1"}:
             qs = qs.filter(produto__ativo=True, produto__status_cadastro=StatusCadastro.COMPLETO)
         if tipo_apresentacao:
@@ -686,6 +746,18 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
             potencia=data.get("potencia"),
             composicao=data.get("composicao"),
             descricao=data.get("descricao"),
+            is_alta_vigilancia=bool(data.get("is_alta_vigilancia", False)),
+            is_dupla_checagem=bool(data.get("is_dupla_checagem", False)),
+            is_refrigerado=bool(data.get("is_refrigerado", False)),
+            is_fotossensivel=bool(data.get("is_fotossensivel", False)),
+            is_padronizado=bool(data.get("is_padronizado", False)),
+            permite_dose_fracionada=bool(data.get("permite_dose_fracionada", False)),
+            gera_dispensacao=bool(data.get("gera_dispensacao", True)),
+            permite_prescricao_ambulatorial=bool(data.get("permite_prescricao_ambulatorial", False)),
+            dose_maxima_mg_kg=data.get("dose_maxima_mg_kg") or None,
+            validade_dias=data.get("validade_dias") if data.get("validade_dias") not in ("", None) else None,
+            condicoes_armazenamento=data.get("condicoes_armazenamento") or None,
+            avisos_clinicos=data.get("avisos_clinicos") or None,
             detalhes_json=data.get("detalhes_json"),
         )
 
@@ -697,7 +769,7 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
             MedicamentoDosagem.objects.create(
                 medicamento=med,
                 tipo_dosagem_id=dos["tipo_dosagem_id"],
-                fator_conversao=Decimal(str(dos["fator_conversao"])),
+                fator_conversao=Decimal(str(dos.get("fator_conversao") or 1)),
             )
         for via in data.get("vias_administracao") or []:
             MedicamentoViaAdministracao.objects.create(
@@ -754,7 +826,7 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
                 MedicamentoDosagem.objects.create(
                     medicamento=med,
                     tipo_dosagem_id=dos["tipo_dosagem_id"],
-                    fator_conversao=Decimal(str(dos["fator_conversao"])),
+                    fator_conversao=Decimal(str(dos.get("fator_conversao") or 1)),
                 )
 
         if "vias_administracao" in data and data["vias_administracao"] is not None:
@@ -793,10 +865,24 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
             "potencia",
             "composicao",
             "descricao",
+            "is_alta_vigilancia",
+            "is_dupla_checagem",
+            "is_refrigerado",
+            "is_fotossensivel",
+            "is_padronizado",
+            "permite_dose_fracionada",
+            "gera_dispensacao",
+            "permite_prescricao_ambulatorial",
+            "dose_maxima_mg_kg",
+            "validade_dias",
+            "condicoes_armazenamento",
+            "avisos_clinicos",
             "detalhes_json",
         }
         for k, v in data.items():
             if k in allowed_fields:
+                if k in {"dose_maxima_mg_kg", "validade_dias"} and v == "":
+                    v = None
                 setattr(med, field_map.get(k, k), v)
         med.save()
 

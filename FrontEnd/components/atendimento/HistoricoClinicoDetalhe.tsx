@@ -5,6 +5,11 @@ import { Box, Button, Heading, SimpleGrid, Text, VStack, chakra } from '@chakra-
 import { atendimentoService } from '@/services/atendimentoService';
 import { Atendimento } from '@/types/assistencial/atendimento';
 import { getApiErrorMessage } from '@/utils/apiError';
+import {
+  CLASSIFICACAO_RISCO_MAP,
+  PRIORIDADES_LEGAIS,
+  TIPOS_TRIAGEM,
+} from '@/components/atendimento/historico-saude/HistoricoSaudeConstantes';
 
 function CampoClinico({ titulo, children }: { titulo: string; children: ReactNode }) {
   if (!children) return null;
@@ -93,12 +98,28 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
 
   const sinais = [
     { titulo: 'Pressão arterial', valor: atendimento.pressao_arterial, unidade: 'mmHg' },
+    { titulo: 'PAM', valor: atendimento.pam, unidade: 'mmHg' },
     { titulo: 'Temperatura', valor: atendimento.temperatura, unidade: '°C' },
     { titulo: 'Saturação de oxigênio', valor: atendimento.saturacao_oxigenio, unidade: '%' },
     { titulo: 'Frequência cardíaca', valor: atendimento.frequencia_card, unidade: 'bpm' },
     { titulo: 'Frequência respiratória', valor: atendimento.frequencia_respiratoria, unidade: 'irpm' },
+    { titulo: 'Peso', valor: atendimento.peso, unidade: 'kg' },
+    { titulo: 'Altura', valor: atendimento.altura, unidade: 'cm' },
+    { titulo: 'Glicemia', valor: atendimento.glicemia, unidade: 'mg/dL' },
     { titulo: 'Escala de dor', valor: atendimento.escala_de_dor },
+    { titulo: 'Glasgow', valor: atendimento.glasgow_total != null ? `${atendimento.glasgow_total}/15` : null },
   ].filter(({ valor }) => valor != null && valor !== '');
+  const riscoInfo = atendimento.classificacao_risco
+    ? CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco]
+    : null;
+  const prioridadeInfo =
+    atendimento.prioridade_legal && atendimento.prioridade_legal !== 'NENHUMA'
+      ? PRIORIDADES_LEGAIS.find((p) => p.valor === atendimento.prioridade_legal)
+      : null;
+  const tipoTriagemInfo = atendimento.tipo_triagem
+    ? TIPOS_TRIAGEM.find((t) => t.valor === atendimento.tipo_triagem)
+    : null;
+  const obs = atendimento.dados_obstetricos;
   const laudo = atendimento.laudo_aih;
 
   return (
@@ -132,6 +153,35 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
         </Box>
       )}
       <CampoClinico titulo="Especialidade">{atendimento.especialidade?.nome}</CampoClinico>
+      <CampoClinico titulo="Modelo de triagem">{tipoTriagemInfo?.label}</CampoClinico>
+      <CampoClinico titulo="Classificação de risco">
+        {riscoInfo ? `${riscoInfo.label} (${riscoInfo.tempo})` : null}
+      </CampoClinico>
+      <CampoClinico titulo="Fluxograma de triagem">{atendimento.fluxograma_triagem}</CampoClinico>
+      <CampoClinico titulo="Prioridade legal">
+        {prioridadeInfo ? `${prioridadeInfo.label}${prioridadeInfo.lei ? ` (${prioridadeInfo.lei})` : ''}` : null}
+      </CampoClinico>
+      {obs && (
+        <CampoClinico titulo="Avaliação obstétrica">
+          {[
+            obs.idade_gestacional_semanas != null
+              ? `IG: ${obs.idade_gestacional_semanas}s${obs.idade_gestacional_dias ? ` ${obs.idade_gestacional_dias}d` : ''}`
+              : null,
+            obs.gestacoes != null || obs.partos != null || obs.abortos != null
+              ? `G${obs.gestacoes ?? 0} P${obs.partos ?? 0} A${obs.abortos ?? 0}`
+              : null,
+            obs.bcf != null ? `BCF: ${obs.bcf} bpm` : null,
+            obs.dinamica_uterina ? `DU: ${obs.dinamica_uterina}` : null,
+            obs.movimentos_fetais ? `MF: ${obs.movimentos_fetais}` : null,
+            obs.perda_liquido ? 'Perda de líquido' : null,
+            obs.sangramento_vaginal ? 'Sangramento vaginal' : null,
+            obs.cefaleia_escotomas ? 'Cefaleia/Escotomas' : null,
+            obs.edema_importante ? 'Edema importante' : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </CampoClinico>
+      )}
       <CampoClinico titulo="Queixa principal">{atendimento.queixa_principal}</CampoClinico>
       <CampoClinico titulo="Anamnese">{atendimento.anamnese}</CampoClinico>
       <CampoClinico titulo="Diagnóstico (CID)">

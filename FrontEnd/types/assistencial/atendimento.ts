@@ -25,6 +25,42 @@ import type { LaudoAih } from '@/types/internacao/laudoAih';
 
 export type { LaudoAih };
 
+export type TipoTriagem = 'AMBULATORIAL' | 'EMERGENCIA' | 'OBSTETRICA';
+
+export interface DadosObstetricosTriagem {
+  dum?: string | null;
+  idade_gestacional_semanas?: number | null;
+  idade_gestacional_dias?: number | null;
+  gestacoes?: number | null;
+  partos?: number | null;
+  abortos?: number | null;
+  bcf?: number | null;
+  dinamica_uterina?: string | null;
+  movimentos_fetais?: string | null;
+  perda_liquido?: boolean;
+  sangramento_vaginal?: boolean;
+  cefaleia_escotomas?: boolean;
+  edema_importante?: boolean;
+  observacoes?: string | null;
+}
+
+export type ClassificacaoRisco =
+  | 'EMERGENCIA'
+  | 'MUITO_URGENTE'
+  | 'URGENTE'
+  | 'POUCO_URGENTE'
+  | 'NAO_URGENTE'
+  | 'FLUXO_BRANCO';
+
+export type PrioridadeLegal =
+  | 'NENHUMA'
+  | 'IDOSO_80'
+  | 'IDOSO_60'
+  | 'AUTISMO'
+  | 'PCD'
+  | 'CRIANCA_COLO'
+  | 'GESTANTE_LACTANTE';
+
 export interface Atendimento {
   id: number;
   num_ficha: number;
@@ -39,13 +75,28 @@ export interface Atendimento {
   anamnese?: string;
   conduta?: string;
   desfecho?: 'ALTA_MELHORADA' | 'REAVALIACAO' | 'INTERNACAO' | null;
+  tipo_triagem?: TipoTriagem | null;
   queixa_principal?: string;
+  fluxograma_triagem?: string | null;
   pressao_arterial?: string;
+  pressao_sistolica?: number | null;
+  pressao_diastolica?: number | null;
+  pam?: number | null;
   frequencia_card?: number;
   frequencia_respiratoria?: number;
   saturacao_oxigenio?: number;
   temperatura?: number;
+  peso?: number | null;
+  altura?: number | null;
+  glicemia?: number | null;
   escala_de_dor?: number;
+  glasgow_ocular?: number | null;
+  glasgow_verbal?: number | null;
+  glasgow_motora?: number | null;
+  glasgow_total?: number | null;
+  classificacao_risco?: ClassificacaoRisco | null;
+  prioridade_legal?: PrioridadeLegal | null;
+  dados_obstetricos?: DadosObstetricosTriagem | null;
   data_inicio_triagem?: string;
   data_termino_triagem?: string;
   laudo_aih?: LaudoAih | null;
@@ -169,13 +220,28 @@ export interface AtendimentoUpdate {
   data_termino?: string;
   anamnese?: string;
   conduta?: string;
+  tipo_triagem?: TipoTriagem | null;
   queixa_principal?: string;
+  fluxograma_triagem?: string | null;
   pressao_arterial?: string;
+  pressao_sistolica?: number | null;
+  pressao_diastolica?: number | null;
+  pam?: number | null;
   frequencia_card?: number;
   frequencia_respiratoria?: number;
   saturacao_oxigenio?: number;
   temperatura?: number;
+  peso?: number | null;
+  altura?: number | null;
+  glicemia?: number | null;
   escala_de_dor?: number;
+  glasgow_ocular?: number | null;
+  glasgow_verbal?: number | null;
+  glasgow_motora?: number | null;
+  glasgow_total?: number | null;
+  classificacao_risco?: ClassificacaoRisco | null;
+  prioridade_legal?: PrioridadeLegal | null;
+  dados_obstetricos?: DadosObstetricosTriagem | null;
   data_inicio_triagem?: string;
   data_termino_triagem?: string;
   procedimentos?: ProcedimentoRealizadoCreate[];

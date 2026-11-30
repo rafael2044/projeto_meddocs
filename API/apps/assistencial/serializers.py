@@ -16,18 +16,25 @@ from apps.assistencial.models import (
     AtendimentoExame,
     AtendimentoProcedimento,
     AtendimentoProduto,
+    CategoriaAlergia,
+    ClassificacaoRisco,
     DesfechoAtendimento,
     Exame,
     FichaExame,
     FilaSenha,
+    GravidadeAlergia,
     Guiche,
     LaudoExame,
     ModalidadeAtendimento,
     ModalidadeExame,
     ModeloLaudo,
     Paciente,
+    PacienteAlergia,
+    PacienteHistoricoSaude,
+    PacienteMedicamentoUso,
     Pacote,
     PacotePaciente,
+    PrioridadeLegal,
     Procedimento,
     SalaAtendimento,
     StatusAgendamento,
@@ -36,8 +43,10 @@ from apps.assistencial.models import (
     StatusSenha,
     TipoAgendamento,
     TipoExame,
+    TipoHistoricoSaude,
     TipoSenha,
     TipoSenhaPrioridade,
+    TipoTriagem,
 )
 from apps.core.services import RegrasFuncionamentoService, get_config_valor
 from apps.core.utils import normalize_cpf
@@ -194,6 +203,8 @@ class PacienteSerializer(serializers.ModelSerializer):
     nome = serializers.CharField(min_length=3, max_length=100)
     cpf = serializers.CharField()
     sexo = serializers.ChoiceField(choices=["M", "F"])
+    possui_alergias = serializers.SerializerMethodField()
+    alergias_ativas = serializers.SerializerMethodField()
 
     class Meta:
         model = Paciente
@@ -212,10 +223,39 @@ class PacienteSerializer(serializers.ModelSerializer):
             "email",
             "cartao_sus",
             "endereco",
+            "nega_alergias",
+            "possui_alergias",
+            "alergias_ativas",
             "criado_em",
             "atualizado_em",
         ]
-        read_only_fields = ["id", "numero_prontuario", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "numero_prontuario", "possui_alergias", "alergias_ativas", "criado_em", "atualizado_em"]
+
+    def _alergias_ativas(self, obj):
+        cache_attr = "_alergias_ativas_cache"
+        if not hasattr(obj, cache_attr):
+            if hasattr(obj, "_prefetched_objects_cache") and "alergias" in obj._prefetched_objects_cache:
+                itens = [a for a in obj.alergias.all() if a.ativo]
+            else:
+                itens = list(obj.alergias.filter(ativo=True))
+            setattr(obj, cache_attr, itens)
+        return getattr(obj, cache_attr)
+
+    def get_possui_alergias(self, obj):
+        return len(self._alergias_ativas(obj)) > 0
+
+    def get_alergias_ativas(self, obj):
+        return [
+            {
+                "id": a.id,
+                "categoria": a.categoria,
+                "principio_ativo_id": a.principio_ativo_id,
+                "descricao": a.descricao,
+                "gravidade": a.gravidade,
+                "reacao": a.reacao,
+            }
+            for a in self._alergias_ativas(obj)
+        ]
 
     def validate_cpf(self, value):
         try:
@@ -677,13 +717,28 @@ class AtendimentoResponseSerializer(serializers.ModelSerializer):
             "desfecho",
             "data_inicio_triagem",
             "data_termino_triagem",
+            "tipo_triagem",
             "queixa_principal",
+            "fluxograma_triagem",
             "pressao_arterial",
+            "pressao_sistolica",
+            "pressao_diastolica",
+            "pam",
             "frequencia_card",
             "frequencia_respiratoria",
             "saturacao_oxigenio",
             "temperatura",
+            "peso",
+            "altura",
+            "glicemia",
             "escala_de_dor",
+            "glasgow_ocular",
+            "glasgow_verbal",
+            "glasgow_motora",
+            "glasgow_total",
+            "classificacao_risco",
+            "prioridade_legal",
+            "dados_obstetricos",
             "status",
             "valor",
             "laudo_aih",
@@ -727,13 +782,28 @@ class AtendimentoUpdateSerializer(serializers.Serializer):
     anamnese = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     conduta = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     desfecho = serializers.ChoiceField(choices=DesfechoAtendimento.choices, required=False, allow_null=True)
+    tipo_triagem = serializers.ChoiceField(choices=TipoTriagem.choices, required=False, allow_null=True)
     queixa_principal = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-    pressao_arterial = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    fluxograma_triagem = serializers.CharField(max_length=150, required=False, allow_null=True, allow_blank=True)
+    pressao_arterial = serializers.CharField(max_length=15, required=False, allow_null=True, allow_blank=True)
+    pressao_sistolica = serializers.IntegerField(min_value=30, max_value=350, required=False, allow_null=True)
+    pressao_diastolica = serializers.IntegerField(min_value=20, max_value=250, required=False, allow_null=True)
+    pam = serializers.FloatField(min_value=0, max_value=300, required=False, allow_null=True)
     frequencia_card = serializers.IntegerField(min_value=0, max_value=300, required=False, allow_null=True)
     frequencia_respiratoria = serializers.IntegerField(min_value=0, max_value=100, required=False, allow_null=True)
     saturacao_oxigenio = serializers.FloatField(min_value=0, max_value=100, required=False, allow_null=True)
     temperatura = serializers.FloatField(min_value=0, max_value=45, required=False, allow_null=True)
+    peso = serializers.FloatField(min_value=0, max_value=500, required=False, allow_null=True)
+    altura = serializers.FloatField(min_value=0, max_value=300, required=False, allow_null=True)
+    glicemia = serializers.IntegerField(min_value=0, max_value=2000, required=False, allow_null=True)
     escala_de_dor = serializers.FloatField(min_value=0, max_value=10, required=False, allow_null=True)
+    glasgow_ocular = serializers.IntegerField(min_value=1, max_value=4, required=False, allow_null=True)
+    glasgow_verbal = serializers.IntegerField(min_value=1, max_value=5, required=False, allow_null=True)
+    glasgow_motora = serializers.IntegerField(min_value=1, max_value=6, required=False, allow_null=True)
+    glasgow_total = serializers.IntegerField(min_value=3, max_value=15, required=False, allow_null=True)
+    classificacao_risco = serializers.ChoiceField(choices=ClassificacaoRisco.choices, required=False, allow_null=True)
+    prioridade_legal = serializers.ChoiceField(choices=PrioridadeLegal.choices, required=False, allow_null=True)
+    dados_obstetricos = serializers.DictField(required=False, allow_null=True)
     valor = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0"), required=False, allow_null=True)
     status = serializers.ChoiceField(choices=StatusAtendimento.choices, required=False, allow_null=True)
     exames = ExameSolicitadoInputSerializer(many=True, required=False, allow_null=True)
@@ -753,6 +823,84 @@ class LaudoExameSerializer(serializers.ModelSerializer):
         model = LaudoExame
         fields = ["id", "ficha_exame_id", "profissional_id", "conteudo", "profissional", "criado_em", "atualizado_em"]
         read_only_fields = ["id", "ficha_exame_id", "profissional", "criado_em", "atualizado_em"]
+
+
+class PacienteAlergiaSerializer(serializers.ModelSerializer):
+    paciente_id = serializers.IntegerField(read_only=True)
+    principio_ativo_id = serializers.IntegerField(read_only=True, allow_null=True)
+    principio_ativo_nome = serializers.SerializerMethodField()
+    criado_por_nome = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PacienteAlergia
+        fields = [
+            "id",
+            "paciente_id",
+            "categoria",
+            "principio_ativo_id",
+            "principio_ativo_nome",
+            "descricao",
+            "gravidade",
+            "reacao",
+            "observacoes",
+            "ativo",
+            "criado_por_nome",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+    def get_principio_ativo_nome(self, obj):
+        return obj.principio_ativo.nome if obj.principio_ativo_id else None
+
+    def get_criado_por_nome(self, obj):
+        u = getattr(obj, "criado_por", None)
+        return getattr(u, "nome", None) or getattr(u, "username", None) if u else None
+
+
+class PacienteMedicamentoUsoSerializer(serializers.ModelSerializer):
+    paciente_id = serializers.IntegerField(read_only=True)
+    criado_por_nome = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PacienteMedicamentoUso
+        fields = [
+            "id",
+            "paciente_id",
+            "nome",
+            "dose",
+            "unidade",
+            "via",
+            "intervalo",
+            "ativo",
+            "criado_por_nome",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+    def get_criado_por_nome(self, obj):
+        u = getattr(obj, "criado_por", None)
+        return getattr(u, "nome", None) or getattr(u, "username", None) if u else None
+
+
+class PacienteHistoricoSaudeSerializer(serializers.ModelSerializer):
+    paciente_id = serializers.IntegerField(read_only=True)
+    criado_por_nome = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PacienteHistoricoSaude
+        fields = [
+            "id",
+            "paciente_id",
+            "tipo",
+            "itens",
+            "outros",
+            "criado_por_nome",
+            "criado_em",
+        ]
+
+    def get_criado_por_nome(self, obj):
+        u = getattr(obj, "criado_por", None)
+        return getattr(u, "nome", None) or getattr(u, "username", None) if u else None
 
 
 class FichaExameResponseSerializer(serializers.ModelSerializer):

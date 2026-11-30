@@ -9,6 +9,12 @@ export const produtoService = {
     });
     return response.data;
   },
+  listarSemMedicamentoFarmacia: async (): Promise<PaginatedResponse<Produto>> => {
+    const response = await api.get('/api/v1/produtos/', {
+      params: { skip: 0, limit: 5000, medicamento: false, gerenciado_por: 'FARMACIA', ativo: true },
+    });
+    return response.data;
+  },
   lists: async (skip = 0, limit = 10, nome?: string, categoria_id?: number, estoque_id?: number, apenas_com_saldo?: boolean, ativo?: boolean, status_cadastro?: StatusCadastro, grupo_farmacologico_id?: number, para_pedido_material?: boolean, saldo_estoque_id?: number): Promise<PaginatedResponse<Produto>> => {
     const response = await api.get('/api/v1/produtos/', { params: { skip, limit, nome, categoria_id, estoque_id, apenas_com_saldo, ativo, status_cadastro, grupo_farmacologico_id, para_pedido_material, saldo_estoque_id } });
     return response.data;

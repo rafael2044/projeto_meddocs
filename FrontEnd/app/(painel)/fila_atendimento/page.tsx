@@ -24,6 +24,7 @@ import { CardSkeleton, EmptyState } from '@/components/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { notificarPainelAtendimento } from '@/utils/painelChamada';
 import { SeletorSalaEstacao } from '@/components/salas/SeletorSalaEstacao';
+import { CLASSIFICACAO_RISCO_MAP } from '@/components/atendimento/historico-saude/HistoricoSaudeConstantes';
 
 export default function FilaAtendimentoPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -533,6 +534,26 @@ export default function FilaAtendimentoPage() {
                             Ficha #{atendimento?.num_ficha || atendimento?.id}
                           </Badge>
                         </Flex>
+                        {atendimento?.classificacao_risco && CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco] && (
+                          <Flex align="center" gap={1.5} mt={2}>
+                            <Badge
+                              colorPalette={CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco].colorPalette}
+                              variant="solid"
+                              rounded="full"
+                              px={2.5}
+                              py={0.5}
+                              fontSize="10px"
+                              fontWeight="bold"
+                            >
+                              {CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco].label}
+                            </Badge>
+                            {atendimento.fluxograma_triagem && (
+                              <Text fontSize="11px" color="fg.muted" truncate>
+                                {atendimento.fluxograma_triagem}
+                              </Text>
+                            )}
+                          </Flex>
+                        )}
 
                         <Flex align="flex-start" gap={3}>
                           <Flex
@@ -709,6 +730,20 @@ export default function FilaAtendimentoPage() {
                               <Text fontSize="xs" color="fg.muted" mt={0.5} fontFamily="mono">
                                 Ficha #{atendimento?.num_ficha || atendimento?.id}
                               </Text>
+                              {atendimento?.classificacao_risco && CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco] && (
+                                <Badge
+                                  mt={1}
+                                  colorPalette={CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco].colorPalette}
+                                  variant="solid"
+                                  rounded="full"
+                                  px={2}
+                                  py={0.5}
+                                  fontSize="10px"
+                                  fontWeight="bold"
+                                >
+                                  {CLASSIFICACAO_RISCO_MAP[atendimento.classificacao_risco].label}
+                                </Badge>
+                              )}
                             </Box>
                           </Flex>
                         </Table.Cell>

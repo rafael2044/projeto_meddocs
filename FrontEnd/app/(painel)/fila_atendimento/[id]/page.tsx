@@ -1778,9 +1778,15 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       bg="bg.surface"
                       color="fg.primary"
                     >
-                      {listaViasAdministracao.map(via => (
-                        <option key={via.id} value={via.nome}>{via.nome}</option>
-                      ))}
+                      {medicamentoTemp.viasDisponiveis && medicamentoTemp.viasDisponiveis.length > 0 ? (
+                        medicamentoTemp.viasDisponiveis.map((v: any) => (
+                          <option key={v.id} value={v.via_administracao.nome}>{v.via_administracao.nome}</option>
+                        ))
+                      ) : (
+                        listaViasAdministracao.map(via => (
+                          <option key={via.id} value={via.nome}>{via.nome}</option>
+                        ))
+                      )}
                     </NativeSelect.Field>
                     <NativeSelect.Indicator />
                   </NativeSelect.Root>

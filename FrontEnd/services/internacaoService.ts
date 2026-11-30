@@ -1,5 +1,5 @@
 import { api } from '@/services/api';
-import type { AltaQuadro, Internacao, InternacaoCreate, InternacaoTransferivel, InternacaoUpdate, TransferenciaQuadro } from '@/types/internacao/internacao';
+import type { AltaQuadro, CondicaoAltaOpcao, Internacao, InternacaoCreate, InternacaoTransferivel, InternacaoUpdate, TransferenciaQuadro } from '@/types/internacao/internacao';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 
 export const internacaoService = {
@@ -54,8 +54,23 @@ export const internacaoService = {
     return response.data;
   },
 
+  listarCondicoesAlta: async (): Promise<CondicaoAltaOpcao[]> => {
+    const response = await api.get<CondicaoAltaOpcao[]>('/api/v1/internacoes/condicoes-alta');
+    return response.data;
+  },
+
   realizarAlta: async (id: number, dados: InternacaoUpdate): Promise<Internacao> => {
     const response = await api.patch(`/api/v1/internacoes/${id}/alta`, dados);
+    return response.data;
+  },
+
+  realizarAltaHospitalar: async (id: number, data_alta: string): Promise<Internacao> => {
+    const response = await api.post(`/api/v1/internacoes/${id}/alta-hospitalar`, { data_alta });
+    return response.data;
+  },
+
+  cancelarAltaHospitalar: async (id: number, motivo: string): Promise<Internacao> => {
+    const response = await api.post(`/api/v1/internacoes/${id}/cancelar-alta-hospitalar`, { motivo });
     return response.data;
   },
 

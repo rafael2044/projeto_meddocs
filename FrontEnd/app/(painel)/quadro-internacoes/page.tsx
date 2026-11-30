@@ -368,6 +368,7 @@ function Quadro() {
                 aba={chave}
                 revisao={revisao}
                 situacoesLeito={situacoesLeito}
+                onAtualizar={() => setRevisao((valor) => valor + 1)}
                 verEnfermaria={(id) => {
                   setEnfermariaId(id);
                   focarAba('internacoes');

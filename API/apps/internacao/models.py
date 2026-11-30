@@ -341,6 +341,44 @@ class OpcaoInternacao(models.Model):
         ]
 
 
+class CondicaoAltaOpcao(models.Model):
+    nome = models.CharField(max_length=150, unique=True)
+    codigo = models.CharField(max_length=40, null=True, blank=True, db_index=True)
+    gera_obito = models.BooleanField(default=False)
+    ativo = models.BooleanField(default=True)
+    criado_em = models.DateTimeField(default=timezone.now)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        db_table = "condicoes_alta"
+        ordering = ["nome"]
+
+    def __str__(self) -> str:
+        return self.nome
+
+
+DEFAULT_CONDICOES_ALTA = [
+    ("Alta Curado", "CURADO", False),
+    ("Alta Melhorado", "MELHORADO", False),
+    ("Alta Inalterado", "INALTERADO", False),
+    ("Alta com Piora", "PIORA", False),
+    ("Alta a Pedido", "A_PEDIDO", False),
+    ("Transferência para Outro Estabelecimento", "TRANSFERIDO", False),
+    ("Evasão", "EVASAO", False),
+    ("Óbito", "OBITO", True),
+]
+
+
+def ensure_default_condicoes_alta():
+    if CondicaoAltaOpcao.objects.exists():
+        return
+    for nome, codigo, gera_obito in DEFAULT_CONDICOES_ALTA:
+        CondicaoAltaOpcao.objects.get_or_create(
+            nome=nome,
+            defaults={"codigo": codigo, "gera_obito": gera_obito, "ativo": True},
+        )
+
+
 class LaudoAih(models.Model):
     paciente = models.ForeignKey(
         "assistencial.Paciente",
@@ -549,13 +587,29 @@ class Internacao(models.Model):
     setor_origem = models.TextField(null=True, blank=True)
     estabelecimento_solicitante = models.TextField(null=True, blank=True)
     motivo_internacao = models.TextField(null=True, blank=True)
+    data_alta_medica = models.DateTimeField(null=True, blank=True)
     data_alta = models.DateTimeField(null=True, blank=True)
+    cid_alta = models.ForeignKey(
+        "assistencial.CID",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="cid_alta_id",
+        related_name="+",
+    )
     diagnostico_alta = models.TextField(null=True, blank=True)
     resumo_alta = models.TextField(null=True, blank=True)
     orientacoes_alta = models.TextField(null=True, blank=True)
+    condicao_alta_opcao = models.ForeignKey(
+        CondicaoAltaOpcao,
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="condicao_alta_opcao_id",
+        related_name="internacoes",
+    )
     condicao_alta = models.CharField(
-        max_length=30,
-        choices=CondicaoAlta.choices,
+        max_length=150,
         null=True,
         blank=True,
     )
@@ -563,6 +617,16 @@ class Internacao(models.Model):
         max_length=20,
         choices=StatusInternacao.choices,
         default=StatusInternacao.ATIVA,
+    )
+    motivo_cancelamento_alta = models.TextField(null=True, blank=True)
+    alta_cancelada_em = models.DateTimeField(null=True, blank=True)
+    alta_cancelada_por = models.ForeignKey(
+        "accounts.Usuario",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="alta_cancelada_por_id",
+        related_name="+",
     )
     criado_em = models.DateTimeField(default=timezone.now)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)

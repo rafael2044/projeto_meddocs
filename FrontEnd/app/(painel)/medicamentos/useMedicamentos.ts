@@ -91,6 +91,11 @@ export function useMedicamentos() {
     setIsModalOpen(true);
   };
 
+  const abrirNovoMedicamento = () => {
+    setProdutoSelecionado(null);
+    setIsModalOpen(true);
+  };
+
   return {
     produtos: produtosPaginados,
     loading,
@@ -111,6 +116,7 @@ export function useMedicamentos() {
     handleBusca,
     categoriaLabel,
     abrirMedicamento,
+    abrirNovoMedicamento,
     carregarProdutos,
     busca
   };

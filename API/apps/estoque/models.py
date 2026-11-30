@@ -108,7 +108,9 @@ class GrupoFarmacologico(models.Model):
 
 class PrincipioAtivo(models.Model):
     nome = models.CharField(max_length=150, unique=True, db_index=True)
-    ativo = models.BooleanField(default=True)
+    classe_terapeutica = models.CharField(max_length=150, null=True, blank=True, db_index=True)
+    descricao = models.TextField(null=True, blank=True)
+    status = models.BooleanField(default=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
 
@@ -377,6 +379,18 @@ class Medicamento(models.Model):
     potencia = models.CharField(max_length=100, null=True, blank=True)
     composicao = models.TextField(null=True, blank=True)
     descricao = models.TextField(null=True, blank=True)
+    is_alta_vigilancia = models.BooleanField(default=False)
+    is_dupla_checagem = models.BooleanField(default=False)
+    is_refrigerado = models.BooleanField(default=False)
+    is_fotossensivel = models.BooleanField(default=False)
+    is_padronizado = models.BooleanField(default=False)
+    permite_dose_fracionada = models.BooleanField(default=False)
+    gera_dispensacao = models.BooleanField(default=True)
+    permite_prescricao_ambulatorial = models.BooleanField(default=False, db_index=True)
+    dose_maxima_mg_kg = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    validade_dias = models.IntegerField(null=True, blank=True)
+    condicoes_armazenamento = models.TextField(null=True, blank=True)
+    avisos_clinicos = models.TextField(null=True, blank=True)
     detalhes_json = models.JSONField(null=True, blank=True)
 
     principios_ativos = models.ManyToManyField(

@@ -3,7 +3,7 @@ import random
 from datetime import datetime
 from decimal import Decimal
 from django.db import IntegrityError, transaction
-from django.db.models import Q, Sum
+from django.db.models import Case, IntegerField, Q, Sum, When
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -22,6 +22,7 @@ from apps.internacao.models import (
     AtributoLeito,
     BolsaSangue,
     CondicaoAlta,
+    CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
     EscalaGlasgow,
@@ -67,14 +68,18 @@ from apps.internacao.models import (
     TransferenciaLeito,
     TratamentoAntimicrobiano,
     VisitanteInternacao,
+    ensure_default_condicoes_alta,
     ensure_default_leito_catalogs,
 )
 from apps.internacao.serializers import (
     AcompanhanteInputSerializer,
     AcompanhanteResponseSerializer,
+    AltaHospitalarSerializer,
     AtendimentoPedidoBolsaSerializer,
     AtributoLeitoSerializer,
     BolsaSangueSerializer,
+    CancelarAltaHospitalarSerializer,
+    CondicaoAltaOpcaoSerializer,
     DietaResponseSerializer,
     DietaWriteSerializer,
     EscalaBradenSerializer,
@@ -436,16 +441,20 @@ class LaudoAihViewSet(viewsets.ViewSet):
 
 class InternacaoViewSet(viewsets.ViewSet):
     def get_permissions(self):
-        if self.action in ["listar_opcoes", "buscar_referencias"]:
+        if self.action in ["listar_opcoes", "buscar_referencias", "condicoes_alta"]:
             return [
                 require_any_permission(
                     "internacao:ler",
+                    "internacao:realizar_alta",
+                    "internacao:atualizar",
                     "atendimento:ler",
                     "atendimento:atualizar",
                     "evolucao:criar",
                     "prescricao:criar",
                 )()
             ]
+        if self.action in ["alta_hospitalar", "cancelar_alta_hospitalar"]:
+            return [require_any_permission("internacao:realizar_alta", "internacao:atualizar")()]
         if self.action in [
             "list",
             "retrieve",
@@ -489,12 +498,15 @@ class InternacaoViewSet(viewsets.ViewSet):
                 "procedimento",
                 "procedencia",
                 "cid_principal",
+                "cid_alta",
+                "condicao_alta_opcao",
                 "carater",
                 "medico",
                 "clinica",
                 "especialidade",
             )
             .prefetch_related(
+                "paciente__alergias",
                 "transferencias__setor_origem",
                 "transferencias__leito_origem",
                 "transferencias__setor_destino",
@@ -575,6 +587,32 @@ class InternacaoViewSet(viewsets.ViewSet):
         internacao = InternacaoService.realizar_alta(int(pk), serializer.validated_data)
         internacao = self._get_queryset().get(pk=internacao.pk)
         return Response(InternacaoResponseSerializer(internacao).data)
+
+    @action(detail=True, methods=["post", "patch"], url_path="alta-hospitalar")
+    def alta_hospitalar(self, request, pk=None):
+        serializer = AltaHospitalarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        internacao = InternacaoService.realizar_alta_hospitalar(int(pk), serializer.validated_data)
+        internacao = self._get_queryset().get(pk=internacao.pk)
+        return Response(InternacaoResponseSerializer(internacao).data)
+
+    @action(detail=True, methods=["post"], url_path="cancelar-alta-hospitalar")
+    def cancelar_alta_hospitalar(self, request, pk=None):
+        serializer = CancelarAltaHospitalarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        internacao = InternacaoService.cancelar_alta_hospitalar(
+            int(pk),
+            serializer.validated_data["motivo"],
+            usuario=request.user,
+        )
+        internacao = self._get_queryset().get(pk=internacao.pk)
+        return Response(InternacaoResponseSerializer(internacao).data)
+
+    @action(detail=False, methods=["get"], url_path="condicoes-alta")
+    def condicoes_alta(self, request):
+        ensure_default_condicoes_alta()
+        qs = CondicaoAltaOpcao.objects.filter(ativo=True).order_by("nome")
+        return Response(CondicaoAltaOpcaoSerializer(qs, many=True).data)
 
     @action(detail=False, methods=["get"], url_path=r"opcoes/(?P<tipo>[^/]+)")
     def listar_opcoes(self, request, tipo=None):
@@ -716,9 +754,19 @@ class InternacaoViewSet(viewsets.ViewSet):
     @action(detail=False, methods=["get"], url_path="altas")
     def listar_altas(self, request):
         qs = (
-            Internacao.objects.select_related("paciente", "setor", "leito")
-            .exclude(status=StatusInternacao.ATIVA)
-            .order_by("-data_alta", "-id")
+            Internacao.objects.select_related("paciente", "setor", "leito", "condicao_alta_opcao", "cid_alta")
+            .filter(
+                Q(status=StatusInternacao.ATIVA, data_alta_medica__isnull=False)
+                | ~Q(status=StatusInternacao.ATIVA)
+            )
+            .annotate(
+                ordem_pendente=Case(
+                    When(status=StatusInternacao.ATIVA, then=0),
+                    default=1,
+                    output_field=IntegerField(),
+                )
+            )
+            .order_by("ordem_pendente", "-data_alta_medica", "-data_alta", "-id")
         )
         busca = request.query_params.get("busca")
         if busca:
@@ -730,10 +778,37 @@ class InternacaoViewSet(viewsets.ViewSet):
             {
                 "id": i.id,
                 "num_ficha": i.num_ficha,
+                "data_internacao": i.data_internacao,
+                "data_alta_medica": i.data_alta_medica,
                 "data_alta": i.data_alta,
                 "status": i.status,
                 "condicao_alta": i.condicao_alta,
-                "paciente": {"nome": i.paciente.nome},
+                "condicao_alta_opcao": (
+                    {
+                        "id": i.condicao_alta_opcao.id,
+                        "nome": i.condicao_alta_opcao.nome,
+                        "codigo": i.condicao_alta_opcao.codigo,
+                        "gera_obito": i.condicao_alta_opcao.gera_obito,
+                    }
+                    if i.condicao_alta_opcao_id and i.condicao_alta_opcao
+                    else None
+                ),
+                "cid_alta": (
+                    {
+                        "id": i.cid_alta.id,
+                        "codigo": i.cid_alta.codigo,
+                        "descricao": i.cid_alta.descricao,
+                    }
+                    if i.cid_alta_id and i.cid_alta
+                    else None
+                ),
+                "diagnostico_alta": i.diagnostico_alta,
+                "paciente": {
+                    "id": i.paciente.id,
+                    "nome": i.paciente.nome,
+                    "numero_prontuario": i.paciente.numero_prontuario,
+                    "cpf": i.paciente.cpf,
+                },
                 "setor": {"id": i.setor.id, "nome": i.setor.nome} if i.setor else None,
                 "leito": {"id": i.leito.id, "numero": i.leito.numero} if i.leito else None,
             }

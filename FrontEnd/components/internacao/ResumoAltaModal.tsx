@@ -4,22 +4,26 @@ import { useState, useEffect, useRef, FormEvent } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
 import {
+  Badge,
   Box,
   Button,
   Flex,
   Grid,
   GridItem,
   Heading,
+  HStack,
   IconButton,
+  Input,
+  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
-  VisuallyHidden,
   chakra,
 } from '@chakra-ui/react';
 import { internacaoService } from '@/services/internacaoService';
-import { CondicaoAlta } from '@/types/internacao/internacao';
+import { admissaoService, type ReferenciaInternacao } from '@/services/admissaoService';
+import type { CondicaoAltaOpcao } from '@/types/internacao/internacao';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { Icon } from '@iconify/react';
@@ -40,28 +44,113 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
   const [diagnosticoFinal, setDiagnosticoFinal] = useState('');
   const [resumoInternacao, setResumoInternacao] = useState('');
   const [orientacoes, setOrientacoes] = useState('');
-  const [condicaoAlta, setCondicaoAlta] = useState<CondicaoAlta>(CondicaoAlta.MELHORA);
+  const [condicoesOpcoes, setCondicoesOpcoes] = useState<CondicaoAltaOpcao[]>([]);
+  const [carregandoCondicoes, setCarregandoCondicoes] = useState(false);
+  const [condicaoAltaOpcaoId, setCondicaoAltaOpcaoId] = useState<string>('');
+  const [condicaoAltaLabel, setCondicaoAltaLabel] = useState<string>('');
+
+  // --- ESTADOS DO CID PRINCIPAL DE ALTA ---
+  const [cidSelecionado, setCidSelecionado] = useState<{ id: number; rotulo: string } | null>(null);
+  const [buscaCid, setBuscaCid] = useState('');
+  const [resultadosCid, setResultadosCid] = useState<ReferenciaInternacao[]>([]);
+  const [buscandoCid, setBuscandoCid] = useState(false);
+  const [mostrarListaCid, setMostrarListaCid] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
 
-  // Variável para saber se já é uma alta finalizada
-  const isJaTeveAlta = internacao?.status === 'ALTA' || internacao?.status === 'OBITO';
+  // Variável para saber se a alta médica já foi registrada
+  const isJaTeveAlta =
+    Boolean(internacao?.data_alta_medica) ||
+    internacao?.status === 'ALTA' ||
+    internacao?.status === 'OBITO';
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let ativo = true;
+    setCarregandoCondicoes(true);
+    internacaoService
+      .listarCondicoesAlta()
+      .then((lista) => {
+        if (ativo) setCondicoesOpcoes(lista);
+      })
+      .catch(() => {
+        if (ativo) toast.error('Não foi possível carregar as condições de alta.');
+      })
+      .finally(() => {
+        if (ativo) setCarregandoCondicoes(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !mostrarListaCid) return;
+    const termo = buscaCid.trim();
+    if (termo.length < 2) {
+      setResultadosCid([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setBuscandoCid(true);
+      admissaoService
+        .buscar('cid', termo, controller.signal)
+        .then((lista) => {
+          if (!controller.signal.aborted) setResultadosCid(lista);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setResultadosCid([]);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setBuscandoCid(false);
+        });
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, buscaCid, mostrarListaCid]);
 
   useEffect(() => {
     if (isOpen && internacao) {
       setErro('');
+      setMostrarListaCid(false);
+      setResultadosCid([]);
       if (isJaTeveAlta) {
         setDiagnosticoFinal(internacao.diagnostico_alta || '');
         setResumoInternacao(internacao.resumo_alta || '');
         setOrientacoes(internacao.orientacoes_alta || '');
-        setCondicaoAlta(internacao.condicao_alta || CondicaoAlta.MELHORA);
+        setCondicaoAltaOpcaoId(
+          internacao.condicao_alta_opcao_id ? String(internacao.condicao_alta_opcao_id) : '',
+        );
+        setCondicaoAltaLabel(
+          internacao.condicao_alta_opcao?.nome || internacao.condicao_alta || '',
+        );
+        if (internacao.cid_alta) {
+          const rotulo = `${internacao.cid_alta.codigo} - ${internacao.cid_alta.descricao}`;
+          setCidSelecionado({ id: internacao.cid_alta.id, rotulo });
+          setBuscaCid(rotulo);
+        } else {
+          setCidSelecionado(null);
+          setBuscaCid('');
+        }
         setStep('PRINT');
       } else {
-        // PRIMEIRA VIA: Limpa tudo e mostra o formulário
         setDiagnosticoFinal(internacao.motivo_internacao || '');
         setResumoInternacao('');
         setOrientacoes('');
-        setCondicaoAlta(CondicaoAlta.MELHORA);
+        setCondicaoAltaOpcaoId('');
+        setCondicaoAltaLabel('');
+        if (internacao.cid_principal) {
+          const idCid = internacao.cid_principal_id || internacao.cid_principal.id;
+          const rotulo = `${internacao.cid_principal.codigo} - ${internacao.cid_principal.descricao}`;
+          setCidSelecionado(idCid ? { id: idCid, rotulo } : null);
+          setBuscaCid(rotulo);
+        } else {
+          setCidSelecionado(null);
+          setBuscaCid('');
+        }
         setStep('FORM');
       }
     }
@@ -70,6 +159,14 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
+    if (!condicaoAltaOpcaoId) {
+      setErro('Selecione a condição de alta.');
+      return;
+    }
+    if (!cidSelecionado) {
+      setErro('Selecione o Diagnóstico Principal (CID).');
+      return;
+    }
     if (!diagnosticoFinal.trim()) {
       setErro('Informe o diagnóstico final.');
       return;
@@ -83,23 +180,25 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
     setSalvando(true);
 
     try {
-      // 1. Chama a API para registrar a alta e liberar o leito
+      const opcaoSelecionada = condicoesOpcoes.find((o) => String(o.id) === condicaoAltaOpcaoId);
       await internacaoService.realizarAlta(internacao.id, {
+        condicao_alta_opcao_id: Number(condicaoAltaOpcaoId),
+        condicao_alta: opcaoSelecionada?.nome,
+        cid_alta_id: cidSelecionado.id,
         diagnostico_alta: diagnosticoFinal,
         resumo_alta: resumoInternacao,
         orientacoes_alta: orientacoes,
-        condicao_alta: condicaoAlta as CondicaoAlta,
       });
 
-      toast.success('Alta realizada com sucesso! Leito liberado.');
+      setCondicaoAltaLabel(opcaoSelecionada?.nome || '');
+      toast.success('Alta médica registrada! O paciente aguarda alta hospitalar no Quadro de Internações.');
 
       if (onSuccess) onSuccess();
 
-      // 2. Avança para a tela de impressão
       setStep('PRINT');
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      setErro(axiosError.response?.data?.detail || 'Erro ao registrar a alta.');
+      setErro(axiosError.response?.data?.detail || 'Erro ao registrar a alta médica.');
     } finally {
       setSalvando(false);
     }
@@ -116,8 +215,9 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
   const dataAtual = new Date().toLocaleDateString('pt-BR');
   const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-  // Se for segunda via, usa a data original da alta. Se for agora, usa a data atual.
-  const dataAltaDocumento = internacao.data_alta ? new Date(internacao.data_alta).toLocaleDateString('pt-BR') : dataAtual;
+  // Se for segunda via, usa a data original da alta médica/hospitalar. Se for agora, usa a data atual.
+  const dataAltaBase = internacao.data_alta || internacao.data_alta_medica;
+  const dataAltaDocumento = dataAltaBase ? new Date(dataAltaBase).toLocaleDateString('pt-BR') : dataAtual;
 
   return (
     <>
@@ -215,48 +315,184 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
 
               <chakra.form id="alta-form" onSubmit={handleSubmit}>
                 <Stack gap={6}>
-                  {/* Condição de Alta */}
-                  <Box p={5} borderWidth="1px" borderColor="border.subtle" rounded="2xl" bg="bg.subtle">
-                    <Text fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="0.2em" mb={4}>
-                      Condição de Alta*
+                  {/* Aviso sobre fluxo em 2 etapas */}
+                  <Flex
+                    align="flex-start"
+                    gap={2.5}
+                    p={3.5}
+                    rounded="xl"
+                    borderWidth="1px"
+                    borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
+                    bg={{ base: 'blue.50', _dark: 'blue.950/30' }}
+                  >
+                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} mt={0.5} flexShrink={0}>
+                      <Icon icon="lucide:info" width={16} height={16} />
+                    </Box>
+                    <Text fontSize="xs" color={{ base: 'blue.800', _dark: 'blue.200' }}>
+                      Ao finalizar a <Box as="strong">Alta Médica</Box>, o paciente permanecerá internado e aparecerá na aba{' '}
+                      <Box as="strong">Altas</Box> do Quadro de Internações aguardando a confirmação da{' '}
+                      <Box as="strong">Alta Hospitalar</Box> (saída e liberação do leito).
                     </Text>
-                    <Grid templateColumns={{ base: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }} gap={3}>
-                      {[CondicaoAlta.MELHORA, CondicaoAlta.INALTERADO, CondicaoAlta.PIORA, CondicaoAlta.OBITO].map((cond) => {
-                        const selecionada = condicaoAlta === cond;
-                        return (
-                          <chakra.label
-                            key={cond}
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            p={3}
-                            borderWidth="1px"
-                            rounded="xl"
-                            cursor="pointer"
-                            transition="all 0.15s"
-                            bg={selecionada ? { base: 'emerald.50', _dark: 'emerald.900/30' } : 'bg.surface'}
-                            borderColor={selecionada ? 'emerald.500' : 'border.strong'}
-                            color={selecionada ? { base: 'emerald.700', _dark: 'emerald.400' } : 'fg.secondary'}
-                            shadow={selecionada ? 'sm' : 'none'}
-                            _hover={selecionada ? undefined : { bg: 'bg.subtle' }}
+                  </Flex>
+
+                  {/* Condição de Alta (Combobox) + Diagnóstico Principal (CID) */}
+                  <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
+                    <Box>
+                      <chakra.label
+                        display="block"
+                        fontSize="0.625rem"
+                        fontWeight="black"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                        mb={1.5}
+                        ml={1}
+                      >
+                        Condição de Alta*
+                      </chakra.label>
+                      <NativeSelect.Root size="md" disabled={carregandoCondicoes}>
+                        <NativeSelect.Field
+                          value={condicaoAltaOpcaoId}
+                          onChange={(e) => setCondicaoAltaOpcaoId(e.target.value)}
+                          aria-required="true"
+                          bg="bg.surface"
+                          borderColor="border.strong"
+                          rounded="xl"
+                          fontSize="sm"
+                          color="fg.primary"
+                        >
+                          <option value="">
+                            {carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...'}
+                          </option>
+                          {condicoesOpcoes.map((opcao) => (
+                            <option key={opcao.id} value={String(opcao.id)}>
+                              {opcao.nome}
+                            </option>
+                          ))}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Box>
+
+                    <Box position="relative">
+                      <chakra.label
+                        display="block"
+                        fontSize="0.625rem"
+                        fontWeight="black"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                        mb={1.5}
+                        ml={1}
+                      >
+                        Diagnóstico Principal (CID)*
+                      </chakra.label>
+                      <Box position="relative">
+                        <Input
+                          type="text"
+                          value={buscaCid}
+                          onFocus={() => setMostrarListaCid(true)}
+                          onChange={(e) => {
+                            setBuscaCid(e.target.value);
+                            setCidSelecionado(null);
+                            setMostrarListaCid(true);
+                          }}
+                          placeholder="Buscar por código ou descrição do CID..."
+                          pr={cidSelecionado ? 9 : 4}
+                          rounded="xl"
+                          borderColor={cidSelecionado ? 'emerald.500' : 'border.strong'}
+                          bg="bg.surface"
+                          color="fg.primary"
+                          fontSize="sm"
+                        />
+                        {cidSelecionado && (
+                          <IconButton
+                            type="button"
+                            aria-label="Limpar CID"
+                            variant="ghost"
+                            size="xs"
+                            position="absolute"
+                            right={1.5}
+                            top="50%"
+                            transform="translateY(-50%)"
+                            color="fg.muted"
+                            onClick={() => {
+                              setCidSelecionado(null);
+                              setBuscaCid('');
+                              setResultadosCid([]);
+                            }}
                           >
-                            <VisuallyHidden>
-                              <input
-                                type="radio"
-                                name="condicao"
-                                value={cond}
-                                checked={selecionada}
-                                onChange={(e) => setCondicaoAlta(e.target.value as CondicaoAlta)}
-                              />
-                            </VisuallyHidden>
-                            <Text as="span" fontWeight="black" fontSize="0.625rem" textTransform="uppercase" letterSpacing="widest">
-                              {cond}
+                            <Icon icon="lucide:x" width={14} height={14} />
+                          </IconButton>
+                        )}
+                      </Box>
+
+                      {mostrarListaCid && buscaCid.trim().length >= 2 && !cidSelecionado && (
+                        <Box
+                          position="absolute"
+                          top="100%"
+                          left={0}
+                          right={0}
+                          mt={1}
+                          bg="bg.surface"
+                          borderWidth="1px"
+                          borderColor="border.subtle"
+                          rounded="xl"
+                          shadow="lg"
+                          zIndex={30}
+                          maxH="200px"
+                          overflowY="auto"
+                        >
+                          {buscandoCid ? (
+                            <Flex align="center" justify="center" p={3} gap={2}>
+                              <Spinner size="xs" color="blue.500" />
+                              <Text fontSize="xs" color="fg.muted">
+                                Buscando CIDs...
+                              </Text>
+                            </Flex>
+                          ) : resultadosCid.length === 0 ? (
+                            <Text p={3} fontSize="xs" color="fg.muted">
+                              Nenhum CID encontrado.
                             </Text>
-                          </chakra.label>
-                        );
-                      })}
-                    </Grid>
-                  </Box>
+                          ) : (
+                            <Stack gap={0.5} p={1}>
+                              {resultadosCid.map((item) => {
+                                const rotulo = item.codigo && item.descricao
+                                  ? `${item.codigo} - ${item.descricao}`
+                                  : item.nome;
+                                return (
+                                  <chakra.button
+                                    key={item.id}
+                                    type="button"
+                                    w="full"
+                                    textAlign="left"
+                                    px={3}
+                                    py={2}
+                                    rounded="lg"
+                                    fontSize="xs"
+                                    color="fg.primary"
+                                    _hover={{ bg: 'bg.subtle' }}
+                                    onClick={() => {
+                                      setCidSelecionado({ id: item.id, rotulo });
+                                      setBuscaCid(rotulo);
+                                      setMostrarListaCid(false);
+                                    }}
+                                  >
+                                    {rotulo}
+                                  </chakra.button>
+                                );
+                              })}
+                            </Stack>
+                          )}
+                        </Box>
+                      )}
+                      {cidSelecionado && (
+                        <HStack gap={1.5} mt={1.5}>
+                          <Badge colorPalette="emerald" variant="subtle" fontSize="10px" px={2} py={0.5} rounded="md">
+                            CID selecionado
+                          </Badge>
+                        </HStack>
+                      )}
+                    </Box>
+                  </Grid>
 
                   {/* Diagnóstico Final */}
                   <Box>
@@ -534,6 +770,14 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
 
                 {/* DIAGNÓSTICOS */}
                 <Box mb={4}>
+                  {cidSelecionado && (
+                    <Box borderWidth="1px" borderColor="black" borderBottomWidth="0" p={2}>
+                      <Text as="span" fontWeight="bold" textTransform="uppercase">
+                        Diagnóstico Principal (CID):{' '}
+                      </Text>
+                      <Text as="span" textTransform="uppercase">{cidSelecionado.rotulo}</Text>
+                    </Box>
+                  )}
                   <Box borderWidth="1px" borderColor="black" p={2} minH="50px">
                     <Text as="span" fontWeight="bold" textTransform="uppercase" display="block" mb={1}>
                       Diagnóstico Final:
@@ -552,19 +796,10 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
 
                 {/* CONDIÇÃO DE ALTA */}
                 <Box borderWidth="1px" borderColor="black" p={2} mb={4}>
-                  <Text as="span" fontWeight="bold" textTransform="uppercase" mr={4}>Condição de Alta:</Text>
-                  <Box as="span" display="inline-flex" alignItems="center" mr={4}>
-                    <Text as="span" mr={1}>{condicaoAlta === CondicaoAlta.MELHORA ? '[X]' : '[ ]'}</Text> Melhora
-                  </Box>
-                  <Box as="span" display="inline-flex" alignItems="center" mr={4}>
-                    <Text as="span" mr={1}>{condicaoAlta === CondicaoAlta.INALTERADO ? '[X]' : '[ ]'}</Text> Inalterado
-                  </Box>
-                  <Box as="span" display="inline-flex" alignItems="center" mr={4}>
-                    <Text as="span" mr={1}>{condicaoAlta === CondicaoAlta.PIORA ? '[X]' : '[ ]'}</Text> Piora
-                  </Box>
-                  <Box as="span" display="inline-flex" alignItems="center">
-                    <Text as="span" mr={1}>{condicaoAlta === CondicaoAlta.OBITO ? '[X]' : '[ ]'}</Text> Óbito
-                  </Box>
+                  <Text as="span" fontWeight="bold" textTransform="uppercase" mr={2}>Condição de Alta:</Text>
+                  <Text as="span" textTransform="uppercase" fontWeight="semibold">
+                    {condicaoAltaLabel || internacao.condicao_alta_opcao?.nome || internacao.condicao_alta || '—'}
+                  </Text>
                 </Box>
 
                 {/* ORIENTAÇÕES E MEDICAÇÕES */}

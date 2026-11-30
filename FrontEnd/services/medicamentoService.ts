@@ -3,7 +3,7 @@ import { Medicamento, MedicamentoCreate, MedicamentoUpdate } from '@/types/estoq
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const medicamentoService = {
-  listar: async (skip: number = 0, limit: number = 10, produto_id?: number, busca?: string, categoria_id?: number, apenas_prescritivos: boolean = false, filtrosTipo?: { tipo_apresentacao?: string; excluir_tipo_apresentacao?: string; is_diluente?: boolean; is_solucao_base?: boolean; para_componente_solucao?: boolean }): Promise<PaginatedResponse<Medicamento>> => {
+  listar: async (skip: number = 0, limit: number = 10, produto_id?: number, busca?: string, categoria_id?: number, apenas_prescritivos: boolean = false, filtrosTipo?: { tipo_apresentacao?: string; excluir_tipo_apresentacao?: string; is_diluente?: boolean; is_solucao_base?: boolean; para_componente_solucao?: boolean; permite_prescricao_ambulatorial?: boolean }): Promise<PaginatedResponse<Medicamento>> => {
     const response = await api.get('/api/v1/medicamentos/', {
       params: { skip, limit, produto_id, busca, categoria_id, apenas_prescritivos, ...filtrosTipo }
     });

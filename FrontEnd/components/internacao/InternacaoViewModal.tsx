@@ -23,6 +23,9 @@ import {
 const LaudoAihViewModal = dynamic(() =>
     import('@/components/atendimento/LaudoAihViewModal').then((m) => m.LaudoAihViewModal),
 );
+const HistoricoSaudeCards = dynamic(() =>
+    import('@/components/atendimento/historico-saude/HistoricoSaudeCards').then((m) => m.HistoricoSaudeCards),
+);
 
 interface InternacaoViewModalProps {
     isOpen: boolean;
@@ -177,7 +180,29 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                     </Flex>
                                 </Box>
                             </Flex>
-                            <Box>{renderBadgeStatus(internacao.status)}</Box>
+                            <HStack gap={2} flexWrap="wrap">
+                                {internacao.paciente?.possui_alergias && (
+                                    <Badge
+                                        colorPalette="red"
+                                        variant="solid"
+                                        px={3}
+                                        py={1}
+                                        fontSize="xs"
+                                        rounded="full"
+                                        fontWeight="bold"
+                                        textTransform="uppercase"
+                                        letterSpacing="wider"
+                                        display="inline-flex"
+                                        alignItems="center"
+                                        gap={1.5}
+                                        title={(internacao.paciente.alergias_ativas || []).map((a) => a.descricao).join(', ')}
+                                    >
+                                        <Icon icon="lucide:shield-alert" width={13} height={13} />
+                                        Alérgico ({internacao.paciente.alergias_ativas?.length || 1})
+                                    </Badge>
+                                )}
+                                {renderBadgeStatus(internacao.status)}
+                            </HStack>
                         </Flex>
 
                         <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
@@ -297,6 +322,25 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                 ))}
                             </chakra.dl>
                         </Stack>
+
+                        {/* Histórico de Saúde Persistente */}
+                        {internacao.paciente_id && (
+                            <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>
+                                <Flex align="center" gap={2}>
+                                    <Box color="blue.600" display="inline-flex">
+                                        <Icon icon="lucide:heart-pulse" width={16} height={16} />
+                                    </Box>
+                                    <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
+                                        Histórico de Saúde do Paciente
+                                    </Heading>
+                                </Flex>
+                                <HistoricoSaudeCards
+                                    pacienteId={internacao.paciente_id}
+                                    paciente={internacao.paciente}
+                                    readOnly
+                                />
+                            </Stack>
+                        )}
 
                         {internacao.acompanhante && (
                             <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>

@@ -8,11 +8,12 @@ from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 
 from apps.accounts.models import Especialidade, Profissional, Setor, Usuario
-from apps.assistencial.models import Atendimento, CID, Exame, Paciente, Procedimento
+from apps.assistencial.models import Atendimento, CID, Exame, Paciente, PacienteAlergia, Procedimento
 from apps.estoque.models import (
     CategoriaProduto,
     Estoque,
     Medicamento,
+    MedicamentoPrincipioAtivo,
     PedidoEstoque,
     Produto,
     SaldoEstoque,
@@ -24,6 +25,7 @@ from apps.internacao.models import (
     AcompanhanteInternacao,
     BolsaSangue,
     CondicaoAlta,
+    CondicaoAltaOpcao,
     Hemocomponente,
     Inalador,
     InterConsulta,
@@ -55,6 +57,7 @@ from apps.internacao.models import (
     TransferenciaLeito,
     TratamentoAntimicrobiano,
     VisitanteInternacao,
+    ensure_default_condicoes_alta,
     ensure_default_leito_catalogs,
 )
 
@@ -246,27 +249,44 @@ class InternacaoService:
 
     @classmethod
     def realizar_alta(cls, internacao_id: int, dados: dict) -> Internacao:
+        """Registra a Alta Médica mantendo o paciente internado até a confirmação da Alta Hospitalar."""
         ensure_default_leito_catalogs()
+        ensure_default_condicoes_alta()
         with transaction.atomic():
             internacao = Internacao.objects.select_for_update().filter(id=internacao_id).first()
             if not internacao:
                 raise NotFound("Internação não encontrada.")
             if internacao.status != StatusInternacao.ATIVA:
                 raise ValidationError({"detail": "Internação já encerrada."})
+            if internacao.data_alta_medica is not None:
+                raise ConflictError("A alta médica desta internação já foi registrada.")
 
-            condicao = dados.get("condicao_alta") or CondicaoAlta.MELHORADO
-            novo_status = dados.get("status")
-            if not novo_status or novo_status == StatusInternacao.ATIVA:
-                if condicao == CondicaoAlta.OBITO:
-                    novo_status = StatusInternacao.OBITO
-                elif condicao == CondicaoAlta.TRANSFERIDO:
-                    novo_status = StatusInternacao.TRANSFERIDA
-                else:
-                    novo_status = StatusInternacao.ALTA
+            condicao_opcao = None
+            condicao_opcao_id = dados.get("condicao_alta_opcao_id")
+            if condicao_opcao_id:
+                condicao_opcao = CondicaoAltaOpcao.objects.filter(id=condicao_opcao_id, ativo=True).first()
+                if not condicao_opcao:
+                    raise UnprocessableEntityError("Condição de alta inválida ou inativa.")
+            elif dados.get("condicao_alta"):
+                raw_cond = str(dados["condicao_alta"]).strip()
+                condicao_opcao = (
+                    CondicaoAltaOpcao.objects.filter(ativo=True, codigo__iexact=raw_cond).first()
+                    or CondicaoAltaOpcao.objects.filter(ativo=True, nome__iexact=raw_cond).first()
+                )
 
-            internacao.status = novo_status
-            internacao.condicao_alta = condicao
-            internacao.data_alta = dados.get("data_alta") or timezone.now()
+            cid_alta_id = dados.get("cid_alta_id")
+            if cid_alta_id:
+                if not CID.objects.filter(id=cid_alta_id).exists():
+                    raise UnprocessableEntityError("CID de alta inválido ou não encontrado.")
+
+            internacao.condicao_alta_opcao = condicao_opcao
+            if condicao_opcao:
+                internacao.condicao_alta = condicao_opcao.nome
+            elif dados.get("condicao_alta"):
+                internacao.condicao_alta = str(dados["condicao_alta"]).strip()
+
+            internacao.cid_alta_id = cid_alta_id
+            internacao.data_alta_medica = dados.get("data_alta_medica") or timezone.now()
             if "diagnostico_alta" in dados:
                 internacao.diagnostico_alta = dados["diagnostico_alta"]
             if "resumo_alta" in dados:
@@ -275,14 +295,129 @@ class InternacaoService:
                 internacao.orientacoes_alta = dados["orientacoes_alta"]
             internacao.save()
 
+            return internacao
+
+    @classmethod
+    def realizar_alta_hospitalar(cls, internacao_id: int, dados: dict) -> Internacao:
+        """Confirma a saída hospitalar, encerra a internação e libera o leito."""
+        ensure_default_leito_catalogs()
+        with transaction.atomic():
+            internacao = (
+                Internacao.objects.select_for_update()
+                .select_related("condicao_alta_opcao")
+                .filter(id=internacao_id)
+                .first()
+            )
+            if not internacao:
+                raise NotFound("Internação não encontrada.")
+            if internacao.status != StatusInternacao.ATIVA:
+                raise ValidationError({"detail": "Internação já encerrada."})
+            if not internacao.data_alta_medica:
+                raise ValidationError(
+                    {"detail": "É necessário registrar a Alta Médica antes de confirmar a Alta Hospitalar."}
+                )
+
+            data_saida = dados.get("data_alta")
+            if not data_saida:
+                raise ValidationError({"detail": "Informe a data e hora da saída hospitalar."})
+
+            if internacao.data_internacao and data_saida < internacao.data_internacao:
+                raise ValidationError(
+                    {"detail": "A data e hora da saída hospitalar não pode ser anterior à data da internação."}
+                )
+
+            gera_obito = bool(
+                (internacao.condicao_alta_opcao and internacao.condicao_alta_opcao.gera_obito)
+                or (internacao.condicao_alta and internacao.condicao_alta.upper() in ("OBITO", "ÓBITO"))
+            )
+            internacao.status = StatusInternacao.OBITO if gera_obito else StatusInternacao.ALTA
+            internacao.data_alta = data_saida
+            internacao.save(update_fields=["status", "data_alta", "atualizado_em"])
+
             leito = Leito.objects.select_for_update().filter(id=internacao.leito_id).first()
             if leito:
                 leito.status_id = int(StatusLeitoPadrao.LIVRE)
                 leito.save(update_fields=["status_id", "atualizado_em"])
 
-            agora = timezone.now()
-            internacao.acompanhantes.filter(ativo=True).update(ativo=False, data_saida=agora)
-            internacao.visitantes.filter(ativo=True).update(ativo=False, data_saida=agora)
+            internacao.acompanhantes.filter(ativo=True).update(ativo=False, data_saida=data_saida)
+            internacao.visitantes.filter(ativo=True).update(ativo=False, data_saida=data_saida)
+
+            return internacao
+
+    @classmethod
+    def cancelar_alta_hospitalar(
+        cls,
+        internacao_id: int,
+        motivo: str,
+        usuario: Usuario | None = None,
+    ) -> Internacao:
+        """Cancela a alta hospitalar reativando o mesmo registro de internação no setor/leito original."""
+        ensure_default_leito_catalogs()
+        motivo_limpo = (motivo or "").strip()
+        if not motivo_limpo:
+            raise ValidationError({"detail": "Informe o motivo do cancelamento da alta hospitalar."})
+
+        with transaction.atomic():
+            internacao = (
+                Internacao.objects.select_for_update()
+                .select_related("setor", "leito")
+                .filter(id=internacao_id)
+                .first()
+            )
+            if not internacao:
+                raise NotFound("Internação não encontrada.")
+            if internacao.status == StatusInternacao.ATIVA:
+                raise ValidationError({"detail": "Esta internação já está ativa (não possui alta hospitalar concluída)."})
+
+            if Internacao.objects.filter(
+                paciente_id=internacao.paciente_id,
+                status=StatusInternacao.ATIVA,
+            ).exclude(id=internacao.id).exists():
+                raise ConflictError(
+                    "Não é possível cancelar a alta hospitalar porque o paciente já possui outra internação ativa."
+                )
+
+            leito = (
+                Leito.objects.select_for_update()
+                .select_related("status", "setor")
+                .filter(id=internacao.leito_id)
+                .first()
+            )
+            if not leito:
+                raise NotFound("O leito original desta internação não foi encontrado.")
+
+            if not leito.disponivel:
+                status_desc = leito.status.descricao if leito.status_id and leito.status else "indisponível"
+                setor_nome = leito.setor.nome if leito.setor_id and leito.setor else (
+                    internacao.setor.nome if internacao.setor_id and internacao.setor else "setor original"
+                )
+                raise ConflictError(
+                    f"Não é possível cancelar a alta hospitalar: o Leito {leito.numero} ({setor_nome}) "
+                    f"está atualmente {status_desc.lower()}."
+                )
+
+            data_alta_anterior = internacao.data_alta
+            leito.status_id = int(StatusLeitoPadrao.OCUPADO)
+            leito.save(update_fields=["status_id", "atualizado_em"])
+
+            internacao.status = StatusInternacao.ATIVA
+            if not internacao.data_alta_medica and data_alta_anterior:
+                internacao.data_alta_medica = data_alta_anterior
+            internacao.data_alta = None
+            internacao.motivo_cancelamento_alta = motivo_limpo
+            internacao.alta_cancelada_em = timezone.now()
+            internacao.alta_cancelada_por = usuario
+            internacao.save(
+                update_fields=[
+                    "status",
+                    "data_alta_medica",
+                    "data_alta",
+                    "motivo_cancelamento_alta",
+                    "alta_cancelada_em",
+                    "alta_cancelada_por",
+                    "atualizado_em",
+                ]
+            )
 
             return internacao
 
@@ -857,6 +992,38 @@ class PrescricaoService:
             materiais_por_estoque: dict[int, list[dict]] = {}
             itens_sangue_para_pedido: list[dict] = []
 
+            alergias_ativas_paciente = list(
+                PacienteAlergia.objects.select_related("principio_ativo").filter(
+                    paciente_id=internacao.paciente_id,
+                    ativo=True,
+                    principio_ativo_id__isnull=False,
+                )
+            )
+            alergias_por_pa = {a.principio_ativo_id: a for a in alergias_ativas_paciente}
+
+            def _validar_alergia_produto(prod_id: int | None, nome_ref: str | None = None):
+                if not prod_id or not alergias_por_pa:
+                    return
+                conflitos = list(
+                    MedicamentoPrincipioAtivo.objects.select_related("principio_ativo", "medicamento__produto")
+                    .filter(
+                        medicamento__produto_id=prod_id,
+                        principio_ativo_id__in=list(alergias_por_pa.keys()),
+                    )
+                )
+                if conflitos:
+                    vinculo = conflitos[0]
+                    alergia = alergias_por_pa[vinculo.principio_ativo_id]
+                    pa_nome = vinculo.principio_ativo.nome if vinculo.principio_ativo_id else alergia.descricao
+                    prod_nome = nome_ref or (
+                        vinculo.medicamento.produto.nome if vinculo.medicamento and vinculo.medicamento.produto else f"Produto #{prod_id}"
+                    )
+                    reacao_txt = f" Reação registrada: {alergia.reacao}." if alergia.reacao else ""
+                    raise UnprocessableEntityError(
+                        f"Bloqueio por alergia: o paciente possui alergia ({alergia.gravidade}) ao princípio ativo "
+                        f"'{pa_nome}', presente no medicamento '{prod_nome}'.{reacao_txt}"
+                    )
+
             for idx, item_data in enumerate(dados["itens"]):
                 item_tipo = item_data["item_tipo"]
                 detalhes = dict(item_data.get("detalhes_json") or {})
@@ -888,6 +1055,13 @@ class PrescricaoService:
                     )
                     if not produto:
                         raise NotFound(f"Produto ID {produto_id} não encontrado ou inativo.")
+
+                    _validar_alergia_produto(produto.id, produto.nome)
+                    if detalhes.get("diluente_produto_id"):
+                        _validar_alergia_produto(detalhes.get("diluente_produto_id"), detalhes.get("diluente_nome"))
+                    for comp in detalhes.get("componentes") or []:
+                        if isinstance(comp, dict) and comp.get("produto_id"):
+                            _validar_alergia_produto(comp.get("produto_id"), comp.get("nome"))
                     cat_flags = ProdutoEstoqueHelper.regras_categoria_produto(produto)
                     is_atb = cat_flags.get("is_antimicrobiano", False)
                     is_psico = cat_flags.get("is_psicotropico", False)

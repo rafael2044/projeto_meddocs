@@ -6,12 +6,12 @@ import { getApiErrorMessage } from '@/utils/apiError';
 import { atendimentoService } from '@/services/atendimentoService';
 import { cidService } from '@/services/cidService';
 import { exameService } from '@/services/exameService';
-import { produtoService } from '@/services/produtoService';
+import { medicamentoService } from '@/services/medicamentoService';
 import { procedimentoService } from '@/services/procedimentoService';
 import { tipoDosagemService } from '@/services/tipoDosagemService';
 import { viaAdministracaoService } from '@/services/viaAdministracaoService';
 import { Procedimento } from '@/types/assistencial/procedimento';
-import { TipoDosagem, ViaAdministracao } from '@/types/estoque/medicamento';
+import { Medicamento, TipoDosagem, ViaAdministracao } from '@/types/estoque/medicamento';
 import { Produto } from '@/types/estoque/estoque';
 import { CID, Exame } from '@/types/assistencial/clinico';
 import { Atendimento, AtendimentoUpdate, StatusAtendimento } from '@/types/assistencial/atendimento';
@@ -87,7 +87,9 @@ export function useSalaConsulta(atendimentoId: number) {
         cidService.listar(0, 5000),
         procedimentoService.listar(0, 5000, undefined, undefined, true),
         exameService.listar(0, 5000, undefined, true),
-        produtoService.lists(0, 5000, undefined, undefined, undefined, true, true),
+        medicamentoService.listar(0, 5000, undefined, undefined, undefined, true, {
+          permite_prescricao_ambulatorial: true,
+        }),
         tipoDosagemService.listar(0, 5000, undefined, true),
         viaAdministracaoService.listar(0, 5000, undefined, true)
       ]);
@@ -95,7 +97,13 @@ export function useSalaConsulta(atendimentoId: number) {
       setListaCids(resCids.dados);
       setListaProcedimentos(resProcedimentos.dados);
       setListaExames(resExames.dados);
-      setListaMedicamentos(resMeds.dados.filter((p: Produto) => p.status_cadastro !== 'PENDENTE'));
+      setListaMedicamentos(
+        (resMeds.dados || []).map((m: Medicamento) => ({
+          id: m.produto_id,
+          nome: m.nome || m.produto?.nome || '',
+          medicamento: m,
+        })) as unknown as Produto[]
+      );
       setListaTiposDosagem(resTiposDosagem.dados);
       setListaViasAdministracao(resViasAdmin.dados);
 
@@ -152,14 +160,17 @@ export function useSalaConsulta(atendimentoId: number) {
     if (!idStr) return;
     const med = listaMedicamentos.find(m => m.id === Number(idStr));
     if (med && !medicamentosSelecionados.some(m => m.produto_id === med.id)) {
+      const dosagensMed = (med as any).medicamento?.dosagens || [];
+      const viasMed = (med as any).medicamento?.vias_administracao || [];
       setMedicamentoTemp({ 
         produto_id: med.id, 
         nome: med.nome, 
         dosagem: '', 
-        tipo_dosagem: (med as any).medicamento?.dosagens?.[0]?.tipo_dosagem?.nome || '', 
-        via: listaViasAdministracao[0]?.nome || '', 
+        tipo_dosagem: dosagensMed?.[0]?.tipo_dosagem?.nome || listaTiposDosagem[0]?.nome || '', 
+        via: viasMed?.[0]?.via_administracao?.nome || listaViasAdministracao[0]?.nome || '', 
         observacoes: '',
-        dosagensDisponiveis: (med as any).medicamento?.dosagens || []
+        dosagensDisponiveis: dosagensMed,
+        viasDisponiveis: viasMed,
       });
     }
   };

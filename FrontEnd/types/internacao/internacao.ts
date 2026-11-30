@@ -12,6 +12,20 @@ export enum CondicaoAlta {
     OBITO = 'OBITO'
 }
 
+export interface CondicaoAltaOpcao {
+    id: number;
+    nome: string;
+    codigo?: string | null;
+    gera_obito: boolean;
+    ativo?: boolean;
+}
+
+export interface CidReferencia {
+    id: number;
+    codigo: string;
+    descricao: string;
+}
+
 export enum StatusPrescricao {
     VALIDA = 'VALIDA',
     VENCIDA = 'VENCIDA',
@@ -52,11 +66,22 @@ export interface TransferenciaQuadro extends Pick<TransferenciaLeito,
 }
 
 export interface AltaQuadro extends InternacaoQuadro {
+    data_internacao?: string | null;
+    data_alta_medica: string | null;
     data_alta: string | null;
-    status: StatusInternacao.ALTA | StatusInternacao.OBITO;
-    condicao_alta: CondicaoAlta | null;
-    setor: { nome: string } | null;
-    leito: { numero: string } | null;
+    status: StatusInternacao;
+    condicao_alta: string | null;
+    condicao_alta_opcao?: CondicaoAltaOpcao | null;
+    cid_alta?: CidReferencia | null;
+    diagnostico_alta?: string | null;
+    paciente: {
+        id?: number;
+        nome: string;
+        numero_prontuario?: string;
+        cpf?: string;
+    };
+    setor: { id?: number; nome: string } | null;
+    leito: { id?: number; numero: string } | null;
 }
 
 import { Paciente } from "@/types/assistencial/paciente";
@@ -124,10 +149,15 @@ export interface Internacao extends DadosAdmissao {
     leito_id: number;
     atendimento_id?: number;
     profissional_id?: number;
-    data_alta?: string;
+    data_alta_medica?: string | null;
+    data_alta?: string | null;
     quant_dias?: number;
     data_internacao: string;
-    condicao_alta?: CondicaoAlta;
+    condicao_alta?: string | null;
+    condicao_alta_opcao_id?: number | null;
+    condicao_alta_opcao?: CondicaoAltaOpcao | null;
+    cid_alta_id?: number | null;
+    cid_alta?: CidReferencia | null;
     status: StatusInternacao;
     criado_em?: string;
     atualizado_em?: string;
@@ -158,10 +188,13 @@ export interface InternacaoCreate extends DadosAdmissao {
 export interface InternacaoUpdate {
     leito_id?: number;
     setor_id?: number;
+    data_alta_medica?: string;
     data_alta?: string;
     status?: StatusInternacao;
+    cid_alta_id?: number | null;
     diagnostico_alta?: string;
     resumo_alta?: string;
     orientacoes_alta?: string;
-    condicao_alta?: CondicaoAlta;
+    condicao_alta_opcao_id?: number | null;
+    condicao_alta?: string;
 }

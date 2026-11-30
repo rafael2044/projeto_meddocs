@@ -44,6 +44,7 @@ export default function MedicamentosPage() {
     handleBusca,
     categoriaLabel,
     abrirMedicamento,
+    abrirNovoMedicamento,
     carregarProdutos,
     busca,
   } = useMedicamentos();
@@ -127,6 +128,26 @@ export default function MedicamentosPage() {
                 </Text>
               </Box>
             </Flex>
+
+            <Can permission="medicamento:criar">
+              <Button
+                type="button"
+                onClick={abrirNovoMedicamento}
+                bg="blue.600"
+                _hover={{ bg: 'blue.700' }}
+                color="white"
+                rounded="xl"
+                px="4"
+                h="10"
+                fontWeight="semibold"
+                fontSize="sm"
+                w={{ base: 'full', sm: 'auto' }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:plus" width={16} height={16} />
+                Novo Medicamento
+              </Button>
+            </Can>
           </Flex>
 
           {/* BARRA DE BUSCA, FILTROS E ATUALIZAÇÃO */}

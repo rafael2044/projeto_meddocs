@@ -19,6 +19,7 @@ import {
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Atendimento } from '@/types/assistencial/atendimento';
+import type { Paciente } from '@/types/assistencial/paciente';
 import type { Internacao } from '@/types/internacao/internacao';
 import type { LaudoAih } from '@/types/internacao/laudoAih';
 import type { Setor } from '@/types/estoque/estoque';
@@ -32,12 +33,14 @@ import { laudoAihService } from '@/services/laudoAihService';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { Icon } from '@iconify/react';
 import { LaudoAihViewModal } from './LaudoAihViewModal';
+import { PacienteCabecalhoResumo } from './historico-saude/PacienteCabecalhoResumo';
 
 interface LaudoAihModalProps {
   isOpen: boolean;
   onClose: () => void;
   atendimento?: Atendimento | null;
   internacao?: Internacao | null;
+  paciente?: Paciente | null;
   onSaved?: (laudo: LaudoAih) => void;
 }
 
@@ -58,6 +61,7 @@ export function LaudoAihModal({
   onClose,
   atendimento,
   internacao,
+  paciente,
   onSaved,
 }: LaudoAihModalProps) {
   const [laudoSalvo, setLaudoSalvo] = useState<LaudoAih | null>(null);
@@ -178,8 +182,24 @@ export function LaudoAihModal({
       setClinicaId(internacao.clinica_id ? String(internacao.clinica_id) : '');
       setCaraterId(internacao.carater_id ? String(internacao.carater_id) : '');
       setSetorSugeridoId(internacao.setor_id ? String(internacao.setor_id) : '');
+    } else if (paciente) {
+      setSinaisSintomas('');
+      setCondicoesJustificam('');
+      setResultadosProvas('');
+      setProcedimentoSel(null);
+      setBuscaProc('');
+      setCidPrincipalSel(null);
+      setBuscaCidPrincipal('');
+      setCidSecundarioSel(null);
+      setBuscaCidSecundario('');
+      setCidCausasSel(null);
+      setBuscaCidCausas('');
+      setMesmoEstabelecimentoExecutante(true);
+      setClinicaId('');
+      setCaraterId('');
+      setSetorSugeridoId('');
     }
-  }, [isOpen, atendimento, internacao]);
+  }, [isOpen, atendimento, internacao, paciente]);
 
   useEffect(() => {
     if (!isOpen || laudoSalvo || buscaProc.trim().length < 2) {
@@ -313,7 +333,7 @@ export function LaudoAihModal({
       const salvo = await laudoAihService.criar({
         atendimento_id: atendimento?.id ?? null,
         internacao_id: internacao?.id ?? null,
-        paciente_id: atendimento?.paciente_id ?? internacao?.paciente_id ?? null,
+        paciente_id: atendimento?.paciente_id ?? internacao?.paciente_id ?? paciente?.id ?? null,
         medico_solicitante_id: atendimento?.profissional_id ?? internacao?.medico_id ?? null,
         especialidade_id: atendimento?.especialidade_id ?? internacao?.especialidade_id ?? null,
         cid_principal_id: cidPrincipalSel?.id ?? null,
@@ -359,9 +379,10 @@ export function LaudoAihModal({
     );
   }
 
-  if (!atendimento && !internacao) return null;
+  if (!atendimento && !internacao && !paciente) return null;
 
-  const pacienteNome = atendimento?.paciente?.nome || internacao?.paciente?.nome || '';
+  const pacienteAtual = atendimento?.paciente || internacao?.paciente || paciente || null;
+  const pacienteNome = pacienteAtual?.nome || '';
 
   const labelStyles = {
     display: 'block',
@@ -463,7 +484,7 @@ export function LaudoAihModal({
               <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
                 {isModoInternacao
                   ? 'Preencher Laudo AIH da Internação'
-                  : 'Emissão de Laudo AIH'}
+                  : 'Solicitação de Internação (Laudo AIH)'}
               </Heading>
               <Text fontSize="xs" color="fg.muted" mt={0.5}>
                 {pacienteNome ? `Paciente: ${pacienteNome}` : 'Solicitação de Autorização de Internação Hospitalar'}
@@ -488,6 +509,9 @@ export function LaudoAihModal({
         {/* Formulário com scroll seguro */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={5}>
+            {/* Cabeçalho de Identificação do Paciente */}
+            {pacienteAtual && <PacienteCabecalhoResumo paciente={pacienteAtual} />}
+
             {/* Seção 1: Revisão Clínica */}
             <VStack
               p={5}

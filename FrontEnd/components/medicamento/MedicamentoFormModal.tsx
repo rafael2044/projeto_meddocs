@@ -14,6 +14,7 @@ import {
   Box,
   Button,
   Flex,
+  Grid,
   GridItem,
   Heading,
   HStack,
@@ -28,6 +29,7 @@ import {
   chakra,
 } from '@chakra-ui/react';
 import { medicamentoService } from '@/services/medicamentoService';
+import { produtoService } from '@/services/produtoService';
 import { principioAtivoService } from '@/services/principioAtivoService';
 import { grupoFarmacologicoService } from '@/services/grupoFarmacologicoService';
 import { tipoDosagemService } from '@/services/tipoDosagemService';
@@ -179,14 +181,15 @@ export function MedicamentoFormModal({
   produto,
 }: MedicamentoFormModalProps) {
   const [aba, setAba] = useState<AbaMedicamento>('basico');
+  const [produtoSelecionadoLocal, setProdutoSelecionadoLocal] = useState<Produto | null>(null);
+  const [produtosDisponiveis, setProdutosDisponiveis] = useState<Produto[]>([]);
   const [medicamentoExistente, setMedicamentoExistente] = useState<Medicamento | null>(null);
+  const produtoAtivo = produto ?? produtoSelecionadoLocal;
   const [formData, setFormData] = useState<MedicamentoFormData>(estadoInicial);
   const [detalhes, setDetalhes] = useState<DetalhesAbas>(estadoInicialDetalhes);
   const [principiosIds, setPrincipiosIds] = useState<number[]>([]);
   const [principios, setPrincipios] = useState<PrincipioAtivo[]>([]);
   const [grupos, setGrupos] = useState<GrupoFarmacologico[]>([]);
-  const [novoPrincipio, setNovoPrincipio] = useState('');
-  const [criandoPrincipio, setCriandoPrincipio] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
   const [formas, setFormas] = useState<FormaFarmaceutica[]>([]);
@@ -196,6 +199,20 @@ export function MedicamentoFormModal({
   const [solvente, setSolvente] = useState<{ id: number; nome: string }>();
   const [solventes, setSolventes] = useState<{ id: number; nome: string }[]>([]);
   const [erroSolventes, setErroSolventes] = useState(false);
+
+  // Indicadores e campos estruturados diretamente na tabela medicamentos
+  const [isAltaVigilancia, setIsAltaVigilancia] = useState(false);
+  const [isDuplaChecagem, setIsDuplaChecagem] = useState(false);
+  const [isRefrigerado, setIsRefrigerado] = useState(false);
+  const [isFotossensivel, setIsFotossensivel] = useState(false);
+  const [isPadronizado, setIsPadronizado] = useState(false);
+  const [permiteDoseFracionada, setPermiteDoseFracionada] = useState(false);
+  const [geraDispensacao, setGeraDispensacao] = useState(true);
+  const [permitePrescricaoAmbulatorial, setPermitePrescricaoAmbulatorial] = useState(false);
+  const [doseMaximaMgKg, setDoseMaximaMgKg] = useState('');
+  const [validadeDias, setValidadeDias] = useState('');
+  const [condicoesArmazenamento, setCondicoesArmazenamento] = useState('');
+  const [avisosClinicos, setAvisosClinicos] = useState('');
   const formaPermiteReconstituicao = formas.some(
     (forma) => forma.id === Number(formData.forma_farmaceutica_id) && forma.permite_reconstituicao
   );
@@ -218,7 +235,7 @@ export function MedicamentoFormModal({
           );
           itens.push(
             ...resposta.dados
-              .filter((item) => item.produto_id !== produto?.id)
+              .filter((item) => item.produto_id !== produtoAtivo?.id)
               .map((item) => ({ id: item.id, nome: item.nome || item.produto.nome }))
           );
           if (pagina + 1 >= resposta.total_paginas) break;
@@ -235,7 +252,7 @@ export function MedicamentoFormModal({
     return () => {
       cancelado = true;
     };
-  }, [isOpen, formaPermiteReconstituicao, exigeReconstituicao, produto?.id]);
+  }, [isOpen, formaPermiteReconstituicao, exigeReconstituicao, produtoAtivo?.id]);
 
   const [isSolucaoBase, setIsSolucaoBase] = useState(false);
   const [isDiluente, setIsDiluente] = useState(false);
@@ -295,8 +312,10 @@ export function MedicamentoFormModal({
   }, [viaHabilitaDiluicao, permiteDiluicao, aba]);
 
   useEffect(() => {
-    if (isOpen && produto) {
+    if (isOpen) {
       setAba('basico');
+      setProdutoSelecionadoLocal(null);
+      setProdutosDisponiveis([]);
       setMedicamentoExistente(null);
       setFormData(estadoInicial);
       setDetalhes(estadoInicialDetalhes);
@@ -304,6 +323,18 @@ export function MedicamentoFormModal({
       setPermiteDiluicao(false);
       setIsDiluente(false);
       setIsSolucaoBase(false);
+      setIsAltaVigilancia(false);
+      setIsDuplaChecagem(false);
+      setIsRefrigerado(false);
+      setIsFotossensivel(false);
+      setIsPadronizado(false);
+      setPermiteDoseFracionada(false);
+      setGeraDispensacao(true);
+      setPermitePrescricaoAmbulatorial(false);
+      setDoseMaximaMgKg('');
+      setValidadeDias('');
+      setCondicoesArmazenamento('');
+      setAvisosClinicos('');
       setExigeReconstituicao(false);
       setVolumeReconstituicao('');
       setConcentracaoReconstituicao('');
@@ -311,16 +342,14 @@ export function MedicamentoFormModal({
       setDiluentes([]);
       setDosagensSelecionadas([]);
       setViasSelecionadas([]);
-      setNovoPrincipio('');
       setErro('');
       carregarDados();
     }
   }, [isOpen, produto]);
 
-  if (!isOpen || !produto) return null;
+  if (!isOpen) return null;
 
   async function carregarDados() {
-    if (!produto) return;
     try {
       const [
         resPrincipios,
@@ -329,10 +358,11 @@ export function MedicamentoFormModal({
         resTiposDosagem,
         resVias,
         formasCarregadas,
+        resProdutosLivres,
       ] = await Promise.all([
-        principioAtivoService.listar(),
+        principioAtivoService.listar(undefined, true),
         grupoFarmacologicoService.listar(0, 500),
-        medicamentoService.listar(0, 1, produto.id),
+        produto ? medicamentoService.listar(0, 1, produto.id) : Promise.resolve({ dados: [] }),
         tipoDosagemService.listar(0, 500),
         viaAdministracaoService.listar(0, 500, undefined, true),
         (async () => {
@@ -343,12 +373,16 @@ export function MedicamentoFormModal({
             if (pagina + 1 >= resposta.total_paginas) return itens;
           }
         })(),
+        !produto ? produtoService.listarSemMedicamentoFarmacia() : Promise.resolve({ dados: [] }),
       ]);
       setFormas(formasCarregadas);
       setPrincipios(resPrincipios);
       setGrupos(resGrupos.dados || resGrupos);
       setTiposDosagem(resTiposDosagem.dados || resTiposDosagem);
       setViasAdministracao(resVias.dados || resVias);
+      if (!produto) {
+        setProdutosDisponiveis(resProdutosLivres.dados || []);
+      }
 
       const existente = resMedicamentos.dados?.[0] || null;
       if (existente) {
@@ -377,6 +411,26 @@ export function MedicamentoFormModal({
         setPermiteDiluicao(existente.permite_diluicao);
         setIsDiluente(existente.is_diluente);
         setIsSolucaoBase(existente.is_solucao_base);
+        setIsAltaVigilancia(Boolean(existente.is_alta_vigilancia));
+        setIsDuplaChecagem(Boolean(existente.is_dupla_checagem));
+        setIsRefrigerado(Boolean(existente.is_refrigerado));
+        setIsFotossensivel(Boolean(existente.is_fotossensivel));
+        setIsPadronizado(Boolean(existente.is_padronizado));
+        setPermiteDoseFracionada(Boolean(existente.permite_dose_fracionada));
+        setGeraDispensacao(existente.gera_dispensacao ?? true);
+        setPermitePrescricaoAmbulatorial(Boolean(existente.permite_prescricao_ambulatorial));
+        setDoseMaximaMgKg(
+          existente.dose_maxima_mg_kg !== null && existente.dose_maxima_mg_kg !== undefined
+            ? String(existente.dose_maxima_mg_kg)
+            : ''
+        );
+        setValidadeDias(
+          existente.validade_dias !== null && existente.validade_dias !== undefined
+            ? String(existente.validade_dias)
+            : ''
+        );
+        setCondicoesArmazenamento(existente.condicoes_armazenamento || '');
+        setAvisosClinicos(existente.avisos_clinicos || '');
         setExigeReconstituicao(!!existente.exige_reconstituicao);
         setVolumeReconstituicao(existente.volume_reconstituicao ?? '');
         setConcentracaoReconstituicao(existente.concentracao_resultante_reconstituicao ?? '');
@@ -425,54 +479,36 @@ export function MedicamentoFormModal({
     );
   };
 
-  const criarPrincipio = async () => {
-    const nome = novoPrincipio.trim();
-    if (!nome) return;
-    setCriandoPrincipio(true);
-    try {
-      const criado = await principioAtivoService.criar({ nome });
-      setPrincipios((atuais) => [...atuais, criado]);
-      setPrincipiosIds((atuais) => [...atuais, criado.id]);
-      setNovoPrincipio('');
-      toast.success('Princípio ativo cadastrado!');
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Erro ao cadastrar o princípio ativo.'));
-    } finally {
-      setCriandoPrincipio(false);
-    }
+  const adicionarDosagemPorId = (tipoDosagemId: number) => {
+    if (!tipoDosagemId) return;
+    setDosagensSelecionadas((atuais) =>
+      atuais.some((d) => d.tipo_dosagem_id === tipoDosagemId)
+        ? atuais
+        : [...atuais, { tipo_dosagem_id: tipoDosagemId, fator_conversao: 1 }]
+    );
   };
+  const removerDosagemPorId = (tipoDosagemId: number) =>
+    setDosagensSelecionadas((atuais) => atuais.filter((d) => d.tipo_dosagem_id !== tipoDosagemId));
 
-  const adicionarDosagem = () =>
-    setDosagensSelecionadas([
-      ...dosagensSelecionadas,
-      { tipo_dosagem_id: 0, fator_conversao: 1 },
-    ]);
-  const removerDosagem = (idx: number) =>
-    setDosagensSelecionadas(dosagensSelecionadas.filter((_, i) => i !== idx));
-  const atualizarDosagem = (
-    idx: number,
-    campo: keyof MedicamentoDosagemCreate,
-    valor: any
-  ) => {
-    const novas = [...dosagensSelecionadas];
-    novas[idx] = { ...novas[idx], [campo]: valor };
-    setDosagensSelecionadas(novas);
+  const adicionarViaPorId = (viaId: number) => {
+    if (!viaId) return;
+    setViasSelecionadas((atuais) =>
+      atuais.some((v) => v.via_administracao_id === viaId)
+        ? atuais
+        : [...atuais, { via_administracao_id: viaId }]
+    );
   };
-
-  const adicionarVia = () =>
-    setViasSelecionadas([...viasSelecionadas, { via_administracao_id: 0 }]);
-  const removerVia = (idx: number) =>
-    setViasSelecionadas(viasSelecionadas.filter((_, i) => i !== idx));
-  const atualizarVia = (idx: number, valor: number) => {
-    const novas = [...viasSelecionadas];
-    novas[idx] = { via_administracao_id: valor };
-    setViasSelecionadas(novas);
-  };
+  const removerViaPorId = (viaId: number) =>
+    setViasSelecionadas((atuais) => atuais.filter((v) => v.via_administracao_id !== viaId));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErro('');
-    if (!produto) return;
+    if (!produtoAtivo) {
+      setErro('Selecione um material (estoque) da farmácia para vincular ao medicamento.');
+      setAba('basico');
+      return;
+    }
 
     setLoading(true);
 
@@ -505,13 +541,21 @@ export function MedicamentoFormModal({
         potencia: formData.potencia.trim() || undefined,
         composicao: formData.composicao.trim() || undefined,
         descricao: formData.descricao.trim() || undefined,
+        is_alta_vigilancia: isAltaVigilancia,
+        is_dupla_checagem: isDuplaChecagem,
+        is_refrigerado: isRefrigerado,
+        is_fotossensivel: isFotossensivel,
+        is_padronizado: isPadronizado,
+        permite_dose_fracionada: permiteDoseFracionada,
+        gera_dispensacao: geraDispensacao,
+        permite_prescricao_ambulatorial: permitePrescricaoAmbulatorial,
+        dose_maxima_mg_kg: doseMaximaMgKg.trim() ? Number(doseMaximaMgKg) : null,
+        validade_dias: validadeDias.trim() ? Number(validadeDias) : null,
+        condicoes_armazenamento: condicoesArmazenamento.trim() || null,
+        avisos_clinicos: avisosClinicos.trim() || null,
         detalhes_json: {
           formulacao: detalhes.formulacao,
-          indicadores: detalhes.indicadores,
           tempo: detalhes.tempo,
-          referenciais: detalhes.referenciais,
-          armazenamento: detalhes.armazenamento,
-          clinico: detalhes.clinico,
         },
         principios_ativos_ids: principiosIds,
         is_diluente: isDiluente,
@@ -522,7 +566,7 @@ export function MedicamentoFormModal({
         }),
         dosagens: dosagensSelecionadas
           .filter((d) => d.tipo_dosagem_id > 0)
-          .map((d) => ({ ...d, fator_conversao: Number(d.fator_conversao) })),
+          .map((d) => ({ tipo_dosagem_id: d.tipo_dosagem_id, fator_conversao: 1 })),
         vias_administracao: viasSelecionadas.filter((v) => v.via_administracao_id > 0),
       };
 
@@ -530,7 +574,7 @@ export function MedicamentoFormModal({
         await medicamentoService.update(medicamentoExistente.id, payload);
         toast.success('Medicamento atualizado!');
       } else {
-        await medicamentoService.criar({ produto_id: produto.id, ...payload });
+        await medicamentoService.criar({ produto_id: produtoAtivo.id, ...payload });
         toast.success('Medicamento cadastrado!');
       }
       onSuccess();
@@ -594,22 +638,24 @@ export function MedicamentoFormModal({
                 <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
                   {medicamentoExistente ? 'Editar Medicamento' : 'Novo Medicamento'}
                 </Heading>
-                <Badge
-                  display={{ base: 'none', sm: 'inline-flex' }}
-                  alignItems="center"
-                  px="2"
-                  py="0.5"
-                  rounded="md"
-                  fontSize="11px"
-                  fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                >
-                  ID #{produto.id}
-                </Badge>
+                {produtoAtivo && (
+                  <Badge
+                    display={{ base: 'none', sm: 'inline-flex' }}
+                    alignItems="center"
+                    px="2"
+                    py="0.5"
+                    rounded="md"
+                    fontSize="11px"
+                    fontWeight="semibold"
+                    bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  >
+                    ID #{produtoAtivo.id}
+                  </Badge>
+                )}
               </HStack>
               <Text fontSize="xs" color="fg.muted" mt="0.5">
-                {produto.nome}
+                {produtoAtivo ? produtoAtivo.nome : 'Selecione o material do estoque (Farmácia) para cadastrar'}
               </Text>
             </Box>
           </HStack>
@@ -747,32 +793,89 @@ export function MedicamentoFormModal({
                           color="fg.secondary"
                           mb="1.5"
                         >
-                          Material (Estoque)
+                          Material (Estoque) {!produto && <Text as="span" color="red.500">*</Text>}
                         </chakra.label>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left="3.5"
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="flex"
-                            alignItems="center"
-                          >
-                            <Icon icon="lucide:package" width={16} height={16} />
+                        {produto ? (
+                          <Box position="relative">
+                            <Box
+                              position="absolute"
+                              left="3.5"
+                              top="50%"
+                              transform="translateY(-50%)"
+                              pointerEvents="none"
+                              color="fg.muted"
+                              zIndex={1}
+                              display="flex"
+                              alignItems="center"
+                            >
+                              <Icon icon="lucide:package" width={16} height={16} />
+                            </Box>
+                            <Input
+                              type="text"
+                              value={`${produto.id} - ${produto.nome}`}
+                              readOnly
+                              {...inputBaseProps}
+                              bg="bg.muted"
+                              color="fg.muted"
+                              cursor="not-allowed"
+                            />
                           </Box>
-                          <Input
-                            type="text"
-                            value={`${produto.id} - ${produto.nome}`}
-                            readOnly
-                            {...inputBaseProps}
-                            bg="bg.muted"
-                            color="fg.muted"
-                            cursor="not-allowed"
-                          />
-                        </Box>
+                        ) : produtoSelecionadoLocal ? (
+                          <Flex
+                            align="center"
+                            justify="space-between"
+                            gap="2"
+                            px="3.5"
+                            py="2.5"
+                            rounded="xl"
+                            borderWidth="1px"
+                            borderColor="blue.400"
+                            bg={{ base: 'blue.50/70', _dark: 'blue.950/30' }}
+                          >
+                            <HStack gap="2" minW="0">
+                              <Box color="blue.600" display="inline-flex" flexShrink={0}>
+                                <Icon icon="lucide:package" width={16} height={16} />
+                              </Box>
+                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                                {produtoSelecionadoLocal.id} - {produtoSelecionadoLocal.nome}
+                              </Text>
+                            </HStack>
+                            <IconButton
+                              type="button"
+                              aria-label="Trocar material"
+                              title="Trocar material"
+                              variant="ghost"
+                              size="xs"
+                              rounded="lg"
+                              color="fg.muted"
+                              onClick={() => setProdutoSelecionadoLocal(null)}
+                            >
+                              <Icon icon="lucide:x" width={14} height={14} />
+                            </IconButton>
+                          </Flex>
+                        ) : (
+                          <Box>
+                            <BuscadorAutocomplete
+                              items={produtosDisponiveis}
+                              placeholder={
+                                produtosDisponiveis.length === 0
+                                  ? 'Nenhum produto da farmácia sem medicamento vinculado'
+                                  : 'Buscar material do estoque (Farmácia)...'
+                              }
+                              renderItem={(item: Produto) => `${item.id} - ${item.nome}`}
+                              onSelect={(id) => {
+                                const selecionado = produtosDisponiveis.find((p) => p.id === Number(id));
+                                if (selecionado) {
+                                  setProdutoSelecionadoLocal(selecionado);
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    nome: prev.nome || selecionado.nome,
+                                  }));
+                                }
+                              }}
+                            />
+                          </Box>
+                        )}
                       </Box>
 
                       <Box>
@@ -1024,7 +1127,7 @@ export function MedicamentoFormModal({
                             2. Princípios Ativos
                           </Heading>
                           <Text fontSize="11px" color="fg.muted">
-                            Selecione ou adicione os princípios ativos presentes na composição
+                            Selecione os princípios ativos presentes na composição
                           </Text>
                         </Box>
                       </HStack>
@@ -1043,91 +1146,78 @@ export function MedicamentoFormModal({
                       </Badge>
                     </Flex>
 
-                    <Flex wrap="wrap" gap="1.5">
-                      {principios.map((principio) => {
-                        const selecionado = principiosIds.includes(principio.id);
-                        return (
-                          <Button
-                            key={principio.id}
-                            type="button"
-                            onClick={() => alternarPrincipio(principio.id)}
-                            size="xs"
-                            px="3"
-                            py="1.5"
-                            h="auto"
-                            rounded="xl"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            borderWidth="1px"
-                            bg={selecionado ? 'blue.600' : 'bg.surface'}
-                            color={selecionado ? 'white' : 'fg.secondary'}
-                            borderColor={selecionado ? 'blue.600' : 'border.subtle'}
-                            shadow={selecionado ? 'sm' : 'none'}
-                            _hover={
-                              selecionado
-                                ? { bg: 'blue.700' }
-                                : { borderColor: { base: 'blue.300', _dark: 'blue.700' } }
-                            }
-                          >
-                            {principio.nome}
-                          </Button>
-                        );
-                      })}
-                      {principios.length === 0 && (
-                        <Text as="span" fontSize="xs" color="fg.muted" fontStyle="italic">
-                          Nenhum princípio ativo cadastrado.
-                        </Text>
-                      )}
-                    </Flex>
-
-                    <HStack gap="2" pt="1">
-                      <Box position="relative" flex="1">
-                        <Box
-                          position="absolute"
-                          left="3.5"
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                          display="flex"
-                          alignItems="center"
-                        >
-                          <Icon icon="lucide:flask-conical" width={16} height={16} />
-                        </Box>
-                        <Input
-                          type="text"
-                          value={novoPrincipio}
-                          onChange={(e) => setNovoPrincipio(e.target.value)}
-                          placeholder="Cadastrar novo princípio ativo..."
-                          {...inputBaseProps}
-                        />
-                      </Box>
-                      <Button
-                        type="button"
-                        onClick={criarPrincipio}
-                        disabled={criandoPrincipio || !novoPrincipio.trim()}
-                        px="4"
-                        py="2.5"
-                        h="auto"
-                        bg="blue.600"
-                        color="white"
-                        _hover={{ bg: 'blue.700' }}
+                    <NativeSelect.Root size="md">
+                      <NativeSelect.Field
+                        value=""
+                        onChange={(e) => {
+                          const id = Number(e.target.value);
+                          if (id && !principiosIds.includes(id)) {
+                            alternarPrincipio(id);
+                          }
+                        }}
                         rounded="xl"
-                        fontWeight="semibold"
-                        fontSize="xs"
-                        shadow="md"
-                        gap="1.5"
-                        flexShrink={0}
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                        fontSize="sm"
                       >
-                        {criandoPrincipio ? (
-                          <Spinner size="xs" color="white" />
-                        ) : (
-                          <Icon icon="lucide:plus" width={16} height={16} />
-                        )}
-                        <span>Adicionar</span>
-                      </Button>
-                    </HStack>
+                        <option value="">
+                          {principios.length === 0
+                            ? 'Nenhum princípio ativo ativo cadastrado'
+                            : 'Selecione um princípio ativo para vincular...'}
+                        </option>
+                        {principios
+                          .filter((p) => !principiosIds.includes(p.id))
+                          .map((principio) => (
+                            <option key={principio.id} value={String(principio.id)}>
+                              {principio.nome}
+                              {principio.classe_terapeutica ? ` — ${principio.classe_terapeutica}` : ''}
+                            </option>
+                          ))}
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+
+                    {principiosIds.length > 0 && (
+                      <Flex wrap="wrap" gap="1.5">
+                        {principiosIds.map((id) => {
+                          const pa =
+                            principios.find((p) => p.id === id) ||
+                            medicamentoExistente?.principios_ativos?.find((p) => p.id === id);
+                          if (!pa) return null;
+                          return (
+                            <Badge
+                              key={id}
+                              colorPalette="blue"
+                              variant="solid"
+                              rounded="xl"
+                              px="3"
+                              py="1.5"
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              display="inline-flex"
+                              alignItems="center"
+                              gap="1.5"
+                            >
+                              <Text as="span">{pa.nome}</Text>
+                              <chakra.button
+                                type="button"
+                                onClick={() => alternarPrincipio(id)}
+                                aria-label={`Remover ${pa.nome}`}
+                                title={`Remover ${pa.nome}`}
+                                display="inline-flex"
+                                alignItems="center"
+                                cursor="pointer"
+                                opacity={0.85}
+                                _hover={{ opacity: 1 }}
+                              >
+                                <Icon icon="lucide:x" width={13} height={13} />
+                              </chakra.button>
+                            </Badge>
+                          );
+                        })}
+                      </Flex>
+                    )}
                   </VStack>
 
                   {/* SEÇÃO 3: APRESENTAÇÃO E ROTULAGEM */}
@@ -1635,104 +1725,92 @@ export function MedicamentoFormModal({
                           </Text>
                         </Box>
                       </HStack>
-                      <Button
-                        type="button"
-                        onClick={adicionarDosagem}
-                        size="xs"
-                        gap="1.5"
-                        px="3"
-                        py="1.5"
-                        h="auto"
-                        bg="blue.600"
-                        color="white"
-                        _hover={{ bg: 'blue.700' }}
-                        rounded="xl"
+                      <Badge
+                        display="inline-flex"
+                        alignItems="center"
+                        px="2"
+                        py="0.5"
+                        rounded="md"
+                        fontSize="11px"
                         fontWeight="semibold"
-                        fontSize="xs"
-                        shadow="sm"
+                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                        color={{ base: 'blue.600', _dark: 'blue.400' }}
                       >
-                        <Icon icon="lucide:plus" width={14} height={14} />
-                        <span>Adicionar Dosagem</span>
-                      </Button>
+                        {dosagensSelecionadas.length} selecionada(s)
+                      </Badge>
                     </Flex>
 
-                    {dosagensSelecionadas.length === 0 ? (
-                      <Text fontSize="xs" color="fg.muted" fontStyle="italic">
-                        Nenhuma dosagem adicional configurada.
-                      </Text>
-                    ) : (
-                      <VStack gap="2" align="stretch">
-                        {dosagensSelecionadas.map((dosagem, idx) => (
-                          <HStack
-                            key={idx}
-                            gap="2"
-                            p="2.5"
-                            bg="bg.surface"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                          >
-                            <Box flex="1">
-                              <NativeSelect.Root size="sm">
-                                <NativeSelect.Field
-                                  value={dosagem.tipo_dosagem_id}
-                                  onChange={(e) =>
-                                    atualizarDosagem(idx, 'tipo_dosagem_id', Number(e.target.value))
-                                  }
-                                  rounded="lg"
-                                  borderColor="border.subtle"
-                                  bg="bg.subtle"
-                                  fontSize="xs"
-                                  fontWeight="medium"
-                                  color="fg.primary"
-                                >
-                                  <option value={0}>Selecione o Tipo de Dosagem...</option>
-                                  {tiposDosagem.map((t) => (
-                                    <option key={t.id} value={t.id}>
-                                      {t.nome}
-                                    </option>
-                                  ))}
-                                </NativeSelect.Field>
-                                <NativeSelect.Indicator />
-                              </NativeSelect.Root>
-                            </Box>
-                            <Box w="28">
-                              <Input
-                                type="number"
-                                min="0.0001"
-                                step="any"
-                                value={dosagem.fator_conversao}
-                                onChange={(e) =>
-                                  atualizarDosagem(idx, 'fator_conversao', e.target.value)
-                                }
-                                size="sm"
-                                rounded="lg"
-                                borderColor="border.subtle"
-                                bg="bg.subtle"
-                                fontSize="xs"
-                                fontWeight="medium"
-                                color="fg.primary"
-                              />
-                            </Box>
-                            <IconButton
-                              type="button"
-                              onClick={() => removerDosagem(idx)}
-                              aria-label="Remover dosagem"
-                              title="Remover dosagem"
-                              variant="ghost"
-                              size="sm"
-                              color="fg.muted"
-                              rounded="lg"
-                              _hover={{
-                                color: 'red.600',
-                                bg: { base: 'red.50', _dark: 'red.900/20' },
-                              }}
+                    <NativeSelect.Root size="md">
+                      <NativeSelect.Field
+                        value=""
+                        onChange={(e) => {
+                          const id = Number(e.target.value);
+                          if (id) adicionarDosagemPorId(id);
+                        }}
+                        rounded="xl"
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                        fontSize="sm"
+                      >
+                        <option value="">
+                          {tiposDosagem.length === 0
+                            ? 'Nenhum tipo de dosagem cadastrado'
+                            : 'Selecione um tipo de dosagem para vincular...'}
+                        </option>
+                        {tiposDosagem
+                          .filter((t) => !dosagensSelecionadas.some((d) => d.tipo_dosagem_id === t.id))
+                          .map((t) => (
+                            <option key={t.id} value={String(t.id)}>
+                              {t.nome}
+                            </option>
+                          ))}
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+
+                    {dosagensSelecionadas.length > 0 && (
+                      <Flex wrap="wrap" gap="1.5">
+                        {dosagensSelecionadas.map((dosagem) => {
+                          const tipo = tiposDosagem.find((t) => t.id === dosagem.tipo_dosagem_id);
+                          const rotulo =
+                            tipo?.nome ||
+                            medicamentoExistente?.dosagens?.find(
+                              (d) => d.tipo_dosagem_id === dosagem.tipo_dosagem_id
+                            )?.tipo_dosagem?.nome;
+                          if (!rotulo) return null;
+                          return (
+                            <Badge
+                              key={dosagem.tipo_dosagem_id}
+                              colorPalette="blue"
+                              variant="solid"
+                              rounded="xl"
+                              px="3"
+                              py="1.5"
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              display="inline-flex"
+                              alignItems="center"
+                              gap="1.5"
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
-                            </IconButton>
-                          </HStack>
-                        ))}
-                      </VStack>
+                              <Text as="span">{rotulo}</Text>
+                              <chakra.button
+                                type="button"
+                                onClick={() => removerDosagemPorId(dosagem.tipo_dosagem_id)}
+                                aria-label={`Remover ${rotulo}`}
+                                title={`Remover ${rotulo}`}
+                                display="inline-flex"
+                                alignItems="center"
+                                cursor="pointer"
+                                opacity={0.85}
+                                _hover={{ opacity: 1 }}
+                              >
+                                <Icon icon="lucide:x" width={13} height={13} />
+                              </chakra.button>
+                            </Badge>
+                          );
+                        })}
+                      </Flex>
                     )}
 
                     <Box>
@@ -1795,84 +1873,92 @@ export function MedicamentoFormModal({
                           </Text>
                         </Box>
                       </HStack>
-                      <Button
-                        type="button"
-                        onClick={adicionarVia}
-                        size="xs"
-                        gap="1.5"
-                        px="3"
-                        py="1.5"
-                        h="auto"
-                        bg="blue.600"
-                        color="white"
-                        _hover={{ bg: 'blue.700' }}
-                        rounded="xl"
+                      <Badge
+                        display="inline-flex"
+                        alignItems="center"
+                        px="2"
+                        py="0.5"
+                        rounded="md"
+                        fontSize="11px"
                         fontWeight="semibold"
-                        fontSize="xs"
-                        shadow="sm"
+                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                        color={{ base: 'blue.600', _dark: 'blue.400' }}
                       >
-                        <Icon icon="lucide:plus" width={14} height={14} />
-                        <span>Adicionar Via</span>
-                      </Button>
+                        {viasSelecionadas.length} selecionada(s)
+                      </Badge>
                     </Flex>
 
-                    {viasSelecionadas.length === 0 ? (
-                      <Text fontSize="xs" color="fg.muted" fontStyle="italic">
-                        Nenhuma via de administração configurada.
-                      </Text>
-                    ) : (
-                      <VStack gap="2" align="stretch">
-                        {viasSelecionadas.map((via, idx) => (
-                          <HStack
-                            key={idx}
-                            gap="2"
-                            p="2.5"
-                            bg="bg.surface"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                          >
-                            <Box flex="1">
-                              <NativeSelect.Root size="sm">
-                                <NativeSelect.Field
-                                  value={via.via_administracao_id}
-                                  onChange={(e) => atualizarVia(idx, Number(e.target.value))}
-                                  rounded="lg"
-                                  borderColor="border.subtle"
-                                  bg="bg.subtle"
-                                  fontSize="xs"
-                                  fontWeight="medium"
-                                  color="fg.primary"
-                                >
-                                  <option value={0}>Selecione a Via de Administração...</option>
-                                  {viasAdministracao.map((v) => (
-                                    <option key={v.id} value={v.id}>
-                                      {v.nome}
-                                    </option>
-                                  ))}
-                                </NativeSelect.Field>
-                                <NativeSelect.Indicator />
-                              </NativeSelect.Root>
-                            </Box>
-                            <IconButton
-                              type="button"
-                              onClick={() => removerVia(idx)}
-                              aria-label="Remover via"
-                              title="Remover via"
-                              variant="ghost"
-                              size="sm"
-                              color="fg.muted"
-                              rounded="lg"
-                              _hover={{
-                                color: 'red.600',
-                                bg: { base: 'red.50', _dark: 'red.900/20' },
-                              }}
+                    <NativeSelect.Root size="md">
+                      <NativeSelect.Field
+                        value=""
+                        onChange={(e) => {
+                          const id = Number(e.target.value);
+                          if (id) adicionarViaPorId(id);
+                        }}
+                        rounded="xl"
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                        fontSize="sm"
+                      >
+                        <option value="">
+                          {viasAdministracao.length === 0
+                            ? 'Nenhuma via de administração cadastrada'
+                            : 'Selecione uma via de administração para vincular...'}
+                        </option>
+                        {viasAdministracao
+                          .filter((v) => !viasSelecionadas.some((sel) => sel.via_administracao_id === v.id))
+                          .map((v) => (
+                            <option key={v.id} value={String(v.id)}>
+                              {v.nome}
+                            </option>
+                          ))}
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+
+                    {viasSelecionadas.length > 0 && (
+                      <Flex wrap="wrap" gap="1.5">
+                        {viasSelecionadas.map((via) => {
+                          const item = viasAdministracao.find((v) => v.id === via.via_administracao_id);
+                          const rotulo =
+                            item?.nome ||
+                            medicamentoExistente?.vias_administracao?.find(
+                              (v) => v.via_administracao_id === via.via_administracao_id
+                            )?.via_administracao?.nome;
+                          if (!rotulo) return null;
+                          return (
+                            <Badge
+                              key={via.via_administracao_id}
+                              colorPalette="blue"
+                              variant="solid"
+                              rounded="xl"
+                              px="3"
+                              py="1.5"
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              display="inline-flex"
+                              alignItems="center"
+                              gap="1.5"
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
-                            </IconButton>
-                          </HStack>
-                        ))}
-                      </VStack>
+                              <Text as="span">{rotulo}</Text>
+                              <chakra.button
+                                type="button"
+                                onClick={() => removerViaPorId(via.via_administracao_id)}
+                                aria-label={`Remover ${rotulo}`}
+                                title={`Remover ${rotulo}`}
+                                display="inline-flex"
+                                alignItems="center"
+                                cursor="pointer"
+                                opacity={0.85}
+                                _hover={{ opacity: 1 }}
+                              >
+                                <Icon icon="lucide:x" width={13} height={13} />
+                              </chakra.button>
+                            </Badge>
+                          );
+                        })}
+                      </Flex>
                     )}
 
                     <Box>
@@ -2050,7 +2136,7 @@ export function MedicamentoFormModal({
                           <BuscadorAutocomplete
                             items={solucoes.filter(
                               (item) =>
-                                item.produtoId !== produto?.id &&
+                                item.produtoId !== produtoAtivo?.id &&
                                 !diluentes.some((d) => d.id === item.id)
                             )}
                             placeholder="Buscar diluente"
@@ -2097,6 +2183,69 @@ export function MedicamentoFormModal({
                       )}
                     </VStack>
                   )}
+
+                  {/* SEÇÃO 2: DOSE MÁXIMA (MG/KG) */}
+                  <VStack
+                    p="5"
+                    rounded="2xl"
+                    bg="bg.subtle"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
+                    gap="4"
+                    align="stretch"
+                  >
+                    <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
+                      <Flex
+                        w="7"
+                        h="7"
+                        rounded="lg"
+                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        align="center"
+                        justify="center"
+                      >
+                        <Icon icon="lucide:scale" width={16} height={16} />
+                      </Flex>
+                      <Box>
+                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                          Referência Posológica
+                        </Heading>
+                        <Text fontSize="11px" color="fg.muted">
+                          Parâmetro de segurança para alertas de dose máxima
+                        </Text>
+                      </Box>
+                    </HStack>
+
+                    <Box maxW="sm">
+                      <chakra.label
+                        htmlFor="med-dose-maxima"
+                        display="block"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        color="fg.secondary"
+                        mb="1.5"
+                      >
+                        Dose Máxima (mg/kg)
+                      </chakra.label>
+                      <Input
+                        id="med-dose-maxima"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={doseMaximaMgKg}
+                        onChange={(e) => setDoseMaximaMgKg(e.target.value)}
+                        placeholder="Ex.: 15.00"
+                        px="3.5"
+                        py="2.5"
+                        h="auto"
+                        fontSize="sm"
+                        rounded="xl"
+                        borderColor="border.subtle"
+                        bg="bg.surface"
+                        color="fg.primary"
+                      />
+                    </Box>
+                  </VStack>
                 </VStack>
               ) : aba === 'indicadores' ? (
                 <VStack
@@ -2105,47 +2254,264 @@ export function MedicamentoFormModal({
                   borderColor="border.subtle"
                   bg="bg.subtle"
                   p="5"
-                  gap="3"
+                  gap="4"
                   align="stretch"
                 >
-                  <chakra.label
-                    display="flex"
-                    alignItems="center"
-                    gap="3"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                    cursor="pointer"
-                  >
-                    <chakra.input
-                      type="checkbox"
-                      checked={isDiluente}
-                      onChange={(e) => setIsDiluente(e.target.checked)}
-                      h="4"
-                      w="4"
-                      accentColor="blue.600"
+                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
+                    <Flex
+                      w="7"
+                      h="7"
+                      rounded="lg"
+                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      align="center"
+                      justify="center"
+                    >
+                      <Icon icon="lucide:shield-check" width={16} height={16} />
+                    </Flex>
+                    <Box>
+                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Indicadores de Segurança, Dispensação e Prescrição
+                      </Heading>
+                      <Text fontSize="11px" color="fg.muted">
+                        Defina os alertas clínicos, regras de farmácia e disponibilidade ambulatorial
+                      </Text>
+                    </Box>
+                  </HStack>
+
+                  <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap="3">
+                    {[
+                      {
+                        label: 'Alta Vigilância (MPP)',
+                        desc: 'Medicamento potencialmente perigoso',
+                        checked: isAltaVigilancia,
+                        onChange: setIsAltaVigilancia,
+                      },
+                      {
+                        label: 'Dupla Checagem',
+                        desc: 'Exige conferência por dois profissionais',
+                        checked: isDuplaChecagem,
+                        onChange: setIsDuplaChecagem,
+                      },
+                      {
+                        label: 'Permite Prescr. Ambulatorial',
+                        desc: 'Disponível na sala de atendimento ambulatorial',
+                        checked: permitePrescricaoAmbulatorial,
+                        onChange: setPermitePrescricaoAmbulatorial,
+                      },
+                      {
+                        label: 'Padronizado',
+                        desc: 'Pertence à padronização da unidade',
+                        checked: isPadronizado,
+                        onChange: setIsPadronizado,
+                      },
+                      {
+                        label: 'Refrigerado',
+                        desc: 'Requer conservação sob refrigeração',
+                        checked: isRefrigerado,
+                        onChange: setIsRefrigerado,
+                      },
+                      {
+                        label: 'Fotossensibilidade',
+                        desc: 'Proteger da luz durante armazenamento/infusão',
+                        checked: isFotossensivel,
+                        onChange: setIsFotossensivel,
+                      },
+                      {
+                        label: 'Gera Dispensação',
+                        desc: 'Gera pedido/dispensação automática na farmácia',
+                        checked: geraDispensacao,
+                        onChange: setGeraDispensacao,
+                      },
+                      {
+                        label: 'Permite Dose Fracionada',
+                        desc: 'Permite fracionamento de dose na dispensação',
+                        checked: permiteDoseFracionada,
+                        onChange: setPermiteDoseFracionada,
+                      },
+                      {
+                        label: 'Usado como Diluente',
+                        desc: 'Pode ser vinculado como diluente/solvente',
+                        checked: isDiluente,
+                        onChange: setIsDiluente,
+                      },
+                      {
+                        label: 'Solução Base',
+                        desc: 'Listado na aba de Soluções da prescrição',
+                        checked: isSolucaoBase,
+                        onChange: setIsSolucaoBase,
+                      },
+                    ].map((ind) => (
+                      <chakra.label
+                        key={ind.label}
+                        display="flex"
+                        alignItems="flex-start"
+                        gap="3"
+                        p="3"
+                        rounded="xl"
+                        borderWidth="1px"
+                        borderColor={ind.checked ? 'blue.400' : 'border.subtle'}
+                        bg={ind.checked ? { base: 'blue.50/70', _dark: 'blue.950/30' } : 'bg.surface'}
+                        cursor="pointer"
+                        transition="all 0.15s"
+                      >
+                        <chakra.input
+                          type="checkbox"
+                          checked={ind.checked}
+                          onChange={(e) => ind.onChange(e.target.checked)}
+                          mt="0.5"
+                          h="4"
+                          w="4"
+                          accentColor="blue.600"
+                          flexShrink={0}
+                        />
+                        <Box>
+                          <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                            {ind.label}
+                          </Text>
+                          <Text fontSize="11px" color="fg.muted">
+                            {ind.desc}
+                          </Text>
+                        </Box>
+                      </chakra.label>
+                    ))}
+                  </Grid>
+                </VStack>
+              ) : aba === 'armazenamento' ? (
+                <VStack
+                  p="5"
+                  rounded="2xl"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  gap="4"
+                  align="stretch"
+                >
+                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
+                    <Flex
+                      w="7"
+                      h="7"
+                      rounded="lg"
+                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      align="center"
+                      justify="center"
+                    >
+                      <Icon icon="lucide:package" width={16} height={16} />
+                    </Flex>
+                    <Box>
+                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Armazenamento e Estabilidade
+                      </Heading>
+                      <Text fontSize="11px" color="fg.muted">
+                        Parâmetros de validade pós-abertura/reconstituição e conservação
+                      </Text>
+                    </Box>
+                  </HStack>
+
+                  <Box maxW="sm">
+                    <chakra.label
+                      htmlFor="med-validade-dias"
+                      display="block"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.secondary"
+                      mb="1.5"
+                    >
+                      Validade (Dias)
+                    </chakra.label>
+                    <Input
+                      id="med-validade-dias"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={validadeDias}
+                      onChange={(e) => setValidadeDias(e.target.value)}
+                      placeholder="Ex.: 30"
+                      px="3.5"
+                      py="2.5"
+                      h="auto"
+                      fontSize="sm"
+                      rounded="xl"
+                      borderColor="border.subtle"
+                      bg="bg.surface"
+                      color="fg.primary"
                     />
-                    Usado como Diluente
-                  </chakra.label>
-                  <chakra.label
-                    display="flex"
-                    alignItems="center"
-                    gap="3"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                    cursor="pointer"
-                  >
-                    <chakra.input
-                      type="checkbox"
-                      checked={isSolucaoBase}
-                      onChange={(e) => setIsSolucaoBase(e.target.checked)}
-                      h="4"
-                      w="4"
-                      accentColor="blue.600"
+                  </Box>
+
+                  <Box>
+                    <chakra.label
+                      htmlFor="med-condicoes-armazenamento"
+                      display="block"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.secondary"
+                      mb="1.5"
+                    >
+                      Condições de Armazenamento
+                    </chakra.label>
+                    <Textarea
+                      id="med-condicoes-armazenamento"
+                      value={condicoesArmazenamento}
+                      onChange={(e) => setCondicoesArmazenamento(e.target.value)}
+                      rows={4}
+                      placeholder="Ex.: Conservar entre 2°C e 8°C, protegido da luz e umidade..."
+                      {...textareaBaseProps}
                     />
-                    Solução Base
-                  </chakra.label>
+                  </Box>
+                </VStack>
+              ) : aba === 'clinico' ? (
+                <VStack
+                  p="5"
+                  rounded="2xl"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  gap="4"
+                  align="stretch"
+                >
+                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
+                    <Flex
+                      w="7"
+                      h="7"
+                      rounded="lg"
+                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      align="center"
+                      justify="center"
+                    >
+                      <Icon icon="lucide:stethoscope" width={16} height={16} />
+                    </Flex>
+                    <Box>
+                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Avisos Clínicos
+                      </Heading>
+                      <Text fontSize="11px" color="fg.muted">
+                        Alertas importantes para exibição durante a prescrição médica
+                      </Text>
+                    </Box>
+                  </HStack>
+
+                  <Box>
+                    <chakra.label
+                      htmlFor="med-avisos-clinicos"
+                      display="block"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="fg.secondary"
+                      mb="1.5"
+                    >
+                      Avisos
+                    </chakra.label>
+                    <Textarea
+                      id="med-avisos-clinicos"
+                      value={avisosClinicos}
+                      onChange={(e) => setAvisosClinicos(e.target.value)}
+                      rows={5}
+                      placeholder="Ex.: Monitorar função renal; não administrar em bolus rápido..."
+                      {...textareaBaseProps}
+                    />
+                  </Box>
                 </VStack>
               ) : (
                 <VStack

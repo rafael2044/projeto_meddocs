@@ -209,11 +209,24 @@ class GrupoFarmacologicoSerializer(serializers.ModelSerializer):
 
 class PrincipioAtivoSerializer(serializers.ModelSerializer):
     nome = serializers.CharField(min_length=2, max_length=150)
+    classe_terapeutica = serializers.CharField(max_length=150, required=False, allow_null=True, allow_blank=True)
+    descricao = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    status = serializers.BooleanField(required=False, default=True)
+    ativo = serializers.BooleanField(source="status", read_only=True)
 
     class Meta:
         model = PrincipioAtivo
-        fields = ["id", "nome", "ativo", "criado_em", "atualizado_em"]
-        read_only_fields = ["id", "criado_em", "atualizado_em"]
+        fields = [
+            "id",
+            "nome",
+            "classe_terapeutica",
+            "descricao",
+            "status",
+            "ativo",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = ["id", "ativo", "criado_em", "atualizado_em"]
 
     def validate_nome(self, value):
         cleaned = value.strip()
@@ -223,6 +236,18 @@ class PrincipioAtivoSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError("Este princípio ativo já está cadastrado.")
         return cleaned
+
+    def validate_classe_terapeutica(self, value):
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+    def validate_descricao(self, value):
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
 
 class TipoDosagemSerializer(serializers.ModelSerializer):
@@ -559,6 +584,18 @@ class MedicamentoResponseSerializer(serializers.ModelSerializer):
             "potencia",
             "composicao",
             "descricao",
+            "is_alta_vigilancia",
+            "is_dupla_checagem",
+            "is_refrigerado",
+            "is_fotossensivel",
+            "is_padronizado",
+            "permite_dose_fracionada",
+            "gera_dispensacao",
+            "permite_prescricao_ambulatorial",
+            "dose_maxima_mg_kg",
+            "validade_dias",
+            "condicoes_armazenamento",
+            "avisos_clinicos",
             "detalhes_json",
             "diluentes",
             "produto",
@@ -573,7 +610,13 @@ class MedicamentoResponseSerializer(serializers.ModelSerializer):
 
 class MedicamentoDosagemInputSerializer(serializers.Serializer):
     tipo_dosagem_id = serializers.IntegerField()
-    fator_conversao = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0.000001"))
+    fator_conversao = serializers.DecimalField(
+        max_digits=18,
+        decimal_places=6,
+        min_value=Decimal("0.000001"),
+        required=False,
+        default=Decimal("1.0"),
+    )
 
 
 class MedicamentoViaInputSerializer(serializers.Serializer):

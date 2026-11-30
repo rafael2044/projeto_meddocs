@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, useMemo, Fragment } from 'react';
 import {
   Badge,
   Box,
@@ -22,6 +22,8 @@ import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { Internacao, StatusPrescricao } from '@/types/internacao/internacao';
 import { PrescricaoCreate, Prescricao, TipoPrescricao, ItemTipo } from '@/types/internacao/prescricao';
+import type { PacienteAlergia } from '@/types/assistencial/historicoSaude';
+import { historicoSaudeService } from '@/services/historicoSaudeService';
 import { procedimentoService } from '@/services/procedimentoService';
 import { exameService } from '@/services/exameService';
 import { dietaService } from '@/services/dietaService';
@@ -72,6 +74,19 @@ interface ItemFonte {
   vias_administracao?: any[];
   is_antimicrobiano?: boolean;
   is_psicotropico?: boolean;
+  principios_ativos?: { id: number; nome: string }[];
+}
+
+interface AlertaBloqueioAlergia {
+  titulo: string;
+  itensBloqueados: {
+    medicamentoNome: string;
+    principiosConflitantes: {
+      nome: string;
+      gravidade: string;
+      reacao?: string | null;
+    }[];
+  }[];
 }
 
 const TIPO_BADGE_CONFIG: Record<string, { label: string; colorPalette: string; icon: string }> = {
@@ -189,6 +204,79 @@ export function NovaPrescricaoModal({
   // Estado de expansão de Carta e Liberações para continuações antimicrobianas
   const [cartasAbertas, setCartasAbertas] = useState<Record<number, boolean>>({});
 
+  // Alergias ativas do paciente para bloqueio por princípio ativo
+  const [alergiasPaciente, setAlergiasPaciente] = useState<PacienteAlergia[]>([]);
+  const [alertaAlergiaBloqueio, setAlertaAlergiaBloqueio] = useState<AlertaBloqueioAlergia | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !internacao.paciente_id) return;
+    let ativo = true;
+    historicoSaudeService
+      .obterResumo(internacao.paciente_id)
+      .then((resumo) => {
+        if (ativo) {
+          setAlergiasPaciente((resumo.alergias || []).filter((a) => a.ativo));
+        }
+      })
+      .catch(() => {
+        // fallback para alergias já presentes no objeto internacao.paciente
+        if (ativo && internacao.paciente?.alergias_ativas) {
+          setAlergiasPaciente(
+            internacao.paciente.alergias_ativas.map((a) => ({
+              id: a.id,
+              paciente_id: internacao.paciente_id,
+              categoria: (a.categoria as PacienteAlergia['categoria']) || 'MEDICAMENTO',
+              principio_ativo_id: a.principio_ativo_id ?? null,
+              principio_ativo_nome: a.descricao,
+              descricao: a.descricao,
+              gravidade: (a.gravidade as PacienteAlergia['gravidade']) || 'LEVE',
+              reacao: a.reacao ?? null,
+              ativo: true,
+              criado_em: '',
+            })),
+          );
+        }
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [isOpen, internacao.paciente_id]);
+
+  const alergiasPorPrincipioAtivo = useMemo(() => {
+    const mapa = new Map<number, PacienteAlergia>();
+    for (const alergia of alergiasPaciente) {
+      if (alergia.ativo && alergia.principio_ativo_id) {
+        mapa.set(Number(alergia.principio_ativo_id), alergia);
+      }
+    }
+    return mapa;
+  }, [alergiasPaciente]);
+
+  const obterConflitosAlergia = (
+    principiosAtivos?: { id: number; nome?: string }[] | number[],
+  ) => {
+    if (!principiosAtivos || principiosAtivos.length === 0 || alergiasPorPrincipioAtivo.size === 0) {
+      return [];
+    }
+    const conflitos: { nome: string; gravidade: string; reacao?: string | null }[] = [];
+    for (const pa of principiosAtivos) {
+      const paId = typeof pa === 'number' ? pa : pa.id;
+      const alergia = alergiasPorPrincipioAtivo.get(Number(paId));
+      if (alergia) {
+        const nome =
+          (typeof pa === 'object' && pa.nome) ||
+          alergia.principio_ativo_nome ||
+          alergia.descricao;
+        conflitos.push({
+          nome,
+          gravidade: alergia.gravidade,
+          reacao: alergia.reacao,
+        });
+      }
+    }
+    return conflitos;
+  };
+
   const toggleCarta = (tratamentoId: number) => {
     setCartasAbertas((prev) => ({ ...prev, [tratamentoId]: !prev[tratamentoId] }));
   };
@@ -301,8 +389,20 @@ export function NovaPrescricaoModal({
 
       const ultima = res.dados[0];
 
+      const itensBloqueadosCopia: AlertaBloqueioAlergia['itensBloqueados'] = [];
       const itensFormatados = ultima.itens
         .filter((it) => !it.cancelado && !it.tratamento_id && it.item_tipo !== ItemTipo.INTER_CONSULTA)
+        .filter((it: any) => {
+          const conflitos = obterConflitosAlergia(it.principios_ativos_ids);
+          if (conflitos.length > 0) {
+            itensBloqueadosCopia.push({
+              medicamentoNome: it.item_nome,
+              principiosConflitantes: conflitos,
+            });
+            return false;
+          }
+          return true;
+        })
         .map((it) => {
           const detalhes =
             typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
@@ -335,6 +435,12 @@ export function NovaPrescricaoModal({
         ...atuais.filter((item) => item.tratamento_id),
       ]);
       setOrientacoesGerais(ultima.orientacoes_gerais || '');
+      if (itensBloqueadosCopia.length > 0) {
+        setAlertaAlergiaBloqueio({
+          titulo: 'Itens removidos automaticamente por alergia do paciente',
+          itensBloqueados: itensBloqueadosCopia,
+        });
+      }
       toast.success('Itens da última prescrição copiados!');
     } catch (error) {
       console.error('Erro ao copiar prescrição:', error);
@@ -385,6 +491,10 @@ export function NovaPrescricaoModal({
             vias_administracao: medicamento.vias_administracao,
             is_antimicrobiano: medicamento.produto.is_antimicrobiano,
             is_psicotropico: medicamento.produto.is_psicotropico,
+            principios_ativos: (medicamento.principios_ativos || []).map((pa) => ({
+              id: pa.id,
+              nome: pa.nome,
+            })),
           }));
           break;
         }
@@ -439,6 +549,22 @@ export function NovaPrescricaoModal({
   const handleAbrirDetalhes = (item: ItemFonte) => {
     if (status.desabilitarNova) {
       toast.error('Não é possível adicionar itens. Já existe uma prescrição válida.');
+      return;
+    }
+    const conflitos = obterConflitosAlergia(item.principios_ativos);
+    if (conflitos.length > 0) {
+      setAlertaAlergiaBloqueio({
+        titulo: 'Bloqueio por Alergia a Princípio Ativo',
+        itensBloqueados: [
+          {
+            medicamentoNome: item.nome,
+            principiosConflitantes: conflitos,
+          },
+        ],
+      });
+      toast.error(
+        `Bloqueado: paciente alérgico a ${conflitos.map((c) => c.nome).join(', ')}.`,
+      );
       return;
     }
     setSelectedItemFonte(item);
@@ -694,34 +820,48 @@ export function NovaPrescricaoModal({
   };
 
   const handleSelecionarModelo = (modelo: any) => {
-    const itensFormatados = modelo.itens.filter((item: any) => item.item_tipo !== ItemTipo.INTER_CONSULTA).map((it: any) => {
-      const detalhes =
-        typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
+    const itensBloqueadosModelo: AlertaBloqueioAlergia['itensBloqueados'] = [];
+    const itensFormatados = modelo.itens
+      .filter((item: any) => item.item_tipo !== ItemTipo.INTER_CONSULTA)
+      .filter((it: any) => {
+        const conflitos = obterConflitosAlergia(it.principios_ativos_ids);
+        if (conflitos.length > 0) {
+          itensBloqueadosModelo.push({
+            medicamentoNome: it.item_nome,
+            principiosConflitantes: conflitos,
+          });
+          return false;
+        }
+        return true;
+      })
+      .map((it: any) => {
+        const detalhes =
+          typeof it.detalhes_json === 'string' ? JSON.parse(it.detalhes_json) : it.detalhes_json;
 
-      return {
-        ...detalhes,
-        detalhes_json: it.item_tipo === ItemTipo.MEDICACAO && detalhes
-          ? { ...detalhes, receituario_psicotropico_confirmado: false }
-          : detalhes,
-        item_nome: it.item_nome,
-        item_tipo: it.item_tipo,
-        produto_id: it.produto_id,
-        exame_id: it.exame_id,
-        procedimento_id: it.procedimento_id,
-        monitorizacao_id: it.monitorizacao_id,
-        especialidade_id: it.especialidade_id,
-        inalador_id: it.inalador_id,
-        hemocomponente_id: it.hemocomponente_id,
-        fonte_id:
-          it.produto_id ||
-          it.exame_id ||
-          it.procedimento_id ||
-          it.monitorizacao_id ||
-          it.inalador_id ||
-          it.especialidade_id ||
-          it.hemocomponente_id,
-      };
-    });
+        return {
+          ...detalhes,
+          detalhes_json: it.item_tipo === ItemTipo.MEDICACAO && detalhes
+            ? { ...detalhes, receituario_psicotropico_confirmado: false }
+            : detalhes,
+          item_nome: it.item_nome,
+          item_tipo: it.item_tipo,
+          produto_id: it.produto_id,
+          exame_id: it.exame_id,
+          procedimento_id: it.procedimento_id,
+          monitorizacao_id: it.monitorizacao_id,
+          especialidade_id: it.especialidade_id,
+          inalador_id: it.inalador_id,
+          hemocomponente_id: it.hemocomponente_id,
+          fonte_id:
+            it.produto_id ||
+            it.exame_id ||
+            it.procedimento_id ||
+            it.monitorizacao_id ||
+            it.inalador_id ||
+            it.especialidade_id ||
+            it.hemocomponente_id,
+        };
+      });
 
     setItensPrescricao((atuais) => [
       ...itensFormatados,
@@ -729,6 +869,12 @@ export function NovaPrescricaoModal({
     ]);
     setOrientacoesGerais(modelo.orientacoes_gerais || '');
     setShowModeloSelect(false);
+    if (itensBloqueadosModelo.length > 0) {
+      setAlertaAlergiaBloqueio({
+        titulo: `Itens do modelo "${modelo.nome}" bloqueados por alergia`,
+        itensBloqueados: itensBloqueadosModelo,
+      });
+    }
     toast.success(`Modelo "${modelo.nome}" carregado com sucesso!`);
   };
 
@@ -1031,6 +1177,45 @@ export function NovaPrescricaoModal({
             </Flex>
           </Flex>
 
+          {/* BANNER DE ALERGIAS DO PACIENTE */}
+          {alergiasPaciente.length > 0 && (
+            <Flex
+              px={6}
+              py={2}
+              borderBottomWidth="1px"
+              borderColor={{ base: 'red.200', _dark: 'red.800' }}
+              bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.28)' }}
+              color={{ base: 'red.800', _dark: 'red.200' }}
+              align="center"
+              gap={2.5}
+              flexShrink={0}
+              flexWrap="wrap"
+            >
+              <HStack gap={1.5} flexShrink={0}>
+                <Icon icon="lucide:shield-alert" width={16} height={16} />
+                <Text fontSize="xs" fontWeight="bold">
+                  Paciente Alérgico:
+                </Text>
+              </HStack>
+              <Flex flexWrap="wrap" gap={1.5} align="center">
+                {alergiasPaciente.map((a) => (
+                  <Badge
+                    key={a.id}
+                    colorPalette="red"
+                    variant="solid"
+                    fontSize="11px"
+                    px={2}
+                    py={0.5}
+                    rounded="md"
+                    title={a.reacao ? `Reação: ${a.reacao}` : undefined}
+                  >
+                    {a.principio_ativo_nome || a.descricao} ({a.gravidade})
+                  </Badge>
+                ))}
+              </Flex>
+            </Flex>
+          )}
+
           {/* BARRA DE CATEGORIAS (ABAS COM CONTADORES) */}
           <Box
             bg="bg.surface"
@@ -1183,6 +1368,8 @@ export function NovaPrescricaoModal({
                   <Stack gap={1}>
                     {itensFonte.map((item, idx) => {
                       const jaAdicionado = isItemJaAdicionado(item);
+                      const conflitosAlergia = obterConflitosAlergia(item.principios_ativos);
+                      const bloqueadoPorAlergia = conflitosAlergia.length > 0;
 
                       return (
                         <chakra.button
@@ -1204,18 +1391,24 @@ export function NovaPrescricaoModal({
                           opacity={status.desabilitarNova ? 0.5 : 1}
                           cursor={status.desabilitarNova ? 'not-allowed' : 'pointer'}
                           bg={
-                            jaAdicionado && !status.desabilitarNova
+                            bloqueadoPorAlergia
+                              ? { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.22)' }
+                              : jaAdicionado && !status.desabilitarNova
                               ? { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(23, 37, 84, 0.2)' }
                               : 'transparent'
                           }
                           borderColor={
-                            jaAdicionado && !status.desabilitarNova
+                            bloqueadoPorAlergia
+                              ? { base: 'red.300', _dark: 'red.800' }
+                              : jaAdicionado && !status.desabilitarNova
                               ? { base: 'blue.200', _dark: 'rgba(30, 58, 138, 0.5)' }
                               : 'transparent'
                           }
                           _hover={
                             status.desabilitarNova
                               ? undefined
+                              : bloqueadoPorAlergia
+                              ? { bg: { base: 'red.100', _dark: 'rgba(127, 29, 29, 0.35)' } }
                               : jaAdicionado
                               ? { bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }
                               : {
@@ -1225,11 +1418,26 @@ export function NovaPrescricaoModal({
                           }
                         >
                           <Box minW={0} flex="1">
-                            <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate>
+                            <Text
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              color={bloqueadoPorAlergia ? { base: 'red.800', _dark: 'red.200' } : 'fg.primary'}
+                              truncate
+                            >
                               {item.nome}
                             </Text>
-                            {(item.is_antimicrobiano || item.is_psicotropico || jaAdicionado) && (
+                            {(bloqueadoPorAlergia || item.is_antimicrobiano || item.is_psicotropico || jaAdicionado) && (
                               <Flex wrap="wrap" align="center" gap={1} mt={1}>
+                                {bloqueadoPorAlergia && (
+                                  <Badge colorPalette="red" variant="solid" fontSize="10px" px={1.5} py={0.5} rounded="sm">
+                                    <HStack gap={1}>
+                                      <Icon icon="lucide:shield-alert" width={10} height={10} />
+                                      <Text as="span">
+                                        Alergia: {conflitosAlergia.map((c) => c.nome).join(', ')}
+                                      </Text>
+                                    </HStack>
+                                  </Badge>
+                                )}
                                 {jaAdicionado && (
                                   <Badge colorPalette="blue" variant="subtle" fontSize="10px" px={1.5} py={0.5} rounded="sm">
                                     <HStack gap={1}>
@@ -1257,13 +1465,17 @@ export function NovaPrescricaoModal({
                               w={7}
                               h={7}
                               rounded="lg"
-                              bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                              color="fg.muted"
+                              bg={
+                                bloqueadoPorAlergia
+                                  ? { base: 'red.100', _dark: 'rgba(127, 29, 29, 0.5)' }
+                                  : { base: 'slate.100', _dark: 'slate.800' }
+                              }
+                              color={bloqueadoPorAlergia ? { base: 'red.600', _dark: 'red.300' } : 'fg.muted'}
                               align="center"
                               justify="center"
                               flexShrink={0}
                             >
-                              <Icon icon="lucide:plus" width={16} height={16} />
+                              <Icon icon={bloqueadoPorAlergia ? 'lucide:ban' : 'lucide:plus'} width={16} height={16} />
                             </Flex>
                           )}
                         </chakra.button>
@@ -1744,6 +1956,137 @@ export function NovaPrescricaoModal({
         itens={itensPrescricao}
         orientacoesGerais={orientacoesGerais}
       />
+
+      {alertaAlergiaBloqueio && (
+        <Flex
+          position="fixed"
+          inset={0}
+          zIndex={120}
+          align="center"
+          justify="center"
+          bg="rgba(15, 23, 42, 0.7)"
+          backdropFilter="blur(4px)"
+          p={4}
+        >
+          <Flex
+            direction="column"
+            bg="bg.surface"
+            rounded="2xl"
+            shadow="2xl"
+            w="full"
+            maxW="lg"
+            overflow="hidden"
+            borderWidth="2px"
+            borderColor={{ base: 'red.400', _dark: 'red.700' }}
+          >
+            <Flex
+              px={5}
+              py={4}
+              bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.35)' }}
+              borderBottomWidth="1px"
+              borderColor={{ base: 'red.200', _dark: 'red.800' }}
+              align="center"
+              justify="space-between"
+              gap={3}
+            >
+              <HStack gap={2.5}>
+                <Flex
+                  w={9}
+                  h={9}
+                  rounded="xl"
+                  bg={{ base: 'red.100', _dark: 'red.900/60' }}
+                  color={{ base: 'red.600', _dark: 'red.300' }}
+                  align="center"
+                  justify="center"
+                  flexShrink={0}
+                >
+                  <Icon icon="lucide:shield-alert" width={20} height={20} />
+                </Flex>
+                <Box>
+                  <Heading as="h3" fontSize="sm" fontWeight="bold" color={{ base: 'red.900', _dark: 'red.100' }}>
+                    {alertaAlergiaBloqueio.titulo}
+                  </Heading>
+                  <Text fontSize="xs" color={{ base: 'red.700', _dark: 'red.300' }}>
+                    Inclusão impedida por segurança do paciente
+                  </Text>
+                </Box>
+              </HStack>
+              <IconButton
+                type="button"
+                size="xs"
+                variant="ghost"
+                aria-label="Fechar alerta"
+                color={{ base: 'red.700', _dark: 'red.300' }}
+                onClick={() => setAlertaAlergiaBloqueio(null)}
+              >
+                <Icon icon="lucide:x" width={16} height={16} />
+              </IconButton>
+            </Flex>
+
+            <Box p={5} maxH="60vh" overflowY="auto">
+              <Stack gap={3}>
+                <Text fontSize="sm" color="fg.secondary">
+                  O paciente <Box as="strong" color="fg.primary">{internacao.paciente?.nome}</Box> possui alergia ativa registrada ao princípio ativo vinculado ao(s) medicamento(s) abaixo:
+                </Text>
+
+                {alertaAlergiaBloqueio.itensBloqueados.map((item, idx) => (
+                  <Box
+                    key={`${item.medicamentoNome}-${idx}`}
+                    p={3.5}
+                    rounded="xl"
+                    borderWidth="1px"
+                    borderColor={{ base: 'red.200', _dark: 'red.800' }}
+                    bg={{ base: 'red.50/60', _dark: 'rgba(127, 29, 29, 0.18)' }}
+                  >
+                    <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                      {item.medicamentoNome}
+                    </Text>
+                    <Stack gap={1.5} mt={2}>
+                      {item.principiosConflitantes.map((pa, pIdx) => (
+                        <Flex key={`${pa.nome}-${pIdx}`} align="flex-start" gap={2} fontSize="xs">
+                          <Badge colorPalette="red" variant="solid" rounded="sm" px={1.5} py={0.5} fontSize="10px" flexShrink={0}>
+                            {pa.gravidade}
+                          </Badge>
+                          <Box>
+                            <Text fontWeight="semibold" color={{ base: 'red.800', _dark: 'red.200' }}>
+                              Princípio ativo: {pa.nome}
+                            </Text>
+                            {pa.reacao && (
+                              <Text color="fg.muted" mt={0.5}>
+                                Reação registrada: {pa.reacao}
+                              </Text>
+                            )}
+                          </Box>
+                        </Flex>
+                      ))}
+                    </Stack>
+                  </Box>
+                ))}
+              </Stack>
+            </Box>
+
+            <Flex
+              px={5}
+              py={3.5}
+              borderTopWidth="1px"
+              borderColor="border.subtle"
+              bg="bg.subtle"
+              justify="flex-end"
+            >
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="red"
+                rounded="xl"
+                px={5}
+                onClick={() => setAlertaAlergiaBloqueio(null)}
+              >
+                Entendido
+              </Button>
+            </Flex>
+          </Flex>
+        </Flex>
+      )}
     </>
   );
 }

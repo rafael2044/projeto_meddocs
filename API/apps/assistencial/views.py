@@ -1,6 +1,6 @@
 from datetime import datetime
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, When
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Especialidade, Profissional
-from apps.accounts.permissions import require_permission
+from apps.accounts.permissions import require_any_permission, require_permission
 from apps.assistencial.models import (
     CID,
     Agendamento,
@@ -20,14 +20,20 @@ from apps.assistencial.models import (
     AtendimentoExame,
     AtendimentoProcedimento,
     AtendimentoProduto,
+    CategoriaAlergia,
+    ClassificacaoRisco,
     Exame,
     FichaExame,
     FilaSenha,
+    GravidadeAlergia,
     Guiche,
     LaudoExame,
     ModalidadeAtendimento,
     ModeloLaudo,
     Paciente,
+    PacienteAlergia,
+    PacienteHistoricoSaude,
+    PacienteMedicamentoUso,
     Pacote,
     PacotePaciente,
     Procedimento,
@@ -37,6 +43,7 @@ from apps.assistencial.models import (
     StatusFichaExame,
     StatusSenha,
     TipoExame,
+    TipoHistoricoSaude,
     TipoSenhaPrioridade,
 )
 from apps.assistencial.serializers import (
@@ -56,7 +63,10 @@ from apps.assistencial.serializers import (
     GuicheSerializer,
     LaudoExameSerializer,
     ModeloLaudoSerializer,
+    PacienteAlergiaSerializer,
+    PacienteHistoricoSaudeSerializer,
     PacienteListagemSerializer,
+    PacienteMedicamentoUsoSerializer,
     PacienteSerializer,
     PacoteAtivoPacienteSerializer,
     PacotePacienteSerializer,
@@ -279,6 +289,27 @@ class PacienteViewSet(viewsets.ModelViewSet):
         return PacienteSerializer
 
     def get_permissions(self):
+        if self.action in [
+            "historico_saude",
+            "historico_saude_versoes",
+            "historico_saude_checklist",
+            "historico_saude_alergias",
+            "historico_saude_alergia_remover",
+            "historico_saude_medicamentos",
+            "historico_saude_medicamento_remover",
+        ]:
+            return [
+                require_any_permission(
+                    "atendimento:triagem:pagina",
+                    "atendimento:ler",
+                    "atendimento:atualizar",
+                    "paciente:ler",
+                    "paciente:atualizar",
+                    "internacao:ler",
+                    "evolucao:criar",
+                    "prescricao:criar",
+                )()
+            ]
         action_map = {
             "list": "paciente:ler",
             "retrieve": "paciente:ler",
@@ -312,6 +343,173 @@ class PacienteViewSet(viewsets.ModelViewSet):
         digits = "".join(filter(str.isdigit, str(cpf or "")))
         paciente = get_object_or_404(Paciente, cpf=digits)
         return Response(PacienteSerializer(paciente).data)
+
+    @staticmethod
+    def _resumo_historico_saude(paciente: Paciente) -> dict:
+        alergias = (
+            PacienteAlergia.objects.select_related("principio_ativo", "criado_por")
+            .filter(paciente_id=paciente.id, ativo=True)
+            .order_by("-criado_em", "-id")
+        )
+        medicamentos = (
+            PacienteMedicamentoUso.objects.select_related("criado_por")
+            .filter(paciente_id=paciente.id, ativo=True)
+            .order_by("-criado_em", "-id")
+        )
+        ultimo_por_tipo = {}
+        for tipo in TipoHistoricoSaude.values:
+            reg = (
+                PacienteHistoricoSaude.objects.select_related("criado_por")
+                .filter(paciente_id=paciente.id, tipo=tipo)
+                .order_by("-criado_em", "-id")
+                .first()
+            )
+            ultimo_por_tipo[tipo] = PacienteHistoricoSaudeSerializer(reg).data if reg else None
+
+        return {
+            "paciente_id": paciente.id,
+            "nega_alergias": bool(paciente.nega_alergias),
+            "alergias": PacienteAlergiaSerializer(alergias, many=True).data,
+            "medicamentos_uso": PacienteMedicamentoUsoSerializer(medicamentos, many=True).data,
+            "condicoes_pre_existentes": ultimo_por_tipo[TipoHistoricoSaude.CONDICAO_PRE_EXISTENTE],
+            "antecedentes_familiares": ultimo_por_tipo[TipoHistoricoSaude.ANTECEDENTE_FAMILIAR],
+            "vulnerabilidades": ultimo_por_tipo[TipoHistoricoSaude.VULNERABILIDADE],
+            "vacinas": ultimo_por_tipo[TipoHistoricoSaude.VACINA],
+        }
+
+    @action(detail=True, methods=["get"], url_path="historico-saude")
+    def historico_saude(self, request, pk=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        return Response(self._resumo_historico_saude(paciente))
+
+    @action(detail=True, methods=["get"], url_path="historico-saude/versoes")
+    def historico_saude_versoes(self, request, pk=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        tipo = (request.query_params.get("tipo") or "").strip().upper()
+        if tipo == "ALERGIA":
+            qs = PacienteAlergia.objects.select_related("principio_ativo", "criado_por").filter(paciente_id=paciente.id)
+            return Response(PacienteAlergiaSerializer(qs, many=True).data)
+        if tipo == "MEDICAMENTO_USO":
+            qs = PacienteMedicamentoUso.objects.select_related("criado_por").filter(paciente_id=paciente.id)
+            return Response(PacienteMedicamentoUsoSerializer(qs, many=True).data)
+        if tipo not in TipoHistoricoSaude.values:
+            raise ValidationError({"tipo": "Tipo de histórico de saúde inválido."})
+        qs = PacienteHistoricoSaude.objects.select_related("criado_por").filter(paciente_id=paciente.id, tipo=tipo)
+        return Response(PacienteHistoricoSaudeSerializer(qs, many=True).data)
+
+    @action(detail=True, methods=["post"], url_path="historico-saude/checklist")
+    def historico_saude_checklist(self, request, pk=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        tipo = (request.data.get("tipo") or "").strip().upper()
+        if tipo not in TipoHistoricoSaude.values:
+            raise ValidationError({"tipo": "Tipo de histórico inválido."})
+        itens = request.data.get("itens") or []
+        if not isinstance(itens, list):
+            raise ValidationError({"itens": "Deve ser uma lista."})
+        itens_limpos = [str(i).strip() for i in itens if str(i).strip()]
+        outros = (request.data.get("outros") or "").strip() or None
+        PacienteHistoricoSaude.objects.create(
+            paciente=paciente,
+            tipo=tipo,
+            itens=itens_limpos,
+            outros=outros,
+            criado_por=request.user,
+        )
+        return Response(self._resumo_historico_saude(paciente), status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="historico-saude/alergias")
+    @transaction.atomic
+    def historico_saude_alergias(self, request, pk=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        nega_alergias = request.data.get("nega_alergias")
+        itens = request.data.get("itens") or []
+
+        if nega_alergias is True:
+            paciente.nega_alergias = True
+            paciente.save(update_fields=["nega_alergias", "atualizado_em"])
+            PacienteAlergia.objects.filter(paciente_id=paciente.id, ativo=True).update(ativo=False)
+            return Response(self._resumo_historico_saude(paciente), status=status.HTTP_200_OK)
+
+        if not isinstance(itens, list) or not itens:
+            if nega_alergias is False:
+                paciente.nega_alergias = False
+                paciente.save(update_fields=["nega_alergias", "atualizado_em"])
+                return Response(self._resumo_historico_saude(paciente), status=status.HTTP_200_OK)
+            raise ValidationError({"itens": "Informe ao menos uma alergia ou marque que o paciente nega alergias."})
+
+        paciente.nega_alergias = False
+        paciente.save(update_fields=["nega_alergias", "atualizado_em"])
+
+        for item in itens:
+            categoria = str(item.get("categoria") or CategoriaAlergia.MEDICAMENTO).strip().upper()
+            if categoria not in CategoriaAlergia.values:
+                categoria = CategoriaAlergia.MEDICAMENTO
+            gravidade = str(item.get("gravidade") or GravidadeAlergia.LEVE).strip().upper()
+            if gravidade not in GravidadeAlergia.values:
+                gravidade = GravidadeAlergia.LEVE
+            principio_ativo_id = item.get("principio_ativo_id") or None
+            descricao = str(item.get("descricao") or "").strip()
+            if not descricao and principio_ativo_id:
+                from apps.estoque.models import PrincipioAtivo
+
+                pa = PrincipioAtivo.objects.filter(id=int(principio_ativo_id)).first()
+                descricao = pa.nome if pa else ""
+            if not descricao:
+                raise ValidationError({"descricao": "Informe o princípio ativo ou descrição da alergia."})
+            PacienteAlergia.objects.create(
+                paciente=paciente,
+                categoria=categoria,
+                principio_ativo_id=int(principio_ativo_id) if principio_ativo_id else None,
+                descricao=descricao,
+                gravidade=gravidade,
+                reacao=(item.get("reacao") or "").strip() or None,
+                observacoes=(item.get("observacoes") or "").strip() or None,
+                ativo=True,
+                criado_por=request.user,
+            )
+
+        return Response(self._resumo_historico_saude(paciente), status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["delete"], url_path=r"historico-saude/alergias/(?P<item_id>\d+)")
+    def historico_saude_alergia_remover(self, request, pk=None, item_id=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        alergia = get_object_or_404(PacienteAlergia, pk=item_id, paciente_id=paciente.id)
+        alergia.ativo = False
+        alergia.save(update_fields=["ativo", "atualizado_em"])
+        return Response(self._resumo_historico_saude(paciente))
+
+    @action(detail=True, methods=["post"], url_path="historico-saude/medicamentos-uso")
+    @transaction.atomic
+    def historico_saude_medicamentos(self, request, pk=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        itens = request.data.get("itens") or []
+        if not isinstance(itens, list) or not itens:
+            raise ValidationError({"itens": "Informe ao menos um medicamento em uso."})
+
+        for item in itens:
+            nome = str(item.get("nome") or "").strip()
+            if not nome:
+                raise ValidationError({"nome": "Informe o nome do medicamento."})
+            PacienteMedicamentoUso.objects.create(
+                paciente=paciente,
+                nome=nome,
+                dose=str(item.get("dose") or "").strip() or None,
+                unidade=str(item.get("unidade") or "").strip() or None,
+                via=str(item.get("via") or "").strip() or None,
+                intervalo=str(item.get("intervalo") or "").strip() or None,
+                ativo=True,
+                criado_por=request.user,
+            )
+
+        return Response(self._resumo_historico_saude(paciente), status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["delete"], url_path=r"historico-saude/medicamentos-uso/(?P<item_id>\d+)")
+    def historico_saude_medicamento_remover(self, request, pk=None, item_id=None):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        med = get_object_or_404(PacienteMedicamentoUso, pk=item_id, paciente_id=paciente.id)
+        med.ativo = False
+        med.save(update_fields=["ativo", "atualizado_em"])
+        return Response(self._resumo_historico_saude(paciente))
 
     @action(detail=True, methods=["get"], url_path="pacotes-ativos")
     def pacotes_ativos(self, request, pk=None):
@@ -1069,12 +1267,13 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_permissions(self):
+        if self.action == "partial_update":
+            return [require_any_permission("atendimento:atualizar", "atendimento:triagem:pagina")()]
         action_map = {
             "list": "atendimento:ler",
             "retrieve": "atendimento:ler",
             "por_agendamento": "atendimento:ler",
             "create": "atendimento:criar",
-            "partial_update": "atendimento:atualizar",
             "atualizar_status": "atendimento:atualizar_status",
         }
         return [require_permission(action_map.get(self.action, "atendimento:ler"))()]
@@ -1095,7 +1294,21 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         if profissional_id:
             qs = qs.filter(profissional_id=int(profissional_id))
         if status_param:
-            qs = qs.filter(status__in=[s.strip() for s in status_param.split(",") if s.strip()])
+            statuses = [s.strip() for s in status_param.split(",") if s.strip()]
+            qs = qs.filter(status__in=statuses)
+            if StatusAtendimento.AGUARDANDO_ATENDIMENTO in statuses:
+                qs = qs.annotate(
+                    risco_ordem=Case(
+                        When(classificacao_risco=ClassificacaoRisco.EMERGENCIA, then=1),
+                        When(classificacao_risco=ClassificacaoRisco.MUITO_URGENTE, then=2),
+                        When(classificacao_risco=ClassificacaoRisco.URGENTE, then=3),
+                        When(classificacao_risco=ClassificacaoRisco.POUCO_URGENTE, then=4),
+                        When(classificacao_risco=ClassificacaoRisco.NAO_URGENTE, then=5),
+                        When(classificacao_risco=ClassificacaoRisco.FLUXO_BRANCO, then=6),
+                        default=7,
+                        output_field=IntegerField(),
+                    )
+                ).order_by("risco_ordem", "criado_em", "id")
         if num_ficha:
             qs = qs.filter(num_ficha=int(num_ficha))
         return qs
@@ -1203,11 +1416,30 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
             data.setdefault("data_inicio_triagem", agora)
         elif novo_status == StatusAtendimento.TRIAGEM_FINALIZADA:
             data.setdefault("data_termino_triagem", agora)
+        elif novo_status == StatusAtendimento.AGUARDANDO_ATENDIMENTO and atendimento.status in {
+            StatusAtendimento.AGUARDANDO_TRIAGEM,
+            StatusAtendimento.EM_TRIAGEM,
+        }:
+            data.setdefault("data_termino_triagem", agora)
         elif novo_status == StatusAtendimento.EM_ATENDIMENTO:
             data.setdefault("data_inicio", agora)
         elif novo_status == StatusAtendimento.ATENDIMENTO_FINALIZADO:
             if not data.get("data_termino") and not atendimento.data_termino:
                 data["data_termino"] = agora
+
+        # Cálculos automáticos de Triagem (PA / PAM / Glasgow)
+        pas = data.get("pressao_sistolica", atendimento.pressao_sistolica)
+        pad = data.get("pressao_diastolica", atendimento.pressao_diastolica)
+        if pas is not None and pad is not None:
+            data["pam"] = round((float(pas) + 2.0 * float(pad)) / 3.0, 1)
+            if not data.get("pressao_arterial"):
+                data["pressao_arterial"] = f"{pas}/{pad}"
+
+        g_oc = data.get("glasgow_ocular", atendimento.glasgow_ocular)
+        g_vb = data.get("glasgow_verbal", atendimento.glasgow_verbal)
+        g_mt = data.get("glasgow_motora", atendimento.glasgow_motora)
+        if g_oc is not None and g_vb is not None and g_mt is not None:
+            data["glasgow_total"] = int(g_oc) + int(g_vb) + int(g_mt)
 
         if "cid_id" in data:
             atendimento.cid = get_object_or_404(CID, pk=data.pop("cid_id")) if data["cid_id"] else None

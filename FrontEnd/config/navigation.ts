@@ -197,6 +197,7 @@ export const navigationGroups: NavigationGroup[] = [
         icon: 'lucide:pill',
         items: [
           { name: 'Grupo Farmacológico', icon: 'lucide:pill', path: '/grupos-farmacologicos', requiredPermission: 'grupo_farmacologico:pagina' },
+          { name: 'Princípios Ativos', icon: 'lucide:atom', path: '/principios-ativos', requiredPermission: 'medicamento:pagina' },
           { name: 'Formas Farmacêuticas', icon: 'lucide:tablets', path: '/formas-farmaceuticas', requiredPermission: 'medicamento:pagina' },
           { name: 'Medicamentos', icon: 'lucide:pill', path: '/medicamentos', requiredPermission: 'medicamento:pagina' },
         ],
