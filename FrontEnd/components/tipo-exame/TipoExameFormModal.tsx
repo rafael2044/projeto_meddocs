@@ -301,10 +301,10 @@ export function TipoExameFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="material-symbols:radiology-outline" width={24} height={24} />
@@ -328,11 +328,11 @@ export function TipoExameFormModal({
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
                   </Badge>
                 )}
@@ -384,8 +384,8 @@ export function TipoExameFormModal({
                       w={6}
                       h={6}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       fontSize="xs"
                       fontWeight="bold"
                       align="center"
@@ -412,8 +412,8 @@ export function TipoExameFormModal({
                       px={2}
                       py={0.5}
                       rounded="md"
-                      bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                     >
                       #{tipoEditando.id}
                     </Badge>
@@ -481,7 +481,7 @@ export function TipoExameFormModal({
                         bg={{ base: 'white', _dark: 'slate.800' }}
                         color="fg.primary"
                         _placeholder={{ color: 'fg.muted' }}
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </Box>
@@ -521,7 +521,7 @@ export function TipoExameFormModal({
                         color="fg.primary"
                         resize="none"
                         _placeholder={{ color: 'fg.muted' }}
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </Box>
@@ -557,10 +557,10 @@ export function TipoExameFormModal({
                         rounded="xl"
                         fontWeight="semibold"
                         fontSize="sm"
-                        bg="blue.600"
+                        bg="brand.600"
                         color="white"
                         shadow="md"
-                        _hover={{ bg: 'blue.700' }}
+                        _hover={{ bg: 'brand.700' }}
                         _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                       >
                         <HStack gap={2}>
@@ -602,8 +602,8 @@ export function TipoExameFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -655,7 +655,7 @@ export function TipoExameFormModal({
                       rounded="xl"
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -702,7 +702,7 @@ export function TipoExameFormModal({
                     }} size="sm" w={{ base: 'full', sm: 'auto' }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger px={3} pr={8} py={2} h="auto" fontSize="xs" fontWeight="semibold" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" rounded="xl" color="fg.secondary" cursor="pointer" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+                        <Select.Trigger px={3} pr={8} py={2} h="auto" fontSize="xs" fontWeight="semibold" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" rounded="xl" color="fg.secondary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
                           <Select.ValueText placeholder='Selecione...' truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -773,8 +773,8 @@ export function TipoExameFormModal({
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -829,7 +829,7 @@ export function TipoExameFormModal({
                             variant="ghost"
                             rounded="lg"
                             color="fg.muted"
-                            _hover={{ color: { base: 'blue.600', _dark: 'blue.400' }, bg: 'bg.surface' }}
+                            _hover={{ color: { base: 'brand.600', _dark: 'brand.400' }, bg: 'bg.surface' }}
                             onClick={() => setTipoParaExames(tipo)}
                           >
                             <Icon icon="lucide:list" width={16} height={16} />
@@ -843,7 +843,7 @@ export function TipoExameFormModal({
                               variant="ghost"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{ color: { base: 'blue.600', _dark: 'blue.400' }, bg: 'bg.surface' }}
+                              _hover={{ color: { base: 'brand.600', _dark: 'brand.400' }, bg: 'bg.surface' }}
                               onClick={() => handleEditarClick(tipo)}
                             >
                               <Icon icon="lucide:pencil" width={16} height={16} />
@@ -937,13 +937,13 @@ export function TipoExameFormModal({
               px={5}
               py={2.5}
               h="auto"
-              bg="blue.600"
+              bg="brand.600"
               color="white"
               rounded="xl"
               fontWeight="semibold"
               fontSize="sm"
               shadow="md"
-              _hover={{ bg: 'blue.700' }}
+              _hover={{ bg: 'brand.700' }}
               _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
             >
               <HStack gap={2}>

@@ -121,9 +121,9 @@ export function LaudoExameModal({ isOpen, onClose, onSuccess, fichaExameId, laud
           <Flex align="center" gap="3">
             <Flex
               p="2"
-              bg="blue.100"
-              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-              color="blue.600"
+              bg="brand.100"
+              _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+              color="brand.600"
               rounded="lg"
               align="center"
               justify="center"
@@ -242,7 +242,7 @@ export function LaudoExameModal({ isOpen, onClose, onSuccess, fichaExameId, laud
                   resize="vertical"
                   fontFamily="mono"
                   _focus={{
-                    borderColor: 'blue.500',
+                    borderColor: 'brand.500',
                     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                   }}
                 />
@@ -281,7 +281,7 @@ export function LaudoExameModal({ isOpen, onClose, onSuccess, fichaExameId, laud
             type="submit"
             form="laudo-form"
             disabled={loading || !meuPerfil?.profissional_id}
-            colorPalette="blue"
+            colorPalette="brand"
             rounded="xl"
             px="8"
             py="2.5"

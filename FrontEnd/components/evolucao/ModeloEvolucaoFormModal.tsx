@@ -122,10 +122,10 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="fluent:document-text-link-24-regular" width={20} height={20} />
@@ -173,8 +173,8 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -221,7 +221,7 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                           bg="bg.surface"
                           borderColor="border.subtle"
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                         />
                       </Box>
                     </Box>
@@ -248,7 +248,7 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                             <Select.Root collection={_col1} value={String((conselhoId) ?? '') !== '' ? [String(conselhoId)] : []} onValueChange={(details) => setConselhoId((details.value[0] ?? ''))} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-required="true" pl={10} pr={8} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+                                <Select.Trigger aria-required="true" pl={10} pr={8} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
                                   <Select.ValueText placeholder="Selecione o conselho..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -289,8 +289,8 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -325,7 +325,7 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                       bg="bg.surface"
                       borderColor="border.subtle"
                       color="fg.primary"
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
                 </Stack>
@@ -362,7 +362,7 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
           <Button
             type="submit"
             form="modelo-evolucao-form"
-            colorPalette="blue"
+            colorPalette="brand"
             size="sm"
             px={5}
             rounded="xl"

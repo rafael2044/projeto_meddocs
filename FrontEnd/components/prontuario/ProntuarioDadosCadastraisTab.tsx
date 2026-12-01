@@ -105,7 +105,7 @@ export function ProntuarioDadosCadastraisTab({
         {abas.length > 0 && (
           <Box as="section">
             <HStack gap={2} mb={3}>
-              <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+              <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                 <Icon icon="lucide:activity" width={16} height={16} />
               </Box>
               <Heading
@@ -139,8 +139,8 @@ export function ProntuarioDadosCadastraisTab({
                   cursor="pointer"
                   transition="all 0.15s"
                   _hover={{
-                    borderColor: { base: 'blue.300', _dark: 'blue.700' },
-                    bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' },
+                    borderColor: { base: 'brand.300', _dark: 'brand.700' },
+                    bg: { base: 'brand.50', _dark: 'brand.950/40' },
                   }}
                 >
                   <Flex w="full" align="center" justify="space-between" gap={2}>
@@ -148,8 +148,8 @@ export function ProntuarioDadosCadastraisTab({
                       w={8}
                       h={8}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -164,12 +164,12 @@ export function ProntuarioDadosCadastraisTab({
                       fontWeight="bold"
                       bg={
                         aba.total > 0
-                          ? { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }
+                          ? { base: 'brand.100', _dark: 'brand.950/60' }
                           : 'bg.surface'
                       }
                       color={
                         aba.total > 0
-                          ? { base: 'blue.700', _dark: 'blue.300' }
+                          ? { base: 'brand.700', _dark: 'brand.300' }
                           : 'fg.muted'
                       }
                     >
@@ -200,7 +200,7 @@ export function ProntuarioDadosCadastraisTab({
               >
                 <Stack gap={4}>
                   <HStack gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                       <Icon icon="lucide:shield-check" width={16} height={16} />
                     </Box>
                     <Heading
@@ -245,8 +245,8 @@ export function ProntuarioDadosCadastraisTab({
                           color="fg.muted"
                           rounded="lg"
                           _hover={{
-                            color: 'blue.600',
-                            bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' },
+                            color: 'brand.600',
+                            bg: { base: 'brand.50', _dark: 'brand.950/60' },
                           }}
                         >
                           <Icon icon="lucide:copy" width={15} height={15} />
@@ -283,8 +283,8 @@ export function ProntuarioDadosCadastraisTab({
                           color="fg.muted"
                           rounded="lg"
                           _hover={{
-                            color: 'blue.600',
-                            bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' },
+                            color: 'brand.600',
+                            bg: { base: 'brand.50', _dark: 'brand.950/60' },
                           }}
                         >
                           <Icon icon="lucide:copy" width={15} height={15} />
@@ -406,7 +406,7 @@ export function ProntuarioDadosCadastraisTab({
               >
                 <Stack gap={3.5}>
                   <HStack gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                       <Icon icon="lucide:phone-call" width={16} height={16} />
                     </Box>
                     <Heading
@@ -422,19 +422,19 @@ export function ProntuarioDadosCadastraisTab({
                   </HStack>
 
                   <Box
-                    bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                    bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
                     p={3.5}
                     rounded="xl"
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                   >
-                    <Text fontSize="2xs" fontWeight="semibold" color="blue.500" textTransform="uppercase">
+                    <Text fontSize="2xs" fontWeight="semibold" color="brand.500" textTransform="uppercase">
                       Telefone Principal
                     </Text>
                     <HStack
                       fontSize="sm"
                       fontWeight="bold"
-                      color={{ base: 'blue.700', _dark: 'blue.300' }}
+                      color={{ base: 'brand.700', _dark: 'brand.300' }}
                       gap={2}
                       mt={1}
                     >
@@ -468,7 +468,7 @@ export function ProntuarioDadosCadastraisTab({
               >
                 <Stack gap={3.5}>
                   <HStack gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                       <Icon icon="lucide:users" width={16} height={16} />
                     </Box>
                     <Heading
@@ -514,7 +514,7 @@ export function ProntuarioDadosCadastraisTab({
               >
                 <Stack gap={2} fontSize="xs" color="fg.muted">
                   <HStack gap={2}>
-                    <Box color="blue.500" display="inline-flex">
+                    <Box color="brand.500" display="inline-flex">
                       <Icon icon="lucide:clock" width={14} height={14} />
                     </Box>
                     <Text>

@@ -133,8 +133,8 @@ export function ProntuarioRegistroDetalheModal({
               px={2}
               py={0.5}
               rounded="md"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-              color={{ base: 'blue.700', _dark: 'blue.300' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+              color={{ base: 'brand.700', _dark: 'brand.300' }}
             >
               {(registro.tipo || registro.status || 'EVOLUÇÃO').replaceAll('_', ' ')}
             </Badge>

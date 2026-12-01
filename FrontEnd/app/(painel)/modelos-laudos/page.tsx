@@ -43,87 +43,63 @@ export default function ModelosLaudosPage() {
   return (
     <ProtectedRoute permission="ficha_exame:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={4}>
-            <HStack gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:file-stack" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Templates de Laudo
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      textTransform="none"
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Modelos pré-preenchidos para laudos de exame
-                </Text>
-              </Box>
-            </HStack>
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Templates de Laudo
+              </Heading>
+              {!loading && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="xs"
+                  fontWeight="semibold"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Modelos pré-preenchidos para laudos de exame
+            </Text>
+          </Box>
 
-            <Can permission="ficha_exame:criar">
-              <Button
-                type="button"
-                onClick={() => {
-                  setModeloEditando(null);
-                  setIsModalOpen(true);
-                }}
-                px={4}
-                py={2.5}
-                h="auto"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                color="white"
-                rounded="xl"
-                fontWeight="semibold"
-                fontSize="xs"
-                shadow="sm"
-                flexShrink={0}
-              >
-                <HStack gap={2}>
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  <Text>Novo Template</Text>
-                </HStack>
-              </Button>
-            </Can>
-          </Flex>
-        </Box>
+          <Can permission="ficha_exame:criar">
+            <Button
+              type="button"
+              size="sm"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              h="38px"
+              px={4}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+              onClick={() => {
+                setModeloEditando(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={15} height={15} />
+              Novo Template
+            </Button>
+          </Can>
+        </Flex>
 
         {/* CARD DA TABELA */}
         <Flex
@@ -139,13 +115,15 @@ export default function ModelosLaudosPage() {
         >
           <Box flex="1" overflow="auto" w="full">
             {loading ? (
-              <TableSkeleton rows={8} cols={4} />
+              <Box p={4}>
+                <TableSkeleton rows={8} cols={4} />
+              </Box>
             ) : erro ? (
               <Box p={8} textAlign="center" fontSize="xs" fontWeight="semibold" color="rose.500">
                 {erro}
               </Box>
             ) : modelos.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
+              <Flex h="full" align="center" justify="center" p={8}>
                 <EmptyState
                   title="Nenhum template cadastrado"
                   description="Crie templates para pré-preencher os campos do laudo automaticamente."
@@ -153,33 +131,19 @@ export default function ModelosLaudosPage() {
                 />
               </Flex>
             ) : (
-              <Table.Root size="sm" w="full" variant="line">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(4px)"
-                >
+              <Table.Root size="sm" w="full" variant="line" interactive>
+                <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
                   <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w="25%">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w="25%">
                       Nome
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Tipo de Exame
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Descrição
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="right"
-                      w={28}
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
@@ -190,43 +154,32 @@ export default function ModelosLaudosPage() {
                       key={modelo.id}
                       borderBottomWidth="1px"
                       borderColor="border.subtle"
-                      opacity={!modelo.ativo ? 0.6 : 1}
-                      _hover={{ bg: { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                      opacity={!modelo.ativo ? 0.65 : 1}
+                      _hover={{ bg: 'bg.subtle' }}
                       transition="background 0.15s"
                     >
-                      <Table.Cell px={5} py={3.5} fontWeight="semibold" fontSize="sm" color="fg.primary" whiteSpace="nowrap">
+                      <Table.Cell px={5} py={3.5} fontWeight="semibold" fontSize="xs" color="fg.primary" whiteSpace="nowrap">
                         <HStack gap={2}>
                           <Text>{modelo.nome}</Text>
                           {!modelo.ativo && (
-                            <Badge
-                              display="inline-flex"
-                              alignItems="center"
-                              gap={1.5}
-                              px={2}
-                              py={0.5}
-                              fontSize="11px"
-                              fontWeight="semibold"
-                              rounded="full"
-                              borderWidth="1px"
-                              textTransform="none"
-                              bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
-                              color={{ base: 'rose.700', _dark: 'rose.300' }}
-                              borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                            >
-                              <Box w={1.5} h={1.5} rounded="full" bg="rose.500" />
+                            <Badge colorPalette="rose" variant="subtle" rounded="full" px={2} py={0.5} fontSize="2xs" fontWeight="semibold">
                               Inativo
                             </Badge>
                           )}
                         </HStack>
                       </Table.Cell>
-                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="sm" whiteSpace="nowrap">
-                        {modelo.tipo_exame?.nome || (
+                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="xs" whiteSpace="nowrap">
+                        {modelo.tipo_exame?.nome ? (
+                          <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
+                            {modelo.tipo_exame.nome}
+                          </Badge>
+                        ) : (
                           <Text as="span" color="fg.muted" fontStyle="italic" fontSize="xs">
                             Todos
                           </Text>
                         )}
                       </Table.Cell>
-                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="sm" whiteSpace="normal">
+                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="xs" whiteSpace="normal">
                         {modelo.descricao ? (
                           <Text lineClamp={2}>{modelo.descricao}</Text>
                         ) : (
@@ -242,20 +195,18 @@ export default function ModelosLaudosPage() {
                               type="button"
                               aria-label="Editar"
                               title="Editar"
-                              size="sm"
+                              size="xs"
                               variant="ghost"
-                              rounded="xl"
+                              rounded="lg"
                               color="fg.muted"
-                              _hover={{
-                                color: { base: 'amber.600', _dark: 'amber.400' },
-                                bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.2)' },
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
                               onClick={() => {
                                 setModeloEditando(modelo);
                                 setIsModalOpen(true);
                               }}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={15} height={15} />
                             </IconButton>
                           </Can>
                           <Can permission="ficha_exame:excluir">
@@ -263,17 +214,15 @@ export default function ModelosLaudosPage() {
                               type="button"
                               aria-label="Excluir"
                               title="Excluir"
-                              size="sm"
+                              size="xs"
                               variant="ghost"
-                              rounded="xl"
+                              rounded="lg"
                               color="fg.muted"
-                              _hover={{
-                                color: { base: 'rose.600', _dark: 'rose.400' },
-                                bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
                               onClick={() => setModeloParaExcluir(modelo)}
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={15} height={15} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -286,7 +235,7 @@ export default function ModelosLaudosPage() {
           </Box>
 
           {!loading && !erro && totalRegistros > 0 && (
-            <Box px={5} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -298,7 +247,6 @@ export default function ModelosLaudosPage() {
         </Flex>
       </Flex>
 
-      {/* MODAIS */}
       <ModeloLaudoFormModal
         isOpen={isModalOpen}
         onClose={() => {

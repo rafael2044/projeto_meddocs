@@ -13,6 +13,7 @@ import {
   SimpleGrid,
   Table,
   Text,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -24,7 +25,7 @@ import { useFilaExames } from './useFilaExames';
 import { StatusFichaExame } from '@/types/assistencial/fichaExame';
 
 const statusColorPalettes: Record<StatusFichaExame, string> = {
-  ABERTA: 'blue',
+  ABERTA: 'brand',
   EM_ANDAMENTO: 'amber',
   LAUDO_EMITIDO: 'purple',
   FINALIZADA: 'emerald',
@@ -44,36 +45,13 @@ type FiltroTipo = 'TODOS' | 'ABERTA' | 'EM_ANDAMENTO' | 'LAUDO_EMITIDO';
 const filtros: {
   label: string;
   value: FiltroTipo;
-  activeBg: string;
-  activeDarkBg?: string;
-  activeColor: string;
-  activeDarkColor?: string;
+  icon: string;
+  palette: string;
 }[] = [
-  {
-    label: 'Todos',
-    value: 'TODOS',
-    activeBg: 'bg.surface',
-    activeColor: 'blue.600',
-    activeDarkColor: 'blue.400',
-  },
-  {
-    label: 'Aguardando',
-    value: 'ABERTA',
-    activeBg: 'blue.600',
-    activeColor: 'white',
-  },
-  {
-    label: 'Em Andamento',
-    value: 'EM_ANDAMENTO',
-    activeBg: 'amber.500',
-    activeColor: 'white',
-  },
-  {
-    label: 'Laudo Emitido',
-    value: 'LAUDO_EMITIDO',
-    activeBg: 'purple.600',
-    activeColor: 'white',
-  },
+  { label: 'Todos', value: 'TODOS', icon: 'lucide:layers', palette: 'brand' },
+  { label: 'Aguardando', value: 'ABERTA', icon: 'lucide:clock', palette: 'brand' },
+  { label: 'Em Andamento', value: 'EM_ANDAMENTO', icon: 'lucide:activity', palette: 'amber' },
+  { label: 'Laudo Emitido', value: 'LAUDO_EMITIDO', icon: 'lucide:file-check-2', palette: 'purple' },
 ];
 
 export default function FilaExamesPage() {
@@ -82,259 +60,232 @@ export default function FilaExamesPage() {
     fichasFiltradas,
     loading,
     erro,
-    filtroTipo, setFiltroTipo,
-    filtroData, setFiltroData,
-    paginaAtual, setPaginaAtual,
+    filtroTipo,
+    setFiltroTipo,
+    filtroData,
+    setFiltroData,
+    paginaAtual,
+    setPaginaAtual,
     totalPaginas,
     totalRegistros,
     carregarFila,
-    iniciarExame
+    iniciarExame,
   } = useFilaExames();
 
   const [viewFichaId, setViewFichaId] = useState<number | null>(null);
 
   return (
-    <ProtectedRoute permission='ficha_exame:pagina'>
-      <Flex
-        direction="column"
-        h="calc(100vh - 5.5rem)"
-        minH="0"
-        gap="4"
-        color="fg.primary"
-      >
-        {/* TOPO: TÍTULO + FILTROS */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+    <ProtectedRoute permission="ficha_exame:pagina">
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH="0" gap="4" color="fg.primary">
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap="3"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', xl: 'row' }}
-            align={{ xl: 'center' }}
-            justify="space-between"
-            gap="4"
-          >
-            {/* Identidade da página */}
-            <Flex align="center" gap="3.5">
-              <Flex
-                w="12"
-                h="12"
-                rounded="2xl"
-                bg="blue.100"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                align="center"
-                justify="center"
-                color="blue.600"
-                flexShrink={0}
-              >
-                <Icon icon="ic:baseline-queue-play-next" width={28} height={28} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap="2.5" wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Fila de Exames
-                  </Heading>
-                  {!loading && !erro && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px="2.5"
-                      py="0.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                    >
-                      <Box w="1.5" h="1.5" rounded="full" bg="blue.600" _dark={{ bg: 'blue.400' }} />
-                      {totalRegistros} {totalRegistros === 1 ? 'ficha' : 'fichas'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Fichas aguardando realização de exame ou emissão de laudo
-                </Text>
-              </Box>
+          <Box>
+            <Flex align="center" gap="2.5" wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Fila de Exames
+              </Heading>
+              {!loading && !erro && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="full"
+                  px="2.5"
+                  py="0.5"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'ficha' : 'fichas'}
+                </Badge>
+              )}
             </Flex>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Fichas aguardando realização de exame ou emissão de laudo
+            </Text>
+          </Box>
 
-            {/* Controles */}
-            <Flex wrap="wrap" align="center" gap="2.5">
-              {/* Filtros de Status */}
-              <Flex
-                wrap="wrap"
-                align="center"
-                bg="bg.subtle"
-                p="1"
-                rounded="xl"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                flexShrink={0}
-                gap="0.5"
+          <Flex wrap="wrap" align="center" gap="2">
+            {/* Filtro Data */}
+            <Box position="relative">
+              <Box
+                position="absolute"
+                left="3"
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+                pointerEvents="none"
+                zIndex="1"
+                display="flex"
+                alignItems="center"
               >
-                {filtros.map(f => {
-                  const isActive = filtroTipo === f.value;
-                  return (
-                    <Button
-                      type="button"
-                      key={f.value}
-                      size="xs"
-                      variant="ghost"
-                      onClick={() => { setFiltroTipo(f.value); setPaginaAtual(1); }}
-                      px="3"
-                      py="1.5"
-                      h="auto"
-                      rounded="lg"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={isActive ? f.activeBg : 'transparent'}
-                      color={isActive ? f.activeColor : 'fg.muted'}
-                      shadow={isActive ? 'xs' : 'none'}
-                      _dark={
-                        isActive && f.activeDarkColor
-                          ? { color: f.activeDarkColor }
-                          : undefined
-                      }
-                      _hover={{
-                        bg: isActive ? f.activeBg : 'bg.muted',
-                        color: isActive ? f.activeColor : 'fg.primary',
-                      }}
-                    >
-                      {f.label}
-                    </Button>
-                  );
-                })}
-              </Flex>
-
-              {/* Toggle Grid / Lista */}
-              <Flex
-                align="center"
-                bg="bg.subtle"
-                p="1"
-                rounded="xl"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                flexShrink={0}
-                gap="0.5"
-              >
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => setViewMode('grid')}
-                  px="3"
-                  py="1.5"
-                  h="auto"
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={viewMode === 'grid' ? 'bg.surface' : 'transparent'}
-                  color={viewMode === 'grid' ? 'blue.600' : 'fg.muted'}
-                  _dark={{ color: viewMode === 'grid' ? 'blue.400' : 'fg.muted' }}
-                  shadow={viewMode === 'grid' ? 'xs' : 'none'}
-                  title="Visualização em Grade"
-                >
-                  <Icon icon="lucide:layout-grid" width={16} height={16} />
-                  <Box as="span" display={{ base: 'none', sm: 'inline' }}>Cards</Box>
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => setViewMode('list')}
-                  px="3"
-                  py="1.5"
-                  h="auto"
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={viewMode === 'list' ? 'bg.surface' : 'transparent'}
-                  color={viewMode === 'list' ? 'blue.600' : 'fg.muted'}
-                  _dark={{ color: viewMode === 'list' ? 'blue.400' : 'fg.muted' }}
-                  shadow={viewMode === 'list' ? 'xs' : 'none'}
-                  title="Visualização em Lista"
-                >
-                  <Icon icon="lucide:list" width={16} height={16} />
-                  <Box as="span" display={{ base: 'none', sm: 'inline' }}>Lista</Box>
-                </Button>
-              </Flex>
-
-              {/* Filtro Data */}
-              <Box position="relative" flex={{ base: '1', sm: 'initial' }}>
-                <Box
-                  position="absolute"
-                  left="3.5"
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="fg.muted"
-                  pointerEvents="none"
-                  zIndex="1"
-                  display="flex"
-                  alignItems="center"
-                >
-                  <Icon icon="lucide:calendar" width={16} height={16} />
-                </Box>
-                <Input
-                  type="date"
-                  value={filtroData}
-                  onChange={e => { setFiltroData(e.target.value); setPaginaAtual(1); }}
-                  w={{ base: 'full', sm: 'auto' }}
-                  pl="10"
-                  pr="3.5"
-                  py="2"
-                  h="auto"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  fontSize="sm"
-                  fontWeight="medium"
-                  color="fg.primary"
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
-                />
+                <Icon icon="lucide:calendar" width={14} height={14} />
               </Box>
+              <Input
+                type="date"
+                value={filtroData}
+                onChange={(e) => {
+                  setFiltroData(e.target.value);
+                  setPaginaAtual(1);
+                }}
+                w="auto"
+                pl="9"
+                pr="3"
+                h="38px"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="medium"
+                color="fg.primary"
+                _focus={{
+                  borderColor: 'brand.500',
+                  boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                }}
+              />
+            </Box>
 
-              {/* Atualizar */}
-              <IconButton
+            {/* Toggle Grid / Lista */}
+            <Flex
+              align="center"
+              bg="bg.subtle"
+              p="1"
+              rounded="xl"
+              borderWidth="1px"
+              borderColor="border.subtle"
+              flexShrink={0}
+              gap="0.5"
+            >
+              <Button
                 type="button"
-                aria-label="Atualizar lista"
-                title="Atualizar lista"
-                onClick={() => carregarFila()}
-                w="9"
-                h="9"
-                minW="9"
-                bg="bg.subtle"
-                color="fg.secondary"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                _hover={{ bg: 'bg.muted' }}
-                flexShrink={0}
+                size="xs"
+                variant="ghost"
+                onClick={() => setViewMode('grid')}
+                px="3"
+                h="30px"
+                rounded="lg"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                bg={viewMode === 'grid' ? 'bg.surface' : 'transparent'}
+                color={viewMode === 'grid' ? 'brand.600' : 'fg.muted'}
+                _dark={{ color: viewMode === 'grid' ? 'brand.400' : 'fg.muted' }}
+                shadow={viewMode === 'grid' ? 'xs' : 'none'}
+                title="Visualização em Grade"
               >
-                <Box
-                  display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
-                  css={loading ? { animation: 'spin 1s linear infinite' } : undefined}
-                >
-                  <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                </Box>
-              </IconButton>
+                <Icon icon="lucide:layout-grid" width={14} height={14} />
+                <Box as="span" display={{ base: 'none', sm: 'inline' }}>Cards</Box>
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                onClick={() => setViewMode('list')}
+                px="3"
+                h="30px"
+                rounded="lg"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                bg={viewMode === 'list' ? 'bg.surface' : 'transparent'}
+                color={viewMode === 'list' ? 'brand.600' : 'fg.muted'}
+                _dark={{ color: viewMode === 'list' ? 'brand.400' : 'fg.muted' }}
+                shadow={viewMode === 'list' ? 'xs' : 'none'}
+                title="Visualização em Lista"
+              >
+                <Icon icon="lucide:list" width={14} height={14} />
+                <Box as="span" display={{ base: 'none', sm: 'inline' }}>Lista</Box>
+              </Button>
             </Flex>
+
+            {/* Atualizar */}
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={() => carregarFila()}
+            >
+              <Box
+                display="inline-flex"
+                color={loading ? 'brand.600' : undefined}
+                css={loading ? { animation: 'spin 1s linear infinite' } : undefined}
+              >
+                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+              </Box>
+            </IconButton>
           </Flex>
-        </Box>
+        </Flex>
+
+        {/* FILTROS DE STATUS EM CARDS CLICÁVEIS */}
+        <SimpleGrid columns={{ base: 2, sm: 4 }} gap="3" flexShrink={0}>
+          {filtros.map((f) => {
+            const isActive = filtroTipo === f.value;
+            return (
+              <chakra.button
+                key={f.value}
+                type="button"
+                onClick={() => {
+                  setFiltroTipo(f.value);
+                  setPaginaAtual(1);
+                }}
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                gap="2.5"
+                px="4"
+                py="3"
+                rounded="2xl"
+                bg="bg.surface"
+                borderWidth="1px"
+                borderColor={isActive ? 'brand.500' : 'border.subtle'}
+                boxShadow={
+                  isActive
+                    ? '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)'
+                    : 'xs'
+                }
+                cursor="pointer"
+                transition="all 0.15s"
+                textAlign="left"
+                _hover={{ borderColor: isActive ? 'brand.500' : 'border.input' }}
+              >
+                <HStack gap="2.5" minW="0">
+                  <Flex
+                    w="7"
+                    h="7"
+                    rounded="lg"
+                    bg={{ base: `${f.palette}.50`, _dark: `${f.palette}.950/60` }}
+                    color={{ base: `${f.palette}.600`, _dark: `${f.palette}.400` }}
+                    align="center"
+                    justify="center"
+                    flexShrink={0}
+                  >
+                    <Icon icon={f.icon} width={15} height={15} />
+                  </Flex>
+                  <Text fontSize="xs" fontWeight="semibold" color={isActive ? 'fg.primary' : 'fg.secondary'} truncate>
+                    {f.label}
+                  </Text>
+                </HStack>
+                {isActive && (
+                  <Box w="2" h="2" rounded="full" bg="brand.500" flexShrink={0} />
+                )}
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
 
         {/* CARD PRINCIPAL DA FILA */}
         <Flex
@@ -359,14 +310,7 @@ export default function FilaExamesPage() {
                 <CardSkeleton />
               </SimpleGrid>
             ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p="8"
-                textAlign="center"
-              >
+              <Flex h="full" direction="column" align="center" justify="center" p="8" textAlign="center">
                 <Flex
                   w="12"
                   h="12"
@@ -400,7 +344,7 @@ export default function FilaExamesPage() {
                 {fichasFiltradas.map((ficha) => {
                   const dataObj = new Date(ficha.data_abertura);
                   const horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                  const nomePaciente = ficha.paciente?.nome || `Paciente ID: ${ficha.paciente_id}`;
+                  const nomePaciente = ficha.paciente?.nome || `Paciente #${ficha.paciente_id}`;
                   const iniciais = nomePaciente
                     .trim()
                     .split(' ')
@@ -416,86 +360,73 @@ export default function FilaExamesPage() {
                       borderWidth="1px"
                       borderColor="border.subtle"
                       rounded="2xl"
-                      p="5"
+                      p="4"
                       position="relative"
                       overflow="hidden"
                       direction="column"
                       justify="space-between"
                       gap="4"
-                      shadow="2xs"
                       transition="all 0.15s"
                       _hover={{
-                        borderColor: 'blue.300',
+                        borderColor: 'brand.300',
                         bg: 'bg.surface',
+                        shadow: 'xs',
                       }}
                     >
-                      <Box
-                        position="absolute"
-                        left="0"
-                        top="0"
-                        bottom="0"
-                        w="1"
-                        bg="blue.600"
-                        _dark={{ bg: 'blue.500' }}
-                      />
-
                       <Box>
-                        <Flex justify="space-between" align="flex-start" mb="4" gap="2">
+                        <Flex justify="space-between" align="center" mb="3.5" gap="2">
                           <Flex align="center" gap="1.5" wrap="wrap">
                             <Badge
-                              colorPalette="blue"
+                              colorPalette="brand"
                               variant="subtle"
-                              rounded="lg"
-                              px="2.5"
-                              py="1"
-                              fontSize="xs"
+                              rounded="full"
+                              px="2"
+                              py="0.5"
+                              fontSize="2xs"
                               fontWeight="semibold"
                               display="inline-flex"
                               alignItems="center"
-                              gap="1.5"
+                              gap="1"
                             >
-                              <Icon icon="lucide:clock" width={14} height={14} />
+                              <Icon icon="lucide:clock" width={12} height={12} />
                               {horaFormatada}
                             </Badge>
                             <Badge
                               colorPalette={statusColorPalettes[ficha.status]}
                               variant="subtle"
-                              rounded="lg"
+                              rounded="full"
                               px="2.5"
-                              py="1"
-                              fontSize="xs"
-                              fontWeight="medium"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
+                              py="0.5"
+                              fontSize="2xs"
+                              fontWeight="semibold"
                             >
                               {statusLabels[ficha.status]}
                             </Badge>
                           </Flex>
                           <Badge
-                            colorPalette="slate"
+                            colorPalette="gray"
                             variant="subtle"
                             rounded="md"
                             px="2"
                             py="0.5"
-                            fontSize="11px"
+                            fontSize="2xs"
                             fontWeight="semibold"
                             fontFamily="mono"
                             flexShrink={0}
                           >
-                            Ficha #{ficha.num_ficha}
+                            #{ficha.num_ficha}
                           </Badge>
                         </Flex>
 
                         <Flex align="flex-start" gap="3">
                           <Flex
-                            w="10"
-                            h="10"
+                            w="9"
+                            h="9"
                             rounded="xl"
-                            bg="blue.100"
-                            _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.700', _dark: 'brand.300' }}
                             align="center"
                             justify="center"
-                            color="blue.600"
                             fontWeight="bold"
                             fontSize="xs"
                             flexShrink={0}
@@ -503,17 +434,10 @@ export default function FilaExamesPage() {
                             {iniciais || 'P'}
                           </Flex>
                           <Box minW="0" flex="1">
-                            <Text
-                              as="h3"
-                              fontSize="sm"
-                              fontWeight="semibold"
-                              color="fg.primary"
-                              truncate
-                              title={nomePaciente}
-                            >
+                            <Text as="h3" fontSize="sm" fontWeight="semibold" color="fg.primary" truncate title={nomePaciente}>
                               {nomePaciente}
                             </Text>
-                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mt="1" truncate>
+                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mt="0.5" truncate>
                               {ficha.tipo_exame?.nome || '-'} &bull; {ficha.exame?.nome || '-'}
                             </Text>
                             <Text fontSize="xs" color="fg.muted" mt="0.5" truncate>
@@ -524,19 +448,23 @@ export default function FilaExamesPage() {
                       </Box>
 
                       <HStack gap="2">
-                        <Can permission='ficha_exame:status'>
+                        <Can permission="ficha_exame:status">
                           {(ficha.status === 'ABERTA' || ficha.status === 'EM_ANDAMENTO' || ficha.status === 'LAUDO_EMITIDO') && (
                             <Button
                               type="button"
                               flex="1"
-                              colorPalette="blue"
+                              size="sm"
+                              colorPalette="brand"
+                              bg="brand.600"
+                              color="white"
+                              h="36px"
+                              px="3.5"
                               rounded="xl"
-                              px="4"
-                              py="2.5"
-                              h="auto"
                               fontSize="xs"
                               fontWeight="semibold"
                               shadow="xs"
+                              cursor="pointer"
+                              _hover={{ bg: 'brand.700' }}
                               onClick={() => iniciarExame(ficha)}
                             >
                               <Icon
@@ -544,27 +472,32 @@ export default function FilaExamesPage() {
                                 width={14}
                                 height={14}
                               />
-                              {ficha.status === 'ABERTA' ? 'Iniciar Exame' : ficha.status === 'LAUDO_EMITIDO' ? 'Finalizar Ficha' : 'Continuar Exame'}
+                              {ficha.status === 'ABERTA'
+                                ? 'Iniciar Exame'
+                                : ficha.status === 'LAUDO_EMITIDO'
+                                  ? 'Finalizar Ficha'
+                                  : 'Continuar Exame'}
                             </Button>
                           )}
                         </Can>
                         <Button
                           type="button"
+                          size="sm"
                           variant="outline"
                           bg="bg.surface"
                           color="fg.secondary"
                           borderColor="border.subtle"
+                          h="36px"
+                          px="3"
                           rounded="xl"
-                          px="3.5"
-                          py="2.5"
-                          h="auto"
                           fontSize="xs"
                           fontWeight="semibold"
-                          _hover={{ bg: 'bg.muted' }}
+                          cursor="pointer"
+                          _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                           onClick={() => setViewFichaId(ficha.id)}
                           title="Ver Ficha"
                         >
-                          <Icon icon="lucide:eye" width={16} height={16} />
+                          <Icon icon="lucide:eye" width={14} height={14} />
                           Ficha
                         </Button>
                       </HStack>
@@ -584,16 +517,16 @@ export default function FilaExamesPage() {
                   borderColor="border.subtle"
                 >
                   <Table.Row bg="transparent">
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Paciente
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Horário / Status
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Exame / Profissional
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
@@ -602,7 +535,7 @@ export default function FilaExamesPage() {
                   {fichasFiltradas.map((ficha) => {
                     const dataObj = new Date(ficha.data_abertura);
                     const horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    const nomePaciente = ficha.paciente?.nome || `Paciente ID: ${ficha.paciente_id}`;
+                    const nomePaciente = ficha.paciente?.nome || `Paciente #${ficha.paciente_id}`;
                     const iniciais = nomePaciente
                       .trim()
                       .split(' ')
@@ -620,16 +553,15 @@ export default function FilaExamesPage() {
                         transition="background 0.15s"
                       >
                         <Table.Cell px="5" py="3.5">
-                          <HStack gap="3.5">
+                          <HStack gap="3">
                             <Flex
-                              w="10"
-                              h="10"
-                              bg="blue.100"
-                              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                              rounded="xl"
+                              w="9"
+                              h="9"
+                              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
+                              rounded="lg"
                               align="center"
                               justify="center"
-                              color="blue.600"
                               fontWeight="bold"
                               fontSize="xs"
                               flexShrink={0}
@@ -637,33 +569,31 @@ export default function FilaExamesPage() {
                               {iniciais || 'P'}
                             </Flex>
                             <Box minW="0">
-                              <Text fontWeight="semibold" color="fg.primary" fontSize="sm" truncate>
+                              <Text fontWeight="semibold" color="fg.primary" fontSize="xs" truncate>
                                 {nomePaciente}
                               </Text>
-                              <Text fontSize="xs" color="fg.muted" mt="0.5" fontFamily="mono">
+                              <Text fontSize="2xs" color="fg.muted" mt="0.5" fontFamily="mono">
                                 Ficha #{ficha.num_ficha}
                               </Text>
                             </Box>
                           </HStack>
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5">
-                          <Flex align="center" gap="2.5" wrap="wrap">
-                            <HStack gap="1.5" fontSize="sm" fontWeight="medium" color="fg.secondary">
-                              <Box color="blue.600" _dark={{ color: 'blue.400' }} display="inline-flex">
-                                <Icon icon="lucide:clock" width={14} height={14} />
+                          <Flex align="center" gap="2" wrap="wrap">
+                            <HStack gap="1" fontSize="xs" fontWeight="medium" color="fg.secondary" fontVariantNumeric="tabular-nums">
+                              <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+                                <Icon icon="lucide:clock" width={13} height={13} />
                               </Box>
                               <Text>{horaFormatada}</Text>
                             </HStack>
                             <Badge
                               colorPalette={statusColorPalettes[ficha.status]}
                               variant="subtle"
-                              rounded="md"
+                              rounded="full"
                               px="2.5"
                               py="0.5"
-                              fontSize="xs"
-                              fontWeight="medium"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
+                              fontSize="2xs"
+                              fontWeight="semibold"
                             >
                               {statusLabels[ficha.status]}
                             </Badge>
@@ -671,53 +601,57 @@ export default function FilaExamesPage() {
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5">
                           <Flex direction="column">
-                            <Text fontSize="sm" fontWeight="medium" color="fg.primary">
+                            <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
                               {ficha.tipo_exame?.nome || '-'} &bull; {ficha.exame?.nome || '-'}
                             </Text>
-                            <Text fontSize="xs" color="fg.muted" mt="0.5">
+                            <Text fontSize="2xs" color="fg.muted" mt="0.5">
                               Dr(a). {ficha.profissional?.nome || '-'}
                             </Text>
                           </Flex>
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5" textAlign="right">
-                          <HStack justify="flex-end" gap="2">
-                            <IconButton
-                              type="button"
-                              aria-label="Ver Ficha"
-                              title="Ver Ficha"
-                              size="sm"
-                              variant="ghost"
-                              color="fg.muted"
-                              _hover={{ color: 'blue.600', bg: 'blue.50', _dark: { color: 'blue.400', bg: 'blue.950/40' } }}
-                              rounded="lg"
-                              onClick={() => setViewFichaId(ficha.id)}
-                            >
-                              <Icon icon="lucide:eye" width={16} height={16} />
-                            </IconButton>
-                            <Can permission='ficha_exame:status'>
+                          <HStack justify="flex-end" gap="1.5">
+                            <Can permission="ficha_exame:status">
                               {(ficha.status === 'ABERTA' || ficha.status === 'EM_ANDAMENTO' || ficha.status === 'LAUDO_EMITIDO') && (
                                 <Button
                                   type="button"
                                   size="xs"
-                                  colorPalette="blue"
-                                  rounded="xl"
-                                  px="3.5"
-                                  py="2"
-                                  h="auto"
+                                  variant="subtle"
+                                  colorPalette="brand"
+                                  rounded="lg"
+                                  px="2.5"
                                   fontSize="xs"
                                   fontWeight="semibold"
-                                  shadow="xs"
+                                  cursor="pointer"
                                   onClick={() => iniciarExame(ficha)}
                                 >
                                   <Icon
                                     icon={ficha.status === 'LAUDO_EMITIDO' ? 'lucide:check-circle' : 'lucide:play'}
-                                    width={14}
-                                    height={14}
+                                    width={13}
+                                    height={13}
                                   />
-                                  {ficha.status === 'ABERTA' ? 'Iniciar' : ficha.status === 'LAUDO_EMITIDO' ? 'Finalizar' : 'Continuar'}
+                                  {ficha.status === 'ABERTA'
+                                    ? 'Iniciar'
+                                    : ficha.status === 'LAUDO_EMITIDO'
+                                      ? 'Finalizar'
+                                      : 'Continuar'}
                                 </Button>
                               )}
                             </Can>
+                            <IconButton
+                              type="button"
+                              aria-label="Ver Ficha"
+                              title="Ver Ficha"
+                              size="xs"
+                              variant="ghost"
+                              rounded="lg"
+                              color="fg.muted"
+                              cursor="pointer"
+                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
+                              onClick={() => setViewFichaId(ficha.id)}
+                            >
+                              <Icon icon="lucide:eye" width={15} height={15} />
+                            </IconButton>
                           </HStack>
                         </Table.Cell>
                       </Table.Row>
@@ -732,7 +666,7 @@ export default function FilaExamesPage() {
           {!loading && !erro && (
             <Box
               px="5"
-              py="3.5"
+              py="3"
               bg="bg.subtle"
               borderTopWidth="1px"
               borderColor="border.subtle"
@@ -750,7 +684,6 @@ export default function FilaExamesPage() {
         </Flex>
       </Flex>
 
-      {/* Modal de Visualização/Impressão da Ficha */}
       <FichaExameViewModal
         isOpen={!!viewFichaId}
         onClose={() => setViewFichaId(null)}

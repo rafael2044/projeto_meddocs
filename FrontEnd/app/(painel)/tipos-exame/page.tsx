@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Badge,
   Box,
@@ -59,6 +59,18 @@ export default function TiposExamePage() {
 
   const [tipoParaExames, setTipoParaExames] = useState<TipoExame | null>(null);
 
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: 'true', label: 'Status: Ativos' },
+          { value: 'false', label: 'Status: Inativos' },
+          { value: 'all', label: 'Status: Todos' },
+        ],
+      }),
+    []
+  );
+
   const limparBusca = () => {
     setBuscaInput('');
     setPaginaAtual(1);
@@ -68,275 +80,84 @@ export default function TiposExamePage() {
   return (
     <ProtectedRoute permission="tipo_exame:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* Card de Cabeçalho e Filtros */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ base: 'flex-start', lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="material-symbols:radiology-outline" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Tipos de Exame
-                  </Heading>
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    textTransform="none"
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'Tipo de Exame' : 'Tipos de Exames'}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie as categorias e classificações de exames laboratoriais e clínicos
-                </Text>
-              </Box>
-            </HStack>
-
-            <Flex wrap="wrap" align="center" gap={2.5} w={{ base: 'full', lg: 'auto' }} justify="flex-end">
-              <Can permission="tipo_exame:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setTipoExameEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:plus" width={16} height={16} />
-                    <Text>Novo Tipo de Exame</Text>
-                  </HStack>
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
-
-          {/* Barra de Busca e Filtros */}
-          <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            direction={{ base: 'column', sm: 'row' }}
-            gap={3}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-          >
-            <Box as="form" onSubmit={handleBusca} position="relative" flex="1" maxW="xl" display="flex" alignItems="center" gap={2}>
-              <Box position="relative" flex="1">
-                <Flex
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Flex>
-                <Input
-                  type="text"
-                  placeholder="Buscar por nome ou descrição do tipo de exame..."
-                  value={buscaInput}
-                  onChange={(e) => setBuscaInput(e.target.value)}
-                  w="full"
-                  pl={10}
-                  pr={9}
-                  py={2}
-                  h="auto"
-                  fontSize="sm"
-                  bg="bg.subtle"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                />
-                {buscaInput && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar busca"
-                    title="Limpar busca"
-                    onClick={limparBusca}
-                    position="absolute"
-                    right={2}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    size="xs"
-                    variant="ghost"
-                    rounded="lg"
-                    color="fg.muted"
-                    _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-                  >
-                    <Icon icon="lucide:x" width={14} height={14} />
-                  </IconButton>
-                )}
-              </Box>
-              <Button
-                type="submit"
-                px={3.5}
-                py={2}
-                h="auto"
-                bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                _hover={{ bg: { base: 'slate.800', _dark: 'slate.700' } }}
-                color="white"
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Tipos de Exame
+              </Heading>
+              <Badge
+                colorPalette="brand"
+                variant="subtle"
+                rounded="full"
+                px={2.5}
+                py={0.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                rounded="xl"
-                flexShrink={0}
-                borderWidth="1px"
-                borderColor={{ base: 'transparent', _dark: 'slate.700' }}
               >
-                <HStack gap={1.5}>
-                  <Icon icon="lucide:search" width={14} height={14} />
-                  <Text display={{ base: 'none', sm: 'inline' }}>Buscar</Text>
-                </HStack>
-              </Button>
-            </Box>
+                {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
+              </Badge>
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gerencie as categorias e classificações de exames laboratoriais e clínicos
+            </Text>
+          </Box>
 
-            <HStack gap={2} alignSelf={{ base: 'flex-end', sm: 'auto' }}>
-              <Box position="relative">
-                <Flex
-                  position="absolute"
-                  left={3}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:filter" width={14} height={14} />
-                </Flex>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: "true", label: "Status: Ativos" }, { value: "false", label: "Status: Inativos" }, { value: "all", label: "Status: Todos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
-                      setFiltroAtivo((details.value[0] ?? ''));
-                      setPaginaAtual(1);
-                    }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={8} pr={8} py={2} h="auto" fontSize="xs" fontWeight="semibold" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="xl" color="fg.secondary" cursor="pointer" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
-                          <Select.ValueText placeholder='Selecione...' truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator color="fg.muted" />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
-              </Box>
-
-              <IconButton
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <Can permission="tipo_exame:criar">
+              <Button
                 type="button"
-                aria-label="Atualizar lista"
-                title="Atualizar lista"
-                onClick={() => carregarTiposExame(buscaInput, paginaAtual, filtroAtivo)}
-                p={2}
-                h="auto"
-                minW="auto"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
                 rounded="xl"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                color="fg.muted"
-                _hover={{
-                  color: { base: 'blue.600', _dark: 'blue.400' },
-                  borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setTipoExameEditando(null);
+                  setIsModalOpen(true);
                 }}
               >
-                <Box
-                  display="inline-flex"
-                  animation={loading ? 'spin' : undefined}
-                  color={loading ? 'blue.600' : undefined}
-                >
-                  <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                </Box>
-              </IconButton>
-            </HStack>
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Tipo de Exame
+              </Button>
+            </Can>
           </Flex>
-        </Box>
+        </Flex>
 
-        {/* Alerta de Erro */}
+        {/* ALERTA DE ERRO */}
         {erro && (
           <HStack
             p={3.5}
-            bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.3)' }}
-            color={{ base: 'red.600', _dark: 'red.400' }}
+            bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
+            color={{ base: 'rose.600', _dark: 'rose.400' }}
             rounded="xl"
             borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
+            borderColor={{ base: 'rose.200', _dark: 'rose.900/50' }}
             gap={2.5}
-            fontSize="sm"
+            fontSize="xs"
             fontWeight="medium"
             flexShrink={0}
           >
-            <Box flexShrink={0}>
-              <Icon icon="lucide:alert-circle" width={16} height={16} />
-            </Box>
+            <Icon icon="lucide:alert-circle" width={16} height={16} />
             <Text>{erro}</Text>
           </HStack>
         )}
 
-        {/* Tabela Principal */}
+        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
         <Flex
           flex="1"
           direction="column"
@@ -348,80 +169,231 @@ export default function TiposExamePage() {
           shadow="xs"
           overflow="hidden"
         >
-          <Box flex="1" overflow="auto">
-            {loading ? (
-              <TableSkeleton rows={8} cols={4} />
-            ) : tiposExame.length === 0 ? (
-              <EmptyState
-                title="Nenhum tipo de exame encontrado"
-                description={
-                  buscaInput
-                    ? `Não encontramos resultados para "${buscaInput}". Tente outro termo.`
-                    : 'Ainda não há tipos de exame cadastrados para os filtros selecionados.'
-                }
-                icon="material-symbols:radiology-outline"
-              />
-            ) : (
-              <Table.Root size="sm" w="full" variant="line">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
+          {/* TOOLBAR */}
+          <Flex
+            px={4}
+            py={3}
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
+            direction={{ base: 'column', sm: 'row' }}
+            gap={2.5}
+            align={{ base: 'stretch', sm: 'center' }}
+            justify="space-between"
+            flexShrink={0}
+          >
+            <Flex as="form" onSubmit={handleBusca} flex="1" maxW="lg" align="center" gap={2}>
+              <Box position="relative" flex="1">
+                <Flex
+                  position="absolute"
+                  left={3.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  pointerEvents="none"
+                  color="fg.muted"
+                  zIndex={1}
                 >
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome do Tipo de Exame
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Descrição
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
+                  <Icon icon="lucide:search" width={15} height={15} />
+                </Flex>
+                <Input
+                  type="text"
+                  placeholder="Buscar por nome ou descrição do tipo de exame..."
+                  value={buscaInput}
+                  onChange={(e) => setBuscaInput(e.target.value)}
+                  w="full"
+                  pl={9}
+                  pr={9}
+                  h="38px"
+                  fontSize="xs"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  rounded="xl"
+                  color="fg.primary"
+                  _placeholder={{ color: 'fg.muted' }}
+                  _focus={{
+                    bg: 'bg.surface',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                  }}
+                />
+                {buscaInput && (
+                  <IconButton
+                    type="button"
+                    aria-label="Limpar busca"
+                    title="Limpar busca"
+                    onClick={limparBusca}
+                    position="absolute"
+                    right={1.5}
+                    top="50%"
+                    transform="translateY(-50%)"
+                    size="xs"
+                    variant="ghost"
+                    rounded="lg"
+                    color="fg.muted"
+                    _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+                  >
+                    <Icon icon="lucide:x" width={13} height={13} />
+                  </IconButton>
+                )}
+              </Box>
+              <Button
+                type="submit"
+                size="sm"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                variant="subtle"
+                colorPalette="brand"
+                cursor="pointer"
+                flexShrink={0}
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+                <Text as="span" display={{ base: 'none', sm: 'inline' }}>Buscar</Text>
+              </Button>
+            </Flex>
+
+            <HStack gap={2} justify="flex-end">
+              <Box position="relative">
+                <Flex
+                  position="absolute"
+                  left={3}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  pointerEvents="none"
+                  color="fg.muted"
+                  zIndex={1}
+                >
+                  <Icon icon="lucide:filter" width={13} height={13} />
+                </Flex>
+                <Select.Root
+                  collection={statusCollection}
+                  value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
+                  onValueChange={(details) => {
+                    setFiltroAtivo(details.value[0] ?? '');
+                    setPaginaAtual(1);
+                  }}
+                  size="sm"
+                  positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                >
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger
+                      pl={8}
+                      pr={8}
+                      h="36px"
                       fontSize="xs"
                       fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="right"
-                      w={40}
+                      bg="bg.subtle"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      rounded="xl"
+                      color="fg.secondary"
+                      cursor="pointer"
                     >
+                      <Select.ValueText placeholder="Status" truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator color="fg.muted" />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                        {statusCollection.items.map((item) => (
+                          <Select.Item
+                            key={item.value}
+                            item={item}
+                            rounded="lg"
+                            px={2.5}
+                            py={2}
+                            fontSize="xs"
+                            cursor="pointer"
+                            _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                          >
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
+              </Box>
+
+              <IconButton
+                type="button"
+                aria-label="Atualizar lista"
+                title="Atualizar lista"
+                variant="outline"
+                size="sm"
+                h="36px"
+                w="36px"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => carregarTiposExame(buscaInput, paginaAtual, filtroAtivo)}
+              >
+                <Box display="inline-flex" color={loading ? 'brand.600' : undefined} css={loading ? { animation: 'spin 1s linear infinite' } : undefined}>
+                  <Icon icon="lucide:refresh-cw" width={15} height={15} />
+                </Box>
+              </IconButton>
+            </HStack>
+          </Flex>
+
+          <Box flex="1" overflow="auto">
+            {loading ? (
+              <Box p={4}>
+                <TableSkeleton rows={8} cols={4} />
+              </Box>
+            ) : tiposExame.length === 0 ? (
+              <Flex h="full" align="center" justify="center" p={8}>
+                <EmptyState
+                  title="Nenhum tipo de exame encontrado"
+                  description={
+                    buscaInput
+                      ? `Não encontramos resultados para "${buscaInput}". Tente outro termo.`
+                      : 'Ainda não há tipos de exame cadastrados para os filtros selecionados.'
+                  }
+                  icon="material-symbols:radiology-outline"
+                />
+              </Flex>
+            ) : (
+              <Table.Root size="sm" w="full" variant="line" interactive>
+                <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={10}>
+                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      Nome do Tipo de Exame
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      Descrição
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
+                      Status
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={44}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
-                <Table.Body fontSize="sm">
+                <Table.Body>
                   {tiposExame.map((tipo) => (
                     <Table.Row
                       key={tipo.id}
                       borderBottomWidth="1px"
                       borderColor="border.subtle"
-                      opacity={!tipo.ativo ? 0.6 : 1}
-                      bg={!tipo.ativo ? 'bg.subtle' : 'transparent'}
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                      opacity={!tipo.ativo ? 0.65 : 1}
+                      _hover={{ bg: 'bg.subtle' }}
                       transition="background 0.15s"
                     >
                       <Table.Cell px={5} py={3.5}>
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="material-symbols:radiology-outline" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" color="fg.primary">
-                            {tipo.nome}
-                          </Text>
-                        </HStack>
+                        <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                          {tipo.nome}
+                        </Text>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5}>
@@ -438,61 +410,36 @@ export default function TiposExamePage() {
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
                         <Badge
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1}
+                          colorPalette={tipo.ativo ? 'emerald' : 'rose'}
+                          variant="subtle"
                           rounded="full"
-                          fontSize="xs"
+                          px={2.5}
+                          py={0.5}
+                          fontSize="2xs"
                           fontWeight="semibold"
-                          textTransform="none"
-                          borderWidth="1px"
-                          bg={
-                            tipo.ativo
-                              ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.4)' }
-                              : { base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }
-                          }
-                          color={
-                            tipo.ativo
-                              ? { base: 'emerald.700', _dark: 'emerald.400' }
-                              : { base: 'red.700', _dark: 'red.400' }
-                          }
-                          borderColor={
-                            tipo.ativo
-                              ? { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.5)' }
-                              : { base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }
-                          }
                         >
-                          <Box w={1.5} h={1.5} rounded="full" bg={tipo.ativo ? 'emerald.500' : 'red.500'} />
                           {tipo.ativo ? 'Ativo' : 'Inativo'}
                         </Badge>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          <IconButton
+                        <HStack justify="flex-end" gap={1}>
+                          <Button
                             type="button"
-                            aria-label="Gerenciar Exames Associados"
-                            title="Gerenciar Exames Associados"
                             size="xs"
-                            variant="ghost"
+                            variant="subtle"
+                            colorPalette="brand"
                             rounded="lg"
-                            color="fg.muted"
-                            _hover={{ color: { base: 'blue.600', _dark: 'blue.400' }, bg: 'bg.surface' }}
+                            px={2.5}
+                            fontSize="xs"
+                            fontWeight="semibold"
+                            cursor="pointer"
                             onClick={() => setTipoParaExames(tipo)}
+                            title="Gerenciar Exames Associados"
                           >
-                            <Icon icon="lucide:list" width={16} height={16} />
-                          </IconButton>
+                            <Icon icon="lucide:list" width={13} height={13} />
+                            Exames
+                          </Button>
                           <Can permission="tipo_exame:atualizar">
                             <IconButton
                               type="button"
@@ -502,13 +449,14 @@ export default function TiposExamePage() {
                               variant="ghost"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{ color: { base: 'blue.600', _dark: 'blue.400' }, bg: 'bg.surface' }}
+                              cursor="pointer"
+                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
                               onClick={() => {
                                 setTipoExameEditando(tipo);
                                 setIsModalOpen(true);
                               }}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={15} height={15} />
                             </IconButton>
                             <IconButton
                               type="button"
@@ -518,15 +466,14 @@ export default function TiposExamePage() {
                               variant="ghost"
                               rounded="lg"
                               color="fg.muted"
+                              cursor="pointer"
                               _hover={{
-                                color: tipo.ativo
-                                  ? { base: 'amber.600', _dark: 'amber.400' }
-                                  : { base: 'emerald.600', _dark: 'emerald.400' },
-                                bg: 'bg.surface',
+                                color: tipo.ativo ? 'amber.600' : 'emerald.600',
+                                bg: 'bg.subtle',
                               }}
                               onClick={() => setTipoExameParaAlternarStatus(tipo)}
                             >
-                              <Icon icon={tipo.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'} width={16} height={16} />
+                              <Icon icon={tipo.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'} width={15} height={15} />
                             </IconButton>
                           </Can>
                           <Can permission="tipo_exame:excluir">
@@ -538,10 +485,11 @@ export default function TiposExamePage() {
                               variant="ghost"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{ color: { base: 'red.600', _dark: 'red.400' }, bg: 'bg.surface' }}
+                              cursor="pointer"
+                              _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
                               onClick={() => setTipoExameParaExcluir(tipo)}
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={15} height={15} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -554,7 +502,7 @@ export default function TiposExamePage() {
           </Box>
 
           {!loading && !erro && tiposExame.length > 0 && (
-            <Box px={5} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -603,7 +551,7 @@ export default function TiposExamePage() {
           title={tipoExameParaAlternarStatus?.ativo ? 'Desativar Tipo de Exame?' : 'Reativar Tipo de Exame?'}
           icon={
             tipoExameParaAlternarStatus?.ativo ? (
-              <Box color="red.500">
+              <Box color="rose.500">
                 <Icon icon="lucide:alert-circle" width={48} height={48} />
               </Box>
             ) : (

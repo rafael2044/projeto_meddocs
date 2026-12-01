@@ -212,10 +212,10 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="material-symbols:radiology-outline" width={24} height={24} />
@@ -234,11 +234,11 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                   rounded="full"
                   fontSize="xs"
                   fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   textTransform="none"
                 >
-                  <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                  <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                   {examesAssociados.length} {examesAssociados.length === 1 ? 'exame' : 'exames'}
                 </Badge>
               </Flex>
@@ -301,8 +301,8 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                 h="auto"
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                _hover={{ color: { base: 'blue.700', _dark: 'blue.300' } }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                _hover={{ color: { base: 'brand.700', _dark: 'brand.300' } }}
                 onClick={() => setMostrarFormCriar(!mostrarFormCriar)}
               >
                 <HStack gap={1.5}>
@@ -351,7 +351,7 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
                       _disabled={{ opacity: 0.5 }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
                   <Button
@@ -361,8 +361,8 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                     px={4}
                     py={2.5}
                     h="auto"
-                    bg="blue.600"
-                    _hover={{ bg: 'blue.700' }}
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
                     _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                     color="white"
                     rounded="xl"
@@ -421,7 +421,7 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                   w={44}
                   color="fg.secondary"
                   _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                 />
               </Box>
             )}
@@ -429,7 +429,7 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
 
           {loading ? (
             <VStack justify="center" py={12} gap={2.5}>
-              <Spinner size="md" color="blue.600" />
+              <Spinner size="md" color="brand.600" />
               <Text fontSize="xs" color="fg.muted">
                 Carregando exames...
               </Text>
@@ -471,7 +471,7 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                   py={3}
                   _hover={{
                     bg: { base: 'rgba(239, 246, 255, 0.4)', _dark: 'rgba(30, 41, 59, 0.7)' },
-                    borderColor: { base: 'blue.200', _dark: 'slate.700' },
+                    borderColor: { base: 'brand.200', _dark: 'slate.700' },
                   }}
                   transition="all 0.15s"
                 >
@@ -479,8 +479,8 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                     <Flex
                       w={8}
                       h={8}
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       rounded="lg"
                       align="center"
                       justify="center"

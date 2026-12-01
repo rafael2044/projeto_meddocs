@@ -266,11 +266,11 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
               w="11"
               h="11"
               rounded="xl"
-              bg="blue.100"
-              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+              bg="brand.100"
+              _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
               align="center"
               justify="center"
-              color="blue.600"
+              color="brand.600"
               flexShrink={0}
             >
               <Icon icon="lucide:file-pen-line" width={24} height={24} />
@@ -347,9 +347,9 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg="blue.100"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                      color="blue.600"
+                      bg="brand.100"
+                      _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+                      color="brand.600"
                       align="center"
                       justify="center"
                     >
@@ -472,7 +472,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                           type="button"
                           onClick={buscarPaciente}
                           disabled={buscandoPaciente}
-                          colorPalette="blue"
+                          colorPalette="brand"
                           rounded="xl"
                           px="4"
                           py="2.5"
@@ -498,10 +498,10 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                   <Flex
                     align="center"
                     justify="space-between"
-                    bg="blue.50"
-                    _dark={{ bg: 'blue.900/20', borderColor: 'blue.800/50' }}
+                    bg="brand.50"
+                    _dark={{ bg: 'brand.900/20', borderColor: 'brand.800/50' }}
                     borderWidth="1px"
-                    borderColor="blue.200"
+                    borderColor="brand.200"
                     p="4"
                     rounded="2xl"
                   >
@@ -509,12 +509,12 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       <Flex
                         w="11"
                         h="11"
-                        bg="blue.100"
-                        _dark={{ bg: 'blue.900/50', color: 'blue.400' }}
+                        bg="brand.100"
+                        _dark={{ bg: 'brand.900/50', color: 'brand.400' }}
                         rounded="xl"
                         align="center"
                         justify="center"
-                        color="blue.600"
+                        color="brand.600"
                         fontWeight="bold"
                         fontSize="md"
                         flexShrink={0}
@@ -535,7 +535,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                         type="button"
                         size="xs"
                         variant="ghost"
-                        colorPalette="blue"
+                        colorPalette="brand"
                         rounded="lg"
                         px="3"
                         py="1.5"
@@ -615,9 +615,9 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                     w="7"
                     h="7"
                     rounded="lg"
-                    bg="blue.100"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    color="blue.600"
+                    bg="brand.100"
+                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+                    color="brand.600"
                     align="center"
                     justify="center"
                   >
@@ -752,9 +752,9 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                     w="7"
                     h="7"
                     rounded="lg"
-                    bg="blue.100"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    color="blue.600"
+                    bg="brand.100"
+                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+                    color="brand.600"
                     align="center"
                     justify="center"
                   >
@@ -794,8 +794,8 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                         fontSize="xs"
                         fontWeight="semibold"
                         bg={isSelected ? 'bg.surface' : 'transparent'}
-                        color={isSelected ? 'blue.600' : 'fg.muted'}
-                        _dark={{ color: isSelected ? 'blue.400' : 'fg.muted' }}
+                        color={isSelected ? 'brand.600' : 'fg.muted'}
+                        _dark={{ color: isSelected ? 'brand.400' : 'fg.muted' }}
                         shadow={isSelected ? 'xs' : 'none'}
                       >
                         {m}
@@ -893,9 +893,9 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                     w="7"
                     h="7"
                     rounded="lg"
-                    bg="blue.100"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    color="blue.600"
+                    bg="brand.100"
+                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+                    color="brand.600"
                     align="center"
                     justify="center"
                   >
@@ -1030,9 +1030,9 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                     w="7"
                     h="7"
                     rounded="lg"
-                    bg="blue.100"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    color="blue.600"
+                    bg="brand.100"
+                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+                    color="brand.600"
                     align="center"
                     justify="center"
                   >
@@ -1123,7 +1123,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
             type="submit"
             form="ficha-exame-form"
             disabled={loading || !pacienteEncontrado || !profissionalId || !tipoExameId || !exameId}
-            colorPalette="blue"
+            colorPalette="brand"
             rounded="xl"
             px="5"
             py="2.5"

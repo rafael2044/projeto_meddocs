@@ -125,7 +125,7 @@ function getStatusPalette(status?: string | null): { bg: string; color: string }
   if (s.includes('PENDENT') || s.includes('AGUARDAND') || s.includes('ABERT') || s.includes('AGENDAD')) {
     return { bg: 'rgba(245, 158, 11, 0.16)', color: 'amber.700' };
   }
-  return { bg: 'rgba(59, 130, 246, 0.14)', color: 'blue.600' };
+  return { bg: 'rgba(59, 130, 246, 0.14)', color: 'brand.600' };
 }
 
 function StatusBadge({ status }: { status?: string | null }) {
@@ -282,19 +282,17 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} textAlign="right">
               <Button
                 type="button"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                rounded="xl"
-                px={3}
-                py={1.5}
-                h="auto"
+                rounded="lg"
+                px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.700', _dark: 'blue.400' }}
-                _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                cursor="pointer"
                 onClick={() => setDetalheSelecionado({ tipo, registro: r })}
               >
-                <Icon icon="lucide:eye" width={14} height={14} />
+                <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
             </Table.Cell>
@@ -328,37 +326,33 @@ function ProntuarioPacienteConteudo() {
               <HStack justify="flex-end" gap={1.5}>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="subtle"
+                  colorPalette="brand"
                   size="xs"
-                  rounded="xl"
+                  rounded="lg"
                   px={2.5}
-                  py={1.5}
-                  h="auto"
                   fontSize="xs"
                   fontWeight="semibold"
-                  color={{ base: 'blue.700', _dark: 'blue.400' }}
-                  _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                  cursor="pointer"
                   onClick={() => setDetalheSelecionado({ tipo, registro: r, modo: 'ficha' })}
                 >
-                  <Icon icon="lucide:file-text" width={14} height={14} />
+                  <Icon icon="lucide:file-text" width={13} height={13} />
                   Ficha
                 </Button>
                 {r.tem_laudo && r.laudo_id && (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="subtle"
+                    colorPalette="emerald"
                     size="xs"
-                    rounded="xl"
+                    rounded="lg"
                     px={2.5}
-                    py={1.5}
-                    h="auto"
                     fontSize="xs"
                     fontWeight="semibold"
-                    color={{ base: 'emerald.700', _dark: 'emerald.400' }}
-                    _hover={{ bg: { base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.4)' } }}
+                    cursor="pointer"
                     onClick={() => setDetalheSelecionado({ tipo, registro: r, modo: 'laudo' })}
                   >
-                    <Icon icon="lucide:file-check-2" width={14} height={14} />
+                    <Icon icon="lucide:file-check-2" width={13} height={13} />
                     Laudo
                   </Button>
                 )}
@@ -435,19 +429,17 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} textAlign="right">
               <Button
                 type="button"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                rounded="xl"
-                px={3}
-                py={1.5}
-                h="auto"
+                rounded="lg"
+                px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.700', _dark: 'blue.400' }}
-                _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                cursor="pointer"
                 onClick={() => setDetalheSelecionado({ tipo, registro: r })}
               >
-                <Icon icon="lucide:eye" width={14} height={14} />
+                <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
             </Table.Cell>
@@ -482,19 +474,17 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} textAlign="right">
               <Button
                 type="button"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                rounded="xl"
-                px={3}
-                py={1.5}
-                h="auto"
+                rounded="lg"
+                px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.700', _dark: 'blue.400' }}
-                _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                cursor="pointer"
                 onClick={() => setDetalheSelecionado({ tipo, registro: r })}
               >
-                <Icon icon="lucide:eye" width={14} height={14} />
+                <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
             </Table.Cell>
@@ -522,19 +512,17 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} textAlign="right">
               <Button
                 type="button"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                rounded="xl"
-                px={3}
-                py={1.5}
-                h="auto"
+                rounded="lg"
+                px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.700', _dark: 'blue.400' }}
-                _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                cursor="pointer"
                 onClick={() => setDetalheSelecionado({ tipo, registro: r })}
               >
-                <Icon icon="lucide:eye" width={14} height={14} />
+                <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
             </Table.Cell>
@@ -576,19 +564,17 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} textAlign="right">
               <Button
                 type="button"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                rounded="xl"
-                px={3}
-                py={1.5}
-                h="auto"
+                rounded="lg"
+                px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                color={{ base: 'blue.700', _dark: 'blue.400' }}
-                _hover={{ bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }}
+                cursor="pointer"
                 onClick={() => setDetalheSelecionado({ tipo, registro: r })}
               >
-                <Icon icon="lucide:eye" width={14} height={14} />
+                <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
             </Table.Cell>
@@ -741,7 +727,16 @@ function ProntuarioPacienteConteudo() {
             type="button"
             variant="outline"
             size="sm"
+            h="38px"
+            px={3.5}
             rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            borderColor="border.subtle"
+            bg="bg.surface"
+            color="fg.secondary"
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             onClick={() => router.push('/pacientes')}
           >
             <Icon icon="lucide:arrow-left" width={15} height={15} />
@@ -750,10 +745,17 @@ function ProntuarioPacienteConteudo() {
           <Button
             type="button"
             size="sm"
-            rounded="xl"
-            bg="blue.600"
+            colorPalette="brand"
+            bg="brand.600"
             color="white"
-            _hover={{ bg: 'blue.700' }}
+            h="38px"
+            px={4}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            shadow="xs"
+            cursor="pointer"
+            _hover={{ bg: 'brand.700' }}
             onClick={() => setRefreshKey((k) => k + 1)}
           >
             Tentar novamente
@@ -798,13 +800,13 @@ function ProntuarioPacienteConteudo() {
               w={12}
               h={12}
               rounded="2xl"
-              bg="blue.600"
+              bg="brand.600"
               color="white"
               align="center"
               justify="center"
               fontWeight="bold"
               fontSize="md"
-              shadow="sm"
+              shadow="xs"
               flexShrink={0}
             >
               {obterIniciais(paciente.nome)}
@@ -830,8 +832,8 @@ function ProntuarioPacienteConteudo() {
                   fontSize="xs"
                   fontWeight="semibold"
                   fontFamily="mono"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-                  color={{ base: 'blue.700', _dark: 'blue.300' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
                   textTransform="none"
                 >
                   <Icon icon="lucide:folder-heart" width={12} height={12} />
@@ -858,7 +860,7 @@ function ProntuarioPacienteConteudo() {
                     gap={1}
                     cursor="pointer"
                     color="fg.muted"
-                    _hover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
+                    _hover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
                   >
                     <Icon icon="lucide:id-card" width={13} height={13} />
                     <Text as="span" fontFamily="mono">
@@ -889,15 +891,16 @@ function ProntuarioPacienteConteudo() {
               type="button"
               variant="outline"
               size="sm"
+              h="38px"
+              px={3.5}
               rounded="xl"
-              px={3}
-              py={2}
-              h="auto"
               fontSize="xs"
               fontWeight="semibold"
               borderColor="border.subtle"
+              bg="bg.surface"
               color="fg.secondary"
-              _hover={{ bg: 'bg.subtle' }}
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               onClick={() => setRefreshKey((k) => k + 1)}
             >
               <Icon icon="lucide:refresh-cw" width={14} height={14} />
@@ -907,15 +910,16 @@ function ProntuarioPacienteConteudo() {
               type="button"
               variant="outline"
               size="sm"
-              rounded="xl"
+              h="38px"
               px={3.5}
-              py={2}
-              h="auto"
+              rounded="xl"
               fontSize="xs"
               fontWeight="semibold"
               borderColor="border.subtle"
-              color="fg.primary"
-              _hover={{ bg: 'bg.subtle' }}
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               onClick={() => router.push('/pacientes')}
             >
               <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -954,10 +958,10 @@ function ProntuarioPacienteConteudo() {
           whiteSpace="nowrap"
           cursor="pointer"
           transition="all 0.15s"
-          bg={abaAtiva === 'dados' ? 'blue.600' : 'transparent'}
+          bg={abaAtiva === 'dados' ? 'brand.600' : 'transparent'}
           color={abaAtiva === 'dados' ? 'white' : 'fg.secondary'}
           _hover={{
-            bg: abaAtiva === 'dados' ? 'blue.700' : 'bg.subtle',
+            bg: abaAtiva === 'dados' ? 'brand.700' : 'bg.subtle',
             color: abaAtiva === 'dados' ? 'white' : 'fg.primary',
           }}
         >
@@ -984,10 +988,10 @@ function ProntuarioPacienteConteudo() {
               whiteSpace="nowrap"
               cursor="pointer"
               transition="all 0.15s"
-              bg={ativa ? 'blue.600' : 'transparent'}
+              bg={ativa ? 'brand.600' : 'transparent'}
               color={ativa ? 'white' : 'fg.secondary'}
               _hover={{
-                bg: ativa ? 'blue.700' : 'bg.subtle',
+                bg: ativa ? 'brand.700' : 'bg.subtle',
                 color: ativa ? 'white' : 'fg.primary',
               }}
             >
@@ -1003,14 +1007,14 @@ function ProntuarioPacienteConteudo() {
                   ativa
                     ? 'rgba(255, 255, 255, 0.22)'
                     : aba.total > 0
-                      ? { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }
+                      ? { base: 'brand.100', _dark: 'brand.950/60' }
                       : 'bg.subtle'
                 }
                 color={
                   ativa
                     ? 'white'
                     : aba.total > 0
-                      ? { base: 'blue.700', _dark: 'blue.300' }
+                      ? { base: 'brand.700', _dark: 'brand.300' }
                       : 'fg.muted'
                 }
               >
@@ -1071,13 +1075,7 @@ function ProntuarioPacienteConteudo() {
               </Flex>
             ) : (
               <Table.Root size="sm" interactive w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                >
+                <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
                   <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
                     {colunasAtuais.map((coluna) => (
                       <Table.ColumnHeader

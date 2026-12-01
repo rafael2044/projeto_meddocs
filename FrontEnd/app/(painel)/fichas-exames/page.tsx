@@ -21,7 +21,7 @@ import { FichaExameViewModal } from '@/components/ficha-exame/FichaExameViewModa
 import { LaudoViewModal } from '@/components/ficha-exame/LaudoViewModal';
 
 const statusColorPalettes: Record<StatusFichaExame, string> = {
-  ABERTA: 'blue',
+  ABERTA: 'brand',
   EM_ANDAMENTO: 'amber',
   LAUDO_EMITIDO: 'purple',
   FINALIZADA: 'emerald',
@@ -41,153 +41,60 @@ export default function FichasExamesPage() {
     fichas,
     loading,
     erro,
-    buscaNumFicha, setBuscaNumFicha,
-    paginaAtual, setPaginaAtual,
+    buscaNumFicha,
+    setBuscaNumFicha,
+    paginaAtual,
+    setPaginaAtual,
     totalPaginas,
     totalRegistros,
-    isViewModalOpen, setIsViewModalOpen,
+    isViewModalOpen,
+    setIsViewModalOpen,
     fichaSelecionadaId,
-    laudoSelecionadoId, isLaudoModalOpen, setIsLaudoModalOpen,
+    laudoSelecionadoId,
+    isLaudoModalOpen,
+    setIsLaudoModalOpen,
     handleBusca,
     abrirFicha,
     abrirLaudo,
   } = useFichasExames();
 
   return (
-    <ProtectedRoute permission='ficha_exame:pagina'>
-      <Flex
-        direction="column"
-        h="calc(100vh - 5.5rem)"
-        minH="0"
-        gap="4"
-        color="fg.primary"
-      >
-        {/* TOPO: TÍTULO + BUSCA */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+    <ProtectedRoute permission="ficha_exame:pagina">
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH="0" gap="4" color="fg.primary">
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap="3"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap="4"
-          >
-            <Flex align="center" gap="3.5">
-              <Flex
-                w="12"
-                h="12"
-                rounded="2xl"
-                bg="blue.100"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                align="center"
-                justify="center"
-                color="blue.600"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:printer" width={28} height={28} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap="2.5" wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Fichas de Exames e Laudos
-                  </Heading>
-                  {!loading && !erro && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px="2.5"
-                      py="0.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                    >
-                      <Box w="1.5" h="1.5" rounded="full" bg="blue.600" _dark={{ bg: 'blue.400' }} />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Consulta histórica e reimpressão de fichas de exames e laudos emitidos
-                </Text>
-              </Box>
-            </Flex>
-
-            <Flex
-              as="form"
-              onSubmit={handleBusca}
-              direction={{ base: 'column', sm: 'row' }}
-              gap="2.5"
-              w={{ base: 'full', lg: 'auto' }}
-            >
-              <Box position="relative" flex="1" w={{ sm: '64' }}>
-                <Box
-                  position="absolute"
-                  left="3.5"
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="fg.muted"
-                  pointerEvents="none"
-                  zIndex="1"
-                  display="flex"
-                  alignItems="center"
+          <Box>
+            <Flex align="center" gap="2.5" wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Fichas de Exames e Laudos
+              </Heading>
+              {!loading && !erro && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="full"
+                  px="2.5"
+                  py="0.5"
+                  fontSize="xs"
+                  fontWeight="semibold"
                 >
-                  <Icon icon="lucide:hash" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Nº da Ficha..."
-                  value={buscaNumFicha}
-                  onChange={(e) => setBuscaNumFicha(e.target.value)}
-                  pl="10"
-                  pr="3.5"
-                  py="2.5"
-                  h="auto"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  fontSize="sm"
-                  color="fg.primary"
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
-                />
-              </Box>
-              <Button
-                type="submit"
-                colorPalette="blue"
-                rounded="xl"
-                px="4"
-                py="2.5"
-                h="auto"
-                fontSize="sm"
-                fontWeight="semibold"
-                shadow="xs"
-              >
-                <Icon icon="lucide:search" width={16} height={16} />
-                Buscar
-              </Button>
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
             </Flex>
-          </Flex>
-        </Box>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Consulta histórica e reimpressão de fichas de exames e laudos emitidos
+            </Text>
+          </Box>
+        </Flex>
 
-        {/* CARD DA TABELA */}
+        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
         <Flex
           flex="1"
           minH="0"
@@ -199,20 +106,80 @@ export default function FichasExamesPage() {
           direction="column"
           overflow="hidden"
         >
+          {/* TOOLBAR DE BUSCA */}
+          <Flex
+            as="form"
+            onSubmit={handleBusca}
+            px="4"
+            py="3"
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
+            direction={{ base: 'column', sm: 'row' }}
+            align={{ sm: 'center' }}
+            justify="space-between"
+            gap="2.5"
+            flexShrink={0}
+          >
+            <Flex direction={{ base: 'column', sm: 'row' }} gap="2" flex="1" maxW={{ sm: '420px' }}>
+              <Box position="relative" flex="1">
+                <Box
+                  position="absolute"
+                  left="3.5"
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color="fg.muted"
+                  pointerEvents="none"
+                  zIndex="1"
+                  display="flex"
+                  alignItems="center"
+                >
+                  <Icon icon="lucide:hash" width={15} height={15} />
+                </Box>
+                <Input
+                  type="text"
+                  placeholder="Buscar por Nº da Ficha..."
+                  value={buscaNumFicha}
+                  onChange={(e) => setBuscaNumFicha(e.target.value)}
+                  pl="9"
+                  pr="3.5"
+                  h="38px"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
+                  rounded="xl"
+                  fontSize="xs"
+                  color="fg.primary"
+                  _focus={{
+                    bg: 'bg.surface',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                  }}
+                />
+              </Box>
+              <Button
+                type="submit"
+                size="sm"
+                h="38px"
+                px="4"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                variant="subtle"
+                colorPalette="brand"
+                cursor="pointer"
+              >
+                <Icon icon="lucide:search" width={15} height={15} />
+                Buscar
+              </Button>
+            </Flex>
+          </Flex>
+
           <Box flex="1" overflowX="auto" overflowY="auto" w="full">
             {loading ? (
               <Box p="4">
                 <TableSkeleton rows={10} cols={6} />
               </Box>
             ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p="8"
-                textAlign="center"
-              >
+              <Flex h="full" direction="column" align="center" justify="center" p="8" textAlign="center">
                 <Flex
                   w="12"
                   h="12"
@@ -252,29 +219,29 @@ export default function FichasExamesPage() {
                   borderColor="border.subtle"
                 >
                   <Table.Row bg="transparent">
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted" w="28">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" w="28">
                       Nº Ficha
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted" w="36">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" w="36">
                       Data
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Paciente
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Exame
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center" w="36">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center" w="36">
                       Status
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3.5" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="44">
+                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="44">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {fichas.map((ficha) => {
-                    const nomePaciente = ficha.paciente?.nome || `ID: ${ficha.paciente_id}`;
+                    const nomePaciente = ficha.paciente?.nome || `Paciente #${ficha.paciente_id}`;
                     const iniciais = nomePaciente
                       .trim()
                       .split(' ')
@@ -293,11 +260,11 @@ export default function FichasExamesPage() {
                       >
                         <Table.Cell px="5" py="3.5">
                           <Badge
-                            colorPalette="slate"
                             variant="subtle"
+                            colorPalette="gray"
                             rounded="lg"
                             px="2.5"
-                            py="1"
+                            py="0.5"
                             fontSize="xs"
                             fontWeight="semibold"
                             fontFamily="mono"
@@ -305,33 +272,32 @@ export default function FichasExamesPage() {
                             #{ficha.num_ficha}
                           </Badge>
                         </Table.Cell>
-                        <Table.Cell px="5" py="3.5" fontSize="sm" fontWeight="medium" color="fg.secondary">
+                        <Table.Cell px="5" py="3.5" fontSize="xs" fontWeight="medium" color="fg.secondary" fontVariantNumeric="tabular-nums">
                           {new Date(ficha.data_abertura).toLocaleDateString('pt-BR')}
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5">
                           <HStack gap="3">
                             <Flex
-                              w="9"
-                              h="9"
-                              rounded="xl"
-                              bg="blue.100"
-                              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                              w="8"
+                              h="8"
+                              rounded="lg"
+                              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                               align="center"
                               justify="center"
-                              color="blue.600"
                               fontWeight="bold"
                               fontSize="xs"
                               flexShrink={0}
                             >
                               {iniciais || 'P'}
                             </Flex>
-                            <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                            <Text fontWeight="semibold" fontSize="xs" color="fg.primary">
                               {nomePaciente}
                             </Text>
                           </HStack>
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5">
-                          <Text fontSize="sm" fontWeight="medium" color="fg.secondary">
+                          <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
                             {ficha.tipo_exame?.nome && ficha.exame?.nome
                               ? `${ficha.tipo_exame.nome} — ${ficha.exame.nome}`
                               : ficha.exame?.nome || ficha.tipo_exame?.nome || '-'}
@@ -341,13 +307,11 @@ export default function FichasExamesPage() {
                           <Badge
                             colorPalette={statusColorPalettes[ficha.status]}
                             variant="subtle"
-                            rounded="lg"
+                            rounded="full"
                             px="2.5"
-                            py="1"
-                            fontSize="xs"
-                            fontWeight="medium"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
+                            py="0.5"
+                            fontSize="2xs"
+                            fontWeight="semibold"
                           >
                             {statusLabels[ficha.status]}
                           </Badge>
@@ -358,17 +322,16 @@ export default function FichasExamesPage() {
                               type="button"
                               size="xs"
                               variant="subtle"
-                              colorPalette="blue"
+                              colorPalette="brand"
                               rounded="lg"
-                              px="3"
-                              py="1.5"
-                              h="auto"
+                              px="2.5"
                               fontSize="xs"
                               fontWeight="semibold"
+                              cursor="pointer"
                               onClick={() => abrirFicha(ficha.id)}
                               title="Imprimir Ficha"
                             >
-                              <Icon icon="lucide:file-text" width={14} height={14} />
+                              <Icon icon="lucide:file-text" width={13} height={13} />
                               Ficha
                             </Button>
                             {ficha.laudos && ficha.laudos.length > 0 && (
@@ -378,15 +341,14 @@ export default function FichasExamesPage() {
                                 variant="subtle"
                                 colorPalette="purple"
                                 rounded="lg"
-                                px="3"
-                                py="1.5"
-                                h="auto"
+                                px="2.5"
                                 fontSize="xs"
                                 fontWeight="semibold"
+                                cursor="pointer"
                                 onClick={() => abrirLaudo(ficha.laudos![0].id)}
                                 title="Imprimir Laudo"
                               >
-                                <Icon icon="lucide:file-check" width={14} height={14} />
+                                <Icon icon="lucide:file-check" width={13} height={13} />
                                 Laudo
                               </Button>
                             )}
@@ -404,7 +366,7 @@ export default function FichasExamesPage() {
           {!loading && !erro && (
             <Box
               px="5"
-              py="3.5"
+              py="3"
               bg="bg.subtle"
               borderTopWidth="1px"
               borderColor="border.subtle"
@@ -422,14 +384,12 @@ export default function FichasExamesPage() {
         </Flex>
       </Flex>
 
-      {/* Modal de Visualização/Impressão da Ficha */}
       <FichaExameViewModal
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
         fichaId={fichaSelecionadaId}
       />
 
-      {/* Modal de Visualização/Impressão do Laudo */}
       <LaudoViewModal
         isOpen={isLaudoModalOpen}
         onClose={() => setIsLaudoModalOpen(false)}

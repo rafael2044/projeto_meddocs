@@ -1,6 +1,6 @@
 'use client';
 
-import { use } from 'react';
+import { use, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Badge,
@@ -28,7 +28,7 @@ import { useSalaExame } from './useSalaExame';
 import { LaudoViewModal } from '@/components/ficha-exame/LaudoViewModal';
 
 const statusColorPalettes: Record<StatusFichaExame, string> = {
-  ABERTA: 'blue',
+  ABERTA: 'brand',
   EM_ANDAMENTO: 'amber',
   LAUDO_EMITIDO: 'purple',
   FINALIZADA: 'emerald',
@@ -66,6 +66,20 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
     handleCancelarFicha
   } = useSalaExame(fichaId);
 
+  const modelosLaudoCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '0', label: 'Selecione um template...' },
+          ...modelosLaudo.map((m) => ({
+            value: String(m.id),
+            label: `${m.nome}${m.descricao ? ` - ${m.descricao}` : ''}`,
+          })),
+        ],
+      }),
+    [modelosLaudo]
+  );
+
   const calcularIdade = (dataStr?: string) => {
     if (!dataStr) return '';
     const hoje = new Date();
@@ -87,7 +101,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
           color="fg.muted"
           gap="3"
         >
-          <Spinner size="lg" color="blue.600" borderWidth="3px" />
+          <Spinner size="lg" color="brand.600" borderWidth="3px" />
           <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
             Carregando sala de exame...
           </Text>
@@ -146,37 +160,25 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                   aria-label="Voltar para Fila de Exames"
                   title="Voltar para Fila de Exames"
                   onClick={() => router.push('/fila-exames')}
-                  w="10"
-                  h="10"
-                  minW="10"
-                  bg="bg.subtle"
+                  variant="outline"
+                  size="sm"
+                  h="38px"
+                  w="38px"
+                  bg="bg.surface"
                   color="fg.secondary"
-                  borderWidth="1px"
                   borderColor="border.subtle"
                   rounded="xl"
-                  _hover={{ bg: 'bg.muted' }}
+                  cursor="pointer"
+                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                   flexShrink={0}
                 >
                   <Icon icon="lucide:arrow-left" width={16} height={16} />
                 </IconButton>
-                <Flex
-                  w="12"
-                  h="12"
-                  rounded="2xl"
-                  bg="blue.100"
-                  _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                  align="center"
-                  justify="center"
-                  color="blue.600"
-                  flexShrink={0}
-                >
-                  <Icon icon="healthicons:radiology-outline" width={28} height={28} />
-                </Flex>
                 <Box>
                   <Flex align="center" gap="2.5" wrap="wrap">
                     <Heading
                       as="h1"
-                      fontSize="xl"
+                      fontSize={{ base: 'lg', sm: 'xl' }}
                       fontWeight="bold"
                       letterSpacing="tight"
                       color="fg.primary"
@@ -184,7 +186,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       Sala de Exame
                     </Heading>
                     <Badge
-                      colorPalette="blue"
+                      colorPalette="brand"
                       variant="subtle"
                       rounded="full"
                       px="2.5"
@@ -192,11 +194,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       fontSize="xs"
                       fontWeight="semibold"
                       fontFamily="mono"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
                     >
-                      <Box w="1.5" h="1.5" rounded="full" bg="blue.600" _dark={{ bg: 'blue.400' }} />
                       Ficha #{ficha.num_ficha}
                     </Badge>
                     <Badge
@@ -206,9 +204,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       px="2.5"
                       py="0.5"
                       fontSize="xs"
-                      fontWeight="medium"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
+                      fontWeight="semibold"
                     >
                       {statusLabels[ficha.status]}
                     </Badge>
@@ -250,9 +246,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg="blue.100"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                      color="blue.600"
+                      bg="brand.100"
+                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
+                      color="brand.600"
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -273,9 +269,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     <Flex
                       w="11"
                       h="11"
-                      bg="blue.100"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                      color="blue.600"
+                      bg="brand.100"
+                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
+                      color="brand.600"
                       rounded="xl"
                       align="center"
                       justify="center"
@@ -323,9 +319,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg="blue.100"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                      color="blue.600"
+                      bg="brand.100"
+                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
+                      color="brand.600"
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -456,9 +452,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       w="9"
                       h="9"
                       rounded="xl"
-                      bg="blue.100"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                      color="blue.600"
+                      bg="brand.100"
+                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
+                      color="brand.600"
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -531,38 +527,39 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                           >
                             <Icon icon="lucide:file-text" width={16} height={16} />
                           </Box>
-                          {(() => {
-                            const _col1 = createListCollection({ items: [{ value: String(0), label: "Selecione um template..." }, ...modelosLaudo.map((m) => ({ value: String(m.id), label: `${m.nome}${m.descricao ? ` - ${m.descricao}` : ''}` }))] });
-                            return (
-                              <Select.Root collection={_col1} value={String((modeloSelecionado) ?? '') !== '' ? [String(modeloSelecionado)] : []} onValueChange={(details) => {
-                                const val = Number((details.value[0] ?? ''));
-                                if (val > 0) aplicarModelo(val);
-                                else limparTemplate();
-                              }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                    <Select.ValueText placeholder='Selecione...' truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col1.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
+                          <Select.Root
+                            collection={modelosLaudoCollection}
+                            value={String(modeloSelecionado ?? '') !== '' ? [String(modeloSelecionado)] : []}
+                            onValueChange={(details) => {
+                              const val = Number(details.value[0] ?? '');
+                              if (val > 0) aplicarModelo(val);
+                              else limparTemplate();
+                            }}
+                            size="sm"
+                            positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                          >
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger pl="10" pr="8" h="38px" fontSize="xs" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder="Selecione..." truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {modelosLaudoCollection.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
                         </Box>
                         {modeloSelecionado > 0 && (
                           <IconButton
@@ -590,10 +587,10 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                   {meuPerfil?.profissional && (
                     <Flex
                       p="4"
-                      bg="blue.50"
-                      _dark={{ bg: 'blue.900/20', borderColor: 'blue.800/50' }}
+                      bg="brand.50"
+                      _dark={{ bg: 'brand.950/30', borderColor: 'brand.800/50' }}
                       borderWidth="1px"
-                      borderColor="blue.200"
+                      borderColor="brand.200"
                       rounded="2xl"
                       align="center"
                       gap="3.5"
@@ -602,9 +599,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         w="10"
                         h="10"
                         rounded="xl"
-                        bg="blue.100"
-                        _dark={{ bg: 'blue.900/50', color: 'blue.400' }}
-                        color="blue.600"
+                        bg="brand.100"
+                        _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
+                        color="brand.600"
                         align="center"
                         justify="center"
                         flexShrink={0}
@@ -653,7 +650,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         align="center"
                         justify="center"
                       >
-                        <Icon icon="lucide:clipboard-Check" width={16} height={16} />
+                        <Icon icon="lucide:clipboard-check" width={16} height={16} />
                       </Flex>
                       <Box>
                         <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
@@ -683,8 +680,8 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         resize="vertical"
                         fontFamily="mono"
                         _focus={{
-                          borderColor: 'blue.500',
-                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+                          borderColor: 'brand.500',
+                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
                         }}
                       />
                     </Box>
@@ -724,37 +721,42 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     <Flex wrap="wrap" justify="flex-end" gap="2.5">
                       <Button
                         type="button"
+                        size="sm"
                         variant="outline"
                         bg="bg.surface"
                         color="fg.secondary"
                         borderColor="border.subtle"
-                        rounded="xl"
+                        h="38px"
                         px="4"
-                        py="2.5"
-                        h="auto"
+                        rounded="xl"
                         fontSize="xs"
                         fontWeight="semibold"
-                        _hover={{ bg: 'bg.muted' }}
+                        cursor="pointer"
+                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                         onClick={() => handleSalvarLaudo(false)}
                         disabled={salvando}
                       >
-                        {salvando ? <Spinner size="xs" /> : <Icon icon="lucide:save" width={16} height={16} />}
+                        {salvando ? <Spinner size="xs" /> : <Icon icon="lucide:save" width={15} height={15} />}
                         {laudoExistente ? 'Salvar Rascunho' : 'Salvar Laudo'}
                       </Button>
                       <Button
                         type="button"
-                        colorPalette="blue"
-                        rounded="xl"
+                        size="sm"
+                        colorPalette="brand"
+                        bg="brand.600"
+                        color="white"
+                        h="38px"
                         px="5"
-                        py="2.5"
-                        h="auto"
+                        rounded="xl"
                         fontSize="xs"
                         fontWeight="semibold"
                         shadow="xs"
+                        cursor="pointer"
+                        _hover={{ bg: 'brand.700' }}
                         onClick={() => handleSalvarLaudo(true)}
                         disabled={salvando || finalizando}
                       >
-                        {finalizando ? <Spinner size="xs" /> : <Icon icon="lucide:check-circle" width={16} height={16} />}
+                        {finalizando ? <Spinner size="xs" /> : <Icon icon="lucide:check-circle" width={15} height={15} />}
                         Finalizar Ficha
                       </Button>
                     </Flex>

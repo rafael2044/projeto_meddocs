@@ -39,7 +39,7 @@ export function TipoExameSelect({ onChange, value, className, hasLeftIcon = fals
         <Select.Root collection={_col1} value={[String((value) ?? '')]} onValueChange={(details) => onChange((details.value[0] ?? ''))} disabled={loading} className={className} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
           <Select.HiddenSelect />
           <Select.Control>
-            <Select.Trigger pl={hasLeftIcon ? 10 : 3.5} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg={{ base: 'white', _dark: 'slate.800' }} color="fg.primary" cursor="pointer" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+            <Select.Trigger pl={hasLeftIcon ? 10 : 3.5} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg={{ base: 'white', _dark: 'slate.800' }} color="fg.primary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
               <Select.ValueText placeholder={String(loading ? 'Carregando...' : 'Selecione um tipo')} truncate />
             </Select.Trigger>
             <Select.IndicatorGroup>

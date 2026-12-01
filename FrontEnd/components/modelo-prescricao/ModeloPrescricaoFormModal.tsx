@@ -382,7 +382,7 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
         borderColor: 'border.subtle',
         bg: 'bg.surface',
         color: 'fg.primary',
-        _focus: { borderColor: 'blue.500' },
+        _focus: { borderColor: 'brand.500' },
     } as const;
 
     return (
@@ -426,10 +426,10 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                 w={11}
                                 h={11}
                                 rounded="xl"
-                                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
                                 align="center"
                                 justify="center"
-                                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                                color={{ base: 'brand.600', _dark: 'brand.400' }}
                                 flexShrink={0}
                             >
                                 <Icon icon="material-symbols-light:prescriptions" width={24} height={24} />
@@ -552,7 +552,7 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                         fontWeight="semibold"
                                         transition="all 0.15s"
                                         cursor="pointer"
-                                        bg={isActive ? 'blue.600' : 'bg.surface'}
+                                        bg={isActive ? 'brand.600' : 'bg.surface'}
                                         color={isActive ? 'white' : 'fg.secondary'}
                                         borderWidth={isActive ? '0px' : '1px'}
                                         borderColor="border.subtle"
@@ -614,7 +614,7 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                         borderColor="border.subtle"
                                         bg={{ base: 'rgba(248, 250, 252, 0.5)', _dark: 'rgba(2, 6, 23, 0.5)' }}
                                         color="fg.primary"
-                                        _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                                        _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                                     />
                                 </Box>
                             </Box>
@@ -622,7 +622,7 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                             <Box flex={1} overflowY="auto" p={2}>
                                 {loadingFonte ? (
                                     <VStack align="center" justify="center" h="full" gap={2} color="fg.muted">
-                                        <Spinner size="md" color="blue.600" />
+                                        <Spinner size="md" color="brand.600" />
                                         <Text fontSize="xs" fontWeight="semibold">Carregando...</Text>
                                     </VStack>
                                 ) : itensFonte.length === 0 ? (
@@ -655,15 +655,15 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                                 transition="all 0.15s"
                                                 cursor="pointer"
                                                 _hover={{
-                                                    bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' },
-                                                    borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                                                    bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' },
+                                                    borderColor: { base: 'brand.200', _dark: 'brand.800' },
                                                 }}
                                             >
                                                 <Flex align="center" justify="space-between" gap={2}>
                                                     <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate>
                                                         {item.nome}
                                                     </Text>
-                                                    <Box color="blue.500" flexShrink={0} display="inline-flex">
+                                                    <Box color="brand.500" flexShrink={0} display="inline-flex">
                                                         <Icon icon="lucide:plus" width={16} height={16} />
                                                     </Box>
                                                 </Flex>
@@ -846,7 +846,7 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                             bg="bg.surface"
                                             color="fg.primary"
                                             resize="none"
-                                            _focus={{ borderColor: 'blue.500' }}
+                                            _focus={{ borderColor: 'brand.500' }}
                                             placeholder="Orientações padrão para este modelo..."
                                         />
                                     </Box>
@@ -873,13 +873,13 @@ export function ModeloPrescricaoFormModal({ isOpen, onClose, onSuccess, modeloPa
                                             px={5}
                                             py={2.5}
                                             h="auto"
-                                            bg="blue.600"
+                                            bg="brand.600"
                                             color="white"
                                             fontWeight="semibold"
                                             fontSize="xs"
                                             rounded="xl"
                                             shadow="sm"
-                                            _hover={{ bg: 'blue.700' }}
+                                            _hover={{ bg: 'brand.700' }}
                                         >
                                             {loading ? (
                                                 <Spinner size="xs" color="white" />

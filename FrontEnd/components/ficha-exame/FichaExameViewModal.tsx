@@ -145,11 +145,11 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                 w="11"
                 h="11"
                 rounded="xl"
-                bg="blue.100"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                bg="brand.100"
+                _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                 align="center"
                 justify="center"
-                color="blue.600"
+                color="brand.600"
                 flexShrink={0}
               >
                 <Icon icon="lucide:file-pen-line" width={24} height={24} />
@@ -161,7 +161,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                   </Heading>
                   {ficha && (
                     <Badge
-                      colorPalette="blue"
+                      colorPalette="brand"
                       variant="subtle"
                       rounded="full"
                       px="2.5"
@@ -173,7 +173,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                       alignItems="center"
                       gap="1.5"
                     >
-                      <Box w="1.5" h="1.5" rounded="full" bg="blue.600" _dark={{ bg: 'blue.400' }} />
+                      <Box w="1.5" h="1.5" rounded="full" bg="brand.600" _dark={{ bg: 'brand.400' }} />
                       Ficha #{ficha.num_ficha}
                     </Badge>
                   )}
@@ -211,7 +211,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
           >
             {loading ? (
               <Flex align="center" justify="center" h="64">
-                <Spinner size="lg" color="blue.600" borderWidth="3px" />
+                <Spinner size="lg" color="brand.600" borderWidth="3px" />
               </Flex>
             ) : !ficha ? (
               <Box textAlign="center" py="12" color="fg.muted">
@@ -504,7 +504,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
             </Button>
             <Button
               type="button"
-              colorPalette="blue"
+              colorPalette="brand"
               rounded="xl"
               px="5"
               py="2.5"
