@@ -198,14 +198,30 @@ export default function RelatoriosPage() {
     <ProtectedRoute permission="relatorio:pagina">
       <Stack gap={5} pb={8} maxW="5xl" mx="auto" color="fg.primary">
         {/* Cabeçalho */}
-        <Box>
-          <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-            Central de Relatórios
-          </Heading>
-          <Text fontSize="xs" color="fg.muted" mt={0.5}>
-            Escolha o módulo, defina os filtros e gere relatórios consolidados para visualização ou exportação
-          </Text>
-        </Box>
+        <Flex align="center" gap={3}>
+          <Flex
+            w={10}
+            h={10}
+            rounded="xl"
+            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+            borderWidth="1px"
+            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+            align="center"
+            justify="center"
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
+            flexShrink={0}
+          >
+            <Icon icon="material-symbols:chart-data-outline" width={20} height={20} />
+          </Flex>
+          <Box>
+            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
+              Central de Relatórios
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Escolha o módulo, defina os filtros e gere relatórios consolidados para visualização ou exportação
+            </Text>
+          </Box>
+        </Flex>
 
         {/* Seletor de Categoria em Cards */}
         <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>

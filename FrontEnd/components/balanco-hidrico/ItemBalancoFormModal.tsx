@@ -136,8 +136,8 @@ export function ItemBalancoFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -220,7 +220,7 @@ export function ItemBalancoFormModal({
                   borderColor="border.subtle"
                   color="fg.primary"
                   _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                 />
               </Box>
 
@@ -317,8 +317,8 @@ export function ItemBalancoFormModal({
             rounded="xl"
             fontSize="xs"
             fontWeight="semibold"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
           >

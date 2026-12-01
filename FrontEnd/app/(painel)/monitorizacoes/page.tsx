@@ -66,91 +66,93 @@ export default function MonitorizacoesPage() {
     <ProtectedRoute permission="monitorizacao:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
 
-        {/* Card de Cabeçalho e Filtros */}
+        {/* Cabeçalho */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={3}
+          flexShrink={0}
+        >
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:heart-pulse" width={20} height={20} />
+            </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Monitorizações
+                </Heading>
+                <Badge
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  textTransform="none"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'Monitorização' : 'Monitorizações'}
+                </Badge>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Gerencie os parâmetros e rotinas de monitoramento clínico de pacientes
+              </Text>
+            </Box>
+          </HStack>
+
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="monitorizacao:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
+                color="white"
+                px={4}
+                h="38px"
+                rounded="xl"
+                fontWeight="semibold"
+                fontSize="xs"
+                shadow="xs"
+                cursor="pointer"
+                onClick={() => {
+                  setMonitorizacaoEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={16} height={16} />
+                Nova Monitorização
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* Toolbar de Busca e Filtros */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
           <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ base: 'flex-start', lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:activity" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Monitorizações
-                  </Heading>
-                  <Badge
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'Monitorização' : 'Monitorizações'}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie os parâmetros e rotinas de monitoramento clínico de pacientes
-                </Text>
-              </Box>
-            </HStack>
-
-            <Flex wrap="wrap" align="center" gap={2.5} w={{ base: 'full', lg: 'auto' }} justify="flex-end">
-              <Can permission="monitorizacao:criar">
-                <Button
-                  type="button"
-                  colorPalette="blue"
-                  size="md"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  w={{ base: 'full', sm: 'auto' }}
-                  onClick={() => {
-                    setMonitorizacaoEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  <span>Nova Monitorização</span>
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
-
-          {/* Barra de Busca e Filtros */}
-          <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             gap={3}
             align={{ base: 'stretch', sm: 'center' }}
@@ -187,11 +189,11 @@ export default function MonitorizacoesPage() {
                   pr={9}
                   size="sm"
                   fontSize="sm"
-                  bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }}
+                  bg="bg.subtle"
                   borderColor="border.subtle"
                   rounded="xl"
                   color="fg.primary"
-                  _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                 />
                 {buscaInput && (
                   <IconButton
@@ -216,9 +218,7 @@ export default function MonitorizacoesPage() {
                 type="submit"
                 size="sm"
                 px={3.5}
-                bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                _hover={{ bg: { base: 'slate.800', _dark: 'slate.700' } }}
-                color="white"
+                variant="subtle" colorPalette="brand" cursor="pointer"
                 fontSize="xs"
                 fontWeight="semibold"
                 rounded="xl"
@@ -286,13 +286,13 @@ export default function MonitorizacoesPage() {
                 bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }}
                 color="fg.muted"
                 _hover={{
-                  color: { base: 'blue.600', _dark: 'blue.400' },
-                  borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                  color: { base: 'brand.600', _dark: 'brand.400' },
+                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
                 }}
                 onClick={() => carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo)}
               >
                 {loading ? (
-                  <Spinner size="xs" color="blue.600" />
+                  <Spinner size="xs" color="brand.600" />
                 ) : (
                   <Icon icon="lucide:refresh-cw" width={16} height={16} />
                 )}
@@ -388,8 +388,8 @@ export default function MonitorizacoesPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -473,7 +473,7 @@ export default function MonitorizacoesPage() {
                                 rounded="lg"
                                 color="fg.muted"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: { base: 'white', _dark: 'slate.700' },
                                 }}
                                 onClick={() => {

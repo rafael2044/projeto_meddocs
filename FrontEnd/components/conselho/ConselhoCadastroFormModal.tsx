@@ -134,10 +134,10 @@ export function ConselhoCadastroFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="clarity:employee-group-line" width={24} height={24} />
@@ -154,8 +154,8 @@ export function ConselhoCadastroFormModal({
                     rounded="md"
                     fontSize="11px"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
                     ID #{paraEditar.id}
@@ -252,7 +252,7 @@ export function ConselhoCadastroFormModal({
                     color="fg.primary"
                     _placeholder={{ color: 'fg.muted' }}
                     _focus={{
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}
                     outline="none"
@@ -307,7 +307,7 @@ export function ConselhoCadastroFormModal({
                     color="fg.primary"
                     _placeholder={{ color: 'fg.muted' }}
                     _focus={{
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}
                     outline="none"
@@ -348,9 +348,9 @@ export function ConselhoCadastroFormModal({
             type="submit"
             form="conselho-form"
             disabled={loading || !nome.trim() || sigla.trim().length < 2}
-            colorPalette="blue"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            colorPalette="brand"
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             px={6}
             py={2.5}

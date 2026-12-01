@@ -70,14 +70,30 @@ export default function PermissoesPage() {
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
         {/* Cabeçalho */}
         <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'flex-start', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <Box>
-            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Permissões
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Chaves de acesso granulares disponíveis para cargos e usuários
-            </Text>
-          </Box>
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:key-round" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Permissões
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Chaves de acesso granulares disponíveis para cargos e usuários
+              </Text>
+            </Box>
+          </Flex>
           <Can permission="permissao:criar">
             <Button
               type="button"

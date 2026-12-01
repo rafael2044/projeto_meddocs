@@ -301,30 +301,46 @@ function DispensacaoPrescricoes() {
         justify="space-between"
         gap="3"
       >
-        <Box>
-          <Flex wrap="wrap" align="center" gap="2.5">
-            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Dispensação de Prescrições
-            </Heading>
-            {!carregando && !erro && (
-              <Badge
-                colorPalette="brand"
-                variant="subtle"
-                rounded="full"
-                px="2.5"
-                py="0.5"
-                fontSize="xs"
-                fontWeight="semibold"
-                fontVariantNumeric="tabular-nums"
-              >
-                {resultado?.total ?? 0}
-              </Badge>
-            )}
+        <Flex align="center" gap={3}>
+          <Flex
+            w={10}
+            h={10}
+            rounded="xl"
+            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+            borderWidth="1px"
+            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+            align="center"
+            justify="center"
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
+            flexShrink={0}
+          >
+            <Icon icon="lucide:package-check" width={20} height={20} />
           </Flex>
-          <Text fontSize="xs" color="fg.muted" mt="0.5">
-            Triagem farmacêutica das prescrições e dispensação (baixa com seleção de lotes) dos pedidos validados
-          </Text>
-        </Box>
+          <Box>
+            <Flex wrap="wrap" align="center" gap="2.5">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Dispensação de Prescrições
+              </Heading>
+              {!carregando && !erro && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="full"
+                  px="2.5"
+                  py="0.5"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  fontVariantNumeric="tabular-nums"
+                >
+                  {resultado?.total ?? 0}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Triagem farmacêutica das prescrições e dispensação (baixa com seleção de lotes) dos pedidos validados
+            </Text>
+          </Box>
+        </Flex>
 
         <Button
           type="button"

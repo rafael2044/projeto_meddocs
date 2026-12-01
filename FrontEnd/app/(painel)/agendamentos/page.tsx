@@ -164,7 +164,7 @@ export default function AgendamentosPage() {
               color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
-              <Icon icon="lucide:calendar-days" width={20} height={20} />
+              <Icon icon="healthicons:calendar" width={20} height={20} />
             </Flex>
             <Box>
               <HStack gap={2.5} align="center">

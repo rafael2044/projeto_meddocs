@@ -114,10 +114,10 @@ export function CidFormModal({ isOpen, onClose, onSuccess, cidParaEditar }: CidF
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="material-symbols:view-list-sharp" width={24} height={24} />
@@ -205,7 +205,7 @@ export function CidFormModal({ isOpen, onClose, onSuccess, cidParaEditar }: CidF
                       color="fg.primary"
                       textTransform="uppercase"
                       fontFamily="mono"
-                      _focus={{ borderColor: 'blue.500' }}
+                      _focus={{ borderColor: 'brand.500' }}
                     />
                   </Box>
                 </Box>
@@ -242,7 +242,7 @@ export function CidFormModal({ isOpen, onClose, onSuccess, cidParaEditar }: CidF
                       bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                       color="fg.primary"
                       resize="none"
-                      _focus={{ borderColor: 'blue.500' }}
+                      _focus={{ borderColor: 'brand.500' }}
                     />
                   </Box>
                 </Box>
@@ -283,13 +283,13 @@ export function CidFormModal({ isOpen, onClose, onSuccess, cidParaEditar }: CidF
               px={5}
               py={2.5}
               h="auto"
-              bg="blue.600"
+              bg="brand.600"
               color="white"
               rounded="xl"
               fontWeight="semibold"
               fontSize="sm"
               shadow="md"
-              _hover={{ bg: 'blue.700' }}
+              _hover={{ bg: 'brand.700' }}
             >
               {loading ? (
                 <Spinner size="xs" color="white" />

@@ -55,113 +55,75 @@ export default function CidsPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* Card de Cabeçalho e Filtros */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO LIMPO + AÇÕES PRINCIPAIS */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ base: 'flex-start', lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="material-symbols:view-list-sharp" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Tabela de CIDs
-                  </Heading>
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    textTransform="none"
-                  >
-                    <Box
-                      w={1.5}
-                      h={1.5}
-                      rounded="full"
-                      bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                    />
-                    {totalRegistros} {totalRegistros === 1 ? 'CID' : 'CIDs'}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Catálogo de Classificação Internacional de Doenças (CID-10)
-                </Text>
-              </Box>
-            </HStack>
-
+          <HStack gap={3} align="center">
             <Flex
-              wrap="wrap"
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-              justify="flex-end"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Can permission="cid:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setCidEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  color="white"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  _hover={{ bg: 'blue.700' }}
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  <Text as="span">Novo CID</Text>
-                </Button>
-              </Can>
+              <Icon icon="material-symbols:view-list-sharp" width={20} height={20} />
             </Flex>
-          </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Tabela de CIDs
+                </Heading>
+                <Badge rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" textTransform="none">
+                  {totalRegistros} {totalRegistros === 1 ? 'CID' : 'CIDs'}
+                </Badge>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Catálogo de Classificação Internacional de Doenças (CID-10)
+              </Text>
+            </Box>
+          </HStack>
 
-          {/* Barra de Busca e Filtros */}
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="cid:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setCidEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo CID
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* Barra de Busca e Filtros */}
+        <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" px={4} py={3} shadow="xs" flexShrink={0}>
           <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             gap={3}
             align={{ base: 'stretch', sm: 'center' }}
@@ -203,7 +165,7 @@ export default function CidsPage() {
                   borderColor="border.subtle"
                   rounded="xl"
                   color="fg.primary"
-                  _focus={{ borderColor: 'blue.500', bg: 'bg.surface' }}
+                  _focus={{ borderColor: 'brand.500', bg: 'bg.surface' }}
                 />
                 {buscaInput && (
                   <IconButton
@@ -259,13 +221,13 @@ export default function CidsPage() {
                 bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }}
                 color="fg.muted"
                 _hover={{
-                  color: { base: 'blue.600', _dark: 'blue.400' },
-                  borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                  color: { base: 'brand.600', _dark: 'brand.400' },
+                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
                 }}
               >
                 <Box
                   display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
+                  color={loading ? 'brand.600' : undefined}
                   animation={loading ? 'spin 1s linear infinite' : undefined}
                 >
                   <Icon icon="lucide:refresh-cw" width={16} height={16} />
@@ -366,10 +328,10 @@ export default function CidsPage() {
                           fontSize="xs"
                           fontFamily="mono"
                           fontWeight="semibold"
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           borderWidth="1px"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800/50' }}
                           textTransform="uppercase"
                         >
                           <Box opacity={0.7} display="inline-flex">
@@ -385,8 +347,8 @@ export default function CidsPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -425,7 +387,7 @@ export default function CidsPage() {
                                 color="fg.muted"
                                 rounded="lg"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: 'bg.surface',
                                 }}
                               >

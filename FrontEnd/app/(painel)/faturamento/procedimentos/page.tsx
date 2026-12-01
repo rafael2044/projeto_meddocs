@@ -136,14 +136,30 @@ export default function ValoresProcedimentosPage() {
           align={{ base: 'stretch', sm: 'center' }}
           gap={3}
         >
-          <Box>
-            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
-              Valores de Procedimentos
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Tabela utilizada como sugestão no faturamento
-            </Text>
-          </Box>
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:badge-dollar-sign" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+                Valores de Procedimentos
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Tabela utilizada como sugestão no faturamento
+              </Text>
+            </Box>
+          </Flex>
 
           <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} gap={2}>
             <chakra.form onSubmit={pesquisar} position="relative" w={{ base: 'full', sm: '64' }}>

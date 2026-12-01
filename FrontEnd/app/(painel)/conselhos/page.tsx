@@ -53,114 +53,77 @@ export default function ConselhosPage() {
   return (
     <ProtectedRoute permission="conselho:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* TOP HEADER & ACTION BAR CARD */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO LIMPO + AÇÕES PRINCIPAIS */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* TÍTULO E INDICADOR */}
-            <Flex align={{ base: 'flex-start', sm: 'center' }} gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="clarity:employee-group-line" width={28} height={28} />
-              </Flex>
-              <Box>
-                <Flex wrap="wrap" align="center" gap={2.5}>
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Conselhos Profissionais
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      textTransform="none"
-                    >
-                      <Box
-                        as="span"
-                        w={1.5}
-                        h={1.5}
-                        rounded="full"
-                        bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'conselho' : 'conselhos'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie os órgãos e conselhos de classe vinculados aos profissionais de saúde
-                </Text>
-              </Box>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="clarity:employee-group-line" width={20} height={20} />
             </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Conselhos Profissionais
+                </Heading>
+                {!loading && (
+                  <Badge rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" textTransform="none">
+                    {totalRegistros} {totalRegistros === 1 ? 'conselho' : 'conselhos'}
+                  </Badge>
+                )}
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Gerencie os órgãos e conselhos de classe vinculados aos profissionais de saúde
+              </Text>
+            </Box>
+          </HStack>
 
-            {/* BOTÃO DE AÇÃO */}
-            <HStack gap={2.5}>
-              <Can permission="conselho:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setConselhoEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  colorPalette="blue"
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  shadow="lg"
-                  gap={2}
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  Novo Conselho
-                </Button>
-              </Can>
-            </HStack>
-          </Flex>
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="conselho:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setConselhoEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Conselho
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
 
-          {/* BARRA DE BUSCA E ATUALIZAÇÃO */}
+        {/* BARRA DE BUSCA E ATUALIZAÇÃO */}
+        <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" px={4} py={3} shadow="xs" flexShrink={0}>
           <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             align={{ base: 'stretch', sm: 'center' }}
             justify="space-between"
@@ -200,7 +163,7 @@ export default function ConselhosPage() {
                       _placeholder={{ color: 'fg.muted' }}
                       _focus={{
                         bg: 'bg.surface',
-                        borderColor: 'blue.500',
+                        borderColor: 'brand.500',
                         boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                       }}
                       outline="none"
@@ -268,7 +231,7 @@ export default function ConselhosPage() {
                 <Box
                   as="span"
                   display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
+                  color={loading ? 'brand.600' : undefined}
                   style={loading ? { animation: 'spin 1s linear infinite' } : undefined}
                 >
                   <Icon icon="lucide:refresh-cw" width={14} height={14} />
@@ -412,10 +375,10 @@ export default function ConselhosPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                             align="center"
                             justify="center"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             flexShrink={0}
                           >
                             <Icon icon="lucide:building-2" width={16} height={16} />
@@ -435,8 +398,8 @@ export default function ConselhosPage() {
                           fontWeight="bold"
                           textTransform="uppercase"
                           letterSpacing="wider"
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                         >
                           {conselho.sigla}
                         </Badge>
@@ -468,7 +431,7 @@ export default function ConselhosPage() {
                               rounded="lg"
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                                 shadow: 'xs',
                               }}

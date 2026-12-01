@@ -70,104 +70,99 @@ export default function ViasAdministracaoPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* Card de Cabeçalho e Filtros */}
+        {/* Cabeçalho */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={3}
+          flexShrink={0}
+        >
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:route" width={20} height={20} />
+            </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading
+                  as="h1"
+                  fontSize="xl"
+                  fontWeight="bold"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                >
+                  Vias de Administração
+                </Heading>
+                <Badge
+                  px={2.5}
+                  py={0.5}
+                  rounded="full"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  textTransform="none"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'Via' : 'Vias'}
+                </Badge>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Catálogo de vias de administração de medicamentos (oral, intravenosa, intramuscular, tópica)
+              </Text>
+            </Box>
+          </HStack>
+
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="via_administracao:criar">
+              <Button
+                type="button"
+                onClick={() => {
+                  setViaAdministracaoEditando(null);
+                  setIsModalOpen(true);
+                }}
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
+                color="white"
+                px={4}
+                h="38px"
+                rounded="xl"
+                fontWeight="semibold"
+                fontSize="xs"
+                shadow="xs"
+                cursor="pointer"
+              >
+                <Icon icon="lucide:plus" width={16} height={16} />
+                Nova Via de Administração
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* Toolbar de Busca e Filtros */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
           <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ base: 'flex-start', lg: 'center' }}
-            gap={4}
-          >
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:route" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Vias de Administração
-                  </Heading>
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    textTransform="none"
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'Via' : 'Vias'}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Catálogo de vias de administração de medicamentos (oral, intravenosa, intramuscular, tópica)
-                </Text>
-              </Box>
-            </Flex>
-
-            <Flex wrap="wrap" align="center" gap={2.5} w={{ base: 'full', lg: 'auto' }} justify="flex-end">
-              <Can permission="via_administracao:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setViaAdministracaoEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:plus" width={16} height={16} />
-                    <Text>Nova Via de Administração</Text>
-                  </HStack>
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
-
-          {/* Barra de Busca e Filtros */}
-          <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             gap={3}
             align={{ base: 'stretch', sm: 'center' }}
@@ -210,7 +205,7 @@ export default function ViasAdministracaoPage() {
                   color="fg.primary"
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
-                    borderColor: 'blue.500',
+                    borderColor: 'brand.500',
                     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                   }}
                 />
@@ -310,10 +305,10 @@ export default function ViasAdministracaoPage() {
                 rounded="xl"
                 borderColor="border.subtle"
                 bg="bg.subtle"
-                color={loading ? 'blue.600' : 'fg.muted'}
+                color={loading ? 'brand.600' : 'fg.muted'}
                 _hover={{
-                  color: { base: 'blue.600', _dark: 'blue.400' },
-                  borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                  color: { base: 'brand.600', _dark: 'brand.400' },
+                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
                 }}
               >
                 <Box
@@ -402,7 +397,7 @@ export default function ViasAdministracaoPage() {
                     <Table.Row
                       key={via.id}
                       borderColor="border.subtle"
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                      _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
                       transition="background-color 0.15s"
                       opacity={!via.ativo ? 0.6 : 1}
                       bg={!via.ativo ? 'bg.subtle' : undefined}
@@ -413,8 +408,8 @@ export default function ViasAdministracaoPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -485,7 +480,7 @@ export default function ViasAdministracaoPage() {
                                 }}
                                 color="fg.muted"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: 'bg.surface',
                                 }}
                                 rounded="lg"

@@ -137,8 +137,8 @@ export function PrincipioAtivoFormModal({
               w={10}
               h={10}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
             >
@@ -333,7 +333,7 @@ export function PrincipioAtivoFormModal({
           <Button
             type="submit"
             form="principio-ativo-form"
-            colorPalette="blue"
+            colorPalette="brand"
             size="sm"
             rounded="xl"
             px={5}

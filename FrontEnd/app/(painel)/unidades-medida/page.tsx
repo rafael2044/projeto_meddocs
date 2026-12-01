@@ -60,75 +60,62 @@ export default function UnidadesMedidaPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* Cabeçalho */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ sm: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:ruler" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Unidades de Medida
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                      textTransform="none"
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {unidades.length} {unidades.length === 1 ? 'unidade' : 'unidades'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie as unidades de armazenamento e dispensação dos produtos
-                </Text>
-              </Box>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:ruler" width={20} height={20} />
             </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading
+                  as="h1"
+                  fontSize="xl"
+                  fontWeight="bold"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                >
+                  Unidades de Medida
+                </Heading>
+                {!loading && (
+                  <Badge
+                    px={2.5}
+                    py={0.5}
+                    rounded="full"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    variant="subtle"
+                    colorPalette="brand"
+                    textTransform="none"
+                  >
+                    {unidades.length} {unidades.length === 1 ? 'unidade' : 'unidades'}
+                  </Badge>
+                )}
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Gerencie as unidades de armazenamento e dispensação dos produtos
+              </Text>
+            </Box>
+          </HStack>
 
-            {/* Botão Principal */}
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
             <Can permission="unidade_medida:criar">
               <Button
                 type="button"
@@ -136,33 +123,39 @@ export default function UnidadesMedidaPage() {
                   setUnidadeEditando(null);
                   setIsModalOpen(true);
                 }}
+                size="sm"
+                colorPalette="brand"
                 px={4}
-                py={2.5}
-                h="auto"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                h="38px"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 rounded="xl"
                 fontWeight="semibold"
-                fontSize="sm"
-                shadow="md"
-                w={{ base: 'full', sm: 'auto' }}
+                fontSize="xs"
+                shadow="xs"
+                cursor="pointer"
                 flexShrink={0}
               >
-                <HStack gap={2}>
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  <Text>Nova Unidade</Text>
-                </HStack>
+                <Icon icon="lucide:plus" width={16} height={16} />
+                Nova Unidade
               </Button>
             </Can>
-          </Flex>
+          </HStack>
+        </Flex>
 
-          {/* Barra de Busca e Filtro */}
+        {/* Toolbar de Busca e Filtro */}
+        <Box
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          px={4}
+          py={3}
+          shadow="xs"
+          flexShrink={0}
+        >
           <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             align={{ base: 'stretch', sm: 'center' }}
             justify="space-between"
@@ -206,7 +199,7 @@ export default function UnidadesMedidaPage() {
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
+                    borderColor: 'brand.500',
                     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                   }}
                 />
@@ -403,7 +396,7 @@ export default function UnidadesMedidaPage() {
                     <Table.Row
                       key={unidade.id}
                       borderColor="border.subtle"
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                      _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
                       transition="background-color 0.15s"
                       opacity={!unidade.ativo ? 0.65 : 1}
                     >
@@ -413,8 +406,8 @@ export default function UnidadesMedidaPage() {
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -435,10 +428,10 @@ export default function UnidadesMedidaPage() {
                           fontSize="xs"
                           fontFamily="mono"
                           fontWeight="semibold"
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           borderWidth="1px"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800/50' }}
                           textTransform="none"
                         >
                           {unidade.sigla}
@@ -521,7 +514,7 @@ export default function UnidadesMedidaPage() {
                               }}
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                               }}
                               rounded="lg"

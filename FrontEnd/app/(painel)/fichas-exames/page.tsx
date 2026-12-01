@@ -69,29 +69,45 @@ export default function FichasExamesPage() {
           gap="3"
           flexShrink={0}
         >
-          <Box>
-            <Flex align="center" gap="2.5" wrap="wrap">
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Fichas de Exames e Laudos
-              </Heading>
-              {!loading && !erro && (
-                <Badge
-                  colorPalette="brand"
-                  variant="subtle"
-                  rounded="full"
-                  px="2.5"
-                  py="0.5"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                >
-                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                </Badge>
-              )}
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:printer" width={20} height={20} />
             </Flex>
-            <Text fontSize="xs" color="fg.muted" mt="0.5">
-              Consulta histórica e reimpressão de fichas de exames e laudos emitidos
-            </Text>
-          </Box>
+            <Box>
+              <Flex align="center" gap="2.5" wrap="wrap">
+                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                  Fichas de Exames e Laudos
+                </Heading>
+                {!loading && !erro && (
+                  <Badge
+                    colorPalette="brand"
+                    variant="subtle"
+                    rounded="full"
+                    px="2.5"
+                    py="0.5"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                  >
+                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                  </Badge>
+                )}
+              </Flex>
+              <Text fontSize="xs" color="fg.muted" mt="0.5">
+                Consulta histórica e reimpressão de fichas de exames e laudos emitidos
+              </Text>
+            </Box>
+          </Flex>
         </Flex>
 
         {/* CARD PRINCIPAL: TOOLBAR + TABELA */}

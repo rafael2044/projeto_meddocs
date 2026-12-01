@@ -71,110 +71,72 @@ export default function ProcedimentosPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* Card de Cabeçalho e Filtros */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO LIMPO + AÇÕES PRINCIPAIS */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ base: 'flex-start', lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="material-symbols:medical-services-outline" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Catálogo de Procedimentos
-                  </Heading>
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    textTransform="none"
-                  >
-                    <Box
-                      w={1.5}
-                      h={1.5}
-                      rounded="full"
-                      bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                    />
-                    {totalRegistros} {totalRegistros === 1 ? 'Procedimento' : 'Procedimentos'}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gestão e padronização dos procedimentos clínicos e hospitalares
-                </Text>
-              </Box>
-            </HStack>
-
+          <HStack gap={3} align="center">
             <Flex
-              wrap="wrap"
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-              justify="flex-end"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Can permission="procedimento:criar">
-                <Button
-                  type="button"
-                  onClick={abrirModalNovo}
-                  bg="blue.600"
-                  color="white"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  _hover={{ bg: 'blue.700' }}
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  <Text as="span">Novo Procedimento</Text>
-                </Button>
-              </Can>
+              <Icon icon="lucide:activity" width={20} height={20} />
             </Flex>
-          </Flex>
+            <Box>
+              <HStack gap={2.5} align="center" flexWrap="wrap">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Catálogo de Procedimentos
+                </Heading>
+                <Badge rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" textTransform="none">
+                  {totalRegistros} {totalRegistros === 1 ? 'procedimento' : 'procedimentos'}
+                </Badge>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Gestão e padronização dos procedimentos clínicos e hospitalares
+              </Text>
+            </Box>
+          </HStack>
 
-          {/* Barra de Busca e Filtros */}
+          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="procedimento:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={abrirModalNovo}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Procedimento
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* Barra de Busca e Filtros */}
+        <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" px={4} py={3} shadow="xs" flexShrink={0}>
           <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             gap={3}
             align={{ base: 'stretch', sm: 'center' }}
@@ -216,7 +178,7 @@ export default function ProcedimentosPage() {
                   borderColor="border.subtle"
                   rounded="xl"
                   color="fg.primary"
-                  _focus={{ borderColor: 'blue.500', bg: 'bg.surface' }}
+                  _focus={{ borderColor: 'brand.500', bg: 'bg.surface' }}
                 />
                 {buscaInput && (
                   <IconButton
@@ -318,13 +280,13 @@ export default function ProcedimentosPage() {
                 bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }}
                 color="fg.muted"
                 _hover={{
-                  color: { base: 'blue.600', _dark: 'blue.400' },
-                  borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                  color: { base: 'brand.600', _dark: 'brand.400' },
+                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
                 }}
               >
                 <Box
                   display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
+                  color={loading ? 'brand.600' : undefined}
                   animation={loading ? 'spin 1s linear infinite' : undefined}
                 >
                   <Icon icon="lucide:refresh-cw" width={16} height={16} />
@@ -434,10 +396,10 @@ export default function ProcedimentosPage() {
                             fontSize="xs"
                             fontFamily="mono"
                             fontWeight="semibold"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             borderWidth="1px"
-                            borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
+                            borderColor={{ base: 'brand.200', _dark: 'brand.800/50' }}
                             textTransform="uppercase"
                           >
                             <Box opacity={0.7} display="inline-flex">
@@ -458,8 +420,8 @@ export default function ProcedimentosPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -545,7 +507,7 @@ export default function ProcedimentosPage() {
                                 color="fg.muted"
                                 rounded="lg"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: 'bg.surface',
                                 }}
                               >
@@ -665,10 +627,10 @@ export default function ProcedimentosPage() {
                       w={11}
                       h={11}
                       rounded="xl"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                       align="center"
                       justify="center"
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       flexShrink={0}
                     >
                       <Icon icon="material-symbols:medical-services-outline" width={24} height={24} />
@@ -757,7 +719,7 @@ export default function ProcedimentosPage() {
                             color="fg.primary"
                             textTransform="uppercase"
                             fontFamily="mono"
-                            _focus={{ borderColor: 'blue.500' }}
+                            _focus={{ borderColor: 'brand.500' }}
                           />
                         </Box>
                       </Box>
@@ -795,7 +757,7 @@ export default function ProcedimentosPage() {
                             borderColor="border.subtle"
                             bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                             color="fg.primary"
-                            _focus={{ borderColor: 'blue.500' }}
+                            _focus={{ borderColor: 'brand.500' }}
                           />
                         </Box>
                       </Box>
@@ -834,7 +796,7 @@ export default function ProcedimentosPage() {
                             bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                             color="fg.primary"
                             resize="none"
-                            _focus={{ borderColor: 'blue.500' }}
+                            _focus={{ borderColor: 'brand.500' }}
                           />
                         </Box>
                       </Box>
@@ -875,13 +837,13 @@ export default function ProcedimentosPage() {
                     px={5}
                     py={2.5}
                     h="auto"
-                    bg="blue.600"
+                    bg="brand.600"
                     color="white"
                     rounded="xl"
                     fontWeight="semibold"
                     fontSize="sm"
                     shadow="md"
-                    _hover={{ bg: 'blue.700' }}
+                    _hover={{ bg: 'brand.700' }}
                   >
                     {salvando ? (
                       <Spinner size="xs" color="white" />

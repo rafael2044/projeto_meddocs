@@ -101,25 +101,41 @@ export default function DashboardPage() {
           borderBottomWidth="1px"
           borderColor="border.subtle"
         >
-          <Box minW={0}>
-            <Heading
-              as="h1"
-              fontSize={{ base: 'xl', sm: '2xl' }}
-              fontWeight="bold"
-              color="fg.primary"
-              letterSpacing="tight"
-              lineHeight={1.2}
+          <HStack gap={3} align="center" minW={0}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              {saudacao},{' '}
-              <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                {user?.nome || 'Usuário'}
-              </Box>
-            </Heading>
-            <HStack gap={1.5} mt={1} fontSize="xs" color="fg.muted" textTransform="capitalize">
-              <Icon icon="lucide:calendar" width={13} height={13} />
-              <Text as="span">{dataFormatada}</Text>
-            </HStack>
-          </Box>
+              <Icon icon="lucide:layout-dashboard" width={20} height={20} />
+            </Flex>
+            <Box minW={0}>
+              <Heading
+                as="h1"
+                fontSize={{ base: 'xl', sm: '2xl' }}
+                fontWeight="bold"
+                color="fg.primary"
+                letterSpacing="-0.02em"
+                lineHeight={1.2}
+              >
+                {saudacao},{' '}
+                <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                  {user?.nome || 'Usuário'}
+                </Box>
+              </Heading>
+              <HStack gap={1.5} mt={1} fontSize="xs" color="fg.muted" textTransform="capitalize">
+                <Icon icon="lucide:calendar" width={13} height={13} />
+                <Text as="span">{dataFormatada}</Text>
+              </HStack>
+            </Box>
+          </HStack>
 
           <HStack
             gap={2}

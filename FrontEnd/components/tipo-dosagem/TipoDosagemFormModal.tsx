@@ -252,10 +252,10 @@ export function TipoDosagemFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:pipette" width={24} height={24} />
@@ -279,11 +279,11 @@ export function TipoDosagemFormModal({
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
                   </Badge>
                 )}
@@ -335,8 +335,8 @@ export function TipoDosagemFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -363,8 +363,8 @@ export function TipoDosagemFormModal({
                     px={2}
                     py={0.5}
                     rounded="md"
-                    bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
                     #{tipoEditando.id}
                   </Badge>
@@ -442,7 +442,7 @@ export function TipoDosagemFormModal({
                     bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                     color="fg.primary"
                     _placeholder={{ color: 'fg.muted' }}
-                    _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                    _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                   />
                 </Box>
               </Box>
@@ -479,10 +479,10 @@ export function TipoDosagemFormModal({
                     rounded="xl"
                     fontWeight="semibold"
                     fontSize="sm"
-                    bg="blue.600"
+                    bg="brand.600"
                     color="white"
                     shadow="md"
-                    _hover={{ bg: 'blue.700' }}
+                    _hover={{ bg: 'brand.700' }}
                     _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                   >
                     {loadingForm ? (
@@ -519,8 +519,8 @@ export function TipoDosagemFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -570,7 +570,7 @@ export function TipoDosagemFormModal({
                       rounded="xl"
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -651,7 +651,7 @@ export function TipoDosagemFormModal({
               >
                 {loadingList ? (
                   <VStack p={8} justify="center" align="center" gap={3} h="full">
-                    <Spinner size="md" color="blue.600" />
+                    <Spinner size="md" color="brand.600" />
                     <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                       Carregando dados...
                     </Text>
@@ -687,8 +687,8 @@ export function TipoDosagemFormModal({
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -738,7 +738,7 @@ export function TipoDosagemFormModal({
                               rounded="lg"
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: { base: 'white', _dark: '#334155' },
                               }}
                               onClick={() => handleEditarClick(tipo)}
@@ -836,8 +836,8 @@ export function TipoDosagemFormModal({
               px={5}
               py={2.5}
               h="auto"
-              bg="blue.600"
-              _hover={{ bg: 'blue.700' }}
+              bg="brand.600"
+              _hover={{ bg: 'brand.700' }}
               color="white"
               rounded="xl"
               fontWeight="semibold"

@@ -72,14 +72,30 @@ export default function PacotesPage() {
           gap={3}
           flexShrink={0}
         >
-          <Box>
-            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
-              Pacotes
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Gestão de pacotes e convênios
-            </Text>
-          </Box>
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="heroicons:square-3-stack-3d" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+                Pacotes
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Gestão de pacotes e convênios
+              </Text>
+            </Box>
+          </Flex>
 
           <Button
             type="button"

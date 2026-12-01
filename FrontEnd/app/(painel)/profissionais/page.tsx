@@ -340,14 +340,30 @@ export default function ProfissionalPage() {
           gap={3}
           flexShrink={0}
         >
-          <Box>
-            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Profissionais
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Equipe clínica, registros em conselhos e especialidades
-            </Text>
-          </Box>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="healthicons:doctor-outline-24px" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                Profissionais
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Equipe clínica, registros em conselhos e especialidades
+              </Text>
+            </Box>
+          </HStack>
 
           <HStack gap={2} flexWrap="wrap">
             <Can permission="especialidade:pagina">

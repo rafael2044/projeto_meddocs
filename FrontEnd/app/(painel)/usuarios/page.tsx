@@ -430,14 +430,30 @@ export default function UsuariosPage() {
           gap={3}
           flexShrink={0}
         >
-          <Box>
-            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Usuários
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Contas de acesso, cargos vinculados e permissões de exceção
-            </Text>
-          </Box>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="material-symbols:account-circle" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                Usuários
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Contas de acesso, cargos vinculados e permissões de exceção
+              </Text>
+            </Box>
+          </HStack>
 
           <Can permission="usuario:criar">
             <Button

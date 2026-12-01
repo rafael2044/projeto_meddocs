@@ -345,7 +345,7 @@ export default function InternacoesPage() {
                   flexShrink={0}
                   shadow="xs"
                 >
-                  <Icon icon="lucide:hospital" width={20} height={20} />
+                  <Icon icon="medical-icon:i-inpatient" width={20} height={20} />
                 </Flex>
                 <Box>
                   <Heading as="h1" fontSize="lg" fontWeight="bold" letterSpacing="tight" color="fg.primary" lineHeight={1.2}>

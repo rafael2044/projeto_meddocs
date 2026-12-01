@@ -119,7 +119,7 @@ export default function FilaTriagemPage() {
               color={{ base: "brand.600", _dark: "brand.400" }}
               flexShrink={0}
             >
-              <Icon icon="lucide:heart-pulse" width={20} height={20} />
+              <Icon icon="mdi:clipboard-vitals" width={20} height={20} />
             </Flex>
             <Box>
               <HStack gap={2.5} align="center">

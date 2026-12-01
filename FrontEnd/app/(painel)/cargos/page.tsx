@@ -204,14 +204,30 @@ export default function RolesPage() {
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
         {/* Cabeçalho */}
         <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'flex-start', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <Box>
-            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Cargos
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Perfis funcionais e matrizes de permissões base da instituição
-            </Text>
-          </Box>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="material-symbols:badge-outline-sharp" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                Cargos
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Perfis funcionais e matrizes de permissões base da instituição
+              </Text>
+            </Box>
+          </HStack>
           <Can permission="role:criar">
             <Button
               type="button"

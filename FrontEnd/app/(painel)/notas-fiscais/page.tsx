@@ -92,14 +92,30 @@ export default function NotasFiscaisPage() {
           align={{ base: 'stretch', sm: 'center' }}
           gap={3}
         >
-          <Box>
-            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
-              Notas Fiscais
-            </Heading>
-            <Text mt={0.5} fontSize="xs" color="fg.muted">
-              Documentos fiscais e cobranças
-            </Text>
-          </Box>
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:receipt-text" width={20} height={20} />
+            </Flex>
+            <Box>
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+                Notas Fiscais
+              </Heading>
+              <Text mt={0.5} fontSize="xs" color="fg.muted">
+                Documentos fiscais e cobranças
+              </Text>
+            </Box>
+          </Flex>
 
           <Can permission="nota_fiscal:criar">
             <Button

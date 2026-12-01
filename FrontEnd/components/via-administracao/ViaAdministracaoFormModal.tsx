@@ -272,10 +272,10 @@ export function ViaAdministracaoFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:route" width={24} height={24} />
@@ -299,11 +299,11 @@ export function ViaAdministracaoFormModal({
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     {totalRegistros} {totalRegistros === 1 ? 'via' : 'vias'}
                   </Badge>
                 )}
@@ -354,8 +354,8 @@ export function ViaAdministracaoFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -382,8 +382,8 @@ export function ViaAdministracaoFormModal({
                     px={2}
                     py={0.5}
                     rounded="md"
-                    bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
                     #{viaEditando.id}
@@ -450,7 +450,7 @@ export function ViaAdministracaoFormModal({
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
                       _focus={{
-                        borderColor: 'blue.500',
+                        borderColor: 'brand.500',
                         boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                       }}
                     />
@@ -535,8 +535,8 @@ export function ViaAdministracaoFormModal({
                       fontWeight="semibold"
                       fontSize="sm"
                       shadow="md"
-                      bg="blue.600"
-                      _hover={{ bg: 'blue.700' }}
+                      bg="brand.600"
+                      _hover={{ bg: 'brand.700' }}
                       color="white"
                     >
                       <HStack gap={2}>
@@ -576,8 +576,8 @@ export function ViaAdministracaoFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -635,7 +635,7 @@ export function ViaAdministracaoFormModal({
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
                       _focus={{
-                        borderColor: 'blue.500',
+                        borderColor: 'brand.500',
                         boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                       }}
                     />
@@ -715,7 +715,7 @@ export function ViaAdministracaoFormModal({
               >
                 {loadingList ? (
                   <Flex p={8} direction="column" align="center" justify="center" gap={3} h="full">
-                    <Spinner size="md" color="blue.500" />
+                    <Spinner size="md" color="brand.500" />
                     <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                       Carregando dados...
                     </Text>
@@ -740,7 +740,7 @@ export function ViaAdministracaoFormModal({
                             ? { base: 'rgba(239, 246, 255, 0.6)', _dark: 'rgba(30, 58, 138, 0.2)' }
                             : undefined
                         }
-                        _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                        _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
                         transition="background-color 0.15s"
                         opacity={!via.ativo ? 0.6 : 1}
                       >
@@ -749,8 +749,8 @@ export function ViaAdministracaoFormModal({
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -800,7 +800,7 @@ export function ViaAdministracaoFormModal({
                               onClick={() => handleEditarClick(via)}
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                               }}
                               rounded="lg"
@@ -903,8 +903,8 @@ export function ViaAdministracaoFormModal({
               px={5}
               py={2.5}
               h="auto"
-              bg="blue.600"
-              _hover={{ bg: 'blue.700' }}
+              bg="brand.600"
+              _hover={{ bg: 'brand.700' }}
               color="white"
               rounded="xl"
               fontWeight="semibold"

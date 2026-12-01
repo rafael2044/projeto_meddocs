@@ -265,10 +265,10 @@ export function InaladorFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="fa6-solid:mask-ventilator" width={20} height={20} />
@@ -289,13 +289,13 @@ export function InaladorFormModal({
                     py={0.5}
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     display="inline-flex"
                     alignItems="center"
                     gap={1.5}
                   >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
                   </Badge>
                 )}
@@ -345,8 +345,8 @@ export function InaladorFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -366,8 +366,8 @@ export function InaladorFormModal({
                     px={2}
                     py={0.5}
                     rounded="md"
-                    bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
                     #{inaladorEditando.id}
                   </Badge>
@@ -426,7 +426,7 @@ export function InaladorFormModal({
                       borderColor="border.subtle"
                       bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                       color="fg.primary"
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
                 </Box>
@@ -460,7 +460,7 @@ export function InaladorFormModal({
                       bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                       color="fg.primary"
                       resize="none"
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
                 </Box>
@@ -486,7 +486,7 @@ export function InaladorFormModal({
                       type="submit"
                       disabled={loadingForm || !nome.trim()}
                       w="full"
-                      colorPalette="blue"
+                      colorPalette="brand"
                       size="md"
                       rounded="xl"
                       fontWeight="semibold"
@@ -528,8 +528,8 @@ export function InaladorFormModal({
                     w={6}
                     h={6}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="bold"
                     align="center"
@@ -571,7 +571,7 @@ export function InaladorFormModal({
                       borderColor="border.subtle"
                       rounded="xl"
                       color="fg.primary"
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -595,9 +595,7 @@ export function InaladorFormModal({
                     type="submit"
                     aria-label="Buscar"
                     size="sm"
-                    bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                    _hover={{ bg: { base: 'slate.800', _dark: 'slate.700' } }}
-                    color="white"
+                    variant="subtle" colorPalette="brand" cursor="pointer"
                     rounded="xl"
                     flexShrink={0}
                   >
@@ -650,7 +648,7 @@ export function InaladorFormModal({
               >
                 {loadingList ? (
                   <Flex p={8} direction="column" align="center" justify="center" gap={3} h="full">
-                    <Spinner size="md" color="blue.600" />
+                    <Spinner size="md" color="brand.600" />
                     <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                       Carregando dados...
                     </Text>
@@ -695,8 +693,8 @@ export function InaladorFormModal({
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -752,7 +750,7 @@ export function InaladorFormModal({
                               rounded="lg"
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: { base: 'white', _dark: 'slate.700' },
                               }}
                               onClick={() => handleEditarClick(inalador)}
@@ -849,7 +847,7 @@ export function InaladorFormModal({
               type="submit"
               form="inalador-form"
               disabled={loadingForm || !nome.trim()}
-              colorPalette="blue"
+              colorPalette="brand"
               size="md"
               px={5}
               rounded="xl"

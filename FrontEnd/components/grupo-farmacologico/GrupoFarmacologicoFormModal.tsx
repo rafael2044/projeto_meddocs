@@ -226,7 +226,7 @@ export function GrupoFarmacologicoFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
               align="center"
               justify="center"
               color={{ base: 'brand.600', _dark: 'brand.400' }}
@@ -250,7 +250,7 @@ export function GrupoFarmacologicoFormModal({
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                     color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
@@ -306,7 +306,7 @@ export function GrupoFarmacologicoFormModal({
                     w={7}
                     h={7}
                     rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                     color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
@@ -501,7 +501,7 @@ export function GrupoFarmacologicoFormModal({
                   w={7}
                   h={7}
                   rounded="lg"
-                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                   color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
@@ -638,7 +638,7 @@ export function GrupoFarmacologicoFormModal({
                               w={8}
                               h={8}
                               rounded="lg"
-                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                               color={{ base: 'brand.600', _dark: 'brand.400' }}
                               align="center"
                               justify="center"

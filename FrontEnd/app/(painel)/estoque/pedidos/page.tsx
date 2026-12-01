@@ -336,7 +336,7 @@ export default function PedidosEstoquePage() {
                 color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
-                <Icon icon="lucide:package-plus" width={20} height={20} />
+                <Icon icon="carbon:material-request" width={20} height={20} />
               </Flex>
               <Box>
                 <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary">

@@ -340,32 +340,48 @@ export default function BaixaPedidosEntreEstoquesPage() {
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
         {/* CABEÇALHO MINIMALISTA */}
         <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <Box>
-            <Flex align="center" gap={2.5} wrap="wrap">
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Liberação de Pedidos entre Estoques
-              </Heading>
-              {!loading && (
-                <Flex
-                  as="span"
-                  display="inline-flex"
-                  align="center"
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                >
-                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                </Flex>
-              )}
+          <Flex align="center" gap={3}>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:arrow-right-left" width={20} height={20} />
             </Flex>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
-            </Text>
-          </Box>
+            <Box>
+              <Flex align="center" gap={2.5} wrap="wrap">
+                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                  Liberação de Pedidos entre Estoques
+                </Heading>
+                {!loading && (
+                  <Flex
+                    as="span"
+                    display="inline-flex"
+                    align="center"
+                    px={2.5}
+                    py={0.5}
+                    rounded="full"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.700', _dark: 'brand.300' }}
+                  >
+                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                  </Flex>
+                )}
+              </Flex>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
+              </Text>
+            </Box>
+          </Flex>
         </Flex>
 
         {/* FILTROS */}
