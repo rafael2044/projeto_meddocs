@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -170,10 +170,10 @@ export function LaudoAihViewModal({
                 w={10}
                 h={10}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:file-text" width={22} height={22} />
@@ -199,7 +199,7 @@ export function LaudoAihViewModal({
               <Button
                 type="button"
                 size="sm"
-                colorPalette="blue"
+                colorPalette="brand"
                 rounded="xl"
                 fontSize="xs"
                 fontWeight="semibold"
@@ -249,7 +249,7 @@ export function LaudoAihViewModal({
           >
             {carregando ? (
               <Flex align="center" justify="center" h="full" gap={3}>
-                <Spinner size="md" color="blue.500" />
+                <Spinner size="md" color="brand.500" />
                 <Text fontSize="sm" color="fg.muted">
                   Carregando Laudo AIH...
                 </Text>

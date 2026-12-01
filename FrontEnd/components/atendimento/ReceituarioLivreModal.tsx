@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -135,7 +135,7 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
     bg: 'bg.surface',
     color: 'fg.primary',
     _placeholder: { color: 'fg.muted' },
-    _focus: { borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' },
+    _focus: { borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' },
   };
 
   return (
@@ -196,10 +196,10 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:pill" width={24} height={24} />
@@ -262,8 +262,8 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -346,7 +346,7 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
                       rounded="xl"
                       fontSize="sm"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       resize="none"
                     />
                   </Box>
@@ -357,14 +357,14 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
                     py={2.5}
                     px={4}
                     h="auto"
-                    bg={{ base: 'blue.50', _dark: 'blue.900/20' }}
-                    _hover={{ bg: { base: 'blue.100', _dark: 'blue.900/40' } }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'brand.900/20' }}
+                    _hover={{ bg: { base: 'brand.100', _dark: 'brand.900/40' } }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="semibold"
                     rounded="xl"
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800/50' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800/50' }}
                     gap={2}
                   >
                     <Icon icon="lucide:plus" width={16} height={16} />
@@ -378,7 +378,7 @@ export function ReceituarioLivreModal({ isOpen, onClose, atendimento }: Receitua
                     onClick={() => gerarPDF()}
                     disabled={itens.length === 0}
                     w="full"
-                    colorPalette="blue"
+                    colorPalette="brand"
                     fontWeight="semibold"
                     fontSize="xs"
                     rounded="xl"

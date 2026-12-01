@@ -188,7 +188,7 @@ export default function PainelFichaPage() {
           <Flex
             w={{ base: 10, lg: 16 }}
             h={{ base: 10, lg: 16 }}
-            bg="blue.600"
+            bg="brand.600"
             rounded={{ base: 'xl', lg: '2xl' }}
             align="center"
             justify="center"
@@ -198,10 +198,10 @@ export default function PainelFichaPage() {
             <Icon icon="lucide:log-in" width={36} height={36} />
           </Flex>
           <Box>
-            <Heading as="h1" fontSize={{ base: '2xl', lg: '4xl' }} fontWeight="black" letterSpacing="tighter" textTransform="uppercase" fontStyle="italic" lineHeight="none">
+            <Heading as="h1" fontSize={{ base: '2xl', lg: '4xl' }} fontWeight="black" letterSpacing="tighter" textTransform="uppercase" fontStyle="italic" lineHeight={1.05}>
               MedDocs
             </Heading>
-            <Text color="blue.400" fontWeight="bold" letterSpacing={{ base: '0.2em', lg: '0.3em' }} textTransform="uppercase" fontSize={{ base: '10px', lg: 'sm' }}>
+            <Text color="brand.400" fontWeight="bold" letterSpacing={{ base: '0.2em', lg: '0.3em' }} textTransform="uppercase" fontSize={{ base: '10px', lg: 'sm' }}>
               Painel de Recepção
             </Text>
           </Box>
@@ -353,7 +353,7 @@ export default function PainelFichaPage() {
         </Flex>
       </Flex>
 
-      <Flex as="footer" h={{ base: 12, lg: 16 }} bg="blue.600" align="center" overflow="hidden" flexShrink={0}>
+      <Flex as="footer" h={{ base: 12, lg: 16 }} bg="brand.600" align="center" overflow="hidden" flexShrink={0}>
         <Flex whiteSpace="nowrap" animation="ticker 30s linear infinite" align="center" gap={12} color="white">
           {[1, 2, 3].map(i => (
             <Flex key={i} align="center" gap={12} whiteSpace="nowrap" fontSize={{ base: 'sm', lg: '2xl' }} fontWeight="black" textTransform="uppercase" letterSpacing="widest" fontStyle="italic">

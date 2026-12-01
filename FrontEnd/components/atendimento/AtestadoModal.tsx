@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useRef } from 'react';
 import {
@@ -138,10 +138,10 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:file-text" width={24} height={24} />
@@ -202,8 +202,8 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -252,7 +252,7 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </Box>
@@ -267,7 +267,7 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                     borderColor="border.subtle"
                     rounded="xl"
                     cursor="pointer"
-                    _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
+                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
                     transition="border-color 0.2s"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(incluirCid)} onCheckedChange={(details) => setIncluirCid(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -298,7 +298,7 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                       rounded="xl"
                       fontSize="sm"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       resize="none"
                     />
                   </Box>
@@ -309,7 +309,7 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                     type="button"
                     onClick={() => gerarPDF()}
                     w="full"
-                    colorPalette="blue"
+                    colorPalette="brand"
                     fontWeight="semibold"
                     fontSize="xs"
                     rounded="xl"

@@ -1,18 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
+  Badge,
   Box,
+  Button,
   Flex,
   Heading,
-  Text,
-  Button,
+  HStack,
   IconButton,
   Input,
-  Table,
   SimpleGrid,
-  HStack,
+  Table,
+  Text,
+  chakra,
 } from '@chakra-ui/react';
 import { agendamentoService } from '@/services/agendamentoService';
 import { filaSenhaService } from '@/services/filaSenhaService';
@@ -26,6 +28,8 @@ import { Can } from '@/components/Can';
 import { CardSkeleton, EmptyState } from '@/components/Skeleton';
 import toast from 'react-hot-toast';
 
+type FiltroTipo = 'TODOS' | 'CONSULTA' | 'EXAME';
+
 export default function RecepcaoPage() {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,9 +37,9 @@ export default function RecepcaoPage() {
   const [agendamentoSelecionado, setAgendamentoSelecionado] = useState<Agendamento | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filtroNome, setFiltroNome] = useState('');
+  const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>('TODOS');
   const [isExameModalOpen, setIsExameModalOpen] = useState(false);
 
-  // Estados para senhas
   const [isSenhaModalOpen, setIsSenhaModalOpen] = useState(false);
   const [isGerarSenhaModalOpen, setIsGerarSenhaModalOpen] = useState(false);
   const [senhaSelecionada, setSenhaSelecionada] = useState<FilaSenha | null>(null);
@@ -88,16 +92,11 @@ export default function RecepcaoPage() {
   const handleSenhaCalled = (senha: FilaSenha) => {
     setIsSenhaModalOpen(false);
     setSenhaSelecionada(senha);
-
     if (senha.tipo === TipoSenha.EXAME) {
       handleAbrirFichaExame(undefined, senha.id);
     } else {
       handleAbrirFicha(undefined, senha.id);
     }
-  };
-
-  const handleFecharSenhaModal = () => {
-    setIsSenhaModalOpen(false);
   };
 
   const obterIniciais = (nome?: string) => {
@@ -107,330 +106,233 @@ export default function RecepcaoPage() {
     return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
   };
 
-  const agendamentosFiltrados = agendamentos.filter((a) =>
-    a.paciente?.nome.toLowerCase().includes(filtroNome.toLowerCase())
-  );
+  const resumo = useMemo(() => {
+    const exames = agendamentos.filter((a) => a.tipo === 'EXAME').length;
+    const consultas = agendamentos.length - exames;
+    return { consultas, exames };
+  }, [agendamentos]);
+
+  const agendamentosFiltrados = useMemo(() => {
+    return agendamentos.filter((a) => {
+      const matchNome = (a.paciente?.nome || '').toLowerCase().includes(filtroNome.toLowerCase());
+      const matchTipo =
+        filtroTipo === 'TODOS' ||
+        (filtroTipo === 'EXAME' ? a.tipo === 'EXAME' : a.tipo !== 'EXAME');
+      return matchNome && matchTipo;
+    });
+  }, [agendamentos, filtroNome, filtroTipo]);
 
   return (
     <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-      {/* TOP HEADER & ACTION BAR CARD */}
-      <Box
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        p={{ base: 4, sm: 5 }}
-        boxShadow="xs"
+      {/* Cabeçalho + Ações Principais */}
+      <Flex
+        direction={{ base: 'column', lg: 'row' }}
+        align={{ base: 'stretch', lg: 'center' }}
+        justify="space-between"
+        gap={3}
         flexShrink={0}
       >
-        <Flex
-          direction={{ base: 'column', lg: 'row' }}
-          align={{ lg: 'center' }}
-          justify="space-between"
-          gap={4}
-        >
-          {/* TÍTULO E INDICADOR */}
-          <Flex align={{ base: 'flex-start', sm: 'center' }} gap={3.5}>
-            <Flex
-              w={12}
-              h={12}
-              rounded="2xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              align="center"
-              justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:clipboard-plus" width={24} height={24} />
-            </Flex>
-            <Box>
-              <Flex wrap="wrap" align="center" gap={2.5}>
-                <Heading size="lg" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Abertura de Ficha
-                </Heading>
-                {!loading && (
-                  <Flex
-                    as="span"
-                    display="inline-flex"
-                    align="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  >
-                    <Box
-                      as="span"
-                      w="6px"
-                      h="6px"
-                      rounded="full"
-                      bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                    />
-                    {agendamentosFiltrados.length}{' '}
-                    {agendamentosFiltrados.length === 1 ? 'aguardando' : 'aguardando'}
-                  </Flex>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Fila de recepção para abertura de fichas de atendimento clínico e exames
-              </Text>
-            </Box>
+        <HStack gap={3} align="center">
+          <Flex
+            w={10}
+            h={10}
+            rounded="xl"
+            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+            borderWidth="1px"
+            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+            align="center"
+            justify="center"
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
+            flexShrink={0}
+          >
+            <Icon icon="lucide:clipboard-plus" width={20} height={20} />
           </Flex>
-
-          {/* BOTÕES DE AÇÃO */}
-          <Flex wrap="wrap" align="center" gap={2.5}>
-            <Can permission="fila:criar">
-              <Button
-                type="button"
-                onClick={() => setIsGerarSenhaModalOpen(true)}
-                title="Gerar senha de atendimento ou fixar guichê deste PC"
-                px={3.5}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.35)' }}
-                color={{ base: 'emerald.700', _dark: 'emerald.300' }}
-                borderWidth="1px"
-                borderColor={{ base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' }}
-                _hover={{ bg: { base: 'emerald.100', _dark: 'rgba(6, 78, 59, 0.55)' } }}
-                gap={2}
-              >
-                <Icon icon="lucide:ticket-plus" width={16} height={16} />
-                <Text as="span">Gerar Senha</Text>
-              </Button>
-            </Can>
-
-            {senhasAguardando.length > 0 && (
-              <Button
-                type="button"
-                onClick={() => setIsSenhaModalOpen(true)}
-                title="Senhas aguardando"
-                px={3.5}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={{ base: 'amber.50', _dark: 'amber.950' }}
-                color={{ base: 'amber.700', _dark: 'amber.300' }}
-                borderWidth="1px"
-                borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
-                _hover={{ bg: { base: 'amber.100', _dark: 'amber.900' } }}
-                gap={2}
-              >
-                <Box color={{ base: 'amber.600', _dark: 'amber.400' }} display="inline-flex">
-                  <Icon icon="lucide:ticket" width={16} height={16} />
-                </Box>
-                <Text as="span">Senhas</Text>
-                <Box
-                  as="span"
-                  display="inline-flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  px={1.5}
-                  py={0.5}
-                  fontSize="10px"
-                  fontWeight="bold"
-                  bg="amber.500"
-                  color="white"
-                  rounded="full"
-                >
-                  {senhasAguardando.length}
-                </Box>
-              </Button>
-            )}
-
-            <Button
-              type="button"
-              onClick={() => handleAbrirFichaExame()}
-              px={3.5}
-              py={2.5}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              bg="bg.subtle"
-              color="fg.secondary"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              _hover={{ bg: 'bg.muted' }}
-              gap={2}
-            >
-              <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-                <Icon icon="lucide:file-pen-line" width={16} height={16} />
-              </Box>
-              Nova Ficha de Exame
-            </Button>
-
-            <Button
-              type="button"
-              onClick={() => handleAbrirFicha()}
-              px={4}
-              py={2.5}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              bg="blue.600"
-              color="white"
-              _hover={{ bg: 'blue.700' }}
-              boxShadow="md"
-              gap={2}
-            >
-              <Icon icon="lucide:file-plus-2" width={16} height={16} />
-              Nova Ficha de Atendimento
-            </Button>
-          </Flex>
-        </Flex>
-
-        {/* BARRA DE BUSCA, VISUALIZAÇÃO E ATUALIZAÇÃO */}
-        <Flex
-          mt={4}
-          pt={4}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
-          justify="space-between"
-          gap={3}
-        >
-          <Box position="relative" flex="1" maxW="xl">
-            <Box
-              position="absolute"
-              left={3.5}
-              top="50%"
-              transform="translateY(-50%)"
-              color="fg.muted"
-              pointerEvents="none"
-              zIndex={1}
-              display="flex"
-            >
-              <Icon icon="lucide:search" width={16} height={16} />
-            </Box>
-            <Input
-              type="text"
-              placeholder="Pesquisar paciente na fila de espera..."
-              value={filtroNome}
-              onChange={(e) => setFiltroNome(e.target.value)}
-              w="full"
-              pl={10}
-              pr={9}
-              py={2}
-              h="auto"
-              rounded="xl"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              bg="bg.subtle"
-              fontSize="sm"
-              color="fg.primary"
-              _placeholder={{ color: 'fg.muted' }}
-              _focus={{
-                bg: 'bg.surface',
-                borderColor: 'blue.500',
-                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                outline: 'none',
-              }}
-            />
-            {filtroNome && (
-              <IconButton
-                type="button"
-                aria-label="Limpar busca"
-                title="Limpar busca"
-                variant="ghost"
-                size="2xs"
-                onClick={() => setFiltroNome('')}
-                position="absolute"
-                right={2.5}
-                top="50%"
-                transform="translateY(-50%)"
-                color="fg.muted"
-                _hover={{ color: 'fg.primary' }}
-              >
-                <Icon icon="lucide:x" width={14} height={14} />
-              </IconButton>
-            )}
+          <Box>
+            <HStack gap={2.5} align="center">
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                Abertura de Ficha
+              </Heading>
+              {!loading && (
+                <Badge rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" textTransform="none">
+                  {agendamentosFiltrados.length} aguardando
+                </Badge>
+              )}
+            </HStack>
+            <Text fontSize="xs" color="fg.muted">
+              Recepção para abertura de fichas de atendimento clínico e exames
+            </Text>
           </Box>
+        </HStack>
 
-          <Flex align="center" justify={{ base: 'space-between', sm: 'flex-end' }} gap={2}>
-            {/* TOGGLE GRID/LISTA */}
-            <Flex
-              align="center"
-              bg="bg.subtle"
-              p={1}
-              rounded="xl"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              gap={0.5}
-            >
-              <IconButton
-                type="button"
-                aria-label="Visualização em Grade"
-                title="Visualização em Grade"
-                size="xs"
-                variant="ghost"
-                rounded="lg"
-                onClick={() => setViewMode('grid')}
-                bg={viewMode === 'grid' ? 'bg.surface' : 'transparent'}
-                color={viewMode === 'grid' ? { base: 'blue.600', _dark: 'blue.400' } : 'fg.muted'}
-                boxShadow={viewMode === 'grid' ? 'xs' : undefined}
-              >
-                <Icon icon="lucide:layout-grid" width={16} height={16} />
-              </IconButton>
-              <IconButton
-                type="button"
-                aria-label="Visualização em Lista"
-                title="Visualização em Lista"
-                size="xs"
-                variant="ghost"
-                rounded="lg"
-                onClick={() => setViewMode('list')}
-                bg={viewMode === 'list' ? 'bg.surface' : 'transparent'}
-                color={viewMode === 'list' ? { base: 'blue.600', _dark: 'blue.400' } : 'fg.muted'}
-                boxShadow={viewMode === 'list' ? 'xs' : undefined}
-              >
-                <Icon icon="lucide:list" width={16} height={16} />
-              </IconButton>
-            </Flex>
-
-            {/* ATUALIZAR */}
+        <HStack gap={2} flexWrap="wrap" justify={{ base: 'flex-start', lg: 'flex-end' }}>
+          <Can permission="fila:criar">
             <Button
               type="button"
-              variant="outline"
-              onClick={() => carregarAgendamentos()}
-              disabled={loading}
-              title="Atualizar lista"
-              px={3}
-              py={1.5}
-              h="auto"
+              size="sm"
+              variant="subtle"
+              colorPalette="emerald"
+              h="38px"
+              px={3.5}
               rounded="xl"
-              borderColor="border.subtle"
               fontSize="xs"
-              color="fg.secondary"
-              fontWeight="medium"
-              _hover={{ bg: 'bg.subtle' }}
-              gap={1.5}
+              fontWeight="semibold"
+              cursor="pointer"
+              title="Gerar senha de atendimento ou fixar guichê deste PC"
+              onClick={() => setIsGerarSenhaModalOpen(true)}
             >
-              <Box
-                display="inline-flex"
-                color={loading ? 'blue.600' : undefined}
-                animation={loading ? 'spin 1s linear infinite' : undefined}
-              >
-                <Icon icon="lucide:refresh-cw" width={14} height={14} />
-              </Box>
-              <Text as="span">Atualizar</Text>
+              <Icon icon="lucide:ticket-plus" width={15} height={15} />
+              Gerar Senha
             </Button>
-          </Flex>
-        </Flex>
-      </Box>
+          </Can>
 
-      {/* ÁREA PRINCIPAL DA FILA */}
+          {senhasAguardando.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="subtle"
+              colorPalette="amber"
+              h="38px"
+              px={3.5}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              cursor="pointer"
+              onClick={() => setIsSenhaModalOpen(true)}
+            >
+              <Icon icon="lucide:ticket" width={15} height={15} />
+              Senhas ({senhasAguardando.length})
+            </Button>
+          )}
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            h="38px"
+            px={3.5}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            borderColor="border.subtle"
+            bg="bg.surface"
+            color="fg.secondary"
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            onClick={() => handleAbrirFichaExame()}
+          >
+            <Icon icon="lucide:file-pen-line" width={15} height={15} />
+            Ficha de Exame
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            colorPalette="brand"
+            bg="brand.600"
+            color="white"
+            h="38px"
+            px={4}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            shadow="xs"
+            cursor="pointer"
+            _hover={{ bg: 'brand.700' }}
+            onClick={() => handleAbrirFicha()}
+          >
+            <Icon icon="lucide:file-plus-2" width={15} height={15} />
+            Nova Ficha
+          </Button>
+        </HStack>
+      </Flex>
+
+      {/* KPIs Clicáveis */}
+      <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} flexShrink={0}>
+        {[
+          {
+            id: 'TODOS' as const,
+            label: 'Aguardando ficha',
+            valor: agendamentos.length,
+            icone: 'lucide:users',
+            cor: 'brand',
+            ativo: filtroTipo === 'TODOS',
+            onClick: () => setFiltroTipo('TODOS'),
+          },
+          {
+            id: 'CONSULTA' as const,
+            label: 'Consultas',
+            valor: resumo.consultas,
+            icone: 'lucide:stethoscope',
+            cor: 'emerald',
+            ativo: filtroTipo === 'CONSULTA',
+            onClick: () => setFiltroTipo('CONSULTA'),
+          },
+          {
+            id: 'EXAME' as const,
+            label: 'Exames',
+            valor: resumo.exames,
+            icone: 'lucide:microscope',
+            cor: 'indigo',
+            ativo: filtroTipo === 'EXAME',
+            onClick: () => setFiltroTipo('EXAME'),
+          },
+          {
+            id: 'SENHAS' as const,
+            label: 'Senhas na fila',
+            valor: senhasAguardando.length,
+            icone: 'lucide:ticket',
+            cor: 'amber',
+            ativo: false,
+            onClick: () => setIsSenhaModalOpen(true),
+          },
+        ].map((card) => (
+          <chakra.button
+            key={card.id}
+            type="button"
+            onClick={card.onClick}
+            textAlign="left"
+            bg="bg.surface"
+            borderWidth="1px"
+            borderColor={card.ativo ? { base: 'brand.500', _dark: 'brand.400' } : 'border.subtle'}
+            boxShadow={
+              card.ativo
+                ? '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)'
+                : 'xs'
+            }
+            rounded="2xl"
+            px={4}
+            py={3}
+            cursor="pointer"
+            transition="all 0.15s ease"
+            _hover={{ borderColor: card.ativo ? 'brand.500' : 'border.strong' }}
+          >
+            <Flex align="center" justify="space-between" gap={2}>
+              <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
+                {card.label}
+              </Text>
+              <Flex
+                w={7}
+                h={7}
+                rounded="lg"
+                align="center"
+                justify="center"
+                bg={{ base: `${card.cor}.50`, _dark: `${card.cor}.950/60` }}
+                color={{ base: `${card.cor}.600`, _dark: `${card.cor}.400` }}
+                flexShrink={0}
+              >
+                <Icon icon={card.icone} width={14} height={14} />
+              </Flex>
+            </Flex>
+            <Text fontSize="2xl" fontWeight="bold" color="fg.primary" lineHeight={1.2} mt={1.5} fontVariantNumeric="tabular-nums">
+              {loading ? '—' : card.valor}
+            </Text>
+          </chakra.button>
+        ))}
+      </SimpleGrid>
+
+      {/* Container Principal */}
       <Flex
-        flex="1"
+        flex={1}
         direction="column"
         minH={0}
         bg="bg.surface"
@@ -440,22 +342,126 @@ export default function RecepcaoPage() {
         boxShadow="xs"
         overflow="hidden"
       >
-        <Box flex="1" overflow="auto" w="full">
+        {/* Toolbar */}
+        <Flex
+          px={{ base: 4, sm: 5 }}
+          py={3.5}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box position="relative" flex={1} maxW="md">
+            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1} display="inline-flex">
+              <Icon icon="lucide:search" width={15} height={15} />
+            </Box>
+            <Input
+              type="text"
+              placeholder="Pesquisar paciente na fila de espera..."
+              value={filtroNome}
+              onChange={(e) => setFiltroNome(e.target.value)}
+              h="38px"
+              pl={10}
+              pr={9}
+              rounded="xl"
+              bg="bg.subtle"
+              borderColor="border.subtle"
+              fontSize="sm"
+            />
+            {filtroNome && (
+              <IconButton
+                type="button"
+                aria-label="Limpar busca"
+                variant="ghost"
+                size="xs"
+                onClick={() => setFiltroNome('')}
+                position="absolute"
+                right={1.5}
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+              >
+                <Icon icon="lucide:x" width={14} height={14} />
+              </IconButton>
+            )}
+          </Box>
+
+          <HStack gap={2} justify="flex-end">
+            <HStack gap={0.5} p={0.5} bg="bg.subtle" rounded="xl" borderWidth="1px" borderColor="border.subtle">
+              <IconButton
+                type="button"
+                size="xs"
+                aria-label="Visualização em grade"
+                title="Cards"
+                variant="ghost"
+                rounded="lg"
+                cursor="pointer"
+                bg={viewMode === 'grid' ? 'bg.surface' : 'transparent'}
+                color={viewMode === 'grid' ? 'brand.600' : 'fg.muted'}
+                shadow={viewMode === 'grid' ? 'xs' : 'none'}
+                onClick={() => setViewMode('grid')}
+              >
+                <Icon icon="lucide:layout-grid" width={15} height={15} />
+              </IconButton>
+              <IconButton
+                type="button"
+                size="xs"
+                aria-label="Visualização em tabela"
+                title="Tabela"
+                variant="ghost"
+                rounded="lg"
+                cursor="pointer"
+                bg={viewMode === 'list' ? 'bg.surface' : 'transparent'}
+                color={viewMode === 'list' ? 'brand.600' : 'fg.muted'}
+                shadow={viewMode === 'list' ? 'xs' : 'none'}
+                onClick={() => setViewMode('list')}
+              >
+                <Icon icon="lucide:table-2" width={15} height={15} />
+              </IconButton>
+            </HStack>
+
+            <IconButton
+              type="button"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              color="fg.secondary"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              disabled={loading}
+              cursor="pointer"
+              onClick={() => carregarAgendamentos()}
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+              </Box>
+            </IconButton>
+          </HStack>
+        </Flex>
+
+        {/* Lista / Cards */}
+        <Box flex={1} overflow="auto" w="full">
           {loading ? (
-            <SimpleGrid p={6} columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
-              <CardSkeleton />
+            <SimpleGrid p={5} columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
               <CardSkeleton />
               <CardSkeleton />
               <CardSkeleton />
             </SimpleGrid>
           ) : agendamentosFiltrados.length === 0 ? (
-            <Flex h="full" align="center" justify="center">
+            <Flex h="full" align="center" justify="center" p={6}>
               <EmptyState
-                title={filtroNome ? 'Nenhum paciente encontrado' : 'Fila vazia!'}
+                title={filtroNome ? 'Nenhum paciente encontrado' : 'Fila vazia'}
                 description={
                   filtroNome
                     ? 'Verifique os termos da pesquisa e tente novamente.'
-                    : 'Aguardando o check-in de pacientes na agenda principal para iniciar o fluxo de recepção.'
+                    : 'Aguardando check-in de pacientes para abertura de ficha.'
                 }
                 icon={<Icon icon="lucide:clock" width={28} height={28} />}
               />
@@ -468,176 +474,105 @@ export default function RecepcaoPage() {
                   hour: '2-digit',
                   minute: '2-digit',
                 });
+                const isExame = agendamento.tipo === 'EXAME';
 
                 return (
                   <Flex
                     key={agendamento.id}
-                    role="group"
-                    bg="bg.subtle"
+                    bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
                     rounded="2xl"
-                    p={5}
-                    _hover={{
-                      borderColor: { base: 'blue.300', _dark: 'blue.800' },
-                      bg: 'bg.surface',
-                    }}
-                    transition="all 0.2s"
+                    p={4}
+                    _hover={{ borderColor: 'brand.400', shadow: 'xs' }}
+                    transition="all 0.15s"
                     direction="column"
                     justify="space-between"
                     gap={4}
-                    boxShadow="xs"
                   >
                     <Box>
-                      <Flex align="center" justify="space-between" gap={2} mb={3.5}>
-                        <HStack gap={2}>
-                          <Flex
-                            as="span"
-                            display="inline-flex"
-                            align="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="lg"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          >
-                            <Icon icon="lucide:clock" width={14} height={14} />
+                      <Flex align="center" justify="space-between" gap={2} mb={3}>
+                        <HStack gap={1.5}>
+                          <Badge px={2} py={0.5} rounded="md" fontSize="xs" variant="subtle" colorPalette="brand" fontVariantNumeric="tabular-nums">
                             {horaFormatada}
-                          </Flex>
-                          <Flex
-                            as="span"
-                            display="inline-flex"
-                            align="center"
-                            gap={1}
-                            px={2.5}
-                            py={0.5}
-                            rounded="full"
-                            fontSize="11px"
-                            fontWeight="semibold"
-                            bg={{ base: 'amber.50', _dark: 'amber.950' }}
-                            color={{ base: 'amber.700', _dark: 'amber.400' }}
-                            borderWidth="1px"
-                            borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
-                          >
-                            <Box as="span" w="6px" h="6px" rounded="full" bg="amber.500" />
-                            Pendente
-                          </Flex>
+                          </Badge>
+                          <Badge px={2} py={0.5} rounded="full" fontSize="2xs" variant="subtle" colorPalette={isExame ? 'indigo' : 'amber'}>
+                            {isExame ? 'Exame' : 'Consulta'}
+                          </Badge>
                         </HStack>
-                        <Text fontSize="11px" fontFamily="mono" fontWeight="semibold" color="fg.muted">
-                          #{agendamento.id}
-                        </Text>
                       </Flex>
 
-                      <Flex align="flex-start" gap={3}>
+                      <HStack gap={3} align="flex-start">
                         <Flex
                           w={10}
                           h={10}
                           rounded="xl"
-                          bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                          bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.600', _dark: 'brand.300' }}
                           align="center"
                           justify="center"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
                           fontWeight="bold"
                           fontSize="xs"
                           flexShrink={0}
-                          _groupHover={{ bg: 'blue.600', color: 'white' }}
-                          transition="all 0.2s"
                         >
                           {obterIniciais(agendamento.paciente?.nome)}
                         </Flex>
                         <Box minW={0}>
-                          <Heading
-                            size="sm"
-                            fontWeight="bold"
-                            color="fg.primary"
-                            _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
-                            transition="color 0.2s"
-                            lineClamp={1}
-                            title={agendamento.paciente?.nome}
-                          >
+                          <Text fontSize="sm" fontWeight="semibold" color="fg.primary" lineClamp={1}>
                             {agendamento.paciente?.nome || 'Paciente Desconhecido'}
-                          </Heading>
-                          <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mt={1} lineClamp={1}>
-                            Dr(a). {agendamento.profissional?.nome || 'Médico não atribuído'}
                           </Text>
-                          <Text fontSize="11px" fontWeight="medium" color="fg.muted" mt={0.5}>
+                          <Text fontSize="xs" color="fg.secondary" mt={0.5} lineClamp={1}>
+                            Dr(a). {agendamento.profissional?.nome || 'Não atribuído'}
+                          </Text>
+                          <Text fontSize="2xs" color="fg.muted">
                             {agendamento.especialidade?.nome}
                           </Text>
                         </Box>
-                      </Flex>
+                      </HStack>
                     </Box>
 
                     <Box pt={3} borderTopWidth="1px" borderColor="border.subtle">
-                      {agendamento.tipo === 'EXAME' ? (
-                        <Button
-                          type="button"
-                          onClick={() => handleAbrirFichaExame(agendamento)}
-                          w="full"
-                          px={4}
-                          py={2.5}
-                          h="auto"
-                          bg="blue.600"
-                          _hover={{ bg: 'blue.700' }}
-                          color="white"
-                          rounded="xl"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          boxShadow="sm"
-                          gap={2}
-                        >
-                          <Icon icon="lucide:file-pen-line" width={16} height={16} />
-                          Abrir Ficha de Exame
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          onClick={() => handleAbrirFicha(agendamento)}
-                          w="full"
-                          px={4}
-                          py={2.5}
-                          h="auto"
-                          bg="blue.600"
-                          _hover={{ bg: 'blue.700' }}
-                          color="white"
-                          rounded="xl"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          boxShadow="sm"
-                          gap={2}
-                        >
-                          <Icon icon="lucide:play" width={14} height={14} />
-                          Abrir Ficha de Atendimento
-                        </Button>
-                      )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="36px"
+                        rounded="xl"
+                        colorPalette="brand"
+                        bg="brand.600"
+                        color="white"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        cursor="pointer"
+                        _hover={{ bg: 'brand.700' }}
+                        onClick={() =>
+                          isExame
+                            ? handleAbrirFichaExame(agendamento)
+                            : handleAbrirFicha(agendamento)
+                        }
+                      >
+                        <Icon icon={isExame ? 'lucide:file-pen-line' : 'lucide:play'} width={14} height={14} />
+                        {isExame ? 'Abrir Ficha de Exame' : 'Abrir Ficha de Atendimento'}
+                      </Button>
                     </Box>
                   </Flex>
                 );
               })}
             </SimpleGrid>
           ) : (
-            <Table.Root size="sm" variant="line" whiteSpace="nowrap">
-              <Table.Header
-                position="sticky"
-                top={0}
-                bg="bg.subtle"
-                zIndex={10}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-              >
-                <Table.Row bg="transparent">
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
+            <Table.Root size="sm" interactive whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={10}>
+                <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
+                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                     Paciente
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={40} textTransform="none">
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                     Horário
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                     Profissional / Especialidade
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={48} textAlign="right" textTransform="none">
+                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                     Ações
                   </Table.ColumnHeader>
                 </Table.Row>
@@ -645,118 +580,67 @@ export default function RecepcaoPage() {
               <Table.Body fontSize="sm">
                 {agendamentosFiltrados.map((agendamento) => {
                   const dataObj = new Date(agendamento.data_hora);
+                  const isExame = agendamento.tipo === 'EXAME';
                   return (
-                    <Table.Row
-                      key={agendamento.id}
-                      role="group"
-                      bg="transparent"
-                      _hover={{ bg: { base: 'blue.50', _dark: 'slate.800' } }}
-                      transition="background 0.15s"
-                    >
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Flex align="center" gap={3.5}>
+                    <Table.Row key={agendamento.id} borderBottomWidth="1px" borderColor="border.subtle" _hover={{ bg: 'bg.subtle' }}>
+                      <Table.Cell px={5} py={3.5}>
+                        <HStack gap={3}>
                           <Flex
-                            w={10}
-                            h={10}
+                            w={9}
+                            h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                            color={{ base: 'brand.600', _dark: 'brand.300' }}
                             align="center"
                             justify="center"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
                             fontWeight="bold"
                             fontSize="xs"
                             flexShrink={0}
-                            _groupHover={{ bg: 'blue.600', color: 'white' }}
-                            transition="all 0.2s"
                           >
                             {obterIniciais(agendamento.paciente?.nome)}
                           </Flex>
                           <Box>
-                            <Text
-                              fontWeight="semibold"
-                              color="fg.primary"
-                              _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
-                              transition="color 0.2s"
-                            >
+                            <Text fontWeight="semibold" color="fg.primary">
                               {agendamento.paciente?.nome}
                             </Text>
-                            <Text fontSize="11px" fontWeight="medium" color="fg.muted" mt={0.5}>
-                              Agendamento #{agendamento.id}
-                            </Text>
+                            <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" variant="subtle" colorPalette={isExame ? 'indigo' : 'brand'}>
+                              {isExame ? 'Exame' : 'Consulta'}
+                            </Badge>
                           </Box>
-                        </Flex>
+                        </HStack>
                       </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Flex
-                          as="span"
-                          display="inline-flex"
-                          align="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1}
+                      <Table.Cell px={4} py={3.5}>
+                        <Badge px={2} py={0.5} rounded="md" fontSize="xs" variant="subtle" colorPalette="brand" fontVariantNumeric="tabular-nums">
+                          {dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        </Badge>
+                      </Table.Cell>
+                      <Table.Cell px={4} py={3.5}>
+                        <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                          Dr(a). {agendamento.profissional?.nome}
+                        </Text>
+                        <Text fontSize="2xs" color="fg.muted">
+                          {agendamento.especialidade?.nome}
+                        </Text>
+                      </Table.Cell>
+                      <Table.Cell px={5} py={3.5} textAlign="right">
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="subtle"
+                          colorPalette="brand"
                           rounded="lg"
-                          fontSize="xs"
+                          px={2.5}
                           fontWeight="semibold"
-                          bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          cursor="pointer"
+                          onClick={() =>
+                            isExame
+                              ? handleAbrirFichaExame(agendamento)
+                              : handleAbrirFicha(agendamento)
+                          }
                         >
-                          <Icon icon="lucide:clock" width={14} height={14} />
-                          {dataObj.toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </Flex>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Flex direction="column">
-                          <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
-                            Dr(a). {agendamento.profissional?.nome}
-                          </Text>
-                          <Text fontSize="11px" fontWeight="medium" color="fg.muted" mt={0.5}>
-                            {agendamento.especialidade?.nome}
-                          </Text>
-                        </Flex>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} textAlign="right" borderColor="border.subtle">
-                        {agendamento.tipo === 'EXAME' ? (
-                          <Button
-                            type="button"
-                            onClick={() => handleAbrirFichaExame(agendamento)}
-                            px={3.5}
-                            py={2}
-                            h="auto"
-                            bg="blue.600"
-                            _hover={{ bg: 'blue.700' }}
-                            color="white"
-                            rounded="xl"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            boxShadow="sm"
-                            gap={2}
-                          >
-                            <Text as="span">Abrir Ficha de Exame</Text>
-                            <Icon icon="lucide:chevron-right" width={16} height={16} />
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            onClick={() => handleAbrirFicha(agendamento)}
-                            px={3.5}
-                            py={2}
-                            h="auto"
-                            bg="blue.600"
-                            _hover={{ bg: 'blue.700' }}
-                            color="white"
-                            rounded="xl"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            boxShadow="sm"
-                            gap={2}
-                          >
-                            <Text as="span">Abrir Ficha</Text>
-                            <Icon icon="lucide:chevron-right" width={16} height={16} />
-                          </Button>
-                        )}
+                          <Icon icon={isExame ? 'lucide:file-pen-line' : 'lucide:play'} width={13} height={13} />
+                          {isExame ? 'Ficha de Exame' : 'Abrir Ficha'}
+                        </Button>
                       </Table.Cell>
                     </Table.Row>
                   );
@@ -767,21 +651,17 @@ export default function RecepcaoPage() {
         </Box>
       </Flex>
 
-      {/* Modal de Geração de Senha e Fixação de Guichê */}
+      {/* Modais */}
       <GerarSenhaModal
         isOpen={isGerarSenhaModalOpen}
         onClose={() => setIsGerarSenhaModalOpen(false)}
         onSenhaGerada={(nova) => setSenhasAguardando((prev) => [...prev, nova])}
       />
-
-      {/* Modal de Seleção de Senha */}
       <SenhaSelectionModal
         isOpen={isSenhaModalOpen}
-        onClose={handleFecharSenhaModal}
+        onClose={() => setIsSenhaModalOpen(false)}
         onSenhaCalled={handleSenhaCalled}
       />
-
-      {/* Modal de Abertura de Ficha */}
       <AberturaFichaModal
         isOpen={isModalOpen}
         onClose={() => {
@@ -798,7 +678,6 @@ export default function RecepcaoPage() {
         agendamentoBase={agendamentoSelecionado}
         senhaId={senhaSelecionada?.id}
       />
-
       <FichaExameAberturaModal
         isOpen={isExameModalOpen}
         onClose={() => {

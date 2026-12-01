@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useRef } from 'react';
 import { Box, Button, Flex, Heading, HStack, IconButton, Text, VStack, chakra } from '@chakra-ui/react';
@@ -125,10 +125,10 @@ export function ExamesModal({ isOpen, onClose, dados }: ExamesModalProps) {
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="healthicons:clinical-a" width={24} height={24} />
@@ -390,7 +390,7 @@ export function ExamesModal({ isOpen, onClose, dados }: ExamesModalProps) {
               type="button"
               onClick={() => imprimirExames()}
               disabled={dados.exames.length === 0}
-              colorPalette="blue"
+              colorPalette="brand"
               rounded="xl"
               fontSize="xs"
               fontWeight="semibold"

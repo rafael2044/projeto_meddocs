@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -86,7 +86,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
 
   if (loadingDados) return (
     <Flex minH="60vh" direction="column" align="center" justify="center" color="fg.muted">
-      <Spinner size="lg" color="blue.600" borderWidth="3px" mb={3} />
+      <Spinner size="lg" color="brand.600" borderWidth="3px" mb={3} />
       <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
         Preparando consultório...
       </Text>
@@ -97,84 +97,72 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
     <ProtectedRoute permissions={['atendimento:fila:pagina', 'atendimento:atualizar']} matchAll={true}>
       <Flex direction="column" gap={4} pb={8} color="fg.primary">
 
-        {/* CABEÇALHO */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO LIMPO */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'flex-start', sm: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ sm: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            <Flex align="center" gap={3.5}>
-              <IconButton
-                type="button"
-                aria-label="Voltar"
-                title="Voltar"
-                onClick={() => router.push('/fila_atendimento')}
-                w={10}
-                h={10}
-                minW={10}
-                bg="bg.subtle"
-                color="fg.secondary"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                _hover={{ bg: 'bg.muted' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:arrow-left" width={16} height={16} />
-              </IconButton>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg="blue.100"
-                color="blue.600"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="foundation:clipboard-pencil" width={28} height={28} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Sala de Atendimento
-                  </Heading>
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg="blue.100"
-                    color="blue.600"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    fontFamily="mono"
-                  >
-                    <Box as="span" w={1.5} h={1.5} rounded="full" bg="blue.600" _dark={{ bg: 'blue.400' }} />
-                    Ficha #{atendimento?.num_ficha || atendimento?.id}
-                  </Badge>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Prontuário eletrônico do paciente, prescrições e conduta clínica
-                </Text>
-              </Box>
+          <Flex align="center" gap={3}>
+            <IconButton
+              type="button"
+              aria-label="Voltar para a fila"
+              title="Voltar para a fila"
+              onClick={() => router.push('/fila_atendimento')}
+              size="sm"
+              w="36px"
+              h="36px"
+              variant="outline"
+              bg="bg.surface"
+              color="fg.secondary"
+              borderColor="border.subtle"
+              rounded="xl"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:arrow-left" width={16} height={16} />
+            </IconButton>
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              align="center"
+              justify="center"
+              flexShrink={0}
+            >
+              <Icon icon="lucide:stethoscope" width={20} height={20} />
             </Flex>
+            <Box>
+              <Flex align="center" gap={2.5} wrap="wrap">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Sala de Atendimento
+                </Heading>
+                <Badge
+                  px={2.5}
+                  py={0.5}
+                  rounded="full"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  fontFamily="mono"
+                >
+                  Ficha #{atendimento?.num_ficha || atendimento?.id}
+                </Badge>
+              </Flex>
+              <Text fontSize="xs" color="fg.muted">
+                Prontuário eletrônico da consulta, prescrições e conduta clínica
+              </Text>
+            </Box>
           </Flex>
-        </Box>
+        </Flex>
 
         <Grid templateColumns={{ base: '1fr', lg: 'repeat(3, 1fr)' }} gap={4} alignItems="start">
           {/* COLUNA ESQUERDA */}
@@ -207,9 +195,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     w={9}
                     h={9}
                     rounded="xl"
-                    bg="blue.100"
-                    color="blue.600"
-                    _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                    bg="brand.100"
+                    color="brand.600"
+                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                     align="center"
                     justify="center"
                     flexShrink={0}
@@ -267,9 +255,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -302,7 +290,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                         resize="none"
                         fontSize="sm"
                         _focus={{
-                          borderColor: 'blue.500',
+                          borderColor: 'brand.500',
                           boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                         }}
                       />
@@ -322,9 +310,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -351,11 +339,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                             display="inline-flex"
                             align="center"
                             gap={2.5}
-                            bg="blue.100"
-                            color="blue.700"
+                            bg="brand.100"
+                            color="brand.700"
                             borderWidth="1px"
-                            borderColor="blue.200"
-                            _dark={{ bg: 'blue.900/30', color: 'blue.300', borderColor: 'blue.800' }}
+                            borderColor="brand.200"
+                            _dark={{ bg: 'brand.900/30', color: 'brand.300', borderColor: 'brand.800' }}
                             px={3.5}
                             py={2}
                             rounded="xl"
@@ -367,11 +355,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                               type="button"
                               onClick={() => setCidSelecionado(null)}
                               p={0.5}
-                              color="blue.500"
+                              color="brand.500"
                               rounded="md"
                               cursor="pointer"
-                              _hover={{ color: 'blue.800', bg: 'blue.200' }}
-                              _dark={{ _hover: { color: 'blue.200', bg: 'blue.800' } }}
+                              _hover={{ color: 'brand.800', bg: 'brand.200' }}
+                              _dark={{ _hover: { color: 'brand.200', bg: 'brand.800' } }}
                             >
                               <Icon icon="lucide:x" width={14} height={14} />
                             </chakra.button>
@@ -394,9 +382,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -473,9 +461,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -571,8 +559,8 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                                             py={0.5}
                                             rounded="full"
                                             fontSize="2xs"
-                                            bg={med.prescricao_status === 'DISPENSADA' ? { base: 'blue.50', _dark: 'blue.950/50' } : { base: 'amber.50', _dark: 'amber.950/50' }}
-                                            color={med.prescricao_status === 'DISPENSADA' ? { base: 'blue.700', _dark: 'blue.300' } : { base: 'amber.700', _dark: 'amber.300' }}
+                                            bg={med.prescricao_status === 'DISPENSADA' ? { base: 'brand.50', _dark: 'brand.950/50' } : { base: 'amber.50', _dark: 'amber.950/50' }}
+                                            color={med.prescricao_status === 'DISPENSADA' ? { base: 'brand.700', _dark: 'brand.300' } : { base: 'amber.700', _dark: 'amber.300' }}
                                           >
                                             {med.prescricao_status === 'DISPENSADA' ? 'Triada / Dispensada' : 'Aguardando farmácia'}
                                           </Badge>
@@ -584,8 +572,8 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                                         py={0.5}
                                         rounded="full"
                                         fontSize="2xs"
-                                        bg={{ base: 'blue.50', _dark: 'blue.950/50' }}
-                                        color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                                        color={{ base: 'brand.700', _dark: 'brand.300' }}
                                       >
                                         Nova prescrição
                                       </Badge>
@@ -610,7 +598,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                                         title="Editar medicação"
                                         onClick={() => editarMedicamento(med._uid)}
                                         color="fg.muted"
-                                        _hover={{ color: 'blue.500' }}
+                                        _hover={{ color: 'brand.500' }}
                                         p={1}
                                         cursor="pointer"
                                       >
@@ -672,9 +660,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -751,9 +739,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           w={7}
                           h={7}
                           rounded="lg"
-                          bg="blue.100"
-                          color="blue.600"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                          bg="brand.100"
+                          color="brand.600"
+                          _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -786,7 +774,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                         resize="none"
                         fontSize="sm"
                         _focus={{
-                          borderColor: 'blue.500',
+                          borderColor: 'brand.500',
                           boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                         }}
                       />
@@ -810,6 +798,18 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               >
                 <Button
                   type="button"
+                  size="sm"
+                  variant="outline"
+                  h="38px"
+                  px={3.5}
+                  rounded="xl"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  borderColor="border.subtle"
+                  bg="bg.surface"
+                  color="fg.secondary"
+                  cursor="pointer"
+                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                   onClick={() => {
                     setDadosExames({
                       pacienteNome: atendimento?.paciente?.nome || '',
@@ -819,25 +819,24 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     });
                     setIsExamesOpen(true);
                   }}
-                  variant="outline"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  bg="bg.surface"
-                  color="fg.secondary"
-                  borderColor="border.subtle"
-                  _hover={{ bg: 'bg.muted' }}
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  shadow="2xs"
-                  gap={2}
                 >
-                  <Icon icon="lucide:printer" width={16} height={16} />
+                  <Icon icon="lucide:printer" width={15} height={15} />
                   Imprimir Exames
                 </Button>
                 <Button
                   type="button"
+                  size="sm"
+                  variant="outline"
+                  h="38px"
+                  px={3.5}
+                  rounded="xl"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  borderColor="border.subtle"
+                  bg="bg.surface"
+                  color="fg.secondary"
+                  cursor="pointer"
+                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                   onClick={() => {
                     setDadosReceita({
                       pacienteNome: atendimento?.paciente?.nome || '',
@@ -847,42 +846,29 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     });
                     setIsReceitaOpen(true);
                   }}
-                  variant="outline"
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  bg="bg.surface"
-                  color="fg.secondary"
-                  borderColor="border.subtle"
-                  _hover={{ bg: 'bg.muted' }}
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  shadow="2xs"
-                  gap={2}
                 >
-                  <Icon icon="lucide:printer" width={16} height={16} />
+                  <Icon icon="lucide:printer" width={15} height={15} />
                   Imprimir Receituário
                 </Button>
                 <Can permissions={['atendimento:fila:pagina', 'atendimento:atualizar']} matchAll={true}>
                   <Button
                     type="submit"
                     form="prontuario-form"
-                    disabled={isFinalizado || salvando}
-                    px={5}
-                    py={2.5}
-                    h="auto"
+                    size="sm"
+                    h="38px"
+                    px={4}
                     rounded="xl"
                     fontSize="xs"
                     fontWeight="semibold"
-                    shadow={isFinalizado ? 'none' : 'xs'}
-                    colorPalette={isFinalizado ? 'slate' : 'blue'}
-                    bg={isFinalizado ? 'bg.muted' : 'blue.600'}
-                    _hover={isFinalizado ? undefined : { bg: 'blue.700' }}
+                    disabled={isFinalizado || salvando}
+                    cursor={isFinalizado ? 'not-allowed' : 'pointer'}
+                    colorPalette={isFinalizado ? 'gray' : 'brand'}
+                    bg={isFinalizado ? 'bg.muted' : 'brand.600'}
+                    _hover={isFinalizado ? undefined : { bg: 'brand.700' }}
                     color={isFinalizado ? 'fg.muted' : 'white'}
-                    gap={2}
+                    shadow={isFinalizado ? 'none' : 'xs'}
                   >
-                    <Icon icon="lucide:save" width={16} height={16} />
+                    <Icon icon="lucide:save" width={15} height={15} />
                     {isFinalizado ? 'Consulta Finalizada' : 'Avançar para Finalização'}
                   </Button>
                 </Can>
@@ -925,9 +911,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
             <Flex
               w={14}
               h={14}
-              bg="blue.100"
-              color="blue.600"
-              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+              bg="brand.100"
+              color="brand.600"
+              _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
               rounded="2xl"
               align="center"
               justify="center"
@@ -949,9 +935,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 w="full"
                 py={2.5}
                 h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 fontSize="xs"
                 fontWeight="semibold"
@@ -1010,9 +996,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
             <Flex
               w={14}
               h={14}
-              bg="blue.100"
-              color="blue.600"
-              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+              bg="brand.100"
+              color="brand.600"
+              _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
               rounded="2xl"
               align="center"
               justify="center"
@@ -1034,9 +1020,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 w="full"
                 py={2.5}
                 h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 fontSize="xs"
                 fontWeight="semibold"
@@ -1111,9 +1097,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   w={11}
                   h={11}
                   rounded="xl"
-                  bg="blue.100"
-                  color="blue.600"
-                  _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                  bg="brand.100"
+                  color="brand.600"
+                  _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                   align="center"
                   justify="center"
                   flexShrink={0}
@@ -1155,11 +1141,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 rounded="2xl"
                 cursor="pointer"
                 transition="all 0.2s"
-                bg={desfecho === 'ALTA_MELHORADA' ? 'blue.50' : 'bg.surface'}
-                borderColor={desfecho === 'ALTA_MELHORADA' ? 'blue.500' : 'border.subtle'}
-                _hover={{ borderColor: desfecho === 'ALTA_MELHORADA' ? 'blue.500' : 'blue.300' }}
+                bg={desfecho === 'ALTA_MELHORADA' ? 'brand.50' : 'bg.surface'}
+                borderColor={desfecho === 'ALTA_MELHORADA' ? 'brand.500' : 'border.subtle'}
+                _hover={{ borderColor: desfecho === 'ALTA_MELHORADA' ? 'brand.500' : 'brand.300' }}
                 _dark={{
-                  bg: desfecho === 'ALTA_MELHORADA' ? 'blue.900/20' : 'bg.surface',
+                  bg: desfecho === 'ALTA_MELHORADA' ? 'brand.900/20' : 'bg.surface',
                 }}
               >
                 <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={desfecho === 'ALTA_MELHORADA' ? String("ALTA_MELHORADA") : ''} onValueChange={() => setDesfecho("ALTA_MELHORADA" as DesfechoAtendimento)}><RadioGroup.Item value={String("ALTA_MELHORADA")} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
@@ -1172,11 +1158,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     align="center"
                     justify="center"
                     flexShrink={0}
-                    bg={desfecho === 'ALTA_MELHORADA' ? 'blue.100' : 'bg.subtle'}
-                    color={desfecho === 'ALTA_MELHORADA' ? 'blue.600' : 'fg.muted'}
+                    bg={desfecho === 'ALTA_MELHORADA' ? 'brand.100' : 'bg.subtle'}
+                    color={desfecho === 'ALTA_MELHORADA' ? 'brand.600' : 'fg.muted'}
                     _dark={{
-                      bg: desfecho === 'ALTA_MELHORADA' ? 'blue.900/50' : 'bg.subtle',
-                      color: desfecho === 'ALTA_MELHORADA' ? 'blue.400' : 'fg.muted',
+                      bg: desfecho === 'ALTA_MELHORADA' ? 'brand.900/50' : 'bg.subtle',
+                      color: desfecho === 'ALTA_MELHORADA' ? 'brand.400' : 'fg.muted',
                     }}
                   >
                     <Icon icon="lucide:check" width={20} height={20} />
@@ -1334,7 +1320,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     ? 'amber.500'
                     : desfecho === 'INTERNACAO'
                       ? 'rose.600'
-                      : 'blue.600'
+                      : 'brand.600'
                 }
                 _hover={{
                   bg:
@@ -1342,7 +1328,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       ? 'amber.600'
                       : desfecho === 'INTERNACAO'
                         ? 'rose.700'
-                        : 'blue.700',
+                        : 'brand.700',
                 }}
               >
                 {salvando ? (
@@ -1394,9 +1380,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   w={10}
                   h={10}
                   rounded="xl"
-                  bg="blue.100"
-                  color="blue.600"
-                  _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                  bg="brand.100"
+                  color="brand.600"
+                  _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                   align="center"
                   justify="center"
                   flexShrink={0}
@@ -1432,7 +1418,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
             <Box p={5} overflowY="auto" flex={1} bg="bg.canvas">
               {loadingHistorico ? (
                 <Flex direction="column" align="center" justify="center" h={40} color="fg.muted">
-                  <Spinner size="md" color="blue.600" mb={2.5} />
+                  <Spinner size="md" color="brand.600" mb={2.5} />
                   <Text fontSize="xs" fontWeight="medium">Buscando registros...</Text>
                 </Flex>
               ) : erroHistorico ? (
@@ -1503,11 +1489,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                             rounded="lg"
                             align="center"
                             justify="center"
-                            bg={expandedHistId === histAtend.id ? 'blue.100' : 'bg.subtle'}
-                            color={expandedHistId === histAtend.id ? 'blue.600' : 'fg.muted'}
+                            bg={expandedHistId === histAtend.id ? 'brand.100' : 'bg.subtle'}
+                            color={expandedHistId === histAtend.id ? 'brand.600' : 'fg.muted'}
                             _dark={{
-                              bg: expandedHistId === histAtend.id ? 'blue.900/40' : 'bg.subtle',
-                              color: expandedHistId === histAtend.id ? 'blue.400' : 'fg.muted',
+                              bg: expandedHistId === histAtend.id ? 'brand.900/40' : 'bg.subtle',
+                              color: expandedHistId === histAtend.id ? 'brand.400' : 'fg.muted',
                             }}
                           >
                             {expandedHistId === histAtend.id ? (
@@ -1593,9 +1579,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 w={10}
                 h={10}
                 rounded="xl"
-                bg="blue.100"
-                color="blue.600"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                bg="brand.100"
+                color="brand.600"
+                _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
@@ -1606,7 +1592,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
                   Detalhes do Exame
                 </Heading>
-                <Text fontSize="xs" color="blue.600" _dark={{ color: 'blue.400' }} fontWeight="semibold" truncate>
+                <Text fontSize="xs" color="brand.600" _dark={{ color: 'brand.400' }} fontWeight="semibold" truncate>
                   {exameTemp.nome}
                 </Text>
               </Box>
@@ -1632,7 +1618,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 minLength={10}
                 maxLength={50}
                 _focus={{
-                  borderColor: 'blue.500',
+                  borderColor: 'brand.500',
                   boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                 }}
               />
@@ -1669,9 +1655,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 px={5}
                 py={2.5}
                 h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 rounded="xl"
                 fontSize="xs"
@@ -1724,9 +1710,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 w={10}
                 h={10}
                 rounded="xl"
-                bg="blue.100"
-                color="blue.600"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                bg="brand.100"
+                color="brand.600"
+                _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
@@ -1737,7 +1723,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
                   {medicamentoTemp._editUid ? 'Editar Medicamento' : 'Prescrever Medicamento'}
                 </Heading>
-                <Text fontSize="xs" color="blue.600" _dark={{ color: 'blue.400' }} fontWeight="semibold" truncate>
+                <Text fontSize="xs" color="brand.600" _dark={{ color: 'brand.400' }} fontWeight="semibold" truncate>
                   {medicamentoTemp.nome}
                 </Text>
               </Box>
@@ -1782,7 +1768,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
                       _focus={{
-                        borderColor: 'blue.500',
+                        borderColor: 'brand.500',
                         boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                       }}
                     />
@@ -1911,8 +1897,8 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                         flexShrink={0}
@@ -1990,12 +1976,12 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       transition="all 0.15s"
                       bg={
                         medicamentoTemp.frequencia_tipo === 'DE'
-                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          ? { base: 'brand.50', _dark: 'brand.950' }
                           : 'bg.surface'
                       }
                       borderColor={
                         medicamentoTemp.frequencia_tipo === 'DE'
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.800' }
                           : 'border.subtle'
                       }
                     >
@@ -2053,12 +2039,12 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       transition="all 0.15s"
                       bg={
                         medicamentoTemp.frequencia_tipo === 'VEZES'
-                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          ? { base: 'brand.50', _dark: 'brand.950' }
                           : 'bg.surface'
                       }
                       borderColor={
                         medicamentoTemp.frequencia_tipo === 'VEZES'
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.800' }
                           : 'border.subtle'
                       }
                     >
@@ -2108,12 +2094,12 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       transition="all 0.15s"
                       bg={
                         medicamentoTemp.frequencia_tipo === 'AS'
-                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          ? { base: 'brand.50', _dark: 'brand.950' }
                           : 'bg.surface'
                       }
                       borderColor={
                         medicamentoTemp.frequencia_tipo === 'AS'
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.800' }
                           : 'border.subtle'
                       }
                     >
@@ -2169,12 +2155,12 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       transition="all 0.15s"
                       bg={
                         medicamentoTemp.frequencia_tipo === 'CONTINUA'
-                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          ? { base: 'brand.50', _dark: 'brand.950' }
                           : 'bg.surface'
                       }
                       borderColor={
                         medicamentoTemp.frequencia_tipo === 'CONTINUA'
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.800' }
                           : 'border.subtle'
                       }
                     >
@@ -2211,12 +2197,12 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       color="fg.secondary"
                       bg={
                         (medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'
-                          ? { base: 'blue.50', _dark: 'blue.950' }
+                          ? { base: 'brand.50', _dark: 'brand.950' }
                           : 'bg.surface'
                       }
                       borderColor={
                         (medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.800' }
                           : 'border.subtle'
                       }
                     >
@@ -2276,7 +2262,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   fontSize="sm"
                   resize="none"
                   _focus={{
-                    borderColor: 'blue.500',
+                    borderColor: 'brand.500',
                     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                   }}
                 />
@@ -2318,9 +2304,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 px={5}
                 py={2.5}
                 h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 rounded="xl"
                 fontSize="xs"
@@ -2371,9 +2357,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 w={10}
                 h={10}
                 rounded="xl"
-                bg="blue.100"
-                color="blue.600"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                bg="brand.100"
+                color="brand.600"
+                _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
@@ -2384,7 +2370,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
                   Adicionar Procedimento
                 </Heading>
-                <Text fontSize="xs" color="blue.600" _dark={{ color: 'blue.400' }} fontWeight="semibold" truncate>
+                <Text fontSize="xs" color="brand.600" _dark={{ color: 'brand.400' }} fontWeight="semibold" truncate>
                   {procedimentoTemp.nome}
                 </Text>
               </Box>
@@ -2408,7 +2394,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 fontSize="sm"
                 resize="none"
                 _focus={{
-                  borderColor: 'blue.500',
+                  borderColor: 'brand.500',
                   boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                 }}
               />
@@ -2445,9 +2431,9 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                 px={5}
                 py={2.5}
                 h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 rounded="xl"
                 fontSize="xs"

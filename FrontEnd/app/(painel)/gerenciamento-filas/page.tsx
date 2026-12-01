@@ -1,22 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
+  Badge,
   Box,
+  Button,
   Flex,
   Grid,
   Heading,
-  Text,
-  Button,
-  IconButton,
-  SimpleGrid,
-  VStack,
   HStack,
-  Skeleton,
-  chakra,
-  Select,
+  IconButton,
   Portal,
+  Select,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  VStack,
+  chakra,
   createListCollection,
 } from '@chakra-ui/react';
 import { atendimentoService } from '@/services/atendimentoService';
@@ -34,7 +36,6 @@ import toast from 'react-hot-toast';
 export default function GerenciamentoFilasPage() {
   const [abaAtiva, setAbaAtiva] = useState<'RECEPCAO' | 'CLINICO'>('RECEPCAO');
 
-  // --- RECEPÇÃO ---
   const [senhas, setSenhas] = useState<FilaSenha[]>([]);
   const [loadingSenhas, setLoadingSenhas] = useState(false);
   const [guiches, setGuiches] = useState<Guiche[]>([]);
@@ -44,13 +45,27 @@ export default function GerenciamentoFilasPage() {
   const [senhaParaImprimir, setSenhaParaImprimir] = useState<FilaSenha | null>(null);
   const [tipoSenha, setTipoSenha] = useState<TipoSenha>(TipoSenha.ATENDIMENTO);
 
-  // --- CLÍNICO ---
   const [pacientesFila, setPacientesFila] = useState<Atendimento[]>([]);
   const [loadingClinico, setLoadingClinico] = useState(false);
   const [consultorioAtual, setConsultorioAtual] = useState('CONSULTÓRIO 01');
   const [statusFiltro, setStatusFiltro] = useState<
     StatusAtendimento.AGUARDANDO_TRIAGEM | StatusAtendimento.AGUARDANDO_ATENDIMENTO
   >(StatusAtendimento.AGUARDANDO_TRIAGEM);
+
+  const consultoriosCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((i) => ({
+            value: `CONSULTÓRIO ${String(i).padStart(2, '0')}`,
+            label: `CONSULTÓRIO ${String(i).padStart(2, '0')}`,
+          })),
+          { value: 'SALA DE TRIAGEM 01', label: 'SALA DE TRIAGEM 01' },
+          { value: 'SALA DE TRIAGEM 02', label: 'SALA DE TRIAGEM 02' },
+        ],
+      }),
+    [],
+  );
 
   useEffect(() => {
     carregarGuiches();
@@ -105,7 +120,7 @@ export default function GerenciamentoFilasPage() {
         undefined,
         undefined,
         undefined,
-        statusFiltro
+        statusFiltro,
       );
       setPacientesFila(res.dados || []);
     } catch {
@@ -178,968 +193,557 @@ export default function GerenciamentoFilasPage() {
 
   return (
     <ProtectedRoute permission="atendimento:fila:pagina">
-      <Flex direction="column" h="calc(100vh - 5rem)" minH={0} overflow="hidden" color="fg.primary">
-        {/* CABEÇALHO */}
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+        {/* Cabeçalho */}
         <Flex
-          p={6}
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
           direction={{ base: 'column', lg: 'row' }}
-          align={{ lg: 'center' }}
+          align={{ base: 'stretch', lg: 'center' }}
           justify="space-between"
-          gap={4}
+          gap={3}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
+          <HStack gap={3} align="center">
             <Flex
-              p={2}
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              rounded="lg"
-              flexShrink={0}
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Icon icon="lucide:hash" width={32} height={32} />
+              <Icon icon="lucide:hash" width={20} height={20} />
             </Flex>
             <Box>
-              <Heading size="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
+              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
                 Gerenciamento de Filas
               </Heading>
-              <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mt={0.5}>
-                Geração de senhas e controle de guichês
+              <Text fontSize="xs" color="fg.muted">
+                Emissão de senhas, guichês da recepção e chamada nos painéis de TV
               </Text>
             </Box>
-          </Flex>
+          </HStack>
 
-          <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} gap={3}>
-            {/* Links para TV */}
-            <Flex align="center" gap={{ base: 2, sm: 3 }}>
-              <chakra.a
-                href="/paineis/ficha"
-                target="_blank"
-                px={5}
-                py={2.5}
-                bg="bg.surface"
-                _hover={{ bg: 'bg.subtle' }}
-                borderWidth="1px"
-                borderColor="border.subtle"
-                color="fg.secondary"
-                rounded="xl"
-                fontWeight="black"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                boxShadow="sm"
-                display="inline-flex"
-                alignItems="center"
-                justifyContent="center"
-                gap={2}
-                flexShrink={0}
-                textDecoration="none"
-              >
-                <Box color="blue.500" display="inline-flex">
-                  <Icon icon="lucide:monitor" width={16} height={16} />
-                </Box>
+          <HStack gap={2} flexWrap="wrap" justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              h="38px"
+              px={3.5}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <a href="/paineis/ficha" target="_blank" rel="noreferrer">
+                <Icon icon="lucide:monitor" width={15} height={15} />
                 TV Recepção
-              </chakra.a>
-              <chakra.a
-                href="/paineis/atendimento"
-                target="_blank"
-                px={5}
-                py={2.5}
-                bg="bg.surface"
-                _hover={{ bg: 'bg.subtle' }}
-                borderWidth="1px"
-                borderColor="border.subtle"
-                color="fg.secondary"
-                rounded="xl"
-                fontWeight="black"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                boxShadow="sm"
-                display="inline-flex"
-                alignItems="center"
-                justifyContent="center"
-                gap={2}
-                flexShrink={0}
-                textDecoration="none"
-              >
-                <Box color="emerald.500" display="inline-flex">
-                  <Icon icon="lucide:monitor" width={16} height={16} />
-                </Box>
-                TV Atendimento
-              </chakra.a>
-            </Flex>
+              </a>
+            </Button>
 
-            {/* Toggle Abas */}
-            <Flex bg="bg.subtle" p={1} rounded="xl" borderWidth="1px" borderColor="border.subtle">
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              h="38px"
+              px={3.5}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <a href="/paineis/atendimento" target="_blank" rel="noreferrer">
+                <Icon icon="lucide:tv" width={15} height={15} />
+                TV Atendimento
+              </a>
+            </Button>
+
+            <HStack p={0.5} bg="bg.subtle" rounded="xl" borderWidth="1px" borderColor="border.subtle">
               <Button
                 type="button"
-                onClick={() => setAbaAtiva('RECEPCAO')}
-                flex={{ base: 1, sm: 'none' }}
-                px={5}
-                py={2}
-                h="auto"
+                size="xs"
+                h="32px"
+                px={3}
                 rounded="lg"
-                fontSize="10px"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="widest"
+                variant="ghost"
+                fontWeight="semibold"
+                cursor="pointer"
                 bg={abaAtiva === 'RECEPCAO' ? 'bg.surface' : 'transparent'}
-                color={abaAtiva === 'RECEPCAO' ? 'blue.600' : 'fg.muted'}
-                boxShadow={abaAtiva === 'RECEPCAO' ? 'sm' : undefined}
-                _hover={{ color: abaAtiva === 'RECEPCAO' ? 'blue.600' : 'fg.primary' }}
-                gap={2}
+                color={abaAtiva === 'RECEPCAO' ? 'brand.600' : 'fg.muted'}
+                shadow={abaAtiva === 'RECEPCAO' ? 'xs' : 'none'}
+                onClick={() => setAbaAtiva('RECEPCAO')}
               >
-                <Icon icon="lucide:hash" width={14} height={14} /> Recepção
+                <Icon icon="lucide:ticket" width={14} height={14} />
+                Recepção
               </Button>
               <Button
                 type="button"
-                onClick={() => setAbaAtiva('CLINICO')}
-                flex={{ base: 1, sm: 'none' }}
-                px={5}
-                py={2}
-                h="auto"
+                size="xs"
+                h="32px"
+                px={3}
                 rounded="lg"
-                fontSize="10px"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="widest"
+                variant="ghost"
+                fontWeight="semibold"
+                cursor="pointer"
                 bg={abaAtiva === 'CLINICO' ? 'bg.surface' : 'transparent'}
-                color={abaAtiva === 'CLINICO' ? 'emerald.600' : 'fg.muted'}
-                boxShadow={abaAtiva === 'CLINICO' ? 'sm' : undefined}
-                _hover={{ color: abaAtiva === 'CLINICO' ? 'emerald.600' : 'fg.primary' }}
-                gap={2}
+                color={abaAtiva === 'CLINICO' ? 'brand.600' : 'fg.muted'}
+                shadow={abaAtiva === 'CLINICO' ? 'xs' : 'none'}
+                onClick={() => setAbaAtiva('CLINICO')}
               >
-                <Icon icon="lucide:stethoscope" width={14} height={14} /> Atendimento
+                <Icon icon="lucide:stethoscope" width={14} height={14} />
+                Clínico
               </Button>
-            </Flex>
-          </Flex>
+            </HStack>
+          </HStack>
         </Flex>
 
-        {/* CONTEÚDO */}
-        <Box flex="1" overflow="hidden" p={6}>
-          <Box maxW="1400px" mx="auto" h="full">
-            {abaAtiva === 'RECEPCAO' ? (
-              /* ==================== ABA RECEPÇÃO ==================== */
-              <Grid
-                templateColumns={{ base: '1fr', lg: '320px 1fr' }}
-                gap={6}
-                h="full"
-                autoRows={{ base: 'auto', lg: '1fr' }}
-              >
-                {/* ESQUERDA - CONFIGURAÇÕES */}
-                <Box overflowY={{ lg: 'auto' }} minH={0}>
-                  <VStack gap={6} align="stretch">
-                    {/* Guichê */}
-                    <Box
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="2xl"
-                      overflow="hidden"
-                    >
-                      <Flex
-                        px={5}
-                        py={4}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                        align="center"
-                        justify="space-between"
-                      >
-                        <HStack gap={2}>
-                          <Box color="fg.muted" display="flex">
-                            <Icon icon="lucide:monitor" width={16} height={16} />
+        {/* Conteúdo */}
+        <Box flex={1} minH={0}>
+          {abaAtiva === 'RECEPCAO' ? (
+            <Grid templateColumns={{ base: '1fr', lg: '320px 1fr' }} gap={4} h="full" autoRows={{ base: 'auto', lg: '1fr' }}>
+              {/* Coluna Esquerda */}
+              <Box overflowY={{ lg: 'auto' }} minH={0}>
+                <Stack gap={4}>
+                  {/* Guichê */}
+                  <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" overflow="hidden">
+                    <Flex px={4} py={3} borderBottomWidth="1px" borderColor="border.subtle" align="center" justify="space-between">
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Guichê atual
+                      </Text>
+                      <HStack gap={1}>
+                        <IconButton type="button" aria-label="Gerenciar guichês" title="Gerenciar guichês" variant="ghost" size="xs" rounded="lg" color="fg.muted" onClick={() => setIsGuicheManagementOpen(true)}>
+                          <Icon icon="lucide:settings" width={14} height={14} />
+                        </IconButton>
+                        <IconButton type="button" aria-label="Trocar guichê" title="Trocar guichê" variant="ghost" size="xs" rounded="lg" color="fg.muted" onClick={() => setShowGuicheConfig(!showGuicheConfig)}>
+                          <Icon icon="lucide:arrow-left-right" width={14} height={14} />
+                        </IconButton>
+                      </HStack>
+                    </Flex>
+                    <Box p={4}>
+                      {showGuicheConfig ? (
+                        <Stack gap={2}>
+                          {guiches.length === 0 ? (
+                            <Text fontSize="xs" color="fg.muted">
+                              Nenhum guichê cadastrado.
+                            </Text>
+                          ) : (
+                            guiches.map((g) => (
+                              <chakra.button
+                                key={g.id}
+                                type="button"
+                                onClick={() => handleSelecionarGuiche(g.id)}
+                                w="full"
+                                px={3.5}
+                                py={2.5}
+                                rounded="xl"
+                                borderWidth="1px"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                cursor="pointer"
+                                bg={guicheSelecionado === g.id ? { base: 'brand.50', _dark: 'brand.950/60' } : 'bg.subtle'}
+                                borderColor={guicheSelecionado === g.id ? 'brand.500' : 'border.subtle'}
+                                color={guicheSelecionado === g.id ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary'}
+                              >
+                                <Text fontSize="xs" fontWeight="semibold">
+                                  {g.nome}
+                                </Text>
+                                {guicheSelecionado === g.id && <Icon icon="lucide:check" width={14} height={14} />}
+                              </chakra.button>
+                            ))
+                          )}
+                        </Stack>
+                      ) : (
+                        <HStack gap={2.5} px={3.5} py={2.5} bg="bg.subtle" rounded="xl" borderWidth="1px" borderColor="border.subtle">
+                          <Box color="emerald.500" display="inline-flex">
+                            <Icon icon="lucide:check-circle-2" width={16} height={16} />
                           </Box>
-                          <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                            Guichê Atual
+                          <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                            {guicheAtualNome}
                           </Text>
                         </HStack>
-                        <HStack gap={1}>
-                          <IconButton
+                      )}
+                    </Box>
+                  </Box>
+
+                  {/* Gerar Senha */}
+                  <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" overflow="hidden">
+                    <Box px={4} py={3} borderBottomWidth="1px" borderColor="border.subtle">
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        Gerar nova senha
+                      </Text>
+                    </Box>
+                    <Stack p={4} gap={4}>
+                      <Box>
+                        <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted" mb={2}>
+                          Tipo de atendimento
+                        </Text>
+                        <SimpleGrid columns={2} gap={2}>
+                          <Button
                             type="button"
-                            aria-label="Gerenciar guichês"
-                            title="Gerenciar guichês"
-                            variant="ghost"
-                            size="xs"
-                            rounded="lg"
-                            color="fg.muted"
-                            _hover={{ color: 'emerald.600', bg: { base: 'emerald.50', _dark: 'emerald.950' } }}
-                            onClick={() => setIsGuicheManagementOpen(true)}
+                            size="sm"
+                            h="36px"
+                            rounded="xl"
+                            variant={tipoSenha === TipoSenha.ATENDIMENTO ? 'solid' : 'outline'}
+                            colorPalette="brand"
+                            bg={tipoSenha === TipoSenha.ATENDIMENTO ? 'brand.600' : undefined}
+                            color={tipoSenha === TipoSenha.ATENDIMENTO ? 'white' : 'fg.secondary'}
+                            borderColor="border.subtle"
+                            fontSize="xs"
+                            cursor="pointer"
+                            onClick={() => setTipoSenha(TipoSenha.ATENDIMENTO)}
                           >
-                            <Icon icon="lucide:settings" width={14} height={14} />
-                          </IconButton>
-                          <IconButton
+                            <Icon icon="lucide:stethoscope" width={14} height={14} />
+                            Consulta
+                          </Button>
+                          <Button
                             type="button"
-                            aria-label="Trocar guichê"
-                            title="Trocar guichê"
-                            variant="ghost"
-                            size="xs"
-                            rounded="lg"
-                            color="fg.muted"
-                            _hover={{ color: 'blue.600', bg: { base: 'blue.50', _dark: 'blue.950' } }}
-                            onClick={() => setShowGuicheConfig(!showGuicheConfig)}
+                            size="sm"
+                            h="36px"
+                            rounded="xl"
+                            variant={tipoSenha === TipoSenha.EXAME ? 'solid' : 'outline'}
+                            colorPalette="purple"
+                            bg={tipoSenha === TipoSenha.EXAME ? 'purple.600' : undefined}
+                            color={tipoSenha === TipoSenha.EXAME ? 'white' : 'fg.secondary'}
+                            borderColor="border.subtle"
+                            fontSize="xs"
+                            cursor="pointer"
+                            onClick={() => setTipoSenha(TipoSenha.EXAME)}
                           >
-                            <Icon icon="lucide:refresh-cw" width={14} height={14} />
-                          </IconButton>
-                        </HStack>
-                      </Flex>
-                      <Box p={5}>
-                        {showGuicheConfig ? (
-                          <VStack gap={2} align="stretch">
-                            {guiches.length === 0 ? (
-                              <Text fontSize="xs" color="fg.muted" fontStyle="italic">
-                                Nenhum guichê cadastrado.
-                              </Text>
-                            ) : (
-                              guiches.map((g) => (
-                                <chakra.button
-                                  key={g.id}
-                                  type="button"
-                                  onClick={() => handleSelecionarGuiche(g.id)}
-                                  w="full"
-                                  textAlign="left"
-                                  px={4}
-                                  py={3}
-                                  rounded="xl"
-                                  borderWidth="1px"
-                                  display="flex"
-                                  alignItems="center"
-                                  justifyContent="space-between"
-                                  cursor="pointer"
-                                  bg={
-                                    guicheSelecionado === g.id
-                                      ? { base: 'blue.50', _dark: 'blue.950' }
-                                      : 'bg.subtle'
-                                  }
-                                  borderColor={
-                                    guicheSelecionado === g.id
-                                      ? { base: 'blue.300', _dark: 'blue.700' }
-                                      : 'border.subtle'
-                                  }
-                                  color={
-                                    guicheSelecionado === g.id
-                                      ? { base: 'blue.700', _dark: 'blue.300' }
-                                      : 'fg.primary'
-                                  }
-                                  _hover={{ borderColor: 'blue.300' }}
-                                >
-                                  <Text as="span" fontSize="sm" fontWeight="bold">
-                                    {g.nome}
-                                  </Text>
-                                  {guicheSelecionado === g.id && (
-                                    <Box color="blue.600" display="flex">
-                                      <Icon icon="lucide:check" width={16} height={16} />
-                                    </Box>
-                                  )}
-                                </chakra.button>
-                              ))
-                            )}
-                          </VStack>
-                        ) : (
-                          <Flex
-                            align="center"
-                            gap={3}
-                            px={4}
-                            py={3}
+                            <Icon icon="lucide:microscope" width={14} height={14} />
+                            Exame
+                          </Button>
+                        </SimpleGrid>
+                      </Box>
+
+                      <Box>
+                        <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted" mb={2}>
+                          Emitir senha
+                        </Text>
+                        <SimpleGrid columns={2} gap={2}>
+                          <chakra.button
+                            type="button"
+                            onClick={() => gerarSenha(TipoSenhaPrioridade.NORMAL)}
                             bg="bg.subtle"
+                            _hover={{ bg: { base: 'brand.50', _dark: 'brand.950/50' }, borderColor: 'brand.400' }}
+                            p={3.5}
                             rounded="xl"
                             borderWidth="1px"
                             borderColor="border.subtle"
+                            display="flex"
+                            flexDirection="column"
+                            alignItems="center"
+                            gap={1}
+                            cursor="pointer"
                           >
-                            <Box color="emerald.500" display="flex">
-                              <Icon icon="lucide:check-circle" width={20} height={20} />
-                            </Box>
-                            <Text fontSize="sm" fontWeight="bold" color="fg.primary">
-                              {guicheAtualNome}
+                            <Text fontSize="xl" fontWeight="bold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                              A
                             </Text>
-                          </Flex>
-                        )}
-                      </Box>
-                    </Box>
-
-                    {/* Gerar Senha */}
-                    <Box
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="2xl"
-                      overflow="hidden"
-                    >
-                      <Box px={5} py={4} borderBottomWidth="1px" borderColor="border.subtle">
-                        <HStack gap={2}>
-                          <Box color="blue.500" display="flex">
-                            <Icon icon="lucide:plus-circle" width={16} height={16} />
-                          </Box>
-                          <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                            Gerar Nova Senha
-                          </Text>
-                        </HStack>
-                      </Box>
-                      <VStack p={5} gap={4} align="stretch">
-                        {/* Tipo */}
-                        <Box>
-                          <Text
-                            as="label"
-                            fontSize="9px"
-                            fontWeight="black"
-                            color="fg.muted"
-                            textTransform="uppercase"
-                            letterSpacing="widest"
-                            mb={2}
-                            display="block"
+                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                              Normal
+                            </Text>
+                          </chakra.button>
+                          <chakra.button
+                            type="button"
+                            onClick={() => gerarSenha(TipoSenhaPrioridade.PREFERENCIAL)}
+                            bg="bg.subtle"
+                            _hover={{ bg: { base: 'amber.50', _dark: 'amber.950/50' }, borderColor: 'amber.400' }}
+                            p={3.5}
+                            rounded="xl"
+                            borderWidth="1px"
+                            borderColor="border.subtle"
+                            display="flex"
+                            flexDirection="column"
+                            alignItems="center"
+                            gap={1}
+                            cursor="pointer"
                           >
-                            Tipo de Atendimento
+                            <Text fontSize="xl" fontWeight="bold" color="amber.600">
+                              P
+                            </Text>
+                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                              Preferencial
+                            </Text>
+                          </chakra.button>
+                        </SimpleGrid>
+                      </Box>
+
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        w="full"
+                        rounded="xl"
+                        color={{ base: 'rose.600', _dark: 'rose.400' }}
+                        _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
+                        cursor="pointer"
+                        onClick={resetarSenhas}
+                      >
+                        Resetar todas as senhas
+                      </Button>
+                    </Stack>
+                  </Box>
+                </Stack>
+              </Box>
+
+              {/* Coluna Direita: Lista de Senhas */}
+              <Flex bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" overflow="hidden" direction="column" minH={0}>
+                <Flex px={5} py={3.5} borderBottomWidth="1px" borderColor="border.subtle" align="center" justify="space-between">
+                  <HStack gap={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                      Senhas na fila
+                    </Text>
+                    <Badge rounded="full" px={2} py={0.5} fontSize="xs" variant="subtle" colorPalette="brand">
+                      {senhas.length}
+                    </Badge>
+                  </HStack>
+                  <IconButton
+                    type="button"
+                    aria-label="Atualizar senhas"
+                    variant="outline"
+                    size="sm"
+                    h="34px"
+                    w="34px"
+                    rounded="xl"
+                    borderColor="border.subtle"
+                    color="fg.secondary"
+                    cursor="pointer"
+                    onClick={carregarSenhas}
+                  >
+                    <Box display="inline-flex" animation={loadingSenhas ? 'spin 1s linear infinite' : undefined}>
+                      <Icon icon="lucide:refresh-cw" width={14} height={14} />
+                    </Box>
+                  </IconButton>
+                </Flex>
+
+                <Box flex={1} overflowY="auto" p={5} minH={0}>
+                  {loadingSenhas ? (
+                    <Stack gap={3}>
+                      {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} h={16} rounded="xl" />
+                      ))}
+                    </Stack>
+                  ) : senhas.length === 0 ? (
+                    <Flex h="full" align="center" justify="center">
+                      <EmptyState
+                        title="Nenhuma senha gerada"
+                        description="Emita uma senha normal ou preferencial no painel ao lado."
+                        icon={<Icon icon="lucide:ticket" width={26} height={26} />}
+                      />
+                    </Flex>
+                  ) : (
+                    <Stack gap={5}>
+                      {senhasPreferenciais.length > 0 && (
+                        <Box>
+                          <Text fontSize="xs" fontWeight="semibold" color="amber.600" mb={2.5}>
+                            Preferencial ({senhasPreferenciais.length})
                           </Text>
-                          <SimpleGrid columns={2} gap={2}>
-                            <Button
-                              type="button"
-                              onClick={() => setTipoSenha(TipoSenha.ATENDIMENTO)}
-                              py={2.5}
-                              px={4}
-                              h="auto"
-                              rounded="xl"
-                              fontSize="10px"
-                              fontWeight="black"
-                              textTransform="uppercase"
-                              letterSpacing="widest"
-                              bg={tipoSenha === TipoSenha.ATENDIMENTO ? 'blue.600' : 'bg.subtle'}
-                              color={tipoSenha === TipoSenha.ATENDIMENTO ? 'white' : 'fg.muted'}
-                              borderWidth={tipoSenha === TipoSenha.ATENDIMENTO ? '0px' : '1px'}
-                              borderColor="border.subtle"
-                              boxShadow={tipoSenha === TipoSenha.ATENDIMENTO ? 'md' : undefined}
-                              gap={2}
-                            >
-                              <Icon icon="lucide:stethoscope" width={16} height={16} />
-                              Consulta
-                            </Button>
-                            <Button
-                              type="button"
-                              onClick={() => setTipoSenha(TipoSenha.EXAME)}
-                              py={2.5}
-                              px={4}
-                              h="auto"
-                              rounded="xl"
-                              fontSize="10px"
-                              fontWeight="black"
-                              textTransform="uppercase"
-                              letterSpacing="widest"
-                              bg={tipoSenha === TipoSenha.EXAME ? 'purple.600' : 'bg.subtle'}
-                              color={tipoSenha === TipoSenha.EXAME ? 'white' : 'fg.muted'}
-                              borderWidth={tipoSenha === TipoSenha.EXAME ? '0px' : '1px'}
-                              borderColor="border.subtle"
-                              boxShadow={tipoSenha === TipoSenha.EXAME ? 'md' : undefined}
-                              gap={2}
-                            >
-                              <Icon icon="lucide:file-pen-line" width={16} height={16} />
-                              Exame
-                            </Button>
+                          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                            {senhasPreferenciais.map((s) => (
+                              <SenhaRow key={s.id} senha={s} onCancel={cancelarSenha} onPrint={setSenhaParaImprimir} />
+                            ))}
                           </SimpleGrid>
                         </Box>
-
-                        {/* Prioridade */}
+                      )}
+                      {senhasNormais.length > 0 && (
                         <Box>
-                          <Text
-                            as="label"
-                            fontSize="9px"
-                            fontWeight="black"
-                            color="fg.muted"
-                            textTransform="uppercase"
-                            letterSpacing="widest"
-                            mb={2}
-                            display="block"
-                          >
-                            Prioridade
+                          <Text fontSize="xs" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={2.5}>
+                            Normal ({senhasNormais.length})
                           </Text>
-                          <SimpleGrid columns={2} gap={2}>
-                            <chakra.button
-                              type="button"
-                              onClick={() => gerarSenha(TipoSenhaPrioridade.NORMAL)}
-                              bg="bg.subtle"
-                              _hover={{
-                                bg: { base: 'blue.50', _dark: 'blue.950' },
-                                borderColor: { base: 'blue.300', _dark: 'blue.700' },
-                              }}
-                              p={4}
-                              rounded="xl"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              display="flex"
-                              flexDirection="column"
-                              alignItems="center"
-                              gap={1}
-                              cursor="pointer"
-                              transition="all 0.2s"
-                            >
-                              <Text as="span" fontSize="2xl" fontWeight="black" color="blue.600">
-                                A
-                              </Text>
-                              <Text as="span" fontSize="9px" fontWeight="black" textTransform="uppercase" letterSpacing="widest" color="fg.muted">
-                                Normal
-                              </Text>
-                            </chakra.button>
-                            <chakra.button
-                              type="button"
-                              onClick={() => gerarSenha(TipoSenhaPrioridade.PREFERENCIAL)}
-                              bg="bg.subtle"
-                              _hover={{
-                                bg: { base: 'amber.50', _dark: 'amber.950' },
-                                borderColor: { base: 'amber.300', _dark: 'amber.700' },
-                              }}
-                              p={4}
-                              rounded="xl"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              display="flex"
-                              flexDirection="column"
-                              alignItems="center"
-                              gap={1}
-                              cursor="pointer"
-                              transition="all 0.2s"
-                            >
-                              <Text as="span" fontSize="2xl" fontWeight="black" color="amber.600">
-                                P
-                              </Text>
-                              <Text as="span" fontSize="9px" fontWeight="black" textTransform="uppercase" letterSpacing="widest" color="fg.muted">
-                                Preferencial
-                              </Text>
-                            </chakra.button>
+                          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                            {senhasNormais.map((s) => (
+                              <SenhaRow key={s.id} senha={s} onCancel={cancelarSenha} onPrint={setSenhaParaImprimir} />
+                            ))}
                           </SimpleGrid>
                         </Box>
-
-                        {/* Resetar */}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={resetarSenhas}
-                          w="full"
-                          py={2.5}
-                          h="auto"
-                          fontSize="9px"
-                          fontWeight="black"
-                          color="fg.muted"
-                          _hover={{ color: 'red.600', bg: 'transparent' }}
-                          textTransform="uppercase"
-                          letterSpacing="widest"
-                        >
-                          Resetar todas as senhas
-                        </Button>
-                      </VStack>
-                    </Box>
-                  </VStack>
-                </Box>
-
-                {/* DIREITA - LISTA DE SENHAS */}
-                <Flex direction="column" minH={0}>
-                  <Flex
-                    bg="bg.surface"
-                    borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="2xl"
-                    overflow="hidden"
-                    direction="column"
-                    flex="1"
-                  >
-                    <Flex
-                      px={5}
-                      py={4}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                      align="center"
-                      justify="space-between"
-                    >
-                      <HStack gap={2}>
-                        <Box color="fg.muted" display="flex">
-                          <Icon icon="lucide:list" width={16} height={16} />
-                        </Box>
-                        <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                          Senhas Geradas
-                        </Text>
-                        <Box
-                          as="span"
-                          fontSize="9px"
-                          fontWeight="black"
-                          color="fg.muted"
-                          bg="bg.subtle"
-                          px={2}
-                          py={0.5}
-                          rounded="full"
-                        >
-                          {senhas.length}
-                        </Box>
-                      </HStack>
-                      <IconButton
-                        type="button"
-                        aria-label="Atualizar senhas"
-                        variant="ghost"
-                        size="xs"
-                        rounded="lg"
-                        color="fg.muted"
-                        _hover={{ color: 'blue.600', bg: { base: 'blue.50', _dark: 'blue.950' } }}
-                        onClick={carregarSenhas}
-                      >
-                        <Box
-                          display="inline-flex"
-                          animation={loadingSenhas ? 'spin 1s linear infinite' : undefined}
-                        >
-                          <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                        </Box>
-                      </IconButton>
-                    </Flex>
-
-                    <Box flex="1" overflowY="auto" p={5} minH={0}>
-                      {loadingSenhas ? (
-                        <VStack gap={3} align="stretch">
-                          {[1, 2, 3].map((i) => (
-                            <Skeleton key={i} h={16} rounded="xl" />
-                          ))}
-                        </VStack>
-                      ) : senhas.length === 0 ? (
-                        <EmptyState
-                          title="Nenhuma senha gerada"
-                          description="Gere senhas usando o painel ao lado."
-                          icon={<Icon icon="lucide:hash" width={24} height={24} />}
-                        />
-                      ) : (
-                        <VStack gap={6} align="stretch">
-                          {senhasPreferenciais.length > 0 && (
-                            <Box>
-                              <HStack gap={2} mb={3}>
-                                <Box w={2} h={2} rounded="full" bg="amber.500" />
-                                <Text fontSize="9px" fontWeight="black" color={{ base: 'amber.600', _dark: 'amber.400' }} textTransform="uppercase" letterSpacing="widest">
-                                  Preferencial ({senhasPreferenciais.length})
-                                </Text>
-                              </HStack>
-                              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
-                                {senhasPreferenciais.map((s) => (
-                                  <SenhaRow
-                                    key={s.id}
-                                    senha={s}
-                                    onCancel={cancelarSenha}
-                                    onPrint={setSenhaParaImprimir}
-                                  />
-                                ))}
-                              </SimpleGrid>
-                            </Box>
-                          )}
-                          {senhasNormais.length > 0 && (
-                            <Box>
-                              <HStack gap={2} mb={3}>
-                                <Box w={2} h={2} rounded="full" bg="blue.500" />
-                                <Text fontSize="9px" fontWeight="black" color={{ base: 'blue.600', _dark: 'blue.400' }} textTransform="uppercase" letterSpacing="widest">
-                                  Normal ({senhasNormais.length})
-                                </Text>
-                              </HStack>
-                              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
-                                {senhasNormais.map((s) => (
-                                  <SenhaRow
-                                    key={s.id}
-                                    senha={s}
-                                    onCancel={cancelarSenha}
-                                    onPrint={setSenhaParaImprimir}
-                                  />
-                                ))}
-                              </SimpleGrid>
-                            </Box>
-                          )}
-                        </VStack>
                       )}
-                    </Box>
-                  </Flex>
-                </Flex>
-              </Grid>
-            ) : (
-              /* ==================== ABA CLÍNICO ==================== */
-              <Grid
-                templateColumns={{ base: '1fr', lg: '320px 1fr' }}
-                gap={6}
-                h="full"
-                autoRows={{ base: 'auto', lg: '1fr' }}
-              >
-                {/* ESQUERDA - CONFIGURAÇÕES */}
-                <Box overflowY={{ lg: 'auto' }} minH={0}>
-                  <VStack gap={6} align="stretch">
-                    {/* Consultório */}
-                    <Box
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="2xl"
-                      overflow="hidden"
-                    >
-                      <Box px={5} py={4} borderBottomWidth="1px" borderColor="border.subtle">
-                        <HStack gap={2}>
-                          <Box color="fg.muted" display="flex">
-                            <Icon icon="lucide:door-open" width={16} height={16} />
-                          </Box>
-                          <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                            Consultório / Sala
-                          </Text>
-                        </HStack>
-                      </Box>
-                      <Box p={5}>
-                        {(() => {
-                          const _col1 = createListCollection({ items: [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((i) => ({ value: `CONSULTÓRIO ${String(i).padStart(2, '0')}`, label: `CONSULTÓRIO ${String(i).padStart(2, '0')}` })), { value: "SALA DE TRIAGEM 01", label: "SALA DE TRIAGEM 01" }, { value: "SALA DE TRIAGEM 02", label: "SALA DE TRIAGEM 02" }] });
-                          return (
-                            <Select.Root collection={_col1} value={String((consultorioAtual) ?? '') !== '' ? [String(consultorioAtual)] : []} onValueChange={(details) => setConsultorioAtual((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger w="full" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="xl" px={4} py={3} h="auto" fontSize="sm" fontWeight="bold" color="fg.primary">
-                                  <Select.ValueText placeholder='Selecione...' truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-                      </Box>
-                    </Box>
-
-                    {/* Filtros */}
-                    <Box
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="2xl"
-                      overflow="hidden"
-                    >
-                      <Box px={5} py={4} borderBottomWidth="1px" borderColor="border.subtle">
-                        <HStack gap={2}>
-                          <Box color="fg.muted" display="flex">
-                            <Icon icon="lucide:filter" width={16} height={16} />
-                          </Box>
-                          <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                            Filtrar por Status
-                          </Text>
-                        </HStack>
-                      </Box>
-                      <VStack p={5} gap={2} align="stretch">
-                        <chakra.button
-                          type="button"
-                          onClick={() => setStatusFiltro(StatusAtendimento.AGUARDANDO_TRIAGEM)}
-                          w="full"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          px={4}
-                          py={3}
-                          rounded="xl"
-                          borderWidth="1px"
-                          cursor="pointer"
-                          transition="all 0.2s"
-                          bg={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                              ? { base: 'amber.50', _dark: 'amber.950' }
-                              : 'bg.subtle'
-                          }
-                          borderColor={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                              ? { base: 'amber.300', _dark: 'amber.700' }
-                              : 'border.subtle'
-                          }
-                          color={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                              ? { base: 'amber.700', _dark: 'amber.300' }
-                              : 'fg.secondary'
-                          }
-                          _hover={{ borderColor: 'amber.300' }}
-                        >
-                          <HStack gap={3}>
-                            <Icon icon="lucide:heart-pulse" width={16} height={16} />
-                            <Text as="span" fontSize="10px" fontWeight="black" textTransform="uppercase" letterSpacing="widest">
-                              Triagem
-                            </Text>
-                          </HStack>
-                          {statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM && (
-                            <Icon icon="lucide:check" width={16} height={16} />
-                          )}
-                        </chakra.button>
-                        <chakra.button
-                          type="button"
-                          onClick={() => setStatusFiltro(StatusAtendimento.AGUARDANDO_ATENDIMENTO)}
-                          w="full"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          px={4}
-                          py={3}
-                          rounded="xl"
-                          borderWidth="1px"
-                          cursor="pointer"
-                          transition="all 0.2s"
-                          bg={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO
-                              ? { base: 'emerald.50', _dark: 'emerald.950' }
-                              : 'bg.subtle'
-                          }
-                          borderColor={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO
-                              ? { base: 'emerald.300', _dark: 'emerald.700' }
-                              : 'border.subtle'
-                          }
-                          color={
-                            statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO
-                              ? { base: 'emerald.700', _dark: 'emerald.300' }
-                              : 'fg.secondary'
-                          }
-                          _hover={{ borderColor: 'emerald.300' }}
-                        >
-                          <HStack gap={3}>
-                            <Icon icon="lucide:stethoscope" width={16} height={16} />
-                            <Text as="span" fontSize="10px" fontWeight="black" textTransform="uppercase" letterSpacing="widest">
-                              Atendimento Médico
-                            </Text>
-                          </HStack>
-                          {statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO && (
-                            <Icon icon="lucide:check" width={16} height={16} />
-                          )}
-                        </chakra.button>
-                      </VStack>
-                    </Box>
-                  </VStack>
+                    </Stack>
+                  )}
                 </Box>
-
-                {/* DIREITA - FILA CLÍNICA */}
-                <Flex direction="column" minH={0}>
-                  <Flex
-                    bg="bg.surface"
-                    borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="2xl"
-                    overflow="hidden"
-                    direction="column"
-                    flex="1"
-                  >
-                    <Flex
-                      px={5}
-                      py={4}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                      align="center"
-                      justify="space-between"
+              </Flex>
+            </Grid>
+          ) : (
+            <Grid templateColumns={{ base: '1fr', lg: '320px 1fr' }} gap={4} h="full" autoRows={{ base: 'auto', lg: '1fr' }}>
+              <Box overflowY={{ lg: 'auto' }} minH={0}>
+                <Stack gap={4}>
+                  <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" p={4}>
+                    <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
+                      Consultório / Sala
+                    </Text>
+                    <Select.Root
+                      collection={consultoriosCollection}
+                      value={[consultorioAtual]}
+                      onValueChange={(d) => setConsultorioAtual(d.value[0] ?? 'CONSULTÓRIO 01')}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                     >
-                      <HStack gap={2}>
-                        <Box color="emerald.500" display="flex">
-                          <Icon icon="lucide:users" width={16} height={16} />
-                        </Box>
-                        <Text fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                          {statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                            ? 'Fila para Triagem'
-                            : 'Fila de Consultórios'}
-                        </Text>
-                        <Box
-                          as="span"
-                          fontSize="9px"
-                          fontWeight="black"
-                          color="fg.muted"
-                          bg="bg.subtle"
-                          px={2}
-                          py={0.5}
-                          rounded="full"
-                        >
-                          {pacientesFila.length}
-                        </Box>
-                      </HStack>
-                      <IconButton
-                        type="button"
-                        aria-label="Atualizar fila clínica"
-                        variant="ghost"
-                        size="xs"
-                        rounded="lg"
-                        color="fg.muted"
-                        _hover={{ color: 'emerald.600', bg: { base: 'emerald.50', _dark: 'emerald.950' } }}
-                        onClick={carregarFilaClinica}
-                      >
-                        <Box
-                          display="inline-flex"
-                          animation={loadingClinico ? 'spin 1s linear infinite' : undefined}
-                        >
-                          <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                        </Box>
-                      </IconButton>
-                    </Flex>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger h="38px" rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="xs" fontWeight="semibold">
+                          <Select.ValueText placeholder="Selecione..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto">
+                            {consultoriosCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
 
-                    <Box flex="1" overflowY="auto" p={5} minH={0}>
-                      {loadingClinico ? (
-                        <VStack gap={3} align="stretch">
-                          {[1, 2, 3].map((i) => (
-                            <Skeleton key={i} h={20} rounded="xl" />
-                          ))}
-                        </VStack>
-                      ) : pacientesFila.length === 0 ? (
-                        <EmptyState
-                          title="Ninguém aguardando"
-                          description="Nenhum paciente neste status no momento."
-                          icon={<Icon icon="lucide:users" width={24} height={24} />}
-                        />
-                      ) : (
-                        <VStack gap={3} align="stretch">
-                          {pacientesFila.map((paciente) => (
-                            <Box
-                              key={paciente.id}
-                              position="relative"
-                              bg="bg.subtle"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              rounded="xl"
-                              p={4}
-                              _hover={{ borderColor: { base: 'emerald.300', _dark: 'emerald.700' } }}
-                              transition="all 0.2s"
-                              overflow="hidden"
-                            >
-                              <Box
-                                position="absolute"
-                                left={0}
-                                top={0}
-                                bottom={0}
-                                w={1}
-                                bg={
-                                  statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                                    ? 'amber.500'
-                                    : 'emerald.500'
-                                }
-                              />
-                              <Flex align="center" justify="space-between" pl={3}>
-                                <Flex align="center" gap={4} minW={0}>
-                                  <Flex
-                                    flexShrink={0}
-                                    h={10}
-                                    w={10}
-                                    bg="bg.muted"
-                                    rounded="xl"
-                                    align="center"
-                                    justify="center"
-                                    color="fg.muted"
-                                  >
-                                    <Icon icon="lucide:user" width={20} height={20} />
-                                  </Flex>
-                                  <Box minW={0}>
-                                    <Heading
-                                      size="sm"
-                                      fontWeight="black"
-                                      color="fg.primary"
-                                      textTransform="uppercase"
-                                      letterSpacing="tight"
-                                      truncate
-                                    >
-                                      {paciente.paciente?.nome}
-                                    </Heading>
-                                    <HStack gap={3} mt={0.5}>
-                                      <Text
-                                        as="span"
-                                        fontSize="9px"
-                                        fontWeight="black"
-                                        textTransform="uppercase"
-                                        letterSpacing="widest"
-                                        color={
-                                          statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                                            ? 'amber.600'
-                                            : 'emerald.600'
-                                        }
-                                      >
-                                        {paciente.especialidade?.nome || 'CLÍNICA GERAL'}
-                                      </Text>
-                                      <Flex as="span" fontSize="9px" fontWeight="bold" color="fg.muted" align="center" gap={0.5}>
-                                        <Icon icon="lucide:clock" width={10} height={10} />
-                                        {new Date(paciente.criado_em).toLocaleTimeString('pt-BR', {
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                        })}
-                                      </Flex>
-                                    </HStack>
-                                  </Box>
-                                </Flex>
-                                <Flex align="center" gap={3} flexShrink={0}>
-                                  <Box textAlign="right" display={{ base: 'none', sm: 'block' }}>
-                                    <Text fontSize="8px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-                                      Profissional
-                                    </Text>
-                                    <Text fontSize="10px" fontWeight="black" color="fg.secondary" textTransform="uppercase" truncate maxW="120px">
-                                      {paciente.profissional?.nome || 'AGUARDANDO'}
-                                    </Text>
-                                  </Box>
-                                  <Button
-                                    type="button"
-                                    onClick={() => chamarPaciente(paciente)}
-                                    px={4}
-                                    py={2.5}
-                                    h="auto"
-                                    rounded="xl"
-                                    fontWeight="black"
-                                    fontSize="9px"
-                                    textTransform="uppercase"
-                                    letterSpacing="widest"
-                                    boxShadow="md"
-                                    color="white"
-                                    bg={
-                                      statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                                        ? 'amber.600'
-                                        : 'emerald.600'
-                                    }
-                                    _hover={{
-                                      bg:
-                                        statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM
-                                          ? 'amber.700'
-                                          : 'emerald.700',
-                                    }}
-                                    gap={1.5}
-                                  >
-                                    <Icon icon="lucide:bell" width={14} height={14} /> Chamar
-                                  </Button>
-                                </Flex>
-                              </Flex>
-                            </Box>
-                          ))}
-                        </VStack>
-                      )}
+                  <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" p={4}>
+                    <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2.5}>
+                      Filtrar fila
+                    </Text>
+                    <Stack gap={2}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        h="38px"
+                        rounded="xl"
+                        justifyContent="space-between"
+                        variant={statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM ? 'subtle' : 'outline'}
+                        colorPalette={statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM ? 'amber' : undefined}
+                        borderColor="border.subtle"
+                        cursor="pointer"
+                        onClick={() => setStatusFiltro(StatusAtendimento.AGUARDANDO_TRIAGEM)}
+                      >
+                        <HStack gap={2}>
+                          <Icon icon="lucide:heart-pulse" width={15} height={15} />
+                          <Text fontSize="xs">Triagem</Text>
+                        </HStack>
+                        {statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM && <Icon icon="lucide:check" width={14} height={14} />}
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        h="38px"
+                        rounded="xl"
+                        justifyContent="space-between"
+                        variant={statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO ? 'subtle' : 'outline'}
+                        colorPalette={statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO ? 'emerald' : undefined}
+                        borderColor="border.subtle"
+                        cursor="pointer"
+                        onClick={() => setStatusFiltro(StatusAtendimento.AGUARDANDO_ATENDIMENTO)}
+                      >
+                        <HStack gap={2}>
+                          <Icon icon="lucide:stethoscope" width={15} height={15} />
+                          <Text fontSize="xs">Atendimento Médico</Text>
+                        </HStack>
+                        {statusFiltro === StatusAtendimento.AGUARDANDO_ATENDIMENTO && <Icon icon="lucide:check" width={14} height={14} />}
+                      </Button>
+                    </Stack>
+                  </Box>
+                </Stack>
+              </Box>
+
+              <Flex bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" overflow="hidden" direction="column" minH={0}>
+                <Flex px={5} py={3.5} borderBottomWidth="1px" borderColor="border.subtle" align="center" justify="space-between">
+                  <HStack gap={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                      {statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM ? 'Fila para Triagem' : 'Fila de Consultórios'}
+                    </Text>
+                    <Badge rounded="full" px={2} py={0.5} fontSize="xs" variant="subtle" colorPalette="brand">
+                      {pacientesFila.length}
+                    </Badge>
+                  </HStack>
+                  <IconButton type="button" aria-label="Atualizar fila" variant="outline" size="sm" h="34px" w="34px" rounded="xl" borderColor="border.subtle" color="fg.secondary" cursor="pointer" onClick={carregarFilaClinica}>
+                    <Box display="inline-flex" animation={loadingClinico ? 'spin 1s linear infinite' : undefined}>
+                      <Icon icon="lucide:refresh-cw" width={14} height={14} />
                     </Box>
-                  </Flex>
+                  </IconButton>
                 </Flex>
-              </Grid>
-            )}
-          </Box>
+
+                <Box flex={1} overflowY="auto" p={5} minH={0}>
+                  {loadingClinico ? (
+                    <Stack gap={3}>
+                      {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} h={16} rounded="xl" />
+                      ))}
+                    </Stack>
+                  ) : pacientesFila.length === 0 ? (
+                    <Flex h="full" align="center" justify="center">
+                      <EmptyState
+                        title="Ninguém aguardando"
+                        description="Nenhum paciente neste status no momento."
+                        icon={<Icon icon="lucide:users" width={26} height={26} />}
+                      />
+                    </Flex>
+                  ) : (
+                    <VStack gap={2.5} align="stretch">
+                      {pacientesFila.map((paciente) => (
+                        <Flex
+                          key={paciente.id}
+                          align="center"
+                          justify="space-between"
+                          gap={3}
+                          p={3.5}
+                          bg="bg.subtle"
+                          borderWidth="1px"
+                          borderColor="border.subtle"
+                          rounded="xl"
+                        >
+                          <HStack gap={3} minW={0}>
+                            <Flex w={9} h={9} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" align="center" justify="center" color="fg.muted" flexShrink={0}>
+                              <Icon icon="lucide:user" width={16} height={16} />
+                            </Flex>
+                            <Box minW={0}>
+                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                                {paciente.paciente?.nome}
+                              </Text>
+                              <Text fontSize="xs" color="fg.muted" truncate>
+                                {paciente.especialidade?.nome || 'Clínica Geral'} •{' '}
+                                {new Date(paciente.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                              </Text>
+                            </Box>
+                          </HStack>
+
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="subtle"
+                            colorPalette={statusFiltro === StatusAtendimento.AGUARDANDO_TRIAGEM ? 'amber' : 'emerald'}
+                            rounded="lg"
+                            px={3}
+                            fontWeight="semibold"
+                            cursor="pointer"
+                            flexShrink={0}
+                            onClick={() => chamarPaciente(paciente)}
+                          >
+                            <Icon icon="lucide:volume-2" width={13} height={13} />
+                            Chamar
+                          </Button>
+                        </Flex>
+                      ))}
+                    </VStack>
+                  )}
+                </Box>
+              </Flex>
+            </Grid>
+          )}
         </Box>
-
-        {/* RODAPÉ */}
-        <Flex
-          px={6}
-          py={3}
-          bg="bg.subtle"
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          justify="space-between"
-          align="center"
-          flexShrink={0}
-        >
-          <HStack gap={2}>
-            <Box h={1.5} w={1.5} rounded="full" bg="emerald.500" />
-            <Text fontSize="9px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
-              Sincronizado
-            </Text>
-          </HStack>
-          <Text fontSize="8px" fontWeight="black" color="fg.muted" opacity={0.7} textTransform="uppercase" letterSpacing="widest">
-            CBI MedDocs
-          </Text>
-        </Flex>
       </Flex>
 
-      {/* Modal de Gerenciamento de Guichês */}
       <GuicheManagementModal
         isOpen={isGuicheManagementOpen}
         onClose={() => {
@@ -1147,8 +751,6 @@ export default function GerenciamentoFilasPage() {
           carregarGuiches();
         }}
       />
-
-      {/* Modal de Impressão de Senha */}
       <SenhaPrintModal
         isOpen={!!senhaParaImprimir}
         onClose={() => setSenhaParaImprimir(null)}
@@ -1158,7 +760,6 @@ export default function GerenciamentoFilasPage() {
   );
 }
 
-// Componente da linha de senha
 function SenhaRow({
   senha,
   onCancel,
@@ -1169,155 +770,57 @@ function SenhaRow({
   onPrint: (s: FilaSenha) => void;
 }) {
   const isChamada = senha.status === 'CHAMADA';
+  const isPref = senha.tipo_senha === 'PREFERENCIAL';
 
   return (
     <Flex
-      position="relative"
       align="center"
       justify="space-between"
       p={3.5}
       rounded="xl"
       borderWidth="1px"
-      transition="all 0.2s"
-      bg={isChamada ? { base: 'amber.50', _dark: 'amber.950' } : 'bg.surface'}
-      borderColor={isChamada ? { base: 'amber.200', _dark: 'amber.800' } : 'border.subtle'}
-      _hover={{
-        borderColor: isChamada
-          ? { base: 'amber.300', _dark: 'amber.700' }
-          : { base: 'blue.300', _dark: 'blue.700' },
-      }}
+      bg={isChamada ? { base: 'amber.50', _dark: 'amber.950/40' } : 'bg.subtle'}
+      borderColor={isChamada ? 'amber.300' : 'border.subtle'}
     >
-      <Box
-        position="absolute"
-        left={0}
-        top={2}
-        bottom={2}
-        w="2px"
-        rounded="full"
-        bg={
-          isChamada
-            ? 'amber.400'
-            : senha.tipo_senha === 'PREFERENCIAL'
-            ? 'amber.500'
-            : 'blue.500'
-        }
-      />
-      <Flex align="center" gap={3} pl={2}>
+      <HStack gap={3}>
         <Flex
           h={9}
           w={9}
           align="center"
           justify="center"
           rounded="lg"
-          fontSize="sm"
-          fontWeight="black"
-          bg={
-            senha.tipo_senha === 'PREFERENCIAL'
-              ? { base: 'amber.100', _dark: 'amber.950' }
-              : { base: 'blue.100', _dark: 'blue.950' }
-          }
-          color={
-            senha.tipo_senha === 'PREFERENCIAL'
-              ? { base: 'amber.600', _dark: 'amber.400' }
-              : { base: 'blue.600', _dark: 'blue.400' }
-          }
+          fontSize="xs"
+          fontWeight="bold"
+          bg={isPref ? { base: 'amber.100', _dark: 'amber.950/60' } : { base: 'brand.50', _dark: 'brand.950/60' }}
+          color={isPref ? 'amber.700' : { base: 'brand.600', _dark: 'brand.400' }}
         >
           {senha.codigo.split('-')[0]}
         </Flex>
         <Box>
-          <Text fontSize="lg" fontWeight="black" color="fg.primary" letterSpacing="tight" lineHeight="none">
+          <Text fontSize="md" fontWeight="bold" color="fg.primary" lineHeight={1.15}>
             {senha.codigo}
           </Text>
-          <HStack gap={1.5} mt={1}>
-            <Box
-              as="span"
-              fontSize="7px"
-              fontWeight="black"
-              px={1}
-              py={0.5}
-              rounded="md"
-              textTransform="uppercase"
-              letterSpacing="widest"
-              bg={senha.tipo_senha === 'PREFERENCIAL' ? 'amber.500' : 'blue.500'}
-              color="white"
-            >
-              {senha.tipo_senha === 'PREFERENCIAL' ? 'PREF' : 'NORM'}
-            </Box>
-            <Box
-              as="span"
-              fontSize="7px"
-              fontWeight="black"
-              px={1}
-              py={0.5}
-              rounded="md"
-              textTransform="uppercase"
-              letterSpacing="widest"
-              bg={
-                senha.tipo === 'EXAME'
-                  ? { base: 'purple.100', _dark: 'purple.950' }
-                  : 'bg.subtle'
-              }
-              color={
-                senha.tipo === 'EXAME'
-                  ? { base: 'purple.600', _dark: 'purple.400' }
-                  : 'fg.muted'
-              }
-            >
-              {senha.tipo === 'EXAME' ? 'EXAME' : 'CONSULTA'}
-            </Box>
+          <HStack gap={1.5} mt={0.5}>
+            <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" variant="subtle" colorPalette={isPref ? 'amber' : 'brand'}>
+              {isPref ? 'Preferencial' : 'Normal'}
+            </Badge>
+            <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" variant="subtle" colorPalette={senha.tipo === 'EXAME' ? 'purple' : 'gray'}>
+              {senha.tipo === 'EXAME' ? 'Exame' : 'Consulta'}
+            </Badge>
             {isChamada && (
-              <Box
-                as="span"
-                fontSize="7px"
-                fontWeight="black"
-                px={1}
-                py={0.5}
-                rounded="md"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                bg="amber.500"
-                color="white"
-                animation="pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
-              >
-                CHAMADA
-              </Box>
+              <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" colorPalette="amber">
+                Chamada
+              </Badge>
             )}
-            <Flex as="span" fontSize="9px" fontWeight="bold" color="fg.muted" align="center" gap={0.5}>
-              <Icon icon="lucide:clock" width={10} height={10} />
-              {new Date(senha.criado_em).toLocaleTimeString('pt-BR', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Flex>
           </HStack>
         </Box>
-      </Flex>
+      </HStack>
       <HStack gap={1}>
-        <IconButton
-          type="button"
-          aria-label="Imprimir senha"
-          title="Imprimir senha"
-          variant="ghost"
-          size="xs"
-          rounded="lg"
-          color="fg.muted"
-          _hover={{ color: 'blue.500', bg: { base: 'blue.50', _dark: 'blue.950' } }}
-          onClick={() => onPrint(senha)}
-        >
-          <Icon icon="lucide:printer" width={16} height={16} />
+        <IconButton type="button" aria-label="Imprimir senha" title="Imprimir" variant="ghost" size="xs" rounded="lg" color="fg.muted" cursor="pointer" _hover={{ color: 'brand.600', bg: 'bg.surface' }} onClick={() => onPrint(senha)}>
+          <Icon icon="lucide:printer" width={14} height={14} />
         </IconButton>
-        <IconButton
-          type="button"
-          aria-label="Cancelar senha"
-          title="Cancelar senha"
-          variant="ghost"
-          size="xs"
-          rounded="lg"
-          color="fg.muted"
-          _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'red.950' } }}
-          onClick={() => onCancel(senha)}
-        >
-          <Icon icon="lucide:trash-2" width={16} height={16} />
+        <IconButton type="button" aria-label="Cancelar senha" title="Cancelar" variant="ghost" size="xs" rounded="lg" color="fg.muted" cursor="pointer" _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }} onClick={() => onCancel(senha)}>
+          <Icon icon="lucide:trash-2" width={14} height={14} />
         </IconButton>
       </HStack>
     </Flex>

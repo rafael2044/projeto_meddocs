@@ -190,7 +190,7 @@ export default function PainelAtendimentoPage() {
             <Icon icon="lucide:stethoscope" width={36} height={36} />
           </Flex>
           <Box>
-            <Heading as="h1" fontSize={{ base: '2xl', lg: '4xl' }} fontWeight="black" letterSpacing="tighter" textTransform="uppercase" fontStyle="italic" lineHeight="none">
+            <Heading as="h1" fontSize={{ base: '2xl', lg: '4xl' }} fontWeight="black" letterSpacing="tighter" textTransform="uppercase" fontStyle="italic" lineHeight={1.05}>
               MedDocs
             </Heading>
             <Text color="emerald.400" fontWeight="bold" letterSpacing={{ base: '0.2em', lg: '0.3em' }} textTransform="uppercase" fontSize={{ base: '10px', lg: 'sm' }} mt={1}>
@@ -393,7 +393,7 @@ export default function PainelAtendimentoPage() {
       <Flex as="footer" h={{ base: 12, lg: 16 }} bg="emerald.600" align="center" overflow="hidden" flexShrink={0}>
         <Flex whiteSpace="nowrap" animation="ticker 40s linear infinite" align="center" gap={12} color="white">
           {[1, 2, 3].map(i => (
-            <Flex key={i} align="center" gap={12} color="white" fontSize={{ base: 'sm', lg: '2xl' }} fontWeight="black" textTransform="uppercase" letterSpacing="widest" fontStyle="italic" lineHeight="none" whiteSpace="nowrap">
+            <Flex key={i} align="center" gap={12} color="white" fontSize={{ base: 'sm', lg: '2xl' }} fontWeight="black" textTransform="uppercase" letterSpacing="widest" fontStyle="italic" lineHeight={1.1} whiteSpace="nowrap">
               <Text as="span">&bull; Aviso: Dirija-se ao consultório indicado assim que for chamado &bull; Prepare seus exames e receitas &bull; </Text>
             </Flex>
           ))}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Box, Button, Flex, GridItem, Heading, HStack, SimpleGrid, Text, VStack } from '@chakra-ui/react';
 import { Atendimento } from '@/types/assistencial/atendimento';
@@ -38,8 +38,8 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
             w={7}
             h={7}
             rounded="lg"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
             align="center"
             justify="center"
             flexShrink={0}
@@ -62,8 +62,8 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               fontWeight="bold"
@@ -83,8 +83,8 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
                 mt={1.5}
                 px={2.5}
                 py={0.5}
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 fontSize="xs"
                 fontWeight="semibold"
                 rounded="lg"
@@ -122,12 +122,12 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
               onClick={onAbrirHistorico}
               w="full"
               bg="bg.subtle"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               borderWidth="1px"
               borderColor="border.subtle"
               _hover={{
-                bg: { base: 'blue.50', _dark: 'blue.900/30' },
-                borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                bg: { base: 'brand.50', _dark: 'brand.900/30' },
+                borderColor: { base: 'brand.200', _dark: 'brand.800' },
               }}
               rounded="xl"
               fontSize="xs"
@@ -159,8 +159,8 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
               w={7}
               h={7}
               rounded="lg"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -211,8 +211,8 @@ export function InfoPacienteAtendimento({ atendimento, onAbrirHistorico }: InfoP
             w={7}
             h={7}
             rounded="lg"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
             align="center"
             justify="center"
             flexShrink={0}

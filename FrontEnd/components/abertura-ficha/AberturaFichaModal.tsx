@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
 import { Icon } from '@iconify/react';
@@ -234,7 +234,7 @@ export function AberturaFichaModal({
     color: 'fg.primary',
     _placeholder: { color: 'fg.muted' },
     _focus: {
-      borderColor: 'blue.500',
+      borderColor: 'brand.500',
       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
       outline: 'none',
     },
@@ -281,10 +281,10 @@ export function AberturaFichaModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:clipboard-plus" width={20} height={20} />
@@ -303,8 +303,8 @@ export function AberturaFichaModal({
                   rounded="md"
                   fontSize="11px"
                   fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
                   {agendamentoBase ? 'Vínculo com Agendamento' : 'Atendimento Avulso'}
                 </Box>
@@ -393,8 +393,8 @@ export function AberturaFichaModal({
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -536,9 +536,9 @@ export function AberturaFichaModal({
                     <Flex
                       align="center"
                       justify="space-between"
-                      bg={{ base: 'blue.50', _dark: 'blue.950' }}
+                      bg={{ base: 'brand.50', _dark: 'brand.950' }}
                       borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                       p={4}
                       rounded="2xl"
                     >
@@ -546,7 +546,7 @@ export function AberturaFichaModal({
                         <Flex
                           w={11}
                           h={11}
-                          bg="blue.600"
+                          bg="brand.600"
                           rounded="xl"
                           align="center"
                           justify="center"
@@ -578,8 +578,8 @@ export function AberturaFichaModal({
                           py={1.5}
                           rounded="xl"
                           fontWeight="semibold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          _hover={{ bg: { base: 'blue.100', _dark: 'blue.900' } }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
+                          _hover={{ bg: { base: 'brand.100', _dark: 'brand.900' } }}
                         >
                           Trocar
                         </Button>
@@ -609,7 +609,7 @@ export function AberturaFichaModal({
                           py={3}
                           textAlign="left"
                           bg="transparent"
-                          _hover={{ bg: { base: 'blue.50', _dark: 'slate.800' } }}
+                          _hover={{ bg: { base: 'brand.50', _dark: 'slate.800' } }}
                           borderBottomWidth={idx === resultadosBusca.length - 1 ? '0px' : '1px'}
                           borderColor="border.subtle"
                           display="flex"
@@ -622,7 +622,7 @@ export function AberturaFichaModal({
                               fontWeight="semibold"
                               fontSize="sm"
                               color="fg.primary"
-                              _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
+                              _groupHover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
                             >
                               {p.nome}
                             </Text>
@@ -632,7 +632,7 @@ export function AberturaFichaModal({
                           </Box>
                           <Box
                             color="fg.muted"
-                            _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
+                            _groupHover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
                             display="flex"
                           >
                             <Icon icon="lucide:user-check" width={16} height={16} />
@@ -658,8 +658,8 @@ export function AberturaFichaModal({
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -833,10 +833,10 @@ export function AberturaFichaModal({
                         rounded="lg"
                         fontSize="xs"
                         fontWeight="semibold"
-                        bg={modalidade === m ? 'blue.600' : 'transparent'}
+                        bg={modalidade === m ? 'brand.600' : 'transparent'}
                         color={modalidade === m ? 'white' : 'fg.secondary'}
                         _hover={{
-                          bg: modalidade === m ? 'blue.600' : 'bg.subtle',
+                          bg: modalidade === m ? 'brand.600' : 'bg.subtle',
                           color: modalidade === m ? 'white' : 'fg.primary',
                         }}
                         boxShadow={modalidade === m ? 'sm' : undefined}
@@ -998,8 +998,8 @@ export function AberturaFichaModal({
             px={6}
             py={2.5}
             h="auto"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             rounded="xl"
             fontWeight="semibold"

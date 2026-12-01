@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, type FormEvent } from 'react';
 import {
@@ -408,7 +408,7 @@ export function LaudoAihModal({
     resize: 'none' as const,
     _placeholder: { color: 'fg.muted' },
     _focus: {
-      borderColor: 'blue.500',
+      borderColor: 'brand.500',
       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
     },
   };
@@ -427,7 +427,7 @@ export function LaudoAihModal({
     fontSize: 'sm',
     _placeholder: { color: 'fg.muted' },
     _focus: {
-      borderColor: 'blue.500',
+      borderColor: 'brand.500',
       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
     },
   };
@@ -475,10 +475,10 @@ export function LaudoAihModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:activity" width={24} height={24} />
@@ -530,8 +530,8 @@ export function LaudoAihModal({
                   w={7}
                   h={7}
                   rounded="lg"
-                  bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
                 >
@@ -596,8 +596,8 @@ export function LaudoAihModal({
                   w={7}
                   h={7}
                   rounded="lg"
-                  bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
                 >
@@ -1079,7 +1079,7 @@ export function LaudoAihModal({
           </Button>
           <Button
             type="submit"
-            colorPalette="blue"
+            colorPalette="brand"
             size="sm"
             rounded="xl"
             px={5}

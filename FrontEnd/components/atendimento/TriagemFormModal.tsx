@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, type FormEvent, type ReactNode } from 'react';
 import {
@@ -94,8 +94,8 @@ function SecaoTriagem({
             w={7}
             h={7}
             rounded="lg"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
             align="center"
             justify="center"
             flexShrink={0}
@@ -457,8 +457,8 @@ export function TriagemModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -470,7 +470,7 @@ export function TriagemModal({
                 <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
                   {TIPOS_TRIAGEM.find((t) => t.valor === tipoTriagem)?.label || 'Triagem'}
                 </Heading>
-                <Badge colorPalette="blue" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="11px">
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="11px">
                   Ficha #{atendimento.num_ficha}
                 </Badge>
               </Flex>
@@ -1117,8 +1117,8 @@ export function TriagemModal({
                       borderWidth="1px"
                       cursor="pointer"
                       transition="all 0.15s"
-                      borderColor={selecionado ? 'blue.500' : 'border.subtle'}
-                      bg={selecionado ? { base: 'blue.50', _dark: 'blue.950/30' } : 'bg.surface'}
+                      borderColor={selecionado ? 'brand.500' : 'border.subtle'}
+                      bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/30' } : 'bg.surface'}
                     >
                       <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={selecionado ? String('on') : ''} onValueChange={() => setPrioridadeLegal(prio.valor)} name="prioridade_legal" mt={0.5}><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       <Box lineHeight="tight">
@@ -1265,7 +1265,7 @@ export function TriagemModal({
           </Button>
           <Button
             type="submit"
-            colorPalette="blue"
+            colorPalette="brand"
             size="sm"
             rounded="xl"
             px={5}

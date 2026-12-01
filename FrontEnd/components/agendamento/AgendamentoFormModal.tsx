@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, FormEvent, useEffect } from 'react';
 import { Icon } from '@iconify/react';
@@ -270,7 +270,7 @@ export function AgendamentoFormModal({
     color: 'fg.primary',
     _placeholder: { color: 'fg.muted' },
     _focus: {
-      borderColor: 'blue.500',
+      borderColor: 'brand.500',
       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
       outline: 'none',
     },
@@ -322,10 +322,10 @@ export function AgendamentoFormModal({
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                bg={{ base: 'brand.100', _dark: 'brand.950' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon
@@ -348,8 +348,8 @@ export function AgendamentoFormModal({
                     rounded="md"
                     fontSize="11px"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
                     {agendamentoParaEditar ? `ID #${agendamentoParaEditar.id}` : 'Agenda Clínica'}
                   </Box>
@@ -417,8 +417,8 @@ export function AgendamentoFormModal({
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -542,9 +542,9 @@ export function AgendamentoFormModal({
                       <Flex
                         align="center"
                         justify="space-between"
-                        bg={{ base: 'blue.50', _dark: 'blue.950' }}
+                        bg={{ base: 'brand.50', _dark: 'brand.950' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         p={4}
                         rounded="2xl"
                       >
@@ -552,7 +552,7 @@ export function AgendamentoFormModal({
                           <Flex
                             w={11}
                             h={11}
-                            bg="blue.600"
+                            bg="brand.600"
                             rounded="xl"
                             align="center"
                             justify="center"
@@ -587,8 +587,8 @@ export function AgendamentoFormModal({
                             py={1.5}
                             rounded="xl"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            _hover={{ bg: { base: 'blue.100', _dark: 'blue.900' } }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            _hover={{ bg: { base: 'brand.100', _dark: 'brand.900' } }}
                           >
                             Trocar
                           </Button>
@@ -630,7 +630,7 @@ export function AgendamentoFormModal({
                             py={3}
                             textAlign="left"
                             bg="transparent"
-                            _hover={{ bg: { base: 'blue.50', _dark: 'slate.800' } }}
+                            _hover={{ bg: { base: 'brand.50', _dark: 'slate.800' } }}
                             borderBottomWidth={idx === resultadosBusca.length - 1 ? '0px' : '1px'}
                             borderColor="border.subtle"
                             display="flex"
@@ -643,7 +643,7 @@ export function AgendamentoFormModal({
                                 fontWeight="semibold"
                                 fontSize="sm"
                                 color="fg.primary"
-                                _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
+                                _groupHover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
                               >
                                 {p.nome}
                               </Text>
@@ -653,7 +653,7 @@ export function AgendamentoFormModal({
                             </Box>
                             <Box
                               color="fg.muted"
-                              _groupHover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
+                              _groupHover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
                               display="flex"
                             >
                               <Icon icon="lucide:user-check" width={16} height={16} />
@@ -679,8 +679,8 @@ export function AgendamentoFormModal({
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -714,14 +714,14 @@ export function AgendamentoFormModal({
                         fontSize="xs"
                         fontWeight="semibold"
                         borderWidth="1px"
-                        bg={tipoAgendamento === TipoAgendamento.CONSULTA ? 'blue.600' : 'bg.surface'}
+                        bg={tipoAgendamento === TipoAgendamento.CONSULTA ? 'brand.600' : 'bg.surface'}
                         color={tipoAgendamento === TipoAgendamento.CONSULTA ? 'white' : 'fg.secondary'}
                         borderColor={
-                          tipoAgendamento === TipoAgendamento.CONSULTA ? 'blue.600' : 'border.subtle'
+                          tipoAgendamento === TipoAgendamento.CONSULTA ? 'brand.600' : 'border.subtle'
                         }
                         _hover={{
                           borderColor:
-                            tipoAgendamento === TipoAgendamento.CONSULTA ? 'blue.600' : 'blue.300',
+                            tipoAgendamento === TipoAgendamento.CONSULTA ? 'brand.600' : 'brand.300',
                         }}
                         boxShadow={tipoAgendamento === TipoAgendamento.CONSULTA ? 'md' : undefined}
                         gap={2}
@@ -742,14 +742,14 @@ export function AgendamentoFormModal({
                         fontSize="xs"
                         fontWeight="semibold"
                         borderWidth="1px"
-                        bg={tipoAgendamento === TipoAgendamento.EXAME ? 'blue.600' : 'bg.surface'}
+                        bg={tipoAgendamento === TipoAgendamento.EXAME ? 'brand.600' : 'bg.surface'}
                         color={tipoAgendamento === TipoAgendamento.EXAME ? 'white' : 'fg.secondary'}
                         borderColor={
-                          tipoAgendamento === TipoAgendamento.EXAME ? 'blue.600' : 'border.subtle'
+                          tipoAgendamento === TipoAgendamento.EXAME ? 'brand.600' : 'border.subtle'
                         }
                         _hover={{
                           borderColor:
-                            tipoAgendamento === TipoAgendamento.EXAME ? 'blue.600' : 'blue.300',
+                            tipoAgendamento === TipoAgendamento.EXAME ? 'brand.600' : 'brand.300',
                         }}
                         boxShadow={tipoAgendamento === TipoAgendamento.EXAME ? 'md' : undefined}
                         gap={2}
@@ -880,8 +880,8 @@ export function AgendamentoFormModal({
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -1140,7 +1140,7 @@ export function AgendamentoFormModal({
                               color="fg.primary"
                               _placeholder={{ color: 'fg.muted' }}
                               _focus={{
-                                borderColor: 'blue.500',
+                                borderColor: 'brand.500',
                                 boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                                 outline: 'none',
                               }}
@@ -1190,8 +1190,8 @@ export function AgendamentoFormModal({
               px={6}
               py={2.5}
               h="auto"
-              bg="blue.600"
-              _hover={{ bg: 'blue.700' }}
+              bg="brand.600"
+              _hover={{ bg: 'brand.700' }}
               color="white"
               rounded="xl"
               fontWeight="semibold"

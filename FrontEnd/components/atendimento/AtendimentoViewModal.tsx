@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useRef } from 'react';
 import {
@@ -147,10 +147,10 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:file-text" width={24} height={24} />
@@ -167,8 +167,8 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                     gap={1.5}
                     px={2.5}
                     py={0.5}
-                    bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     fontSize="xs"
                     fontWeight="semibold"
                     rounded="full"
@@ -179,7 +179,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                       w={1.5}
                       h={1.5}
                       rounded="full"
-                      bg={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.600', _dark: 'brand.400' }}
                     />
                     Ficha #{atendimento.num_ficha || atendimento.id}
                   </Flex>
@@ -674,7 +674,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
             <Button
               type="button"
               onClick={() => gerarPDF()}
-              colorPalette="blue"
+              colorPalette="brand"
               rounded="xl"
               fontSize="xs"
               fontWeight="semibold"

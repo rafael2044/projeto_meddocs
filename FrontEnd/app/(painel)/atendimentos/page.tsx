@@ -7,6 +7,7 @@ import {
   Button,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
   Table,
@@ -45,235 +46,113 @@ export default function ProntuariosPage() {
     setAtendimentoParaLaudo,
     handleBusca,
     abrirFichaAtendimento,
-    abrirLaudo
+    abrirLaudo,
   } = useAtendimentos();
 
-  return (
-    <ProtectedRoute permission='atendimento:pagina'>
-      <Flex
-        direction="column"
-        h="calc(100vh - 5.5rem)"
-        minH={0}
-        gap={4}
-        color="fg.primary"
-      >
-        {/* TOPO: TÍTULO + FILTROS */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
-          flexShrink={0}
-        >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg="blue.100"
-                color="blue.600"
-                _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="uil:books" width={28} height={28} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Atendimentos
-                  </Heading>
-                  {!loading && !erro && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg="blue.100"
-                      color="blue.600"
-                      _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                    >
-                      <Box
-                        as="span"
-                        w={1.5}
-                        h={1.5}
-                        rounded="full"
-                        bg="blue.600"
-                        _dark={{ bg: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Histórico de atendimentos clínicos realizados e emissão de documentos
-                </Text>
-              </Box>
-            </Flex>
+  const obterIniciais = (nome?: string) => {
+    if (!nome) return 'P';
+    const partes = nome.trim().split(/\s+/);
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+  };
 
-            <chakra.form
-              onSubmit={handleBusca}
-              display="flex"
-              flexDirection={{ base: 'column', sm: 'row' }}
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
+  return (
+    <ProtectedRoute permission="atendimento:pagina">
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+        {/* Cabeçalho */}
+        <Flex direction={{ base: 'column', lg: 'row' }} align={{ base: 'stretch', lg: 'center' }} justify="space-between" gap={3} flexShrink={0}>
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Box position="relative" w={{ base: 'full', sm: 56 }}>
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:credit-card" width={16} height={16} />
+              <Icon icon="lucide:clipboard-list" width={20} height={20} />
+            </Flex>
+            <Box>
+              <HStack gap={2.5} align="center">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Atendimentos
+                </Heading>
+                {!loading && !erro && (
+                  <Badge rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" textTransform="none">
+                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                  </Badge>
+                )}
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Histórico de atendimentos clínicos realizados e emissão de documentos
+              </Text>
+            </Box>
+          </HStack>
+        </Flex>
+
+        {/* Card Principal */}
+        <Flex flex={1} minH={0} bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" shadow="xs" direction="column" overflow="hidden">
+          {/* Toolbar */}
+          <Flex px={{ base: 4, sm: 5 }} py={3.5} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+            <chakra.form onSubmit={handleBusca} display="flex" flexDirection={{ base: 'column', sm: 'row' }} gap={2} w="full" maxW="xl">
+              <Box position="relative" flex={1}>
+                <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                  <Icon icon="lucide:credit-card" width={15} height={15} />
                 </Box>
                 <Input
                   type="text"
                   placeholder="CPF do paciente..."
                   value={buscaCpf}
                   onChange={(e) => setBuscaCpf(maskCPF(e.target.value))}
-                  w="full"
+                  h="38px"
                   pl={10}
-                  pr={3.5}
-                  py={2.5}
-                  h="auto"
-                  bg="bg.subtle"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
                   rounded="xl"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
                   fontSize="sm"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
+                  fontFamily="mono"
                 />
               </Box>
-              <Box position="relative" w={{ base: 'full', sm: 44 }}>
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:hash" width={16} height={16} />
+              <Box position="relative" w={{ base: 'full', sm: '180px' }}>
+                <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                  <Icon icon="lucide:hash" width={15} height={15} />
                 </Box>
                 <Input
                   type="text"
-                  placeholder="Nº da Ficha..."
+                  placeholder="Nº da ficha..."
                   value={buscaNumFicha}
                   onChange={(e) => setBuscaNumFicha(e.target.value)}
-                  w="full"
+                  h="38px"
                   pl={10}
-                  pr={3.5}
-                  py={2.5}
-                  h="auto"
-                  bg="bg.subtle"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
                   rounded="xl"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
                   fontSize="sm"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
                 />
               </Box>
-              <Button
-                type="submit"
-                px={4}
-                py={2.5}
-                h="auto"
-                colorPalette="blue"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                color="white"
-                fontSize="sm"
-                fontWeight="semibold"
-                rounded="xl"
-                gap={2}
-                shadow="xs"
-              >
-                <Icon icon="lucide:search" width={16} height={16} />
+              <Button type="submit" size="sm" h="38px" px={4} rounded="xl" fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" cursor="pointer" flexShrink={0}>
+                <Icon icon="lucide:search" width={14} height={14} />
                 Filtrar
               </Button>
             </chakra.form>
           </Flex>
-        </Box>
 
-        {/* CARD DA TABELA */}
-        <Flex
-          flex={1}
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          direction="column"
-          overflow="hidden"
-        >
+          {/* Tabela */}
           <Box flex={1} overflowX="auto" overflowY="auto" w="full">
             {loading ? (
               <Box p={4}>
                 <TableSkeleton rows={10} cols={6} />
               </Box>
             ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p={8}
-                textAlign="center"
-              >
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg="rose.50"
-                  _dark={{ bg: 'rose.950/40' }}
-                  color="rose.500"
-                  align="center"
-                  justify="center"
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
+              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
                 <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
                   Não foi possível carregar os atendimentos
                 </Text>
-                <Text fontSize="xs" color="fg.muted" mt={1} maxW="md">
+                <Text fontSize="xs" color="fg.muted" mt={1}>
                   {erro}
                 </Text>
               </Flex>
@@ -281,159 +160,107 @@ export default function ProntuariosPage() {
               <Flex h="full" align="center" justify="center" p={8}>
                 <EmptyState
                   title="Nenhum atendimento encontrado"
-                  description="Não há registros clínicos para os critérios de busca selecionados."
+                  description="Não há registros clínicos para os critérios informados."
                   icon={<Icon icon="lucide:clipboard-list" width={28} height={28} />}
                 />
               </Flex>
             ) : (
-              <Table.Root size="sm" minW="820px">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg="bg.subtle"
-                  backdropFilter="blur(4px)"
-                >
+              <Table.Root size="sm" interactive whiteSpace="nowrap">
+                <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
                   <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={28}>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Nº Ficha
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={36}>
+                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Data
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Paciente
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Médico
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Queixa Principal
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={32}>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {atendimentos.map((atendimento) => {
-                    const nomePaciente = atendimento.paciente?.nome || `ID: ${atendimento.paciente_id}`;
-                    const iniciais = nomePaciente
-                      .trim()
-                      .split(' ')
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map((p: string) => p[0]?.toUpperCase())
-                      .join('');
-
+                    const nomePaciente = atendimento.paciente?.nome || 'Paciente';
                     return (
-                      <Table.Row
-                        key={atendimento.id}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                        transition="background-color 0.2s"
-                        _hover={{ bg: 'bg.subtle' }}
-                      >
+                      <Table.Row key={atendimento.id} borderBottomWidth="1px" borderColor="border.subtle" _hover={{ bg: 'bg.subtle' }}>
                         <Table.Cell px={5} py={3.5}>
-                          <Badge
-                            px={2.5}
-                            py={1}
-                            rounded="lg"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg="bg.muted"
-                            color="fg.secondary"
-                            fontFamily="mono"
-                          >
-                            #{atendimento.num_ficha || atendimento.id}
+                          <Badge px={2} py={0.5} rounded="md" fontSize="xs" fontWeight="semibold" bg="bg.subtle" color="fg.secondary" borderWidth="1px" borderColor="border.subtle" fontFamily="mono">
+                            {atendimento.num_ficha || '—'}
                           </Badge>
                         </Table.Cell>
-                        <Table.Cell px={5} py={3.5} fontSize="sm" fontWeight="medium" color="fg.secondary">
+                        <Table.Cell px={4} py={3.5} fontSize="xs" color="fg.secondary" fontVariantNumeric="tabular-nums">
                           {new Date(atendimento.criado_em).toLocaleDateString('pt-BR')}
                         </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <Flex align="center" gap={3}>
+                        <Table.Cell px={4} py={3.5}>
+                          <HStack gap={3}>
                             <Flex
                               w={9}
                               h={9}
                               rounded="xl"
-                              bg="blue.100"
-                              color="blue.600"
-                              _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
+                              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                              color={{ base: 'brand.600', _dark: 'brand.300' }}
                               align="center"
                               justify="center"
                               fontWeight="bold"
                               fontSize="xs"
                               flexShrink={0}
                             >
-                              {iniciais || 'P'}
+                              {obterIniciais(nomePaciente)}
                             </Flex>
                             <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
                               {nomePaciente}
                             </Text>
-                          </Flex>
+                          </HStack>
                         </Table.Cell>
-                        <Table.Cell px={5} py={3.5} fontSize="sm" fontWeight="medium" color="fg.secondary">
-                          Dr(a). {atendimento.profissional?.nome || '-'}
+                        <Table.Cell px={4} py={3.5} fontSize="xs" color="fg.secondary">
+                          Dr(a). {atendimento.profissional?.nome || '—'}
                         </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
+                        <Table.Cell px={4} py={3.5}>
                           <Text fontSize="xs" color="fg.muted" truncate maxW="xs" title={atendimento.queixa_principal}>
-                            {atendimento.queixa_principal || '-'}
+                            {atendimento.queixa_principal || '—'}
                           </Text>
                         </Table.Cell>
                         <Table.Cell px={5} py={3.5} textAlign="right">
-                          <Flex display="inline-flex" align="center" justify="flex-end" gap={1}>
-                            <IconButton
+                          <HStack justify="flex-end" gap={1.5}>
+                            <Button
                               type="button"
-                              aria-label="Ver Documento Completo"
-                              title="Ver Documento Completo"
-                              variant="ghost"
-                              size="sm"
-                              w={8}
-                              h={8}
-                              minW={8}
+                              size="xs"
+                              variant="subtle"
+                              colorPalette="brand"
                               rounded="lg"
-                              color="fg.muted"
-                              _hover={{
-                                color: 'blue.600',
-                                bg: 'blue.50',
-                              }}
-                              _dark={{
-                                _hover: {
-                                  color: 'blue.400',
-                                  bg: 'blue.950/40',
-                                },
-                              }}
+                              px={2.5}
+                              fontWeight="semibold"
+                              cursor="pointer"
                               onClick={() => abrirFichaAtendimento(atendimento.id)}
                             >
-                              <Icon icon="lucide:eye" width={16} height={16} />
-                            </IconButton>
+                              <Icon icon="lucide:eye" width={13} height={13} />
+                              Ficha
+                            </Button>
                             <IconButton
                               type="button"
-                              aria-label="Emitir / Imprimir Laudo AIH"
-                              title="Emitir / Imprimir Laudo AIH"
+                              size="xs"
                               variant="ghost"
-                              size="sm"
-                              w={8}
-                              h={8}
-                              minW={8}
                               rounded="lg"
+                              aria-label="Emitir ou visualizar Laudo AIH"
+                              title="Laudo AIH"
                               color="fg.muted"
-                              _hover={{
-                                color: 'rose.600',
-                                bg: 'rose.50',
-                              }}
-                              _dark={{
-                                _hover: {
-                                  color: 'rose.400',
-                                  bg: 'rose.950/40',
-                                },
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'indigo.600', bg: 'bg.subtle' }}
                               onClick={() => abrirLaudo(atendimento.id)}
                             >
-                              <Icon icon="lucide:file-text" width={16} height={16} />
+                              <Icon icon="lucide:file-text" width={14} height={14} />
                             </IconButton>
-                          </Flex>
+                          </HStack>
                         </Table.Cell>
                       </Table.Row>
                     );
@@ -443,17 +270,8 @@ export default function ProntuariosPage() {
             )}
           </Box>
 
-          {/* PAGINAÇÃO */}
           {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -465,7 +283,7 @@ export default function ProntuariosPage() {
         </Flex>
       </Flex>
 
-      {/* --- MODAIS --- */}
+      {/* Modais */}
       <AtendimentoViewModal
         isOpen={isModalOpen}
         onClose={() => {
