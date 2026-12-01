@@ -38,7 +38,7 @@ const inputProps = {
   px: 3,
   py: 2,
   fontSize: 'sm',
-  _focus: { borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' },
+  _focus: { borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' },
   _disabled: { cursor: 'not-allowed', bg: 'bg.subtle', opacity: 0.7 },
 };
 
@@ -170,9 +170,9 @@ export function FaturarAtendimentoModal({
           <HStack gap={3}>
             <Flex
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
               p={2.5}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
             >
@@ -280,7 +280,7 @@ export function FaturarAtendimentoModal({
                     <Text as="small" fontSize="xs" fontWeight="black" textTransform="uppercase" color="fg.muted">
                       Total da ficha
                     </Text>
-                    <Text fontSize="xl" fontWeight="black" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                    <Text fontSize="xl" fontWeight="black" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                       {moeda(total)}
                     </Text>
                     {somenteLeitura && ficha.fechado_em && (
@@ -405,8 +405,8 @@ export function FaturarAtendimentoModal({
                     rounded="2xl"
                     borderWidth="1px"
                     borderStyle="dashed"
-                    borderColor={{ base: 'blue.300', _dark: 'blue.800' }}
-                    bg={{ base: 'blue.50/50', _dark: 'blue.950/30' }}
+                    borderColor={{ base: 'brand.300', _dark: 'brand.800' }}
+                    bg={{ base: 'brand.50/50', _dark: 'brand.950/30' }}
                     p={4}
                   >
                     <Box>
@@ -452,7 +452,7 @@ export function FaturarAtendimentoModal({
                         <Button
                           type="button"
                           onClick={adicionarCatalogo}
-                          colorPalette="blue"
+                          colorPalette="brand"
                           rounded="xl"
                           px={4}
                           aria-label="Adicionar procedimento do catálogo"
@@ -482,7 +482,7 @@ export function FaturarAtendimentoModal({
                         <Button
                           type="button"
                           onClick={adicionarAvulso}
-                          colorPalette="blue"
+                          colorPalette="brand"
                           rounded="xl"
                           px={4}
                           aria-label="Adicionar procedimento avulso"

@@ -99,81 +99,36 @@ export default function FaturamentoPage() {
   return (
     <ProtectedRoute permission="faturamento:pagina">
       <Flex h="calc(100vh - 5.5rem)" minH={0} direction="column" gap={4} color="fg.primary">
-        <Box
+        <Flex
           as="header"
+          flexShrink={0}
+          direction={{ base: 'column', sm: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={3}
+        >
+          <Box>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              Faturamento de Atendimentos
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Conferência e histórico das fichas clínicas
+            </Text>
+          </Box>
+        </Flex>
+
+        <Box
           flexShrink={0}
           rounded="2xl"
           borderWidth="1px"
           borderColor="border.subtle"
           bg="bg.surface"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
         >
-          <Flex direction={{ base: 'column', lg: 'row' }} justify="space-between" align={{ lg: 'center' }} gap={4}>
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.50', _dark: 'blue.950' }}
-                borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:clipboard-check" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                  Faturamento de atendimentos
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Conferência e histórico das fichas clínicas
-                </Text>
-              </Box>
-            </HStack>
-
-            <chakra.form onSubmit={pesquisar} position="relative" w={{ base: 'full', lg: '80' }}>
-              <Box
-                position="absolute"
-                left={3.5}
-                top="50%"
-                transform="translateY(-50%)"
-                color="fg.muted"
-                pointerEvents="none"
-                zIndex={1}
-              >
-                <Icon icon="lucide:search" width={16} height={16} />
-              </Box>
-              <Input
-                value={buscaInput}
-                onChange={(e) => setBuscaInput(e.target.value)}
-                placeholder="Paciente ou nº da ficha"
-                w="full"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                py={2.5}
-                pl={10}
-                pr={4}
-                fontSize="sm"
-                fontWeight="medium"
-                _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
-              />
-            </chakra.form>
-          </Flex>
-
-          <Box borderTopWidth="1px" borderColor="border.subtle" pt={4} mt={4}>
-            <Flex
-              display="inline-flex"
-              wrap="wrap"
-              gap={1}
-              rounded="xl"
-              bg="bg.subtle"
-              p={1}
-            >
+          <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align={{ base: 'stretch', md: 'center' }} gap={3}>
+            <Flex display="inline-flex" wrap="wrap" gap={1} rounded="xl" bg="bg.subtle" p={1}>
               {opcoes.map((opcao) => {
                 const ativo = situacao === opcao.valor;
                 return (
@@ -183,26 +138,55 @@ export default function FaturamentoPage() {
                     onClick={() => alterarSituacao(opcao.valor)}
                     display="flex"
                     alignItems="center"
-                    gap={2}
+                    gap={1.5}
                     rounded="lg"
-                    px={3.5}
-                    py={2}
+                    px={3}
+                    py={1.5}
                     fontSize="xs"
                     fontWeight="semibold"
                     cursor="pointer"
                     transition="all 0.15s"
                     bg={ativo ? 'bg.surface' : 'transparent'}
-                    color={ativo ? { base: 'blue.600', _dark: 'blue.400' } : 'fg.secondary'}
+                    color={ativo ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.secondary'}
                     shadow={ativo ? 'xs' : 'none'}
                     _hover={ativo ? undefined : { color: 'fg.primary' }}
                   >
-                    <Icon icon={opcao.icone} width={16} height={16} />
+                    <Icon icon={opcao.icone} width={14} height={14} />
                     {opcao.rotulo}
                   </chakra.button>
                 );
               })}
             </Flex>
-          </Box>
+
+            <chakra.form onSubmit={pesquisar} position="relative" w={{ base: 'full', md: '72' }}>
+              <Box
+                position="absolute"
+                left={3.5}
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+                pointerEvents="none"
+                zIndex={1}
+                display="flex"
+              >
+                <Icon icon="lucide:search" width={15} height={15} />
+              </Box>
+              <Input
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                placeholder="Paciente ou nº da ficha"
+                w="full"
+                h="38px"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.subtle"
+                pl={9}
+                pr={4}
+                fontSize="xs"
+                _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
+              />
+            </chakra.form>
+          </Flex>
         </Box>
 
         <Flex
@@ -288,14 +272,14 @@ export default function FaturamentoPage() {
                       <Table.Row
                         key={item.id}
                         transition="background 0.15s"
-                        _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                        _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                       >
                         <Table.Cell
                           px={5}
                           py={3.5}
                           fontSize="sm"
                           fontWeight="bold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           fontVariantNumeric="tabular-nums"
                           borderColor="border.subtle"
                         >

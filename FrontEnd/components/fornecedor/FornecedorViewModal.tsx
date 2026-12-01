@@ -75,10 +75,10 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:truck" width={20} height={20} />
@@ -125,7 +125,7 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
                 <Flex
                   w={14}
                   h={14}
-                  bg="blue.600"
+                  bg="brand.600"
                   color="white"
                   rounded="2xl"
                   align="center"
@@ -227,7 +227,7 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
                   pb={2}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
                   <Icon icon="lucide:building-2" width={16} height={16} />
                   <Heading
@@ -267,8 +267,8 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
                           onClick={() => copiarTexto(maskCNPJ(fornecedor.cnpj), 'CNPJ')}
                           color="fg.muted"
                           _hover={{
-                            color: { base: 'blue.600', _dark: 'blue.400' },
-                            bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' },
+                            color: { base: 'brand.600', _dark: 'brand.400' },
+                            bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' },
                           }}
                           rounded="lg"
                         >
@@ -309,7 +309,7 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
                   pb={2}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
                   <Icon icon="lucide:phone" width={16} height={16} />
                   <Heading
@@ -370,8 +370,8 @@ export function FornecedorViewModal({ isOpen, onClose, fornecedor }: FornecedorV
                           onClick={() => copiarTexto(fornecedor.email, 'E-mail')}
                           color="fg.muted"
                           _hover={{
-                            color: { base: 'blue.600', _dark: 'blue.400' },
-                            bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' },
+                            color: { base: 'brand.600', _dark: 'brand.400' },
+                            bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' },
                           }}
                           rounded="lg"
                           flexShrink={0}

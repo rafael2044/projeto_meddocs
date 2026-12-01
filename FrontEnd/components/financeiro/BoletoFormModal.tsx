@@ -45,7 +45,7 @@ const fieldStyles = {
   outline: 'none',
   transition: 'all 0.15s',
   _focus: {
-    borderColor: 'blue.500',
+    borderColor: 'brand.500',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
   },
 } as const;
@@ -193,9 +193,9 @@ export function BoletoFormModal({
                 align="center"
                 justify="center"
                 rounded="lg"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
+                bg={{ base: 'brand.100', _dark: 'brand.950' }}
                 p={2}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
               >
                 <Icon icon="lucide:barcode" width={24} height={24} />
               </Flex>
@@ -327,7 +327,7 @@ export function BoletoFormModal({
                             fontSize="8px"
                             fontWeight="black"
                             textTransform="uppercase"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             cursor="pointer"
                             bg="transparent"
                             border="none"
@@ -453,8 +453,8 @@ export function BoletoFormModal({
                   as="section"
                   rounded="2xl"
                   borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'blue.900' }}
-                  bg={{ base: 'blue.50', _dark: 'blue.950' }}
+                  borderColor={{ base: 'brand.200', _dark: 'brand.900' }}
+                  bg={{ base: 'brand.50', _dark: 'brand.950' }}
                   p={5}
                 >
                   <chakra.label display="flex" cursor="pointer" alignItems="flex-start" gap={3}>
@@ -475,7 +475,7 @@ export function BoletoFormModal({
                       gap={4}
                       mt={5}
                       borderTopWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'blue.900' }}
+                      borderColor={{ base: 'brand.200', _dark: 'brand.900' }}
                       pt={5}
                     >
                       <Box as="label">
@@ -638,7 +638,7 @@ export function BoletoFormModal({
             <Button
               type="submit"
               form="boleto-form"
-              colorPalette="blue"
+              colorPalette="brand"
               disabled={saving}
               rounded="xl"
               px={8}

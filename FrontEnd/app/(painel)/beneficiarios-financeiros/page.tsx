@@ -132,119 +132,90 @@ export default function BeneficiariosFinanceirosPage() {
   return (
     <ProtectedRoute permission="beneficiario_financeiro:ler">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Outros Beneficiários
+              </Heading>
+              {!loading && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'beneficiário' : 'beneficiários'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Cadastre funcionários, órgãos públicos, prestadores e concessionárias
+            </Text>
+          </Box>
+
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={() => carregarRegistros(paginaAtual, buscaAplicada, filtroStatus)}
+              disabled={loading}
+            >
+              {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+            </IconButton>
+
+            <Can permission="beneficiario_financeiro:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setEditando(null);
+                  setIsModalOpen(true);
+                }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Beneficiário
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
+
+        {/* --- CARD DE FILTROS --- */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <HStack gap={3.5} align="center">
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:contact-round" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Outros Beneficiários
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {totalRegistros} {totalRegistros === 1 ? 'beneficiário' : 'beneficiários'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Cadastre funcionários, órgãos públicos, prestadores e concessionárias
-                </Text>
-              </Box>
-            </HStack>
-
-            {/* Botões de Ação */}
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              wrap="wrap"
-              align={{ base: 'stretch', sm: 'center' }}
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-            >
-              <Button
-                type="button"
-                onClick={() => carregarRegistros(paginaAtual, buscaAplicada, filtroStatus)}
-                disabled={loading}
-                title="Atualizar lista"
-                variant="outline"
-                rounded="xl"
-                px={3.5}
-                h={10}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                bg="bg.subtle"
-                borderColor="border.subtle"
-                _hover={{ bg: 'bg.muted' }}
-              >
-                {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={14} height={14} />}
-                <Text as="span" display={{ base: 'inline', sm: 'none', lg: 'inline' }}>
-                  Atualizar
-                </Text>
-              </Button>
-
-              <Can permission="beneficiario_financeiro:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  px={4}
-                  h={10}
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  w={{ base: 'full', sm: 'auto' }}
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  Novo beneficiário
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
 
           {/* Toggle de Filtros Mobile */}
           <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
@@ -264,7 +235,7 @@ export default function BeneficiariosFinanceirosPage() {
               color="fg.primary"
               variant="outline"
             >
-              <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
+              <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
                 <Icon icon="lucide:filter" width={16} height={16} />
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
               </HStack>
@@ -321,7 +292,7 @@ export default function BeneficiariosFinanceirosPage() {
                   rounded="xl"
                   bg="bg.subtle"
                   borderColor="border.subtle"
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                 />
               </Box>
             </GridItem>
@@ -372,8 +343,8 @@ export default function BeneficiariosFinanceirosPage() {
                   flex="1"
                   px={4}
                   h={9}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
+                  bg="brand.600"
+                  _hover={{ bg: 'brand.700' }}
                   color="white"
                   rounded="xl"
                   fontSize="xs"
@@ -490,7 +461,7 @@ export default function BeneficiariosFinanceirosPage() {
                   {registros.map((registro) => (
                     <Table.Row
                       key={registro.id}
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                     >
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
                         <HStack gap={3}>
@@ -498,8 +469,8 @@ export default function BeneficiariosFinanceirosPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -514,7 +485,7 @@ export default function BeneficiariosFinanceirosPage() {
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
                         <Badge
-                          colorPalette="blue"
+                          colorPalette="brand"
                           variant="subtle"
                           rounded="lg"
                           px={2.5}
@@ -571,7 +542,7 @@ export default function BeneficiariosFinanceirosPage() {
                               rounded="lg"
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                               }}
                               onClick={() => {

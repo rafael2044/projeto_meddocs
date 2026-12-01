@@ -112,8 +112,8 @@ export function CategoriaDespesaFormModal({
               align="center"
               justify="center"
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:tags" width={20} height={20} />
@@ -191,7 +191,7 @@ export function CategoriaDespesaFormModal({
                   px={3.5}
                   h={10}
                   fontSize="sm"
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                 />
               </Box>
             </Stack>
@@ -229,8 +229,8 @@ export function CategoriaDespesaFormModal({
             type="submit"
             form="categoria-despesa-form"
             disabled={saving}
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             rounded="xl"
             px={5}

@@ -47,7 +47,7 @@ const modalInputProps = {
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'fg.primary',
-  _focus: { borderColor: 'blue.500' },
+  _focus: { borderColor: 'brand.500' },
 };
 
 export default function ContratosProfissionaisPage() {
@@ -104,68 +104,57 @@ export default function ContratosProfissionaisPage() {
   return (
     <ProtectedRoute permission="conta_pagar:pagina">
       <Flex h="calc(100vh - 5.5rem)" minH={0} direction="column" gap={4} color="fg.primary">
+        <Flex
+          as="header"
+          flexShrink={0}
+          direction={{ base: 'column', sm: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={3}
+        >
+          <Box>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              Contratos Profissionais
+            </Heading>
+            <Text mt={0.5} fontSize="xs" color="fg.muted">
+              Honorários médicos por consulta finalizada
+            </Text>
+          </Box>
+
+          <Can permission="conta_pagar:criar">
+            <Button
+              type="button"
+              size="sm"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              h="38px"
+              px={4}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+              onClick={() => setNovo(true)}
+            >
+              <Icon icon="lucide:plus" width={15} height={15} />
+              Novo Contrato
+            </Button>
+          </Can>
+        </Flex>
+
         <Box
           flexShrink={0}
           rounded="2xl"
           borderWidth="1px"
           borderColor="border.subtle"
           bg="bg.surface"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
         >
-          <Flex
-            as="header"
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.50', _dark: 'blue.950' }}
-                borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:hand-coins" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                  Contratos profissionais
-                </Heading>
-                <Text mt={0.5} fontSize="xs" color="fg.muted">
-                  Honorários médicos por consulta finalizada
-                </Text>
-              </Box>
-            </HStack>
-
-            <Can permission="conta_pagar:criar">
-              <Button
-                type="button"
-                onClick={() => setNovo(true)}
-                colorPalette="blue"
-                rounded="xl"
-                px={5}
-                py={2.5}
-                h="auto"
-                fontSize="sm"
-                fontWeight="semibold"
-                shadow="sm"
-                gap={2}
-              >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Novo contrato
-              </Button>
-            </Can>
-          </Flex>
-
-          <Box borderTopWidth="1px" borderColor="border.subtle" pt={4} mt={4}>
+          <Box>
             <Box display={{ base: 'block', md: 'none' }}>
               <chakra.button
                 type="button"
@@ -186,7 +175,7 @@ export default function ContratosProfissionaisPage() {
                 shadow="xs"
                 cursor="pointer"
               >
-                <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:filter" width={16} height={16} />
                   <Text as="span">Filtros e busca</Text>
                 </HStack>
@@ -237,7 +226,7 @@ export default function ContratosProfissionaisPage() {
                     pr={4}
                     fontSize="sm"
                     fontWeight="medium"
-                    _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                    _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                   />
                 </Box>
               </chakra.label>
@@ -377,7 +366,7 @@ export default function ContratosProfissionaisPage() {
                     <Table.Row
                       key={c.id}
                       transition="background 0.15s"
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                     >
                       <Table.Cell
                         px={5}
@@ -468,7 +457,7 @@ export default function ContratosProfissionaisPage() {
                               title="Editar contrato"
                               aria-label="Editar contrato"
                               variant="ghost"
-                              colorPalette="blue"
+                              colorPalette="brand"
                               size="sm"
                               rounded="lg"
                             >
@@ -887,12 +876,12 @@ function ApuracaoModal({
       <Box
         mb={4}
         rounded="xl"
-        bg={{ base: 'blue.50', _dark: 'blue.950/40' }}
+        bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
         p={4}
         fontSize="xs"
         fontWeight="bold"
         lineHeight="1.25rem"
-        color={{ base: 'blue.800', _dark: 'blue.200' }}
+        color={{ base: 'brand.800', _dark: 'brand.200' }}
       >
         {competenciaInicial
           ? 'A conta cancelada será reativada e seus valores serão recalculados com todos os atendimentos faturados até agora.'
@@ -1056,7 +1045,7 @@ function HistoricoModal({
                       key={item.id}
                       fontSize="sm"
                       transition="background 0.15s"
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                     >
                       <Table.Cell px={4} py={3} fontVariantNumeric="tabular-nums" fontWeight="medium" borderColor="border.subtle">
                         {formatCompetencia(item.competencia)}
@@ -1092,7 +1081,7 @@ function HistoricoModal({
                         px={4}
                         py={3}
                         fontWeight="semibold"
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         fontVariantNumeric="tabular-nums"
                         borderColor="border.subtle"
                       >
@@ -1396,7 +1385,7 @@ function Actions({
         type="submit"
         form={form}
         disabled={saving}
-        colorPalette="blue"
+        colorPalette="brand"
         rounded="xl"
         px={5}
         py={2.5}

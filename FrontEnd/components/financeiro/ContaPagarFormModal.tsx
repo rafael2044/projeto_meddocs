@@ -64,7 +64,7 @@ const fieldStyles = {
   fontSize: 'sm',
   outline: 'none',
   _focus: {
-    borderColor: 'blue.500',
+    borderColor: 'brand.500',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)',
   },
 } as const;
@@ -421,7 +421,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             fontSize="8px"
                             fontWeight="black"
                             textTransform="uppercase"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             cursor="pointer"
                             bg="transparent"
                             border="none"
@@ -493,7 +493,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                       fontSize="8px"
                       fontWeight="black"
                       textTransform="uppercase"
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       cursor="pointer"
                       bg="transparent"
                       border="none"
@@ -579,7 +579,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         type="button"
                         size="xs"
                         variant="subtle"
-                        colorPalette="blue"
+                        colorPalette="brand"
                         onClick={() =>
                           setRateios((atual) => [...atual, { centro_custo_id: '', percentual: '0' }])
                         }
@@ -839,7 +839,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
             <Button
               type="submit"
               form="conta-form"
-              colorPalette="blue"
+              colorPalette="brand"
               disabled={saving}
               rounded="xl"
               px={6}

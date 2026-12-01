@@ -60,7 +60,7 @@ const modalInputProps = {
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'fg.primary',
-  _focus: { borderColor: 'blue.500' },
+  _focus: { borderColor: 'brand.500' },
 };
 
 export default function RecorrenciasFinanceirasPage() {
@@ -161,30 +161,14 @@ export default function RecorrenciasFinanceirasPage() {
             align={{ xl: 'center' }}
             gap={4}
           >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.50', _dark: 'blue.950' }}
-                borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:calendar-sync" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                  Despesas recorrentes
-                </Heading>
-                <Text mt={0.5} fontSize="xs" color="fg.muted">
-                  Contratos, assinaturas e contas periódicas
-                </Text>
-              </Box>
-            </HStack>
+            <Box>
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+                Despesas Recorrentes
+              </Heading>
+              <Text mt={0.5} fontSize="xs" color="fg.muted">
+                Contratos, assinaturas e contas periódicas
+              </Text>
+            </Box>
 
             <Flex
               w={{ base: 'full', xl: 'auto' }}
@@ -208,7 +192,7 @@ export default function RecorrenciasFinanceirasPage() {
                   py={2}
                   fontSize="sm"
                   fontWeight="medium"
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                 />
               </chakra.label>
 
@@ -251,7 +235,7 @@ export default function RecorrenciasFinanceirasPage() {
                   gap={2}
                   _hover={{ bg: 'bg.subtle' }}
                 >
-                  <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                  <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                     <Icon icon="lucide:play" width={16} height={16} />
                   </Box>
                   {gerando ? 'Gerando...' : 'Gerar contas'}
@@ -259,7 +243,7 @@ export default function RecorrenciasFinanceirasPage() {
                 <Button
                   type="button"
                   onClick={() => setNovo(true)}
-                  colorPalette="blue"
+                  colorPalette="brand"
                   rounded="xl"
                   px={5}
                   py={2.5}
@@ -297,7 +281,7 @@ export default function RecorrenciasFinanceirasPage() {
                 shadow="xs"
                 cursor="pointer"
               >
-                <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:filter" width={16} height={16} />
                   <Text as="span">Filtros e busca</Text>
                 </HStack>
@@ -348,7 +332,7 @@ export default function RecorrenciasFinanceirasPage() {
                     pr={4}
                     fontSize="sm"
                     fontWeight="medium"
-                    _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                    _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
                   />
                 </Box>
               </chakra.label>
@@ -569,7 +553,7 @@ export default function RecorrenciasFinanceirasPage() {
                     <Table.Row
                       key={regra.id}
                       transition="background 0.15s"
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                     >
                       <Table.Cell
                         px={5}
@@ -666,7 +650,7 @@ export default function RecorrenciasFinanceirasPage() {
                               title="Editar recorrência"
                               aria-label="Editar recorrência"
                               variant="ghost"
-                              colorPalette="blue"
+                              colorPalette="brand"
                               size="sm"
                               rounded="lg"
                             >
@@ -1025,7 +1009,7 @@ function RecorrenciaModal({
                             gap={1}
                             fontSize="xs"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             cursor="pointer"
                             _hover={{ textDecoration: 'underline' }}
                           >
@@ -1265,7 +1249,7 @@ function RecorrenciaModal({
               type="submit"
               form="recorrencia-form"
               disabled={saving}
-              colorPalette="blue"
+              colorPalette="brand"
               rounded="xl"
               px={5}
               py={2.5}

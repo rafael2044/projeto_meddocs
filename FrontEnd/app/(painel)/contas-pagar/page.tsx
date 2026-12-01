@@ -69,7 +69,7 @@ const filterInputProps = {
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'fg.primary',
-  _focus: { bg: 'bg.surface', borderColor: 'blue.500' },
+  _focus: { bg: 'bg.surface', borderColor: 'brand.500' },
 };
 
 const modalInputProps = {
@@ -83,7 +83,7 @@ const modalInputProps = {
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'fg.primary',
-  _focus: { borderColor: 'blue.500' },
+  _focus: { borderColor: 'brand.500' },
 };
 
 export default function ContasPagarPage() {
@@ -166,72 +166,57 @@ export default function ContasPagarPage() {
   return (
     <ProtectedRoute permission="conta_pagar:pagina">
       <Flex h="calc(100vh - 5.5rem)" minH={0} direction="column" gap={4} color="fg.primary">
+        <Flex
+          as="header"
+          flexShrink={0}
+          direction={{ base: 'column', sm: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={3}
+        >
+          <Box>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              Contas a Pagar
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Obrigações, vencimentos e pagamentos
+            </Text>
+          </Box>
+
+          <Can permission="conta_pagar:criar">
+            <Button
+              type="button"
+              size="sm"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              h="38px"
+              px={4}
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+              onClick={() => setCreating(true)}
+            >
+              <Icon icon="lucide:plus" width={15} height={15} />
+              Nova Conta
+            </Button>
+          </Can>
+        </Flex>
+
         <Box
           flexShrink={0}
           rounded="2xl"
           borderWidth="1px"
           borderColor="border.subtle"
           bg="bg.surface"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
         >
-          <Flex
-            as="header"
-            direction={{ base: 'column', lg: 'row' }}
-            justify="space-between"
-            align={{ lg: 'center' }}
-            gap={4}
-          >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.50', _dark: 'blue.950' }}
-                borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:circle-dollar-sign" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                  Contas a pagar
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Obrigações, vencimentos e pagamentos
-                </Text>
-              </Box>
-            </HStack>
-
-            <Can permission="conta_pagar:criar">
-              <Button
-                type="button"
-                onClick={() => setCreating(true)}
-                colorPalette="blue"
-                rounded="xl"
-                px={5}
-                py={2.5}
-                h="auto"
-                fontSize="sm"
-                fontWeight="semibold"
-                shadow="sm"
-                gap={2}
-              >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Nova conta
-              </Button>
-            </Can>
-          </Flex>
-
           <Grid
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             gap={3}
             templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', xl: '2fr 1fr 1fr 1fr 1fr auto' }}
           >
@@ -471,7 +456,7 @@ export default function ContasPagarPage() {
                       <Table.Row
                         key={conta.id}
                         transition="background 0.15s"
-                        _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                        _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                       >
                         <Table.Cell px={5} py={3.5} borderColor="border.subtle">
                           <Text maxW="64" truncate fontSize="sm" fontWeight="semibold" color="fg.primary">
@@ -498,7 +483,7 @@ export default function ContasPagarPage() {
                             {conta.rateios?.length > 1 ? `${conta.rateios.length} centros` : conta.centro_custo.nome}
                           </Text>
                           {conta.rateios?.length > 1 && (
-                            <Text fontSize="xs" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                            <Text fontSize="xs" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                               Rateada
                             </Text>
                           )}
@@ -593,7 +578,7 @@ export default function ContasPagarPage() {
                                 title="Editar conta"
                                 aria-label="Editar conta"
                                 variant="ghost"
-                                colorPalette="blue"
+                                colorPalette="brand"
                                 size="sm"
                                 rounded="lg"
                               >
@@ -620,12 +605,12 @@ export default function ContasPagarPage() {
                                   type="button"
                                   size="xs"
                                   variant="subtle"
-                                  colorPalette="blue"
+                                  colorPalette="brand"
                                   onClick={() => void printReceipt(conta.id, comprovante)}
                                   title={`Imprimir ${comprovante.comprovante_nome_original}`}
                                   rounded="lg"
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                   px={2.5}
                                   py={1.5}
                                   h="auto"
@@ -974,7 +959,7 @@ function HistoricoPagamentos({
                       {p.estornado ? 'Estornado' : 'Confirmado'}
                     </Badge>
                     {p.pagamento_origem_id && (
-                      <Text as="span" fontSize="xs" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                      <Text as="span" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                         Correção do #{p.pagamento_origem_id}
                       </Text>
                     )}
@@ -1019,11 +1004,11 @@ function HistoricoPagamentos({
                         type="button"
                         size="xs"
                         variant="subtle"
-                        colorPalette="blue"
+                        colorPalette="brand"
                         onClick={() => onCorrect(p)}
                         rounded="lg"
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         px={3}
                         py={1.5}
                         h="auto"
@@ -1192,7 +1177,7 @@ function Actions({
         type="submit"
         form={form}
         disabled={saving}
-        colorPalette="blue"
+        colorPalette="brand"
         rounded="xl"
         px={5}
         py={2.5}

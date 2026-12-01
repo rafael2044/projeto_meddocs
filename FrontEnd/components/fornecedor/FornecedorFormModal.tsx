@@ -156,10 +156,10 @@ export function FornecedorFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:truck" width={20} height={20} />
@@ -219,8 +219,8 @@ export function FornecedorFormModal({
                       w={6}
                       h={6}
                       rounded="md"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                       fontSize="xs"
@@ -275,7 +275,7 @@ export function FornecedorFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -302,7 +302,7 @@ export function FornecedorFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -329,7 +329,7 @@ export function FornecedorFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -345,8 +345,8 @@ export function FornecedorFormModal({
                       w={6}
                       h={6}
                       rounded="md"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                       fontSize="xs"
@@ -399,7 +399,7 @@ export function FornecedorFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -439,7 +439,7 @@ export function FornecedorFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -486,8 +486,8 @@ export function FornecedorFormModal({
             px={5}
             py={2.5}
             h="auto"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             rounded="xl"
             fontWeight="semibold"

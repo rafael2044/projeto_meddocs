@@ -64,85 +64,61 @@ export default function PacotesPage() {
     <ProtectedRoute permission="pacote:pagina">
       {/* CONTAINER PRINCIPAL */}
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO E FILTROS */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              Pacotes
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gestão de pacotes e convênios
+            </Text>
+          </Box>
+
+          <Button
+            type="button"
+            size="sm"
+            colorPalette="brand"
+            bg="brand.600"
+            color="white"
+            h="38px"
+            px={4}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            shadow="xs"
+            cursor="pointer"
+            _hover={{ bg: 'brand.700' }}
+            onClick={() => {
+              setPacoteEditando(null);
+              setIsModalOpen(true);
+            }}
+            flexShrink={0}
+          >
+            <Icon icon="lucide:plus" width={15} height={15} />
+            Novo Pacote
+          </Button>
+        </Flex>
+
+        {/* FILTROS */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Stack gap={4}>
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              align={{ base: 'stretch', sm: 'center' }}
-              justify="space-between"
-              gap={4}
-            >
-              <HStack gap={3.5}>
-                <Flex
-                  w={11}
-                  h={11}
-                  rounded="xl"
-                  bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
-                  align="center"
-                  justify="center"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  flexShrink={0}
-                >
-                  <Icon icon="heroicons:square-3-stack-3d" width={20} height={20} />
-                </Flex>
-                <Box>
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                    Pacotes
-                  </Heading>
-                  <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                    Gestão de pacotes e convênios
-                  </Text>
-                </Box>
-              </HStack>
-
-              <Flex direction={{ base: 'column', sm: 'row' }} gap={{ base: 2, sm: 3 }} w={{ base: 'full', sm: 'auto' }}>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setPacoteEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  px={5}
-                  py={2.5}
-                  h="auto"
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="sm"
-                  w={{ base: 'full', sm: 'auto' }}
-                  flexShrink={0}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:plus" width={16} height={16} />
-                    <Text>Novo Pacote</Text>
-                  </HStack>
-                </Button>
-              </Flex>
-            </Flex>
-
-            {/* ÁREA DE FILTROS */}
-            <Flex
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              pt={4}
-              direction={{ base: 'column', md: 'row' }}
-              gap={3}
-              align="center"
-            >
+          <Stack gap={3}>
+            <Flex direction={{ base: 'column', md: 'row' }} gap={3} align="center">
               <Box flex="1" w="full" position="relative">
                 <Flex
                   position="absolute"
@@ -176,7 +152,7 @@ export default function PacotesPage() {
                     _placeholder={{ color: 'fg.muted' }}
                     _focus={{
                       bg: 'bg.surface',
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}
                   />
@@ -203,7 +179,7 @@ export default function PacotesPage() {
                       <Select.Control>
                         <Select.Trigger w="full" pl={10} pr={9} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="sm" fontWeight="medium" color="fg.primary" cursor="pointer" _focus={{
                       bg: 'bg.surface',
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}>
                           <Select.ValueText placeholder="Todas Especialidades" truncate />
@@ -249,7 +225,7 @@ export default function PacotesPage() {
                       <Select.Control>
                         <Select.Trigger w="full" pl={10} pr={9} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="sm" fontWeight="medium" color="fg.primary" cursor="pointer" _focus={{
                       bg: 'bg.surface',
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}>
                           <Select.ValueText placeholder="Todos Status" truncate />
@@ -458,8 +434,8 @@ export default function PacotesPage() {
                             rounded="lg"
                             color="fg.muted"
                             _hover={{
-                              color: { base: 'blue.600', _dark: 'blue.400' },
-                              bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' },
+                              color: { base: 'brand.600', _dark: 'brand.400' },
+                              bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' },
                             }}
                             onClick={() => {
                               setPacoteEditando(pacote);

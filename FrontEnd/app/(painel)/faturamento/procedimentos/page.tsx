@@ -131,44 +131,22 @@ export default function ValoresProcedimentosPage() {
         <Flex
           as="header"
           flexShrink={0}
-          rounded="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
-          direction={{ base: 'column', lg: 'row' }}
+          direction={{ base: 'column', sm: 'row' }}
           justify="space-between"
-          align={{ lg: 'center' }}
-          gap={4}
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={3}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.50', _dark: 'blue.950' }}
-              borderWidth="1px"
-              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:badge-dollar-sign" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                Valores de procedimentos
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Tabela utilizada como sugestão no faturamento
-              </Text>
-            </Box>
-          </HStack>
+          <Box>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              Valores de Procedimentos
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Tabela utilizada como sugestão no faturamento
+            </Text>
+          </Box>
 
-          <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} gap={2.5}>
-            <chakra.form onSubmit={pesquisar} position="relative" w={{ base: 'full', sm: '72' }}>
+          <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} gap={2}>
+            <chakra.form onSubmit={pesquisar} position="relative" w={{ base: 'full', sm: '64' }}>
               <Box
                 position="absolute"
                 left={3.5}
@@ -177,23 +155,23 @@ export default function ValoresProcedimentosPage() {
                 color="fg.muted"
                 pointerEvents="none"
                 zIndex={1}
+                display="flex"
               >
-                <Icon icon="lucide:search" width={16} height={16} />
+                <Icon icon="lucide:search" width={15} height={15} />
               </Box>
               <Input
                 value={buscaInput}
                 onChange={(e) => setBuscaInput(e.target.value)}
-                placeholder="Buscar procedimento"
+                placeholder="Buscar procedimento..."
                 w="full"
+                h="38px"
                 rounded="xl"
                 borderColor="border.subtle"
-                bg="bg.subtle"
-                py={2.5}
-                pl={10}
-                pr={4}
-                fontSize="sm"
-                fontWeight="medium"
-                _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                bg="bg.surface"
+                pl={9}
+                pr={3.5}
+                fontSize="xs"
+                _focus={{ borderColor: 'brand.500' }}
               />
             </chakra.form>
 
@@ -201,19 +179,17 @@ export default function ValoresProcedimentosPage() {
               type="button"
               disabled={exportando || total === 0}
               onClick={() => void exportar()}
+              size="sm"
               variant="subtle"
               colorPalette="emerald"
+              h="38px"
+              px={3.5}
               rounded="xl"
-              borderWidth="1px"
-              borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
-              px={4}
-              py={2.5}
-              h="auto"
               fontSize="xs"
               fontWeight="semibold"
-              gap={2}
+              cursor="pointer"
             >
-              <Icon icon="lucide:file-spreadsheet" width={16} height={16} />
+              <Icon icon="lucide:file-spreadsheet" width={15} height={15} />
               {exportando ? 'Exportando...' : 'Exportar CSV'}
             </Button>
           </Flex>
@@ -289,7 +265,7 @@ export default function ValoresProcedimentosPage() {
                     <Table.Row
                       key={item.id}
                       transition="background 0.15s"
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                     >
                       <Table.Cell
                         px={5}
@@ -339,7 +315,7 @@ export default function ValoresProcedimentosPage() {
                           transition="all 0.15s"
                           _focusWithin={{
                             bg: 'bg.surface',
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         >
@@ -371,7 +347,7 @@ export default function ValoresProcedimentosPage() {
                           size="xs"
                           disabled={salvando === item.id}
                           onClick={() => void salvar(item)}
-                          colorPalette="blue"
+                          colorPalette="brand"
                           rounded="xl"
                           px={4}
                           py={2}

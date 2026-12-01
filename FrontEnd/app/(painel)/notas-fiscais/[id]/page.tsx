@@ -137,7 +137,7 @@ export default function NotaFiscalDetalhePage() {
   if (!nota) {
     return (
       <HStack gap={2.5} p={8} fontSize="sm" fontWeight="medium" color="fg.muted">
-        <Box as="span" display="inline-flex" color="blue.600" animation="spin 1s linear infinite">
+        <Box as="span" display="inline-flex" color="brand.600" animation="spin 1s linear infinite">
           <Icon icon="lucide:loader-circle" width={16} height={16} />
         </Box>
         <Text as="span">Carregando nota fiscal...</Text>
@@ -151,45 +151,23 @@ export default function NotaFiscalDetalhePage() {
         <Flex
           as="header"
           flexShrink={0}
-          rounded="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
           direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          align={{ lg: 'center' }}
-          gap={4}
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={3}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.50', _dark: 'blue.950' }}
-              borderWidth="1px"
-              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:receipt-text" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Text fontSize="xs" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                Nota fiscal
-              </Text>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                NF {nota.numero}
-                {nota.serie ? ` · Série ${nota.serie}` : ''}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                {nota.emitente_nome}
-              </Text>
-            </Box>
-          </HStack>
+          <Box>
+            <Text fontSize="xs" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+              Nota fiscal
+            </Text>
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
+              NF {nota.numero}
+              {nota.serie ? ` · Série ${nota.serie}` : ''}
+            </Heading>
+            <Text fontSize="xs" color="fg.muted">
+              {nota.emitente_nome}
+            </Text>
+          </Box>
 
           <Flex direction={{ base: 'column', sm: 'row' }} wrap={{ sm: 'wrap' }} gap={2}>
             {nota.anexo_nome_original && (
@@ -269,7 +247,7 @@ export default function NotaFiscalDetalhePage() {
               <Button
                 type="button"
                 onClick={() => setOpen(true)}
-                colorPalette="blue"
+                colorPalette="brand"
                 rounded="xl"
                 px={5}
                 py={2.5}
@@ -361,12 +339,12 @@ export default function NotaFiscalDetalhePage() {
                   w={9}
                   h={9}
                   rounded="xl"
-                  bg={{ base: 'blue.50', _dark: 'blue.950' }}
+                  bg={{ base: 'brand.50', _dark: 'brand.950' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                   align="center"
                   justify="center"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   flexShrink={0}
                 >
                   <Icon icon="lucide:paperclip" width={16} height={16} />
@@ -398,12 +376,12 @@ export default function NotaFiscalDetalhePage() {
                     w={10}
                     h={10}
                     rounded="xl"
-                    bg={{ base: 'blue.50', _dark: 'blue.950' }}
+                    bg={{ base: 'brand.50', _dark: 'brand.950' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                     align="center"
                     justify="center"
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     flexShrink={0}
                   >
                     <Icon icon={nota.anexo_nome_original ? 'lucide:file-text' : 'lucide:file-plus-2'} width={20} height={20} />
@@ -465,7 +443,7 @@ export default function NotaFiscalDetalhePage() {
                           size="sm"
                           flexShrink={0}
                           rounded="xl"
-                          colorPalette="blue"
+                          colorPalette="brand"
                           px={4}
                           fontSize="xs"
                           fontWeight="semibold"
@@ -518,7 +496,7 @@ export default function NotaFiscalDetalhePage() {
                     {nota.boletos?.length || 0} boleto(s) vinculado(s) à nota
                   </Text>
                 </Box>
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:barcode" width={20} height={20} />
                 </Box>
               </Flex>
@@ -550,7 +528,7 @@ export default function NotaFiscalDetalhePage() {
                           <Table.Row
                             key={boleto.id}
                             transition="background 0.15s"
-                            _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}
+                            _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
                           >
                             <Table.Cell
                               px={5}
@@ -627,7 +605,7 @@ export default function NotaFiscalDetalhePage() {
                                   title="Visualizar boleto"
                                   aria-label={`Visualizar boleto ${boleto.numero_documento}`}
                                   variant="ghost"
-                                  colorPalette="blue"
+                                  colorPalette="brand"
                                   size="sm"
                                   rounded="lg"
                                 >
@@ -640,7 +618,7 @@ export default function NotaFiscalDetalhePage() {
                                     title="Baixar boleto"
                                     aria-label="Baixar boleto"
                                     variant="ghost"
-                                    colorPalette="blue"
+                                    colorPalette="brand"
                                     size="sm"
                                     rounded="lg"
                                   >

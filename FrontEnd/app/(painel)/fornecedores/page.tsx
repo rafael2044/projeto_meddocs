@@ -77,141 +77,93 @@ export default function FornecedoresPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Fornecedores
+              </Heading>
+              {!loading && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'fornecedor' : 'fornecedores'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gerenciamento de empresas parceiras, fabricantes e prestadores
+            </Text>
+          </Box>
+
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
+              disabled={loading}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+              </Box>
+            </IconButton>
+
+            <Can permission="fornecedor:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setFornecedorEditando(null);
+                  setIsFormModalOpen(true);
+                }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Fornecedor
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
+
+        {/* --- CARD DE FILTROS --- */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ sm: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:truck" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Fornecedores
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                      textTransform="none"
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {totalRegistros} {totalRegistros === 1 ? 'fornecedor' : 'fornecedores'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerenciamento de empresas parceiras, fabricantes e prestadores
-                </Text>
-              </Box>
-            </Flex>
-
-            {/* Botões Principais */}
-            <HStack gap={2.5} w={{ base: 'full', sm: 'auto' }}>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
-                disabled={loading}
-                title="Atualizar lista"
-                px={3}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                bg="bg.subtle"
-                _hover={{ bg: 'bg.muted' }}
-                borderColor="border.subtle"
-              >
-                <HStack gap={1.5}>
-                  <Box
-                    display="inline-flex"
-                    animation={loading ? 'spin 1s linear infinite' : undefined}
-                  >
-                    <Icon icon="lucide:refresh-cw" width={14} height={14} />
-                  </Box>
-                  <Text display={{ base: 'none', md: 'inline' }}>Atualizar</Text>
-                </HStack>
-              </Button>
-
-              <Can permission="fornecedor:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setFornecedorEditando(null);
-                    setIsFormModalOpen(true);
-                  }}
-                  flex={{ base: '1', sm: 'none' }}
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  flexShrink={0}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:plus" width={16} height={16} />
-                    <Text>Novo Fornecedor</Text>
-                  </HStack>
-                </Button>
-              </Can>
-            </HStack>
-          </Flex>
-
-          {/* Barra de Filtros */}
-          <chakra.form
-            onSubmit={handleBusca}
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-          >
+          <chakra.form onSubmit={handleBusca}>
             <Grid
               templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
               gap={3}
@@ -252,7 +204,7 @@ export default function FornecedoresPage() {
                     _placeholder={{ color: 'fg.muted' }}
                     _focus={{
                       bg: 'bg.surface',
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}
                   />
@@ -295,7 +247,7 @@ export default function FornecedoresPage() {
                     _placeholder={{ color: 'fg.muted' }}
                     _focus={{
                       bg: 'bg.surface',
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                     }}
                   />
@@ -346,8 +298,8 @@ export default function FornecedoresPage() {
                   <Button
                     type="submit"
                     flex="1"
-                    bg="blue.600"
-                    _hover={{ bg: 'blue.700' }}
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
                     color="white"
                     px={4}
                     py={2}
@@ -495,8 +447,8 @@ export default function FornecedoresPage() {
                             w={9}
                             h={9}
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             fontWeight="bold"
@@ -614,7 +566,7 @@ export default function FornecedoresPage() {
                             onClick={() => handleVisualizarFornecedor(fornecedor.id)}
                             color="fg.muted"
                             _hover={{
-                              color: { base: 'blue.600', _dark: 'blue.400' },
+                              color: { base: 'brand.600', _dark: 'brand.400' },
                               bg: 'bg.surface',
                             }}
                             rounded="lg"
@@ -634,7 +586,7 @@ export default function FornecedoresPage() {
                               }}
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                               }}
                               rounded="lg"

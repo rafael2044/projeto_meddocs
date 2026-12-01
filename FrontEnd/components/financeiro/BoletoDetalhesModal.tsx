@@ -123,9 +123,9 @@ export function BoletoDetalhesModal({
               align="center"
               justify="center"
               rounded="lg"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
               p={2}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Icon icon="lucide:barcode" width={24} height={24} />
             </Flex>
@@ -354,7 +354,7 @@ function Attachment({
           rounded="lg"
           bg="bg.subtle"
           p={2}
-          color={{ base: 'blue.600', _dark: 'blue.400' }}
+          color={{ base: 'brand.600', _dark: 'brand.400' }}
         >
           <Icon icon={icon} width={20} height={20} />
         </Flex>
@@ -376,7 +376,7 @@ function Attachment({
               size="sm"
               flex={1}
               variant="subtle"
-              colorPalette="blue"
+              colorPalette="brand"
               onClick={onOpen}
               disabled={disabled}
               rounded="lg"

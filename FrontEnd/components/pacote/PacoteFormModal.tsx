@@ -143,12 +143,12 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
+              bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
               borderWidth="1px"
-              borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+              borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="heroicons:square-3-stack-3d" width={20} height={20} />
@@ -221,7 +221,7 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                       bg="bg.surface"
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
 
@@ -236,7 +236,7 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                           <Select.Root collection={_col1} value={String((formData.especialidade_id || 0) ?? '') !== '' ? [String(formData.especialidade_id || 0)] : []} onValueChange={(details) => setFormData({ ...formData, especialidade_id: Number((details.value[0] ?? '')) || null })} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger aria-required="true" px={3.5} pr={8} py={2.5} h="auto" fontSize="sm" fontWeight="medium" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+                              <Select.Trigger aria-required="true" px={3.5} pr={8} py={2.5} h="auto" fontSize="sm" fontWeight="medium" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
                                 <Select.ValueText placeholder='Selecione...' truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -281,7 +281,7 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </SimpleGrid>
@@ -308,7 +308,7 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
 
@@ -334,7 +334,7 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </SimpleGrid>
@@ -396,8 +396,8 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
             px={5}
             py={2.5}
             h="auto"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
             color="white"
             rounded="xl"

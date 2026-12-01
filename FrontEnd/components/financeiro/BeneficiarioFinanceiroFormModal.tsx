@@ -50,7 +50,7 @@ const fieldStyles = {
   fontSize: 'sm',
   outline: 'none',
   _focus: {
-    borderColor: 'blue.500',
+    borderColor: 'brand.500',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)',
   },
 } as const;
@@ -135,9 +135,9 @@ export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }
               align="center"
               justify="center"
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
               p={2.5}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Icon icon="lucide:contact-round" width={20} height={20} />
             </Flex>
@@ -280,7 +280,7 @@ export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }
           <Button
             type="submit"
             form="beneficiario-form"
-            colorPalette="blue"
+            colorPalette="brand"
             disabled={saving}
             rounded="xl"
             px={7}
