@@ -70,7 +70,7 @@ const inputStyles = {
   color: 'fg.primary',
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
+    borderColor: 'brand.500',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
     outline: 'none',
   },
@@ -218,7 +218,7 @@ export function ClinicaConfigForm() {
               <Select.HiddenSelect />
               <Select.Control>
                 <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" borderRadius="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{
-              borderColor: 'blue.500',
+              borderColor: 'brand.500',
               boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
               outline: 'none',
             }} transition="all 0.2s">
@@ -273,10 +273,10 @@ export function ClinicaConfigForm() {
             w="11"
             h="11"
             borderRadius="xl"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
             align="center"
             justify="center"
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
             flexShrink={0}
           >
             <Icon icon="lucide:building-2" width={20} height={20} />
@@ -328,7 +328,7 @@ export function ClinicaConfigForm() {
             borderWidth="1px"
             borderColor="border.subtle"
           >
-            <Spinner size="sm" color={{ base: 'blue.600', _dark: 'blue.400' }} />
+            <Spinner size="sm" color={{ base: 'brand.600', _dark: 'brand.400' }} />
             <Text role="status" fontSize="sm" color="fg.muted">
               Carregando dados da unidade…
             </Text>
@@ -350,8 +350,8 @@ export function ClinicaConfigForm() {
                     w="7"
                     h="7"
                     borderRadius="lg"
-                    bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                   >
@@ -393,8 +393,8 @@ export function ClinicaConfigForm() {
                     w="7"
                     h="7"
                     borderRadius="lg"
-                    bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                   >
@@ -468,17 +468,17 @@ export function ClinicaConfigForm() {
                 gap="3"
                 borderRadius="xl"
                 borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.900/50' }}
-                bg={{ base: 'blue.50', _dark: 'blue.950/30' }}
+                borderColor={{ base: 'brand.200', _dark: 'brand.900/50' }}
+                bg={{ base: 'brand.50', _dark: 'brand.950/30' }}
                 p="4"
                 fontSize="xs"
                 fontWeight="medium"
-                color={{ base: 'blue.800', _dark: 'blue.200' }}
+                color={{ base: 'brand.800', _dark: 'brand.200' }}
               >
                 <Box
                   mt="0.5"
                   flexShrink={0}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   display="inline-flex"
                 >
                   <Icon icon="lucide:info" width={16} height={16} />
@@ -496,15 +496,15 @@ export function ClinicaConfigForm() {
                     px="6"
                     py="2.5"
                     h="auto"
-                    colorPalette="blue"
-                    bg="blue.600"
-                    _hover={{ bg: 'blue.700' }}
+                    colorPalette="brand"
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
                     _active={{ transform: 'scale(0.98)' }}
                     color="white"
                     borderRadius="xl"
                     fontWeight="semibold"
                     fontSize="xs"
-                    boxShadow="0 10px 15px -3px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)"
+                    shadow="xs"
                     transition="all 0.2s"
                     gap="2"
                     cursor={saving ? 'not-allowed' : 'pointer'}

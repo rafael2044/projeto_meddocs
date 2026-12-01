@@ -17,48 +17,46 @@ export default function NotificacoesPage() {
         gap="4"
         color="fg.primary"
       >
-        {/* TOP HEADER CARD */}
-        <Box
+        {/* Cabeçalho */}
+        <Flex
           as="header"
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          borderRadius="2xl"
-          p={{ base: '4', sm: '5' }}
-          boxShadow="xs"
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex align={{ base: 'flex-start', sm: 'center' }} gap="3.5">
+          <Flex align="center" gap={3}>
             <Flex
-              w="12"
-              h="12"
-              borderRadius="2xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
-              <Icon icon="lucide:bell" width={24} height={24} />
+              <Icon icon="lucide:bell" width={20} height={20} />
             </Flex>
             <Box>
-              <Flex wrap="wrap" align="center" gap="2.5">
-                <Heading
-                  as="h1"
-                  fontSize="xl"
-                  fontWeight="bold"
-                  letterSpacing="tight"
-                  color="fg.primary"
-                >
-                  Notificações
-                </Heading>
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt="0.5">
+              <Heading
+                as="h1"
+                fontSize="xl"
+                fontWeight="bold"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+              >
+                Notificações
+              </Heading>
+              <Text fontSize="xs" color="fg.muted">
                 Configure o envio de e-mail e WhatsApp dos agendamentos da unidade.
               </Text>
             </Box>
           </Flex>
-        </Box>
+        </Flex>
 
         {/* CONTEÚDO */}
         <Box minH="0" flex="1" overflowY="auto" pr="1">

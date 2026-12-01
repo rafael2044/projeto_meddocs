@@ -34,7 +34,7 @@ const inputStyles = {
   color: 'fg.primary',
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
+    borderColor: 'brand.500',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
     outline: 'none',
   },
@@ -148,10 +148,10 @@ export function WhatsAppConfigForm() {
             w="11"
             h="11"
             borderRadius="xl"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
+            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
             align="center"
             justify="center"
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
             flexShrink={0}
           >
             <Icon icon="lucide:message-circle" width={20} height={20} />
@@ -174,7 +174,8 @@ export function WhatsAppConfigForm() {
       </Flex>
 
       {/* CORPO */}
-      <Stack p="6" overflowY="auto" gap="6" flex="1">
+      <Box overflowY="auto" flex="1">
+        <Stack p="6" gap="6">
         {loading ? (
           <Stack gap="4">
             {[1, 2, 3].map((i) => (
@@ -219,8 +220,8 @@ export function WhatsAppConfigForm() {
                   w="9"
                   h="9"
                   borderRadius="xl"
-                  bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
                   flexShrink={0}
@@ -241,7 +242,7 @@ export function WhatsAppConfigForm() {
                 onCheckedChange={(details) =>
                   handleChange('whatsapp_enabled', details.checked ? 'true' : 'false')
                 }
-                colorPalette="blue"
+                colorPalette="brand"
                 flexShrink={0}
               >
                 <Switch.HiddenInput />
@@ -265,8 +266,8 @@ export function WhatsAppConfigForm() {
                   w="7"
                   h="7"
                   borderRadius="lg"
-                  bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
                 >
@@ -418,9 +419,9 @@ export function WhatsAppConfigForm() {
                   flexShrink={0}
                 >
                   {testando ? (
-                    <Spinner size="xs" color={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Spinner size="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} />
                   ) : (
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                       <Icon icon="lucide:message-circle" width={16} height={16} />
                     </Box>
                   )}
@@ -430,7 +431,8 @@ export function WhatsAppConfigForm() {
             </Stack>
           </>
         )}
-      </Stack>
+        </Stack>
+      </Box>
 
       {/* RODAPÉ DO CARD */}
       <Flex
@@ -451,15 +453,15 @@ export function WhatsAppConfigForm() {
             px="6"
             py="2.5"
             h="auto"
-            colorPalette="blue"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            colorPalette="brand"
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             _active={{ transform: 'scale(0.98)' }}
             color="white"
             borderRadius="xl"
             fontWeight="semibold"
             fontSize="xs"
-            boxShadow="0 10px 15px -3px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)"
+            shadow="xs"
             transition="all 0.2s"
             gap="2"
             cursor={loading || !pronto || testando ? 'not-allowed' : 'pointer'}
