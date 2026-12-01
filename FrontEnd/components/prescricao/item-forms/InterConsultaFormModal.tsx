@@ -10,12 +10,15 @@ import {
   Box,
   Button,
   Flex,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 
 interface InterConsultaFormModalProps {
@@ -105,28 +108,34 @@ export function InterConsultaFormModal({
 
           <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
             Especialidade
-            <NativeSelect.Root disabled={!especialidades?.length} mt={1.5}>
-              <NativeSelect.Field
-                aria-required="true"
-                value={especialidadeId}
-                onChange={(event) => setEspecialidadeId(event.target.value)}
-                bg="bg.surface"
-                borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
-                color="fg.primary"
-              >
-                <option value="">
-                  {especialidades ? 'Selecione' : 'Carregando especialidades…'}
-                </option>
-                {especialidades?.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.nome}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            {(() => {
+              const _col1 = createListCollection({ items: [{ value: '', label: String(especialidades ? 'Selecione' : 'Carregando especialidades…') }, ...(especialidades ?? []).map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+              return (
+                <Select.Root collection={_col1} value={[String((especialidadeId) ?? '')]} onValueChange={(details) => setEspecialidadeId((details.value[0] ?? ''))} disabled={!especialidades?.length} mt={1.5} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                      <Select.ValueText placeholder={String(especialidades ? 'Selecione' : 'Carregando especialidades…')} truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                        {_col1.items.map((item) => (
+                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
+              );
+            })()}
           </chakra.label>
 
           {!especialidades && erro && (
@@ -341,15 +350,7 @@ export function InterConsultaFormModal({
                       </Text>
                     </Box>
                   </Flex>
-                  <chakra.input
-                    type="checkbox"
-                    checked={acompanhamentoEspecializado}
-                    onChange={(e) => setAcompanhamentoEspecializado(e.target.checked)}
-                    w={4}
-                    h={4}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-sky-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(acompanhamentoEspecializado)} onCheckedChange={(details) => setAcompanhamentoEspecializado(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 </chakra.label>
               </Box>
             </Stack>

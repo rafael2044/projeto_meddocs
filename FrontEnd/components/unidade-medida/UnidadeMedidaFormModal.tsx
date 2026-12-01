@@ -16,6 +16,7 @@ import {
   Stack,
   Text,
   Textarea,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -320,14 +321,7 @@ export function UnidadeMedidaFormModal({
                     _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      checked={ativo}
-                      onChange={(e) => setAtivo(e.target.checked)}
-                      w={4}
-                      h={4}
-                      accentColor="blue.600"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Text fontSize="xs" fontWeight="medium" color="fg.primary">
                       Unidade de medida ativa no sistema
                     </Text>

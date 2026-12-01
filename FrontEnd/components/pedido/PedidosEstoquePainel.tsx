@@ -12,9 +12,11 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -370,28 +372,34 @@ function PedidosEstoqueConteudo({ dispensacao, permissao, modo, entreEstoques }:
                 <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
                   <Icon icon="lucide:activity" width={16} height={16} />
                 </Flex>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroStatus}
-                    onChange={(e) => setFiltroStatus(e.target.value as any)}
-                    pl={10}
-                    pr={8}
-                    h="38px"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                    color="fg.primary"
-                  >
-                    <option value="">Todos</option>
-                    <option value={StatusPedido.PENDENTE}>Pendente</option>
-                    <option value={StatusPedido.VALIDADO}>Validado</option>
-                    <option value={StatusPedido.PARCIALMENTE_ATENDIDO}>Parcial</option>
-                    <option value={StatusPedido.ATENDIDO}>Atendido</option>
-                    <option value={StatusPedido.CANCELADO}>Cancelado</option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos" }, { value: String(StatusPedido.PENDENTE), label: "Pendente" }, { value: String(StatusPedido.VALIDADO), label: "Validado" }, { value: String(StatusPedido.PARCIALMENTE_ATENDIDO), label: "Parcial" }, { value: String(StatusPedido.ATENDIDO), label: "Atendido" }, { value: String(StatusPedido.CANCELADO), label: "Cancelado" }] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as any)} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger pl={10} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }} color="fg.primary">
+                          <Select.ValueText placeholder="Todos" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Box>
 
@@ -403,24 +411,34 @@ function PedidosEstoqueConteudo({ dispensacao, permissao, modo, entreEstoques }:
                 <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
                   <Icon icon="lucide:building-2" width={16} height={16} />
                 </Flex>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroSetorId}
-                    onChange={(e) => setFiltroSetorId(e.target.value)}
-                    pl={10}
-                    pr={8}
-                    h="38px"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                    color="fg.primary"
-                  >
-                    <option value="">Todos os Setores</option>
-                    {setores.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col2 = createListCollection({ items: [{ value: '', label: "Todos os Setores" }, ...setores.map((s) => ({ value: String(s.id), label: String(s.nome) }))] });
+                  return (
+                    <Select.Root collection={_col2} value={[String((filtroSetorId) ?? '')]} onValueChange={(details) => setFiltroSetorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger pl={10} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }} color="fg.primary">
+                          <Select.ValueText placeholder="Todos os Setores" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col2.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Box>
 

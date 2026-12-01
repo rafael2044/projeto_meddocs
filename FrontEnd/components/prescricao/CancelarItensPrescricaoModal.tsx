@@ -13,6 +13,7 @@ import {
   Text,
   Textarea,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
@@ -244,14 +245,7 @@ export function CancelarItensPrescricaoModal({
                   fontWeight="semibold"
                   color="fg.secondary"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    w={4}
-                    h={4}
-                    accentColor="rose.600"
-                    checked={todosAtivosSelecionados}
-                    onChange={alternarTodos}
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(todosAtivosSelecionados)} onCheckedChange={() => alternarTodos()}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Selecionar todos os itens ativos ({itensAtivos.length})
                 </chakra.label>
                 <Text fontSize="xs" color="fg.muted" fontWeight="medium">
@@ -293,18 +287,9 @@ export function CancelarItensPrescricaoModal({
                     }
                     opacity={jaCancelado ? 0.75 : 1}
                   >
-                    <chakra.input
-                      type="checkbox"
-                      w={4}
-                      h={4}
-                      mt={0.5}
-                      accentColor="rose.600"
-                      disabled={jaCancelado || item.id == null}
-                      checked={marcado}
-                      onChange={() => {
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(marcado)} disabled={jaCancelado || item.id == null} onCheckedChange={() => {
                         if (!jaCancelado && item.id != null) alternarItem(item.id);
-                      }}
-                    />
+                      }} mt={0.5}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Box flex={1} minW={0}>
                       <Flex align="center" gap={2} flexWrap="wrap">
                         <Badge colorPalette="blue" variant="subtle" rounded="md" px={2} py={0.5} fontSize="10px">

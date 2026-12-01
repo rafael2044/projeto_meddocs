@@ -10,11 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Can } from '@/components/Can';
@@ -667,30 +669,34 @@ export function SetorFormModal({
                   </form>
                 </Box>
 
-                <NativeSelect.Root w={32} size="sm">
-                  <NativeSelect.Field
-                    value={filtroAtivo}
-                    onChange={(e) => setFiltroAtivo(e.target.value)}
-                    px={4}
-                    py={2.5}
-                    h="auto"
-                    borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    rounded="xl"
-                    fontSize="10px"
-                    fontWeight="black"
-                    textTransform="uppercase"
-                    letterSpacing="widest"
-                    color="fg.secondary"
-                    cursor="pointer"
-                  >
-                    <option value="true">Ativos</option>
-                    <option value="false">Inativos</option>
-                    <option value="">Todos</option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: '', label: "Todos" }] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((filtroAtivo) ?? '')]} onValueChange={(details) => setFiltroAtivo((details.value[0] ?? ''))} w={32} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger px={4} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" rounded="xl" fontSize="10px" fontWeight="black" textTransform="uppercase" letterSpacing="widest" color="fg.secondary" cursor="pointer">
+                          <Select.ValueText placeholder="Todos" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Flex>
 
               <Box

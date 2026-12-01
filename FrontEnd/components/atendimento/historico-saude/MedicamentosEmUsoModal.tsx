@@ -11,9 +11,11 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
@@ -242,45 +244,67 @@ export function MedicamentosEmUsoModal({
                 <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                   Unidade
                 </Text>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    rounded="xl"
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    value={unidade}
-                    onChange={(e) => setUnidade(e.target.value)}
-                  >
-                    <option value="">Ex.: mg</option>
-                    {unidades.map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Ex.: mg" }, ...unidades.map((u) => ({ value: String(u), label: String(u) }))] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((unidade) ?? '')]} onValueChange={(details) => setUnidade((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger rounded="xl" bg="bg.surface" borderColor="border.subtle">
+                          <Select.ValueText placeholder="Ex.: mg" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </GridItem>
               <GridItem>
                 <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                   Via
                 </Text>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    rounded="xl"
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    value={via}
-                    onChange={(e) => setVia(e.target.value)}
-                  >
-                    <option value="">Ex.: Oral</option>
-                    {vias.map((v) => (
-                      <option key={v} value={v}>
-                        {v}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col2 = createListCollection({ items: [{ value: '', label: "Ex.: Oral" }, ...vias.map((v) => ({ value: String(v), label: String(v) }))] });
+                  return (
+                    <Select.Root collection={_col2} value={[String((via) ?? '')]} onValueChange={(details) => setVia((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger rounded="xl" bg="bg.surface" borderColor="border.subtle">
+                          <Select.ValueText placeholder="Ex.: Oral" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col2.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </GridItem>
             </Grid>
 

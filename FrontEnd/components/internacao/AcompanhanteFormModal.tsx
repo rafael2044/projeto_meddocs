@@ -9,11 +9,13 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { isAxiosError } from 'axios';
@@ -287,26 +289,34 @@ export function AcompanhanteFormModal({
                 <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                   Vínculo
                   <Box mt={1.5}>
-                    <NativeSelect.Root disabled={!vinculos?.length}>
-                      <NativeSelect.Field
-                        name="vinculo_id"
-                        aria-required="true"
-                        defaultValue=""
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        fontSize="sm"
-                        fontWeight="normal"
-                      >
-                        <option value="">{vinculos ? 'Selecione' : 'Carregando vínculos…'}</option>
-                        {vinculos?.map((vinculo) => (
-                          <option key={vinculo.id} value={vinculo.id}>
-                            {vinculo.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: '', label: String(vinculos ? 'Selecione' : 'Carregando vínculos…') }, ...(vinculos ?? []).map((vinculo) => ({ value: String(vinculo.id), label: String(vinculo.nome) }))] });
+                      return (
+                        <Select.Root collection={_col1} disabled={!vinculos?.length} name="vinculo_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="normal">
+                              <Select.ValueText placeholder={String(vinculos ? 'Selecione' : 'Carregando vínculos…')} truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </chakra.label>
               </GridItem>

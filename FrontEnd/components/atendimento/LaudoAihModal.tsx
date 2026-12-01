@@ -9,13 +9,16 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Atendimento } from '@/types/assistencial/atendimento';
@@ -900,30 +903,34 @@ export function LaudoAihModal({
                     >
                       <Icon icon="lucide:hospital" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={clinicaId}
-                        onChange={(e) => setClinicaId(e.target.value)}
-                        pl={10}
-                        pr={8}
-                        py={2.5}
-                        h="auto"
-                        bg="bg.surface"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        color="fg.primary"
-                        rounded="xl"
-                        fontSize="sm"
-                      >
-                        <option value="">-- Selecione --</option>
-                        {clinicas.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: '', label: "-- Selecione --" }, ...clinicas.map((c) => ({ value: String(c.id), label: String(c.nome) }))] });
+                      return (
+                        <Select.Root collection={_col1} value={[String((clinicaId) ?? '')]} onValueChange={(details) => setClinicaId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                              <Select.ValueText placeholder="-- Selecione --" truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
 
@@ -941,30 +948,34 @@ export function LaudoAihModal({
                     >
                       <Icon icon="lucide:alert-circle" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={caraterId}
-                        onChange={(e) => setCaraterId(e.target.value)}
-                        pl={10}
-                        pr={8}
-                        py={2.5}
-                        h="auto"
-                        bg="bg.surface"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        color="fg.primary"
-                        rounded="xl"
-                        fontSize="sm"
-                      >
-                        <option value="">-- Selecione --</option>
-                        {carateres.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col2 = createListCollection({ items: [{ value: '', label: "-- Selecione --" }, ...carateres.map((c) => ({ value: String(c.id), label: String(c.nome) }))] });
+                      return (
+                        <Select.Root collection={_col2} value={[String((caraterId) ?? '')]} onValueChange={(details) => setCaraterId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                              <Select.ValueText placeholder="-- Selecione --" truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col2.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
               </SimpleGrid>
@@ -983,30 +994,34 @@ export function LaudoAihModal({
                   >
                     <Icon icon="lucide:building-2" width={16} height={16} />
                   </Box>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={setorSugeridoId}
-                      onChange={(e) => setSetorSugeridoId(e.target.value)}
-                      pl={10}
-                      pr={8}
-                      py={2.5}
-                      h="auto"
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      color="fg.primary"
-                      rounded="xl"
-                      fontSize="sm"
-                    >
-                      <option value="">-- Selecione --</option>
-                      {setores.map((setor) => (
-                        <option key={setor.id} value={setor.id}>
-                          {setor.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col3 = createListCollection({ items: [{ value: '', label: "-- Selecione --" }, ...setores.map((setor) => ({ value: String(setor.id), label: String(setor.nome) }))] });
+                    return (
+                      <Select.Root collection={_col3} value={[String((setorSugeridoId) ?? '')]} onValueChange={(details) => setSetorSugeridoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                            <Select.ValueText placeholder="-- Selecione --" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col3.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </Box>
 
@@ -1025,14 +1040,7 @@ export function LaudoAihModal({
                   fontWeight="semibold"
                   color="fg.primary"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    w={4}
-                    h={4}
-                    accentColor="blue.600"
-                    checked={mesmoEstabelecimentoExecutante}
-                    onChange={(e) => setMesmoEstabelecimentoExecutante(e.target.checked)}
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(mesmoEstabelecimentoExecutante)} onCheckedChange={(details) => setMesmoEstabelecimentoExecutante(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   O mesmo estabelecimento solicitante é o estabelecimento executante
                 </chakra.label>
                 <Text fontSize="11px" color="fg.muted" mt={1} pl={6}>

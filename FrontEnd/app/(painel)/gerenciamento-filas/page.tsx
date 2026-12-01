@@ -10,12 +10,14 @@ import {
   Text,
   Button,
   IconButton,
-  NativeSelect,
   SimpleGrid,
   VStack,
   HStack,
   Skeleton,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { atendimentoService } from '@/services/atendimentoService';
 import { filaSenhaService } from '@/services/filaSenhaService';
@@ -778,30 +780,34 @@ export default function GerenciamentoFilasPage() {
                         </HStack>
                       </Box>
                       <Box p={5}>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            value={consultorioAtual}
-                            onChange={(e) => setConsultorioAtual(e.target.value)}
-                            w="full"
-                            bg="bg.subtle"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                            px={4}
-                            py={3}
-                            h="auto"
-                            fontSize="sm"
-                            fontWeight="bold"
-                            color="fg.primary"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((i) => (
-                              <option key={i}>CONSULTÓRIO {String(i).padStart(2, '0')}</option>
-                            ))}
-                            <option>SALA DE TRIAGEM 01</option>
-                            <option>SALA DE TRIAGEM 02</option>
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col1 = createListCollection({ items: [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((i) => ({ value: `CONSULTÓRIO ${String(i).padStart(2, '0')}`, label: `CONSULTÓRIO ${String(i).padStart(2, '0')}` })), { value: "SALA DE TRIAGEM 01", label: "SALA DE TRIAGEM 01" }, { value: "SALA DE TRIAGEM 02", label: "SALA DE TRIAGEM 02" }] });
+                          return (
+                            <Select.Root collection={_col1} value={String((consultorioAtual) ?? '') !== '' ? [String(consultorioAtual)] : []} onValueChange={(details) => setConsultorioAtual((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger w="full" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="xl" px={4} py={3} h="auto" fontSize="sm" fontWeight="bold" color="fg.primary">
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
 

@@ -8,13 +8,16 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -277,23 +280,34 @@ export function NotaFiscalFormModal({ open, onClose, onSaved, onCreated }: Props
                       <Text as="span" {...labelStyles}>
                         Fornecedor *
                       </Text>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field
-                          aria-required="true"
-                          value={fornecedorId}
-                          onChange={(event) => setFornecedorId(event.target.value)}
-                          h="42px"
-                          {...fieldStyles}
-                        >
-                          <option value="">Selecione...</option>
-                          {fornecedores.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.razao_social}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...fornecedores.map((item) => ({ value: String(item.id), label: String(item.razao_social) }))] });
+                        return (
+                          <Select.Root collection={_col1} value={[String((fornecedorId) ?? '')]} onValueChange={(details) => setFornecedorId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                <Select.ValueText placeholder="Selecione..." truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col1.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
 
                     <Box as="label">
@@ -381,23 +395,34 @@ export function NotaFiscalFormModal({ open, onClose, onSaved, onCreated }: Props
                           Novo
                         </chakra.button>
                       </Flex>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field
-                          aria-required="true"
-                          value={tipoId}
-                          onChange={(event) => setTipoId(event.target.value)}
-                          h="42px"
-                          {...fieldStyles}
-                        >
-                          <option value="">Selecione...</option>
-                          {tipos.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.nome}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...tipos.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                        return (
+                          <Select.Root collection={_col2} value={[String((tipoId) ?? '')]} onValueChange={(details) => setTipoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                <Select.ValueText placeholder="Selecione..." truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col2.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
 
                     <Box as="label">
@@ -455,16 +480,35 @@ export function NotaFiscalFormModal({ open, onClose, onSaved, onCreated }: Props
                       </Text>
                       <Textarea name="observacoes" rows={3} {...fieldStyles} />
                     </Box>
-                    <Box as="label">
+                    <Box>
                       <Text as="span" {...labelStyles}>
                         Anexo (opcional)
                       </Text>
-                      <Input
+                      <FileUpload.Root
                         name="arquivo"
-                        type="file"
-                        accept="application/pdf,image/jpeg,image/png,image/webp"
-                        {...fieldStyles}
-                      />
+                        maxFiles={1}
+                        accept={['application/pdf', 'image/jpeg', 'image/png', 'image/webp']}
+                      >
+                        <FileUpload.HiddenInput />
+                        <FileUpload.Trigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            w="full"
+                            justifyContent="flex-start"
+                            rounded="xl"
+                            borderColor="border.subtle"
+                            bg="bg.surface"
+                            color="fg.primary"
+                            fontWeight="medium"
+                          >
+                            <Icon icon="lucide:upload" width={15} height={15} />
+                            Selecionar arquivo
+                          </Button>
+                        </FileUpload.Trigger>
+                        <FileUpload.List showSize clearable />
+                      </FileUpload.Root>
                     </Box>
                   </SimpleGrid>
                 </Box>

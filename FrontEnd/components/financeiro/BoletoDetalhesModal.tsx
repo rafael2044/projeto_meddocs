@@ -13,6 +13,7 @@ import {
   Stack,
   Text,
   chakra,
+  FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -406,45 +407,35 @@ function Attachment({
           </>
         )}
         <Can permission="boleto:atualizar">
-          <chakra.label
-            display="flex"
+          <FileUpload.Root
+            maxFiles={1}
+            accept={['application/pdf', 'image/jpeg', 'image/png', 'image/webp']}
+            disabled={disabled}
             flex={1}
-            cursor={disabled ? 'not-allowed' : 'pointer'}
-            alignItems="center"
-            justifyContent="center"
-            gap={1.5}
-            rounded="lg"
-            bg={{ base: 'slate.900', _dark: 'slate.700' }}
-            px={3}
-            py={2}
-            fontSize="10px"
-            fontWeight="black"
-            textTransform="uppercase"
-            letterSpacing="wide"
-            color="white"
-            transition="background 0.15s"
-            opacity={disabled ? 0.5 : 1}
-            pointerEvents={disabled ? 'none' : 'auto'}
-            _hover={{ bg: { base: 'slate.700', _dark: 'slate.600' } }}
           >
-            {uploading ? <Spinner size="xs" /> : <Icon icon="lucide:upload" width={16} height={16} />}
-            {uploading ? 'Salvando...' : name ? 'Substituir' : 'Adicionar'}
-            <chakra.input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png,image/webp"
-              onChange={onChange}
-              disabled={disabled}
-              position="absolute"
-              w="1px"
-              h="1px"
-              p={0}
-              m="-1px"
-              overflow="hidden"
-              clipPath="inset(50%)"
-              whiteSpace="nowrap"
-              borderWidth={0}
-            />
-          </chakra.label>
+            <FileUpload.HiddenInput onChange={onChange} />
+            <FileUpload.Trigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                w="full"
+                rounded="lg"
+                bg={{ base: 'slate.900', _dark: 'slate.700' }}
+                px={3}
+                py={2}
+                fontSize="10px"
+                fontWeight="black"
+                textTransform="uppercase"
+                letterSpacing="wide"
+                color="white"
+                disabled={disabled}
+                _hover={{ bg: { base: 'slate.700', _dark: 'slate.600' } }}
+              >
+                {uploading ? <Spinner size="xs" /> : <Icon icon="lucide:upload" width={16} height={16} />}
+                {uploading ? 'Salvando...' : name ? 'Substituir' : 'Adicionar'}
+              </Button>
+            </FileUpload.Trigger>
+          </FileUpload.Root>
         </Can>
       </Flex>
     </Box>

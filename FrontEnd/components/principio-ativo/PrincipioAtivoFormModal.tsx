@@ -10,12 +10,14 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { principioAtivoService } from '@/services/principioAtivoService';
@@ -274,22 +276,34 @@ export function PrincipioAtivoFormModal({
                 >
                   Status
                 </chakra.label>
-                <NativeSelect.Root size="md">
-                  <NativeSelect.Field
-                    id="pa-status"
-                    value={statusAtivo ? 'true' : 'false'}
-                    onChange={(e) => setStatusAtivo(e.target.value === 'true')}
-                    rounded="xl"
-                    borderColor="border.input"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    fontSize="sm"
-                  >
-                    <option value="true">Ativo</option>
-                    <option value="false">Inativo</option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: "true", label: "Ativo" }, { value: "false", label: "Inativo" }] });
+                  return (
+                    <Select.Root ids={{ trigger: 'pa-status' }} collection={_col1} value={[statusAtivo ? 'true' : 'false']} onValueChange={(details) => setStatusAtivo((details.value[0] ?? '') === 'true')} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger rounded="xl" borderColor="border.input" bg="bg.surface" color="fg.primary" fontSize="sm">
+                          <Select.ValueText placeholder='Selecione...' truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Stack>
           </chakra.form>

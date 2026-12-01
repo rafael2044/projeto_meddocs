@@ -9,11 +9,13 @@ import {
   Flex,
   HStack,
   IconButton,
-  NativeSelect,
   SimpleGrid,
   Table,
   Text,
-} from "@chakra-ui/react";
+  Select,
+  Portal,
+  createListCollection,
+} from '@chakra-ui/react';
 import { BolsaSangue, StatusBolsa, TipoSanguineo } from "@/types/internacao/bancoSangue";
 import { bancoSangueService } from "@/services/bancoSangueService";
 import { NovaBolsaModal } from "./NovaBolsaModal";
@@ -147,30 +149,34 @@ export function BolsasList() {
               >
                 <Icon icon="lucide:activity" width={16} height={16} />
               </Box>
-              <NativeSelect.Root>
-                <NativeSelect.Field
-                  value={statusFiltro || ""}
-                  onChange={(e) =>
-                    setStatusFiltro((e.target.value || undefined) as any)
-                  }
-                  pl={10}
-                  pr={8}
-                  py={2}
-                  h="auto"
-                  fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }}
-                  color="fg.primary"
-                >
-                  <option value="">Todos Status</option>
-                  <option value="DISPONIVEL">Disponível</option>
-                  <option value="RESERVADA">Reservada</option>
-                  <option value="UTILIZADA">Utilizada</option>
-                  <option value="DESCARTADA">Descartada</option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: '', label: "Todos Status" }, { value: "DISPONIVEL", label: "Disponível" }, { value: "RESERVADA", label: "Reservada" }, { value: "UTILIZADA", label: "Utilizada" }, { value: "DESCARTADA", label: "Descartada" }] });
+                return (
+                  <Select.Root collection={_col1} value={[String((statusFiltro || "") ?? '')]} onValueChange={(details) => setStatusFiltro(((details.value[0] ?? '') || undefined) as any)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger pl={10} pr={8} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }} color="fg.primary">
+                        <Select.ValueText placeholder="Todos Status" truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </Box>
           </Box>
 
@@ -196,33 +202,34 @@ export function BolsasList() {
               >
                 <Icon icon="lucide:droplet" width={16} height={16} />
               </Box>
-              <NativeSelect.Root>
-                <NativeSelect.Field
-                  value={tipoSanguineoFiltro || ""}
-                  onChange={(e) =>
-                    setTipoSanguineoFiltro((e.target.value || undefined) as any)
-                  }
-                  pl={10}
-                  pr={8}
-                  py={2}
-                  h="auto"
-                  fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }}
-                  color="fg.primary"
-                >
-                  <option value="">Todos Tipos</option>
-                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-                    (t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ),
-                  )}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col2 = createListCollection({ items: [{ value: '', label: "Todos Tipos" }, ...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((t) => ({ value: String(t), label: String(t) }))] });
+                return (
+                  <Select.Root collection={_col2} value={[String((tipoSanguineoFiltro || "") ?? '')]} onValueChange={(details) => setTipoSanguineoFiltro(((details.value[0] ?? '') || undefined) as any)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger pl={10} pr={8} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }} color="fg.primary">
+                        <Select.ValueText placeholder="Todos Tipos" truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col2.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </Box>
           </Box>
         </SimpleGrid>

@@ -12,10 +12,12 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
@@ -330,27 +332,34 @@ export default function QuadroLeitosPage() {
               <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
                 Enfermaria
               </chakra.label>
-              <NativeSelect.Root size="sm">
-                <NativeSelect.Field
-                  value={filtroEnfermariaId}
-                  onChange={(e) => setFiltroEnfermariaId(e.target.value)}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  color="fg.primary"
-                >
-                  <option value="">Todas as enfermarias</option>
-                  {enfermarias.map((enf) => (
-                    <option key={enf.id} value={enf.id}>
-                      {enf.nome}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: '', label: "Todas as enfermarias" }, ...enfermarias.map((enf) => ({ value: String(enf.id), label: String(enf.nome) }))] });
+                return (
+                  <Select.Root collection={_col1} value={[String((filtroEnfermariaId) ?? '')]} onValueChange={(details) => setFiltroEnfermariaId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                        <Select.ValueText placeholder="Todas as enfermarias" truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </GridItem>
 
             {/* Tipo de Leito */}
@@ -358,27 +367,34 @@ export default function QuadroLeitosPage() {
               <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
                 Tipo de Leito
               </chakra.label>
-              <NativeSelect.Root size="sm">
-                <NativeSelect.Field
-                  value={filtroTipo}
-                  onChange={(e) => setFiltroTipo(e.target.value)}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  color="fg.primary"
-                >
-                  <option value="">Todos os tipos</option>
-                  {catalogos?.tipos.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.descricao}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col2 = createListCollection({ items: [{ value: '', label: "Todos os tipos" }, ...(catalogos?.tipos.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
+                return (
+                  <Select.Root collection={_col2} value={[String((filtroTipo) ?? '')]} onValueChange={(details) => setFiltroTipo((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                        <Select.ValueText placeholder="Todos os tipos" truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col2.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </GridItem>
 
             {/* Situação */}
@@ -386,27 +402,34 @@ export default function QuadroLeitosPage() {
               <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
                 Situação
               </chakra.label>
-              <NativeSelect.Root size="sm">
-                <NativeSelect.Field
-                  value={filtroStatus}
-                  onChange={(e) => setFiltroStatus(e.target.value)}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  color="fg.primary"
-                >
-                  <option value="">Todas</option>
-                  {catalogos?.status.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.descricao}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col3 = createListCollection({ items: [{ value: '', label: "Todas" }, ...(catalogos?.status.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
+                return (
+                  <Select.Root collection={_col3} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                        <Select.ValueText placeholder="Todas" truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col3.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </GridItem>
 
             {/* Botões Filtrar / Limpar */}

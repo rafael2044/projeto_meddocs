@@ -10,10 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -369,34 +372,42 @@ function EditorCatalogo({
                   >
                     Enfermaria
                   </chakra.label>
-                  <NativeSelect.Root disabled={!enfermarias?.length}>
-                    <NativeSelect.Field
-                      name="enfermaria_id"
-                      aria-required="true"
-                      value={enfermariaId}
-                      onChange={(event) => setEnfermariaId(event.target.value)}
-                      h={10}
-                      fontSize="sm"
-                      rounded="xl"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      color="fg.primary"
-                    >
-                      <option value="">
-                        {!enfermarias
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: '', label: String(!enfermarias
                           ? 'Carregando enfermarias…'
                           : enfermarias.length
                             ? 'Selecione'
-                            : 'Nenhuma enfermaria cadastrada'}
-                      </option>
-                      {enfermarias?.map((enfermaria) => (
-                        <option key={enfermaria.id} value={enfermaria.id}>
-                          {enfermaria.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                            : 'Nenhuma enfermaria cadastrada') }, ...(enfermarias ?? []).map((enfermaria) => ({ value: String(enfermaria.id), label: String(enfermaria.nome) }))] });
+                    return (
+                      <Select.Root collection={_col1} value={[String((enfermariaId) ?? '')]} onValueChange={(details) => setEnfermariaId((details.value[0] ?? ''))} disabled={!enfermarias?.length} name="enfermaria_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-required="true" h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.ValueText placeholder={String(!enfermarias
+                          ? 'Carregando enfermarias…'
+                          : enfermarias.length
+                            ? 'Selecione'
+                            : 'Nenhuma enfermaria cadastrada')} truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
 
                 <chakra.label
@@ -408,14 +419,7 @@ function EditorCatalogo({
                   color="fg.secondary"
                   cursor="pointer"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    name="is_isolamento"
-                    defaultChecked={registro?.is_isolamento}
-                    w={4}
-                    h={4}
-                    accentColor="blue.600"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" defaultChecked={Boolean(registro?.is_isolamento)} name="is_isolamento"><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Quarto de isolamento
                 </chakra.label>
               </>
@@ -431,15 +435,7 @@ function EditorCatalogo({
                     color="fg.secondary"
                     cursor={statusFixo ? 'not-allowed' : 'pointer'}
                   >
-                    <chakra.input
-                      type="checkbox"
-                      name="bloqueia_leito"
-                      disabled={statusFixo}
-                      defaultChecked={statusFixo ? registro?.id === 2 : registro?.bloqueia_leito}
-                      w={4}
-                      h={4}
-                      accentColor="blue.600"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" defaultChecked={Boolean(statusFixo ? registro?.id === 2 : registro?.bloqueia_leito)} disabled={statusFixo} name="bloqueia_leito"><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     Bloqueia ocupação do leito
                   </chakra.label>
                 )}
@@ -452,15 +448,7 @@ function EditorCatalogo({
                   color="fg.secondary"
                   cursor={statusFixo ? 'not-allowed' : 'pointer'}
                 >
-                  <chakra.input
-                    type="checkbox"
-                    name="ativo"
-                    disabled={statusFixo}
-                    defaultChecked={statusFixo || (registro?.ativo ?? true)}
-                    w={4}
-                    h={4}
-                    accentColor="blue.600"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" defaultChecked={Boolean(statusFixo || (registro?.ativo ?? true))} disabled={statusFixo} name="ativo"><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Ativo
                 </chakra.label>
                 {statusFixo && (

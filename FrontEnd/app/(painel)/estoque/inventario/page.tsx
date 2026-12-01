@@ -10,11 +10,14 @@ import {
   Heading,
   HStack,
   IconButton,
-  NativeSelect,
   Table,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Pagination } from '@/components/Pagination';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
@@ -319,28 +322,34 @@ export default function InventarioPage() {
                 >
                   <Icon icon="lucide:warehouse" width={16} height={16} />
                 </Box>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroEstoqueId}
-                    onChange={(e) => setFiltroEstoqueId(e.target.value)}
-                    pl="10"
-                    pr="8"
-                    h="10"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    color="fg.primary"
-                  >
-                    <option value="">Todos os almoxarifados</option>
-                    {estoques.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.nome}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos os almoxarifados" }, ...estoques.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((filtroEstoqueId) ?? '')]} onValueChange={(details) => setFiltroEstoqueId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
+                          <Select.ValueText placeholder="Todos os almoxarifados" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Box>
 
@@ -368,28 +377,34 @@ export default function InventarioPage() {
                 >
                   <Icon icon="lucide:package" width={16} height={16} />
                 </Box>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroProdutoId}
-                    onChange={(e) => setFiltroProdutoId(e.target.value)}
-                    pl="10"
-                    pr="8"
-                    h="10"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    color="fg.primary"
-                  >
-                    <option value="">Todos os Produtos</option>
-                    {produtos.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nome}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col2 = createListCollection({ items: [{ value: '', label: "Todos os Produtos" }, ...produtos.map((p) => ({ value: String(p.id), label: String(p.nome) }))] });
+                  return (
+                    <Select.Root collection={_col2} value={[String((filtroProdutoId) ?? '')]} onValueChange={(details) => setFiltroProdutoId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
+                          <Select.ValueText placeholder="Todos os Produtos" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col2.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Box>
 
@@ -417,28 +432,34 @@ export default function InventarioPage() {
                 >
                   <Icon icon="lucide:layers" width={16} height={16} />
                 </Box>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroLoteId}
-                    onChange={(e) => setFiltroLoteId(e.target.value)}
-                    pl="10"
-                    pr="8"
-                    h="10"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    color="fg.primary"
-                  >
-                    <option value="">Todos os Lotes</option>
-                    {lotesApoio.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.numero_lote} {l.produto ? `(${l.produto.nome})` : ''}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col3 = createListCollection({ items: [{ value: '', label: "Todos os Lotes" }, ...lotesApoio.map((l) => ({ value: String(l.id), label: `${l.numero_lote}${l.produto ? `(${l.produto.nome})` : ''}` }))] });
+                  return (
+                    <Select.Root collection={_col3} value={[String((filtroLoteId) ?? '')]} onValueChange={(details) => setFiltroLoteId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
+                          <Select.ValueText placeholder="Todos os Lotes" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col3.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
             </Box>
 
@@ -452,16 +473,7 @@ export default function InventarioPage() {
               borderColor="border.subtle"
               bg="bg.subtle"
             >
-              <chakra.input
-                type="checkbox"
-                id="apenasPositivos"
-                checked={filtroApenasPositivos}
-                onChange={(e) => setFiltroApenasPositivos(e.target.checked)}
-                w="4"
-                h="4"
-                accentColor="blue.600"
-                cursor="pointer"
-              />
+              <Checkbox.Root ids={{ hiddenInput: 'apenasPositivos' }} colorPalette="brand" size="sm" checked={Boolean(filtroApenasPositivos)} onCheckedChange={(details) => setFiltroApenasPositivos(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
               <chakra.label
                 htmlFor="apenasPositivos"
                 fontSize="xs"

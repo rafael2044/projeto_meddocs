@@ -13,12 +13,14 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { movimentacaoService } from '@/services/movimentacaoService';
 import { setorService } from '@/services/setorService';
@@ -493,29 +495,34 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                         >
                           <Icon icon="lucide:building-2" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={filtroSetorId}
-                            onChange={(e) => setFiltroSetorId(e.target.value)}
-                            pl={10}
-                            pr={8}
-                            py={2}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value="">Todos os setores</option>
-                            {setores.map(s => (
-                              <option key={s.id} value={s.id}>
-                                {s.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col1 = createListCollection({ items: [{ value: '', label: "Todos os setores" }, ...setores.map((s) => ({ value: String(s.id), label: String(s.nome) }))] });
+                          return (
+                            <Select.Root collection={_col1} value={[String((filtroSetorId) ?? '')]} onValueChange={(details) => setFiltroSetorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder="Todos os setores" truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                     <HStack gap={2} align="flex-end">

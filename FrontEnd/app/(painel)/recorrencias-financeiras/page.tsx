@@ -13,12 +13,15 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Table,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -225,15 +228,7 @@ export default function RecorrenciasFinanceirasPage() {
                 fontWeight="semibold"
                 color="fg.secondary"
               >
-                <chakra.input
-                  type="checkbox"
-                  checked={reativarCanceladas}
-                  onChange={(e) => setReativarCanceladas(e.target.checked)}
-                  w={4}
-                  h={4}
-                  cursor="pointer"
-                  accentColor="blue"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(reativarCanceladas)} onCheckedChange={(details) => setReativarCanceladas(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 Reativar canceladas
               </chakra.label>
 
@@ -362,23 +357,34 @@ export default function RecorrenciasFinanceirasPage() {
                 <Text as="span" mb={1.5} display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                   Status
                 </Text>
-                <NativeSelect.Root>
-                  <NativeSelect.Field
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    fontSize="sm"
-                    fontWeight="medium"
-                    cursor="pointer"
-                  >
-                    <option value="">Todos os status</option>
-                    <option value="true">Ativas</option>
-                    <option value="false">Pausadas</option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos os status" }, { value: "true", label: "Ativas" }, { value: "false", label: "Pausadas" }] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((status) ?? '')]} onValueChange={(details) => setStatus((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" fontWeight="medium" cursor="pointer">
+                          <Select.ValueText placeholder="Todos os status" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </chakra.label>
 
               <Button
@@ -910,73 +916,99 @@ function RecorrenciaModal({
                 </Field>
 
                 <Field label="Tipo de beneficiário *">
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={tipo}
-                      onChange={(e) => setTipo(e.target.value as TipoBeneficiario)}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      fontSize="sm"
-                      fontWeight="medium"
-                    >
-                      <option value="FORNECEDOR">Fornecedor</option>
-                      <option value="PROFISSIONAL">Profissional</option>
-                      <option value="FUNCIONARIO">Funcionário</option>
-                      <option value="ORGAO_PUBLICO">Órgão público</option>
-                      <option value="OUTRO">Outro</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [{ value: "FORNECEDOR", label: "Fornecedor" }, { value: "PROFISSIONAL", label: "Profissional" }, { value: "FUNCIONARIO", label: "Funcionário" }, { value: "ORGAO_PUBLICO", label: "Órgão público" }, { value: "OUTRO", label: "Outro" }] });
+                    return (
+                      <Select.Root collection={_col2} value={String((tipo) ?? '') !== '' ? [String(tipo)] : []} onValueChange={(details) => setTipo((details.value[0] ?? '') as TipoBeneficiario)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Field>
 
                 {tipo === 'FORNECEDOR' && (
                   <Field label="Fornecedor *">
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        aria-required="true"
-                        name="fornecedor_id"
-                        defaultValue={recorrencia?.fornecedor_id || ''}
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        fontSize="sm"
-                        fontWeight="medium"
-                      >
-                        <option value="">Selecione...</option>
-                        {fornecedores.map((x) => (
-                          <option key={x.id} value={x.id}>
-                            {x.razao_social}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...fornecedores.map((x) => ({ value: String(x.id), label: String(x.razao_social) }))] });
+                      return (
+                        <Select.Root collection={_col3} name="fornecedor_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                              <Select.ValueText placeholder="Selecione..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col3.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Field>
                 )}
 
                 {tipo === 'PROFISSIONAL' && (
                   <Field label="Profissional *">
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        aria-required="true"
-                        name="profissional_id"
-                        defaultValue={recorrencia?.profissional_id || ''}
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        fontSize="sm"
-                        fontWeight="medium"
-                      >
-                        <option value="">Selecione...</option>
-                        {profissionais.map((x) => (
-                          <option key={x.id} value={x.id}>
-                            {x.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...profissionais.map((x) => ({ value: String(x.id), label: String(x.nome) }))] });
+                      return (
+                        <Select.Root collection={_col4} name="profissional_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                              <Select.ValueText placeholder="Selecione..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col4.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Field>
                 )}
 
@@ -1002,25 +1034,34 @@ function RecorrenciaModal({
                           </chakra.button>
                         </Can>
                       </Flex>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field
-                          value={beneficiarioId}
-                          onChange={(e) => setBeneficiarioId(e.target.value)}
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          fontSize="sm"
-                          fontWeight="medium"
-                        >
-                          <option value="">Despesa avulsa</option>
-                          {beneficiariosDoTipo.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.nome}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col5 = createListCollection({ items: [{ value: '', label: "Despesa avulsa" }, ...beneficiariosDoTipo.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                        return (
+                          <Select.Root collection={_col5} value={[String((beneficiarioId) ?? '')]} onValueChange={(details) => setBeneficiarioId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                                <Select.ValueText placeholder="Despesa avulsa" truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col5.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Field>
                     <Box />
                     <Field label="Nome do beneficiário *">
@@ -1044,49 +1085,65 @@ function RecorrenciaModal({
                 )}
 
                 <Field label="Categoria *">
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      aria-required="true"
-                      name="categoria_id"
-                      defaultValue={recorrencia?.categoria_id || ''}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      fontSize="sm"
-                      fontWeight="medium"
-                    >
-                      <option value="">Selecione...</option>
-                      {aux.categorias.map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col6 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.categorias.map((x) => ({ value: String(x.id), label: String(x.nome) }))] });
+                    return (
+                      <Select.Root collection={_col6} name="categoria_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col6.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Field>
 
                 <Field label="Centro de custo *">
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      aria-required="true"
-                      name="centro_custo_id"
-                      defaultValue={recorrencia?.centro_custo_id || ''}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      fontSize="sm"
-                      fontWeight="medium"
-                    >
-                      <option value="">Selecione...</option>
-                      {aux.centros_custo.map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col7 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.centros_custo.map((x) => ({ value: String(x.id), label: String(x.nome) }))] });
+                    return (
+                      <Select.Root collection={_col7} name="centro_custo_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="medium">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col7.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Field>
 
                 <Field label="Valor por competência *">
@@ -1157,15 +1214,7 @@ function RecorrenciaModal({
                     bg={{ base: 'amber.50', _dark: 'amber.950/30' }}
                     p={4}
                   >
-                    <chakra.input
-                      name="reativar_canceladas_automaticamente"
-                      type="checkbox"
-                      defaultChecked={recorrencia?.reativar_canceladas_automaticamente || false}
-                      mt={0.5}
-                      w={4}
-                      h={4}
-                      accentColor="orange"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" defaultChecked={Boolean(recorrencia?.reativar_canceladas_automaticamente || false)} name="reativar_canceladas_automaticamente" mt={0.5}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Box>
                       <Text as="b" display="block" fontSize="xs" fontWeight="bold" color={{ base: 'amber.800', _dark: 'amber.300' }}>
                         Reativar automaticamente lançamentos cancelados

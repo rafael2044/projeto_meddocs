@@ -14,6 +14,7 @@ import {
   Text,
   VStack,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 import { usuarioService } from '@/services/usuarioService';
 import { permissaoService } from '@/services/permissaoService';
@@ -729,19 +730,7 @@ export function UsuarioPermissoesModal({
                                     cursor={isInherited ? 'not-allowed' : 'pointer'}
                                   >
                                     <Flex align="flex-start" gap={3} minW={0}>
-                                      <chakra.input
-                                        type="checkbox"
-                                        disabled={isInherited}
-                                        checked={isInherited || isDirect}
-                                        onChange={() => handleCheckboxChange(perm.id)}
-                                        w={4}
-                                        h={4}
-                                        mt={0.5}
-                                        accentColor="var(--chakra-colors-brand-600)"
-                                        cursor={isInherited ? 'not-allowed' : 'pointer'}
-                                        opacity={isInherited ? 0.5 : 1}
-                                        flexShrink={0}
-                                      />
+                                      <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isInherited || isDirect)} disabled={isInherited} onCheckedChange={() => handleCheckboxChange(perm.id)} mt={0.5} flexShrink={0}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                                       <Flex direction="column" minW={0}>
                                         <Text
                                           as="span"

@@ -19,7 +19,6 @@ import {
   GridItem,
   Heading,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
@@ -27,6 +26,11 @@ import {
   Textarea,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  RadioGroup,
+  Checkbox,
 } from '@chakra-ui/react';
 
 interface MedicacaoFormModalProps {
@@ -416,25 +420,34 @@ export function MedicacaoFormModal({
                       fontSize="sm"
                       color="fg.primary"
                     />
-                    <NativeSelect.Root flex={1}>
-                      <NativeSelect.Field
-                        value={doseUnidade}
-                        onChange={(e) => setDoseUnidade(e.target.value)}
-                        bg="bg.surface"
-                        borderColor="border.subtle"
-                        rounded="xl"
-                        fontSize="sm"
-                        color="fg.primary"
-                      >
-                        <option value="">Selecione...</option>
-                        {tiposDosagem.map((u) => (
-                          <option key={u.id} value={u.nome}>
-                            {u.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...tiposDosagem.map((u) => ({ value: String(u.nome), label: String(u.nome) }))] });
+                      return (
+                        <Select.Root collection={_col1} value={[String((doseUnidade) ?? '')]} onValueChange={(details) => setDoseUnidade((details.value[0] ?? ''))} flex={1} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                              <Select.ValueText placeholder="Selecione..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Flex>
                 </Box>
 
@@ -448,25 +461,34 @@ export function MedicacaoFormModal({
                   >
                     Via de Administração
                   </chakra.label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={via}
-                      onChange={(e) => setVia(e.target.value)}
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      fontSize="sm"
-                      color="fg.primary"
-                    >
-                      <option value="">Selecione...</option>
-                      {viasAdministracao.map((v) => (
-                        <option key={v.id} value={v.nome}>
-                          {v.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...viasAdministracao.map((v) => ({ value: String(v.nome), label: String(v.nome) }))] });
+                    return (
+                      <Select.Root collection={_col2} value={[String((via) ?? '')]} onValueChange={(details) => setVia((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </SimpleGrid>
             </Stack>
@@ -555,15 +577,7 @@ export function MedicacaoFormModal({
                       : 'border.subtle'
                   }
                 >
-                  <chakra.input
-                    type="radio"
-                    name="freq"
-                    checked={frequenciaTipo === 'DE'}
-                    onChange={() => setFrequenciaTipo('DE')}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'DE' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('DE')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                   <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                     De
                   </Text>
@@ -610,15 +624,7 @@ export function MedicacaoFormModal({
                       : 'border.subtle'
                   }
                 >
-                  <chakra.input
-                    type="radio"
-                    name="freq"
-                    checked={frequenciaTipo === 'VEZES'}
-                    onChange={() => setFrequenciaTipo('VEZES')}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'VEZES' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('VEZES')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                   <Input
                     type="text"
                     size="xs"
@@ -658,15 +664,7 @@ export function MedicacaoFormModal({
                       : 'border.subtle'
                   }
                 >
-                  <chakra.input
-                    type="radio"
-                    name="freq"
-                    checked={frequenciaTipo === 'AS'}
-                    onChange={() => setFrequenciaTipo('AS')}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'AS' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('AS')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                   <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                     Às
                   </Text>
@@ -712,15 +710,7 @@ export function MedicacaoFormModal({
                       : 'border.subtle'
                   }
                 >
-                  <chakra.input
-                    type="radio"
-                    name="freq"
-                    checked={frequenciaTipo === 'CONTINUA'}
-                    onChange={() => setFrequenciaTipo('CONTINUA')}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'CONTINUA' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('CONTINUA')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                   <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                     Contínua
                   </Text>
@@ -745,14 +735,7 @@ export function MedicacaoFormModal({
               color={{ base: 'amber.900', _dark: 'amber.200' }}
               cursor="pointer"
             >
-              <chakra.input
-                type="checkbox"
-                required
-                checked={receituarioConfirmado}
-                onChange={(event) => setReceituarioConfirmado(event.target.checked)}
-                mt={0.5}
-                accentColor="var(--chakra-colors-blue-600)"
-              />
+              <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(receituarioConfirmado)} onCheckedChange={(details) => setReceituarioConfirmado(Boolean(details.checked))} mt={0.5}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
               Confirmo a emissão do receituário de controle especial para este medicamento.
             </chakra.label>
           )}
@@ -789,17 +772,10 @@ export function MedicacaoFormModal({
                   color="fg.secondary"
                   cursor="pointer"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={usarDiluicao}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                    onChange={(e) => {
-                      setUsarDiluicao(e.target.checked);
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(usarDiluicao)} onCheckedChange={(details) => {
+                      setUsarDiluicao(Boolean(details.checked));
                       setErroDiluicao('');
-                    }}
-                  />
+                    }}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Diluição
                 </chakra.label>
 
@@ -853,26 +829,34 @@ export function MedicacaoFormModal({
                       </chakra.label>
                       <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                         Unidade de dosagem *
-                        <NativeSelect.Root disabled={!diluente} mt={1.5}>
-                          <NativeSelect.Field
-                            aria-required="true"
-                            value={dosagemDiluenteId}
-                            onChange={(e) => setDosagemDiluenteId(e.target.value)}
-                            bg="bg.surface"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                            fontSize="sm"
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione</option>
-                            {dosagensDiluente.map((item) => (
-                              <option key={item.id} value={item.tipo_dosagem_id}>
-                                {item.tipo_dosagem?.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col3 = createListCollection({ items: [{ value: '', label: "Selecione" }, ...dosagensDiluente.map((item) => ({ value: String(item.tipo_dosagem_id), label: String(item.tipo_dosagem?.nome) }))] });
+                          return (
+                            <Select.Root collection={_col3} value={[String((dosagemDiluenteId) ?? '')]} onValueChange={(details) => setDosagemDiluenteId((details.value[0] ?? ''))} disabled={!diluente} mt={1.5} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione" truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col3.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </chakra.label>
                     </SimpleGrid>
 
@@ -925,14 +909,7 @@ export function MedicacaoFormModal({
                   color="fg.secondary"
                   cursor="pointer"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={mostrarReconstituicao}
-                    onChange={(e) => setMostrarReconstituicao(e.target.checked)}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(mostrarReconstituicao)} onCheckedChange={(details) => setMostrarReconstituicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Reconstituição
                 </chakra.label>
                 {mostrarReconstituicao && (

@@ -10,10 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -228,26 +231,34 @@ export function ItemBalancoFormModal({
                     *
                   </Text>
                 </chakra.label>
-                <NativeSelect.Root size="md">
-                  <NativeSelect.Field
-                    aria-required="true"
-                    value={classificacao}
-                    onChange={(e) => setClassificacao(e.target.value as ClassificacaoBalanco | '')}
-                    rounded="xl"
-                    bg="bg.subtle"
-                    borderColor="border.subtle"
-                    color="fg.primary"
-                    fontSize="sm"
-                  >
-                    <option value="">Selecione</option>
-                    {Object.entries(CLASSIFICACOES_BALANCO).map(([valor, rotulo]) => (
-                      <option key={valor} value={valor}>
-                        {rotulo}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Selecione" }, ...Object.entries(CLASSIFICACOES_BALANCO).map(([valor, rotulo]) => ({ value: String(valor), label: String(rotulo) }))] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((classificacao) ?? '')]} onValueChange={(details) => setClassificacao((details.value[0] ?? '') as ClassificacaoBalanco | '')} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary" fontSize="sm">
+                          <Select.ValueText placeholder="Selecione" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
 
               <chakra.label
@@ -264,15 +275,7 @@ export function ItemBalancoFormModal({
                 color="fg.secondary"
                 cursor="pointer"
               >
-                <chakra.input
-                  type="checkbox"
-                  role="switch"
-                  checked={ativo}
-                  onChange={(e) => setAtivo(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="var(--chakra-colors-blue-600)"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 <Text as="span">Item ativo</Text>
               </chakra.label>
             </Stack>

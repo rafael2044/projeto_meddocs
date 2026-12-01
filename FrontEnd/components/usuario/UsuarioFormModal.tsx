@@ -9,12 +9,15 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -568,38 +571,38 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                     >
                       <Icon icon="lucide:shield" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root disabled={carregandoRoles} w="full">
-                      <NativeSelect.Field
-                        value={formData.role_id}
-                        onChange={(e) => setFormData({ ...formData, role_id: e.target.value })}
-                        pl={10}
-                        pr={8}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{
+                    {(() => {
+                      const _col1 = createListCollection({ items: [...rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) }))] });
+                      return (
+                        <Select.Root collection={_col1} value={String((formData.role_id) ?? '') !== '' ? [String(formData.role_id)] : []} onValueChange={(details) => setFormData({ ...formData, role_id: (details.value[0] ?? '') })} disabled={carregandoRoles} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{
                           borderColor: 'blue.500',
                           boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           outline: 'none',
-                        }}
-                        _disabled={{ opacity: 0.6 }}
-                      >
-                        <option value="" disabled>
-                          {carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...'}
-                        </option>
-                        {rolesDisponiveis.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                        }} _disabled={{ opacity: 0.6 }}>
+                              <Select.ValueText placeholder={String(carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...')} truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
               </SimpleGrid>
@@ -639,16 +642,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                 </HStack>
 
                 <chakra.label display="inline-flex" alignItems="center" gap={2} cursor="pointer">
-                  <chakra.input
-                    type="checkbox"
-                    id="vincular-profissional-checkbox"
-                    checked={vincularProfissional}
-                    onChange={(e) => setVincularProfissional(e.target.checked)}
-                    w={4}
-                    h={4}
-                    accentColor="var(--chakra-colors-brand-600)"
-                    cursor="pointer"
-                  />
+                  <Checkbox.Root ids={{ hiddenInput: 'vincular-profissional-checkbox' }} colorPalette="brand" size="sm" as="span" checked={Boolean(vincularProfissional)} onCheckedChange={(details) => setVincularProfissional(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                     Vincular
                   </Text>
@@ -672,36 +666,42 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                   {!profissionalEncontrado ? (
                     <>
                       <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5}>
-                        <NativeSelect.Root w={{ base: 'full', sm: '9rem' }} flexShrink={0}>
-                          <NativeSelect.Field
-                            value={tipoBusca}
-                            onChange={(e) => {
-                              setTipoBusca(e.target.value === 'nome' ? 'nome' : 'cpf');
+                        {(() => {
+                          const _col2 = createListCollection({ items: [{ value: "cpf", label: "Por CPF" }, { value: "nome", label: "Por Nome" }] });
+                          return (
+                            <Select.Root collection={_col2} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
+                              setTipoBusca((details.value[0] ?? '') === 'nome' ? 'nome' : 'cpf');
                               setCpfBusca('');
                               setResultadosBusca([]);
-                            }}
-                            px={3.5}
-                            py={2.5}
-                            h="auto"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                            color="fg.primary"
-                            bg="bg.surface"
-                            fontWeight="medium"
-                            fontSize="xs"
-                            cursor="pointer"
-                            _focus={{
+                            }} w={{ base: 'full', sm: '9rem' }} flexShrink={0} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger px={3.5} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" color="fg.primary" bg="bg.surface" fontWeight="medium" fontSize="xs" cursor="pointer" _focus={{
                               borderColor: 'blue.500',
                               boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                               outline: 'none',
-                            }}
-                          >
-                            <option value="cpf">Por CPF</option>
-                            <option value="nome">Por Nome</option>
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                            }}>
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col2.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
 
                         <Flex flex={1} gap={2}>
                           <Input
@@ -912,16 +912,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                 </Box>
               </Flex>
 
-              <chakra.input
-                type="checkbox"
-                id="ativo-checkbox"
-                checked={formData.ativo}
-                onChange={(e) => setFormData({ ...formData, ativo: e.target.checked })}
-                w={5}
-                h={5}
-                accentColor="var(--chakra-colors-brand-600)"
-                cursor="pointer"
-              />
+              <Checkbox.Root ids={{ hiddenInput: 'ativo-checkbox' }} colorPalette="brand" size="sm" checked={Boolean(formData.ativo)} onCheckedChange={(details) => setFormData({ ...formData, ativo: Boolean(details.checked) })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
             </Flex>
           </chakra.form>
         </VStack>

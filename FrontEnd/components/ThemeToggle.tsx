@@ -7,9 +7,10 @@ import { Icon } from '@iconify/react';
 
 interface ThemeToggleProps {
   isExpanded: boolean;
+  onBrandBg?: boolean;
 }
 
-export function ThemeToggle({ isExpanded }: ThemeToggleProps) {
+export function ThemeToggle({ isExpanded, onBrandBg = false }: ThemeToggleProps) {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -44,13 +45,13 @@ export function ThemeToggle({ isExpanded }: ThemeToggleProps) {
       rounded="xl"
       fontWeight="medium"
       fontSize="sm"
-      color={{ base: '#64748b', _dark: '#94a3b8' }}
-      _hover={{
-        color: { base: '#0f172a', _dark: 'white' },
-        bg: { base: '#f1f5f9', _dark: 'rgba(30, 41, 59, 0.8)' },
-      }}
-      _active={{ transform: 'scale(0.95)' }}
-      transition="all 0.2s"
+      color={onBrandBg ? 'whiteAlpha.900' : 'fg.secondary'}
+      _hover={
+        onBrandBg
+          ? { color: 'white', bg: 'whiteAlpha.200' }
+          : { color: 'fg.primary', bg: 'bg.subtle' }
+      }
+      transition="background-color 0.15s, color 0.15s"
     >
       <Flex position="relative" align="center" justify="center" w={5} h={5} flexShrink={0} overflow="hidden">
         <Box

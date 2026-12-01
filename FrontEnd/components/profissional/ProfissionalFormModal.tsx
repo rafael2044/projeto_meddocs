@@ -11,12 +11,15 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -132,6 +135,7 @@ export function ProfissionalFormModal({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    if (!name) return;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -557,29 +561,34 @@ export function ProfissionalFormModal({
                           >
                             <Icon icon="lucide:building-2" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="conselho_id"
-                              value={formData.conselho_id}
-                              onChange={handleChange}
-                              aria-required="true"
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value="">Selecione...</option>
-                              {conselhos.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.sigla} - {c.nome}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...conselhos.map((c) => ({ value: String(c.id), label: `${c.sigla}- ${c.nome}` }))] });
+                            return (
+                              <Select.Root collection={_col1} value={[String((formData.conselho_id) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "conselho_id" }, currentTarget: { value: details.value[0] ?? '', name: "conselho_id" } } as never)} name="conselho_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -630,24 +639,34 @@ export function ProfissionalFormModal({
                           >
                             <Icon icon="lucide:stethoscope" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="tipo_de_profissional"
-                              value={formData.tipo_de_profissional}
-                              onChange={handleChange}
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value={TipoProfissional.MEDICO}>Médico</option>
-                              <option value={TipoProfissional.NAO_MEDICO}>Não Médico</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col2 = createListCollection({ items: [{ value: String(TipoProfissional.MEDICO), label: "Médico" }, { value: String(TipoProfissional.NAO_MEDICO), label: "Não Médico" }] });
+                            return (
+                              <Select.Root collection={_col2} value={String((formData.tipo_de_profissional) ?? '') !== '' ? [String(formData.tipo_de_profissional)] : []} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "tipo_de_profissional" }, currentTarget: { value: details.value[0] ?? '', name: "tipo_de_profissional" } } as never)} name="tipo_de_profissional" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col2.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -668,24 +687,34 @@ export function ProfissionalFormModal({
                           >
                             <Icon icon="lucide:graduation-cap" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="nivel_profissional"
-                              value={formData.nivel_profissional}
-                              onChange={handleChange}
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value={NivelProfissional.SUPERIOR}>Nível Superior</option>
-                              <option value={NivelProfissional.TECNICO}>Nível Técnico</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col3 = createListCollection({ items: [{ value: String(NivelProfissional.SUPERIOR), label: "Nível Superior" }, { value: String(NivelProfissional.TECNICO), label: "Nível Técnico" }] });
+                            return (
+                              <Select.Root collection={_col3} value={String((formData.nivel_profissional) ?? '') !== '' ? [String(formData.nivel_profissional)] : []} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "nivel_profissional" }, currentTarget: { value: details.value[0] ?? '', name: "nivel_profissional" } } as never)} name="nivel_profissional" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col3.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
                     </SimpleGrid>
@@ -794,14 +823,7 @@ export function ProfissionalFormModal({
                                     : { bg: { base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' } }
                                 }
                               >
-                                <chakra.input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => handleCheckboxChange(esp.id)}
-                                  w={4}
-                                  h={4}
-                                  accentColor="var(--chakra-colors-blue-600)"
-                                />
+                                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(checked)} onCheckedChange={() => handleCheckboxChange(esp.id)}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                                 <Text as="span" fontSize="xs" truncate>
                                   {esp.nome}
                                 </Text>
@@ -855,14 +877,7 @@ export function ProfissionalFormModal({
                             cursor="pointer"
                             flexShrink={0}
                           >
-                            <chakra.input
-                              type="checkbox"
-                              checked={criarUsuario}
-                              onChange={(e) => setCriarUsuario(e.target.checked)}
-                              w={4}
-                              h={4}
-                              accentColor="var(--chakra-colors-blue-600)"
-                            />
+                            <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(criarUsuario)} onCheckedChange={(details) => setCriarUsuario(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                             <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                               Criar usuário
                             </Text>
@@ -907,28 +922,34 @@ export function ProfissionalFormModal({
                                   >
                                     <Icon icon="lucide:shield" width={16} height={16} />
                                   </Box>
-                                  <NativeSelect.Root>
-                                    <NativeSelect.Field
-                                      value={roleUsuario}
-                                      onChange={(e) => setRoleUsuario(e.target.value)}
-                                      aria-required={criarUsuario ? 'true' : undefined}
-                                      pl={10}
-                                      pr={8}
-                                      rounded="xl"
-                                      borderColor="border.subtle"
-                                      bg="bg.surface"
-                                      color="fg.primary"
-                                      fontSize="sm"
-                                    >
-                                      <option value="">Selecione...</option>
-                                      {rolesDisponiveis.map((r) => (
-                                        <option key={r.id} value={r.id}>
-                                          {r.nome}
-                                        </option>
-                                      ))}
-                                    </NativeSelect.Field>
-                                    <NativeSelect.Indicator />
-                                  </NativeSelect.Root>
+                                  {(() => {
+                                    const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) }))] });
+                                    return (
+                                      <Select.Root collection={_col4} value={[String((roleUsuario) ?? '')]} onValueChange={(details) => setRoleUsuario((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                        <Select.HiddenSelect />
+                                        <Select.Control>
+                                          <Select.Trigger aria-required={criarUsuario ? 'true' : undefined} pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                            <Select.ValueText placeholder="Selecione..." truncate />
+                                          </Select.Trigger>
+                                          <Select.IndicatorGroup>
+                                            <Select.Indicator />
+                                          </Select.IndicatorGroup>
+                                        </Select.Control>
+                                        <Portal>
+                                          <Select.Positioner zIndex={2000}>
+                                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                              {_col4.items.map((item) => (
+                                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                                </Select.Item>
+                                              ))}
+                                            </Select.Content>
+                                          </Select.Positioner>
+                                        </Portal>
+                                      </Select.Root>
+                                    );
+                                  })()}
                                 </Box>
                               </Box>
 

@@ -10,11 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { pacienteService } from '@/services/pacienteService';
@@ -260,34 +262,38 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                       >
                         <Icon icon="lucide:filter" width={16} height={16} />
                       </Flex>
-                      <NativeSelect.Root w="full" disabled={buscandoPaciente}>
-                        <NativeSelect.Field
-                          value={tipoBusca}
-                          onChange={(e) => {
-                            setTipoBusca(e.target.value as any);
+                      {(() => {
+                        const _col1 = createListCollection({ items: [{ value: "cpf", label: "CPF" }, { value: "nome", label: "Nome" }] });
+                        return (
+                          <Select.Root collection={_col1} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
+                            setTipoBusca((details.value[0] ?? '') as any);
                             setTermoBusca('');
                             setResultadosBusca([]);
-                          }}
-                          w="full"
-                          pl={10}
-                          pr={8}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          cursor="pointer"
-                          _disabled={{ opacity: 0.6 }}
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                        >
-                          <option value="cpf">CPF</option>
-                          <option value="nome">Nome</option>
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator color="fg.muted" />
-                      </NativeSelect.Root>
+                          }} disabled={buscandoPaciente} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger w="full" pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _disabled={{ opacity: 0.6 }} _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator color="fg.muted" />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col1.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
 
                     <HStack flex="1" gap={2}>
@@ -564,39 +570,37 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                           >
                             <Icon icon="lucide:package" width={16} height={16} />
                           </Flex>
-                          <NativeSelect.Root w="full">
-                            <NativeSelect.Field
-                              aria-required="true"
-                              value={pacoteId}
-                              onChange={(e) => {
-                                setPacoteId(e.target.value === '' ? '' : Number(e.target.value));
+                          {(() => {
+                            const _col2 = createListCollection({ items: [...pacotes.map((pacote) => ({ value: String(pacote.id), label: `${pacote.nome}- ${pacote.quant_sessoes}Sessões` }))] });
+                            return (
+                              <Select.Root collection={_col2} value={String((pacoteId) ?? '') !== '' ? [String(pacoteId)] : []} onValueChange={(details) => {
+                                setPacoteId((details.value[0] ?? '') === '' ? '' : Number((details.value[0] ?? '')));
                                 setDesconto('');
-                              }}
-                              w="full"
-                              pl={10}
-                              pr={8}
-                              py={2.5}
-                              h="auto"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              cursor="pointer"
-                              _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                            >
-                              <option value="" disabled>
-                                Escolha no catálogo...
-                              </option>
-                              {pacotes.map((pacote) => (
-                                <option key={pacote.id} value={pacote.id}>
-                                  {pacote.nome} - {pacote.quant_sessoes} Sessões
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator color="fg.muted" />
-                          </NativeSelect.Root>
+                              }} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger aria-required="true" w="full" pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
+                                    <Select.ValueText placeholder="Escolha no catálogo..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator color="fg.muted" />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col2.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 

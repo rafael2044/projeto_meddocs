@@ -12,11 +12,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { EspelhoMovimentacaoModal } from '@/components/movimentacao_estoque/EspelhoMovimentacaoModal';
 import { InfoModal } from '@/components/InfoModal';
@@ -859,32 +861,37 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
                           <Icon icon="lucide:warehouse" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={estoqueOrigemId}
-                            onChange={(e) => {
-                              setEstoqueOrigemId(e.target.value);
+                        {(() => {
+                          const _col1 = createListCollection({ items: [{ value: '', label: "Selecione a origem..." }, ...estoques.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
+                          return (
+                            <Select.Root collection={_col1} value={[String((estoqueOrigemId) ?? '')]} onValueChange={(details) => {
+                              setEstoqueOrigemId((details.value[0] ?? ''));
                               setProdutoId('');
-                            }}
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione a origem...</option>
-                            {estoques.map(e => (
-                              <option key={e.id} value={e.id}>
-                                {e.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                            }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione a origem..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                   )}
@@ -916,29 +923,34 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
                           <Icon icon="lucide:warehouse" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={estoqueDestinoId}
-                            onChange={(e) => setEstoqueDestinoId(e.target.value)}
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione o destino...</option>
-                            {estoques.map(e => (
-                              <option key={e.id} value={e.id}>
-                                {e.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col2 = createListCollection({ items: [{ value: '', label: "Selecione o destino..." }, ...estoques.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
+                          return (
+                            <Select.Root collection={_col2} value={[String((estoqueDestinoId) ?? '')]} onValueChange={(details) => setEstoqueDestinoId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione o destino..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col2.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                   )}
@@ -997,29 +1009,34 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
                             <Icon icon="lucide:truck" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root size="sm">
-                            <NativeSelect.Field
-                              value={fornecedorId}
-                              onChange={(e) => setFornecedorId(e.target.value)}
-                              pl={10}
-                              pr={8}
-                              py={2.5}
-                              h="auto"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value="">Selecione...</option>
-                              {fornecedores.map(f => (
-                                <option key={f.id} value={f.id}>
-                                  {f.razao_social}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...fornecedores.map((f) => ({ value: String(f.id), label: String(f.razao_social) }))] });
+                            return (
+                              <Select.Root collection={_col3} value={[String((fornecedorId) ?? '')]} onValueChange={(details) => setFornecedorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col3.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -1050,35 +1067,40 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
                               <Icon icon="lucide:receipt" width={16} height={16} />
                             </Box>
-                            <NativeSelect.Root size="sm">
-                              <NativeSelect.Field
-                                value={notaFiscalId}
-                                onChange={(e) => {
-                                  const value = e.target.value;
+                            {(() => {
+                              const _col4 = createListCollection({ items: [{ value: '', label: "Sem nota fiscal vinculada" }, ...notasFiscais.map((n) => ({ value: String(n.id), label: `NF ${n.numero}— ${n.emitente_nome}` }))] });
+                              return (
+                                <Select.Root collection={_col4} value={[String((notaFiscalId) ?? '')]} onValueChange={(details) => {
+                                  const value = (details.value[0] ?? '');
                                   setNotaFiscalId(value);
                                   const nota = notasFiscais.find(n => n.id === Number(value));
                                   setNumeroNotaFiscal(nota?.numero || '');
                                   if (nota?.fornecedor_id) setFornecedorId(nota.fornecedor_id);
-                                }}
-                                pl={10}
-                                pr={8}
-                                py={2.5}
-                                h="auto"
-                                fontSize="sm"
-                                rounded="xl"
-                                borderColor="border.subtle"
-                                bg="bg.surface"
-                                color="fg.primary"
-                              >
-                                <option value="">Sem nota fiscal vinculada</option>
-                                {notasFiscais.map(n => (
-                                  <option key={n.id} value={n.id}>
-                                    NF {n.numero} — {n.emitente_nome}
-                                  </option>
-                                ))}
-                              </NativeSelect.Field>
-                              <NativeSelect.Indicator />
-                            </NativeSelect.Root>
+                                }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                  <Select.HiddenSelect />
+                                  <Select.Control>
+                                    <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                      <Select.ValueText placeholder="Sem nota fiscal vinculada" truncate />
+                                    </Select.Trigger>
+                                    <Select.IndicatorGroup>
+                                      <Select.Indicator />
+                                    </Select.IndicatorGroup>
+                                  </Select.Control>
+                                  <Portal>
+                                    <Select.Positioner zIndex={2000}>
+                                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                        {_col4.items.map((item) => (
+                                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                            <Select.ItemText>{item.label}</Select.ItemText>
+                                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          </Select.Item>
+                                        ))}
+                                      </Select.Content>
+                                    </Select.Positioner>
+                                  </Portal>
+                                </Select.Root>
+                              );
+                            })()}
                           </Box>
                         </Box>
                       ) : (
@@ -1139,29 +1161,34 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
                           <Icon icon="lucide:building-2" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={setorId}
-                            onChange={(e) => setSetorId(e.target.value)}
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione...</option>
-                            {setores.map(s => (
-                              <option key={s.id} value={s.id}>
-                                {s.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col5 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...setores.map((s) => ({ value: String(s.id), label: String(s.nome) }))] });
+                          return (
+                            <Select.Root collection={_col5} value={[String((setorId) ?? '')]} onValueChange={(details) => setSetorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col5.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                   )}
@@ -1305,28 +1332,34 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                           Unidade da Dosagem <Text as="span" color="rose.500">*</Text>
                         </chakra.label>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={tipoDosagemId}
-                            onChange={(e) => setTipoDosagemId(e.target.value)}
-                            px={3.5}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                            bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }}
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione...</option>
-                            {produtoSelecionado.dosagens.map((d: any) => (
-                              <option key={d.id} value={d.tipo_dosagem_id}>
-                                {d.tipo_dosagem?.nome} (Fator: {d.fator_conversao})
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col6 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...produtoSelecionado.dosagens.map((d: any) => ({ value: String(d.tipo_dosagem_id), label: `${d.tipo_dosagem?.nome}(Fator: ${d.fator_conversao})` }))] });
+                          return (
+                            <Select.Root collection={_col6} value={[String((tipoDosagemId) ?? '')]} onValueChange={(details) => setTipoDosagemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'blue.200', _dark: 'blue.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col6.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Grid>
                   )}
@@ -1396,39 +1429,38 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                       <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'amber.800', _dark: 'amber.400' }} mb={1.5}>
                         Lote de Origem {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                       </chakra.label>
-                      <NativeSelect.Root size="sm" disabled={loadingLotes || !produtoId}>
-                        <NativeSelect.Field
-                          value={loteId}
-                          onChange={(e) => handleLoteChange(e.target.value)}
-                          px={3}
-                          py={2}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor={{ base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }}
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value="">{loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...'}</option>
-                          {lotesDisponiveis.map((l: any) => {
-                            const dataVal = l.data_validade || l.lote?.data_validade;
-                            const saldoExib = obterSaldoDisponivelLote(l, produtoSelecionado);
-                            const unidadeSaldo = ehTransferencia
+                      {(() => {
+                        const _col7 = createListCollection({ items: [{ value: '', label: String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...') }, ...lotesDisponiveis.map((l: any) => { const dataVal = l.data_validade || l.lote?.data_validade; const saldoExib = obterSaldoDisponivelLote(l, produtoSelecionado); const unidadeSaldo = ehTransferencia
                               ? (unidadeTransferencia === 'ARMAZENAMENTO'
                                 ? (produtoSelecionado?.unidade?.sigla || 'UN')
                                 : (produtoSelecionado?.unidade_dispensacao?.sigla || produtoSelecionado?.unidade?.sigla || 'UN'))
-                              : (produtoSelecionado?.unidade?.sigla || 'UN');
-                            return (
-                              <option key={l.lote_id ?? 0} value={l.lote_id ?? 0}>
-                                LOTE: {l.numero_lote || l.lote?.numero_lote}
-                                {dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}
-                                {' '}(Saldo: {Number(saldoExib).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} {unidadeSaldo})
-                              </option>
-                            );
-                          })}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                              : (produtoSelecionado?.unidade?.sigla || 'UN'); return { value: String(l.lote_id ?? 0), label: `LOTE: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${Number(saldoExib).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidadeSaldo})` }; })] });
+                        return (
+                          <Select.Root collection={_col7} value={[String((loteId) ?? '')]} onValueChange={(details) => handleLoteChange((details.value[0] ?? ''))} disabled={loadingLotes || !produtoId} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger px={3} py={2} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }} bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder={String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...')} truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col7.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   )}
 
@@ -1445,31 +1477,37 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           </Text>
                         )}
                       </Flex>
-                      <NativeSelect.Root size="sm">
-                        <NativeSelect.Field
-                          value={unidadeTransferencia}
-                          onChange={(e) => {
-                            setUnidadeTransferencia(e.target.value as 'ARMAZENAMENTO' | 'DISPENSACAO');
+                      {(() => {
+                        const _col8 = createListCollection({ items: [{ value: "ARMAZENAMENTO", label: `Unidade de Armazenamento (${produtoSelecionado.unidade?.sigla || 'UN'})` }, { value: "DISPENSACAO", label: `Unidade de Dispensação (${produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})` }] });
+                        return (
+                          <Select.Root collection={_col8} value={String((unidadeTransferencia) ?? '') !== '' ? [String(unidadeTransferencia)] : []} onValueChange={(details) => {
+                            setUnidadeTransferencia((details.value[0] ?? '') as 'ARMAZENAMENTO' | 'DISPENSACAO');
                             setQuantidade('');
-                          }}
-                          px={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value="ARMAZENAMENTO">
-                            Unidade de Armazenamento ({produtoSelecionado.unidade?.sigla || 'UN'})
-                          </option>
-                          <option value="DISPENSACAO">
-                            Unidade de Dispensação ({produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})
-                          </option>
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                          }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col8.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   )}
 

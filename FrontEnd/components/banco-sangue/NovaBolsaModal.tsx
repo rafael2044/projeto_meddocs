@@ -9,11 +9,13 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
-} from "@chakra-ui/react";
+  Select,
+  Portal,
+  createListCollection,
+} from '@chakra-ui/react';
 import toast from "react-hot-toast";
 import { bancoSangueService } from "@/services/bancoSangueService";
 import { hemocomponenteService } from "@/services/hemocomponenteService";
@@ -412,35 +414,37 @@ export function NovaBolsaModal({
                         >
                           <Icon icon="lucide:droplet" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            value={formData.tipo_sanguineo}
-                            onChange={(e) =>
-                              setFormData({
+                        {(() => {
+                          const _col1 = createListCollection({ items: [...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
+                          return (
+                            <Select.Root collection={_col1} value={String((formData.tipo_sanguineo) ?? '') !== '' ? [String(formData.tipo_sanguineo)] : []} onValueChange={(details) => setFormData({
                                 ...formData,
-                                tipo_sanguineo: e.target.value as TipoSanguineo,
-                              })
-                            }
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-                              (tipo) => (
-                                <option key={tipo} value={tipo}>
-                                  {tipo}
-                                </option>
-                              ),
-                            )}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                                tipo_sanguineo: (details.value[0] ?? '') as TipoSanguineo,
+                              })} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
 
@@ -466,36 +470,37 @@ export function NovaBolsaModal({
                         >
                           <Icon icon="lucide:layers" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            value={formData.hemocomponente_id}
-                            onChange={(e) =>
-                              setFormData({
+                        {(() => {
+                          const _col2 = createListCollection({ items: [{ value: String(0), label: "Selecione um componente", disabled: Boolean(true) }, ...hemocomponentes.map((h) => ({ value: String(h.id), label: `${h.descricao}(${h.codigo})` }))] });
+                          return (
+                            <Select.Root collection={_col2} value={String((formData.hemocomponente_id) ?? '') !== '' ? [String(formData.hemocomponente_id)] : []} onValueChange={(details) => setFormData({
                                 ...formData,
-                                hemocomponente_id: Number(e.target.value),
-                              })
-                            }
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value={0} disabled>
-                              Selecione um componente
-                            </option>
-                            {hemocomponentes.map((h) => (
-                              <option key={h.id} value={h.id}>
-                                {h.descricao} ({h.codigo})
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                                hemocomponente_id: Number((details.value[0] ?? '')),
+                              })} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col2.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
 

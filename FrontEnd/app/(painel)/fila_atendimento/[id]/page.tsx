@@ -14,13 +14,17 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  RadioGroup,
+  Checkbox,
 } from '@chakra-ui/react';
 import { HistoricoClinicoDetalhe } from '@/components/atendimento/HistoricoClinicoDetalhe';
 import { InfoPacienteAtendimento } from '@/components/atendimento/InfoPacienteAtendimento';
@@ -1158,15 +1162,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   bg: desfecho === 'ALTA_MELHORADA' ? 'blue.900/20' : 'bg.surface',
                 }}
               >
-                <chakra.input
-                  type="radio"
-                  value="ALTA_MELHORADA"
-                  checked={desfecho === 'ALTA_MELHORADA'}
-                  onChange={(e) => setDesfecho(e.target.value as DesfechoAtendimento)}
-                  w={4}
-                  h={4}
-                  accentColor="blue.600"
-                />
+                <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={desfecho === 'ALTA_MELHORADA' ? String("ALTA_MELHORADA") : ''} onValueChange={() => setDesfecho("ALTA_MELHORADA" as DesfechoAtendimento)}><RadioGroup.Item value={String("ALTA_MELHORADA")} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                 <Flex ml={3.5} align="center">
                   <Flex
                     w={10}
@@ -1211,15 +1207,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   bg: desfecho === 'REAVALIACAO' ? 'amber.900/20' : 'bg.surface',
                 }}
               >
-                <chakra.input
-                  type="radio"
-                  value="REAVALIACAO"
-                  checked={desfecho === 'REAVALIACAO'}
-                  onChange={(e) => setDesfecho(e.target.value as DesfechoAtendimento)}
-                  w={4}
-                  h={4}
-                  accentColor="amber.500"
-                />
+                <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={desfecho === 'REAVALIACAO' ? String("REAVALIACAO") : ''} onValueChange={() => setDesfecho("REAVALIACAO" as DesfechoAtendimento)}><RadioGroup.Item value={String("REAVALIACAO")} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                 <Flex ml={3.5} align="center">
                   <Flex
                     w={10}
@@ -1264,15 +1252,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   bg: desfecho === 'INTERNACAO' ? 'rose.900/20' : 'bg.surface',
                 }}
               >
-                <chakra.input
-                  type="radio"
-                  value="INTERNACAO"
-                  checked={desfecho === 'INTERNACAO'}
-                  onChange={(e) => setDesfecho(e.target.value as DesfechoAtendimento)}
-                  w={4}
-                  h={4}
-                  accentColor="rose.600"
-                />
+                <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={desfecho === 'INTERNACAO' ? String("INTERNACAO") : ''} onValueChange={() => setDesfecho("INTERNACAO" as DesfechoAtendimento)}><RadioGroup.Item value={String("INTERNACAO")} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                 <Flex ml={3.5} align="center">
                   <Flex
                     w={10}
@@ -1824,12 +1804,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                     >
                       <Icon icon="lucide:Pipette" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root size="md" width="full">
-                      <NativeSelect.Field
-                        aria-required="true"
-                        value={medicamentoTemp.tipo_dosagem}
-                        onChange={(e) => {
-                          const nomeSel = e.target.value;
+                    {(() => {
+                      const _col1 = createListCollection({ items: [...(medicamentoTemp.dosagensDisponiveis && medicamentoTemp.dosagensDisponiveis.length > 0 ? medicamentoTemp.dosagensDisponiveis.map((d: any) => ({ value: String(d.tipo_dosagem.nome), label: String(d.tipo_dosagem.nome) })) : listaTiposDosagem.map((tipo) => ({ value: String(tipo.nome), label: String(tipo.nome) })))] });
+                      return (
+                        <Select.Root collection={_col1} value={String((medicamentoTemp.tipo_dosagem) ?? '') !== '' ? [String(medicamentoTemp.tipo_dosagem)] : []} onValueChange={(details) => {
+                          const nomeSel = (details.value[0] ?? '');
                           const dosagemVinc = (medicamentoTemp.dosagensDisponiveis || []).find(
                             (d: any) => d.tipo_dosagem?.nome === nomeSel
                           );
@@ -1839,30 +1818,31 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                             tipo_dosagem: nomeSel,
                             tipo_dosagem_id: dosagemVinc?.tipo_dosagem_id ?? dosagemVinc?.tipo_dosagem?.id ?? dosagemCat?.id ?? null,
                           });
-                        }}
-                        pl={10}
-                        pr={8}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                      >
-                        {medicamentoTemp.dosagensDisponiveis && medicamentoTemp.dosagensDisponiveis.length > 0 ? (
-                          medicamentoTemp.dosagensDisponiveis.map((d: any) => (
-                            <option key={d.id} value={d.tipo_dosagem.nome}>{d.tipo_dosagem.nome}</option>
-                          ))
-                        ) : (
-                          listaTiposDosagem.map(tipo => (
-                            <option key={tipo.id} value={tipo.nome}>{tipo.nome}</option>
-                          ))
-                        )}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                        }} size="md" width="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger aria-required="true" pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                              <Select.ValueText placeholder='Selecione...' truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
               </SimpleGrid>
@@ -1883,34 +1863,34 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                   >
                     <Icon icon="lucide:syringe" width={16} height={16} />
                   </Box>
-                  <NativeSelect.Root size="md" width="full">
-                    <NativeSelect.Field
-                      aria-required="true"
-                      value={medicamentoTemp.via}
-                      onChange={e => setMedicamentoTemp({ ...medicamentoTemp, via: e.target.value })}
-                      pl={10}
-                      pr={8}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
-                    >
-                      {medicamentoTemp.viasDisponiveis && medicamentoTemp.viasDisponiveis.length > 0 ? (
-                        medicamentoTemp.viasDisponiveis.map((v: any) => (
-                          <option key={v.id} value={v.via_administracao.nome}>{v.via_administracao.nome}</option>
-                        ))
-                      ) : (
-                        listaViasAdministracao.map(via => (
-                          <option key={via.id} value={via.nome}>{via.nome}</option>
-                        ))
-                      )}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [...(medicamentoTemp.viasDisponiveis && medicamentoTemp.viasDisponiveis.length > 0 ? medicamentoTemp.viasDisponiveis.map((v: any) => ({ value: String(v.via_administracao.nome), label: String(v.via_administracao.nome) })) : listaViasAdministracao.map((via) => ({ value: String(via.nome), label: String(via.nome) })))] });
+                    return (
+                      <Select.Root collection={_col2} value={String((medicamentoTemp.via) ?? '') !== '' ? [String(medicamentoTemp.via)] : []} onValueChange={(details) => setMedicamentoTemp({ ...medicamentoTemp, via: (details.value[0] ?? '') })} size="md" width="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-required="true" pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </Box>
 
@@ -2019,17 +1999,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           : 'border.subtle'
                       }
                     >
-                      <chakra.input
-                        type="radio"
-                        name="freq_amb"
-                        checked={medicamentoTemp.frequencia_tipo === 'DE'}
-                        onChange={() =>
-                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'DE' })
-                        }
-                        w={4}
-                        h={4}
-                        accentColor="var(--chakra-colors-blue-600)"
-                      />
+                      <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={medicamentoTemp.frequencia_tipo === 'DE' ? String('on') : ''} onValueChange={() => setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'DE' })} name="freq_amb"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                         De
                       </Text>
@@ -2092,17 +2062,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           : 'border.subtle'
                       }
                     >
-                      <chakra.input
-                        type="radio"
-                        name="freq_amb"
-                        checked={medicamentoTemp.frequencia_tipo === 'VEZES'}
-                        onChange={() =>
-                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'VEZES' })
-                        }
-                        w={4}
-                        h={4}
-                        accentColor="var(--chakra-colors-blue-600)"
-                      />
+                      <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={medicamentoTemp.frequencia_tipo === 'VEZES' ? String('on') : ''} onValueChange={() => setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'VEZES' })} name="freq_amb"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       <Input
                         type="text"
                         size="xs"
@@ -2157,17 +2117,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           : 'border.subtle'
                       }
                     >
-                      <chakra.input
-                        type="radio"
-                        name="freq_amb"
-                        checked={medicamentoTemp.frequencia_tipo === 'AS'}
-                        onChange={() =>
-                          setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'AS' })
-                        }
-                        w={4}
-                        h={4}
-                        accentColor="var(--chakra-colors-blue-600)"
-                      />
+                      <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={medicamentoTemp.frequencia_tipo === 'AS' ? String('on') : ''} onValueChange={() => setMedicamentoTemp({ ...medicamentoTemp, frequencia_tipo: 'AS' })} name="freq_amb"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                         Às
                       </Text>
@@ -2228,21 +2178,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           : 'border.subtle'
                       }
                     >
-                      <chakra.input
-                        type="radio"
-                        name="freq_amb"
-                        checked={medicamentoTemp.frequencia_tipo === 'CONTINUA'}
-                        onChange={() =>
-                          setMedicamentoTemp({
+                      <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={medicamentoTemp.frequencia_tipo === 'CONTINUA' ? String('on') : ''} onValueChange={() => setMedicamentoTemp({
                             ...medicamentoTemp,
                             frequencia_tipo: 'CONTINUA',
                             frequencia_valor: '',
-                          })
-                        }
-                        w={4}
-                        h={4}
-                        accentColor="var(--chakra-colors-blue-600)"
-                      />
+                          })} name="freq_amb"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                         Contínua
                       </Text>
@@ -2280,21 +2220,11 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                           : 'border.subtle'
                       }
                     >
-                      <chakra.input
-                        type="radio"
-                        name="freq_amb"
-                        checked={(medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA'}
-                        onChange={() =>
-                          setMedicamentoTemp({
+                      <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={(medicamentoTemp.frequencia_tipo || 'UNICA') === 'UNICA' ? String('on') : ''} onValueChange={() => setMedicamentoTemp({
                             ...medicamentoTemp,
                             frequencia_tipo: 'UNICA',
                             frequencia_valor: '',
-                          })
-                        }
-                        w={3.5}
-                        h={3.5}
-                        accentColor="var(--chakra-colors-blue-600)"
-                      />
+                          })} name="freq_amb"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                       Dose única
                     </chakra.label>
 
@@ -2317,18 +2247,10 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
                       fontWeight="semibold"
                       color="fg.primary"
                     >
-                      <chakra.input
-                        type="checkbox"
-                        checked={Boolean(medicamentoTemp.se_necessario)}
-                        onChange={(e) =>
-                          setMedicamentoTemp({
+                      <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(Boolean(medicamentoTemp.se_necessario))} onCheckedChange={(details) => setMedicamentoTemp({
                             ...medicamentoTemp,
-                            se_necessario: e.target.checked,
-                          })
-                        }
-                        w={3.5}
-                        h={3.5}
-                      />
+                            se_necessario: Boolean(details.checked),
+                          })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                       Se necessário (S/N)
                     </chakra.label>
                   </Flex>

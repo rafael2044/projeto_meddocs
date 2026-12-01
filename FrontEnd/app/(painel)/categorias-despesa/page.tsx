@@ -12,10 +12,12 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -328,28 +330,37 @@ export default function CategoriasDespesaPage() {
               <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
                 Status
               </chakra.label>
-              <NativeSelect.Root size="sm">
-                <NativeSelect.Field
-                  aria-label="Filtrar por status"
-                  value={filtroStatus}
-                  onChange={(e) => {
-                    setFiltroStatus(e.target.value);
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "todos", label: "Todos" }] });
+                return (
+                  <Select.Root collection={_col1} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => {
+                    setFiltroStatus((details.value[0] ?? ''));
                     setPaginaAtual(1);
-                  }}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  color="fg.primary"
-                >
-                  <option value="true">Ativos</option>
-                  <option value="false">Inativos</option>
-                  <option value="todos">Todos</option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+                  }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger aria-label="Filtrar por status" h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                        <Select.ValueText placeholder='Selecione...' truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </GridItem>
 
             {/* Botões Filtrar / Limpar */}

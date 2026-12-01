@@ -14,12 +14,14 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { internacaoService } from '@/services/internacaoService';
 import { admissaoService, type ReferenciaInternacao } from '@/services/admissaoService';
@@ -349,28 +351,34 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                       >
                         Condição de Alta*
                       </chakra.label>
-                      <NativeSelect.Root size="md" disabled={carregandoCondicoes}>
-                        <NativeSelect.Field
-                          value={condicaoAltaOpcaoId}
-                          onChange={(e) => setCondicaoAltaOpcaoId(e.target.value)}
-                          aria-required="true"
-                          bg="bg.surface"
-                          borderColor="border.strong"
-                          rounded="xl"
-                          fontSize="sm"
-                          color="fg.primary"
-                        >
-                          <option value="">
-                            {carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...'}
-                          </option>
-                          {condicoesOpcoes.map((opcao) => (
-                            <option key={opcao.id} value={String(opcao.id)}>
-                              {opcao.nome}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col1 = createListCollection({ items: [{ value: '', label: String(carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...') }, ...condicoesOpcoes.map((opcao) => ({ value: String(String(opcao.id)), label: String(opcao.nome) }))] });
+                        return (
+                          <Select.Root collection={_col1} value={[String((condicaoAltaOpcaoId) ?? '')]} onValueChange={(details) => setCondicaoAltaOpcaoId((details.value[0] ?? ''))} disabled={carregandoCondicoes} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.strong" rounded="xl" fontSize="sm" color="fg.primary">
+                                <Select.ValueText placeholder={String(carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...')} truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col1.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
 
                     <Box position="relative">

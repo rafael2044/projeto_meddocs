@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import {
   Box,
   Button,
@@ -8,11 +9,14 @@ import {
   GridItem,
   Heading,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { RelatorioViewModal } from '@/components/relatorio/RelatorioViewModal';
@@ -281,64 +285,34 @@ export default function RelatoriosPage() {
                     >
                       <Icon icon="lucide:file-bar-chart" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={tipoRelatorio}
-                        onChange={(e) => setTipoRelatorio(e.target.value)}
-                        w="full"
-                        pl="10"
-                        pr="8"
-                        py="2.5"
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                        outline="none"
-                        cursor="pointer"
-                      >
-                        <option value="geral">{categoria === 'financeiro' ? 'Receitas (Consultas e Pacotes)' : 'Geral (Todos os Registros)'}</option>
-                        {(categoria === 'atendimentos' || categoria === 'financeiro') && (
-                          <>
-                            <option value="especialidade">Por Especialidade</option>
-                            <option value="profissional">Por Profissional</option>
-                            <option value="conselho">Por Conselho (Área)</option>
-                          </>
-                        )}
-                        {categoria === 'atendimentos' && (
-                          <>
-                            <option value="faturamento_pendente">Com Faturamento Pendente</option>
-                            <option value="faturados">Atendimentos Faturados</option>
-                          </>
-                        )}
-                        {categoria === 'financeiro' && (
-                          <>
-                            <option value="despesas_categoria">Despesas por Categoria</option>
-                            <option value="despesas_centro_custo">Despesas por Centro de Custo</option>
-                            <option value="despesas_beneficiario">Despesas por Beneficiário</option>
-                            <option value="despesas_status">Despesas por Situação</option>
-                          </>
-                        )}
-                        {categoria === 'estoque' && (
-                          <>
-                            <option value="saldo_atual">Saldo Atual e Patrimonial</option>
-                            <option value="por_paciente">Consumo por Paciente</option>
-                            <option value="produto">Por Produto/Material (Histórico)</option>
-                            <option value="setor">Por Setor (Histórico)</option>
-                            <option value="gasto_por_setor">Custo/Gasto por Setor</option>
-                          </>
-                        )}
-                        {categoria === 'internacoes' && (
-                          <>
-                            <option value="enfermaria">Por Enfermaria</option>
-                          </>
-                        )}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator color="slate.400" />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: "geral", label: String(categoria === 'financeiro' ? 'Receitas (Consultas e Pacotes)' : 'Geral (Todos os Registros)') }, ...((categoria === 'atendimentos' || categoria === 'financeiro') ? [{ value: "especialidade", label: "Por Especialidade" }, { value: "profissional", label: "Por Profissional" }, { value: "conselho", label: "Por Conselho (Área)" }] : []), ...(categoria === 'atendimentos' ? [{ value: "faturamento_pendente", label: "Com Faturamento Pendente" }, { value: "faturados", label: "Atendimentos Faturados" }] : []), ...(categoria === 'financeiro' ? [{ value: "despesas_categoria", label: "Despesas por Categoria" }, { value: "despesas_centro_custo", label: "Despesas por Centro de Custo" }, { value: "despesas_beneficiario", label: "Despesas por Beneficiário" }, { value: "despesas_status", label: "Despesas por Situação" }] : []), ...(categoria === 'estoque' ? [{ value: "saldo_atual", label: "Saldo Atual e Patrimonial" }, { value: "por_paciente", label: "Consumo por Paciente" }, { value: "produto", label: "Por Produto/Material (Histórico)" }, { value: "setor", label: "Por Setor (Histórico)" }, { value: "gasto_por_setor", label: "Custo/Gasto por Setor" }] : []), ...(categoria === 'internacoes' ? [{ value: "enfermaria", label: "Por Enfermaria" }] : [])] });
+                      return (
+                        <Select.Root collection={_col1} value={String((tipoRelatorio) ?? '') !== '' ? [String(tipoRelatorio)] : []} onValueChange={(details) => setTipoRelatorio((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger w="full" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }} outline="none" cursor="pointer">
+                              <Select.ValueText placeholder='Selecione...' truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator color="slate.400" />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </GridItem>
 
@@ -475,34 +449,56 @@ function FilterSelect({
   onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   children: React.ReactNode;
 }) {
+  const items: { value: string; label: string }[] = [];
+  React.Children.forEach(children, (child) => {
+    if (React.isValidElement<{ value?: string | number; children?: React.ReactNode }>(child) && child.type === 'option') {
+      const optVal = child.props.value !== undefined && child.props.value !== null ? String(child.props.value) : '';
+      const optLabel = Array.isArray(child.props.children)
+        ? child.props.children.map(String).join('')
+        : String(child.props.children ?? '');
+      items.push({ value: optVal, label: optLabel });
+    }
+  });
+  const collection = createListCollection({ items });
+
   return (
     <Box>
       <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
         {label}
       </Text>
-      <NativeSelect.Root>
-        <NativeSelect.Field
-          value={value}
-          onChange={onChange}
-          w="full"
-          pl="3.5"
-          pr="8"
-          py="2.5"
-          h="auto"
-          fontSize="sm"
-          rounded="xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          color="fg.primary"
-          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-          outline="none"
-          cursor="pointer"
-        >
-          {children}
-        </NativeSelect.Field>
-        <NativeSelect.Indicator color="slate.400" />
-      </NativeSelect.Root>
+      <Select.Root
+        collection={collection}
+        value={[value ?? '']}
+        onValueChange={(details) =>
+          onChange({
+            target: { value: details.value[0] ?? '' },
+            currentTarget: { value: details.value[0] ?? '' },
+          } as React.ChangeEvent<HTMLSelectElement>)
+        }
+        positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+      >
+        <Select.HiddenSelect />
+        <Select.Control>
+          <Select.Trigger w="full" pl="3.5" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }} outline="none" cursor="pointer">
+            <Select.ValueText placeholder={items[0]?.label ?? 'Selecione...'} truncate />
+          </Select.Trigger>
+          <Select.IndicatorGroup>
+            <Select.Indicator color="slate.400" />
+          </Select.IndicatorGroup>
+        </Select.Control>
+        <Portal>
+          <Select.Positioner zIndex={2000}>
+            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+              {collection.items.map((item) => (
+                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                  <Select.ItemText>{item.label}</Select.ItemText>
+                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select.Positioner>
+        </Portal>
+      </Select.Root>
     </Box>
   );
 }
@@ -623,18 +619,7 @@ function DynamicFilter({ tipo, categoria, states, data }: any) {
             borderWidth="1px"
             borderColor={{ base: 'blue.200', _dark: 'blue.800/50' }}
           >
-            <chakra.input
-              type="checkbox"
-              id="relatorio_ativo"
-              checked={states.relatorioAtivo}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => states.setRelatorioAtivo(e.target.checked)}
-              w="4"
-              h="4"
-              rounded="sm"
-              borderColor="slate.300"
-              accentColor="var(--chakra-colors-blue-600)"
-              cursor="pointer"
-            />
+            <Checkbox.Root ids={{ hiddenInput: 'relatorio_ativo' }} colorPalette="brand" size="sm" checked={Boolean(states.relatorioAtivo)} onCheckedChange={(details) => states.setRelatorioAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
             <chakra.label
               htmlFor="relatorio_ativo"
               fontSize="xs"

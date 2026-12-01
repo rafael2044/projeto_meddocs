@@ -1,4 +1,13 @@
-import { Box, Flex, HStack, IconButton, Text } from '@chakra-ui/react';
+'use client';
+
+import {
+  Box,
+  ButtonGroup,
+  Flex,
+  IconButton,
+  Pagination as ChakraPagination,
+  Text,
+} from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 
 interface PaginationProps {
@@ -16,17 +25,8 @@ export function Pagination({
 }: PaginationProps) {
   if (totalRegistros === 0) return null;
 
-  const navBtnStyles = {
-    variant: 'outline' as const,
-    size: 'sm' as const,
-    rounded: 'xl',
-    borderColor: 'border.subtle',
-    bg: { base: 'white', _dark: '#0f172a' },
-    color: { base: '#475569', _dark: '#94a3b8' },
-    _hover: { bg: { base: '#f8fafc', _dark: '#1e293b' } },
-    _disabled: { opacity: 0.3, cursor: 'not-allowed' },
-    shadow: 'xs',
-  };
+  const totalSeguro = Math.max(1, totalPaginas);
+  const paginaSegura = Math.min(Math.max(1, paginaAtual), totalSeguro);
 
   return (
     <Flex
@@ -44,85 +44,75 @@ export function Pagination({
         letterSpacing="widest"
       >
         Total de{' '}
-        <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} fontSize="sm" mx={1}>
+        <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} fontSize="sm" mx={1}>
           {totalRegistros}
         </Box>{' '}
         registro(s)
       </Text>
 
-      {/* CONTROLES DE NAVEGAÇÃO */}
-      <HStack gap={3}>
-        <IconButton
-          type="button"
-          onClick={() => onPageChange(1)}
-          disabled={paginaAtual <= 1}
-          title="Primeira página"
-          aria-label="Ir para a primeira página"
-          {...navBtnStyles}
-        >
-          <Icon icon="lucide:chevron-first" width={16} height={16} />
-        </IconButton>
+      {/* CONTROLES DE NAVEGAÇÃO (Chakra UI v3 Pagination) */}
+      <ChakraPagination.Root
+        count={totalSeguro}
+        pageSize={1}
+        page={paginaSegura}
+        siblingCount={1}
+        onPageChange={(details) => onPageChange(details.page)}
+      >
+        <ButtonGroup variant="outline" size="sm" gap={1.5} colorPalette="brand">
+          <ChakraPagination.PrevTrigger asChild>
+            <IconButton
+              type="button"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              title="Página Anterior"
+              aria-label="Página Anterior"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <Icon icon="lucide:chevron-left" width={16} height={16} />
+            </IconButton>
+          </ChakraPagination.PrevTrigger>
 
-        <IconButton
-          type="button"
-          onClick={() => onPageChange(paginaAtual - 1)}
-          disabled={paginaAtual === 1}
-          title="Página Anterior"
-          aria-label="Página Anterior"
-          {...navBtnStyles}
-        >
-          <Icon icon="lucide:chevron-left" width={16} height={16} />
-        </IconButton>
+          <ChakraPagination.Items
+            render={(page) => (
+              <IconButton
+                type="button"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                fontWeight="semibold"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                variant={{ base: 'outline', _selected: 'solid' }}
+                _selected={{
+                  bg: 'brand.600',
+                  borderColor: 'brand.600',
+                  color: 'white',
+                  _hover: { bg: 'brand.700' },
+                }}
+              >
+                {page.value}
+              </IconButton>
+            )}
+          />
 
-        <Flex
-          align="center"
-          px={4}
-          py={2}
-          bg={{ base: '#f1f5f9', _dark: 'rgba(15, 23, 42, 0.5)' }}
-          rounded="xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-        >
-          <Text
-            fontSize="0.625rem"
-            fontWeight="black"
-            color="fg.muted"
-            textTransform="uppercase"
-            letterSpacing="widest"
-          >
-            Página{' '}
-            <Box as="span" color="fg.primary" mx={1}>
-              {paginaAtual}
-            </Box>
-            <Box as="span" opacity={0.4} mx={1}>
-              /
-            </Box>
-            {totalPaginas}
-          </Text>
-        </Flex>
-
-        <IconButton
-          type="button"
-          onClick={() => onPageChange(paginaAtual + 1)}
-          disabled={paginaAtual >= totalPaginas}
-          title="Próxima Página"
-          aria-label="Próxima Página"
-          {...navBtnStyles}
-        >
-          <Icon icon="lucide:chevron-right" width={16} height={16} />
-        </IconButton>
-
-        <IconButton
-          type="button"
-          onClick={() => onPageChange(totalPaginas)}
-          disabled={paginaAtual >= totalPaginas}
-          title="Última página"
-          aria-label="Ir para a última página"
-          {...navBtnStyles}
-        >
-          <Icon icon="lucide:chevron-last" width={16} height={16} />
-        </IconButton>
-      </HStack>
+          <ChakraPagination.NextTrigger asChild>
+            <IconButton
+              type="button"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              title="Próxima Página"
+              aria-label="Próxima Página"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <Icon icon="lucide:chevron-right" width={16} height={16} />
+            </IconButton>
+          </ChakraPagination.NextTrigger>
+        </ButtonGroup>
+      </ChakraPagination.Root>
     </Flex>
   );
 }

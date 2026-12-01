@@ -16,6 +16,8 @@ import {
   Text,
   Textarea,
   chakra,
+  Checkbox,
+  RadioGroup,
 } from '@chakra-ui/react';
 
 interface Cultura {
@@ -299,13 +301,7 @@ export function AntimicrobianoFormStep({
                   fontWeight="medium"
                   color="fg.muted"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={creatininaIgnorado}
-                    onChange={(e) => setCreatininaIgnorado(e.target.checked)}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-blue-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(creatininaIgnorado)} onCheckedChange={(details) => setCreatininaIgnorado(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Ignorado
                 </chakra.label>
               </Flex>
@@ -451,18 +447,10 @@ export function AntimicrobianoFormStep({
                       _hover={selecionado ? undefined : { borderColor: 'border.strong' }}
                     >
                       <chakra.label display="flex" alignItems="center" gap={2.5} cursor="pointer">
-                        <chakra.input
-                          type="radio"
-                          name="indicacao"
-                          checked={selecionado}
-                          onChange={() => {
+                        <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={selecionado ? String('on') : ''} onValueChange={() => {
                             setIndicacao(ind.value);
                             setIndicacaoSubOpcao('');
-                          }}
-                          w={4}
-                          h={4}
-                          accentColor="var(--chakra-colors-blue-600)"
-                        />
+                          }} name="indicacao"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                         <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
                           {ind.label}
                         </Text>
@@ -485,15 +473,7 @@ export function AntimicrobianoFormStep({
                               gap={1.5}
                               cursor="pointer"
                             >
-                              <chakra.input
-                                type="radio"
-                                name={`sub_${ind.value}`}
-                                checked={indicacaoSubOpcao === opt}
-                                onChange={() => setIndicacaoSubOpcao(opt)}
-                                w={3.5}
-                                h={3.5}
-                                accentColor="var(--chakra-colors-blue-600)"
-                              />
+                              <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={indicacaoSubOpcao === opt ? String('on') : ''} onValueChange={() => setIndicacaoSubOpcao(opt)} name={`sub_${ind.value}`}><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                               <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                                 {opt}
                               </Text>
@@ -517,14 +497,7 @@ export function AntimicrobianoFormStep({
                 borderColor="border.subtle"
                 cursor="pointer"
               >
-                <chakra.input
-                  type="checkbox"
-                  checked={antibioticoprofilaxia}
-                  onChange={(e) => setAntibioticoprofilaxia(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="var(--chakra-colors-blue-600)"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(antibioticoprofilaxia)} onCheckedChange={(details) => setAntibioticoprofilaxia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
                   Antibioticoprofilaxia cirúrgica
                 </Text>
@@ -553,15 +526,7 @@ export function AntimicrobianoFormStep({
                     }
                     _hover={selecionado ? undefined : { borderColor: 'border.strong' }}
                   >
-                    <chakra.input
-                      type="radio"
-                      name="foco"
-                      checked={selecionado}
-                      onChange={() => setFocoInfeccioso(f.value)}
-                      w={4}
-                      h={4}
-                      accentColor="var(--chakra-colors-blue-600)"
-                    />
+                    <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={selecionado ? String('on') : ''} onValueChange={() => setFocoInfeccioso(f.value)} name="foco"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                     <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
                       {f.label}
                     </Text>
@@ -802,14 +767,7 @@ export function AntimicrobianoFormStep({
 
           <Stack pt={2} gap={2.5}>
             <chakra.label display="inline-flex" alignItems="center" gap={2.5} cursor="pointer">
-              <chakra.input
-                type="checkbox"
-                checked={usoPrevio}
-                onChange={(e) => setUsoPrevio(e.target.checked)}
-                w={4}
-                h={4}
-                accentColor="var(--chakra-colors-blue-600)"
-              />
+              <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(usoPrevio)} onCheckedChange={(details) => setUsoPrevio(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
               <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
                 Uso prévio de antimicrobianos (especificar)
               </Text>

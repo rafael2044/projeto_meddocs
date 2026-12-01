@@ -12,11 +12,13 @@ import {
   IconButton,
   Input,
   Textarea,
-  NativeSelect,
   VStack,
   SimpleGrid,
   Spinner,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 
 import { ProtectedModal } from '@/components/ProtectedModal';
@@ -447,25 +449,40 @@ export function AgendamentoFormModal({
                           >
                             <Icon icon="lucide:filter" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root disabled={agendamentoParaEditar !== null || buscandoPaciente}>
-                            <NativeSelect.Field
-                              value={tipoBusca}
-                              onChange={(e) => {
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: "cpf", label: "CPF" }, { value: "nome", label: "Nome" }, { value: "cartao_sus", label: "Cartão SUS" }, { value: "data_nascimento", label: "Nascimento" }] });
+                            return (
+                              <Select.Root collection={_col1} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
                                 setTipoBusca(
-                                  e.target.value as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento'
+                                  (details.value[0] ?? '') as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento'
                                 );
                                 setTermoBusca('');
                                 setResultadosBusca([]);
-                              }}
-                              {...inputBaseProps}
-                            >
-                              <option value="cpf">CPF</option>
-                              <option value="nome">Nome</option>
-                              <option value="cartao_sus">Cartão SUS</option>
-                              <option value="data_nascimento">Nascimento</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              }} disabled={agendamentoParaEditar !== null || buscandoPaciente} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger {...inputBaseProps}>
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
 
                         <Flex flex="1" gap={2}>
@@ -764,21 +781,34 @@ export function AgendamentoFormModal({
                             >
                               <Icon icon="lucide:layers" width={16} height={16} />
                             </Box>
-                            <NativeSelect.Root disabled={!!agendamentoParaEditar}>
-                              <NativeSelect.Field
-                                value={tipoExameId}
-                                onChange={(e) => setTipoExameId(Number(e.target.value))}
-                                {...inputBaseProps}
-                              >
-                                <option value={0}>Selecione...</option>
-                                {tiposExame.map((te) => (
-                                  <option key={te.id} value={te.id}>
-                                    {te.nome}
-                                  </option>
-                                ))}
-                              </NativeSelect.Field>
-                              <NativeSelect.Indicator />
-                            </NativeSelect.Root>
+                            {(() => {
+                              const _col2 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...tiposExame.map((te) => ({ value: String(te.id), label: String(te.nome) }))] });
+                              return (
+                                <Select.Root collection={_col2} value={String((tipoExameId) ?? '') !== '' ? [String(tipoExameId)] : []} onValueChange={(details) => setTipoExameId(Number((details.value[0] ?? '')))} disabled={!!agendamentoParaEditar} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                  <Select.HiddenSelect />
+                                  <Select.Control>
+                                    <Select.Trigger {...inputBaseProps}>
+                                      <Select.ValueText placeholder='Selecione...' truncate />
+                                    </Select.Trigger>
+                                    <Select.IndicatorGroup>
+                                      <Select.Indicator />
+                                    </Select.IndicatorGroup>
+                                  </Select.Control>
+                                  <Portal>
+                                    <Select.Positioner zIndex={2000}>
+                                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                        {_col2.items.map((item) => (
+                                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                            <Select.ItemText>{item.label}</Select.ItemText>
+                                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          </Select.Item>
+                                        ))}
+                                      </Select.Content>
+                                    </Select.Positioner>
+                                  </Portal>
+                                </Select.Root>
+                              );
+                            })()}
                           </Box>
                         </Box>
                         <Box>
@@ -801,23 +831,34 @@ export function AgendamentoFormModal({
                             >
                               <Icon icon="lucide:microscope" width={16} height={16} />
                             </Box>
-                            <NativeSelect.Root disabled={tipoExameId === 0 || !!agendamentoParaEditar}>
-                              <NativeSelect.Field
-                                value={exameId}
-                                onChange={(e) => setExameId(Number(e.target.value))}
-                                {...inputBaseProps}
-                              >
-                                <option value={0}>
-                                  {tipoExameId === 0 ? 'Escolha o Tipo de Exame' : 'Selecione...'}
-                                </option>
-                                {exames.map((ex) => (
-                                  <option key={ex.id} value={ex.id}>
-                                    {ex.nome}
-                                  </option>
-                                ))}
-                              </NativeSelect.Field>
-                              <NativeSelect.Indicator />
-                            </NativeSelect.Root>
+                            {(() => {
+                              const _col3 = createListCollection({ items: [{ value: String(0), label: String(tipoExameId === 0 ? 'Escolha o Tipo de Exame' : 'Selecione...') }, ...exames.map((ex) => ({ value: String(ex.id), label: String(ex.nome) }))] });
+                              return (
+                                <Select.Root collection={_col3} value={String((exameId) ?? '') !== '' ? [String(exameId)] : []} onValueChange={(details) => setExameId(Number((details.value[0] ?? '')))} disabled={tipoExameId === 0 || !!agendamentoParaEditar} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                  <Select.HiddenSelect />
+                                  <Select.Control>
+                                    <Select.Trigger {...inputBaseProps}>
+                                      <Select.ValueText placeholder='Selecione...' truncate />
+                                    </Select.Trigger>
+                                    <Select.IndicatorGroup>
+                                      <Select.Indicator />
+                                    </Select.IndicatorGroup>
+                                  </Select.Control>
+                                  <Portal>
+                                    <Select.Positioner zIndex={2000}>
+                                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                        {_col3.items.map((item) => (
+                                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                            <Select.ItemText>{item.label}</Select.ItemText>
+                                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          </Select.Item>
+                                        ))}
+                                      </Select.Content>
+                                    </Select.Positioner>
+                                  </Portal>
+                                </Select.Root>
+                              );
+                            })()}
                           </Box>
                         </Box>
                       </SimpleGrid>
@@ -877,24 +918,37 @@ export function AgendamentoFormModal({
                           >
                             <Icon icon="lucide:stethoscope" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root disabled={agendamentoParaEditar !== null}>
-                            <NativeSelect.Field
-                              value={especialidadeSelecionada}
-                              onChange={(e) => {
-                                setEspecialidadeSelecionada(Number(e.target.value));
+                          {(() => {
+                            const _col4 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
+                            return (
+                              <Select.Root collection={_col4} value={String((especialidadeSelecionada) ?? '') !== '' ? [String(especialidadeSelecionada)] : []} onValueChange={(details) => {
+                                setEspecialidadeSelecionada(Number((details.value[0] ?? '')));
                                 setProfissionalSelecionado(0);
-                              }}
-                              {...inputBaseProps}
-                            >
-                              <option value={0}>Selecione...</option>
-                              {especialidades.map((esp) => (
-                                <option key={esp.id} value={esp.id}>
-                                  {esp.nome}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              }} disabled={agendamentoParaEditar !== null} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger {...inputBaseProps}>
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col4.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
                       <Box>
@@ -917,27 +971,36 @@ export function AgendamentoFormModal({
                           >
                             <Icon icon="lucide:user-round" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root
-                            disabled={especialidadeSelecionada === 0 || agendamentoParaEditar !== null}
-                          >
-                            <NativeSelect.Field
-                              value={profissionalSelecionado}
-                              onChange={(e) => setProfissionalSelecionado(Number(e.target.value))}
-                              {...inputBaseProps}
-                            >
-                              <option value={0}>
-                                {especialidadeSelecionada === 0
+                          {(() => {
+                            const _col5 = createListCollection({ items: [{ value: String(0), label: String(especialidadeSelecionada === 0
                                   ? 'Escolha a Especialidade'
-                                  : 'Selecione...'}
-                              </option>
-                              {profissionaisFiltrados.map((m) => (
-                                <option key={m.id} value={m.id}>
-                                  Dr(a). {m.nome}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                                  : 'Selecione...') }, ...profissionaisFiltrados.map((m) => ({ value: String(m.id), label: `Dr(a). ${m.nome}` }))] });
+                            return (
+                              <Select.Root collection={_col5} value={String((profissionalSelecionado) ?? '') !== '' ? [String(profissionalSelecionado)] : []} onValueChange={(details) => setProfissionalSelecionado(Number((details.value[0] ?? '')))} disabled={especialidadeSelecionada === 0 || agendamentoParaEditar !== null} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger {...inputBaseProps}>
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col5.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
                     </SimpleGrid>
@@ -1026,20 +1089,34 @@ export function AgendamentoFormModal({
                               >
                                 <Icon icon="lucide:activity" width={16} height={16} />
                               </Box>
-                              <NativeSelect.Root>
-                                <NativeSelect.Field
-                                  value={status}
-                                  onChange={(e) => setStatus(e.target.value as StatusAgendamento)}
-                                  {...inputBaseProps}
-                                >
-                                  <option value={StatusAgendamento.AGENDADO}>Agendado</option>
-                                  <option value={StatusAgendamento.EM_ANDAMENTO}>Em Andamento</option>
-                                  <option value={StatusAgendamento.REALIZADO}>Realizado</option>
-                                  <option value={StatusAgendamento.CANCELADO}>Cancelado</option>
-                                  <option value={StatusAgendamento.FALTOU}>Faltou</option>
-                                </NativeSelect.Field>
-                                <NativeSelect.Indicator />
-                              </NativeSelect.Root>
+                              {(() => {
+                                const _col6 = createListCollection({ items: [{ value: String(StatusAgendamento.AGENDADO), label: "Agendado" }, { value: String(StatusAgendamento.EM_ANDAMENTO), label: "Em Andamento" }, { value: String(StatusAgendamento.REALIZADO), label: "Realizado" }, { value: String(StatusAgendamento.CANCELADO), label: "Cancelado" }, { value: String(StatusAgendamento.FALTOU), label: "Faltou" }] });
+                                return (
+                                  <Select.Root collection={_col6} value={String((status) ?? '') !== '' ? [String(status)] : []} onValueChange={(details) => setStatus((details.value[0] ?? '') as StatusAgendamento)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                    <Select.HiddenSelect />
+                                    <Select.Control>
+                                      <Select.Trigger {...inputBaseProps}>
+                                        <Select.ValueText placeholder='Selecione...' truncate />
+                                      </Select.Trigger>
+                                      <Select.IndicatorGroup>
+                                        <Select.Indicator />
+                                      </Select.IndicatorGroup>
+                                    </Select.Control>
+                                    <Portal>
+                                      <Select.Positioner zIndex={2000}>
+                                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                          {_col6.items.map((item) => (
+                                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                              <Select.ItemText>{item.label}</Select.ItemText>
+                                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                            </Select.Item>
+                                          ))}
+                                        </Select.Content>
+                                      </Select.Positioner>
+                                    </Portal>
+                                  </Select.Root>
+                                );
+                              })()}
                             </Box>
                           </Box>
 

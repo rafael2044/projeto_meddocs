@@ -8,12 +8,15 @@ import {
   Heading,
   HStack,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
+  RadioGroup,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { balancoHidricoService } from '@/services/balancoHidricoService';
@@ -316,18 +319,11 @@ export function BalancoHidricoFormulario({
                       const config = tipos[opcao];
                       return (
                         <chakra.label key={opcao} cursor="pointer">
-                          <chakra.input
-                            type="radio"
-                            name={tipoId}
-                            value={opcao}
-                            checked={selecionado}
-                            onChange={() => {
+                          <RadioGroup.Root srOnly value={selecionado ? String(opcao) : ''} onValueChange={() => {
                               setTipo(opcao);
                               setRevisao((valor) => valor + 1);
                               setErro('');
-                            }}
-                            srOnly
-                          />
+                            }} name={tipoId}><RadioGroup.Item value={String(opcao)}><RadioGroup.ItemHiddenInput /></RadioGroup.Item></RadioGroup.Root>
                           <Flex
                             as="span"
                             align="center"
@@ -424,29 +420,42 @@ export function BalancoHidricoFormulario({
                       >
                         <Icon icon="lucide:droplet" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root disabled={!opcoes?.itens.length}>
-                        <NativeSelect.Field
-                          key={chave}
-                          aria-required="true"
-                          name="item_id"
-                          defaultValue=""
-                          {...inputStyles}
-                        >
-                          <option value="">
-                            {!consulta
+                      {(() => {
+                        const _col1 = createListCollection({ items: [{ value: '', label: String(!consulta
                               ? 'Carregando itens…'
                               : opcoes?.itens.length
                                 ? 'Selecione o item'
-                                : 'Nenhum item disponível'}
-                          </option>
-                          {opcoes?.itens.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.descricao}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                                : 'Nenhum item disponível') }, ...(opcoes?.itens.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
+                        return (
+                          <Select.Root collection={_col1} disabled={!opcoes?.itens.length} name="item_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger key={chave} aria-required="true" {...inputStyles}>
+                                <Select.ValueText placeholder={String(!consulta
+                              ? 'Carregando itens…'
+                              : opcoes?.itens.length
+                                ? 'Selecione o item'
+                                : 'Nenhum item disponível')} truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col1.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </chakra.label>
 
@@ -464,29 +473,42 @@ export function BalancoHidricoFormulario({
                       >
                         <Icon icon="lucide:git-branch" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root disabled={!opcoes?.vias.length}>
-                        <NativeSelect.Field
-                          key={chave}
-                          aria-required="true"
-                          name="via_id"
-                          defaultValue=""
-                          {...inputStyles}
-                        >
-                          <option value="">
-                            {!consulta
+                      {(() => {
+                        const _col2 = createListCollection({ items: [{ value: '', label: String(!consulta
                               ? 'Carregando vias…'
                               : opcoes?.vias.length
                                 ? 'Selecione a via'
-                                : 'Nenhuma via disponível'}
-                          </option>
-                          {opcoes?.vias.map((via) => (
-                            <option key={via.id} value={via.id}>
-                              {via.nome}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                                : 'Nenhuma via disponível') }, ...(opcoes?.vias.map((via) => ({ value: String(via.id), label: String(via.nome) })) ?? [])] });
+                        return (
+                          <Select.Root collection={_col2} disabled={!opcoes?.vias.length} name="via_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger key={chave} aria-required="true" {...inputStyles}>
+                                <Select.ValueText placeholder={String(!consulta
+                              ? 'Carregando vias…'
+                              : opcoes?.vias.length
+                                ? 'Selecione a via'
+                                : 'Nenhuma via disponível')} truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col2.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </chakra.label>
                 </SimpleGrid>

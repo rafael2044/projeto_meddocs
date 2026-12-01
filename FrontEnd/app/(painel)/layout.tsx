@@ -35,7 +35,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Flex h="100vh" overflow="hidden" bg={{ base: '#f8fafc', _dark: '#020617' }}>
+    <Flex h="100vh" overflow="hidden" bg="bg.canvas">
       <RouteTransition />
       <Sidebar
         isExpanded={isSidebarExpanded}

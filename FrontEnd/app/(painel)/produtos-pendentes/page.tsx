@@ -10,9 +10,11 @@ import {
   Heading,
   HStack,
   Input,
-  NativeSelect,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { MedicamentoFormModal } from '@/components/medicamento/MedicamentoFormModal';
@@ -143,47 +145,69 @@ export default function ProdutosPendentesPage() {
                 </chakra.button>
               </chakra.form>
 
-              <NativeSelect.Root size="sm" w={{ base: 'full', sm: 'auto' }} minW="130px">
-                <NativeSelect.Field
-                  value={filtroResponsavel}
-                  onChange={(e) => {
-                    setFiltroResponsavel(e.target.value as FiltroResponsavel);
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: "TODOS", label: "Todos" }, { value: "FARMACIA", label: "Farmácia" }, { value: "NUTRICAO", label: "Nutrição" }] });
+                return (
+                  <Select.Root collection={_col1} value={String((filtroResponsavel) ?? '') !== '' ? [String(filtroResponsavel)] : []} onValueChange={(details) => {
+                    setFiltroResponsavel((details.value[0] ?? '') as FiltroResponsavel);
                     setPaginaAtual(1);
-                  }}
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  bg="bg.surface"
-                  fontSize="sm"
-                  fontWeight="medium"
-                  color="fg.primary"
-                >
-                  <option value="TODOS">Todos</option>
-                  <option value="FARMACIA">Farmácia</option>
-                  <option value="NUTRICAO">Nutrição</option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+                  }} size="sm" w={{ base: 'full', sm: 'auto' }} minW="130px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger borderColor="border.subtle" rounded="xl" bg="bg.surface" fontSize="sm" fontWeight="medium" color="fg.primary">
+                        <Select.ValueText placeholder='Selecione...' truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
 
-              <NativeSelect.Root size="sm" w={{ base: 'full', sm: 'auto' }} minW="140px">
-                <NativeSelect.Field
-                  value={filtroStatus}
-                  onChange={(e) => {
-                    setFiltroStatus(e.target.value as FiltroStatus);
+              {(() => {
+                const _col2 = createListCollection({ items: [{ value: "TODOS", label: "Todos status" }, { value: "PENDENTE", label: "Pendentes" }, { value: "COMPLETO", label: "Completos" }] });
+                return (
+                  <Select.Root collection={_col2} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => {
+                    setFiltroStatus((details.value[0] ?? '') as FiltroStatus);
                     setPaginaAtual(1);
-                  }}
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  bg="bg.surface"
-                  fontSize="sm"
-                  fontWeight="medium"
-                  color="fg.primary"
-                >
-                  <option value="TODOS">Todos status</option>
-                  <option value="PENDENTE">Pendentes</option>
-                  <option value="COMPLETO">Completos</option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+                  }} size="sm" w={{ base: 'full', sm: 'auto' }} minW="140px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger borderColor="border.subtle" rounded="xl" bg="bg.surface" fontSize="sm" fontWeight="medium" color="fg.primary">
+                        <Select.ValueText placeholder='Selecione...' truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col2.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
             </Flex>
           </Flex>
 

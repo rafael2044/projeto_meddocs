@@ -5,12 +5,15 @@ import {
   Button,
   Flex,
   Grid,
+  Heading,
   HStack,
-  NativeSelect,
   Stack,
   Table,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { Can } from '@/components/Can';
@@ -30,7 +33,7 @@ import {
   type InternacaoQuadro,
   type TransferenciaQuadro,
 } from '@/types/internacao/internacao';
-import type { Leito, Quarto, StatusLeito } from '@/types/internacao/leito';
+import { StatusLeito, type Leito, type Quarto } from '@/types/internacao/leito';
 import type { Setor } from '@/types/estoque/estoque';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -44,7 +47,7 @@ const dataHora = new Intl.DateTimeFormat('pt-BR', {
 
 const colunasTransferencias = ['Data e hora', 'Paciente', 'Origem', 'Destino', 'Motivo', 'Ações'];
 const colunasAltas = ['Alta Médica', 'Saída Hospitalar', 'Paciente', 'Enfermaria e leito', 'Situação', 'Condição', 'Ações'];
-const colunasLeitos = ['Leito', 'Enfermaria', 'Tipo', 'Status', 'Ações'];
+const colunasLeitos = ['Leito', 'Enfermaria / Quarto', 'Tipo', 'Status', 'Ações'];
 
 const condicoesAlta: Record<string, string> = {
   [CondicaoAlta.MELHORA]: 'Melhora',
@@ -81,16 +84,39 @@ function formatarData(data: string | null) {
   return data ? dataHora.format(new Date(data)) : '—';
 }
 
+function obterIniciais(nome?: string) {
+  if (!nome) return 'PC';
+  const partes = nome.trim().split(/\s+/);
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+}
+
 function Paciente({ paciente, num_ficha }: InternacaoQuadro) {
   return (
-    <Box>
-      <Text fontWeight="semibold" color="fg.primary">
-        {paciente.nome}
-      </Text>
-      <Text fontSize="xs" color="fg.muted">
-        Ficha {num_ficha}
-      </Text>
-    </Box>
+    <Flex align="center" gap={2.5} minW="180px">
+      <Flex
+        w={8}
+        h={8}
+        rounded="lg"
+        bg={{ base: 'blue.100', _dark: 'blue.950/60' }}
+        color={{ base: 'blue.700', _dark: 'blue.300' }}
+        align="center"
+        justify="center"
+        fontSize="2xs"
+        fontWeight="bold"
+        flexShrink={0}
+      >
+        {obterIniciais(paciente.nome)}
+      </Flex>
+      <Box minW={0}>
+        <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+          {paciente.nome}
+        </Text>
+        <Text fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+          Ficha #{num_ficha}
+        </Text>
+      </Box>
+    </Flex>
   );
 }
 
@@ -105,19 +131,32 @@ function Local({
 }) {
   return (
     <Box>
-      <Text fontWeight="medium" color="fg.primary">
+      <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
         {enfermaria ?? '—'}
       </Text>
-      {leito && (
-        <Text fontSize="xs" color="fg.muted">
-          Leito {leito}
-        </Text>
-      )}
-      {quarto && (
-        <Text fontSize="xs" color="fg.muted">
-          {quarto}
-        </Text>
-      )}
+      <Flex flexWrap="wrap" align="center" gap={1.5} mt={0.5}>
+        {leito && (
+          <Badge
+            rounded="md"
+            px={1.5}
+            py={0}
+            fontSize="10px"
+            fontWeight="semibold"
+            fontVariantNumeric="tabular-nums"
+            bg="bg.subtle"
+            color="fg.secondary"
+            borderWidth="1px"
+            borderColor="border.subtle"
+          >
+            Leito {leito}
+          </Badge>
+        )}
+        {quarto && (
+          <Text fontSize="11px" color="fg.muted">
+            {quarto}
+          </Text>
+        )}
+      </Flex>
     </Box>
   );
 }
@@ -132,20 +171,23 @@ function BotaoInternacao({
   return (
     <Button
       type="button"
-      variant="ghost"
-      colorPalette="blue"
+      variant="outline"
       size="xs"
-      rounded="lg"
+      rounded="xl"
+      h="30px"
       px={2.5}
-      py={1.5}
-      h="auto"
+      bg="bg.surface"
+      borderColor="border.subtle"
+      color="fg.secondary"
       fontSize="xs"
       fontWeight="semibold"
       whiteSpace="nowrap"
+      gap={1.5}
+      _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
       onClick={() => abrir(registro.id)}
     >
-      <Icon icon="lucide:eye" width={16} height={16} aria-hidden="true" />
-      Ver internação
+      <Icon icon="lucide:eye" width={14} height={14} aria-hidden="true" />
+      Detalhes
     </Button>
   );
 }
@@ -155,6 +197,8 @@ function QuadroTabela<T extends { id: number }>({
   carregar,
   colunas,
   renderLinha,
+  titulo,
+  subtitulo,
   tituloVazio,
   icone,
 }: {
@@ -162,6 +206,8 @@ function QuadroTabela<T extends { id: number }>({
   carregar: (skip: number, limit: number, signal: AbortSignal) => Promise<PaginatedResponse<T>>;
   colunas: string[];
   renderLinha: (linha: T) => ReactNode[];
+  titulo: string;
+  subtitulo: string;
   tituloVazio: string;
   icone: string;
 }) {
@@ -210,9 +256,65 @@ function QuadroTabela<T extends { id: number }>({
       bg="bg.surface"
       shadow="xs"
     >
+      {/* Cabeçalho da Listagem */}
+      <Flex
+        px={{ base: 4, sm: 5 }}
+        py={3}
+        bg="bg.subtle"
+        borderBottomWidth="1px"
+        borderColor="border.subtle"
+        align="center"
+        justify="space-between"
+        gap={3}
+        flexShrink={0}
+      >
+        <Flex align="center" gap={2.5} minW={0}>
+          <Flex
+            w={8}
+            h={8}
+            rounded="lg"
+            bg={{ base: 'blue.100', _dark: 'blue.950/60' }}
+            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            align="center"
+            justify="center"
+            flexShrink={0}
+          >
+            <Icon icon={icone} width={16} height={16} />
+          </Flex>
+          <Box minW={0}>
+            <Heading as="h2" fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+              {titulo}
+            </Heading>
+            <Text fontSize="11px" color="fg.muted" truncate>
+              {subtitulo}
+            </Text>
+          </Box>
+        </Flex>
+
+        {atual?.dados && (
+          <Badge
+            rounded="full"
+            px={2.5}
+            py={0.5}
+            fontSize="xs"
+            fontWeight="semibold"
+            fontVariantNumeric="tabular-nums"
+            bg="bg.surface"
+            color="fg.secondary"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            flexShrink={0}
+          >
+            {atual.dados.total} {atual.dados.total === 1 ? 'registro' : 'registros'}
+          </Badge>
+        )}
+      </Flex>
+
       <Box minH={0} flex={1} overflow="auto">
         {!atual ? (
-          <TableSkeleton rows={8} cols={colunas.length} />
+          <Box p={4}>
+            <TableSkeleton rows={8} cols={colunas.length} />
+          </Box>
         ) : atual.erro ? (
           <Stack gap={3} p={5} align="flex-start">
             <Text role="alert" fontSize="sm" fontWeight="semibold" color={{ base: 'rose.700', _dark: 'rose.300' }}>
@@ -220,40 +322,35 @@ function QuadroTabela<T extends { id: number }>({
             </Text>
             <Button
               type="button"
-              variant="ghost"
-              colorPalette="blue"
+              variant="outline"
               size="xs"
-              rounded="lg"
-              px={2.5}
-              py={1.5}
-              h="auto"
+              rounded="xl"
+              px={3}
+              h="32px"
               fontSize="xs"
               fontWeight="semibold"
+              gap={1.5}
               onClick={() => setTentativa((valor) => valor + 1)}
             >
-              <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+              <Icon icon="lucide:rotate-ccw" width={14} height={14} />
               Tentar novamente
             </Button>
           </Stack>
         ) : atual.dados?.dados.length ? (
           <Table.Root size="sm" interactive w="full">
-            <Table.Header
-              position="sticky"
-              top={0}
-              zIndex={10}
-              bg="bg.subtle"
-            >
+            <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
               <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
                 {colunas.map((coluna) => (
                   <Table.ColumnHeader
                     key={coluna}
                     whiteSpace="nowrap"
                     px={5}
-                    py={3.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    py={3}
+                    fontSize="11px"
+                    fontWeight="bold"
+                    textTransform="uppercase"
+                    letterSpacing="wider"
                     color="fg.muted"
-                    textTransform="none"
                   >
                     {coluna}
                   </Table.ColumnHeader>
@@ -269,7 +366,7 @@ function QuadroTabela<T extends { id: number }>({
                   _hover={{ bg: 'bg.subtle' }}
                 >
                   {renderLinha(linha).map((celula, indice) => (
-                    <Table.Cell key={colunas[indice]} px={5} py={3.5} verticalAlign="top" fontSize="sm">
+                    <Table.Cell key={colunas[indice]} px={5} py={3.5} verticalAlign="middle" fontSize="xs">
                       {celula}
                     </Table.Cell>
                   ))}
@@ -278,13 +375,16 @@ function QuadroTabela<T extends { id: number }>({
             </Table.Body>
           </Table.Root>
         ) : (
-          <EmptyState title={tituloVazio} icon={<Icon icon={icone} width={28} height={28} />} />
+          <Flex h="full" align="center" justify="center" p={8}>
+            <EmptyState title={tituloVazio} icon={<Icon icon={icone} width={28} height={28} />} />
+          </Flex>
         )}
       </Box>
+
       {atual?.dados && atual.dados.total > 0 && (
         <chakra.footer
           px={5}
-          py={3.5}
+          py={3}
           bg="bg.subtle"
           borderTopWidth="1px"
           borderColor="border.subtle"
@@ -314,13 +414,14 @@ function LeitosQuadro({
 }) {
   const [enfermariaId, setEnfermariaId] = useState('');
   const [quartoId, setQuartoId] = useState('');
+  const [statusFiltro, setStatusFiltro] = useState<StatusLeito | ''>('');
   const [opcoes, setOpcoes] = useState<{ enfermarias: Setor[]; quartos: Quarto[] }>();
   const [erro, setErro] = useState('');
   const quartos = (opcoes?.quartos ?? []).filter(
     (quarto) => !enfermariaId || quarto.setor_id === Number(enfermariaId),
   );
   const nomesEnfermarias = new Map(opcoes?.enfermarias.map(({ id, nome }) => [id, nome]));
-  const temFiltro = Boolean(enfermariaId || quartoId);
+  const temFiltro = Boolean(enfermariaId || quartoId || statusFiltro);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -349,102 +450,153 @@ function LeitosQuadro({
         enfermariaId ? Number(enfermariaId) : undefined,
         undefined,
         undefined,
-        undefined,
+        statusFiltro || undefined,
         { quartoId: quartoId ? Number(quartoId) : undefined, signal },
       ),
-    [enfermariaId, quartoId],
+    [enfermariaId, quartoId, statusFiltro],
   );
 
   return (
-    <>
+    <Flex direction="column" flex={1} minH={0} gap={3.5}>
       <Box
-        mb={4}
         flexShrink={0}
         rounded="2xl"
         borderWidth="1px"
         borderColor="border.subtle"
         bg="bg.surface"
-        p={4}
+        px={{ base: 4, sm: 5 }}
+        py={3.5}
         shadow="xs"
       >
-        <Grid alignItems="end" gap={3} templateColumns={{ base: '1fr', sm: '1fr 1fr auto' }}>
-          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Enfermaria
-            <Box mt={1.5}>
-              <NativeSelect.Root disabled={!opcoes}>
-                <NativeSelect.Field
-                  value={enfermariaId}
-                  onChange={(event) => {
-                    setEnfermariaId(event.target.value);
-                    setQuartoId('');
-                  }}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  fontSize="sm"
-                  fontWeight="normal"
+        <Flex direction={{ base: 'column', lg: 'row' }} align={{ lg: 'center' }} justify="space-between" gap={3}>
+          {/* Chips de Status de Leito */}
+          <Flex flexWrap="wrap" align="center" gap={1.5}>
+            {[
+              { valor: '' as const, label: 'Todos', palette: 'blue' as const, icone: 'lucide:layers' },
+              { valor: StatusLeito.OCUPADO, label: 'Ocupados', palette: 'blue' as const, icone: 'lucide:bed-double' },
+              { valor: StatusLeito.LIVRE, label: 'Desocupados', palette: 'emerald' as const, icone: 'lucide:bed' },
+              { valor: StatusLeito.EM_MANUTENCAO, label: 'Indisponíveis', palette: 'amber' as const, icone: 'lucide:wrench' },
+            ].map((chip) => {
+              const ativo = statusFiltro === chip.valor;
+              return (
+                <chakra.button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => setStatusFiltro(chip.valor)}
+                  aria-pressed={ativo}
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1.5}
+                  px={3}
+                  py={1.5}
+                  rounded="full"
+                  borderWidth="1px"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  cursor="pointer"
+                  transition="background-color 0.15s, border-color 0.15s"
+                  bg={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'bg.subtle'}
+                  borderColor={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'border.subtle'}
+                  color={ativo ? 'white' : 'fg.secondary'}
+                  _hover={ativo ? undefined : { bg: 'bg.muted' }}
+                  _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
                 >
-                  <option value="">Todas as enfermarias</option>
-                  {opcoes?.enfermarias.map((enfermaria) => (
-                    <option key={enfermaria.id} value={enfermaria.id}>
-                      {enfermaria.nome}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
-            </Box>
-          </chakra.label>
+                  <Icon icon={chip.icone} width={13} height={13} />
+                  <Text as="span">{chip.label}</Text>
+                </chakra.button>
+              );
+            })}
+          </Flex>
 
-          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Quarto
-            <Box mt={1.5}>
-              <NativeSelect.Root disabled={!quartos.length}>
-                <NativeSelect.Field
-                  value={quartoId}
-                  onChange={(event) => setQuartoId(event.target.value)}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  fontSize="sm"
-                  fontWeight="normal"
-                >
-                  <option value="">Todos os quartos</option>
-                  {quartos.map((quarto) => (
-                    <option key={quarto.id} value={quarto.id}>
-                      {quarto.nome}
-                      {!enfermariaId && nomesEnfermarias.has(quarto.setor_id)
-                        ? ` — ${nomesEnfermarias.get(quarto.setor_id)}`
-                        : ''}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
-            </Box>
-          </chakra.label>
+          {/* Filtros de Enfermaria e Quarto */}
+          <Grid alignItems="center" gap={2} templateColumns={{ base: '1fr', sm: '200px 200px auto' }}>
+            {(() => {
+              const _col1 = createListCollection({ items: [{ value: '', label: "Todas as enfermarias" }, ...(opcoes?.enfermarias.map((enfermaria) => ({ value: String(enfermaria.id), label: String(enfermaria.nome) })) ?? [])] });
+              return (
+                <Select.Root collection={_col1} value={[String((enfermariaId) ?? '')]} onValueChange={(details) => {
+                  setEnfermariaId((details.value[0] ?? ''));
+                  setQuartoId('');
+                }} disabled={!opcoes} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger aria-label="Filtrar por enfermaria" rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="xs" h="36px">
+                      <Select.ValueText placeholder="Todas as enfermarias" truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                        {_col1.items.map((item) => (
+                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
+              );
+            })()}
 
-          <Button
-            type="button"
-            variant="subtle"
-            colorPalette="slate"
-            size="sm"
-            rounded="xl"
-            px={3}
-            py={2}
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            disabled={!temFiltro}
-            onClick={() => {
-              setEnfermariaId('');
-              setQuartoId('');
-            }}
-          >
-            <Icon icon="lucide:rotate-ccw" width={16} height={16} />
-            Limpar filtros
-          </Button>
-        </Grid>
+            {(() => {
+              const _col2 = createListCollection({ items: [{ value: '', label: "Todos os quartos" }, ...quartos.map((quarto) => ({ value: String(quarto.id), label: `${quarto.nome}${!enfermariaId && nomesEnfermarias.has(quarto.setor_id)
+                      ? ` — ${nomesEnfermarias.get(quarto.setor_id)}`
+                      : ''}` }))] });
+              return (
+                <Select.Root collection={_col2} value={[String((quartoId) ?? '')]} onValueChange={(details) => setQuartoId((details.value[0] ?? ''))} disabled={!quartos.length} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger aria-label="Filtrar por quarto" rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="xs" h="36px">
+                      <Select.ValueText placeholder="Todos os quartos" truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                        {_col2.items.map((item) => (
+                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
+              );
+            })()}
+
+            <Button
+              type="button"
+              variant="subtle"
+              colorPalette="slate"
+              size="sm"
+              h="36px"
+              rounded="xl"
+              px={3}
+              fontSize="xs"
+              fontWeight="semibold"
+              gap={1.5}
+              disabled={!temFiltro}
+              onClick={() => {
+                setEnfermariaId('');
+                setQuartoId('');
+                setStatusFiltro('');
+              }}
+            >
+              <Icon icon="lucide:rotate-ccw" width={14} height={14} />
+              Limpar
+            </Button>
+          </Grid>
+        </Flex>
+
         {erro && (
           <Text role="alert" mt={2} fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }}>
             {erro}
@@ -453,10 +605,12 @@ function LeitosQuadro({
       </Box>
 
       <QuadroTabela<Leito>
-        key={`${enfermariaId}/${quartoId}`}
+        key={`${enfermariaId}/${quartoId}/${statusFiltro}`}
         revisao={revisao}
         carregar={listarLeitos}
         colunas={colunasLeitos}
+        titulo="Catálogo de Leitos da Unidade"
+        subtitulo="Consulte disponibilidade, localização e tipo de cada leito"
         tituloVazio={
           temFiltro ? 'Nenhum leito encontrado para os filtros' : 'Nenhum leito cadastrado'
         }
@@ -464,11 +618,29 @@ function LeitosQuadro({
         renderLinha={(leito) => {
           const situacao = situacoesLeito[leito.status];
           return [
-            <Text key="leito" as="span" fontWeight="semibold">
-              {leito.numero}
-            </Text>,
+            <Flex
+              key="leito"
+              display="inline-flex"
+              align="center"
+              gap={2}
+              px={2.5}
+              py={1}
+              rounded="xl"
+              bg={{ base: `${situacao.palette}.50`, _dark: `${situacao.palette}.950/60` }}
+              color={{ base: `${situacao.palette}.700`, _dark: `${situacao.palette}.300` }}
+              borderWidth="1px"
+              borderColor={{ base: `${situacao.palette}.200`, _dark: `${situacao.palette}.800` }}
+              fontWeight="bold"
+              fontSize="xs"
+              fontVariantNumeric="tabular-nums"
+            >
+              <Icon icon={situacao.icone} width={13} height={13} />
+              Leito {leito.numero}
+            </Flex>,
             <Local key="local" enfermaria={leito.setor?.nome} quarto={leito.quarto?.nome} />,
-            leito.tipo_leito?.descricao ?? tiposLeito[leito.tipo] ?? leito.tipo,
+            <Text key="tipo" fontSize="xs" fontWeight="medium" color="fg.secondary">
+              {leito.tipo_leito?.descricao ?? tiposLeito[leito.tipo] ?? leito.tipo}
+            </Text>,
             <Badge
               key="status"
               colorPalette={situacao.palette}
@@ -476,38 +648,41 @@ function LeitosQuadro({
               rounded="full"
               px={2.5}
               py={0.5}
-              fontSize="xs"
+              fontSize="11px"
               fontWeight="semibold"
               whiteSpace="nowrap"
               display="inline-flex"
               alignItems="center"
               gap={1.5}
             >
-              <Box h={1.5} w={1.5} rounded="full" bg={situacao.pontoBg} />
+              <Icon icon={situacao.icone} width={11} height={11} />
               {leito.status_leito?.descricao ?? situacao.nome}
             </Badge>,
             <Button
               key="acao"
               type="button"
-              variant="ghost"
-              colorPalette="blue"
+              variant="outline"
               size="xs"
-              rounded="lg"
+              rounded="xl"
+              h="30px"
               px={2.5}
-              py={1.5}
-              h="auto"
+              bg="bg.surface"
+              borderColor="border.subtle"
+              color="fg.secondary"
               fontSize="xs"
               fontWeight="semibold"
               whiteSpace="nowrap"
+              gap={1.5}
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               onClick={() => verEnfermaria(leito.setor_id)}
             >
-              <Icon icon="lucide:map-pin" width={16} height={16} aria-hidden="true" />
+              <Icon icon="lucide:map-pin" width={13} height={13} aria-hidden="true" />
               Ver enfermaria
             </Button>,
           ];
         }}
       />
-    </>
+    </Flex>
   );
 }
 
@@ -603,10 +778,12 @@ export function QuadroListagens({
           revisao={revisao}
           carregar={internacaoService.listarTransferencias}
           colunas={colunasTransferencias}
+          titulo="Histórico de Transferências de Leito"
+          subtitulo="Movimentações internas de pacientes entre enfermarias e leitos"
           tituloVazio="Nenhuma transferência registrada"
           icone="lucide:arrow-left-right"
           renderLinha={(registro) => [
-            <Text key="data" as="span" whiteSpace="nowrap">
+            <Text key="data" as="span" whiteSpace="nowrap" color="fg.secondary" fontVariantNumeric="tabular-nums">
               {formatarData(registro.data_transferencia)}
             </Text>,
             <Paciente key="paciente" {...registro.internacao} />,
@@ -624,6 +801,7 @@ export function QuadroListagens({
               key="motivo"
               display="block"
               maxW="xs"
+              color="fg.secondary"
               whiteSpace="pre-wrap"
               wordBreak="break-word"
             >
@@ -638,6 +816,8 @@ export function QuadroListagens({
           revisao={revisao}
           carregar={internacaoService.listarAltas}
           colunas={colunasAltas}
+          titulo="Gestão de Altas (Médica e Hospitalar)"
+          subtitulo="Pacientes com alta médica pendente de saída aparecem primeiro"
           tituloVazio="Nenhuma alta registrada"
           icone="lucide:log-out"
           renderLinha={(registro) => {
@@ -647,10 +827,17 @@ export function QuadroListagens({
               (registro.condicao_alta ? condicoesAlta[registro.condicao_alta] || registro.condicao_alta : '—');
 
             return [
-              <Text key="alta-medica" as="span" whiteSpace="nowrap">
+              <Text key="alta-medica" as="span" whiteSpace="nowrap" color="fg.secondary" fontVariantNumeric="tabular-nums">
                 {formatarData(registro.data_alta_medica)}
               </Text>,
-              <Text key="alta-hospitalar" as="span" whiteSpace="nowrap" color={aguardandoHospitalar ? 'fg.muted' : 'fg.primary'}>
+              <Text
+                key="alta-hospitalar"
+                as="span"
+                whiteSpace="nowrap"
+                fontVariantNumeric="tabular-nums"
+                fontWeight={aguardandoHospitalar ? 'semibold' : 'normal'}
+                color={aguardandoHospitalar ? { base: 'amber.600', _dark: 'amber.400' } : 'fg.primary'}
+              >
                 {registro.data_alta ? formatarData(registro.data_alta) : 'Pendente'}
               </Text>,
               <Paciente key="paciente" {...registro} />,
@@ -660,15 +847,54 @@ export function QuadroListagens({
                 leito={registro.leito?.numero}
               />,
               aguardandoHospitalar ? (
-                <Badge key="situacao" colorPalette="amber" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                  Aguardando Alta Hospitalar
+                <Badge
+                  key="situacao"
+                  colorPalette="amber"
+                  variant="subtle"
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="semibold"
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1}
+                >
+                  <Icon icon="lucide:clock" width={11} height={11} />
+                  Aguardando Saída
                 </Badge>
               ) : registro.status === StatusInternacao.OBITO ? (
-                <Badge key="situacao" colorPalette="slate" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                <Badge
+                  key="situacao"
+                  colorPalette="slate"
+                  variant="subtle"
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="semibold"
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1}
+                >
+                  <Icon icon="lucide:archive" width={11} height={11} />
                   Óbito
                 </Badge>
               ) : (
-                <Badge key="situacao" colorPalette="emerald" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                <Badge
+                  key="situacao"
+                  colorPalette="emerald"
+                  variant="subtle"
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="semibold"
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1}
+                >
+                  <Icon icon="lucide:check-circle-2" width={11} height={11} />
                   Alta Hospitalar
                 </Badge>
               ),
@@ -683,16 +909,16 @@ export function QuadroListagens({
                       colorPalette="emerald"
                       variant="solid"
                       size="xs"
-                      rounded="lg"
-                      px={2.5}
-                      py={1.5}
-                      h="auto"
+                      rounded="xl"
+                      h="30px"
+                      px={3}
                       fontSize="xs"
                       fontWeight="semibold"
                       whiteSpace="nowrap"
+                      gap={1.5}
                       onClick={() => setAltaHospitalarRegistro(registro)}
                     >
-                      <Icon icon="lucide:log-out" width={14} height={14} aria-hidden="true" />
+                      <Icon icon="lucide:log-out" width={13} height={13} aria-hidden="true" />
                       Alta Hospitalar
                     </Button>
                   </Can>
@@ -703,16 +929,16 @@ export function QuadroListagens({
                       colorPalette="red"
                       variant="subtle"
                       size="xs"
-                      rounded="lg"
+                      rounded="xl"
+                      h="30px"
                       px={2.5}
-                      py={1.5}
-                      h="auto"
                       fontSize="xs"
                       fontWeight="semibold"
                       whiteSpace="nowrap"
+                      gap={1.5}
                       onClick={() => setCancelarAltaRegistro(registro)}
                     >
-                      <Icon icon="lucide:undo-2" width={14} height={14} aria-hidden="true" />
+                      <Icon icon="lucide:undo-2" width={13} height={13} aria-hidden="true" />
                       Cancelar Alta
                     </Button>
                   </Can>

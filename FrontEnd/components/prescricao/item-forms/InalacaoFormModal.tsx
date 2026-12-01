@@ -15,13 +15,15 @@ import {
   GridItem,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 
 interface InalacaoFormModalProps {
@@ -313,24 +315,34 @@ export function InalacaoFormModal({
                   >
                     Regime de Frequência
                   </chakra.label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      aria-label="Tipo de frequência da inalação"
-                      value={frequenciaTipo}
-                      onChange={(e) => setFrequenciaTipo(e.target.value)}
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      fontSize="sm"
-                      color="fg.primary"
-                    >
-                      <option value="DE">De X em X horas</option>
-                      <option value="AS">Às (Horários fixos)</option>
-                      <option value="VEZES">Vez(es) ao dia</option>
-                      <option value="CONTINUA">Contínua</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: "DE", label: "De X em X horas" }, { value: "AS", label: "Às (Horários fixos)" }, { value: "VEZES", label: "Vez(es) ao dia" }, { value: "CONTINUA", label: "Contínua" }] });
+                    return (
+                      <Select.Root collection={_col1} value={String((frequenciaTipo) ?? '') !== '' ? [String(frequenciaTipo)] : []} onValueChange={(details) => setFrequenciaTipo((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-label="Tipo de frequência da inalação" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </GridItem>
 
                 <GridItem colSpan={{ base: 1, md: 4 }}>
@@ -482,26 +494,34 @@ export function InalacaoFormModal({
                         >
                           Tipo de Dosagem
                         </chakra.label>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            aria-label="Tipo de dosagem da droga complementar"
-                            value={tipoDosagemInalacao}
-                            onChange={(e) => setTipoDosagemInalacao(e.target.value)}
-                            bg="bg.surface"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                            fontSize="sm"
-                            color="fg.primary"
-                          >
-                            <option value="">Selecione...</option>
-                            {drogaInalacaoSelecionada.dosagens?.map((d: any) => (
-                              <option key={d.tipo_dosagem.id} value={d.tipo_dosagem.nome}>
-                                {d.tipo_dosagem.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...(drogaInalacaoSelecionada.dosagens ?? []).map((d: any) => ({ value: String(d.tipo_dosagem.nome), label: String(d.tipo_dosagem.nome) }))] });
+                          return (
+                            <Select.Root collection={_col2} value={[String((tipoDosagemInalacao) ?? '')]} onValueChange={(details) => setTipoDosagemInalacao((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-label="Tipo de dosagem da droga complementar" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col2.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </GridItem>
                       <GridItem colSpan={{ base: 1, md: 2 }}>
                         <Button

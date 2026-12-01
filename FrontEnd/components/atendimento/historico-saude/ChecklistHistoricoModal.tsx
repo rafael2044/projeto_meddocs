@@ -14,6 +14,7 @@ import {
   Text,
   Textarea,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
@@ -190,15 +191,7 @@ export function ChecklistHistoricoModal({
                     _hover={{ bg: marcado ? undefined : 'bg.subtle' }}
                   >
                     <Text as="span">{opcao}</Text>
-                    <chakra.input
-                      type="checkbox"
-                      w={4}
-                      h={4}
-                      flexShrink={0}
-                      accentColor="blue.600"
-                      checked={marcado}
-                      onChange={() => alternar(opcao)}
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(marcado)} onCheckedChange={() => alternar(opcao)} flexShrink={0}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   </chakra.label>
                 );
               })}

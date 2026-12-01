@@ -8,12 +8,16 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
+  FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -257,18 +261,34 @@ export function BoletoFormModal({
                         <Text as="span" {...labelStyles}>
                           Nota fiscal (opcional)
                         </Text>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field name="nota_fiscal_id" h="42px" {...fieldStyles}>
-                            <option value="">Boleto sem nota fiscal</option>
-                            {notas.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                NF {item.numero}
-                                {item.serie ? ` · Série ${item.serie}` : ''} — {item.emitente_nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col1 = createListCollection({ items: [{ value: '', label: "Boleto sem nota fiscal" }, ...notas.map((item) => ({ value: String(item.id), label: `NF ${item.numero}${item.serie ? ` · Série ${item.serie}` : ''}— ${item.emitente_nome}` }))] });
+                          return (
+                            <Select.Root collection={_col1} name="nota_fiscal_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger h="42px" {...fieldStyles}>
+                                  <Select.ValueText placeholder="Boleto sem nota fiscal" truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     )}
 
@@ -318,31 +338,42 @@ export function BoletoFormModal({
                           </chakra.button>
                         </Can>
                       </Flex>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field
-                          value={beneficiarioId}
-                          onChange={(event) => {
-                            const id = event.target.value;
+                      {(() => {
+                        const _col2 = createListCollection({ items: [{ value: '', label: "Beneficiário avulso / fornecedor da nota" }, ...beneficiarios.map((item) => ({ value: String(item.id), label: `${item.nome}${item.documento ? ` — ${item.documento}` : ''}` }))] });
+                        return (
+                          <Select.Root collection={_col2} value={[String((beneficiarioId) ?? '')]} onValueChange={(details) => {
+                            const id = (details.value[0] ?? '');
                             setBeneficiarioId(id);
                             const item = beneficiarios.find((x) => x.id === Number(id));
                             if (item) {
                               setBeneficiarioNome(item.nome);
                               setBeneficiarioDocumento(item.documento || '');
                             }
-                          }}
-                          h="42px"
-                          {...fieldStyles}
-                        >
-                          <option value="">Beneficiário avulso / fornecedor da nota</option>
-                          {beneficiarios.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.nome}
-                              {item.documento ? ` — ${item.documento}` : ''}
-                            </option>
-                          ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                          }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger h="42px" {...fieldStyles}>
+                                <Select.ValueText placeholder="Beneficiário avulso / fornecedor da nota" truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col2.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
 
                     <Box as="label">
@@ -427,16 +458,7 @@ export function BoletoFormModal({
                   p={5}
                 >
                   <chakra.label display="flex" cursor="pointer" alignItems="flex-start" gap={3}>
-                    <chakra.input
-                      type="checkbox"
-                      checked={gerarConta}
-                      onChange={(event) => setGerarConta(event.target.checked)}
-                      mt={1}
-                      w={4}
-                      h={4}
-                      rounded="sm"
-                      accentColor="blue.600"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(gerarConta)} onCheckedChange={(details) => setGerarConta(Boolean(details.checked))} mt={1}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Box>
                       <Text display="block" fontSize="sm" fontWeight="bold" color="fg.primary">
                         Gerar conta a pagar automaticamente
@@ -460,44 +482,68 @@ export function BoletoFormModal({
                         <Text as="span" {...labelStyles}>
                           Categoria *
                         </Text>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            aria-required="true"
-                            name="categoria_despesa_id"
-                            h="42px"
-                            {...fieldStyles}
-                          >
-                            <option value="">Selecione...</option>
-                            {aux.categorias.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.categorias.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                          return (
+                            <Select.Root collection={_col3} name="categoria_despesa_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col3.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
 
                       <Box as="label">
                         <Text as="span" {...labelStyles}>
                           Centro de custo *
                         </Text>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            aria-required="true"
-                            name="centro_custo_id"
-                            h="42px"
-                            {...fieldStyles}
-                          >
-                            <option value="">Selecione...</option>
-                            {aux.centros_custo.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.nome}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.centros_custo.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                          return (
+                            <Select.Root collection={_col4} name="centro_custo_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col4.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
 
                       <Box as="label">
@@ -523,16 +569,35 @@ export function BoletoFormModal({
                     3. Complementos
                   </Text>
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                    <Box as="label">
+                    <Box>
                       <Text as="span" {...labelStyles}>
                         Anexo (opcional)
                       </Text>
-                      <Input
+                      <FileUpload.Root
                         name="arquivo"
-                        type="file"
-                        accept="application/pdf,image/jpeg,image/png,image/webp"
-                        {...fieldStyles}
-                      />
+                        maxFiles={1}
+                        accept={['application/pdf', 'image/jpeg', 'image/png', 'image/webp']}
+                      >
+                        <FileUpload.HiddenInput />
+                        <FileUpload.Trigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            w="full"
+                            justifyContent="flex-start"
+                            rounded="xl"
+                            borderColor="border.subtle"
+                            bg="bg.surface"
+                            color="fg.primary"
+                            fontWeight="medium"
+                          >
+                            <Icon icon="lucide:upload" width={15} height={15} />
+                            Selecionar arquivo
+                          </Button>
+                        </FileUpload.Trigger>
+                        <FileUpload.List showSize clearable />
+                      </FileUpload.Root>
                     </Box>
 
                     <Box as="label">

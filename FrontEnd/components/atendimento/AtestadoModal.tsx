@@ -13,6 +13,7 @@ import {
   Textarea,
   VStack,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
@@ -269,14 +270,7 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                     _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
                     transition="border-color 0.2s"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      checked={incluirCid}
-                      onChange={(e) => setIncluirCid(e.target.checked)}
-                      w={4}
-                      h={4}
-                      accentColor="blue.600"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(incluirCid)} onCheckedChange={(details) => setIncluirCid(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Flex direction="column">
                       <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
                         Incluir CID-10

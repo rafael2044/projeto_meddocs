@@ -11,11 +11,13 @@ import {
   Button,
   IconButton,
   Input,
-  NativeSelect,
   Table,
   VStack,
   HStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
@@ -414,21 +416,34 @@ export default function AgendamentosPage() {
                   >
                     <Icon icon="lucide:stethoscope" width={14} height={14} />
                   </Box>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      value={filtroEspecialidade}
-                      onChange={(e) => setFiltroEspecialidade(Number(e.target.value))}
-                      {...filterInputProps}
-                    >
-                      <option value={0}>Todas Especialidades</option>
-                      {especialidades.map((esp) => (
-                        <option key={esp.id} value={esp.id}>
-                          {esp.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: String(0), label: "Todas Especialidades" }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
+                    return (
+                      <Select.Root collection={_col1} value={String((filtroEspecialidade) ?? '') !== '' ? [String(filtroEspecialidade)] : []} onValueChange={(details) => setFiltroEspecialidade(Number((details.value[0] ?? '')))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger {...filterInputProps}>
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </Box>
 
@@ -449,21 +464,34 @@ export default function AgendamentosPage() {
                   >
                     <Icon icon="lucide:activity" width={14} height={14} />
                   </Box>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      value={filtroStatus}
-                      onChange={(e) => setFiltroStatus(e.target.value)}
-                      {...filterInputProps}
-                    >
-                      <option value="">Todos Status</option>
-                      <option value={StatusAgendamento.AGENDADO}>Agendado</option>
-                      <option value={StatusAgendamento.EM_ANDAMENTO}>Em Andamento</option>
-                      <option value={StatusAgendamento.REALIZADO}>Realizado</option>
-                      <option value={StatusAgendamento.CANCELADO}>Cancelado</option>
-                      <option value={StatusAgendamento.FALTOU}>Faltou</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [{ value: '', label: "Todos Status" }, { value: String(StatusAgendamento.AGENDADO), label: "Agendado" }, { value: String(StatusAgendamento.EM_ANDAMENTO), label: "Em Andamento" }, { value: String(StatusAgendamento.REALIZADO), label: "Realizado" }, { value: String(StatusAgendamento.CANCELADO), label: "Cancelado" }, { value: String(StatusAgendamento.FALTOU), label: "Faltou" }] });
+                    return (
+                      <Select.Root collection={_col2} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger {...filterInputProps}>
+                            <Select.ValueText placeholder="Todos Status" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </Box>
 

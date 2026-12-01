@@ -7,13 +7,13 @@ import {
   Box,
   Button,
   Flex,
+  Grid,
+  Heading,
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
-  Table,
   Text,
   Textarea,
   chakra,
@@ -37,11 +37,26 @@ interface SolicitacoesInternacaoAbaProps {
   onAtualizado: () => void;
 }
 
-const STATUS_BADGE: Record<StatusLaudoAih, { label: string; colorPalette: string }> = {
-  SOLICITADA: { label: 'Aguardando Internação', colorPalette: 'amber' },
-  INTERNADA: { label: 'Internada', colorPalette: 'green' },
-  CANCELADA: { label: 'Cancelada', colorPalette: 'red' },
+const STATUS_BADGE: Record<
+  StatusLaudoAih,
+  { label: string; colorPalette: 'amber' | 'emerald' | 'red'; icone: string }
+> = {
+  SOLICITADA: { label: 'Aguardando Internação', colorPalette: 'amber', icone: 'lucide:clock' },
+  INTERNADA: { label: 'Internada', colorPalette: 'emerald', icone: 'lucide:check-circle-2' },
+  CANCELADA: { label: 'Cancelada', colorPalette: 'red', icone: 'lucide:x-circle' },
 };
+
+const CHIPS_STATUS: {
+  valor: StatusLaudoAih | '';
+  label: string;
+  icone: string;
+  palette: 'amber' | 'emerald' | 'red' | 'blue';
+}[] = [
+  { valor: 'SOLICITADA', label: 'Aguardando', icone: 'lucide:clock', palette: 'amber' },
+  { valor: 'INTERNADA', label: 'Internadas', icone: 'lucide:check-circle-2', palette: 'emerald' },
+  { valor: 'CANCELADA', label: 'Canceladas', icone: 'lucide:x-circle', palette: 'red' },
+  { valor: '', label: 'Todas', icone: 'lucide:layers', palette: 'blue' },
+];
 
 function formatarDataHora(iso?: string) {
   if (!iso) return '—';
@@ -54,6 +69,13 @@ function formatarDataHora(iso?: string) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function obterIniciais(nome?: string) {
+  if (!nome) return 'PC';
+  const partes = nome.trim().split(/\s+/);
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
 }
 
 export function SolicitacoesInternacaoAba({
@@ -93,9 +115,12 @@ export function SolicitacoesInternacaoAba({
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      carregar();
-    }, busca ? 250 : 0);
+    const timer = setTimeout(
+      () => {
+        carregar();
+      },
+      busca ? 250 : 0,
+    );
     return () => clearTimeout(timer);
   }, [statusFiltro, busca, revisao]);
 
@@ -129,22 +154,65 @@ export function SolicitacoesInternacaoAba({
       borderWidth="1px"
       borderColor="border.subtle"
       bg="bg.surface"
+      shadow="xs"
       overflow="hidden"
     >
-      {/* Filtros */}
+      {/* Barra de Comando: Chips de Status + Busca Rápida */}
       <Flex
-        p={4}
+        px={{ base: 4, sm: 5 }}
+        py={3.5}
         gap={3}
-        direction={{ base: 'column', sm: 'row' }}
-        align={{ sm: 'center' }}
+        direction={{ base: 'column', lg: 'row' }}
+        align={{ lg: 'center' }}
         justify="space-between"
         borderBottomWidth="1px"
         borderColor="border.subtle"
         bg="bg.subtle"
         flexShrink={0}
       >
-        <Flex gap={3} flex={1} direction={{ base: 'column', sm: 'row' }}>
-          <Box position="relative" flex={1} maxW={{ sm: 'sm' }}>
+        <Flex flexWrap="wrap" align="center" gap={1.5}>
+          {CHIPS_STATUS.map((chip) => {
+            const ativo = statusFiltro === chip.valor;
+            return (
+              <chakra.button
+                key={chip.label}
+                type="button"
+                onClick={() => setStatusFiltro(chip.valor)}
+                aria-pressed={ativo}
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                px={3}
+                py={1.5}
+                rounded="full"
+                borderWidth="1px"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                transition="background-color 0.15s, border-color 0.15s"
+                bg={
+                  ativo
+                    ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` }
+                    : 'bg.surface'
+                }
+                borderColor={
+                  ativo
+                    ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` }
+                    : 'border.subtle'
+                }
+                color={ativo ? 'white' : 'fg.secondary'}
+                _hover={ativo ? undefined : { bg: 'bg.muted' }}
+                _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+              >
+                <Icon icon={chip.icone} width={13} height={13} />
+                <Text as="span">{chip.label}</Text>
+              </chakra.button>
+            );
+          })}
+        </Flex>
+
+        <Flex align="center" gap={2.5} flex={{ base: 1, lg: 'none' }} w={{ base: 'full', lg: 'auto' }}>
+          <Box position="relative" flex={1} w={{ lg: '300px' }}>
             <Box
               position="absolute"
               left={3}
@@ -154,46 +222,60 @@ export function SolicitacoesInternacaoAba({
               pointerEvents="none"
               zIndex={1}
             >
-              <Icon icon="lucide:search" width={15} height={15} />
+              <Icon icon="lucide:search" width={14} height={14} />
             </Box>
             <Input
               size="sm"
+              h="36px"
               pl={9}
+              pr={busca ? 8 : 3}
               rounded="xl"
               bg="bg.surface"
               borderColor="border.subtle"
+              fontSize="xs"
               placeholder="Buscar paciente, CPF, prontuário ou médico..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
+              _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
             />
-          </Box>
-
-          <Box w={{ base: 'full', sm: '220px' }}>
-            <NativeSelect.Root size="sm">
-              <NativeSelect.Field
-                rounded="xl"
-                bg="bg.surface"
-                borderColor="border.subtle"
-                value={statusFiltro}
-                onChange={(e) => setStatusFiltro(e.target.value as StatusLaudoAih | '')}
+            {busca && (
+              <chakra.button
+                type="button"
+                aria-label="Limpar busca"
+                onClick={() => setBusca('')}
+                position="absolute"
+                right={2.5}
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+                cursor="pointer"
+                _hover={{ color: 'fg.primary' }}
               >
-                <option value="SOLICITADA">Aguardando Internação</option>
-                <option value="INTERNADA">Internadas</option>
-                <option value="CANCELADA">Canceladas</option>
-                <option value="">Todas as solicitações</option>
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+                <Icon icon="lucide:x" width={14} height={14} />
+              </chakra.button>
+            )}
           </Box>
-        </Flex>
 
-        <Text fontSize="xs" color="fg.muted" fontWeight="medium" flexShrink={0}>
-          {total} {total === 1 ? 'registro' : 'registros'}
-        </Text>
+          <Badge
+            rounded="full"
+            px={2.5}
+            py={1}
+            fontSize="xs"
+            fontWeight="semibold"
+            fontVariantNumeric="tabular-nums"
+            bg="bg.surface"
+            color="fg.secondary"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            flexShrink={0}
+          >
+            {total} {total === 1 ? 'registro' : 'registros'}
+          </Badge>
+        </Flex>
       </Flex>
 
-      {/* Conteúdo */}
-      <Box flex={1} overflowY="auto" minH={0}>
+      {/* Lista de Cards Clínicos de Solicitação */}
+      <Box flex={1} overflowY="auto" minH={0} bg="bg.canvas" p={{ base: 4, sm: 5 }}>
         {carregando ? (
           <Flex align="center" justify="center" py={16} gap={3}>
             <Spinner size="sm" color="blue.500" />
@@ -202,13 +284,19 @@ export function SolicitacoesInternacaoAba({
             </Text>
           </Flex>
         ) : erro ? (
-          <Box p={6}>
-            <Text fontSize="sm" color="red.500">
+          <Box
+            p={4}
+            rounded="xl"
+            borderWidth="1px"
+            borderColor={{ base: 'red.200', _dark: 'red.800' }}
+            bg={{ base: 'red.50', _dark: 'red.950/30' }}
+          >
+            <Text fontSize="sm" fontWeight="semibold" color={{ base: 'red.700', _dark: 'red.300' }}>
               {erro}
             </Text>
           </Box>
         ) : itens.length === 0 ? (
-          <Box p={8}>
+          <Flex h="full" align="center" justify="center" py={10}>
             <EmptyState
               title="Nenhuma solicitação encontrada"
               description={
@@ -216,51 +304,197 @@ export function SolicitacoesInternacaoAba({
                   ? 'Não há pacientes aguardando conclusão de internação no momento.'
                   : 'Nenhum registro corresponde aos filtros selecionados.'
               }
+              icon={<Icon icon="lucide:clipboard-plus" width={28} height={28} />}
             />
-          </Box>
+          </Flex>
         ) : (
-          <Table.Root size="sm" interactive>
-            <Table.Header bg="bg.subtle">
-              <Table.Row>
-                <Table.ColumnHeader>Data / Hora</Table.ColumnHeader>
-                <Table.ColumnHeader>Paciente</Table.ColumnHeader>
-                <Table.ColumnHeader>Médico Solicitante</Table.ColumnHeader>
-                <Table.ColumnHeader>CID / Procedimento</Table.ColumnHeader>
-                <Table.ColumnHeader>Clínica / Caráter</Table.ColumnHeader>
-                <Table.ColumnHeader>Setor Sugerido</Table.ColumnHeader>
-                <Table.ColumnHeader>Status</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign="right">Ações</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {itens.map((item) => {
-                const badge = STATUS_BADGE[item.status] || { label: item.status, colorPalette: 'gray' };
-                return (
-                  <Table.Row key={item.id}>
-                    <Table.Cell whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
-                      {formatarDataHora(item.criado_em)}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                        {item.paciente?.nome || '—'}
+          <Stack gap={3}>
+            {itens.map((item) => {
+              const badge = STATUS_BADGE[item.status] || {
+                label: item.status,
+                colorPalette: 'amber' as const,
+                icone: 'lucide:info',
+              };
+              const isAguardando = item.status === 'SOLICITADA';
+
+              return (
+                <Box
+                  key={item.id}
+                  rounded="2xl"
+                  borderWidth="1px"
+                  borderColor={
+                    isAguardando
+                      ? { base: 'amber.200', _dark: 'amber.900/70' }
+                      : 'border.subtle'
+                  }
+                  bg="bg.surface"
+                  p={{ base: 4, sm: 4.5 }}
+                  shadow="xs"
+                  transition="border-color 0.15s, box-shadow 0.15s"
+                  _hover={{
+                    borderColor: isAguardando
+                      ? { base: 'amber.400', _dark: 'amber.700' }
+                      : { base: 'blue.300', _dark: 'blue.700' },
+                    shadow: 'sm',
+                  }}
+                >
+                  {/* Cabeçalho do Card */}
+                  <Flex
+                    direction={{ base: 'column', md: 'row' }}
+                    align={{ md: 'center' }}
+                    justify="space-between"
+                    gap={3}
+                  >
+                    <Flex align="center" gap={3} minW={0}>
+                      <Flex
+                        w={10}
+                        h={10}
+                        rounded="xl"
+                        bg={
+                          isAguardando
+                            ? { base: 'amber.100', _dark: 'amber.950/60' }
+                            : { base: 'blue.100', _dark: 'blue.950/60' }
+                        }
+                        color={
+                          isAguardando
+                            ? { base: 'amber.700', _dark: 'amber.300' }
+                            : { base: 'blue.700', _dark: 'blue.300' }
+                        }
+                        align="center"
+                        justify="center"
+                        fontWeight="bold"
+                        fontSize="xs"
+                        flexShrink={0}
+                      >
+                        {obterIniciais(item.paciente?.nome)}
+                      </Flex>
+                      <Box minW={0}>
+                        <Flex flexWrap="wrap" align="center" gap={2}>
+                          <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
+                            {item.paciente?.nome || '—'}
+                          </Heading>
+                          <Badge
+                            colorPalette={badge.colorPalette}
+                            variant="subtle"
+                            rounded="full"
+                            px={2.5}
+                            py={0.5}
+                            fontSize="11px"
+                            fontWeight="semibold"
+                            display="inline-flex"
+                            alignItems="center"
+                            gap={1}
+                          >
+                            <Icon icon={badge.icone} width={11} height={11} />
+                            {badge.label}
+                          </Badge>
+                        </Flex>
+                        <Flex flexWrap="wrap" align="center" gap={2.5} mt={0.5} fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+                          {item.paciente?.cpf && <Text>CPF: {maskCPF(item.paciente.cpf)}</Text>}
+                          {item.paciente?.numero_prontuario && (
+                            <Text>Pront. {item.paciente.numero_prontuario}</Text>
+                          )}
+                          <HStack gap={1}>
+                            <Icon icon="lucide:calendar-clock" width={12} height={12} />
+                            <Text>{formatarDataHora(item.criado_em)}</Text>
+                          </HStack>
+                        </Flex>
+                      </Box>
+                    </Flex>
+
+                    {/* Ações */}
+                    <HStack gap={2} flexShrink={0} flexWrap="wrap">
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        rounded="xl"
+                        h="34px"
+                        px={3}
+                        bg="bg.surface"
+                        borderColor="border.subtle"
+                        color="fg.secondary"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        gap={1.5}
+                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                        onClick={() => setLaudoVisualizando(item)}
+                      >
+                        <Icon icon="lucide:file-text" width={14} height={14} />
+                        Laudo AIH
+                      </Button>
+
+                      {isAguardando && (
+                        <>
+                          <Can permissions={['internacao:criar']}>
+                            <Button
+                              type="button"
+                              size="xs"
+                              colorPalette="blue"
+                              rounded="xl"
+                              h="34px"
+                              px={3.5}
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              gap={1.5}
+                              onClick={() => onConcluirInternacao(item)}
+                            >
+                              <Icon icon="lucide:bed-double" width={14} height={14} />
+                              Concluir Internação
+                            </Button>
+                          </Can>
+                          <Can permissions={['internacao:criar', 'internacao:atualizar']}>
+                            <IconButton
+                              type="button"
+                              size="xs"
+                              h="34px"
+                              w="34px"
+                              variant="subtle"
+                              colorPalette="red"
+                              rounded="xl"
+                              aria-label="Cancelar solicitação"
+                              title="Cancelar solicitação"
+                              onClick={() => {
+                                setLaudoCancelando(item);
+                                setMotivoCancelamento('');
+                              }}
+                            >
+                              <Icon icon="lucide:x-circle" width={15} height={15} />
+                            </IconButton>
+                          </Can>
+                        </>
+                      )}
+                    </HStack>
+                  </Flex>
+
+                  {/* Metadados Clínicos em Grid */}
+                  <Grid
+                    templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' }}
+                    gap={2.5}
+                    mt={3}
+                    pt={3}
+                    borderTopWidth="1px"
+                    borderColor="border.subtle"
+                  >
+                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
+                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                        Médico Solicitante
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
-                        {item.paciente?.cpf ? `CPF: ${maskCPF(item.paciente.cpf)}` : ''}
-                        {item.paciente?.numero_prontuario ? ` • Pront. ${item.paciente.numero_prontuario}` : ''}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Text fontSize="xs" fontWeight="medium" color="fg.primary">
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
                         {item.medico_solicitante?.nome || '—'}
                       </Text>
                       {item.especialidade?.nome && (
-                        <Text fontSize="11px" color="fg.muted">
+                        <Text fontSize="11px" color="fg.muted" truncate>
                           {item.especialidade.nome}
                         </Text>
                       )}
-                    </Table.Cell>
-                    <Table.Cell maxW="240px">
-                      <Text fontSize="xs" fontWeight="medium" color="fg.primary" truncate>
+                    </Box>
+
+                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
+                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                        CID / Procedimento
+                      </Text>
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
                         {item.cid_principal
                           ? `${item.cid_principal.codigo} - ${item.cid_principal.descricao}`
                           : 'CID não informado'}
@@ -270,88 +504,40 @@ export function SolicitacoesInternacaoAba({
                           {item.procedimento.nome}
                         </Text>
                       )}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Text fontSize="xs" color="fg.primary">
+                    </Box>
+
+                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
+                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                        Clínica / Caráter
+                      </Text>
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
                         {item.clinica?.nome || '—'}
                       </Text>
                       {item.carater?.nome && (
-                        <Text fontSize="11px" color="fg.muted">
+                        <Text fontSize="11px" color="fg.muted" truncate>
                           {item.carater.nome}
                         </Text>
                       )}
-                    </Table.Cell>
-                    <Table.Cell fontSize="xs" color="fg.secondary">
-                      {item.setor_sugerido?.nome || '—'}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Badge colorPalette={badge.colorPalette} variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="11px">
-                        {badge.label}
-                      </Badge>
+                    </Box>
+
+                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
+                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                        Setor Sugerido
+                      </Text>
+                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
+                        {item.setor_sugerido?.nome || 'Não definido'}
+                      </Text>
                       {item.status === 'CANCELADA' && item.motivo_cancelamento && (
-                        <Text fontSize="11px" color="fg.muted" mt={1} maxW="180px" truncate title={item.motivo_cancelamento}>
-                          {item.motivo_cancelamento}
+                        <Text fontSize="11px" color={{ base: 'red.600', _dark: 'red.400' }} truncate title={item.motivo_cancelamento}>
+                          Motivo: {item.motivo_cancelamento}
                         </Text>
                       )}
-                    </Table.Cell>
-                    <Table.Cell textAlign="right">
-                      <HStack justify="flex-end" gap={1.5}>
-                        <IconButton
-                          type="button"
-                          size="xs"
-                          variant="ghost"
-                          rounded="lg"
-                          aria-label="Visualizar Laudo AIH"
-                          title="Visualizar / Imprimir Laudo AIH"
-                          onClick={() => setLaudoVisualizando(item)}
-                        >
-                          <Icon icon="lucide:file-text" width={15} height={15} />
-                        </IconButton>
-
-                        {item.status === 'SOLICITADA' && (
-                          <>
-                            <Can permissions={['internacao:criar']}>
-                              <Button
-                                type="button"
-                                size="xs"
-                                colorPalette="blue"
-                                rounded="lg"
-                                px={2.5}
-                                fontSize="xs"
-                                fontWeight="semibold"
-                                gap={1.5}
-                                onClick={() => onConcluirInternacao(item)}
-                              >
-                                <Icon icon="lucide:bed-double" width={14} height={14} />
-                                Concluir Internação
-                              </Button>
-                            </Can>
-                            <Can permissions={['internacao:criar', 'internacao:atualizar']}>
-                              <IconButton
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                colorPalette="red"
-                                rounded="lg"
-                                aria-label="Cancelar solicitação"
-                                title="Cancelar solicitação"
-                                onClick={() => {
-                                  setLaudoCancelando(item);
-                                  setMotivoCancelamento('');
-                                }}
-                              >
-                                <Icon icon="lucide:x-circle" width={15} height={15} />
-                              </IconButton>
-                            </Can>
-                          </>
-                        )}
-                      </HStack>
-                    </Table.Cell>
-                  </Table.Row>
-                );
-              })}
-            </Table.Body>
-          </Table.Root>
+                    </Box>
+                  </Grid>
+                </Box>
+              );
+            })}
+          </Stack>
         )}
       </Box>
 

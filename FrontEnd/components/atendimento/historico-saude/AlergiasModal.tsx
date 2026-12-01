@@ -10,11 +10,15 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
+  RadioGroup,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
@@ -264,15 +268,7 @@ export function AlergiasModal({
               borderColor={negaAlergias ? { base: 'emerald.400', _dark: 'emerald.600' } : 'border.subtle'}
               cursor="pointer"
             >
-              <chakra.input
-                type="checkbox"
-                w={4}
-                h={4}
-                mt={0.5}
-                accentColor="emerald.600"
-                checked={negaAlergias}
-                onChange={(e) => setNegaAlergias(e.target.checked)}
-              />
+              <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(negaAlergias)} onCheckedChange={(details) => setNegaAlergias(Boolean(details.checked))} mt={0.5}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
               <Box>
                 <Text fontSize="xs" fontWeight="bold" color="fg.primary">
                   Paciente nega alergias
@@ -301,19 +297,11 @@ export function AlergiasModal({
                         fontSize="sm"
                         color="fg.primary"
                       >
-                        <chakra.input
-                          type="radio"
-                          name="categoria_alergia"
-                          w={4}
-                          h={4}
-                          accentColor="blue.600"
-                          checked={categoria === cat.valor}
-                          onChange={() => {
+                        <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={categoria === cat.valor ? String('on') : ''} onValueChange={() => {
                             setCategoria(cat.valor);
                             setPaSelecionado(null);
                             setBuscaPa('');
-                          }}
-                        />
+                          }} name="categoria_alergia"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                         {cat.label}
                       </chakra.label>
                     ))}
@@ -330,17 +318,10 @@ export function AlergiasModal({
                     fontWeight="medium"
                     color="fg.primary"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      w={4}
-                      h={4}
-                      accentColor="blue.600"
-                      checked={digitarManual}
-                      onChange={(e) => {
-                        setDigitarManual(e.target.checked);
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(digitarManual)} onCheckedChange={(details) => {
+                        setDigitarManual(Boolean(details.checked));
                         setPaSelecionado(null);
-                      }}
-                    />
+                      }}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     Outros{' '}
                     <Text as="span" color="fg.muted">
                       (Digitar manualmente)
@@ -429,22 +410,34 @@ export function AlergiasModal({
                   <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                     Gravidade <Text as="span" color="red.500">*</Text>
                   </Text>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      rounded="xl"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      value={gravidade}
-                      onChange={(e) => setGravidade(e.target.value as GravidadeAlergia)}
-                    >
-                      {GRAVIDADES.map((g) => (
-                        <option key={g.valor} value={g.valor}>
-                          {g.label}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [...GRAVIDADES.map((g) => ({ value: String(g.valor), label: String(g.label) }))] });
+                    return (
+                      <Select.Root collection={_col1} value={String((gravidade) ?? '') !== '' ? [String(gravidade)] : []} onValueChange={(details) => setGravidade((details.value[0] ?? '') as GravidadeAlergia)} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger rounded="xl" bg="bg.surface" borderColor="border.subtle">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
 
                 {/* Reação */}

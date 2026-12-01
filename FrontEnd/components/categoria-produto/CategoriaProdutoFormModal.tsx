@@ -13,13 +13,16 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { categoriaProdutoService } from '@/services/categoriaProdutoService';
 import { estoqueService } from '@/services/estoqueService';
@@ -402,28 +405,34 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                   >
                     Categoria Pai
                   </chakra.label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={categoriaPaiId}
-                      onChange={(e) => setCategoriaPaiId(e.target.value)}
-                      px={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                      color="fg.primary"
-                    >
-                      <option value="">Nenhuma (categoria raiz)</option>
-                      {categoriasDisponiveis.map((categoria) => (
-                        <option key={categoria.id} value={categoria.id}>
-                          {categoria.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: '', label: "Nenhuma (categoria raiz)" }, ...categoriasDisponiveis.map((categoria) => ({ value: String(categoria.id), label: String(categoria.nome) }))] });
+                    return (
+                      <Select.Root collection={_col1} value={[String((categoriaPaiId) ?? '')]} onValueChange={(details) => setCategoriaPaiId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }} color="fg.primary">
+                            <Select.ValueText placeholder="Nenhuma (categoria raiz)" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
 
                 <Box>
@@ -436,28 +445,34 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                   >
                     Almoxarifado Padrão
                   </chakra.label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={almoxarifadoPadraoId}
-                      onChange={(e) => setAlmoxarifadoPadraoId(e.target.value)}
-                      px={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                      color="fg.primary"
-                    >
-                      <option value="">Nenhum</option>
-                      {estoques.map((estoque) => (
-                        <option key={estoque.id} value={estoque.id}>
-                          {estoque.nome}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [{ value: '', label: "Nenhum" }, ...estoques.map((estoque) => ({ value: String(estoque.id), label: String(estoque.nome) }))] });
+                    return (
+                      <Select.Root collection={_col2} value={[String((almoxarifadoPadraoId) ?? '')]} onValueChange={(details) => setAlmoxarifadoPadraoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }} color="fg.primary">
+                            <Select.ValueText placeholder="Nenhum" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </SimpleGrid>
 
@@ -480,14 +495,7 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      h={4}
-                      w={4}
-                      accentColor="var(--chakra-colors-blue-600)"
-                      checked={rastreiaLoteValidade}
-                      onChange={(e) => setRastreiaLoteValidade(e.target.checked)}
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(rastreiaLoteValidade)} onCheckedChange={(details) => setRastreiaLoteValidade(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                       Rastreia lote e validade
                     </Text>
@@ -506,14 +514,7 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      h={4}
-                      w={4}
-                      accentColor="var(--chakra-colors-blue-600)"
-                      checked={isAntimicrobiano}
-                      onChange={(e) => setIsAntimicrobiano(e.target.checked)}
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isAntimicrobiano)} onCheckedChange={(details) => setIsAntimicrobiano(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                       Controle Restrito (Antimicrobiano)
                     </Text>
@@ -532,14 +533,7 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      h={4}
-                      w={4}
-                      accentColor="var(--chakra-colors-blue-600)"
-                      checked={isPsicotropico}
-                      onChange={(e) => setIsPsicotropico(e.target.checked)}
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isPsicotropico)} onCheckedChange={(details) => setIsPsicotropico(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                       Controle Restrito (Psicotrópico)
                     </Text>
@@ -558,14 +552,7 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      h={4}
-                      w={4}
-                      accentColor="var(--chakra-colors-blue-600)"
-                      checked={exigeCadastroCompleto}
-                      onChange={(e) => setExigeCadastroCompleto(e.target.checked)}
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(exigeCadastroCompleto)} onCheckedChange={(details) => setExigeCadastroCompleto(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                       Exige cadastro completo (pendente)
                     </Text>
@@ -586,14 +573,7 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                       transition="border-color 0.15s"
                       cursor="pointer"
                     >
-                      <chakra.input
-                        type="checkbox"
-                        h={4}
-                        w={4}
-                        accentColor="var(--chakra-colors-blue-600)"
-                        checked={ativo}
-                        onChange={(e) => setAtivo(e.target.checked)}
-                      />
+                      <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                       <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
                         Categoria ativa no sistema
                       </Text>

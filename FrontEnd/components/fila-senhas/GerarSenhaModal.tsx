@@ -11,13 +11,15 @@ import {
   Heading,
   HStack,
   IconButton,
-  NativeSelect,
   Separator,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { filaSenhaService } from '@/services/filaSenhaService';
 import { guicheService } from '@/services/guicheService';
@@ -423,35 +425,34 @@ export function GerarSenhaModal({
                   >
                     <Icon icon={guicheFixado ? 'lucide:pin' : 'lucide:monitor'} width={15} height={15} />
                   </Box>
-                  <NativeSelect.Root size="sm" disabled={guicheFixado || guiches.length === 0}>
-                    <NativeSelect.Field
-                      value={guicheSelecionadoId}
-                      onChange={(e) => handleSelectGuiche(e.target.value)}
-                      pl={9}
-                      pr={8}
-                      h="40px"
-                      rounded="xl"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={guicheFixado ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' } : 'bg.subtle'}
-                      color="fg.primary"
-                      borderColor={guicheFixado ? 'emerald.500' : 'border.subtle'}
-                    >
-                      {guiches.length === 0 ? (
-                        <option value="">Nenhum guichê cadastrado</option>
-                      ) : (
-                        <>
-                          <option value="">Selecione o guichê...</option>
-                          {guiches.map((g) => (
-                            <option key={g.id} value={g.id}>
-                              {g.nome}
-                            </option>
-                          ))}
-                        </>
-                      )}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [...(guiches.length === 0 ? [{ value: '', label: "Nenhum guichê cadastrado" }] : [{ value: '', label: "Selecione o guichê..." }, ...guiches.map((g) => ({ value: String(g.id), label: String(g.nome) }))])] });
+                    return (
+                      <Select.Root collection={_col1} value={[String((guicheSelecionadoId) ?? '')]} onValueChange={(details) => handleSelectGuiche((details.value[0] ?? ''))} disabled={guicheFixado || guiches.length === 0} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger pl={9} pr={8} h="40px" rounded="xl" fontSize="xs" fontWeight="semibold" bg={guicheFixado ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' } : 'bg.subtle'} color="fg.primary" borderColor={guicheFixado ? 'emerald.500' : 'border.subtle'}>
+                            <Select.ValueText placeholder="Selecione o guichê..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
 
                 <IconButton

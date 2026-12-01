@@ -10,11 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Table,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -338,51 +340,71 @@ export default function ProfissionalPage() {
 
               <HStack gap={2}>
                 <Box flex={1} w={{ sm: '10rem' }}>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      value={tipoProfissional}
-                      onChange={(e) => {
-                        setTipoProfissional(e.target.value);
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: '', label: "Todos os Tipos" }, { value: "MEDICO", label: "Médico" }, { value: "NAO_MEDICO", label: "Não Médico" }] });
+                    return (
+                      <Select.Root collection={_col1} value={[String((tipoProfissional) ?? '')]} onValueChange={(details) => {
+                        setTipoProfissional((details.value[0] ?? ''));
                         setPaginaAtual(1);
-                      }}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                      fontSize="xs"
-                      fontWeight="medium"
-                      color="fg.secondary"
-                      cursor="pointer"
-                    >
-                      <option value="">Todos os Tipos</option>
-                      <option value="MEDICO">Médico</option>
-                      <option value="NAO_MEDICO">Não Médico</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                      }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger rounded="xl" borderColor="border.subtle" bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }} fontSize="xs" fontWeight="medium" color="fg.secondary" cursor="pointer">
+                            <Select.ValueText placeholder="Todos os Tipos" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
 
                 <Box flex={1} w={{ sm: '10rem' }}>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      value={nivelProfissional}
-                      onChange={(e) => {
-                        setNivelProfissional(e.target.value);
+                  {(() => {
+                    const _col2 = createListCollection({ items: [{ value: '', label: "Todos os Níveis" }, { value: "SUPERIOR", label: "Nível Superior" }, { value: "TECNICO", label: "Nível Técnico" }] });
+                    return (
+                      <Select.Root collection={_col2} value={[String((nivelProfissional) ?? '')]} onValueChange={(details) => {
+                        setNivelProfissional((details.value[0] ?? ''));
                         setPaginaAtual(1);
-                      }}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                      fontSize="xs"
-                      fontWeight="medium"
-                      color="fg.secondary"
-                      cursor="pointer"
-                    >
-                      <option value="">Todos os Níveis</option>
-                      <option value="SUPERIOR">Nível Superior</option>
-                      <option value="TECNICO">Nível Técnico</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                      }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger rounded="xl" borderColor="border.subtle" bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }} fontSize="xs" fontWeight="medium" color="fg.secondary" cursor="pointer">
+                            <Select.ValueText placeholder="Todos os Níveis" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </HStack>
             </Flex>

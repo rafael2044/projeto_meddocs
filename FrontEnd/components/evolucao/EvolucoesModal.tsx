@@ -10,11 +10,14 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { evolucaoService } from '@/services/evolucaoService';
 import { conselhoService } from '@/services/conselhoService';
@@ -328,24 +331,37 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                     >
                       <Icon icon="lucide:search" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={filtroConselhoId}
-                        onChange={(e) => {
-                          setFiltroConselhoId(e.target.value);
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: '', label: "Todos os Conselhos" }, ...conselhos.map((conselho) => ({ value: String(conselho.id), label: String(conselho.nome) }))] });
+                      return (
+                        <Select.Root collection={_col1} value={[String((filtroConselhoId) ?? '')]} onValueChange={(details) => {
+                          setFiltroConselhoId((details.value[0] ?? ''));
                           setPagina(1);
-                        }}
-                        {...filterFieldStyles}
-                      >
-                        <option value="">Todos os Conselhos</option>
-                        {conselhos.map((conselho) => (
-                          <option key={conselho.id} value={conselho.id}>
-                            {conselho.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                        }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger {...filterFieldStyles}>
+                              <Select.ValueText placeholder="Todos os Conselhos" truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
 
@@ -374,24 +390,37 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                     >
                       <Icon icon="lucide:stethoscope" width={16} height={16} />
                     </Box>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={filtroEspecialidadeId}
-                        onChange={(e) => {
-                          setFiltroEspecialidadeId(e.target.value);
+                    {(() => {
+                      const _col2 = createListCollection({ items: [{ value: '', label: "Todas as Especialidades" }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
+                      return (
+                        <Select.Root collection={_col2} value={[String((filtroEspecialidadeId) ?? '')]} onValueChange={(details) => {
+                          setFiltroEspecialidadeId((details.value[0] ?? ''));
                           setPagina(1);
-                        }}
-                        {...filterFieldStyles}
-                      >
-                        <option value="">Todas as Especialidades</option>
-                        {especialidades.map((esp) => (
-                          <option key={esp.id} value={esp.id}>
-                            {esp.nome}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                        }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger {...filterFieldStyles}>
+                              <Select.ValueText placeholder="Todas as Especialidades" truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col2.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </Box>
 
@@ -608,18 +637,7 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                             justifyContent={{ base: 'flex-start', sm: 'center' }}
                             w={{ base: 'full', sm: 'auto' }}
                           >
-                            <chakra.input
-                              type="checkbox"
-                              checked={selecionada}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                toggleSelecaoEvolucao(evo);
-                              }}
-                              w={5}
-                              h={5}
-                              accentColor="var(--chakra-colors-brand-600)"
-                              cursor="pointer"
-                            />
+                            <Checkbox.Root colorPalette="brand" size="sm" checked={Boolean(selecionada)} onClick={(e) => e.stopPropagation()} onCheckedChange={() => toggleSelecaoEvolucao(evo)}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                             <Flex
                               display={{ base: 'flex', sm: 'none' }}
                               w={8}

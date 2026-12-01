@@ -13,6 +13,7 @@ import {
   Spinner,
   Stack,
   Text,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -241,15 +242,7 @@ export function FormaFarmaceuticaFormModal({
               color="fg.secondary"
               cursor="pointer"
             >
-              <chakra.input
-                type="checkbox"
-                role="switch"
-                checked={permiteReconstituicao}
-                onChange={(e) => setPermiteReconstituicao(e.target.checked)}
-                w={4}
-                h={4}
-                accentColor="var(--chakra-colors-blue-600)"
-              />
+              <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(permiteReconstituicao)} onCheckedChange={(details) => setPermiteReconstituicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
               <Text as="span">Permite reconstituição</Text>
             </chakra.label>
 
@@ -268,15 +261,7 @@ export function FormaFarmaceuticaFormModal({
                 color="fg.secondary"
                 cursor="pointer"
               >
-                <chakra.input
-                  type="checkbox"
-                  role="switch"
-                  checked={ativo}
-                  onChange={(e) => setAtivo(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="var(--chakra-colors-blue-600)"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 <Text as="span">Forma farmacêutica ativa</Text>
               </chakra.label>
             )}

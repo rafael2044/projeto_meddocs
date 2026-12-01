@@ -9,12 +9,14 @@ import {
   Text,
   Button,
   IconButton,
-  NativeSelect,
   SimpleGrid,
   VStack,
   HStack,
   Skeleton,
   Spinner,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { filaSenhaService } from '@/services/filaSenhaService';
 import { guicheService } from '@/services/guicheService';
@@ -188,25 +190,34 @@ export function SenhaSelectionModal({ isOpen, onClose, onSenhaCalled }: SenhaSel
                 <Text as="label" fontSize="9px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
                   Guichê:
                 </Text>
-                <NativeSelect.Root size="sm" variant="plain">
-                  <NativeSelect.Field
-                    value={guicheSelecionado || ''}
-                    onChange={(e) => setGuicheSelecionado(Number(e.target.value))}
-                    bg="transparent"
-                    fontSize="sm"
-                    fontWeight="bold"
-                    color="fg.primary"
-                    cursor="pointer"
-                    pr={6}
-                  >
-                    {guiches.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.nome}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [...guiches.map((g) => ({ value: String(g.id), label: String(g.nome) }))] });
+                  return (
+                    <Select.Root collection={_col1} value={String((guicheSelecionado || '') ?? '') !== '' ? [String(guicheSelecionado || '')] : []} onValueChange={(details) => setGuicheSelecionado(Number((details.value[0] ?? '')))} size="sm" variant="ghost" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger bg="transparent" borderWidth="0" fontSize="sm" fontWeight="bold" color="fg.primary" cursor="pointer" pr={6}>
+                          <Select.ValueText placeholder='Selecione...' truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Flex>
             )}
 
@@ -516,26 +527,34 @@ function SenhaCard({
         <Box flexShrink={0}>
           {isSelecionandoGuiche ? (
             <HStack gap={2}>
-              <NativeSelect.Root size="xs" w="120px">
-                <NativeSelect.Field
-                  value={guicheSelecionado || ''}
-                  onChange={(e) => onChangeGuiche(Number(e.target.value))}
-                  bg="bg.surface"
-                  borderWidth="1px"
-                  borderColor="border.input"
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="bold"
-                  color="fg.primary"
-                >
-                  {guiches.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.nome}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col2 = createListCollection({ items: [...guiches.map((g) => ({ value: String(g.id), label: String(g.nome) }))] });
+                return (
+                  <Select.Root collection={_col2} value={String((guicheSelecionado || '') ?? '') !== '' ? [String(guicheSelecionado || '')] : []} onValueChange={(details) => onChangeGuiche(Number((details.value[0] ?? '')))} size="xs" w="120px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger bg="bg.surface" borderWidth="1px" borderColor="border.input" rounded="lg" fontSize="xs" fontWeight="bold" color="fg.primary">
+                        <Select.ValueText placeholder='Selecione...' truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col2.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
               <IconButton
                 type="button"
                 aria-label="Confirmar guichê"

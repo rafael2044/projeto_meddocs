@@ -13,10 +13,13 @@ import {
   Heading,
   HStack,
   IconButton,
-  NativeSelect,
   Stack,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
+  FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -301,24 +304,34 @@ export default function NotaFiscalDetalhePage() {
                   Status
                 </Text>
                 <Box mt={1.5}>
-                  <NativeSelect.Root disabled={updating || nota.status === 'CANCELADA'}>
-                    <NativeSelect.Field
-                      value={nota.status}
-                      onChange={(event) => changeStatus(event.target.value as StatusNotaFiscal)}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.subtle"
-                      fontSize="sm"
-                      fontWeight="semibold"
-                      cursor="pointer"
-                    >
-                      <option value="PENDENTE">Pendente</option>
-                      <option value="RECEBIDA">Recebida</option>
-                      <option value="PAGA">Paga</option>
-                      {nota.status === 'CANCELADA' && <option value="CANCELADA">Cancelada</option>}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col1 = createListCollection({ items: [{ value: "PENDENTE", label: "Pendente" }, { value: "RECEBIDA", label: "Recebida" }, { value: "PAGA", label: "Paga" }, ...(nota.status === 'CANCELADA' ? [{ value: "CANCELADA", label: "Cancelada" }] : [])] });
+                    return (
+                      <Select.Root collection={_col1} value={String((nota.status) ?? '') !== '' ? [String(nota.status)] : []} onValueChange={(details) => changeStatus((details.value[0] ?? '') as StatusNotaFiscal)} disabled={updating || nota.status === 'CANCELADA'} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" fontWeight="semibold" cursor="pointer">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </chakra.label>
               <Info label="Emissão" value={new Date(`${nota.data_emissao}T00:00:00`).toLocaleDateString('pt-BR')} />
@@ -439,46 +452,41 @@ export default function NotaFiscalDetalhePage() {
                     </Button>
                   )}
                   <Can permission="nota_fiscal:atualizar">
-                    <chakra.label
-                      display="inline-flex"
-                      flexShrink={0}
-                      alignItems="center"
-                      justifyContent="center"
-                      gap={2}
-                      rounded="xl"
-                      bg="blue.600"
-                      px={4}
-                      py={2}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="white"
-                      shadow="xs"
-                      transition="colors 0.15s"
-                      cursor={uploadingAttachment ? 'not-allowed' : 'pointer'}
-                      pointerEvents={uploadingAttachment ? 'none' : undefined}
-                      opacity={uploadingAttachment ? 0.6 : 1}
-                      _hover={{ bg: 'blue.700' }}
+                    <FileUpload.Root
+                      maxFiles={1}
+                      accept={['application/pdf', 'image/jpeg', 'image/png', 'image/webp']}
+                      disabled={uploadingAttachment}
+                      w="auto"
                     >
-                      <Box
-                        as="span"
-                        display="inline-flex"
-                        animation={uploadingAttachment ? 'spin 1s linear infinite' : undefined}
-                      >
-                        <Icon
-                          icon={uploadingAttachment ? 'lucide:loader-circle' : 'lucide:upload'}
-                          width={16}
-                          height={16}
-                        />
-                      </Box>
-                      {uploadingAttachment ? 'Salvando...' : nota.anexo_nome_original ? 'Substituir' : 'Adicionar anexo'}
-                      <chakra.input
-                        type="file"
-                        accept="application/pdf,image/jpeg,image/png,image/webp"
-                        onChange={uploadAttachment}
-                        display="none"
-                        disabled={uploadingAttachment}
-                      />
-                    </chakra.label>
+                      <FileUpload.HiddenInput onChange={uploadAttachment} />
+                      <FileUpload.Trigger asChild>
+                        <Button
+                          type="button"
+                          size="sm"
+                          flexShrink={0}
+                          rounded="xl"
+                          colorPalette="blue"
+                          px={4}
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          shadow="xs"
+                          disabled={uploadingAttachment}
+                        >
+                          <Box
+                            as="span"
+                            display="inline-flex"
+                            animation={uploadingAttachment ? 'spin 1s linear infinite' : undefined}
+                          >
+                            <Icon
+                              icon={uploadingAttachment ? 'lucide:loader-circle' : 'lucide:upload'}
+                              width={16}
+                              height={16}
+                            />
+                          </Box>
+                          {uploadingAttachment ? 'Salvando...' : nota.anexo_nome_original ? 'Substituir' : 'Adicionar anexo'}
+                        </Button>
+                      </FileUpload.Trigger>
+                    </FileUpload.Root>
                   </Can>
                 </Flex>
               </Flex>

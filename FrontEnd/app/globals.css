@@ -19,7 +19,7 @@ input[type="radio"] {
 /* Destaque de borda consistente para inputs, textareas e selects do Chakra UI v3 */
 input.chakra-input:not([aria-invalid="true"]):not([data-invalid]),
 textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]),
-select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]) {
+[data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]) {
   border-style: solid;
   border-width: 1px;
   border-color: var(--chakra-colors-border-input, #94a3b8);
@@ -29,7 +29,7 @@ select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]
 
 input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled),
 textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled),
-select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled) {
+[data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]):hover:not(:disabled) {
   border-color: var(--chakra-colors-fg-muted, #64748b);
 }
 
@@ -37,8 +37,9 @@ input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus,
 input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
 textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus,
 textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
-select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus,
-select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus-visible {
+[data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]):focus,
+[data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+[data-scope="select"][data-part="trigger"][data-state="open"]:not([aria-invalid="true"]):not([data-invalid]) {
   border-color: var(--chakra-colors-brand-600, #2563eb);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--chakra-colors-brand-500, #3b82f6) 22%, transparent);
   outline: none;
@@ -46,7 +47,7 @@ select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]
 
 .dark input.chakra-input:not([aria-invalid="true"]):not([data-invalid]),
 .dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]),
-.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]) {
+.dark [data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
@@ -54,8 +55,9 @@ select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]
 .dark input.chakra-input:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
 .dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus,
 .dark textarea.chakra-textarea:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
-.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus,
-.dark select.chakra-native-select__field:not([aria-invalid="true"]):not([data-invalid]):focus-visible {
+.dark [data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]):focus,
+.dark [data-scope="select"][data-part="trigger"]:not([aria-invalid="true"]):not([data-invalid]):focus-visible,
+.dark [data-scope="select"][data-part="trigger"][data-state="open"]:not([aria-invalid="true"]):not([data-invalid]) {
   border-color: var(--chakra-colors-brand-500, #3b82f6);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--chakra-colors-brand-500, #3b82f6) 28%, transparent);
   outline: none;

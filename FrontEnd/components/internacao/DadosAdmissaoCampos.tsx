@@ -7,11 +7,14 @@ import {
   GridItem,
   Heading,
   Input,
-  NativeSelect,
   Text,
   Textarea,
   VisuallyHidden,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import {
@@ -152,28 +155,34 @@ function SelectOpcoes({
 
   return (
     <Campo rotulo={obrigatorio ? rotulo + ' *' : rotulo} icone={icone}>
-      <NativeSelect.Root>
-        <NativeSelect.Field
-          name={nome}
-          value={valor}
-          onChange={(e) => setValor(e.target.value)}
-          aria-required={obrigatorio ? 'true' : undefined}
-          pl={10}
-          pr={8}
-          rounded="xl"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          fontSize="sm"
-        >
-          <option value="">{status}</option>
-          {opcoes.map((opcao) => (
-            <option key={opcao.id} value={opcao.id}>
-              {opcao.nome}
-            </option>
-          ))}
-        </NativeSelect.Field>
-        <NativeSelect.Indicator />
-      </NativeSelect.Root>
+      {(() => {
+        const _col1 = createListCollection({ items: [{ value: '', label: String(status) }, ...opcoes.map((opcao) => ({ value: String(opcao.id), label: String(opcao.nome) }))] });
+        return (
+          <Select.Root collection={_col1} value={[String((valor) ?? '')]} onValueChange={(details) => setValor((details.value[0] ?? ''))} name={nome} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+            <Select.HiddenSelect />
+            <Select.Control>
+              <Select.Trigger aria-required={obrigatorio ? 'true' : undefined} pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm">
+                <Select.ValueText placeholder={String(status)} truncate />
+              </Select.Trigger>
+              <Select.IndicatorGroup>
+                <Select.Indicator />
+              </Select.IndicatorGroup>
+            </Select.Control>
+            <Portal>
+              <Select.Positioner zIndex={2000}>
+                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                  {_col1.items.map((item) => (
+                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                      <Select.ItemText>{item.label}</Select.ItemText>
+                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Positioner>
+            </Portal>
+          </Select.Root>
+        );
+      })()}
     </Campo>
   );
 }
@@ -603,15 +612,7 @@ export function DadosAdmissaoCampos({
             color="fg.secondary"
             cursor="pointer"
           >
-            <chakra.input
-              h={4}
-              w={4}
-              accentColor="blue.600"
-              type="checkbox"
-              name="incluir_acompanhante"
-              checked={incluirAcompanhante}
-              onChange={(e) => setIncluirAcompanhante(e.target.checked)}
-            />
+            <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(incluirAcompanhante)} name="incluir_acompanhante" onCheckedChange={(details) => setIncluirAcompanhante(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
             Incluir acompanhante na internação
           </chakra.label>
         </GridItem>

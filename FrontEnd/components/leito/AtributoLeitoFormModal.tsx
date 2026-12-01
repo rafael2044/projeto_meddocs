@@ -14,6 +14,7 @@ import {
   Stack,
   Text,
   Textarea,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -239,15 +240,7 @@ function ConteudoAtributoLeitoForm({
                 color="fg.secondary"
                 cursor="pointer"
               >
-                <chakra.input
-                  type="checkbox"
-                  name="ativo"
-                  checked={ativo}
-                  onChange={(e) => setAtivo(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="blue.600"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} name="ativo" onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 Ativo
               </chakra.label>
             </Stack>

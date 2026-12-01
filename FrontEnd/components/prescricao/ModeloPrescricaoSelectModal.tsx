@@ -8,10 +8,12 @@ import {
   Flex,
   Heading,
   HStack,
-  NativeSelect,
   Spinner,
   Text,
   VStack,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -137,30 +139,34 @@ export function ModeloPrescricaoSelectModal({ isOpen, onClose, onSelect, onSkip 
               >
                 Selecione o Modelo
               </Text>
-              <NativeSelect.Root>
-                <NativeSelect.Field
-                  value={modeloSelecionadoId || ''}
-                  onChange={(e) => setModeloSelecionadoId(e.target.value ? Number(e.target.value) : null)}
-                  px={4}
-                  py={3}
-                  h="auto"
-                  bg={{ base: 'slate.50', _dark: 'slate.800' }}
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  fontSize="sm"
-                  fontWeight="bold"
-                  color="fg.primary"
-                  cursor="pointer"
-                >
-                  <option value="">Selecione um modelo...</option>
-                  {modelos.map((modelo) => (
-                    <option key={modelo.id} value={modelo.id}>
-                      {modelo.nome} ({modelo.total_itens} {modelo.total_itens === 1 ? 'item' : 'itens'}){!modelo.usuario_id ? ' - Global' : ''}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: '', label: "Selecione um modelo..." }, ...modelos.map((modelo) => ({ value: String(modelo.id), label: `${modelo.nome}(${modelo.total_itens}${modelo.total_itens === 1 ? 'item' : 'itens'})${!modelo.usuario_id ? ' - Global' : ''}` }))] });
+                return (
+                  <Select.Root collection={_col1} value={[String((modeloSelecionadoId || '') ?? '')]} onValueChange={(details) => setModeloSelecionadoId((details.value[0] ?? '') ? Number((details.value[0] ?? '')) : null)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger px={4} py={3} h="auto" bg={{ base: 'slate.50', _dark: 'slate.800' }} borderColor="border.subtle" rounded="xl" fontSize="sm" fontWeight="bold" color="fg.primary" cursor="pointer">
+                        <Select.ValueText placeholder="Selecione um modelo..." truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
 
               {modeloSelecionado && (
                 <Box

@@ -10,9 +10,11 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Stack,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { InfoModal } from '@/components/InfoModal';
 import { pedidoEstoqueService } from '@/services/pedidoEstoqueService';
@@ -519,11 +521,17 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                           <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
                             <Icon icon="lucide:layers" width={16} height={16} />
                           </Flex>
-                          <NativeSelect.Root size="sm" disabled={item.loading_lotes || item.bloqueado}>
-                            <NativeSelect.Field
-                              value={chaveLoteAtual}
-                              onChange={(e) => {
-                                const val = e.target.value;
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: '', label: String(item.loading_lotes
+                                  ? 'Carregando...'
+                                  : semEstoqueFixo
+                                    ? 'Selecione o estoque / lote...'
+                                    : 'Selecione o lote...') }, ...item.lotes_disponiveis.map((l) => { const dataVal = l.data_validade || l.lote?.data_validade; const optionValue = semEstoqueFixo
+                                  ? `${l.estoque_id}:${l.lote_id ?? 0}`
+                                  : String(l.lote_id ?? ''); return { value: String(optionValue), label: `${semEstoqueFixo && l.estoque_nome ? `${l.estoque_nome} • ` : ''}Lote: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | Val: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${formatarQuantidade(l.quantidade_disponivel)}${item.unidade_armazenamento})` }; })] });
+                            return (
+                              <Select.Root collection={_col1} value={[String((chaveLoteAtual) ?? '')]} onValueChange={(details) => {
+                                const val = (details.value[0] ?? '');
                                 if (!val) {
                                   atualizarItemBaixa(index, {
                                     lote_id: '',
@@ -540,40 +548,35 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                                 } else {
                                   atualizarItemBaixa(index, { lote_id: val });
                                 }
-                              }}
-                              pl={9}
-                              pr={8}
-                              h="38px"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value="">
-                                {item.loading_lotes
+                              }} disabled={item.loading_lotes || item.bloqueado} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder={String(item.loading_lotes
                                   ? 'Carregando...'
                                   : semEstoqueFixo
                                     ? 'Selecione o estoque / lote...'
-                                    : 'Selecione o lote...'}
-                              </option>
-                              {item.lotes_disponiveis.map(l => {
-                                const dataVal = l.data_validade || l.lote?.data_validade;
-                                const optionValue = semEstoqueFixo
-                                  ? `${l.estoque_id}:${l.lote_id ?? 0}`
-                                  : String(l.lote_id ?? '');
-                                return (
-                                  <option key={`${l.estoque_id ?? 'e'}-${l.lote_id ?? 0}`} value={optionValue}>
-                                    {semEstoqueFixo && l.estoque_nome ? `${l.estoque_nome} • ` : ''}
-                                    Lote: {l.numero_lote || l.lote?.numero_lote}
-                                    {dataVal ? ` | Val: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}
-                                    {' '}(Saldo: {formatarQuantidade(l.quantidade_disponivel)} {item.unidade_armazenamento})
-                                  </option>
-                                );
-                              })}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                                    : 'Selecione o lote...')} truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 

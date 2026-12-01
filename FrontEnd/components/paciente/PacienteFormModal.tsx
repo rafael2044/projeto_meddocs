@@ -12,12 +12,14 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -90,6 +92,7 @@ export function PacienteFormModal({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    if (!name) return;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -439,27 +442,34 @@ export function PacienteFormModal({
                           >
                             <Icon icon="lucide:venus-and-mars" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="sexo"
-                              value={formData.sexo}
-                              onChange={handleChange}
-                              aria-required="true"
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value="">Selecione...</option>
-                              <option value="M">Masculino</option>
-                              <option value="F">Feminino</option>
-                              <option value="O">Outro</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, { value: "M", label: "Masculino" }, { value: "F", label: "Feminino" }, { value: "O", label: "Outro" }] });
+                            return (
+                              <Select.Root collection={_col1} value={[String((formData.sexo) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "sexo" }, currentTarget: { value: details.value[0] ?? '', name: "sexo" } } as never)} name="sexo" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </GridItem>
                     </Grid>
@@ -515,31 +525,34 @@ export function PacienteFormModal({
                           >
                             <Icon icon="lucide:globe" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="raca_cor"
-                              value={formData.raca_cor}
-                              onChange={handleChange}
-                              aria-required="true"
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value="">Selecione...</option>
-                              {['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Sem Informação'].map(
-                                (c) => (
-                                  <option key={c} value={c}>
-                                    {c}
-                                  </option>
-                                )
-                              )}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Sem Informação'].map((c) => ({ value: String(c), label: String(c) }))] });
+                            return (
+                              <Select.Root collection={_col2} value={[String((formData.raca_cor) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "raca_cor" }, currentTarget: { value: details.value[0] ?? '', name: "raca_cor" } } as never)} name="raca_cor" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col2.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -560,22 +573,8 @@ export function PacienteFormModal({
                           >
                             <Icon icon="lucide:heart-handshake" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              name="religiao"
-                              value={formData.religiao}
-                              onChange={handleChange}
-                              aria-required="true"
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                              fontSize="sm"
-                            >
-                              <option value="">Selecione...</option>
-                              {[
+                          {(() => {
+                            const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...[
                                 'Católica',
                                 'Evangélica',
                                 'Espírita',
@@ -584,14 +583,33 @@ export function PacienteFormModal({
                                 'Islâmica',
                                 'Sem Religião',
                                 'Outra',
-                              ].map((r) => (
-                                <option key={r} value={r}>
-                                  {r}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              ].map((r) => ({ value: String(r), label: String(r) }))] });
+                            return (
+                              <Select.Root collection={_col3} value={[String((formData.religiao) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "religiao" }, currentTarget: { value: details.value[0] ?? '', name: "religiao" } } as never)} name="religiao" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col3.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 

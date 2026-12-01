@@ -11,10 +11,12 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Table,
   Text,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
@@ -296,24 +298,34 @@ export default function AuditoriaPage() {
                 >
                   Entidade
                 </Text>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroEntidade}
-                    onChange={(e) => setFiltroEntidade(e.target.value as EntidadeAuditoria)}
-                    px={3}
-                    py={2}
-                    h="auto"
-                    {...fieldStyle}
-                  >
-                    <option value="">Todas as entidades</option>
-                    {ENTIDADES_AUDITADAS.map((e) => (
-                      <option key={e.value} value={e.value}>
-                        {e.label}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: '', label: "Todas as entidades" }, ...ENTIDADES_AUDITADAS.map((e) => ({ value: String(e.value), label: String(e.label) }))] });
+                  return (
+                    <Select.Root collection={_col1} value={[String((filtroEntidade) ?? '')]} onValueChange={(details) => setFiltroEntidade((details.value[0] ?? '') as EntidadeAuditoria)} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger px={3} py={2} h="auto" {...fieldStyle}>
+                          <Select.ValueText placeholder="Todas as entidades" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </GridItem>
 
               {/* Ação */}
@@ -328,24 +340,34 @@ export default function AuditoriaPage() {
                 >
                   Ação
                 </Text>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={filtroAcao}
-                    onChange={(e) => setFiltroAcao(e.target.value as AcaoAuditoria)}
-                    px={3}
-                    py={2}
-                    h="auto"
-                    {...fieldStyle}
-                  >
-                    <option value="">Todas as ações</option>
-                    {ACOES_AUDITORIA.map((a) => (
-                      <option key={a.value} value={a.value}>
-                        {a.label}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col2 = createListCollection({ items: [{ value: '', label: "Todas as ações" }, ...ACOES_AUDITORIA.map((a) => ({ value: String(a.value), label: String(a.label) }))] });
+                  return (
+                    <Select.Root collection={_col2} value={[String((filtroAcao) ?? '')]} onValueChange={(details) => setFiltroAcao((details.value[0] ?? '') as AcaoAuditoria)} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger px={3} py={2} h="auto" {...fieldStyle}>
+                          <Select.ValueText placeholder="Todas as ações" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col2.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </GridItem>
 
               {/* Usuário */}
@@ -360,24 +382,34 @@ export default function AuditoriaPage() {
                 >
                   Usuário Responsável
                 </Text>
-                <NativeSelect.Root size="sm">
-                  <NativeSelect.Field
-                    value={buscaUsuarioId}
-                    onChange={(e) => setBuscaUsuarioId(e.target.value)}
-                    px={3}
-                    py={2}
-                    h="auto"
-                    {...fieldStyle}
-                  >
-                    <option value="">Todos os usuários</option>
-                    {usuarios.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.nome}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col3 = createListCollection({ items: [{ value: '', label: "Todos os usuários" }, ...usuarios.map((u) => ({ value: String(u.id), label: String(u.nome) }))] });
+                  return (
+                    <Select.Root collection={_col3} value={[String((buscaUsuarioId) ?? '')]} onValueChange={(details) => setBuscaUsuarioId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger px={3} py={2} h="auto" {...fieldStyle}>
+                          <Select.ValueText placeholder="Todos os usuários" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col3.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </GridItem>
 
               {/* Período */}

@@ -21,6 +21,7 @@ import {
   Textarea,
   VStack,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 
 interface ExameFormModalProps {
@@ -206,15 +207,7 @@ export function ExameFormModal({
                         color="fg.secondary"
                         cursor="pointer"
                       >
-                        <chakra.input
-                          type="checkbox"
-                          checked={frequenciaExameUnica}
-                          onChange={(e) => setFrequenciaExameUnica(e.target.checked)}
-                          w={4}
-                          h={4}
-                          cursor="pointer"
-                          accentColor="var(--chakra-colors-sky-600)"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(frequenciaExameUnica)} onCheckedChange={(details) => setFrequenciaExameUnica(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Solicitação Única
                       </chakra.label>
                     </Flex>
@@ -325,15 +318,7 @@ export function ExameFormModal({
                   color={realizaNoLeito ? { base: 'sky.700', _dark: 'sky.300' } : 'fg.secondary'}
                   _hover={realizaNoLeito ? undefined : { borderColor: 'border.strong' }}
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={realizaNoLeito}
-                    onChange={(e) => setRealizaNoLeito(e.target.checked)}
-                    w={4}
-                    h={4}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-sky-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(realizaNoLeito)} onCheckedChange={(details) => setRealizaNoLeito(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Realizar no Leito
                 </chakra.label>
 
@@ -356,15 +341,7 @@ export function ExameFormModal({
                   color={urgencia ? { base: 'rose.700', _dark: 'rose.300' } : 'fg.secondary'}
                   _hover={urgencia ? undefined : { borderColor: 'border.strong' }}
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={urgencia}
-                    onChange={(e) => setUrgencia(e.target.checked)}
-                    w={4}
-                    h={4}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-rose-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(urgencia)} onCheckedChange={(details) => setUrgencia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Caráter de Urgência
                 </chakra.label>
 
@@ -387,15 +364,7 @@ export function ExameFormModal({
                   color={contraste ? { base: 'amber.700', _dark: 'amber.300' } : 'fg.secondary'}
                   _hover={contraste ? undefined : { borderColor: 'border.strong' }}
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={contraste}
-                    onChange={(e) => setContraste(e.target.checked)}
-                    w={4}
-                    h={4}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-amber-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(contraste)} onCheckedChange={(details) => setContraste(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Com Contraste
                 </chakra.label>
               </SimpleGrid>

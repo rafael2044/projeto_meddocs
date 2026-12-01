@@ -12,6 +12,7 @@ import {
   Table,
   Text,
   chakra,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -173,15 +174,7 @@ function TiposDieta() {
                 />
               </Box>
               <HStack as="label" gap={2} py={2} cursor="pointer">
-                <chakra.input
-                  type="checkbox"
-                  checked={ficha.ativo}
-                  disabled={salvando}
-                  onChange={(evento) => setFicha({ ...ficha, ativo: evento.target.checked })}
-                  h={4}
-                  w={4}
-                  accentColor="var(--chakra-colors-brand-600)"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" checked={Boolean(ficha.ativo)} disabled={salvando} onCheckedChange={(details) => setFicha({ ...ficha, ativo: Boolean(details.checked) })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
                   Ativo
                 </Text>

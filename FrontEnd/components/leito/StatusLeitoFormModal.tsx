@@ -13,6 +13,7 @@ import {
   Spinner,
   Stack,
   Text,
+  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -214,16 +215,7 @@ function ConteudoStatusLeitoForm({ onClose, onSuccess, statusParaEditar }: Statu
                 color="fg.secondary"
                 cursor={statusFixo ? 'not-allowed' : 'pointer'}
               >
-                <chakra.input
-                  type="checkbox"
-                  name="bloqueia_leito"
-                  disabled={statusFixo}
-                  checked={bloqueiaLeito}
-                  onChange={(e) => setBloqueiaLeito(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="blue.600"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(bloqueiaLeito)} disabled={statusFixo} name="bloqueia_leito" onCheckedChange={(details) => setBloqueiaLeito(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 Bloqueia ocupação do leito
               </chakra.label>
 
@@ -236,16 +228,7 @@ function ConteudoStatusLeitoForm({ onClose, onSuccess, statusParaEditar }: Statu
                 color="fg.secondary"
                 cursor={statusFixo ? 'not-allowed' : 'pointer'}
               >
-                <chakra.input
-                  type="checkbox"
-                  name="ativo"
-                  disabled={statusFixo}
-                  checked={ativo}
-                  onChange={(e) => setAtivo(e.target.checked)}
-                  w={4}
-                  h={4}
-                  accentColor="blue.600"
-                />
+                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} disabled={statusFixo} name="ativo" onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                 Ativo
               </chakra.label>
 

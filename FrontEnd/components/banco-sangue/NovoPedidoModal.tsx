@@ -10,11 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
 import { bancoSangueService } from '@/services/bancoSangueService';
@@ -333,26 +335,34 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                         >
                           <Icon icon="lucide:droplet" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            value={formData.tipo_sanguineo_paciente}
-                            onChange={e => setFormData({ ...formData, tipo_sanguineo_paciente: e.target.value as TipoSanguineo })}
-                            pl={10}
-                            pr={8}
-                            py={2.5}
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(tipo => (
-                              <option key={tipo} value={tipo}>{tipo}</option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col1 = createListCollection({ items: [...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
+                          return (
+                            <Select.Root collection={_col1} value={String((formData.tipo_sanguineo_paciente) ?? '') !== '' ? [String(formData.tipo_sanguineo_paciente)] : []} onValueChange={(details) => setFormData({ ...formData, tipo_sanguineo_paciente: (details.value[0] ?? '') as TipoSanguineo })} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                   </SimpleGrid>

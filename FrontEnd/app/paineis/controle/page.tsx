@@ -9,11 +9,13 @@ import {
   Flex,
   Heading,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 
 export default function ControlePaineisPage() {
@@ -129,29 +131,34 @@ export default function ControlePaineisPage() {
                 <chakra.label display="block" fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mb={2}>
                   Local de Atendimento
                 </chakra.label>
-                <NativeSelect.Root size="lg" width="full">
-                  <NativeSelect.Field
-                    value={guiche}
-                    onChange={e => setGuiche(e.target.value)}
-                    bg="bg.subtle"
-                    borderWidth="2px"
-                    borderColor="border.subtle"
-                    rounded="2xl"
-                    px={6}
-                    py={4}
-                    h="auto"
-                    fontSize="lg"
-                    fontWeight="bold"
-                    color="fg.primary"
-                  >
-                    <option>GUICHÊ 01</option>
-                    <option>GUICHÊ 02</option>
-                    <option>GUICHÊ 03</option>
-                    <option>GUICHÊ 04</option>
-                    <option>GUICHÊ 05</option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                {(() => {
+                  const _col1 = createListCollection({ items: [{ value: "GUICHÊ 01", label: "GUICHÊ 01" }, { value: "GUICHÊ 02", label: "GUICHÊ 02" }, { value: "GUICHÊ 03", label: "GUICHÊ 03" }, { value: "GUICHÊ 04", label: "GUICHÊ 04" }, { value: "GUICHÊ 05", label: "GUICHÊ 05" }] });
+                  return (
+                    <Select.Root collection={_col1} value={String((guiche) ?? '') !== '' ? [String(guiche)] : []} onValueChange={(details) => setGuiche((details.value[0] ?? ''))} size="lg" width="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger bg="bg.subtle" borderWidth="2px" borderColor="border.subtle" rounded="2xl" px={6} py={4} h="auto" fontSize="lg" fontWeight="bold" color="fg.primary">
+                          <Select.ValueText placeholder='Selecione...' truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
               </Box>
 
               <Button
@@ -230,57 +237,67 @@ export default function ControlePaineisPage() {
                   <chakra.label display="block" fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mb={2}>
                     Local
                   </chakra.label>
-                  <NativeSelect.Root size="md" width="full">
-                    <NativeSelect.Field
-                      value={consultorio}
-                      onChange={e => setConsultorio(e.target.value)}
-                      bg="bg.subtle"
-                      borderWidth="2px"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      px={4}
-                      py={3}
-                      h="auto"
-                      fontSize="sm"
-                      fontWeight="bold"
-                      color="fg.primary"
-                    >
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => (
-                        <option key={i}>CONSULTÓRIO {String(i).padStart(2, '0')}</option>
-                      ))}
-                      <option>SALA DE TRIAGEM 01</option>
-                      <option>SALA DE TRIAGEM 02</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col2 = createListCollection({ items: [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({ value: `CONSULTÓRIO ${String(i).padStart(2, '0')}`, label: `CONSULTÓRIO ${String(i).padStart(2, '0')}` })), { value: "SALA DE TRIAGEM 01", label: "SALA DE TRIAGEM 01" }, { value: "SALA DE TRIAGEM 02", label: "SALA DE TRIAGEM 02" }] });
+                    return (
+                      <Select.Root collection={_col2} value={String((consultorio) ?? '') !== '' ? [String(consultorio)] : []} onValueChange={(details) => setConsultorio((details.value[0] ?? ''))} size="md" width="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger bg="bg.subtle" borderWidth="2px" borderColor="border.subtle" rounded="xl" px={4} py={3} h="auto" fontSize="sm" fontWeight="bold" color="fg.primary">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
                 <Box>
                   <chakra.label display="block" fontSize="10px" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mb={2}>
                     Especialidade
                   </chakra.label>
-                  <NativeSelect.Root size="md" width="full">
-                    <NativeSelect.Field
-                      value={especialidade}
-                      onChange={e => setEspecialidade(e.target.value)}
-                      bg="bg.subtle"
-                      borderWidth="2px"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      px={4}
-                      py={3}
-                      h="auto"
-                      fontSize="sm"
-                      fontWeight="bold"
-                      color="fg.primary"
-                    >
-                      <option>CARDIOLOGIA</option>
-                      <option>CLÍNICA GERAL</option>
-                      <option>PEDIATRIA</option>
-                      <option>GINECOLOGIA</option>
-                      <option>TRIAGEM</option>
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  {(() => {
+                    const _col3 = createListCollection({ items: [{ value: "CARDIOLOGIA", label: "CARDIOLOGIA" }, { value: "CLÍNICA GERAL", label: "CLÍNICA GERAL" }, { value: "PEDIATRIA", label: "PEDIATRIA" }, { value: "GINECOLOGIA", label: "GINECOLOGIA" }, { value: "TRIAGEM", label: "TRIAGEM" }] });
+                    return (
+                      <Select.Root collection={_col3} value={String((especialidade) ?? '') !== '' ? [String(especialidade)] : []} onValueChange={(details) => setEspecialidade((details.value[0] ?? ''))} size="md" width="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger bg="bg.subtle" borderWidth="2px" borderColor="border.subtle" rounded="xl" px={4} py={3} h="auto" fontSize="sm" fontWeight="bold" color="fg.primary">
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col3.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
                 </Box>
               </SimpleGrid>
 

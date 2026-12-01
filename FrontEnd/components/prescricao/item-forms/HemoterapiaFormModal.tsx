@@ -10,12 +10,15 @@ import {
   Grid,
   GridItem,
   Input,
-  NativeSelect,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 
 interface HemoterapiaFormModalProps {
@@ -364,27 +367,34 @@ export function HemoterapiaFormModal({
                     >
                       Tipo Sanguíneo ABO/Rh
                     </chakra.label>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        id="hemo-tipo-sanguineo"
-                        value={tipoSanguineo}
-                        onChange={(e) => setTipoSanguineo(e.target.value)}
-                        bg="bg.surface"
-                        borderColor="border.subtle"
-                        rounded="xl"
-                        fontSize="sm"
-                        color="fg.primary"
-                      >
-                        {['Indiferente', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(
-                          (t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          )
-                        )}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                    {(() => {
+                      const _col1 = createListCollection({ items: [...['Indiferente', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((t) => ({ value: String(t), label: String(t) }))] });
+                      return (
+                        <Select.Root ids={{ trigger: 'hemo-tipo-sanguineo' }} collection={_col1} value={String((tipoSanguineo) ?? '') !== '' ? [String(tipoSanguineo)] : []} onValueChange={(details) => setTipoSanguineo((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                              <Select.ValueText placeholder='Selecione...' truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </Box>
                 </SimpleGrid>
 
@@ -405,31 +415,40 @@ export function HemoterapiaFormModal({
                     >
                       Modalidade / Nível de Urgência
                     </chakra.label>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        id="hemo-urgencia"
-                        value={nivelUrgencia}
-                        onChange={(e) => setNivelUrgencia(e.target.value)}
-                        bg="bg.surface"
-                        borderColor="border.subtle"
-                        rounded="xl"
-                        fontSize="sm"
-                        color="fg.primary"
-                      >
-                        {[
+                    {(() => {
+                      const _col2 = createListCollection({ items: [...[
                           'Rotina',
                           'Urgência',
                           'Reserva Cirúrgica',
                           'Transfusão Programada',
                           'Emergência',
-                        ].map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                        ].map((n) => ({ value: String(n), label: String(n) }))] });
+                      return (
+                        <Select.Root ids={{ trigger: 'hemo-urgencia' }} collection={_col2} value={String((nivelUrgencia) ?? '') !== '' ? [String(nivelUrgencia)] : []} onValueChange={(details) => setNivelUrgencia((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                              <Select.ValueText placeholder='Selecione...' truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col2.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
                   </GridItem>
 
                   {nivelUrgencia === 'Transfusão Programada' && (
@@ -499,15 +518,7 @@ export function HemoterapiaFormModal({
                     color="fg.secondary"
                     cursor="pointer"
                   >
-                    <chakra.input
-                      type="checkbox"
-                      checked={utilizarFrequencia}
-                      onChange={(e) => setUtilizarFrequencia(e.target.checked)}
-                      w={4}
-                      h={4}
-                      cursor="pointer"
-                      accentColor="var(--chakra-colors-sky-600)"
-                    />
+                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(utilizarFrequencia)} onCheckedChange={(details) => setUtilizarFrequencia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Box color="sky.500" display="inline-flex" flexShrink={0}>
                       <Icon icon="lucide:clock" width={16} height={16} />
                     </Box>
@@ -558,25 +569,34 @@ export function HemoterapiaFormModal({
                       >
                         Regime
                       </chakra.label>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field
-                          aria-label="Tipo de frequência"
-                          value={frequenciaTipo}
-                          onChange={(e) => setFrequenciaTipo(e.target.value as any)}
-                          bg="bg.surface"
-                          borderColor="border.subtle"
-                          rounded="xl"
-                          fontSize="sm"
-                          color="fg.primary"
-                        >
-                          <option value="DE">De X em X horas</option>
-                          <option value="AS">Às (Horário fixo)</option>
-                          <option value="VEZES">Vezes ao dia</option>
-                          <option value="CONTINUA">Contínua</option>
-                          <option value="UNICA">Dose Única</option>
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col3 = createListCollection({ items: [{ value: "DE", label: "De X em X horas" }, { value: "AS", label: "Às (Horário fixo)" }, { value: "VEZES", label: "Vezes ao dia" }, { value: "CONTINUA", label: "Contínua" }, { value: "UNICA", label: "Dose Única" }] });
+                        return (
+                          <Select.Root collection={_col3} value={String((frequenciaTipo) ?? '') !== '' ? [String(frequenciaTipo)] : []} onValueChange={(details) => setFrequenciaTipo((details.value[0] ?? '') as any)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-label="Tipo de frequência" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col3.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </GridItem>
                     <GridItem colSpan={{ base: 1, md: 4 }}>
                       <chakra.label
@@ -764,15 +784,7 @@ export function HemoterapiaFormModal({
                         color={checked ? { base: 'sky.800', _dark: 'sky.300' } : 'fg.secondary'}
                         _hover={checked ? undefined : { borderColor: 'border.strong' }}
                       >
-                        <chakra.input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleIndicacao(ind)}
-                          w={4}
-                          h={4}
-                          cursor="pointer"
-                          accentColor="var(--chakra-colors-sky-600)"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(checked)} onCheckedChange={() => toggleIndicacao(ind)}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         <Text as="span" truncate>
                           {ind}
                         </Text>
@@ -795,15 +807,7 @@ export function HemoterapiaFormModal({
                   <Stack gap={3}>
                     <chakra.label display="flex" alignItems="center" justifyContent="space-between" cursor="pointer">
                       <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                        <chakra.input
-                          type="checkbox"
-                          checked={showAnemia}
-                          onChange={(e) => setShowAnemia(e.target.checked)}
-                          w={4}
-                          h={4}
-                          cursor="pointer"
-                          accentColor="var(--chakra-colors-sky-600)"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(showAnemia)} onCheckedChange={(details) => setShowAnemia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Anemia (Hemoglobina / Hematócrito)
                       </Flex>
                     </chakra.label>
@@ -872,15 +876,7 @@ export function HemoterapiaFormModal({
                           pb={2.5}
                           cursor="pointer"
                         >
-                          <chakra.input
-                            type="checkbox"
-                            checked={ignorarHbHt}
-                            onChange={(e) => setIgnorarHbHt(e.target.checked)}
-                            w={4}
-                            h={4}
-                            cursor="pointer"
-                            accentColor="var(--chakra-colors-sky-600)"
-                          />
+                          <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ignorarHbHt)} onCheckedChange={(details) => setIgnorarHbHt(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                           Sem resultado disponível
                         </chakra.label>
                       </SimpleGrid>
@@ -893,15 +889,7 @@ export function HemoterapiaFormModal({
                   <Stack gap={3}>
                     <chakra.label display="flex" alignItems="center" justifyContent="space-between" cursor="pointer">
                       <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                        <chakra.input
-                          type="checkbox"
-                          checked={showCoagulopatia}
-                          onChange={(e) => setShowCoagulopatia(e.target.checked)}
-                          w={4}
-                          h={4}
-                          cursor="pointer"
-                          accentColor="var(--chakra-colors-sky-600)"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(showCoagulopatia)} onCheckedChange={(details) => setShowCoagulopatia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Coagulopatia (INR, TP, TTPA, Fibrinogênio)
                       </Flex>
                     </chakra.label>
@@ -1006,15 +994,7 @@ export function HemoterapiaFormModal({
                           color="fg.muted"
                           cursor="pointer"
                         >
-                          <chakra.input
-                            type="checkbox"
-                            checked={ignorarCoagulopatia}
-                            onChange={(e) => setIgnorarCoagulopatia(e.target.checked)}
-                            w={4}
-                            h={4}
-                            cursor="pointer"
-                            accentColor="var(--chakra-colors-sky-600)"
-                          />
+                          <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ignorarCoagulopatia)} onCheckedChange={(details) => setIgnorarCoagulopatia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                           Sem resultado disponível
                         </chakra.label>
                       </Stack>
@@ -1027,15 +1007,7 @@ export function HemoterapiaFormModal({
                   <Stack gap={3}>
                     <chakra.label display="flex" alignItems="center" justifyContent="space-between" cursor="pointer">
                       <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                        <chakra.input
-                          type="checkbox"
-                          checked={showTrombocitopenia}
-                          onChange={(e) => setShowTrombocitopenia(e.target.checked)}
-                          w={4}
-                          h={4}
-                          cursor="pointer"
-                          accentColor="var(--chakra-colors-sky-600)"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(showTrombocitopenia)} onCheckedChange={(details) => setShowTrombocitopenia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Trombocitopenia (Plaquetas)
                       </Flex>
                     </chakra.label>
@@ -1081,21 +1053,34 @@ export function HemoterapiaFormModal({
                           >
                             Disfunção Plaquetária
                           </chakra.label>
-                          <NativeSelect.Root>
-                            <NativeSelect.Field
-                              value={disfuncaoPlaquetaria}
-                              onChange={(e) => setDisfuncaoPlaquetaria(e.target.value)}
-                              bg="bg.surface"
-                              borderColor="border.subtle"
-                              rounded="xl"
-                              fontSize="sm"
-                              color="fg.primary"
-                            >
-                              <option value="Não">Não</option>
-                              <option value="Sim">Sim</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col4 = createListCollection({ items: [{ value: "Não", label: "Não" }, { value: "Sim", label: "Sim" }] });
+                            return (
+                              <Select.Root collection={_col4} value={String((disfuncaoPlaquetaria) ?? '') !== '' ? [String(disfuncaoPlaquetaria)] : []} onValueChange={(details) => setDisfuncaoPlaquetaria((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col4.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                         <chakra.label
                           display="flex"
@@ -1107,15 +1092,7 @@ export function HemoterapiaFormModal({
                           pb={2.5}
                           cursor="pointer"
                         >
-                          <chakra.input
-                            type="checkbox"
-                            checked={ignorarPlaquetas}
-                            onChange={(e) => setIgnorarPlaquetas(e.target.checked)}
-                            w={4}
-                            h={4}
-                            cursor="pointer"
-                            accentColor="var(--chakra-colors-sky-600)"
-                          />
+                          <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ignorarPlaquetas)} onCheckedChange={(details) => setIgnorarPlaquetas(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                           Sem resultado disponível
                         </chakra.label>
                       </SimpleGrid>
@@ -1143,15 +1120,7 @@ export function HemoterapiaFormModal({
                   color={{ base: 'emerald.800', _dark: 'emerald.300' }}
                   cursor="pointer"
                 >
-                  <chakra.input
-                    type="checkbox"
-                    checked={termoAssinado}
-                    onChange={(e) => setTermoAssinado(e.target.checked)}
-                    w={4}
-                    h={4}
-                    cursor="pointer"
-                    accentColor="var(--chakra-colors-emerald-600)"
-                  />
+                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(termoAssinado)} onCheckedChange={(details) => setTermoAssinado(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                   Termo de Consentimento Livre e Esclarecido (TCLE) assinado pelo paciente/responsável
                 </chakra.label>
 

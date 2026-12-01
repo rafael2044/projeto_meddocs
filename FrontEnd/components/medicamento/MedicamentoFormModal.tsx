@@ -20,13 +20,16 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Text,
   Textarea,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
+  Checkbox,
 } from '@chakra-ui/react';
 import { medicamentoService } from '@/services/medicamentoService';
 import { produtoService } from '@/services/produtoService';
@@ -1146,37 +1149,44 @@ export function MedicamentoFormModal({
                       </Badge>
                     </Flex>
 
-                    <NativeSelect.Root size="md">
-                      <NativeSelect.Field
-                        value=""
-                        onChange={(e) => {
-                          const id = Number(e.target.value);
+                    {(() => {
+                      const _col1 = createListCollection({ items: [{ value: '', label: String(principios.length === 0
+                            ? 'Nenhum princípio ativo ativo cadastrado'
+                            : 'Selecione um princípio ativo para vincular...') }, ...principios
+                          .filter((p) => !principiosIds.includes(p.id)).map((principio) => ({ value: String(String(principio.id)), label: `${principio.nome}${principio.classe_terapeutica ? ` — ${principio.classe_terapeutica}` : ''}` }))] });
+                      return (
+                        <Select.Root collection={_col1} value={['']} onValueChange={(details) => {
+                          const id = Number((details.value[0] ?? ''));
                           if (id && !principiosIds.includes(id)) {
                             alternarPrincipio(id);
                           }
-                        }}
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        fontSize="sm"
-                      >
-                        <option value="">
-                          {principios.length === 0
+                        }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                              <Select.ValueText placeholder={String(principios.length === 0
                             ? 'Nenhum princípio ativo ativo cadastrado'
-                            : 'Selecione um princípio ativo para vincular...'}
-                        </option>
-                        {principios
-                          .filter((p) => !principiosIds.includes(p.id))
-                          .map((principio) => (
-                            <option key={principio.id} value={String(principio.id)}>
-                              {principio.nome}
-                              {principio.classe_terapeutica ? ` — ${principio.classe_terapeutica}` : ''}
-                            </option>
-                          ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                            : 'Selecione um princípio ativo para vincular...')} truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
 
                     {principiosIds.length > 0 && (
                       <Flex wrap="wrap" gap="1.5">
@@ -1277,33 +1287,37 @@ export function MedicamentoFormModal({
                           >
                             <Icon icon="lucide:folder-tree" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root size="sm">
-                            <NativeSelect.Field
-                              value={formData.grupo_terapeutico_id}
-                              onChange={(e) =>
-                                setFormData({
+                          {(() => {
+                            const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...grupos.map((grupo) => ({ value: String(grupo.id), label: String(grupo.nome) }))] });
+                            return (
+                              <Select.Root collection={_col2} value={[String((formData.grupo_terapeutico_id) ?? '')]} onValueChange={(details) => setFormData({
                                   ...formData,
-                                  grupo_terapeutico_id: e.target.value,
-                                })
-                              }
-                              pl="10"
-                              pr="8"
-                              h="10"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value="">Selecione...</option>
-                              {grupos.map((grupo) => (
-                                <option key={grupo.id} value={grupo.id}>
-                                  {grupo.nome}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                                  grupo_terapeutico_id: (details.value[0] ?? ''),
+                                })} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col2.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -1331,30 +1345,34 @@ export function MedicamentoFormModal({
                           >
                             <Icon icon="lucide:box" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root size="sm">
-                            <NativeSelect.Field
-                              value={formData.tipo_apresentacao}
-                              onChange={(e) =>
-                                setFormData({ ...formData, tipo_apresentacao: e.target.value })
-                              }
-                              pl="10"
-                              pr="8"
-                              h="10"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value="">Selecione...</option>
-                              {TIPOS_APRESENTACAO.map((tipo) => (
-                                <option key={tipo} value={tipo}>
-                                  {tipo}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                          {(() => {
+                            const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...TIPOS_APRESENTACAO.map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
+                            return (
+                              <Select.Root collection={_col3} value={[String((formData.tipo_apresentacao) ?? '')]} onValueChange={(details) => setFormData({ ...formData, tipo_apresentacao: (details.value[0] ?? '') })} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder="Selecione..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col3.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -1563,11 +1581,16 @@ export function MedicamentoFormModal({
                           >
                             <Icon icon="lucide:tablets" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root size="sm">
-                            <NativeSelect.Field
-                              value={formData.forma_farmaceutica_id}
-                              onChange={(e) => {
-                                const id = e.target.value;
+                          {(() => {
+                            const _col4 = createListCollection({ items: [{ value: '', label: "Selecione" }, ...formas
+                                .filter(
+                                  (forma) =>
+                                    forma.ativo ||
+                                    forma.id === Number(formData.forma_farmaceutica_id)
+                                ).map((forma) => ({ value: String(forma.id), label: `${forma.nome}${forma.ativo ? '' : ' (inativa)'}` }))] });
+                            return (
+                              <Select.Root collection={_col4} value={[String((formData.forma_farmaceutica_id) ?? '')]} onValueChange={(details) => {
+                                const id = (details.value[0] ?? '');
                                 setFormData({ ...formData, forma_farmaceutica_id: id });
                                 if (
                                   !formas.find((forma) => forma.id === Number(id))
@@ -1578,32 +1601,31 @@ export function MedicamentoFormModal({
                                   setConcentracaoReconstituicao('');
                                   setSolvente(undefined);
                                 }
-                              }}
-                              pl="10"
-                              pr="8"
-                              h="10"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value="">Selecione</option>
-                              {formas
-                                .filter(
-                                  (forma) =>
-                                    forma.ativo ||
-                                    forma.id === Number(formData.forma_farmaceutica_id)
-                                )
-                                .map((forma) => (
-                                  <option key={forma.id} value={forma.id}>
-                                    {forma.nome}
-                                    {forma.ativo ? '' : ' (inativa)'}
-                                  </option>
-                                ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder="Selecione" truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col4.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                       </Box>
 
@@ -1740,34 +1762,42 @@ export function MedicamentoFormModal({
                       </Badge>
                     </Flex>
 
-                    <NativeSelect.Root size="md">
-                      <NativeSelect.Field
-                        value=""
-                        onChange={(e) => {
-                          const id = Number(e.target.value);
-                          if (id) adicionarDosagemPorId(id);
-                        }}
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        fontSize="sm"
-                      >
-                        <option value="">
-                          {tiposDosagem.length === 0
+                    {(() => {
+                      const _col5 = createListCollection({ items: [{ value: '', label: String(tiposDosagem.length === 0
                             ? 'Nenhum tipo de dosagem cadastrado'
-                            : 'Selecione um tipo de dosagem para vincular...'}
-                        </option>
-                        {tiposDosagem
-                          .filter((t) => !dosagensSelecionadas.some((d) => d.tipo_dosagem_id === t.id))
-                          .map((t) => (
-                            <option key={t.id} value={String(t.id)}>
-                              {t.nome}
-                            </option>
-                          ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                            : 'Selecione um tipo de dosagem para vincular...') }, ...tiposDosagem
+                          .filter((t) => !dosagensSelecionadas.some((d) => d.tipo_dosagem_id === t.id)).map((t) => ({ value: String(String(t.id)), label: String(t.nome) }))] });
+                      return (
+                        <Select.Root collection={_col5} value={['']} onValueChange={(details) => {
+                          const id = Number((details.value[0] ?? ''));
+                          if (id) adicionarDosagemPorId(id);
+                        }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                              <Select.ValueText placeholder={String(tiposDosagem.length === 0
+                            ? 'Nenhum tipo de dosagem cadastrado'
+                            : 'Selecione um tipo de dosagem para vincular...')} truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col5.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
 
                     {dosagensSelecionadas.length > 0 && (
                       <Flex wrap="wrap" gap="1.5">
@@ -1888,34 +1918,42 @@ export function MedicamentoFormModal({
                       </Badge>
                     </Flex>
 
-                    <NativeSelect.Root size="md">
-                      <NativeSelect.Field
-                        value=""
-                        onChange={(e) => {
-                          const id = Number(e.target.value);
-                          if (id) adicionarViaPorId(id);
-                        }}
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        fontSize="sm"
-                      >
-                        <option value="">
-                          {viasAdministracao.length === 0
+                    {(() => {
+                      const _col6 = createListCollection({ items: [{ value: '', label: String(viasAdministracao.length === 0
                             ? 'Nenhuma via de administração cadastrada'
-                            : 'Selecione uma via de administração para vincular...'}
-                        </option>
-                        {viasAdministracao
-                          .filter((v) => !viasSelecionadas.some((sel) => sel.via_administracao_id === v.id))
-                          .map((v) => (
-                            <option key={v.id} value={String(v.id)}>
-                              {v.nome}
-                            </option>
-                          ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
+                            : 'Selecione uma via de administração para vincular...') }, ...viasAdministracao
+                          .filter((v) => !viasSelecionadas.some((sel) => sel.via_administracao_id === v.id)).map((v) => ({ value: String(String(v.id)), label: String(v.nome) }))] });
+                      return (
+                        <Select.Root collection={_col6} value={['']} onValueChange={(details) => {
+                          const id = Number((details.value[0] ?? ''));
+                          if (id) adicionarViaPorId(id);
+                        }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                              <Select.ValueText placeholder={String(viasAdministracao.length === 0
+                            ? 'Nenhuma via de administração cadastrada'
+                            : 'Selecione uma via de administração para vincular...')} truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col6.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
 
                     {viasSelecionadas.length > 0 && (
                       <Flex wrap="wrap" gap="1.5">
@@ -2003,15 +2041,7 @@ export function MedicamentoFormModal({
                         color="fg.primary"
                         cursor="pointer"
                       >
-                        <chakra.input
-                          type="checkbox"
-                          role="switch"
-                          checked={exigeReconstituicao}
-                          onChange={(e) => setExigeReconstituicao(e.target.checked)}
-                          h="4"
-                          w="4"
-                          accentColor="blue.600"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(exigeReconstituicao)} onCheckedChange={(details) => setExigeReconstituicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Exige reconstituição
                       </chakra.label>
                       {exigeReconstituicao && (
@@ -2115,15 +2145,7 @@ export function MedicamentoFormModal({
                         color="fg.secondary"
                         cursor="pointer"
                       >
-                        <chakra.input
-                          type="checkbox"
-                          role="switch"
-                          checked={permiteDiluicao}
-                          onChange={(e) => setPermiteDiluicao(e.target.checked)}
-                          h="4"
-                          w="4"
-                          accentColor="blue.600"
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(permiteDiluicao)} onCheckedChange={(details) => setPermiteDiluicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         Permite diluição
                       </chakra.label>
                       {permiteDiluicao && (
@@ -2355,16 +2377,7 @@ export function MedicamentoFormModal({
                         cursor="pointer"
                         transition="all 0.15s"
                       >
-                        <chakra.input
-                          type="checkbox"
-                          checked={ind.checked}
-                          onChange={(e) => ind.onChange(e.target.checked)}
-                          mt="0.5"
-                          h="4"
-                          w="4"
-                          accentColor="blue.600"
-                          flexShrink={0}
-                        />
+                        <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ind.checked)} onCheckedChange={(details) => ind.onChange(Boolean(details.checked))} mt="0.5" flexShrink={0}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         <Box>
                           <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
                             {ind.label}

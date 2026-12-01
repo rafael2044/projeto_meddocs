@@ -12,11 +12,13 @@ import {
   Heading,
   HStack,
   IconButton,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -529,33 +531,38 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                           >
                             <Icon icon="lucide:file-text" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root size="sm">
-                            <NativeSelect.Field
-                              value={modeloSelecionado}
-                              onChange={e => {
-                                const val = Number(e.target.value);
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: String(0), label: "Selecione um template..." }, ...modelosLaudo.map((m) => ({ value: String(m.id), label: `${m.nome}${m.descricao ? ` - ${m.descricao}` : ''}` }))] });
+                            return (
+                              <Select.Root collection={_col1} value={String((modeloSelecionado) ?? '') !== '' ? [String(modeloSelecionado)] : []} onValueChange={(details) => {
+                                const val = Number((details.value[0] ?? ''));
                                 if (val > 0) aplicarModelo(val);
                                 else limparTemplate();
-                              }}
-                              pl="10"
-                              pr="8"
-                              py="2.5"
-                              h="auto"
-                              fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
-                            >
-                              <option value={0}>Selecione um template...</option>
-                              {modelosLaudo.map(m => (
-                                <option key={m.id} value={m.id}>
-                                  {m.nome}{m.descricao ? ` - ${m.descricao}` : ''}
-                                </option>
-                              ))}
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
                         {modeloSelecionado > 0 && (
                           <IconButton

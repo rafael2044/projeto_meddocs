@@ -9,12 +9,14 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   Textarea,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -402,30 +404,37 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                         >
                           <Icon icon="lucide:filter" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root size="sm">
-                          <NativeSelect.Field
-                            value={tipoBusca}
-                            onChange={e => {
-                              setTipoBusca(e.target.value as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento');
+                        {(() => {
+                          const _col1 = createListCollection({ items: [{ value: "cpf", label: "CPF" }, { value: "nome", label: "Nome" }, { value: "cartao_sus", label: "Cartão SUS" }, { value: "data_nascimento", label: "Nascimento" }] });
+                          return (
+                            <Select.Root collection={_col1} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
+                              setTipoBusca((details.value[0] ?? '') as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento');
                               setTermoBusca('');
-                            }}
-                            pl="10"
-                            pr="8"
-                            py="2.5"
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                          >
-                            <option value="cpf">CPF</option>
-                            <option value="nome">Nome</option>
-                            <option value="cartao_sus">Cartão SUS</option>
-                            <option value="data_nascimento">Nascimento</option>
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                            }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.ValueText placeholder='Selecione...' truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col1.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                       <Flex flex="1" gap="2">
                         <Box position="relative" flex="1">
@@ -642,25 +651,34 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       >
                         <Icon icon="lucide:stethoscope" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root size="sm">
-                        <NativeSelect.Field
-                          value={especialidadeId}
-                          onChange={e => { setEspecialidadeId(Number(e.target.value)); setProfissionalId(0); }}
-                          pl="10"
-                          pr="8"
-                          py="2.5"
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value={0}>Todas</option>
-                          {especialidades.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col2 = createListCollection({ items: [{ value: String(0), label: "Todas" }, ...especialidades.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
+                        return (
+                          <Select.Root collection={_col2} value={String((especialidadeId) ?? '') !== '' ? [String(especialidadeId)] : []} onValueChange={(details) => { setEspecialidadeId(Number((details.value[0] ?? ''))); setProfissionalId(0); }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col2.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </Box>
                   <Box>
@@ -681,26 +699,34 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       >
                         <Icon icon="lucide:user-round" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root size="sm">
-                        <NativeSelect.Field
-                          value={profissionalId}
-                          onChange={e => setProfissionalId(Number(e.target.value))}
-                          aria-required="true"
-                          pl="10"
-                          pr="8"
-                          py="2.5"
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value={0}>Selecione...</option>
-                          {profissionaisFiltrados.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col3 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...profissionaisFiltrados.map((p) => ({ value: String(p.id), label: String(p.nome) }))] });
+                        return (
+                          <Select.Root collection={_col3} value={String((profissionalId) ?? '') !== '' ? [String(profissionalId)] : []} onValueChange={(details) => setProfissionalId(Number((details.value[0] ?? '')))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col3.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </Box>
                 </SimpleGrid>
@@ -903,26 +929,34 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       >
                         <Icon icon="lucide:folder-kanban" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root size="sm">
-                        <NativeSelect.Field
-                          value={tipoExameId}
-                          onChange={e => setTipoExameId(Number(e.target.value))}
-                          aria-required="true"
-                          pl="10"
-                          pr="8"
-                          py="2.5"
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value={0}>Selecione...</option>
-                          {tiposExame.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col4 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...tiposExame.map((t) => ({ value: String(t.id), label: String(t.nome) }))] });
+                        return (
+                          <Select.Root collection={_col4} value={String((tipoExameId) ?? '') !== '' ? [String(tipoExameId)] : []} onValueChange={(details) => setTipoExameId(Number((details.value[0] ?? '')))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col4.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </Box>
                   <Box>
@@ -943,26 +977,34 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
                       >
                         <Icon icon="lucide:microscope" width={16} height={16} />
                       </Box>
-                      <NativeSelect.Root size="sm" disabled={!tipoExameId}>
-                        <NativeSelect.Field
-                          value={exameId}
-                          onChange={e => setExameId(Number(e.target.value))}
-                          aria-required="true"
-                          pl="10"
-                          pr="8"
-                          py="2.5"
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                        >
-                          <option value={0}>Selecione...</option>
-                          {exames.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
+                      {(() => {
+                        const _col5 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...exames.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
+                        return (
+                          <Select.Root collection={_col5} value={String((exameId) ?? '') !== '' ? [String(exameId)] : []} onValueChange={(details) => setExameId(Number((details.value[0] ?? '')))} disabled={!tipoExameId} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  {_col5.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </Box>
                 </SimpleGrid>

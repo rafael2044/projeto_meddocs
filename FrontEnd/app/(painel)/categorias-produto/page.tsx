@@ -10,11 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
-  NativeSelect,
   Table,
   Text,
   VStack,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { CategoriaProdutoFormModal } from '@/components/categoria-produto/CategoriaProdutoFormModal';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
@@ -206,26 +208,34 @@ export default function CategoriasProdutoPage() {
             </chakra.form>
 
             <HStack justify="flex-end" gap={2}>
-              <NativeSelect.Root size="sm" w="165px">
-                <NativeSelect.Field
-                  value={filtroStatus}
-                  onChange={(e) => setFiltroStatus(e.target.value as FiltroStatusCategoria)}
-                  px={3.5}
-                  py={2}
-                  h="auto"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                  color="fg.secondary"
-                >
-                  <option value="ATIVAS">Somente Ativas</option>
-                  <option value="INATIVAS">Somente Inativas</option>
-                  <option value="TODAS">Todas</option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              {(() => {
+                const _col1 = createListCollection({ items: [{ value: "ATIVAS", label: "Somente Ativas" }, { value: "INATIVAS", label: "Somente Inativas" }, { value: "TODAS", label: "Todas" }] });
+                return (
+                  <Select.Root collection={_col1} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as FiltroStatusCategoria)} size="sm" w="165px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger px={3.5} py={2} h="auto" fontSize="xs" fontWeight="semibold" rounded="xl" borderColor="border.subtle" bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.5)' }} color="fg.secondary">
+                        <Select.ValueText placeholder='Selecione...' truncate />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner zIndex={2000}>
+                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          {_col1.items.map((item) => (
+                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.ItemText>{item.label}</Select.ItemText>
+                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                );
+              })()}
 
               <Button
                 type="button"

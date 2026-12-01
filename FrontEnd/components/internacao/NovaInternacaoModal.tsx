@@ -10,11 +10,13 @@ import {
   Heading,
   IconButton,
   Input,
-  NativeSelect,
   Spinner,
   Stack,
   Text,
   chakra,
+  Select,
+  Portal,
+  createListCollection,
 } from '@chakra-ui/react';
 import { DadosAdmissaoCampos, lerDadosAdmissao } from './DadosAdmissaoCampos';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -356,28 +358,38 @@ export function NovaInternacaoModal({
                           >
                             <Icon icon="lucide:filter" width={16} height={16} />
                           </Box>
-                          <NativeSelect.Root disabled={buscandoPaciente}>
-                            <NativeSelect.Field
-                              value={tipoBusca}
-                              onChange={e => {
-                                setTipoBusca(e.target.value as any);
+                          {(() => {
+                            const _col1 = createListCollection({ items: [{ value: "cpf", label: "CPF" }, { value: "nome", label: "Nome" }, { value: "cartao_sus", label: "Cartão SUS" }, { value: "data_nascimento", label: "Data Nasc." }] });
+                            return (
+                              <Select.Root collection={_col1} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
+                                setTipoBusca((details.value[0] ?? '') as any);
                                 setTermoBusca('');
                                 setResultadosBusca([]);
-                              }}
-                              pl={10}
-                              pr={8}
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              fontSize="sm"
-                            >
-                              <option value="cpf">CPF</option>
-                              <option value="nome">Nome</option>
-                              <option value="cartao_sus">Cartão SUS</option>
-                              <option value="data_nascimento">Data Nasc.</option>
-                            </NativeSelect.Field>
-                            <NativeSelect.Indicator />
-                          </NativeSelect.Root>
+                              }} disabled={buscandoPaciente} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm">
+                                    <Select.ValueText placeholder='Selecione...' truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2000}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      {_col1.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            );
+                          })()}
                         </Box>
 
                         <Box flex={1} position="relative">
@@ -581,28 +593,37 @@ export function NovaInternacaoModal({
                         >
                           <Icon icon="lucide:building-2" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root>
-                          <NativeSelect.Field
-                            aria-required="true"
-                            value={enfermariaId}
-                            onChange={(e) => {
-                              setEnfermariaId(e.target.value);
+                        {(() => {
+                          const _col2 = createListCollection({ items: [...enfermarias.map((enf) => ({ value: String(enf.id), label: String(enf.nome) }))] });
+                          return (
+                            <Select.Root collection={_col2} value={String((enfermariaId) ?? '') !== '' ? [String(enfermariaId)] : []} onValueChange={(details) => {
+                              setEnfermariaId((details.value[0] ?? ''));
                               setLeitoId('');
-                            }}
-                            pl={10}
-                            pr={8}
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            fontSize="sm"
-                          >
-                            <option value="" disabled>Selecione...</option>
-                            {enfermarias.map(enf => (
-                              <option key={enf.id} value={enf.id}>{enf.nome}</option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                            }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm">
+                                  <Select.ValueText placeholder="Selecione..." truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col2.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
 
@@ -622,29 +643,34 @@ export function NovaInternacaoModal({
                         >
                           <Icon icon="lucide:bed-double" width={16} height={16} />
                         </Box>
-                        <NativeSelect.Root disabled={!enfermariaId || leitos.length === 0}>
-                          <NativeSelect.Field
-                            aria-required="true"
-                            value={leitoId}
-                            onChange={(e) => setLeitoId(e.target.value)}
-                            pl={10}
-                            pr={8}
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            fontSize="sm"
-                          >
-                            <option value="" disabled>
-                              {leitos.length === 0 && enfermariaId ? 'Nenhum leito livre' : 'Selecione...'}
-                            </option>
-                            {leitos.map(leito => (
-                              <option key={leito.id} value={leito.id}>
-                                Leito {leito.numero} - {leito.tipo_leito?.descricao ?? leito.tipo}
-                              </option>
-                            ))}
-                          </NativeSelect.Field>
-                          <NativeSelect.Indicator />
-                        </NativeSelect.Root>
+                        {(() => {
+                          const _col3 = createListCollection({ items: [...leitos.map((leito) => ({ value: String(leito.id), label: `Leito ${leito.numero}- ${leito.tipo_leito?.descricao ?? leito.tipo}` }))] });
+                          return (
+                            <Select.Root collection={_col3} value={String((leitoId) ?? '') !== '' ? [String(leitoId)] : []} onValueChange={(details) => setLeitoId((details.value[0] ?? ''))} disabled={!enfermariaId || leitos.length === 0} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.HiddenSelect />
+                              <Select.Control>
+                                <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm">
+                                  <Select.ValueText placeholder={String(leitos.length === 0 && enfermariaId ? 'Nenhum leito livre' : 'Selecione...')} truncate />
+                                </Select.Trigger>
+                                <Select.IndicatorGroup>
+                                  <Select.Indicator />
+                                </Select.IndicatorGroup>
+                              </Select.Control>
+                              <Portal>
+                                <Select.Positioner zIndex={2000}>
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    {_col3.items.map((item) => (
+                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.ItemText>{item.label}</Select.ItemText>
+                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      </Select.Item>
+                                    ))}
+                                  </Select.Content>
+                                </Select.Positioner>
+                              </Portal>
+                            </Select.Root>
+                          );
+                        })()}
                       </Box>
                     </Box>
                   </Grid>
