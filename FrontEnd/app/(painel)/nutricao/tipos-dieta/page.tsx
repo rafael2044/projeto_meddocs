@@ -1,264 +1,368 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  Badge,
   Box,
   Button,
   Flex,
   Heading,
-  HStack,
+  IconButton,
   Input,
-  Stack,
+  Spinner,
   Table,
   Text,
-  chakra,
-  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
-import toast from 'react-hot-toast';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { TipoDietaFormModal } from '@/components/nutricao/TipoDietaFormModal';
 import { dietaService, TipoDietaMedica } from '@/services/dietaService';
 import { getApiErrorMessage } from '@/utils/apiError';
 
-const limite = 20;
-const fichaNova = { id: 0, nome: '', ativo: true };
+const LIMITE = 20;
 
 export default function TiposDietaPage() {
-  return <ProtectedRoute permission="dieta:gerenciar"><TiposDieta /></ProtectedRoute>;
+  return (
+    <ProtectedRoute permission="dieta:gerenciar">
+      <TiposDieta />
+    </ProtectedRoute>
+  );
 }
 
 function TiposDieta() {
-  const [busca, setBusca] = useState('');
-  const [pagina, setPagina] = useState(1);
+  const [buscaInput, setBuscaInput] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [paginaAtual, setPaginaAtual] = useState(1);
   const [tipos, setTipos] = useState<TipoDietaMedica[]>([]);
-  const [total, setTotal] = useState(0);
+  const [totalRegistros, setTotalRegistros] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
-  const [carregando, setCarregando] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
-  const [ficha, setFicha] = useState<TipoDietaMedica | null>(null);
-  const [salvando, setSalvando] = useState(false);
-  const [revisao, setRevisao] = useState(0);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [tipoEditando, setTipoEditando] = useState<TipoDietaMedica | null>(null);
+
+  const temFiltrosAtivos = Boolean(buscaInput || buscaAplicada);
+
+  const carregarTipos = useCallback(async (pagina: number, termo: string) => {
+    setLoading(true);
+    setErro('');
+    try {
+      const resposta = await dietaService.listarTipos((pagina - 1) * LIMITE, LIMITE, termo.trim(), true);
+      setTipos(resposta.dados);
+      const ultimaPagina = Math.max(1, resposta.total_paginas || 1);
+      setTotalPaginas(ultimaPagina);
+      setTotalRegistros(resposta.total);
+      if (pagina > ultimaPagina) {
+        setPaginaAtual(ultimaPagina);
+      }
+    } catch (error) {
+      setErro(getApiErrorMessage(error, 'Não foi possível carregar os tipos de dieta.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let ignorar = false;
-    setCarregando(true);
-    setErro('');
-    dietaService.listarTipos((pagina - 1) * limite, limite, busca.trim(), true).then(resposta => {
-      if (ignorar) return;
-      setTipos(resposta.dados);
-      setTotal(resposta.total);
-      setTotalPaginas(resposta.total_paginas || 1);
-      if (pagina > (resposta.total_paginas || 1)) setPagina(resposta.total_paginas || 1);
-    }).catch(error => {
-      if (!ignorar) setErro(getApiErrorMessage(error, 'Não foi possível carregar os tipos de dieta.'));
-    }).finally(() => {
-      if (!ignorar) setCarregando(false);
-    });
-    return () => { ignorar = true; };
-  }, [busca, pagina, revisao]);
+    void carregarTipos(paginaAtual, buscaAplicada);
+  }, [paginaAtual, buscaAplicada, carregarTipos]);
 
-  const salvar = async (evento: React.FormEvent) => {
-    evento.preventDefault();
-    if (!ficha?.nome.trim() || salvando) return;
-    setSalvando(true);
-    try {
-      await dietaService.salvarTipo({ nome: ficha.nome.trim(), ativo: ficha.ativo }, ficha.id || undefined);
-      setFicha(null);
-      setRevisao(atual => atual + 1);
-      toast.success('Tipo de dieta salvo.');
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Não foi possível salvar o tipo de dieta.'));
-    } finally {
-      setSalvando(false);
-    }
+  const handleBusca = (e: FormEvent) => {
+    e.preventDefault();
+    setPaginaAtual(1);
+    setBuscaAplicada(buscaInput);
+  };
+
+  const limparFiltros = () => {
+    setBuscaInput('');
+    setBuscaAplicada('');
+    setPaginaAtual(1);
   };
 
   return (
-    <Flex
-      as="section"
-      h="calc(100vh - 5rem)"
-      minH={0}
-      direction="column"
-      overflow="hidden"
-      color="fg.primary"
-    >
+    <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+      {/* CABEÇALHO MINIMALISTA */}
       <Flex
-        as="header"
-        wrap="wrap"
-        align="center"
+        direction={{ base: 'column', sm: 'row' }}
+        align={{ base: 'stretch', sm: 'center' }}
         justify="space-between"
-        gap={4}
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        p={6}
+        gap={3}
+        flexShrink={0}
       >
-        <HStack gap={3}>
-          <Flex
-            rounded="lg"
-            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-            p={2}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
-            align="center"
-            justify="center"
-          >
-            <Icon icon="lucide:list" width={32} height={32} />
+        <Box>
+          <Flex align="center" gap={2.5} wrap="wrap">
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+              Tipos de Dieta
+            </Heading>
+            {!loading && !erro && (
+              <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
+              </Badge>
+            )}
           </Flex>
-          <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary">
-            Tipos de Dieta
-          </Heading>
-        </HStack>
+          <Text fontSize="xs" color="fg.muted" mt={0.5}>
+            Cadastro de tipos de dieta médica disponíveis para prescrição
+          </Text>
+        </Box>
 
-        <Flex wrap="wrap" gap={2}>
-          <Input
-            aria-label="Buscar tipo de dieta"
-            placeholder="Buscar tipo de dieta..."
-            value={busca}
+        <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+          <IconButton
+            type="button"
+            aria-label="Atualizar lista"
+            title="Atualizar lista"
+            variant="outline"
             size="sm"
-            w="auto"
+            h="36px"
+            w="36px"
             rounded="xl"
             borderColor="border.subtle"
             bg="bg.surface"
-            color="fg.primary"
-            onChange={(evento) => {
-              setBusca(evento.target.value);
-              setPagina(1);
-            }}
-          />
+            color="fg.secondary"
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
+            disabled={loading}
+          >
+            {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+          </IconButton>
+
           <Button
             type="button"
-            disabled={salvando}
-            onClick={() => setFicha(fichaNova)}
-            colorPalette="blue"
             size="sm"
+            colorPalette="brand"
+            bg="brand.600"
+            color="white"
+            h="38px"
+            px={4}
             rounded="xl"
-            fontWeight="bold"
+            fontSize="xs"
+            fontWeight="semibold"
+            shadow="xs"
+            cursor="pointer"
+            _hover={{ bg: 'brand.700' }}
+            onClick={() => {
+              setTipoEditando(null);
+              setIsModalOpen(true);
+            }}
           >
-            Novo tipo
+            <Icon icon="lucide:plus" width={15} height={15} />
+            Novo Tipo
           </Button>
         </Flex>
       </Flex>
 
-      <Box minH={0} flex="1" overflow="auto" p={{ base: 4, sm: 6 }}>
-        <Stack gap={4}>
-          {ficha && (
-            <chakra.form
-              onSubmit={salvar}
+      {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
+      <Flex
+        flex="1"
+        direction="column"
+        minH={0}
+        bg="bg.surface"
+        borderWidth="1px"
+        borderColor="border.subtle"
+        rounded="2xl"
+        shadow="xs"
+        overflow="hidden"
+      >
+        <Flex
+          as="form"
+          onSubmit={handleBusca}
+          px={4}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
+          align="center"
+          gap={2}
+          flexShrink={0}
+        >
+          <Box position="relative" flex="1" maxW="md">
+            <Box
+              position="absolute"
+              left={3.5}
+              top="50%"
+              transform="translateY(-50%)"
+              color="fg.muted"
+              pointerEvents="none"
+              zIndex={1}
               display="flex"
-              flexWrap="wrap"
-              alignItems="flex-end"
-              gap={3}
-              rounded="2xl"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              p={4}
             >
-              <Box as="label" display="grid" minW="14rem" flex="1" gap={1}>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  Nome do tipo de dieta
-                </Text>
-                <Input
-                  autoFocus
-                  required
-                  maxLength={100}
-                  value={ficha.nome}
-                  disabled={salvando}
-                  size="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  color="fg.primary"
-                  onChange={(evento) => setFicha({ ...ficha, nome: evento.target.value })}
-                />
-              </Box>
-              <HStack as="label" gap={2} py={2} cursor="pointer">
-                <Checkbox.Root colorPalette="brand" size="sm" checked={Boolean(ficha.ativo)} disabled={salvando} onCheckedChange={(details) => setFicha({ ...ficha, ativo: Boolean(details.checked) })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  Ativo
-                </Text>
-              </HStack>
-              <Button
-                type="submit"
-                disabled={salvando}
-                colorPalette="blue"
-                size="sm"
-                rounded="xl"
-                fontWeight="bold"
-              >
-                {salvando ? 'Salvando...' : 'Salvar'}
-              </Button>
+              <Icon icon="lucide:search" width={15} height={15} />
+            </Box>
+            <Input
+              type="text"
+              aria-label="Buscar tipo de dieta"
+              placeholder="Buscar tipo de dieta..."
+              value={buscaInput}
+              onChange={(e) => setBuscaInput(e.target.value)}
+              pl={9}
+              pr={3.5}
+              h="38px"
+              fontSize="xs"
+              rounded="xl"
+              bg="bg.subtle"
+              borderColor="border.subtle"
+              _focus={{
+                bg: 'bg.surface',
+                borderColor: 'brand.500',
+                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+              }}
+            />
+          </Box>
+          <Button
+            type="submit"
+            size="sm"
+            h="38px"
+            px={4}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            variant="subtle"
+            colorPalette="brand"
+            cursor="pointer"
+          >
+            <Icon icon="lucide:search" width={14} height={14} />
+            Buscar
+          </Button>
+          {temFiltrosAtivos && (
+            <IconButton
+              type="button"
+              aria-label="Limpar Filtros"
+              title="Limpar Filtros"
+              onClick={limparFiltros}
+              variant="outline"
+              size="sm"
+              h="38px"
+              w="38px"
+              rounded="xl"
+              borderColor="border.subtle"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <Icon icon="lucide:filter-x" width={15} height={15} />
+            </IconButton>
+          )}
+        </Flex>
+
+        <Box flex="1" overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={4}>
+              <TableSkeleton rows={8} cols={3} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
+                <Icon icon="lucide:alert-triangle" width={24} height={24} />
+              </Flex>
+              <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                {erro}
+              </Text>
               <Button
                 type="button"
-                disabled={salvando}
-                variant="outline"
+                onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
+                mt={3}
                 size="sm"
+                h="36px"
+                px={4}
                 rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.primary"
-                onClick={() => setFicha(null)}
+                fontSize="xs"
+                fontWeight="semibold"
+                variant="subtle"
+                colorPalette="brand"
               >
-                Cancelar
+                Tentar novamente
               </Button>
-            </chakra.form>
-          )}
-
-          {carregando ? (
-            <TableSkeleton cols={3} />
-          ) : erro ? (
-            <Text role="alert" color="red.600">
-              {erro}
-            </Text>
+            </Flex>
           ) : tipos.length === 0 ? (
-            <EmptyState title="Nenhum tipo de dieta encontrado" />
+            <Flex h="full" align="center" justify="center" p={8}>
+              <EmptyState
+                title="Nenhum tipo de dieta encontrado"
+                description="Não há tipos de dieta para os filtros selecionados."
+                icon={<Icon icon="lucide:utensils-crossed" width={24} height={24} />}
+              />
+            </Flex>
           ) : (
-            <Box overflowX="auto" rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface">
-              <Table.Root size="sm" variant="line">
-                <Table.Header bg={{ base: 'slate.50', _dark: 'slate.900' }}>
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader p={3}>Nome</Table.ColumnHeader>
-                    <Table.ColumnHeader p={3}>Situação</Table.ColumnHeader>
-                    <Table.ColumnHeader p={3}>Ação</Table.ColumnHeader>
+            <Table.Root size="sm" interactive stickyHeader>
+              <Table.Header>
+                <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
+                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    Nome
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
+                    Situação
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
+                    Ações
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {tipos.map((tipo) => (
+                  <Table.Row key={tipo.id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
+                    <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
+                      {tipo.nome}
+                    </Table.Cell>
+                    <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
+                      <Badge
+                        colorPalette={tipo.ativo ? 'emerald' : 'gray'}
+                        variant="subtle"
+                        rounded="full"
+                        px={2.5}
+                        py={0.5}
+                        fontSize="2xs"
+                        fontWeight="semibold"
+                      >
+                        {tipo.ativo ? 'Ativo' : 'Inativo'}
+                      </Badge>
+                    </Table.Cell>
+                    <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
+                      <IconButton
+                        type="button"
+                        aria-label={`Editar ${tipo.nome}`}
+                        title="Editar"
+                        variant="ghost"
+                        size="xs"
+                        rounded="lg"
+                        color="fg.muted"
+                        cursor="pointer"
+                        _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
+                        onClick={() => {
+                          setTipoEditando(tipo);
+                          setIsModalOpen(true);
+                        }}
+                      >
+                        <Icon icon="lucide:pencil" width={15} height={15} />
+                      </IconButton>
+                    </Table.Cell>
                   </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {tipos.map((tipo) => (
-                    <Table.Row
-                      key={tipo.id}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                    >
-                      <Table.Cell p={3} fontWeight="semibold">{tipo.nome}</Table.Cell>
-                      <Table.Cell p={3}>{tipo.ativo ? 'Ativo' : 'Inativo'}</Table.Cell>
-                      <Table.Cell p={3}>
-                        <Button
-                          type="button"
-                          variant="plain"
-                          size="sm"
-                          p={0}
-                          h="auto"
-                          disabled={salvando}
-                          onClick={() => setFicha(tipo)}
-                          fontWeight="bold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        >
-                          Editar
-                        </Button>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-              <Box borderTopWidth="1px" borderColor="border.subtle" p={3}>
-                <Pagination paginaAtual={pagina} totalPaginas={totalPaginas} totalRegistros={total} onPageChange={setPagina} />
-              </Box>
-            </Box>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Stack>
-      </Box>
+        </Box>
+
+        {!loading && !erro && (
+          <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
+        )}
+      </Flex>
+
+      <TipoDietaFormModal
+        isOpen={isModalOpen}
+        tipoParaEditar={tipoEditando}
+        onClose={() => {
+          setIsModalOpen(false);
+          setTipoEditando(null);
+        }}
+        onSuccess={() => void carregarTipos(paginaAtual, buscaAplicada)}
+      />
     </Flex>
   );
 }

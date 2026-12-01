@@ -126,8 +126,8 @@ function ConteudoAtributoLeitoForm({
               align="center"
               justify="center"
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Icon icon="lucide:tags" width={20} height={20} />
             </Flex>
@@ -199,7 +199,7 @@ function ConteudoAtributoLeitoForm({
                   rounded="xl"
                   bg="bg.surface"
                   borderColor="border.subtle"
-                  _focus={{ borderColor: 'blue.500' }}
+                  _focus={{ borderColor: 'brand.500' }}
                 />
               </Box>
 
@@ -227,7 +227,7 @@ function ConteudoAtributoLeitoForm({
                   bg="bg.surface"
                   borderColor="border.subtle"
                   resize="none"
-                  _focus={{ borderColor: 'blue.500' }}
+                  _focus={{ borderColor: 'brand.500' }}
                 />
               </Box>
 
@@ -277,8 +277,8 @@ function ConteudoAtributoLeitoForm({
             type="submit"
             disabled={ocupado}
             rounded="xl"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             px={4}
             h={10}
             fontSize="xs"

@@ -1,13 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Badge,
   Box,
   Button,
-  chakra,
   Flex,
-  GridItem,
   Heading,
   HStack,
   IconButton,
@@ -42,7 +40,6 @@ export default function StatusLeitoPage() {
   const [filtroDescricao, setFiltroDescricao] = useState('');
   const [filtroAtivo, setFiltroAtivo] = useState('true');
   const [aplicados, setAplicados] = useState({ descricao: '', ativo: 'true' });
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
@@ -55,6 +52,18 @@ export default function StatusLeitoPage() {
 
   const temFiltrosAtivos = Boolean(
     filtroDescricao || filtroAtivo !== 'true' || aplicados.descricao || aplicados.ativo !== 'true'
+  );
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: 'true', label: 'Status: Ativos' },
+          { value: 'false', label: 'Status: Inativos' },
+          { value: '', label: 'Status: Todos' },
+        ],
+      }),
+    []
   );
 
   const carregarStatus = useCallback(async (pagina: number, filtros: { descricao: string; ativo: string }) => {
@@ -90,7 +99,6 @@ export default function StatusLeitoPage() {
     e.preventDefault();
     setPaginaAtual(1);
     setAplicados({ descricao: filtroDescricao, ativo: filtroAtivo });
-    setShowMobileFilters(false);
   };
 
   const limparFiltros = () => {
@@ -98,7 +106,6 @@ export default function StatusLeitoPage() {
     setFiltroAtivo('true');
     setAplicados({ descricao: '', ativo: 'true' });
     setPaginaAtual(1);
-    setShowMobileFilters(false);
   };
 
   const confirmarExclusao = async () => {
@@ -119,273 +126,79 @@ export default function StatusLeitoPage() {
   return (
     <ProtectedRoute permissions={['status_leito:pagina', 'status_leito:ler']} matchAll>
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <HStack gap={3.5} align="center">
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:activity" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Status de Leito
-                  </Heading>
-                  {!loading && !erro && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Configure as situações dos leitos e quais bloqueiam a ocupação.
-                </Text>
-              </Box>
-            </HStack>
-
-            {/* Botões de Ação */}
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              wrap="wrap"
-              align={{ base: 'stretch', sm: 'center' }}
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-            >
-              <Button
-                type="button"
-                onClick={() => void carregarStatus(paginaAtual, aplicados)}
-                disabled={loading}
-                title="Atualizar lista"
-                variant="outline"
-                rounded="xl"
-                px={3.5}
-                h={10}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                bg="bg.subtle"
-                borderColor="border.subtle"
-                _hover={{ bg: 'bg.muted' }}
-              >
-                {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={14} height={14} />}
-                <Text as="span" display={{ base: 'inline', sm: 'none', lg: 'inline' }}>
-                  Atualizar
-                </Text>
-              </Button>
-
-              <Can permission="status_leito:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setStatusEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  px={4}
-                  h={10}
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  w={{ base: 'full', sm: 'auto' }}
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  Novo Status
-                </Button>
-              </Can>
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Status de Leito
+              </Heading>
+              {!loading && !erro && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
             </Flex>
-          </Flex>
-
-          {/* Toggle de Filtros Mobile */}
-          <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
-            <Button
-              type="button"
-              onClick={() => setShowMobileFilters(!showMobileFilters)}
-              w="full"
-              justifyContent="space-between"
-              px={3.5}
-              h={9}
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.primary"
-              variant="outline"
-            >
-              <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                <Icon icon="lucide:filter" width={16} height={16} />
-                <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
-              </HStack>
-              <Box
-                display="inline-flex"
-                transition="transform 0.2s"
-                transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}
-              >
-                <Icon icon="lucide:chevron-down" width={16} height={16} />
-              </Box>
-            </Button>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Configure as situações dos leitos e quais bloqueiam a ocupação
+            </Text>
           </Box>
 
-          {/* Barra de Filtros */}
-          <chakra.form
-            onSubmit={handleBusca}
-            display={{ base: showMobileFilters ? 'grid' : 'none', lg: 'grid' }}
-            mt={{ base: 3, lg: 4 }}
-            pt={{ lg: 4 }}
-            borderTopWidth={{ lg: '1px' }}
-            borderColor="border.subtle"
-            gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
-            gap={3}
-            alignItems="end"
-          >
-            <GridItem colSpan={{ lg: 6 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Descrição
-              </chakra.label>
-              <Box position="relative">
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="fg.muted"
-                  pointerEvents="none"
-                  zIndex={1}
-                  display="flex"
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Buscar por descrição..."
-                  value={filtroDescricao}
-                  onChange={(e) => setFiltroDescricao(e.target.value)}
-                  pl={10}
-                  pr={3.5}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
-                />
-              </Box>
-            </GridItem>
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={() => void carregarStatus(paginaAtual, aplicados)}
+              disabled={loading}
+            >
+              {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+            </IconButton>
 
-            <GridItem colSpan={{ lg: 3 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Status
-              </chakra.label>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: '', label: "Todos" }] });
-                return (
-                  <Select.Root collection={_col1} value={[String((filtroAtivo) ?? '')]} onValueChange={(details) => setFiltroAtivo((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todos" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </GridItem>
+            <Can permission="status_leito:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setStatusEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Status
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
 
-            <GridItem colSpan={{ sm: 2, lg: 3 }}>
-              <HStack gap={2}>
-                <Button
-                  type="submit"
-                  flex="1"
-                  px={4}
-                  h={9}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                >
-                  <Icon icon="lucide:filter" width={14} height={14} />
-                  Filtrar
-                </Button>
-                {temFiltrosAtivos && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar Filtros"
-                    title="Limpar Filtros"
-                    onClick={limparFiltros}
-                    variant="subtle"
-                    h={9}
-                    px={3}
-                    rounded="xl"
-                    color="fg.secondary"
-                    bg="bg.subtle"
-                    _hover={{ bg: 'bg.muted' }}
-                  >
-                    <Icon icon="lucide:filter-x" width={16} height={16} />
-                  </IconButton>
-                )}
-              </HStack>
-            </GridItem>
-          </chakra.form>
-        </Box>
-
-        {/* --- CARD DA TABELA --- */}
+        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
         <Flex
           flex="1"
           direction="column"
@@ -397,21 +210,145 @@ export default function StatusLeitoPage() {
           shadow="xs"
           overflow="hidden"
         >
+          <Flex
+            as="form"
+            onSubmit={handleBusca}
+            px={4}
+            py={3}
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
+            direction={{ base: 'column', sm: 'row' }}
+            align={{ base: 'stretch', sm: 'center' }}
+            justify="space-between"
+            gap={2.5}
+            flexShrink={0}
+          >
+            <Flex flex="1" maxW="lg" align="center" gap={2}>
+              <Box position="relative" flex="1">
+                <Box
+                  position="absolute"
+                  left={3.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color="fg.muted"
+                  pointerEvents="none"
+                  zIndex={1}
+                  display="flex"
+                >
+                  <Icon icon="lucide:search" width={15} height={15} />
+                </Box>
+                <Input
+                  type="text"
+                  placeholder="Buscar por descrição..."
+                  value={filtroDescricao}
+                  onChange={(e) => setFiltroDescricao(e.target.value)}
+                  pl={9}
+                  pr={3.5}
+                  h="38px"
+                  fontSize="xs"
+                  rounded="xl"
+                  bg="bg.subtle"
+                  borderColor="border.subtle"
+                  _focus={{
+                    bg: 'bg.surface',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                  }}
+                />
+              </Box>
+              <Button
+                type="submit"
+                size="sm"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                variant="subtle"
+                colorPalette="brand"
+                cursor="pointer"
+                flexShrink={0}
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+                Buscar
+              </Button>
+            </Flex>
+
+            <HStack gap={2} justify="flex-end">
+              <Select.Root
+                collection={statusCollection}
+                value={[String(filtroAtivo ?? '')]}
+                onValueChange={(details) => {
+                  const val = details.value[0] ?? '';
+                  setFiltroAtivo(val);
+                  setPaginaAtual(1);
+                  setAplicados({ descricao: filtroDescricao, ativo: val });
+                }}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="36px" px={3} fontSize="xs" fontWeight="semibold" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.secondary" cursor="pointer">
+                    <Select.ValueText placeholder="Status" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+
+              {temFiltrosAtivos && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar Filtros"
+                  title="Limpar Filtros"
+                  onClick={limparFiltros}
+                  variant="outline"
+                  size="sm"
+                  h="36px"
+                  w="36px"
+                  rounded="xl"
+                  borderColor="border.subtle"
+                  color="fg.secondary"
+                  cursor="pointer"
+                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                >
+                  <Icon icon="lucide:filter-x" width={15} height={15} />
+                </IconButton>
+              )}
+            </HStack>
+          </Flex>
+
           <Box flex="1" overflowX="auto" overflowY="auto" w="full">
             {loading ? (
-              <TableSkeleton rows={8} cols={4} />
+              <Box p={4}>
+                <TableSkeleton rows={8} cols={4} />
+              </Box>
             ) : erro ? (
               <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color="red.500"
-                  align="center"
-                  justify="center"
-                  mb={3}
-                >
+                <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
                   <Icon icon="lucide:alert-triangle" width={24} height={24} />
                 </Flex>
                 <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
@@ -422,16 +359,19 @@ export default function StatusLeitoPage() {
                   onClick={() => void carregarStatus(paginaAtual, aplicados)}
                   mt={3}
                   size="sm"
+                  h="36px"
+                  px={4}
                   rounded="xl"
                   fontSize="xs"
                   fontWeight="semibold"
                   variant="subtle"
+                  colorPalette="brand"
                 >
                   Tentar novamente
                 </Button>
               </Flex>
             ) : statusList.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
+              <Flex h="full" align="center" justify="center" p={8}>
                 <EmptyState
                   title="Nenhum status encontrado"
                   description="Não há status de leito para os filtros selecionados."
@@ -442,103 +382,43 @@ export default function StatusLeitoPage() {
               <Table.Root size="sm" interactive stickyHeader>
                 <Table.Header>
                   <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Descrição
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={44}>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={44}>
                       Bloqueia ocupação
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
                       Status
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="right"
-                      w={28}
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {statusList.map((item) => (
-                    <Table.Row key={item.id} _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}>
+                    <Table.Row key={item.id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:activity" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                            {item.descricao}
-                          </Text>
-                        </HStack>
+                        <Text fontWeight="semibold" fontSize="xs" color="fg.primary">
+                          {item.descricao}
+                        </Text>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          colorPalette={item.bloqueia_leito ? 'red' : 'slate'}
-                          variant="subtle"
-                          rounded="full"
-                          px={2.5}
-                          py={1}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                        >
-                          <Box
-                            w={1.5}
-                            h={1.5}
-                            rounded="full"
-                            bg={item.bloqueia_leito ? 'red.500' : 'slate.400'}
-                          />
+                        <Badge colorPalette={item.bloqueia_leito ? 'rose' : 'gray'} variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
                           {item.bloqueia_leito ? 'Sim' : 'Não'}
                         </Badge>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          colorPalette={item.status ? 'emerald' : 'slate'}
-                          variant="subtle"
-                          rounded="full"
-                          px={2.5}
-                          py={1}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                        >
-                          <Box w={1.5} h={1.5} rounded="full" bg={item.status ? 'emerald.500' : 'slate.400'} />
+                        <Badge colorPalette={item.status ? 'emerald' : 'gray'} variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
                           {item.status ? 'Ativo' : 'Inativo'}
                         </Badge>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
+                        <HStack justify="flex-end" gap={1}>
                           <Can permission="status_leito:atualizar">
                             <IconButton
                               type="button"
@@ -548,16 +428,14 @@ export default function StatusLeitoPage() {
                               size="xs"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
-                                bg: 'bg.surface',
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
                               onClick={() => {
                                 setStatusEditando(item);
                                 setIsModalOpen(true);
                               }}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={15} height={15} />
                             </IconButton>
                           </Can>
                           {!isStatusOperacional(item) && (
@@ -570,13 +448,11 @@ export default function StatusLeitoPage() {
                                 size="xs"
                                 rounded="lg"
                                 color="fg.muted"
-                                _hover={{
-                                  color: { base: 'red.600', _dark: 'red.400' },
-                                  bg: 'bg.surface',
-                                }}
+                                cursor="pointer"
+                                _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
                                 onClick={() => setStatusParaExcluir(item)}
                               >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
+                                <Icon icon="lucide:trash-2" width={15} height={15} />
                               </IconButton>
                             </Can>
                           )}
@@ -589,17 +465,8 @@ export default function StatusLeitoPage() {
             )}
           </Box>
 
-          {/* PAGINAÇÃO */}
           {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -611,7 +478,6 @@ export default function StatusLeitoPage() {
         </Flex>
       </Flex>
 
-      {/* MODAIS */}
       <ConfirmDeleteModal
         isOpen={!!statusParaExcluir}
         title="Excluir Status de Leito?"

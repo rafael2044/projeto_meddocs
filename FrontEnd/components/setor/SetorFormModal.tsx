@@ -257,9 +257,9 @@ export function SetorFormModal({
           <Flex align="center" gap={3}>
             <Flex
               p={2}
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               rounded="lg"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Icon icon="lucide:building-2" width={24} height={24} />
             </Flex>
@@ -392,7 +392,7 @@ export function SetorFormModal({
                     rounded="xl"
                     outline="none"
                     _focus={{
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
                     }}
                     fontWeight="medium"
@@ -428,7 +428,7 @@ export function SetorFormModal({
                     rounded="xl"
                     outline="none"
                     _focus={{
-                      borderColor: 'blue.500',
+                      borderColor: 'brand.500',
                       boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
                     }}
                     fontWeight="medium"
@@ -576,9 +576,9 @@ export function SetorFormModal({
                     textTransform="uppercase"
                     letterSpacing="0.2em"
                     shadow="lg"
-                    colorPalette="blue"
-                    bg="blue.600"
-                    _hover={{ bg: 'blue.700' }}
+                    colorPalette="brand"
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
                     color="white"
                     gap={2}
                   >
@@ -642,7 +642,7 @@ export function SetorFormModal({
                         rounded="xl"
                         outline="none"
                         _focus={{
-                          borderColor: 'blue.500',
+                          borderColor: 'brand.500',
                           boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
                         }}
                         fontSize="sm"
@@ -718,7 +718,7 @@ export function SetorFormModal({
                     h="full"
                     textAlign="center"
                   >
-                    <Spinner size="md" color="blue.600" />
+                    <Spinner size="md" color="brand.600" />
                     <Text
                       fontSize="10px"
                       fontWeight="black"
@@ -809,8 +809,8 @@ export function SetorFormModal({
                               h="auto"
                               color="fg.muted"
                               _hover={{
-                                color: 'blue.600',
-                                bg: { base: 'blue.50', _dark: 'bg.subtle' },
+                                color: 'brand.600',
+                                bg: { base: 'brand.50', _dark: 'bg.subtle' },
                               }}
                               rounded="lg"
                               title="Editar"

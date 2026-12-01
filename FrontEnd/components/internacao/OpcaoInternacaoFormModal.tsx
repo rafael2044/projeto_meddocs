@@ -125,8 +125,8 @@ export function OpcaoInternacaoFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.950' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -139,7 +139,7 @@ export function OpcaoInternacaoFormModal({
               </Heading>
               <Text fontSize="xs" color="fg.muted" mt={0.5}>
                 Categoria:{' '}
-                <Text as="span" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Text as="span" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   {cadastrosInternacao[tipo]}
                 </Text>
               </Text>
@@ -222,7 +222,7 @@ export function OpcaoInternacaoFormModal({
                     rounded="xl"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    _focus={{ borderColor: 'blue.500' }}
+                    _focus={{ borderColor: 'brand.500' }}
                   />
                 </Box>
               </Box>
@@ -260,8 +260,8 @@ export function OpcaoInternacaoFormModal({
             type="submit"
             form="opcao-internacao-form"
             disabled={loading || !nome.trim()}
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
             rounded="xl"
             px={5}

@@ -236,8 +236,8 @@ export function GerenciarAcompanhanteModal({
               align="center"
               justify="center"
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Icon icon="lucide:users" width={20} height={20} />
             </Flex>
@@ -260,7 +260,7 @@ export function GerenciarAcompanhanteModal({
                   Ficha {ficha.num_ficha}
                 </Badge>
                 <Badge
-                  colorPalette="blue"
+                  colorPalette="brand"
                   variant="subtle"
                   rounded="md"
                   px={2}
@@ -359,7 +359,7 @@ export function GerenciarAcompanhanteModal({
                           <Can permission="acompanhante:criar">
                             <Button
                               type="button"
-                              colorPalette="blue"
+                              colorPalette="brand"
                               size="sm"
                               rounded="xl"
                               px={4}

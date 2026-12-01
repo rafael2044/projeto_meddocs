@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Badge,
   Box,
@@ -68,42 +68,64 @@ export default function QuadroLeitosPage() {
 
   const temFiltrosAtivos = Boolean(filtroNumero || filtroEnfermariaId || filtroTipo || filtroStatus);
 
+  const enfermariasCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todas as enfermarias' },
+          ...enfermarias.map((enf) => ({ value: String(enf.id), label: String(enf.nome) })),
+        ],
+      }),
+    [enfermarias]
+  );
+
+  const tiposCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todos os tipos' },
+          ...(catalogos?.tipos.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? []),
+        ],
+      }),
+    [catalogos?.tipos]
+  );
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todas' },
+          ...(catalogos?.status.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? []),
+        ],
+      }),
+    [catalogos?.status]
+  );
+
   const renderBadgeSituacao = (situacao: string, descricao?: string) => {
     const paletas: Record<string, string> = {
       LIVRE: 'emerald',
-      OCUPADO: 'red',
-      EM_MANUTENÇÃO: 'amber',
+      OCUPADO: 'rose',
+      'EM_MANUTENÇÃO': 'amber',
       EM_MANUTENCAO: 'amber',
-    };
-
-    const pontoCor: Record<string, string> = {
-      LIVRE: 'emerald.500',
-      OCUPADO: 'red.500',
-      EM_MANUTENÇÃO: 'amber.500',
-      EM_MANUTENCAO: 'amber.500',
     };
 
     const labels: Record<string, string> = {
       LIVRE: 'Livre',
       OCUPADO: 'Ocupado',
-      EM_MANUTENÇÃO: 'Em Manutenção',
+      'EM_MANUTENÇÃO': 'Em Manutenção',
       EM_MANUTENCAO: 'Em Manutenção',
     };
 
     return (
       <Badge
-        colorPalette={paletas[situacao] || 'slate'}
+        colorPalette={paletas[situacao] || 'gray'}
         variant="subtle"
         rounded="full"
         px={2.5}
-        py={1}
-        fontSize="xs"
+        py={0.5}
+        fontSize="2xs"
         fontWeight="semibold"
-        display="inline-flex"
-        alignItems="center"
-        gap={1.5}
       >
-        <Box w={1.5} h={1.5} rounded="full" bg={pontoCor[situacao] || 'slate.400'} />
         {descricao || labels[situacao] || situacao.replace('_', ' ')}
       </Badge>
     );
@@ -112,147 +134,129 @@ export default function QuadroLeitosPage() {
   return (
     <ProtectedRoute permission="leito:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
-        <Box
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Gestão de Leitos
+              </Heading>
+              {!loading && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="xs"
+                  fontWeight="semibold"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'leito' : 'leitos'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gerenciamento completo de leitos, ocupação e enfermarias
+            </Text>
+          </Box>
+
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={() => carregarLeitos(paginaAtual)}
+              disabled={loading}
+            >
+              {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+            </IconButton>
+
+            <Can permission="enfermaria:pagina">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                h="38px"
+                px={3.5}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => setIsEnfermariaModalOpen(true)}
+              >
+                <Icon icon="material-symbols:meeting-room-outline-rounded" width={15} height={15} />
+                Enfermarias
+              </Button>
+            </Can>
+
+            <Can permission="leito:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setLeitoEditando(null);
+                  setIsLeitoModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Leito
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
+
+        {/* CARD PRINCIPAL: FILTROS + TABELA */}
+        <Flex
+          flex="1"
+          direction="column"
+          minH={0}
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
           shadow="xs"
-          flexShrink={0}
+          overflow="hidden"
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <HStack gap={3.5} align="center">
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:bed" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Gestão de Leitos
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {totalRegistros} {totalRegistros === 1 ? 'leito' : 'leitos'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerenciamento completo de leitos, ocupação e enfermarias
-                </Text>
-              </Box>
-            </HStack>
-
-            {/* Botões de Ação */}
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              wrap="wrap"
-              align={{ base: 'stretch', sm: 'center' }}
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-            >
-              <Button
-                type="button"
-                onClick={() => carregarLeitos(paginaAtual)}
-                disabled={loading}
-                title="Atualizar lista"
-                variant="outline"
-                rounded="xl"
-                px={3.5}
-                h={10}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                bg="bg.subtle"
-                borderColor="border.subtle"
-                _hover={{ bg: 'bg.muted' }}
-              >
-                {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={14} height={14} />}
-                <Text as="span" display={{ base: 'inline', sm: 'none', lg: 'inline' }}>
-                  Atualizar
-                </Text>
-              </Button>
-
-              <Can permission="enfermaria:pagina">
-                <Button
-                  type="button"
-                  onClick={() => setIsEnfermariaModalOpen(true)}
-                  variant="subtle"
-                  colorPalette="blue"
-                  rounded="xl"
-                  px={4}
-                  h={10}
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <Icon icon="material-symbols:meeting-room-outline-rounded" width={16} height={16} />
-                  Enfermarias
-                </Button>
-              </Can>
-
-              <Can permission="leito:criar">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setLeitoEditando(null);
-                    setIsLeitoModalOpen(true);
-                  }}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  px={4}
-                  h={10}
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  w={{ base: 'full', sm: 'auto' }}
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:plus" width={16} height={16} />
-                  Novo Leito
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
-
           {/* Toggle de Filtros Mobile */}
-          <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+          <Box display={{ base: 'block', lg: 'none' }} p={3} borderBottomWidth="1px" borderColor="border.subtle">
             <Button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
               w="full"
               justifyContent="space-between"
               px={3.5}
-              h={9}
+              h="38px"
               bg="bg.subtle"
               borderWidth="1px"
               borderColor="border.subtle"
@@ -262,16 +266,12 @@ export default function QuadroLeitosPage() {
               color="fg.primary"
               variant="outline"
             >
-              <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                <Icon icon="lucide:filter" width={16} height={16} />
+              <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                <Icon icon="lucide:filter" width={15} height={15} />
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
               </HStack>
-              <Box
-                display="inline-flex"
-                transition="transform 0.2s"
-                transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}
-              >
-                <Icon icon="lucide:chevron-down" width={16} height={16} />
+              <Box display="inline-flex" transition="transform 0.2s" transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}>
+                <Icon icon="lucide:chevron-down" width={15} height={15} />
               </Box>
             </Button>
           </Box>
@@ -283,19 +283,16 @@ export default function QuadroLeitosPage() {
               setShowMobileFilters(false);
             }}
             display={{ base: showMobileFilters ? 'grid' : 'none', lg: 'grid' }}
-            mt={{ base: 3, lg: 4 }}
-            pt={{ lg: 4 }}
-            borderTopWidth={{ lg: '1px' }}
+            px={4}
+            py={3}
+            borderBottomWidth="1px"
             borderColor="border.subtle"
             gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
-            gap={3}
+            gap={2.5}
             alignItems="end"
+            flexShrink={0}
           >
-            {/* Nº do Leito */}
             <GridItem colSpan={{ lg: 3 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Nº do Leito
-              </chakra.label>
               <Box position="relative">
                 <Box
                   position="absolute"
@@ -307,145 +304,166 @@ export default function QuadroLeitosPage() {
                   zIndex={1}
                   display="flex"
                 >
-                  <Icon icon="lucide:search" width={16} height={16} />
+                  <Icon icon="lucide:search" width={15} height={15} />
                 </Box>
                 <Input
                   type="text"
-                  placeholder="Ex: 101-A"
+                  placeholder="Nº do leito (ex: 101-A)"
                   value={filtroNumero}
                   onChange={(e) => setFiltroNumero(e.target.value)}
-                  pl={10}
+                  pl={9}
                   pr={3.5}
-                  h={9}
+                  h="38px"
                   fontSize="xs"
-                  fontWeight="medium"
                   rounded="xl"
                   bg="bg.subtle"
                   borderColor="border.subtle"
-                  _focus={{ bg: 'bg.surface', borderColor: 'blue.500' }}
+                  _focus={{
+                    bg: 'bg.surface',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                  }}
                 />
               </Box>
             </GridItem>
 
-            {/* Enfermaria */}
             <GridItem colSpan={{ lg: 3 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Enfermaria
-              </chakra.label>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: '', label: "Todas as enfermarias" }, ...enfermarias.map((enf) => ({ value: String(enf.id), label: String(enf.nome) }))] });
-                return (
-                  <Select.Root collection={_col1} value={[String((filtroEnfermariaId) ?? '')]} onValueChange={(details) => setFiltroEnfermariaId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todas as enfermarias" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
+              <Select.Root
+                collection={enfermariasCollection}
+                value={[String(filtroEnfermariaId ?? '')]}
+                onValueChange={(details) => setFiltroEnfermariaId(details.value[0] ?? '')}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="38px" fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                    <Select.ValueText placeholder="Todas as enfermarias" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="260px" overflowY="auto">
+                      {enfermariasCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
             </GridItem>
 
-            {/* Tipo de Leito */}
             <GridItem colSpan={{ lg: 2 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Tipo de Leito
-              </chakra.label>
-              {(() => {
-                const _col2 = createListCollection({ items: [{ value: '', label: "Todos os tipos" }, ...(catalogos?.tipos.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
-                return (
-                  <Select.Root collection={_col2} value={[String((filtroTipo) ?? '')]} onValueChange={(details) => setFiltroTipo((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todos os tipos" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col2.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
+              <Select.Root
+                collection={tiposCollection}
+                value={[String(filtroTipo ?? '')]}
+                onValueChange={(details) => setFiltroTipo(details.value[0] ?? '')}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="38px" fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                    <Select.ValueText placeholder="Todos os tipos" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="260px" overflowY="auto">
+                      {tiposCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
             </GridItem>
 
-            {/* Situação */}
             <GridItem colSpan={{ lg: 2 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Situação
-              </chakra.label>
-              {(() => {
-                const _col3 = createListCollection({ items: [{ value: '', label: "Todas" }, ...(catalogos?.status.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
-                return (
-                  <Select.Root collection={_col3} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todas" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col3.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
+              <Select.Root
+                collection={statusCollection}
+                value={[String(filtroStatus ?? '')]}
+                onValueChange={(details) => setFiltroStatus(details.value[0] ?? '')}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="38px" fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
+                    <Select.ValueText placeholder="Situação" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="260px" overflowY="auto">
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
             </GridItem>
 
-            {/* Botões Filtrar / Limpar */}
             <GridItem colSpan={{ sm: 2, lg: 2 }}>
               <HStack gap={2}>
                 <Button
                   type="submit"
                   flex="1"
+                  size="sm"
+                  h="38px"
                   px={4}
-                  h={9}
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
                   rounded="xl"
                   fontSize="xs"
                   fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  cursor="pointer"
                 >
                   <Icon icon="lucide:filter" width={14} height={14} />
                   Filtrar
@@ -459,45 +477,36 @@ export default function QuadroLeitosPage() {
                       limparFiltros();
                       setShowMobileFilters(false);
                     }}
-                    variant="subtle"
-                    h={9}
-                    px={3}
+                    variant="outline"
+                    size="sm"
+                    h="38px"
+                    w="38px"
                     rounded="xl"
+                    borderColor="border.subtle"
                     color="fg.secondary"
-                    bg="bg.subtle"
-                    _hover={{ bg: 'bg.muted' }}
+                    cursor="pointer"
+                    _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                   >
-                    <Icon icon="lucide:filter-x" width={16} height={16} />
+                    <Icon icon="lucide:filter-x" width={15} height={15} />
                   </IconButton>
                 )}
               </HStack>
             </GridItem>
           </chakra.form>
-        </Box>
 
-        {/* --- CARD DA TABELA --- */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
           <Box flex="1" overflowX="auto" overflowY="auto" w="full">
             {loading ? (
-              <TableSkeleton rows={8} cols={6} />
+              <Box p={4}>
+                <TableSkeleton rows={8} cols={5} />
+              </Box>
             ) : erro ? (
               <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
                 <Flex
                   w={12}
                   h={12}
                   rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color="red.500"
+                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                  color="rose.500"
                   align="center"
                   justify="center"
                   mb={3}
@@ -512,16 +521,19 @@ export default function QuadroLeitosPage() {
                   onClick={() => carregarLeitos(paginaAtual)}
                   mt={3}
                   size="sm"
+                  h="36px"
+                  px={4}
                   rounded="xl"
                   fontSize="xs"
                   fontWeight="semibold"
                   variant="subtle"
+                  colorPalette="brand"
                 >
                   Tentar novamente
                 </Button>
               </Flex>
             ) : leitos.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
+              <Flex h="full" align="center" justify="center" p={8}>
                 <EmptyState
                   title="Nenhum leito encontrado"
                   description="Não foram encontrados leitos com os critérios selecionados."
@@ -532,73 +544,40 @@ export default function QuadroLeitosPage() {
               <Table.Root size="sm" interactive stickyHeader>
                 <Table.Header>
                   <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Nº do Leito
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Enfermaria
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Tipo
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Situação
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="right"
-                      w={28}
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {leitos.map((leito) => (
-                    <Table.Row key={leito.id} _hover={{ bg: { base: 'blue.50/40', _dark: 'slate.800/50' } }}>
+                    <Table.Row key={leito.id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:bed" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary" fontFamily="mono">
-                            {leito.numero}
-                          </Text>
-                        </HStack>
+                        <Text fontWeight="semibold" fontSize="xs" color="fg.primary" fontFamily="mono">
+                          {leito.numero}
+                        </Text>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={1.5} fontSize="sm" fontWeight="medium" color="fg.secondary">
-                          <Box color="fg.muted" flexShrink={0} display="flex">
-                            <Icon icon="material-symbols:meeting-room-outline-rounded" width={16} height={16} />
-                          </Box>
-                          <Text>{leito.setor?.nome || '-'}</Text>
-                        </HStack>
+                        <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                          {leito.setor?.nome || '-'}
+                        </Text>
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          colorPalette="blue"
-                          variant="subtle"
-                          rounded="lg"
-                          px={2.5}
-                          py={1}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                        >
+                        <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
                           {leito.tipo_leito?.descricao ?? leito.tipo}
                         </Badge>
                       </Table.Cell>
@@ -608,16 +587,7 @@ export default function QuadroLeitosPage() {
                       </Table.Cell>
 
                       <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
+                        <HStack justify="flex-end" gap={1}>
                           <Can permission="leito:atualizar">
                             <IconButton
                               type="button"
@@ -627,16 +597,14 @@ export default function QuadroLeitosPage() {
                               size="xs"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
-                                bg: 'bg.surface',
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
                               onClick={() => {
                                 setLeitoEditando(leito);
                                 setIsLeitoModalOpen(true);
                               }}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={15} height={15} />
                             </IconButton>
                           </Can>
                           <Can permission="leito:excluir">
@@ -648,13 +616,11 @@ export default function QuadroLeitosPage() {
                               size="xs"
                               rounded="lg"
                               color="fg.muted"
-                              _hover={{
-                                color: { base: 'red.600', _dark: 'red.400' },
-                                bg: 'bg.surface',
-                              }}
+                              cursor="pointer"
+                              _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
                               onClick={() => setLeitoParaExcluir(leito)}
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={15} height={15} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -668,15 +634,7 @@ export default function QuadroLeitosPage() {
 
           {/* PAGINAÇÃO */}
           {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -688,7 +646,6 @@ export default function QuadroLeitosPage() {
         </Flex>
       </Flex>
 
-      {/* MODAIS */}
       <ConfirmDeleteModal
         isOpen={!!leitoParaExcluir}
         title="Excluir Leito?"

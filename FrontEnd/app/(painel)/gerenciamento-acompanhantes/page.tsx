@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Badge,
   Box,
   Button,
   Flex,
@@ -66,133 +67,33 @@ function GerenciamentoAcompanhantes() {
   }
 
   return (
-    <Flex
-      direction="column"
-      h="calc(100vh - 5.5rem)"
-      minH={0}
-      gap={4}
-      color="fg.primary"
-    >
-      <Box
-        as="section"
+    <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+      {/* CABEÇALHO MINIMALISTA */}
+      <Flex
+        direction={{ base: 'column', sm: 'row' }}
+        align={{ base: 'stretch', sm: 'center' }}
+        justify="space-between"
+        gap={3}
         flexShrink={0}
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        p={{ base: 4, sm: 5 }}
-        shadow="xs"
       >
-        <Flex align="center" gap={3}>
-          <Flex
-            h={12}
-            w={12}
-            flexShrink={0}
-            align="center"
-            justify="center"
-            rounded="2xl"
-            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
-          >
-            <Icon icon="lucide:users" width={24} height={24} />
-          </Flex>
-          <Box>
-            <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-              Gerenciamento de Acompanhante
+        <Box>
+          <Flex align="center" gap={2.5} wrap="wrap">
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+              Gerenciamento de Acompanhantes
             </Heading>
-            <Text mt={0.5} fontSize="xs" color="fg.muted">
-              Pacientes com internação ativa
-            </Text>
-          </Box>
-        </Flex>
+            {atual?.fichas && (
+              <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                {atual.fichas.total} {atual.fichas.total === 1 ? 'internado' : 'internados'}
+              </Badge>
+            )}
+          </Flex>
+          <Text mt={0.5} fontSize="xs" color="fg.muted">
+            Pacientes com internação ativa na unidade
+          </Text>
+        </Box>
+      </Flex>
 
-        <chakra.form
-          onSubmit={buscar}
-          mt={4}
-          display="flex"
-          alignItems="flex-end"
-          gap={3}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          pt={4}
-        >
-          <chakra.label
-            display="block"
-            minW={0}
-            flex={1}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-          >
-            Paciente ou ficha de internação
-            <Box position="relative" mt={1.5}>
-              <Box
-                position="absolute"
-                top="50%"
-                left={3.5}
-                transform="translateY(-50%)"
-                pointerEvents="none"
-                color="fg.muted"
-                zIndex={1}
-              >
-                <Icon icon="lucide:search" width={16} height={16} />
-              </Box>
-              <Input
-                type="search"
-                value={busca}
-                maxLength={150}
-                placeholder="Nome do paciente ou número da ficha"
-                onChange={(event) => setBusca(event.target.value)}
-                w="full"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                pl={10}
-                pr={3.5}
-                fontSize="sm"
-                fontWeight="normal"
-              />
-            </Box>
-          </chakra.label>
-
-          <Button
-            type="submit"
-            size="sm"
-            rounded="xl"
-            bg={{ base: 'slate.900', _dark: 'slate.100' }}
-            color={{ base: 'white', _dark: 'slate.900' }}
-            _hover={{ bg: { base: 'slate.800', _dark: 'white' } }}
-            px={4}
-            py={2.5}
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-          >
-            Buscar
-          </Button>
-
-          <IconButton
-            type="button"
-            title="Limpar busca"
-            aria-label="Limpar busca"
-            disabled={!busca && !consulta.termo}
-            onClick={() => {
-              setBusca('');
-              setConsulta({ termo: '', pagina: 1 });
-            }}
-            variant="subtle"
-            colorPalette="slate"
-            size="sm"
-            rounded="xl"
-            px={3}
-            py={2}
-            h="auto"
-          >
-            <Icon icon="lucide:rotate-ccw" width={16} height={16} />
-          </IconButton>
-        </chakra.form>
-      </Box>
-
+      {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
       <Flex
         as="section"
         aria-label="Pacientes internados"
@@ -206,25 +107,107 @@ function GerenciamentoAcompanhantes() {
         bg="bg.surface"
         shadow="xs"
       >
+        <chakra.form
+          onSubmit={buscar}
+          px={4}
+          py={3}
+          display="flex"
+          alignItems="center"
+          gap={2}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
+          flexShrink={0}
+        >
+          <Box position="relative" flex={1} maxW="lg">
+            <Box
+              position="absolute"
+              top="50%"
+              left={3.5}
+              transform="translateY(-50%)"
+              pointerEvents="none"
+              color="fg.muted"
+              zIndex={1}
+              display="flex"
+            >
+              <Icon icon="lucide:search" width={15} height={15} />
+            </Box>
+            <Input
+              type="search"
+              aria-label="Paciente ou ficha de internação"
+              value={busca}
+              maxLength={150}
+              placeholder="Buscar por nome do paciente ou número da ficha..."
+              onChange={(event) => setBusca(event.target.value)}
+              w="full"
+              h="38px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.subtle"
+              pl={9}
+              pr={3.5}
+              fontSize="xs"
+              _focus={{
+                bg: 'bg.surface',
+                borderColor: 'brand.500',
+                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+              }}
+            />
+          </Box>
+
+          <Button
+            type="submit"
+            size="sm"
+            h="38px"
+            px={4}
+            rounded="xl"
+            fontSize="xs"
+            fontWeight="semibold"
+            variant="subtle"
+            colorPalette="brand"
+            cursor="pointer"
+          >
+            <Icon icon="lucide:search" width={14} height={14} />
+            Buscar
+          </Button>
+
+          {(busca || consulta.termo) && (
+            <IconButton
+              type="button"
+              title="Limpar busca"
+              aria-label="Limpar busca"
+              onClick={() => {
+                setBusca('');
+                setConsulta({ termo: '', pagina: 1 });
+              }}
+              variant="outline"
+              size="sm"
+              h="38px"
+              w="38px"
+              rounded="xl"
+              borderColor="border.subtle"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              <Icon icon="lucide:rotate-ccw" width={15} height={15} />
+            </IconButton>
+          )}
+        </chakra.form>
+
         <Box w="full" flex={1} overflow="auto" aria-busy={!atual}>
           {!atual ? (
-            <TableSkeleton cols={5} />
+            <Box p={4}>
+              <TableSkeleton cols={5} />
+            </Box>
           ) : atual.erro ? (
-            <Flex
-              align="center"
-              gap={3}
-              p={5}
-              fontSize="sm"
-              color={{ base: 'rose.700', _dark: 'rose.300' }}
-            >
+            <Flex align="center" gap={3} p={6} fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }}>
               <Text role="alert">{atual.erro}</Text>
               <Button
                 type="button"
-                variant="plain"
+                variant="subtle"
+                colorPalette="brand"
                 size="xs"
-                fontWeight="semibold"
-                textDecoration="underline"
-                color="inherit"
+                rounded="lg"
                 onClick={() => setConsulta({ ...consulta })}
               >
                 Tentar novamente
@@ -239,11 +222,12 @@ function GerenciamentoAcompanhantes() {
                       key={coluna}
                       whiteSpace="nowrap"
                       px={5}
-                      py={3.5}
+                      py={3}
                       fontSize="xs"
                       fontWeight="semibold"
                       color="fg.muted"
                       textTransform="none"
+                      textAlign={coluna === 'Ações' ? 'right' : 'left'}
                     >
                       {coluna}
                     </Table.ColumnHeader>
@@ -256,40 +240,39 @@ function GerenciamentoAcompanhantes() {
                     key={item.id}
                     borderBottomWidth="1px"
                     borderColor="border.subtle"
-                    transition="colors 0.15s"
+                    transition="background 0.15s"
                     _hover={{ bg: 'bg.subtle' }}
                   >
-                    <Table.Cell minW={40} px={5} py={3.5} fontWeight="semibold">
+                    <Table.Cell minW={40} px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
                       {item.paciente.nome}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
-                      {item.num_ficha}
+                    <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" color="fg.secondary">
+                      #{item.num_ficha}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
+                    <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
                       {item.setor.nome}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
+                    <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" color="fg.secondary">
                       {item.leito.numero}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
+                    <Table.Cell px={5} py={3.5} textAlign="right">
                       <Button
                         type="button"
                         variant="subtle"
-                        colorPalette="blue"
+                        colorPalette="brand"
                         size="xs"
-                        rounded="xl"
-                        px={3}
-                        py={2}
-                        h="auto"
+                        rounded="lg"
+                        px={2.5}
                         fontSize="xs"
                         fontWeight="semibold"
                         whiteSpace="nowrap"
+                        cursor="pointer"
                         aria-haspopup="dialog"
                         aria-label={`Gerenciar acompanhante de ${item.paciente.nome}, ficha ${item.num_ficha}`}
                         onClick={() => setFicha(item)}
                       >
-                        <Icon icon="lucide:users" width={16} height={16} />
-                        Gerenciar acompanhante
+                        <Icon icon="lucide:users" width={13} height={13} />
+                        Acompanhantes
                       </Button>
                     </Table.Cell>
                   </Table.Row>
@@ -297,21 +280,24 @@ function GerenciamentoAcompanhantes() {
               </Table.Body>
             </Table.Root>
           ) : (
-            <EmptyState
-              title="Nenhum paciente internado encontrado"
-              description={
-                consulta.termo
-                  ? 'Tente outro nome ou número de ficha.'
-                  : 'Não há internações ativas na unidade.'
-              }
-              icon={<Icon icon="lucide:bed-double" width={28} height={28} />}
-            />
+            <Flex h="full" align="center" justify="center" p={8}>
+              <EmptyState
+                title="Nenhum paciente internado encontrado"
+                description={
+                  consulta.termo
+                    ? 'Tente outro nome ou número de ficha.'
+                    : 'Não há internações ativas na unidade.'
+                }
+                icon={<Icon icon="lucide:bed-double" width={28} height={28} />}
+              />
+            </Flex>
           )}
         </Box>
+
         {atual?.fichas && atual.fichas.total > 0 && (
           <chakra.footer
             px={5}
-            py={3.5}
+            py={3}
             bg="bg.subtle"
             borderTopWidth="1px"
             borderColor="border.subtle"
@@ -327,6 +313,7 @@ function GerenciamentoAcompanhantes() {
           </chakra.footer>
         )}
       </Flex>
+
       {ficha && (
         <GerenciarAcompanhanteModal
           key={ficha.id}
