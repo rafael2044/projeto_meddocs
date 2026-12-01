@@ -6,9 +6,11 @@ import {
   Button,
   Flex,
   Heading,
+  HStack,
+  IconButton,
   Input,
+  Stack,
   Text,
-  VStack,
   chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -25,6 +27,7 @@ export function ResetSenhaModal({
   onReset: (senha: string) => Promise<void>;
 }) {
   const [senha, setSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -48,10 +51,10 @@ export function ResetSenhaModal({
     <Flex
       position="fixed"
       inset={0}
-      zIndex={60}
+      zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="rgba(15, 23, 42, 0.55)"
       p={4}
       backdropFilter="blur(4px)"
     >
@@ -67,100 +70,147 @@ export function ResetSenhaModal({
         borderWidth="1px"
         borderColor="border.subtle"
         bg="bg.surface"
-        shadow="2xl"
+        shadow="xl"
       >
         <Flex
           as="header"
           align="center"
+          justify="space-between"
           gap={3}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: '#020617' }}
           px={6}
           py={4}
         >
-          <Flex
-            as="span"
-            h={11}
-            w={11}
-            align="center"
-            justify="center"
-            rounded="xl"
-            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+          <HStack gap={3} minW={0}>
+            <Flex
+              h={9}
+              w={9}
+              align="center"
+              justify="center"
+              rounded="lg"
+              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:key-round" width={18} height={18} />
+            </Flex>
+            <Box minW={0}>
+              <Heading as="h2" id="reset-senha-titulo" fontSize="md" fontWeight="bold" color="fg.primary">
+                Resetar senha
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" truncate>
+                {nome}
+              </Text>
+            </Box>
+          </HStack>
+          <IconButton
+            type="button"
+            aria-label="Fechar"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            color="fg.muted"
           >
-            <Icon icon="lucide:key-round" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Heading as="h2" id="reset-senha-titulo" fontSize="md" fontWeight="bold" color="fg.primary">
-              Resetar senha
-            </Heading>
-            <Text fontSize="xs" color="fg.muted">
-              {nome}
-            </Text>
-          </Box>
+            <Icon icon="lucide:x" width={18} height={18} />
+          </IconButton>
         </Flex>
 
-        <VStack align="stretch" gap={4} p={6}>
-          <Text fontSize="sm" color="fg.secondary">
-            O reset encerra as sessões da conta em todas as unidades. O usuário deverá definir outra senha no próximo acesso.
+        <Stack gap={4} p={6}>
+          <Text fontSize="xs" color="fg.muted" lineHeight={1.5}>
+            O reset encerra as sessões ativas da conta. O usuário deverá definir uma nova senha no próximo login.
           </Text>
-          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Senha temporária
-            <Input
-              autoFocus
-              required
-              type="password"
-              minLength={6}
-              maxLength={72}
-              autoComplete="new-password"
-              disabled={salvando}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              mt={1.5}
-              w="full"
-              rounded="xl"
-              borderWidth="1px"
-              borderColor="border.strong"
-              bg="transparent"
-              px={4}
-              py={2.5}
-              h="auto"
-              fontSize="sm"
-              color="fg.primary"
-              _focus={{
-                borderColor: 'blue.500',
-                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                outline: 'none',
-              }}
-            />
-          </chakra.label>
+
+          <Box>
+            <chakra.label
+              htmlFor="reset-senha-temporaria"
+              display="block"
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.secondary"
+              mb={1.5}
+            >
+              Senha temporária
+            </chakra.label>
+            <Box position="relative">
+              <Input
+                id="reset-senha-temporaria"
+                autoFocus
+                required
+                type={mostrarSenha ? 'text' : 'password'}
+                minLength={6}
+                maxLength={72}
+                autoComplete="new-password"
+                disabled={salvando}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                placeholder="Mínimo 6 caracteres"
+                h="42px"
+                pr={10}
+                rounded="lg"
+                borderColor="border.input"
+                bg="bg.surface"
+                fontSize="sm"
+                color="fg.primary"
+                _focus={{ borderColor: 'brand.500' }}
+              />
+              <IconButton
+                type="button"
+                aria-label="Mostrar ou ocultar senha"
+                variant="ghost"
+                size="xs"
+                onClick={() => setMostrarSenha((prev) => !prev)}
+                position="absolute"
+                right={2}
+                top="50%"
+                transform="translateY(-50%)"
+                color="fg.muted"
+              >
+                <Icon icon={mostrarSenha ? 'lucide:eye-off' : 'lucide:eye'} width={16} height={16} />
+              </IconButton>
+            </Box>
+          </Box>
+
           {erro && (
-            <Text role="alert" fontSize="sm" color={{ base: 'red.600', _dark: 'red.400' }}>
-              {erro}
-            </Text>
+            <HStack
+              role="alert"
+              gap={2}
+              p={3}
+              rounded="lg"
+              bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
+              borderWidth="1px"
+              borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
+            >
+              <Box color="red.500" display="inline-flex" flexShrink={0}>
+                <Icon icon="lucide:alert-circle" width={15} height={15} />
+              </Box>
+              <Text fontSize="xs" color={{ base: 'red.700', _dark: 'red.300' }}>
+                {erro}
+              </Text>
+            </HStack>
           )}
-        </VStack>
+        </Stack>
 
         <Flex
           as="footer"
           justify="flex-end"
-          gap={3}
+          gap={2.5}
           borderTopWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: '#020617' }}
           px={6}
           py={4}
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onClose}
             disabled={salvando}
-            px={3}
-            h="auto"
+            h="38px"
+            px={4}
+            rounded="lg"
+            borderColor="border.input"
             fontSize="xs"
-            fontWeight="semibold"
+            fontWeight="medium"
             color="fg.secondary"
           >
             Cancelar
@@ -168,16 +218,14 @@ export function ResetSenhaModal({
           <Button
             type="submit"
             disabled={salvando}
-            rounded="xl"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
+            h="38px"
             px={4}
-            py={2.5}
-            h="auto"
+            rounded="lg"
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             fontSize="xs"
             fontWeight="semibold"
             color="white"
-            _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
           >
             {salvando ? 'Salvando...' : 'Definir senha temporária'}
           </Button>

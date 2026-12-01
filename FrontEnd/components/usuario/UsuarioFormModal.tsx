@@ -1,23 +1,23 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, useMemo, FormEvent } from 'react';
 import {
   Box,
   Button,
+  Checkbox,
   Flex,
   Heading,
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
   Spinner,
+  Stack,
   Text,
-  VStack,
   chakra,
-  Select,
-  Portal,
   createListCollection,
-  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -55,6 +55,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
     profissional_id: null as number | null,
   };
 
+  const [abaAtiva, setAbaAtiva] = useState<'acesso' | 'vinculo'>('acesso');
   const [formData, setFormData] = useState(() =>
     usuarioParaEditar
       ? {
@@ -66,17 +67,16 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
           password: '',
           profissional_id: usuarioParaEditar.profissional_id || null,
         }
-      : estadoInicialForm
+      : estadoInicialForm,
   );
 
   const [vincularProfissional, setVincularProfissional] = useState(
-    !!usuarioParaEditar?.profissional_id
+    !!usuarioParaEditar?.profissional_id,
   );
-
   const [cpfBusca, setCpfBusca] = useState(usuarioParaEditar?.profissional?.cpf || '');
   const [tipoBusca, setTipoBusca] = useState<'cpf' | 'nome'>('cpf');
   const [profissionalEncontrado, setProfissionalEncontrado] = useState<Profissional | null>(
-    usuarioParaEditar?.profissional || null
+    usuarioParaEditar?.profissional || null,
   );
   const [resultadosBusca, setResultadosBusca] = useState<Profissional[]>([]);
   const [buscandoProfissional, setBuscandoProfissional] = useState(false);
@@ -86,6 +86,14 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
   const [rolesDisponiveis, setRolesDisponiveis] = useState<Role[]>([]);
   const [carregandoRoles, setCarregandoRoles] = useState(true);
 
+  const rolesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) })),
+      }),
+    [rolesDisponiveis],
+  );
+
   const resetarFormulario = () => {
     setFormData(estadoInicialForm);
     setVincularProfissional(false);
@@ -94,6 +102,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
     setProfissionalEncontrado(null);
     setResultadosBusca([]);
     setErro('');
+    setAbaAtiva('acesso');
   };
 
   useEffect(() => {
@@ -163,30 +172,35 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!formData.role_id) {
-      setErro('Selecione um Nível de Acesso (Cargo).');
-      return;
-    }
-    if (vincularProfissional && !formData.profissional_id) {
-      setErro('É obrigatório buscar e vincular um Profissional.');
-      return;
-    }
     if (formData.nome.trim().length < 2 || formData.nome.trim().length > 150) {
+      setAbaAtiva('acesso');
       setErro('O nome deve ter entre 2 e 150 caracteres.');
+      return;
+    }
+    if (!formData.role_id) {
+      setAbaAtiva('acesso');
+      setErro('Selecione um nível de acesso (cargo).');
       return;
     }
     const cpf = removerMascara(formData.cpf);
     const email = formData.email.trim().toLowerCase();
     if (cpf.length !== 11 || !email) {
+      setAbaAtiva('acesso');
       setErro(
         usuarioParaEditar && !isAdmin
-          ? 'CPF e e-mail são obrigatórios. Solicite a atualização do cadastro a um ADMINISTRADOR.'
-          : 'Informe um CPF com 11 dígitos e um e-mail.'
+          ? 'CPF e e-mail são obrigatórios. Solicite a atualização a um ADMINISTRADOR.'
+          : 'Informe um CPF com 11 dígitos e um e-mail válido.',
       );
       return;
     }
-    if (formData.password && (formData.password.length < 6 || formData.password.length > 72)) {
-      setErro('A senha deve ter entre 6 e 72 caracteres.');
+    if (!usuarioParaEditar && (formData.password.length < 6 || formData.password.length > 72)) {
+      setAbaAtiva('acesso');
+      setErro('A senha temporária deve ter entre 6 e 72 caracteres.');
+      return;
+    }
+    if (vincularProfissional && !formData.profissional_id) {
+      setAbaAtiva('vinculo');
+      setErro('Busque e selecione um profissional para concluir o vínculo.');
       return;
     }
 
@@ -210,10 +224,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
         role_id: Number(formData.role_id),
       };
 
-      if (!vincularProfissional) {
-        dadosParaEnvio.profissional_id = null;
-      }
-
+      if (!vincularProfissional) dadosParaEnvio.profissional_id = null;
       if (usuarioParaEditar && !isAdmin) {
         delete dadosParaEnvio.cpf;
         delete dadosParaEnvio.email;
@@ -224,7 +235,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
 
       if (usuarioParaEditar) {
         await usuarioService.atualizar(usuarioParaEditar.id, dadosParaEnvio);
-        toast.success('Os dados do usuário foram atualizados.');
+        toast.success('Usuário atualizado com sucesso.');
         onSuccess();
         onClose();
       } else {
@@ -234,46 +245,25 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
           email: dadosParaEnvio.email!,
           password: dadosParaEnvio.password!,
         });
-        toast.success('O novo usuário foi cadastrado.');
+        toast.success('Novo usuário cadastrado.');
         onSuccess();
         resetarFormulario();
       }
     } catch (error) {
-      setErro(getApiErrorMessage(error, 'Erro ao cadastrar/atualizar usuário.'));
+      setErro(getApiErrorMessage(error, 'Erro ao salvar usuário.'));
     } finally {
       setLoading(false);
     }
-  };
-
-  const inputBaseProps = {
-    w: 'full',
-    pl: 10,
-    pr: 3.5,
-    py: 2.5,
-    h: 'auto',
-    fontSize: 'sm',
-    rounded: 'xl',
-    borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.surface',
-    color: 'fg.primary',
-    _placeholder: { color: 'fg.muted' },
-    _focus: {
-      borderColor: 'blue.500',
-      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-      outline: 'none',
-    },
-    _disabled: { opacity: 0.6 },
   };
 
   return (
     <Flex
       position="fixed"
       inset={0}
-      zIndex={70}
+      zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="rgba(15, 23, 42, 0.55)"
       backdropFilter="blur(4px)"
       p={4}
     >
@@ -282,195 +272,121 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
         borderWidth="1px"
         borderColor="border.subtle"
         rounded="2xl"
-        shadow="2xl"
+        shadow="xl"
         w="full"
         maxW="2xl"
         direction="column"
         overflow="hidden"
-        maxH="92vh"
+        maxH="90vh"
       >
-        {/* CABEÇALHO */}
+        {/* Cabeçalho */}
         <Flex
           px={6}
           py={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
           justify="space-between"
           align="center"
           flexShrink={0}
         >
-          <Flex align="center" gap={3.5}>
+          <HStack gap={3}>
             <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              w={9}
+              h={9}
+              rounded="lg"
+              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
             >
-              <Icon icon="material-symbols:account-circle" width={24} height={24} />
+              <Icon icon="lucide:user-cog" width={18} height={18} />
             </Flex>
             <Box>
-              <HStack gap={2}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {usuarioParaEditar ? 'Editar Usuário' : 'Novo Usuário'}
-                </Heading>
-                <Box
-                  as="span"
-                  display={{ base: 'none', sm: 'inline-flex' }}
-                  alignItems="center"
-                  px={2}
-                  py={0.5}
-                  rounded="md"
-                  fontSize="11px"
-                  fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                >
-                  {usuarioParaEditar ? `ID #${usuarioParaEditar.id}` : 'Gestão de Acessos'}
-                </Box>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Configure as credenciais de login, cargo e vínculo profissional
+              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                {usuarioParaEditar ? 'Editar Usuário' : 'Novo Usuário'}
+              </Heading>
+              <Text fontSize="xs" color="fg.muted">
+                Credenciais de login, cargo e vínculo profissional
               </Text>
             </Box>
-          </Flex>
-          <IconButton
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar modal"
-            variant="ghost"
-            size="sm"
-            p={2}
-            h="auto"
-            minW="auto"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-            rounded="xl"
-          >
-            <Icon icon="lucide:x" width={20} height={20} />
+          </HStack>
+          <IconButton type="button" onClick={onClose} aria-label="Fechar" variant="ghost" size="sm" color="fg.muted">
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <VStack align="stretch" p={6} overflowY="auto" flex={1} gap={6}>
-          {erro && (
-            <HStack
-              p={3.5}
-              bg={{ base: '#fff1f2', _dark: 'rgba(76, 5, 25, 0.4)' }}
-              color={{ base: '#be123c', _dark: '#fda4af' }}
-              borderWidth="1px"
-              borderColor={{ base: '#fecdd3', _dark: 'rgba(159, 18, 57, 0.6)' }}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={2.5}
-            >
-              <Box as="span" color={{ base: '#e11d48', _dark: '#fb7185' }} flexShrink={0} display="inline-flex">
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-              </Box>
-              <span>{erro}</span>
-            </HStack>
-          )}
+        {/* Abas */}
+        <HStack gap={1} px={6} borderBottomWidth="1px" borderColor="border.subtle" bg="bg.subtle" flexShrink={0}>
+          {[
+            { id: 'acesso' as const, label: '1. Acesso e Cargo' },
+            { id: 'vinculo' as const, label: '2. Vínculo e Status' },
+          ].map((aba) => {
+            const ativa = abaAtiva === aba.id;
+            return (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={() => setAbaAtiva(aba.id)}
+                px={3}
+                py={2.5}
+                fontSize="xs"
+                fontWeight={ativa ? 'semibold' : 'medium'}
+                color={ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
+                borderBottomWidth="2px"
+                borderColor={ativa ? 'brand.600' : 'transparent'}
+                bg="transparent"
+                cursor="pointer"
+              >
+                {aba.label}
+              </chakra.button>
+            );
+          })}
+        </HStack>
 
-          <chakra.form
-            id="usuario-form"
-            onSubmit={handleSubmit}
-            display="flex"
-            flexDirection="column"
-            gap={6}
-          >
-            {/* SEÇÃO 1: CREDENCIAIS DE ACESSO */}
-            <VStack
-              align="stretch"
-              p={5}
-              rounded="2xl"
-              bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-              borderWidth="1px"
-              borderColor="border.subtle"
-              gap={4}
-            >
-              <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                <Flex
-                  w={7}
-                  h={7}
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="usuario-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  p={3}
+                  bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
+                  color={{ base: 'red.700', _dark: 'red.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
                   rounded="lg"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  align="center"
-                  justify="center"
+                  fontSize="xs"
+                  gap={2}
                 >
-                  <Icon icon="lucide:key-round" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                    1. Credenciais de Acesso e Cargo
-                  </Heading>
-                  <Text fontSize="11px" color="fg.muted">
-                    Identificação do usuário e nível de permissão base
-                  </Text>
-                </Box>
-              </HStack>
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text>{erro}</Text>
+                </HStack>
+              )}
 
-              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                <Box>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Nome Completo{' '}
-                    <Box as="span" color="#f43f5e">
-                      *
-                    </Box>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:user" width={16} height={16} />
-                    </Box>
+              {abaAtiva === 'acesso' && (
+                <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      Nome completo *
+                    </chakra.label>
                     <Input
                       type="text"
                       value={formData.nome}
                       onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                       required
-                      placeholder="Nome completo do colaborador"
-                      {...inputBaseProps}
+                      placeholder="Nome do colaborador"
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
                     />
                   </Box>
-                </Box>
 
-                <Box>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    {usuarioParaEditar ? 'Senha' : 'Senha temporária'}{' '}
-                    {usuarioParaEditar ? (
-                      <Box as="span" color="fg.muted" fontWeight="normal">
-                        (altere em Minha conta)
-                      </Box>
-                    ) : (
-                      <Box as="span" color="#f43f5e">
-                        *
-                      </Box>
-                    )}
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:lock" width={16} height={16} />
-                    </Box>
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      {usuarioParaEditar ? 'Senha (altere em Minha conta)' : 'Senha temporária *'}
+                    </chakra.label>
                     <Input
                       type="password"
                       value={formData.password}
@@ -478,498 +394,327 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       required={!usuarioParaEditar}
                       placeholder={usuarioParaEditar ? '••••••••' : 'Mínimo 6 caracteres'}
-                      {...inputBaseProps}
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
                     />
                   </Box>
-                </Box>
 
-                <Box>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    CPF{' '}
-                    <Box as="span" color="#f43f5e">
-                      *
-                    </Box>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:fingerprint" width={16} height={16} />
-                    </Box>
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      CPF *
+                    </chakra.label>
                     <Input
                       type="text"
                       value={formData.cpf}
-                      onChange={(event) =>
-                        setFormData({ ...formData, cpf: maskCPF(event.target.value) })
-                      }
+                      onChange={(event) => setFormData({ ...formData, cpf: maskCPF(event.target.value) })}
                       required
                       disabled={!!usuarioParaEditar && !isAdmin}
                       maxLength={14}
                       placeholder="000.000.000-00"
                       fontFamily="mono"
-                      {...inputBaseProps}
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
                     />
                   </Box>
-                </Box>
 
-                <Box>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    E-mail{' '}
-                    <Box as="span" color="#f43f5e">
-                      *
-                    </Box>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:mail" width={16} height={16} />
-                    </Box>
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      E-mail *
+                    </chakra.label>
                     <Input
                       type="email"
                       value={formData.email}
-                      onChange={(event) =>
-                        setFormData({ ...formData, email: event.target.value })
-                      }
+                      onChange={(event) => setFormData({ ...formData, email: event.target.value })}
                       required
                       disabled={!!usuarioParaEditar && !isAdmin}
                       placeholder="usuario@clinica.com.br"
                       textTransform="lowercase"
-                      {...inputBaseProps}
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
                     />
                   </Box>
-                </Box>
 
-                <Box gridColumn={{ sm: 'span 2' }}>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Nível de Acesso (Cargo){' '}
-                    <Box as="span" color="#f43f5e">
-                      *
-                    </Box>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
+                  <Box gridColumn={{ sm: 'span 2' }}>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      Nível de acesso (Cargo) *
+                    </chakra.label>
+                    <Select.Root
+                      collection={rolesCollection}
+                      value={String(formData.role_id ?? '') !== '' ? [String(formData.role_id)] : []}
+                      onValueChange={(details) =>
+                        setFormData({ ...formData, role_id: details.value[0] ?? '' })
+                      }
+                      disabled={carregandoRoles}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                     >
-                      <Icon icon="lucide:shield" width={16} height={16} />
-                    </Box>
-                    {(() => {
-                      const _col1 = createListCollection({ items: [...rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) }))] });
-                      return (
-                        <Select.Root collection={_col1} value={String((formData.role_id) ?? '') !== '' ? [String(formData.role_id)] : []} onValueChange={(details) => setFormData({ ...formData, role_id: (details.value[0] ?? '') })} disabled={carregandoRoles} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                          <Select.HiddenSelect />
-                          <Select.Control>
-                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{
-                          borderColor: 'blue.500',
-                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          outline: 'none',
-                        }} _disabled={{ opacity: 0.6 }}>
-                              <Select.ValueText placeholder={String(carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...')} truncate />
-                            </Select.Trigger>
-                            <Select.IndicatorGroup>
-                              <Select.Indicator />
-                            </Select.IndicatorGroup>
-                          </Select.Control>
-                          <Portal>
-                            <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                    <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                  </Select.Item>
-                                ))}
-                              </Select.Content>
-                            </Select.Positioner>
-                          </Portal>
-                        </Select.Root>
-                      );
-                    })()}
-                  </Box>
-                </Box>
-              </SimpleGrid>
-            </VStack>
-
-            {/* SEÇÃO 2: VÍNCULO PROFISSIONAL */}
-            <VStack
-              align="stretch"
-              p={5}
-              rounded="2xl"
-              bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-              borderWidth="1px"
-              borderColor="border.subtle"
-              gap={4}
-            >
-              <Flex align="center" justify="space-between" gap={3}>
-                <HStack gap={2.5}>
-                  <Flex
-                    w={7}
-                    h={7}
-                    rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    align="center"
-                    justify="center"
-                  >
-                    <Icon icon="lucide:stethoscope" width={16} height={16} />
-                  </Flex>
-                  <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      2. Vínculo com Profissional Assistencial
-                    </Heading>
-                    <Text fontSize="11px" color="fg.muted">
-                      Ative caso este usuário seja médico, enfermeiro ou profissional clínico
-                    </Text>
-                  </Box>
-                </HStack>
-
-                <chakra.label display="inline-flex" alignItems="center" gap={2} cursor="pointer">
-                  <Checkbox.Root ids={{ hiddenInput: 'vincular-profissional-checkbox' }} colorPalette="brand" size="sm" as="span" checked={Boolean(vincularProfissional)} onCheckedChange={(details) => setVincularProfissional(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Vincular
-                  </Text>
-                </chakra.label>
-              </Flex>
-
-              {vincularProfissional && (
-                <VStack align="stretch" pt={3} borderTopWidth="1px" borderColor="border.subtle" gap={3}>
-                  <chakra.label
-                    display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  >
-                    Buscar e Vincular Profissional{' '}
-                    <Box as="span" color="#f43f5e">
-                      *
-                    </Box>
-                  </chakra.label>
-
-                  {!profissionalEncontrado ? (
-                    <>
-                      <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5}>
-                        {(() => {
-                          const _col2 = createListCollection({ items: [{ value: "cpf", label: "Por CPF" }, { value: "nome", label: "Por Nome" }] });
-                          return (
-                            <Select.Root collection={_col2} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
-                              setTipoBusca((details.value[0] ?? '') === 'nome' ? 'nome' : 'cpf');
-                              setCpfBusca('');
-                              setResultadosBusca([]);
-                            }} w={{ base: 'full', sm: '9rem' }} flexShrink={0} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger px={3.5} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" color="fg.primary" bg="bg.surface" fontWeight="medium" fontSize="xs" cursor="pointer" _focus={{
-                              borderColor: 'blue.500',
-                              boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                              outline: 'none',
-                            }}>
-                                  <Select.ValueText placeholder='Selecione...' truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col2.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-
-                        <Flex flex={1} gap={2}>
-                          <Input
-                            type="text"
-                            value={cpfBusca}
-                            onChange={(e) => handleTermoBuscaChange(e.target.value)}
-                            placeholder={`Digite o ${tipoBusca.toUpperCase()} do profissional...`}
-                            onKeyDown={(e) =>
-                              e.key === 'Enter' && (e.preventDefault(), buscarMedico())
-                            }
-                            flex={1}
-                            px={3.5}
-                            py={2.5}
-                            h="auto"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            rounded="xl"
-                            color="fg.primary"
-                            bg="bg.surface"
-                            fontSize="sm"
-                            _focus={{
-                              borderColor: 'blue.500',
-                              boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                              outline: 'none',
-                            }}
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                          <Select.ValueText
+                            placeholder={carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...'}
+                            truncate
                           />
-                          <Button
-                            type="button"
-                            onClick={buscarMedico}
-                            disabled={buscandoProfissional || !cpfBusca}
-                            px={4}
-                            py={2.5}
-                            h="auto"
-                            bg={{ base: '#0f172a', _dark: '#1e293b' }}
-                            _hover={{ bg: { base: '#1e293b', _dark: '#334155' } }}
-                            color="white"
-                            rounded="xl"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            gap={1.5}
-                            _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
-                          >
-                            {buscandoProfissional ? (
-                              <Spinner size="xs" color="white" />
-                            ) : (
-                              <Icon icon="lucide:search" width={16} height={16} />
-                            )}
-                            Buscar
-                          </Button>
-                        </Flex>
-                      </Flex>
-
-                      {resultadosBusca.length > 0 && (
-                        <Box
-                          mt={3}
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          rounded="xl"
-                          overflow="hidden"
-                          bg="bg.surface"
-                          maxH="13rem"
-                          overflowY="auto"
-                        >
-                          <Box
-                            px={3.5}
-                            py={2}
-                            bg="bg.subtle"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.muted"
-                            borderBottomWidth="1px"
-                            borderColor="border.subtle"
-                          >
-                            Selecione o profissional ({resultadosBusca.length} encontrados):
-                          </Box>
-                          <chakra.ul listStyleType="none" m={0} p={0}>
-                            {resultadosBusca.map((p, index) => (
-                              <chakra.li
-                                key={p.id}
-                                onClick={() => {
-                                  setProfissionalEncontrado(p);
-                                  setFormData((prev) => ({ ...prev, profissional_id: p.id }));
-                                  setResultadosBusca([]);
-                                }}
-                                w="full"
-                                px={4}
-                                py={3}
-                                textAlign="left"
-                                borderTopWidth={index > 0 ? '1px' : 0}
-                                borderColor="border.subtle"
-                                _hover={{
-                                  bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: '#1e293b' },
-                                }}
-                                cursor="pointer"
-                                transition="background-color 0.15s ease"
-                              >
-                                <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                                  Dr(a). {p.nome}
-                                </Text>
-                                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                                  CPF: {maskCPF(p.cpf)} • Registro: {p.registro_conselho || 'N/A'}
-                                </Text>
-                              </chakra.li>
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto">
+                            {rolesCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
                             ))}
-                          </chakra.ul>
-                        </Box>
-                      )}
-                    </>
-                  ) : (
-                    <Flex
-                      p={3.5}
-                      bg={{ base: '#ecfdf5', _dark: 'rgba(2, 44, 34, 0.3)' }}
-                      borderWidth="1px"
-                      borderColor={{ base: '#a7f3d0', _dark: 'rgba(6, 95, 70, 0.6)' }}
-                      rounded="xl"
-                      align="center"
-                      justify="space-between"
-                      gap={3}
-                      color={{ base: '#065f46', _dark: '#6ee7b7' }}
-                    >
-                      <Flex align="center" gap={3} flex={1} minW={0}>
-                        <Flex
-                          w={9}
-                          h={9}
-                          rounded="xl"
-                          bg={{ base: '#d1fae5', _dark: 'rgba(6, 78, 59, 0.5)' }}
-                          align="center"
-                          justify="center"
-                          color={{ base: '#059669', _dark: '#34d399' }}
-                          flexShrink={0}
-                        >
-                          <Icon icon="lucide:user-check" width={20} height={20} />
-                        </Flex>
-                        <Box flex={1} minW={0}>
-                          <Text fontWeight="bold" fontSize="sm" truncate>
-                            Dr(a). {profissionalEncontrado.nome}
-                          </Text>
-                          <Text fontSize="xs" opacity={0.8} truncate>
-                            Registro: {profissionalEncontrado.registro_conselho || 'N/A'}
-                          </Text>
-                        </Box>
-                      </Flex>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => {
-                          setProfissionalEncontrado(null);
-                          setFormData((prev) => ({ ...prev, profissional_id: null }));
-                          setCpfBusca('');
-                        }}
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color={{ base: '#047857', _dark: '#6ee7b7' }}
-                        _hover={{ bg: { base: '#d1fae5', _dark: 'rgba(6, 78, 59, 0.5)' } }}
-                        px={3}
-                        py={1.5}
-                        h="auto"
-                        rounded="lg"
-                        flexShrink={0}
-                      >
-                        Trocar
-                      </Button>
-                    </Flex>
-                  )}
-                </VStack>
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
+                </SimpleGrid>
               )}
-            </VStack>
 
-            {/* SEÇÃO 3: STATUS DA CONTA */}
-            <Flex
-              p={4}
-              rounded="2xl"
-              bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-              borderWidth="1px"
-              borderColor="border.subtle"
-              align="center"
-              justify="space-between"
-              gap={4}
-            >
-              <Flex align="center" gap={3}>
-                <Flex
-                  w={8}
-                  h={8}
-                  rounded="lg"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:power" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <chakra.label
-                    htmlFor="ativo-checkbox"
-                    fontSize="xs"
-                    fontWeight="bold"
-                    color="fg.primary"
-                    cursor="pointer"
-                    display="block"
+              {abaAtiva === 'vinculo' && (
+                <Stack gap={4}>
+                  {/* Vínculo Profissional */}
+                  <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                    <Flex align="center" justify="space-between" gap={3}>
+                      <Box>
+                        <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                          Vínculo com profissional clínico
+                        </Text>
+                        <Text fontSize="xs" color="fg.muted">
+                          Ative caso este usuário realize triagem, atendimento ou prescrição
+                        </Text>
+                      </Box>
+                      <chakra.label display="inline-flex" alignItems="center" gap={2} cursor="pointer">
+                        <Checkbox.Root
+                          ids={{ hiddenInput: 'vincular-profissional-checkbox' }}
+                          colorPalette="brand"
+                          size="sm"
+                          as="span"
+                          checked={Boolean(vincularProfissional)}
+                          onCheckedChange={(details) => setVincularProfissional(Boolean(details.checked))}
+                        >
+                          <Checkbox.HiddenInput />
+                          <Checkbox.Control cursor="pointer" />
+                        </Checkbox.Root>
+                        <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                          Vincular
+                        </Text>
+                      </chakra.label>
+                    </Flex>
+
+                    {vincularProfissional && (
+                      <Stack gap={3} mt={4} pt={4} borderTopWidth="1px" borderColor="border.subtle">
+                        {!profissionalEncontrado ? (
+                          <>
+                            <HStack gap={1} p={1} bg="bg.surface" rounded="lg" borderWidth="1px" borderColor="border.subtle" w="fit-content">
+                              {(['cpf', 'nome'] as const).map((modo) => (
+                                <chakra.button
+                                  key={modo}
+                                  type="button"
+                                  onClick={() => {
+                                    setTipoBusca(modo);
+                                    setCpfBusca('');
+                                    setResultadosBusca([]);
+                                  }}
+                                  px={3}
+                                  py={1}
+                                  rounded="md"
+                                  fontSize="xs"
+                                  fontWeight="semibold"
+                                  bg={tipoBusca === modo ? 'brand.600' : 'transparent'}
+                                  color={tipoBusca === modo ? 'white' : 'fg.muted'}
+                                  cursor="pointer"
+                                >
+                                  {modo === 'cpf' ? 'Por CPF' : 'Por Nome'}
+                                </chakra.button>
+                              ))}
+                            </HStack>
+
+                            <HStack gap={2}>
+                              <Input
+                                type="text"
+                                value={cpfBusca}
+                                onChange={(e) => handleTermoBuscaChange(e.target.value)}
+                                placeholder={`Digite o ${tipoBusca.toUpperCase()} do profissional...`}
+                                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarMedico())}
+                                h="38px"
+                                rounded="lg"
+                                bg="bg.surface"
+                                borderColor="border.input"
+                                fontSize="sm"
+                              />
+                              <Button
+                                type="button"
+                                onClick={buscarMedico}
+                                disabled={buscandoProfissional || !cpfBusca}
+                                h="38px"
+                                px={4}
+                                rounded="lg"
+                                bg="brand.600"
+                                color="white"
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                _hover={{ bg: 'brand.700' }}
+                              >
+                                {buscandoProfissional ? <Spinner size="xs" color="white" /> : 'Buscar'}
+                              </Button>
+                            </HStack>
+
+                            {resultadosBusca.length > 0 && (
+                              <Box borderWidth="1px" borderColor="border.subtle" rounded="lg" bg="bg.surface" maxH="180px" overflowY="auto">
+                                {resultadosBusca.map((p, idx) => (
+                                  <Box
+                                    key={p.id}
+                                    onClick={() => {
+                                      setProfissionalEncontrado(p);
+                                      setFormData((prev) => ({ ...prev, profissional_id: p.id }));
+                                      setResultadosBusca([]);
+                                    }}
+                                    px={3.5}
+                                    py={2.5}
+                                    borderTopWidth={idx > 0 ? '1px' : 0}
+                                    borderColor="border.subtle"
+                                    cursor="pointer"
+                                    _hover={{ bg: 'bg.subtle' }}
+                                  >
+                                    <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                                      {p.nome}
+                                    </Text>
+                                    <Text fontSize="xs" color="fg.muted">
+                                      CPF: {maskCPF(p.cpf)} • Registro: {p.registro_conselho || 'N/A'}
+                                    </Text>
+                                  </Box>
+                                ))}
+                              </Box>
+                            )}
+                          </>
+                        ) : (
+                          <Flex
+                            p={3}
+                            bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }}
+                            borderWidth="1px"
+                            borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                            rounded="lg"
+                            align="center"
+                            justify="space-between"
+                            gap={3}
+                          >
+                            <Box minW={0}>
+                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                                {profissionalEncontrado.nome}
+                              </Text>
+                              <Text fontSize="xs" color="fg.muted">
+                                Registro: {profissionalEncontrado.registro_conselho || 'N/A'}
+                              </Text>
+                            </Box>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => {
+                                setProfissionalEncontrado(null);
+                                setFormData((prev) => ({ ...prev, profissional_id: null }));
+                                setCpfBusca('');
+                              }}
+                            >
+                              Trocar
+                            </Button>
+                          </Flex>
+                        )}
+                      </Stack>
+                    )}
+                  </Box>
+
+                  {/* Status da Conta */}
+                  <Flex
+                    p={4}
+                    rounded="xl"
+                    bg="bg.subtle"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
+                    align="center"
+                    justify="space-between"
+                    gap={4}
                   >
-                    Permitir acesso ao sistema (Usuário Ativo)
-                  </chakra.label>
-                  <Text fontSize="11px" color="fg.muted">
-                    Desative para bloquear temporariamente o login deste usuário
-                  </Text>
-                </Box>
-              </Flex>
-
-              <Checkbox.Root ids={{ hiddenInput: 'ativo-checkbox' }} colorPalette="brand" size="sm" checked={Boolean(formData.ativo)} onCheckedChange={(details) => setFormData({ ...formData, ativo: Boolean(details.checked) })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-            </Flex>
+                    <Box>
+                      <chakra.label
+                        htmlFor="ativo-checkbox"
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="fg.primary"
+                        cursor="pointer"
+                        display="block"
+                      >
+                        Usuário ativo
+                      </chakra.label>
+                      <Text fontSize="xs" color="fg.muted">
+                        Desative para bloquear temporariamente o acesso desta conta
+                      </Text>
+                    </Box>
+                    <Checkbox.Root
+                      ids={{ hiddenInput: 'ativo-checkbox' }}
+                      colorPalette="brand"
+                      size="sm"
+                      checked={Boolean(formData.ativo)}
+                      onCheckedChange={(details) =>
+                        setFormData({ ...formData, ativo: Boolean(details.checked) })
+                      }
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control cursor="pointer" />
+                    </Checkbox.Root>
+                  </Flex>
+                </Stack>
+              )}
+            </Stack>
           </chakra.form>
-        </VStack>
+        </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé */}
         <Flex
           px={6}
-          py={4}
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          py={3.5}
+          bg="bg.subtle"
           borderTopWidth="1px"
           borderColor="border.subtle"
           align="center"
           justify="flex-end"
-          gap={3}
+          gap={2.5}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={loading}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-            _disabled={{ opacity: 0.5 }}
-          >
+          <Button type="button" variant="outline" onClick={onClose} disabled={loading} h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
             Cancelar
           </Button>
           <Button
             type="submit"
             form="usuario-form"
             disabled={loading}
-            px={6}
-            py={2.5}
-            h="auto"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
-            _active={{ transform: 'scale(0.98)' }}
+            h="38px"
+            px={5}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
-            rounded="xl"
+            rounded="lg"
             fontWeight="semibold"
             fontSize="xs"
-            shadow="md"
-            gap={2}
-            _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
+            gap={1.5}
           >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {usuarioParaEditar ? 'Salvar Alterações' : 'Cadastrar Usuário'}
+            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
+            {usuarioParaEditar ? 'Salvar alterações' : 'Cadastrar usuário'}
           </Button>
         </Flex>
       </Flex>

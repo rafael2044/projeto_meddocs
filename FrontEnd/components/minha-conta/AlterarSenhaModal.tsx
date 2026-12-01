@@ -35,6 +35,9 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
 
   if (!isOpen) return null;
 
+  const tamanhoOk = novaSenha.length >= 6;
+  const confirmacaoOk = confirmarSenha.length > 0 && novaSenha === confirmarSenha;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro('');
@@ -53,7 +56,7 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
     try {
       setLoading(true);
       await usuarioService.alterarSenha(senhaAtual, novaSenha);
-      setSucesso('Senha alterada para todas as instituições. Entre novamente.');
+      setSucesso('Senha alterada com sucesso. Faça login novamente.');
       setSenhaAtual('');
       setNovaSenha('');
       setConfirmarSenha('');
@@ -82,7 +85,7 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
     <Flex
       position="fixed"
       inset={0}
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="rgba(15, 23, 42, 0.55)"
       backdropFilter="blur(4px)"
       zIndex={200}
       align="center"
@@ -92,7 +95,7 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
       <Box
         bg="bg.surface"
         rounded="2xl"
-        shadow="2xl"
+        shadow="xl"
         w="full"
         maxW="md"
         overflow="hidden"
@@ -110,18 +113,24 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
         >
           <HStack gap={3}>
             <Flex
-              p={2}
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              w={9}
+              h={9}
+              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' }}
               rounded="lg"
-              color="blue.600"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
             >
-              <Icon icon="lucide:lock" width={20} height={20} />
+              <Icon icon="lucide:key-round" width={18} height={18} />
             </Flex>
-            <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-              Alterar Senha
-            </Heading>
+            <Box>
+              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                Alterar Senha
+              </Heading>
+              <Text fontSize="xs" color="fg.muted">
+                Você será desconectado após salvar
+              </Text>
+            </Box>
           </HStack>
           <IconButton
             type="button"
@@ -133,44 +142,39 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
             rounded="lg"
             _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
         {/* Formulário */}
         <chakra.form onSubmit={handleSubmit} p={6}>
-          <Stack gap={5}>
-            {/* Senha Atual */}
+          <Stack gap={4}>
             <Box>
-              <Text
-                as="label"
+              <chakra.label
+                htmlFor="alterar-senha-atual"
                 display="block"
-                fontSize="2xs"
-                fontWeight="black"
-                color="fg.muted"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                mb={2}
+                fontSize="xs"
+                fontWeight="semibold"
+                color="fg.secondary"
+                mb={1.5}
               >
-                Senha Atual
-              </Text>
+                Senha atual
+              </chakra.label>
               <Box position="relative">
                 <Input
+                  id="alterar-senha-atual"
                   type={showSenhaAtual ? 'text' : 'password'}
                   value={senhaAtual}
                   onChange={(e) => setSenhaAtual(e.target.value)}
                   required
-                  w="full"
-                  px={4}
-                  py={3}
+                  h="42px"
                   pr={10}
                   borderColor="border.input"
-                  rounded="xl"
+                  rounded="lg"
                   bg="bg.surface"
                   fontSize="sm"
-                  fontWeight="medium"
                   color="fg.primary"
-                  _focus={{ borderColor: 'blue.500' }}
+                  _focus={{ borderColor: 'brand.500' }}
                   placeholder="Digite sua senha atual"
                 />
                 <IconButton
@@ -191,38 +195,33 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
               </Box>
             </Box>
 
-            {/* Nova Senha */}
             <Box>
-              <Text
-                as="label"
+              <chakra.label
+                htmlFor="alterar-nova-senha"
                 display="block"
-                fontSize="2xs"
-                fontWeight="black"
-                color="fg.muted"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                mb={2}
+                fontSize="xs"
+                fontWeight="semibold"
+                color="fg.secondary"
+                mb={1.5}
               >
-                Nova Senha
-              </Text>
+                Nova senha
+              </chakra.label>
               <Box position="relative">
                 <Input
+                  id="alterar-nova-senha"
                   type={showNovaSenha ? 'text' : 'password'}
                   value={novaSenha}
                   onChange={(e) => setNovaSenha(e.target.value)}
                   required
                   minLength={6}
-                  w="full"
-                  px={4}
-                  py={3}
+                  h="42px"
                   pr={10}
                   borderColor="border.input"
-                  rounded="xl"
+                  rounded="lg"
                   bg="bg.surface"
                   fontSize="sm"
-                  fontWeight="medium"
                   color="fg.primary"
-                  _focus={{ borderColor: 'blue.500' }}
+                  _focus={{ borderColor: 'brand.500' }}
                   placeholder="Mínimo 6 caracteres"
                 />
                 <IconButton
@@ -243,53 +242,59 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
               </Box>
             </Box>
 
-            {/* Confirmar Nova Senha */}
             <Box>
-              <Text
-                as="label"
+              <chakra.label
+                htmlFor="alterar-confirmar-senha"
                 display="block"
-                fontSize="2xs"
-                fontWeight="black"
-                color="fg.muted"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                mb={2}
+                fontSize="xs"
+                fontWeight="semibold"
+                color="fg.secondary"
+                mb={1.5}
               >
-                Confirmar Nova Senha
-              </Text>
+                Confirmar nova senha
+              </chakra.label>
               <Input
+                id="alterar-confirmar-senha"
                 type="password"
                 value={confirmarSenha}
                 onChange={(e) => setConfirmarSenha(e.target.value)}
                 required
-                w="full"
-                px={4}
-                py={3}
+                h="42px"
                 borderColor="border.input"
-                rounded="xl"
+                rounded="lg"
                 bg="bg.surface"
                 fontSize="sm"
-                fontWeight="medium"
                 color="fg.primary"
-                _focus={{ borderColor: 'blue.500' }}
+                _focus={{ borderColor: 'brand.500' }}
                 placeholder="Repita a nova senha"
               />
             </Box>
 
-            {/* Mensagens */}
+            {/* Checklist rápido de validação */}
+            <HStack gap={4} fontSize="xs" color="fg.muted">
+              <HStack gap={1.5} color={tamanhoOk ? 'emerald.600' : 'fg.muted'}>
+                <Icon icon={tamanhoOk ? 'lucide:check-circle-2' : 'lucide:circle'} width={14} height={14} />
+                <Text>Mín. 6 caracteres</Text>
+              </HStack>
+              <HStack gap={1.5} color={confirmacaoOk ? 'emerald.600' : 'fg.muted'}>
+                <Icon icon={confirmacaoOk ? 'lucide:check-circle-2' : 'lucide:circle'} width={14} height={14} />
+                <Text>Senhas conferem</Text>
+              </HStack>
+            </HStack>
+
             {erro && (
               <HStack
                 gap={2}
                 p={3}
-                bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.25)' }}
+                bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                rounded="xl"
+                borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
+                rounded="lg"
               >
                 <Box color="red.500" flexShrink={0} display="inline-flex">
                   <Icon icon="lucide:alert-circle" width={16} height={16} />
                 </Box>
-                <Text fontSize="xs" fontWeight="bold" color={{ base: 'red.600', _dark: 'red.400' }}>
+                <Text fontSize="xs" fontWeight="medium" color={{ base: 'red.700', _dark: 'red.300' }}>
                   {erro}
                 </Text>
               </HStack>
@@ -299,37 +304,32 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
               <HStack
                 gap={2}
                 p={3}
-                bg={{ base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.25)' }}
+                bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
-                rounded="xl"
+                borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                rounded="lg"
               >
                 <Box color="emerald.500" flexShrink={0} display="inline-flex">
                   <Icon icon="lucide:check-circle" width={16} height={16} />
                 </Box>
-                <Text fontSize="xs" fontWeight="bold" color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
+                <Text fontSize="xs" fontWeight="medium" color={{ base: 'emerald.700', _dark: 'emerald.300' }}>
                   {sucesso}
                 </Text>
               </HStack>
             )}
 
-            {/* Botões */}
-            <HStack gap={3} pt={2}>
+            <HStack gap={3} pt={2} justify="flex-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleClose}
-                flex={1}
+                h="40px"
                 px={4}
-                py={3}
-                h="auto"
                 borderColor="border.input"
                 color="fg.secondary"
-                rounded="xl"
-                fontWeight="bold"
-                fontSize="xs"
-                textTransform="uppercase"
-                letterSpacing="widest"
+                rounded="lg"
+                fontSize="sm"
+                fontWeight="medium"
                 _hover={{ bg: 'bg.subtle' }}
               >
                 Cancelar
@@ -337,26 +337,22 @@ export function AlterarSenhaModal({ isOpen, onClose }: AlterarSenhaModalProps) {
               <Button
                 type="submit"
                 disabled={loading}
-                flex={1}
-                px={4}
-                py={3}
-                h="auto"
-                bg="blue.600"
+                h="40px"
+                px={5}
+                bg="brand.600"
                 color="white"
-                rounded="xl"
-                fontWeight="black"
-                fontSize="xs"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                shadow="md"
-                _hover={{ bg: 'blue.700' }}
+                rounded="lg"
+                fontSize="sm"
+                fontWeight="semibold"
+                _hover={{ bg: 'brand.700' }}
+                gap={2}
               >
                 {loading ? (
                   <Spinner size="xs" color="white" />
                 ) : (
                   <>
-                    <Icon icon="lucide:save" width={16} height={16} />
-                    Salvar
+                    <Icon icon="lucide:save" width={15} height={15} />
+                    Salvar nova senha
                   </>
                 )}
               </Button>

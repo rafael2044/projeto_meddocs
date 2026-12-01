@@ -7,12 +7,13 @@ import {
   Code,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
   Spinner,
+  Stack,
   Text,
   Textarea,
-  VStack,
   chakra,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
@@ -83,10 +84,10 @@ export function PermissaoFormModal({
     <Flex
       position="fixed"
       inset={0}
-      zIndex={70}
+      zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="rgba(15, 23, 42, 0.55)"
       backdropFilter="blur(4px)"
       p={4}
     >
@@ -95,162 +96,65 @@ export function PermissaoFormModal({
         borderWidth="1px"
         borderColor="border.subtle"
         rounded="2xl"
-        shadow="2xl"
+        shadow="xl"
         w="full"
         maxW="md"
         overflow="hidden"
         direction="column"
       >
-        {/* Header */}
-        <Flex
-          px={6}
-          py={4}
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
-          justify="space-between"
-          align="center"
-          flexShrink={0}
-        >
-          <Flex align="center" gap={3.5}>
+        <Flex px={6} py={4} borderBottomWidth="1px" borderColor="border.subtle" justify="space-between" align="center">
+          <HStack gap={3}>
             <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              w={9}
+              h={9}
+              rounded="lg"
+              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
             >
-              <Icon
-                icon={permissaoParaEditar ? 'lucide:key-square' : 'lucide:key-round'}
-                width={20}
-                height={20}
-              />
+              <Icon icon="lucide:key-round" width={18} height={18} />
             </Flex>
             <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
+              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
                 {permissaoParaEditar ? 'Editar Permissão' : 'Nova Permissão'}
               </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Controle granular de segurança e acesso
+              <Text fontSize="xs" color="fg.muted">
+                Chave de acesso granular
               </Text>
             </Box>
-          </Flex>
-          <IconButton
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar modal"
-            variant="ghost"
-            size="sm"
-            p={2}
-            h="auto"
-            minW="auto"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            rounded="xl"
-          >
-            <Icon icon="lucide:x" width={20} height={20} />
+          </HStack>
+          <IconButton type="button" onClick={onClose} aria-label="Fechar" variant="ghost" size="sm" color="fg.muted">
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <VStack align="stretch" p={6} gap={5}>
-          <Flex
-            p={3.5}
-            bg={{ base: 'rgba(239, 246, 255, 0.7)', _dark: 'rgba(30, 58, 138, 0.2)' }}
-            color={{ base: 'blue.800', _dark: 'blue.300' }}
-            rounded="xl"
-            borderWidth="1px"
-            borderColor={{ base: 'rgba(191, 219, 254, 0.6)', _dark: 'rgba(30, 64, 175, 0.5)' }}
-            fontSize="xs"
-            align="flex-start"
-            gap={2.5}
-          >
-            <Box
-              as="span"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
-              mt={0.5}
-              display="inline-flex"
-            >
-              <Icon icon="lucide:info" width={16} height={16} />
+        <chakra.form id="permissao-form" onSubmit={handleSubmit} p={6}>
+          <Stack gap={4}>
+            <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+              <Text fontSize="xs" color="fg.secondary">
+                Padrão recomendado: <Code fontSize="xs">entidade:acao</Code> (ex.:{' '}
+                <Code fontSize="xs">paciente:criar</Code>).
+              </Text>
             </Box>
-            <Text lineHeight="relaxed">
-              Padrão recomendado:{' '}
-              <Code
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.5)' }}
-                color={{ base: 'blue.700', _dark: 'blue.300' }}
-                px={1.5}
-                py={0.5}
-                rounded="sm"
-                fontFamily="mono"
-                fontWeight="semibold"
-                fontSize="xs"
-              >
-                entidade:acao
-              </Code>{' '}
-              (ex:{' '}
-              <Code variant="plain" fontFamily="mono" fontSize="xs">
-                paciente:criar
-              </Code>
-              ).
-            </Text>
-          </Flex>
 
-          <chakra.form
-            id="permissao-form"
-            onSubmit={handleSubmit}
-            display="flex"
-            flexDirection="column"
-            gap={4}
-          >
             <Box>
               <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Chave da Permissão{' '}
-                <Box as="span" color="red.500">
-                  *
-                </Box>
+                Chave da permissão *
               </chakra.label>
-              <Box position="relative">
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:key" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value.toLowerCase().replace(/\s+/g, '_'))}
-                  required
-                  placeholder="ex: paciente:criar"
-                  w="full"
-                  pl={10}
-                  pr={3.5}
-                  py={2.5}
-                  h="auto"
-                  fontSize="sm"
-                  fontFamily="mono"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                  bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    outline: 'none',
-                  }}
-                />
-              </Box>
+              <Input
+                type="text"
+                value={nome}
+                onChange={(e) => setNome(e.target.value.toLowerCase().replace(/\s+/g, '_'))}
+                required
+                placeholder="ex: paciente:criar"
+                h="40px"
+                fontSize="sm"
+                fontFamily="mono"
+                rounded="lg"
+                borderColor="border.input"
+                bg="bg.surface"
+              />
             </Box>
 
             <Box>
@@ -261,79 +165,37 @@ export function PermissaoFormModal({
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
                 rows={3}
-                placeholder="Descreva o que esta permissão autoriza no sistema..."
-                w="full"
-                px={3.5}
-                py={2.5}
+                placeholder="Descreva o que esta permissão autoriza..."
                 fontSize="sm"
-                rounded="xl"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                color="fg.primary"
-                _placeholder={{ color: 'fg.muted' }}
+                rounded="lg"
+                borderColor="border.input"
+                bg="bg.surface"
                 resize="none"
-                _focus={{
-                  borderColor: 'blue.500',
-                  boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  outline: 'none',
-                }}
               />
             </Box>
-          </chakra.form>
-        </VStack>
+          </Stack>
+        </chakra.form>
 
-        {/* Footer */}
-        <Flex
-          px={6}
-          py={4}
-          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.6)' }}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          align="center"
-          justify="flex-end"
-          gap={3}
-          flexShrink={0}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
+        <Flex px={6} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" align="center" justify="flex-end" gap={2.5}>
+          <Button type="button" variant="outline" onClick={onClose} h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
             Cancelar
           </Button>
           <Button
             type="submit"
             form="permissao-form"
             disabled={loading || !nome}
+            h="38px"
             px={5}
-            py={2.5}
-            h="auto"
-            bg="blue.600"
-            _hover={{ bg: 'blue.700' }}
-            _active={{ transform: 'scale(0.98)' }}
+            bg="brand.600"
+            _hover={{ bg: 'brand.700' }}
             color="white"
-            rounded="xl"
+            rounded="lg"
             fontWeight="semibold"
             fontSize="xs"
-            shadow="md"
-            gap={2}
-            _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
+            gap={1.5}
           >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {permissaoParaEditar ? 'Salvar Alterações' : 'Criar Permissão'}
+            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
+            {permissaoParaEditar ? 'Salvar alterações' : 'Criar permissão'}
           </Button>
         </Flex>
       </Flex>

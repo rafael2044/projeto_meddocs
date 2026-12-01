@@ -1,11 +1,68 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Box, Flex, Heading, HStack, Separator, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import {
+  Badge,
+  Box,
+  Flex,
+  Heading,
+  HStack,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { useDashboard } from './useDashboard';
 import { CardSkeleton } from '@/components/Skeleton';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+
+type AccentTone = 'brand' | 'emerald' | 'purple' | 'rose' | 'amber' | 'red' | 'slate';
+
+const TONE_STYLES: Record<
+  AccentTone,
+  {
+    bg: { base: string; _dark: string };
+    color: { base: string; _dark: string };
+    border: { base: string; _dark: string };
+  }
+> = {
+  brand: {
+    bg: { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' },
+    color: { base: 'brand.600', _dark: 'brand.400' },
+    border: { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.3)' },
+  },
+  emerald: {
+    bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' },
+    color: { base: 'emerald.600', _dark: 'emerald.400' },
+    border: { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' },
+  },
+  purple: {
+    bg: { base: 'purple.50', _dark: 'rgba(168, 85, 247, 0.14)' },
+    color: { base: 'purple.600', _dark: 'purple.400' },
+    border: { base: 'purple.200', _dark: 'rgba(168, 85, 247, 0.3)' },
+  },
+  rose: {
+    bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
+    color: { base: 'rose.600', _dark: 'rose.400' },
+    border: { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' },
+  },
+  amber: {
+    bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' },
+    color: { base: 'amber.600', _dark: 'amber.400' },
+    border: { base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' },
+  },
+  red: {
+    bg: { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' },
+    color: { base: 'red.600', _dark: 'red.400' },
+    border: { base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' },
+  },
+  slate: {
+    bg: { base: 'bg.subtle', _dark: 'bg.muted' },
+    color: { base: 'fg.secondary', _dark: 'fg.secondary' },
+    border: { base: 'border.subtle', _dark: 'border.subtle' },
+  },
+};
 
 export default function DashboardPage() {
   const {
@@ -24,302 +81,251 @@ export default function DashboardPage() {
     isLoading,
   } = useDashboard();
 
+  const dataFormatada = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
   return (
     <ProtectedRoute permission="dashboard:pagina">
       <Stack gap={6} pb={8}>
-        {/* CABEÇALHO DE BOAS-VINDAS */}
+        {/* Cabeçalho Minimalista */}
         <Flex
-          bg={{ base: 'white', _dark: 'slate.900' }}
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
           direction={{ base: 'column', md: 'row' }}
-          align={{ md: 'center' }}
+          align={{ base: 'flex-start', md: 'center' }}
           justify="space-between"
           gap={4}
+          pb={4}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
         >
-          <HStack gap={3.5} minW={0}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
-              borderWidth="1px"
-              borderColor={{ base: 'rgba(191, 219, 254, 0.7)', _dark: 'rgba(30, 64, 175, 0.6)' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box minW={0}>
+            <Heading
+              as="h1"
+              fontSize={{ base: 'xl', sm: '2xl' }}
+              fontWeight="bold"
+              color="fg.primary"
+              letterSpacing="tight"
+              lineHeight={1.2}
             >
-              <Icon icon="lucide:layout-dashboard" width={20} height={20} />
-            </Flex>
-            <Box minW={0}>
-              <Heading
-                as="h1"
-                fontSize={{ base: 'xl', sm: '2xl' }}
-                fontWeight="bold"
-                color="fg.primary"
-                letterSpacing="tight"
-                truncate
-              >
-                {saudacao},{' '}
-                <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                  {user?.nome || 'Usuário'}
-                </Box>
-              </Heading>
-              <HStack gap={1.5} mt={0.5} fontSize="xs" color="fg.muted" textTransform="capitalize">
-                <Box color="blue.500" flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:calendar" width={14} height={14} />
-                </Box>
-                <Text as="span">
-                  {new Date().toLocaleDateString('pt-BR', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </Text>
-              </HStack>
-            </Box>
-          </HStack>
+              {saudacao},{' '}
+              <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                {user?.nome || 'Usuário'}
+              </Box>
+            </Heading>
+            <HStack gap={1.5} mt={1} fontSize="xs" color="fg.muted" textTransform="capitalize">
+              <Icon icon="lucide:calendar" width={13} height={13} />
+              <Text as="span">{dataFormatada}</Text>
+            </HStack>
+          </Box>
 
-          <Flex
-            display="inline-flex"
-            align="center"
+          <HStack
             gap={2}
-            alignSelf={{ base: 'flex-start', md: 'auto' }}
             px={3}
             py={1.5}
-            bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.7)' }}
+            bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="xl"
+            rounded="full"
           >
-            <Text as="span" fontSize="xs" fontWeight="medium" color="fg.muted">
-              Acesso:
+            <Box w={2} h={2} rounded="full" bg="emerald.500" />
+            <Text fontSize="xs" color="fg.muted">
+              Perfil:
             </Text>
-            <Box
-              as="span"
-              fontSize="xs"
-              fontWeight="semibold"
-              color={{ base: 'blue.700', _dark: 'blue.400' }}
-              bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
-              borderWidth="1px"
-              borderColor={{ base: 'rgba(191, 219, 254, 0.7)', _dark: 'rgba(30, 64, 175, 0.6)' }}
-              px={2.5}
-              py={0.5}
-              rounded="lg"
-            >
+            <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
               {nivel_acesso}
-            </Box>
-          </Flex>
+            </Text>
+          </HStack>
         </Flex>
 
-        <Stack gap={8}>
-          {/* VISÃO GERAL DO SISTEMA (ADMIN/GESTOR) */}
-          {canSeeAdminWidgets && (
-            <Stack as="section" gap={4}>
-              <HStack gap={3}>
-                <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" whiteSpace="nowrap">
-                  Visão Geral
-                </Heading>
-                <Separator flex="1" borderColor="border.subtle" />
-              </HStack>
+        {/* Visão Geral (Admin / Gestor) */}
+        {canSeeAdminWidgets && (
+          <Stack as="section" gap={3.5}>
+            <SectionTitle title="Visão Geral" subtitle="Indicadores consolidados da unidade" />
 
-              {isLoading ? (
-                <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
-                  <CardSkeleton />
-                  <CardSkeleton />
-                  <CardSkeleton />
-                  <CardSkeleton />
-                </SimpleGrid>
-              ) : (
-                <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
-                  <StatCard
-                    icon={<Icon icon="mdi:users-outline" width={20} height={20} />}
-                    label="Pacientes Cadastrados"
-                    value={estatisticas.total_pacientes}
-                    color="blue"
-                  />
-                  <StatCard
-                    icon={<Icon icon="mdi:user-clock" width={20} height={20} />}
-                    label="Aguardando Atendimento Médico"
-                    value={estatisticas.aguardando_atendimento_medico}
-                    color="emerald"
-                  />
-                  <StatCard
-                    icon={<Icon icon="mdi:user-check-outline" width={20} height={20} />}
-                    label="Atendimentos Realizados Hoje"
-                    value={estatisticas.atendimento_realizados}
-                    color="emerald"
-                  />
-                  <StatCard
-                    icon={<Icon icon="healthicons:doctor-outline-24px" width={20} height={20} />}
-                    label="Profissionais Cadastrados"
-                    value={estatisticas.total_profissionais}
-                    color="purple"
-                  />
-                </SimpleGrid>
-              )}
+            {isLoading ? (
+              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+                <CardSkeleton />
+                <CardSkeleton />
+                <CardSkeleton />
+                <CardSkeleton />
+              </SimpleGrid>
+            ) : (
+              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+                <KpiCard
+                  icon="lucide:users"
+                  label="Pacientes Cadastrados"
+                  value={estatisticas.total_pacientes}
+                  tone="brand"
+                  href="/pacientes"
+                />
+                <KpiCard
+                  icon="lucide:clock"
+                  label="Aguardando Atendimento"
+                  value={estatisticas.aguardando_atendimento_medico}
+                  tone="amber"
+                  href="/fila_atendimento"
+                />
+                <KpiCard
+                  icon="lucide:check-circle-2"
+                  label="Atendimentos Hoje"
+                  value={estatisticas.atendimento_realizados}
+                  tone="emerald"
+                  href="/atendimentos"
+                />
+                <KpiCard
+                  icon="lucide:stethoscope"
+                  label="Profissionais Ativos"
+                  value={estatisticas.total_profissionais}
+                  tone="purple"
+                  href="/profissionais"
+                />
+              </SimpleGrid>
+            )}
 
-              {canSeeAdminWidgets && (estatisticas.top_diagnosticos?.length ?? 0) > 0 && (
-                <Box
-                  p={5}
-                  bg={{ base: 'white', _dark: 'slate.900' }}
-                  rounded="2xl"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                  shadow="xs"
-                >
-                  <HStack gap={2} mb={3.5}>
-                    <Box color="purple.500" display="inline-flex">
-                      <Icon icon="material-symbols:view-list-sharp" width={16} height={16} />
+            {(estatisticas.top_diagnosticos?.length ?? 0) > 0 && (
+              <Box
+                p={5}
+                bg="bg.surface"
+                rounded="xl"
+                borderWidth="1px"
+                borderColor="border.subtle"
+              >
+                <HStack justify="space-between" mb={3}>
+                  <HStack gap={2}>
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+                      <Icon icon="lucide:activity" width={16} height={16} />
                     </Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                    <Heading as="h3" fontSize="xs" fontWeight="semibold" color="fg.primary">
                       Principais Diagnósticos (CID-10)
                     </Heading>
                   </HStack>
-                  <Flex wrap="wrap" gap={2}>
-                    {estatisticas.top_diagnosticos?.map((cid, idx) => (
-                      <Flex
-                        as="span"
-                        key={idx}
-                        display="inline-flex"
-                        align="center"
-                        gap={1.5}
-                        px={3}
-                        py={1.5}
-                        bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.7)' }}
-                        fontSize="xs"
-                        fontWeight="medium"
-                        color="fg.secondary"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                      >
-                        {cid.nome}
-                        <Box
-                          as="span"
-                          px={1.5}
-                          py={0.5}
-                          rounded="md"
-                          bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          fontWeight="semibold"
-                          fontVariantNumeric="tabular-nums"
-                        >
-                          {cid.total}
-                        </Box>
-                      </Flex>
-                    ))}
-                  </Flex>
-                </Box>
-              )}
-            </Stack>
-          )}
-
-          {/* FLUXO DE ATENDIMENTO (RECEPÇÃO / MÉDICO / ENFERMAGEM) */}
-          {(canSeeRecepcaoWidgets || canSeeFilaTriagem || canSeeFilaAtendimento) && (
-            <Stack as="section" gap={4}>
-              <HStack gap={3}>
-                <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" whiteSpace="nowrap">
-                  Fluxo de Atendimento
-                </Heading>
-                <Separator flex="1" borderColor="border.subtle" />
-              </HStack>
-
-              {isLoading ? (
-                <SimpleGrid columns={1} gap={4}>
-                  <CardSkeleton />
-                  <CardSkeleton />
-                  <CardSkeleton />
-                </SimpleGrid>
-              ) : (
-                <SimpleGrid columns={1} gap={3.5}>
-                  {canSeeRecepcaoWidgets && (
-                    <FlowCard
-                      icon={<Icon icon="lucide:clock" width={20} height={20} />}
-                      label="Agendamentos para Hoje"
-                      count={estatisticas.agendamentos_para_hoje}
-                      link="/agendamentos"
-                      linkText="Ir para Agendamentos"
-                      color="amber"
-                    />
-                  )}
-                  {canSeeRecepcaoWidgets && (
-                    <FlowCard
-                      icon={<Icon icon="lucide:clipboard-clock" width={20} height={20} />}
-                      label="Aguardando Abertura de Ficha"
-                      count={estatisticas.aguardando_abertura_de_ficha}
-                      link="/abertura-ficha"
-                      linkText="Ir para Abertura de Ficha"
-                      color="blue"
-                    />
-                  )}
-                  {canSeeFilaTriagem && (
-                    <FlowCard
-                      icon={<Icon icon="mdi:clipboard-vitals" width={20} height={20} />}
-                      label="Aguardando Triagem"
-                      count={estatisticas.aguardando_triagem}
-                      link="/fila_triagem"
-                      linkText="Ir para Triagem"
-                      color="rose"
-                    />
-                  )}
-                  {canSeeFilaAtendimento && (
-                    <FlowCard
-                      icon={<Icon icon="mdi:user-check-outline" width={20} height={20} />}
-                      label="Meus Atendimentos Realizados Hoje"
-                      count={estatisticas.consultas_profissional_hoje}
-                      link="/fila_atendimento"
-                      linkText="Ir para Atendimentos"
-                      color="emerald"
-                    />
-                  )}
-                </SimpleGrid>
-              )}
-            </Stack>
-          )}
-
-          {/* DESEMPENHO E MÉTRICAS */}
-          {(canSeeRecepcaoWidgets || canSeeFilaAtendimento) && (
-            <Stack as="section" gap={4}>
-              <HStack gap={3}>
-                <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" whiteSpace="nowrap">
-                  Desempenho
-                </Heading>
-                <Separator flex="1" borderColor="border.subtle" />
-              </HStack>
-              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-                <MetricCard
-                  icon={<Icon icon="lets-icons:clock" width={20} height={20} />}
-                  label="Tempo Médio de Espera"
-                  value={estatisticas.tempo_medio_espera || '15 min'}
-                  color="blue"
-                />
-                <MetricCard
-                  icon={<Icon icon="ph:calendar-x-light" width={20} height={20} />}
-                  label="Taxa de Absenteísmo"
-                  value={`${estatisticas.taxa_absenteismo || 0}%`}
-                  color="red"
-                />
-              </SimpleGrid>
-            </Stack>
-          )}
-
-          {/* GESTÃO HOSPITALAR E SUPRIMENTOS */}
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
-            {/* MÓDULO INTERNAÇÃO */}
-            {canSeeInternacaoWidgets && (
-              <Stack as="section" gap={4}>
-                <HStack gap={3}>
-                  <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" whiteSpace="nowrap">
-                    Hospitalar
-                  </Heading>
-                  <Separator flex="1" borderColor="border.subtle" />
+                  <Text fontSize="xs" color="fg.muted">
+                    Mais registrados
+                  </Text>
                 </HStack>
+                <Flex wrap="wrap" gap={2}>
+                  {estatisticas.top_diagnosticos?.map((cid, idx) => (
+                    <HStack
+                      key={idx}
+                      gap={2}
+                      px={3}
+                      py={1.5}
+                      bg="bg.subtle"
+                      rounded="lg"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                    >
+                      <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                        {cid.nome}
+                      </Text>
+                      <Badge
+                        px={1.5}
+                        py={0.5}
+                        rounded="md"
+                        bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+                        color={{ base: 'brand.700', _dark: 'brand.300' }}
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        fontVariantNumeric="tabular-nums"
+                      >
+                        {cid.total}
+                      </Badge>
+                    </HStack>
+                  ))}
+                </Flex>
+              </Box>
+            )}
+          </Stack>
+        )}
+
+        {/* Fluxo de Atendimento */}
+        {(canSeeRecepcaoWidgets || canSeeFilaTriagem || canSeeFilaAtendimento) && (
+          <Stack as="section" gap={3.5}>
+            <SectionTitle title="Fluxo de Atendimento" subtitle="Acesso rápido às filas e agendas do dia" />
+
+            {isLoading ? (
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+                <CardSkeleton />
+                <CardSkeleton />
+              </SimpleGrid>
+            ) : (
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+                {canSeeRecepcaoWidgets && (
+                  <FlowCard
+                    icon="lucide:calendar-clock"
+                    label="Agendamentos para Hoje"
+                    count={estatisticas.agendamentos_para_hoje}
+                    link="/agendamentos"
+                    linkText="Abrir agenda"
+                    tone="amber"
+                  />
+                )}
+                {canSeeRecepcaoWidgets && (
+                  <FlowCard
+                    icon="lucide:clipboard-list"
+                    label="Aguardando Abertura de Ficha"
+                    count={estatisticas.aguardando_abertura_de_ficha}
+                    link="/abertura-ficha"
+                    linkText="Abrir recepção"
+                    tone="brand"
+                  />
+                )}
+                {canSeeFilaTriagem && (
+                  <FlowCard
+                    icon="lucide:heart-pulse"
+                    label="Aguardando Triagem"
+                    count={estatisticas.aguardando_triagem}
+                    link="/fila_triagem"
+                    linkText="Ir para triagem"
+                    tone="rose"
+                  />
+                )}
+                {canSeeFilaAtendimento && (
+                  <FlowCard
+                    icon="lucide:user-check"
+                    label="Meus Atendimentos Hoje"
+                    count={estatisticas.consultas_profissional_hoje}
+                    link="/fila_atendimento"
+                    linkText="Ver atendimentos"
+                    tone="emerald"
+                  />
+                )}
+              </SimpleGrid>
+            )}
+          </Stack>
+        )}
+
+        {/* Desempenho Operacional */}
+        {(canSeeRecepcaoWidgets || canSeeFilaAtendimento) && (
+          <Stack as="section" gap={3.5}>
+            <SectionTitle title="Desempenho" subtitle="Eficiência do fluxo ambulatorial" />
+            <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+              <MetricCard
+                icon="lucide:timer"
+                label="Tempo Médio de Espera"
+                value={estatisticas.tempo_medio_espera || '15 min'}
+                tone="brand"
+              />
+              <MetricCard
+                icon="lucide:calendar-x"
+                label="Taxa de Absenteísmo"
+                value={`${estatisticas.taxa_absenteismo || 0}%`}
+                tone="red"
+              />
+            </SimpleGrid>
+          </Stack>
+        )}
+
+        {/* Gestão Hospitalar, Suprimentos e Comercial */}
+        {(canSeeInternacaoWidgets || canSeeEstoqueWidgets || canSeeComercialWidgets) && (
+          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
+            {/* Hospitalar / Internação */}
+            {canSeeInternacaoWidgets && (
+              <Stack as="section" gap={3.5}>
+                <SectionTitle title="Hospitalar" subtitle="Ocupação de leitos e internações" />
 
                 {isLoading ? (
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
@@ -328,90 +334,28 @@ export default function DashboardPage() {
                   </SimpleGrid>
                 ) : (
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                    <Flex
-                      bg={{ base: 'white', _dark: 'slate.900' }}
+                    <Box
+                      asChild
+                      bg="bg.surface"
                       p={5}
-                      rounded="2xl"
+                      rounded="xl"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      shadow="xs"
-                      direction="column"
-                      justify="space-between"
-                      minH="10.5rem"
-                      _hover={{ borderColor: { base: 'slate.300', _dark: 'slate.700' } }}
-                      transition="border-color 0.15s"
+                      display="flex"
+                      flexDirection="column"
+                      justifyContent="space-between"
+                      minH="152px"
+                      transition="all 0.15s"
+                      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
                     >
-                      <HStack gap={3}>
-                        <Flex
-                          w={10}
-                          h={10}
-                          rounded="xl"
-                          bg={{ base: 'rose.50', _dark: 'rgba(76, 5, 25, 0.6)' }}
-                          borderWidth="1px"
-                          borderColor={{ base: 'rgba(254, 205, 211, 0.7)', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                          color={{ base: 'rose.600', _dark: 'rose.400' }}
-                          align="center"
-                          justify="center"
-                          flexShrink={0}
-                        >
-                          <Icon icon="medical-icon:i-inpatient" width={20} height={20} />
-                        </Flex>
-                        <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                          Internações
-                        </Text>
-                      </HStack>
-                      <Box>
-                        <Heading
-                          as="h3"
-                          fontSize="3xl"
-                          fontWeight="bold"
-                          color="fg.primary"
-                          letterSpacing="tight"
-                          fontVariantNumeric="tabular-nums"
-                          lineHeight="none"
-                        >
-                          {estatisticas.internacoes_ativas || 0}
-                        </Heading>
-                        <Text fontSize="xs" color="fg.muted" mt={1.5}>
-                          Pacientes Ativos
-                        </Text>
-                      </Box>
-                    </Flex>
-
-                    <Flex
-                      bg={{ base: 'white', _dark: 'slate.900' }}
-                      p={5}
-                      rounded="2xl"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      shadow="xs"
-                      direction="column"
-                      justify="space-between"
-                      minH="10.5rem"
-                      _hover={{ borderColor: { base: 'slate.300', _dark: 'slate.700' } }}
-                      transition="border-color 0.15s"
-                    >
-                      <HStack gap={3}>
-                        <Flex
-                          w={10}
-                          h={10}
-                          rounded="xl"
-                          bg={{ base: 'indigo.50', _dark: 'rgba(30, 27, 75, 0.6)' }}
-                          borderWidth="1px"
-                          borderColor={{ base: 'rgba(199, 210, 254, 0.7)', _dark: 'rgba(55, 48, 163, 0.6)' }}
-                          color={{ base: 'indigo.600', _dark: 'indigo.400' }}
-                          align="center"
-                          justify="center"
-                          flexShrink={0}
-                        >
-                          <Icon icon="lucide:bed" width={20} height={20} />
-                        </Flex>
-                        <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                          Ocupação
-                        </Text>
-                      </HStack>
-                      <Box>
-                        <Flex align="baseline" gap={2}>
+                      <Link href="/quadro-internacoes">
+                        <HStack justify="space-between">
+                          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                            Internações Ativas
+                          </Text>
+                          <ToneIcon icon="lucide:bed-double" tone="rose" />
+                        </HStack>
+                        <Box mt={4}>
                           <Heading
                             as="h3"
                             fontSize="3xl"
@@ -419,267 +363,244 @@ export default function DashboardPage() {
                             color="fg.primary"
                             letterSpacing="tight"
                             fontVariantNumeric="tabular-nums"
-                            lineHeight="none"
+                            lineHeight={1.1}
                           >
-                            {taxaOcupacao}%
+                            {estatisticas.internacoes_ativas || 0}
                           </Heading>
-                          <Text as="span" fontSize="xs" fontWeight="medium" color="fg.muted" fontVariantNumeric="tabular-nums">
-                            ({estatisticas.leitos_ocupados}/{estatisticas.total_leitos})
+                          <Text fontSize="xs" color="fg.muted" mt={1}>
+                            Pacientes internados
                           </Text>
-                        </Flex>
-                        <Box
-                          w="full"
-                          bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                          h={2}
-                          mt={3}
-                          rounded="full"
-                          overflow="hidden"
-                        >
-                          <Box
-                            h="full"
-                            rounded="full"
-                            transition="width 1s"
-                            bg={taxaOcupacao > 80 ? 'red.500' : taxaOcupacao > 50 ? 'amber.500' : 'blue.600'}
-                            style={{ width: `${taxaOcupacao}%` }}
-                          />
                         </Box>
-                      </Box>
-                    </Flex>
+                      </Link>
+                    </Box>
+
+                    <Box
+                      asChild
+                      bg="bg.surface"
+                      p={5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      display="flex"
+                      flexDirection="column"
+                      justifyContent="space-between"
+                      minH="152px"
+                      transition="all 0.15s"
+                      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
+                    >
+                      <Link href="/leitos">
+                        <HStack justify="space-between">
+                          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                            Taxa de Ocupação
+                          </Text>
+                          <ToneIcon icon="lucide:pie-chart" tone="brand" />
+                        </HStack>
+                        <Box mt={4}>
+                          <HStack align="baseline" gap={2}>
+                            <Heading
+                              as="h3"
+                              fontSize="3xl"
+                              fontWeight="bold"
+                              color="fg.primary"
+                              letterSpacing="tight"
+                              fontVariantNumeric="tabular-nums"
+                              lineHeight={1.1}
+                            >
+                              {taxaOcupacao}%
+                            </Heading>
+                            <Text fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
+                              ({estatisticas.leitos_ocupados}/{estatisticas.total_leitos})
+                            </Text>
+                          </HStack>
+                          <Box w="full" bg="bg.subtle" h={2} mt={3} rounded="full" overflow="hidden">
+                            <Box
+                              h="full"
+                              rounded="full"
+                              transition="width 0.6s ease"
+                              bg={
+                                taxaOcupacao > 80
+                                  ? 'red.500'
+                                  : taxaOcupacao > 50
+                                    ? 'amber.500'
+                                    : 'brand.600'
+                              }
+                              style={{ width: `${Math.min(100, taxaOcupacao)}%` }}
+                            />
+                          </Box>
+                        </Box>
+                      </Link>
+                    </Box>
                   </SimpleGrid>
                 )}
               </Stack>
             )}
 
-            {/* MÓDULO ESTOQUE E COMERCIAL */}
-            <Stack as="section" gap={4}>
-              {canSeeEstoqueWidgets && (
-                <Stack gap={4}>
-                  <HStack gap={3}>
-                    <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" whiteSpace="nowrap">
-                      Suprimentos
-                    </Heading>
-                    <Separator flex="1" borderColor="border.subtle" />
-                  </HStack>
+            {/* Suprimentos & Comercial */}
+            {(canSeeEstoqueWidgets || canSeeComercialWidgets) && (
+              <Stack as="section" gap={4}>
+                {canSeeEstoqueWidgets && (
+                  <Stack gap={3.5}>
+                    <SectionTitle title="Suprimentos" subtitle="Produtos e fornecedores ativos" />
 
-                  <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                    <StatMiniCard
-                      icon={<Icon icon="ant-design:product-filled" width={20} height={20} />}
-                      label="Produtos"
-                      value={estatisticas.produtos_ativos}
-                      color="amber"
-                    />
-                    <StatMiniCard
-                      icon={<Icon icon="fa7-solid:truck-fast" width={20} height={20} />}
-                      label="Fornecedores"
-                      value={estatisticas.fornecedores_ativos}
-                      color="slate"
-                    />
-                  </SimpleGrid>
+                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                      <KpiCard
+                        icon="lucide:package"
+                        label="Produtos Ativos"
+                        value={estatisticas.produtos_ativos}
+                        tone="amber"
+                        href="/produtos"
+                      />
+                      <KpiCard
+                        icon="lucide:truck"
+                        label="Fornecedores Ativos"
+                        value={estatisticas.fornecedores_ativos}
+                        tone="slate"
+                        href="/fornecedores"
+                      />
+                    </SimpleGrid>
 
-                  {isLoading ? (
-                    <CardSkeleton />
-                  ) : (
-                    (estatisticas.estoque_critico_count ?? 0) > 0 && (
-                      <Flex
-                        p={4}
-                        bg={{ base: 'rgba(255, 251, 235, 0.8)', _dark: 'rgba(69, 26, 3, 0.3)' }}
-                        borderWidth="1px"
-                        borderColor={{ base: 'rgba(253, 230, 138, 0.8)', _dark: 'rgba(146, 64, 14, 0.6)' }}
-                        rounded="2xl"
-                        align="center"
-                        gap={3}
+                    {!isLoading && (estatisticas.estoque_critico_count ?? 0) > 0 && (
+                      <AlertBanner
+                        icon="lucide:alert-triangle"
+                        tone="amber"
+                        href="/produtos"
                       >
-                        <Flex
-                          w={9}
-                          h={9}
-                          rounded="xl"
-                          bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.5)' }}
-                          color={{ base: 'amber.600', _dark: 'amber.400' }}
-                          align="center"
-                          justify="center"
-                          flexShrink={0}
-                        >
-                          <Icon icon="lucide:alert-triangle" width={16} height={16} />
-                        </Flex>
-                        <Text fontSize="sm" fontWeight="medium" color={{ base: 'amber.900', _dark: 'amber.200' }}>
-                          Estoque Crítico:{' '}
-                          <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
-                            {estatisticas.estoque_critico_count || 0}
-                          </Box>{' '}
-                          itens abaixo do mínimo
-                        </Text>
-                      </Flex>
-                    )
-                  )}
-                </Stack>
-              )}
+                        Estoque Crítico:{' '}
+                        <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
+                          {estatisticas.estoque_critico_count || 0}
+                        </Box>{' '}
+                        itens abaixo do mínimo
+                      </AlertBanner>
+                    )}
+                  </Stack>
+                )}
 
-              {canSeeComercialWidgets && (
-                <Stack gap={4}>
-                  {isLoading ? (
-                    <CardSkeleton />
-                  ) : (
-                    <>
-                      <Flex
-                        bgGradient="to-br"
-                        gradientFrom="emerald.600"
-                        gradientTo="teal.700"
-                        p={{ base: 5, sm: 6 }}
-                        rounded="2xl"
-                        color="white"
-                        shadow="sm"
-                        align="center"
-                        justify="space-between"
-                        overflow="hidden"
-                        position="relative"
-                      >
-                        <Box
-                          position="absolute"
-                          right={-4}
-                          bottom={-4}
-                          color="rgba(255, 255, 255, 0.1)"
-                          pointerEvents="none"
-                        >
-                          <Icon icon="hugeicons:wallet-cards" width={112} height={112} />
-                        </Box>
-                        <Box position="relative" zIndex={10}>
-                          <Text fontSize="xs" fontWeight="semibold" color="rgba(209, 250, 229, 0.9)" mb={1}>
-                            Comercial
-                          </Text>
-                          <Heading as="h3" fontSize="lg" fontWeight="bold" lineHeight="tight">
-                            Pacotes Ativos
-                          </Heading>
-                        </Box>
-                        <Box textAlign="right" position="relative" zIndex={10}>
-                          <Text as="span" fontSize="4xl" fontWeight="bold" fontVariantNumeric="tabular-nums">
-                            {estatisticas.pacotes_ativos || 0}
-                          </Text>
-                          <Text fontSize="xs" color="rgba(209, 250, 229, 0.8)" mt={0.5}>
-                            Tratamentos em vigor
-                          </Text>
-                        </Box>
-                      </Flex>
-
-                      {(estatisticas.pacotes_renovacao_count ?? 0) > 0 && (
-                        <Flex
-                          p={4}
-                          bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(23, 37, 84, 0.3)' }}
-                          borderWidth="1px"
-                          borderColor={{ base: 'rgba(191, 219, 254, 0.8)', _dark: 'rgba(30, 64, 175, 0.6)' }}
-                          rounded="2xl"
-                          align="center"
-                          gap={3}
-                        >
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.5)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
+                {canSeeComercialWidgets && !isLoading && (
+                  <Stack gap={3.5}>
+                    <Flex
+                      asChild
+                      bg="bg.surface"
+                      p={5}
+                      rounded="xl"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      align="center"
+                      justify="space-between"
+                      transition="all 0.15s"
+                      _hover={{ borderColor: 'emerald.400', shadow: 'sm' }}
+                    >
+                      <Link href="/pacotes">
+                        <HStack gap={3.5}>
+                          <ToneIcon icon="lucide:wallet" tone="emerald" />
+                          <Box>
+                            <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                              Comercial
+                            </Text>
+                            <Heading as="h3" fontSize="md" fontWeight="semibold" color="fg.primary">
+                              Pacotes Ativos
+                            </Heading>
+                          </Box>
+                        </HStack>
+                        <Box textAlign="right">
+                          <Heading
+                            as="span"
+                            fontSize="2xl"
+                            fontWeight="bold"
+                            color="fg.primary"
+                            fontVariantNumeric="tabular-nums"
                           >
-                            <Icon icon="lucide:award" width={16} height={16} />
-                          </Flex>
-                          <Text fontSize="sm" fontWeight="medium" color={{ base: 'blue.900', _dark: 'blue.200' }}>
-                            Renovação:{' '}
-                            <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
-                              {estatisticas.pacotes_renovacao_count || 0}
-                            </Box>{' '}
-                            pacotes próximos
+                            {estatisticas.pacotes_ativos || 0}
+                          </Heading>
+                          <Text fontSize="xs" color="fg.muted">
+                            em vigor
                           </Text>
-                        </Flex>
-                      )}
-                    </>
-                  )}
-                </Stack>
-              )}
-            </Stack>
+                        </Box>
+                      </Link>
+                    </Flex>
+
+                    {(estatisticas.pacotes_renovacao_count ?? 0) > 0 && (
+                      <AlertBanner icon="lucide:award" tone="brand" href="/pacotes">
+                        Renovação:{' '}
+                        <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
+                          {estatisticas.pacotes_renovacao_count || 0}
+                        </Box>{' '}
+                        pacotes próximos do vencimento
+                      </AlertBanner>
+                    )}
+                  </Stack>
+                )}
+              </Stack>
+            )}
           </SimpleGrid>
-        </Stack>
+        )}
       </Stack>
     </ProtectedRoute>
   );
 }
 
-// --- COMPONENTES AUXILIARES DE UI ---
+/* -------------------------------------------------------------------------- */
+/* Componentes Auxiliares                                                     */
+/* -------------------------------------------------------------------------- */
 
-const ICON_BADGE_STYLES: Record<
-  string,
-  {
-    bg: { base: string; _dark: string };
-    borderColor: { base: string; _dark: string };
-    color: { base: string; _dark: string };
-  }
-> = {
-  blue: {
-    bg: { base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.6)' },
-    borderColor: { base: 'rgba(191, 219, 254, 0.7)', _dark: 'rgba(30, 64, 175, 0.6)' },
-    color: { base: 'blue.600', _dark: 'blue.400' },
-  },
-  emerald: {
-    bg: { base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.6)' },
-    borderColor: { base: 'rgba(167, 243, 208, 0.7)', _dark: 'rgba(6, 95, 70, 0.6)' },
-    color: { base: 'emerald.600', _dark: 'emerald.400' },
-  },
-  purple: {
-    bg: { base: 'purple.50', _dark: 'rgba(59, 7, 100, 0.6)' },
-    borderColor: { base: 'rgba(233, 213, 255, 0.7)', _dark: 'rgba(107, 33, 168, 0.6)' },
-    color: { base: 'purple.600', _dark: 'purple.400' },
-  },
-  rose: {
-    bg: { base: 'rose.50', _dark: 'rgba(76, 5, 25, 0.6)' },
-    borderColor: { base: 'rgba(254, 205, 211, 0.7)', _dark: 'rgba(159, 18, 57, 0.6)' },
-    color: { base: 'rose.600', _dark: 'rose.400' },
-  },
-  amber: {
-    bg: { base: 'amber.50', _dark: 'rgba(69, 26, 3, 0.6)' },
-    borderColor: { base: 'rgba(253, 230, 138, 0.7)', _dark: 'rgba(146, 64, 14, 0.6)' },
-    color: { base: 'amber.600', _dark: 'amber.400' },
-  },
-  red: {
-    bg: { base: 'red.50', _dark: 'rgba(69, 10, 10, 0.6)' },
-    borderColor: { base: 'rgba(254, 202, 202, 0.7)', _dark: 'rgba(153, 27, 27, 0.6)' },
-    color: { base: 'red.600', _dark: 'red.400' },
-  },
-  slate: {
-    bg: { base: 'slate.100', _dark: 'slate.800' },
-    borderColor: { base: 'rgba(226, 232, 240, 0.8)', _dark: 'slate.700' },
-    color: { base: 'slate.600', _dark: 'slate.300' },
-  },
-};
+function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <Flex align="baseline" justify="space-between" gap={2}>
+      <Heading as="h2" fontSize="sm" fontWeight="semibold" color="fg.primary">
+        {title}
+      </Heading>
+      {subtitle && (
+        <Text fontSize="xs" color="fg.muted" display={{ base: 'none', sm: 'block' }}>
+          {subtitle}
+        </Text>
+      )}
+    </Flex>
+  );
+}
 
-function StatCard({ icon, label, value, color }: any) {
-  const style = ICON_BADGE_STYLES[color] || ICON_BADGE_STYLES.blue;
-
+function ToneIcon({ icon, tone }: { icon: string; tone: AccentTone }) {
+  const s = TONE_STYLES[tone];
   return (
     <Flex
-      bg={{ base: 'white', _dark: 'slate.900' }}
-      p={{ base: 4, sm: 5 }}
-      rounded="2xl"
+      w={10}
+      h={10}
+      rounded="lg"
+      bg={s.bg}
+      color={s.color}
+      align="center"
+      justify="center"
+      flexShrink={0}
+    >
+      <Icon icon={icon} width={18} height={18} />
+    </Flex>
+  );
+}
+
+function KpiCard({
+  icon,
+  label,
+  value,
+  tone,
+  href,
+}: {
+  icon: string;
+  label: string;
+  value?: number;
+  tone: AccentTone;
+  href?: string;
+}) {
+  const content = (
+    <Flex
+      bg="bg.surface"
+      p={4}
+      rounded="xl"
       borderWidth="1px"
       borderColor="border.subtle"
-      shadow="xs"
       align="center"
-      gap={4}
-      _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
-      transition="border-color 0.15s"
+      justify="space-between"
+      gap={3}
+      transition="all 0.15s"
+      _hover={href ? { borderColor: 'brand.400', shadow: 'sm' } : undefined}
     >
-      <Flex
-        w={11}
-        h={11}
-        rounded="xl"
-        borderWidth="1px"
-        align="center"
-        justify="center"
-        flexShrink={0}
-        bg={style.bg}
-        borderColor={style.borderColor}
-        color={style.color}
-      >
-        {icon}
-      </Flex>
       <Box minW={0}>
         <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
           {label}
@@ -690,155 +611,107 @@ function StatCard({ icon, label, value, color }: any) {
           fontWeight="bold"
           color="fg.primary"
           letterSpacing="tight"
-          mt={0.5}
+          mt={1}
+          lineHeight={1.15}
           fontVariantNumeric="tabular-nums"
         >
           {(value || 0).toLocaleString('pt-BR')}
         </Heading>
       </Box>
+      <ToneIcon icon={icon} tone={tone} />
     </Flex>
   );
+
+  return href ? <Link href={href}>{content}</Link> : content;
 }
 
-function FlowCard({ icon, label, count, link, linkText, color }: any) {
-  const style = ICON_BADGE_STYLES[color] || ICON_BADGE_STYLES.blue;
-
-  const btnColors: Record<
-    string,
-    {
-      hoverBg: string;
-      color: { base: string; _dark: string };
-      borderColor: { base: string; _dark: string };
-    }
-  > = {
-    blue: {
-      hoverBg: 'blue.600',
-      color: { base: 'blue.600', _dark: 'blue.400' },
-      borderColor: { base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.7)' },
-    },
-    rose: {
-      hoverBg: 'rose.600',
-      color: { base: 'rose.600', _dark: 'rose.400' },
-      borderColor: { base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.7)' },
-    },
-    emerald: {
-      hoverBg: 'emerald.600',
-      color: { base: 'emerald.600', _dark: 'emerald.400' },
-      borderColor: { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.7)' },
-    },
-    amber: {
-      hoverBg: 'amber.600',
-      color: { base: 'amber.600', _dark: 'amber.400' },
-      borderColor: { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.7)' },
-    },
-  };
-
-  const btnStyle = btnColors[color] || btnColors.blue;
-
+function FlowCard({
+  icon,
+  label,
+  count,
+  link,
+  linkText,
+  tone,
+}: {
+  icon: string;
+  label: string;
+  count?: number;
+  link: string;
+  linkText: string;
+  tone: AccentTone;
+}) {
   return (
     <Flex
-      bg={{ base: 'white', _dark: 'slate.900' }}
-      p={{ base: 4, sm: 5 }}
-      rounded="2xl"
+      asChild
+      bg="bg.surface"
+      p={4}
+      rounded="xl"
       borderWidth="1px"
       borderColor="border.subtle"
-      shadow="xs"
-      direction={{ base: 'column', sm: 'row' }}
-      align={{ sm: 'center' }}
-      justify="space-between"
-      _hover={{ borderColor: { base: 'slate.300', _dark: 'slate.700' } }}
-      transition="border-color 0.15s"
-      gap={4}
-    >
-      <HStack gap={4} minW={0}>
-        <Flex
-          w={11}
-          h={11}
-          rounded="xl"
-          borderWidth="1px"
-          align="center"
-          justify="center"
-          flexShrink={0}
-          bg={style.bg}
-          borderColor={style.borderColor}
-          color={style.color}
-        >
-          {icon}
-        </Flex>
-        <Box minW={0}>
-          <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-            {label}
-          </Text>
-          <Heading
-            as="h3"
-            fontSize="2xl"
-            fontWeight="bold"
-            color="fg.primary"
-            letterSpacing="tight"
-            fontVariantNumeric="tabular-nums"
-          >
-            {count || 0}
-          </Heading>
-        </Box>
-      </HStack>
-      <Box
-        asChild
-        display="inline-flex"
-        alignItems="center"
-        justifyContent="center"
-        w={{ base: 'full', sm: 'auto' }}
-        px={4}
-        py={2.5}
-        bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.6)' }}
-        borderWidth="1px"
-        borderColor={btnStyle.borderColor}
-        color={btnStyle.color}
-        rounded="xl"
-        fontSize="xs"
-        fontWeight="semibold"
-        transition="all 0.15s"
-        _hover={{ bg: btnStyle.hoverBg, color: 'white' }}
-        _active={{ transform: 'scale(0.98)' }}
-        gap={1.5}
-        flexShrink={0}
-      >
-        <Link href={link}>
-          {linkText}
-          <Icon icon="lucide:chevron-right" width={16} height={16} />
-        </Link>
-      </Box>
-    </Flex>
-  );
-}
-
-function MetricCard({ icon, label, value, color }: any) {
-  const style = ICON_BADGE_STYLES[color] || ICON_BADGE_STYLES.blue;
-
-  return (
-    <Flex
-      bg={{ base: 'white', _dark: 'slate.900' }}
-      p={{ base: 4, sm: 5 }}
-      rounded="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      shadow="xs"
       align="center"
+      justify="space-between"
       gap={4}
+      transition="all 0.15s"
+      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
     >
-      <Flex
-        w={11}
-        h={11}
-        rounded="xl"
-        borderWidth="1px"
-        align="center"
-        justify="center"
-        flexShrink={0}
-        bg={style.bg}
-        borderColor={style.borderColor}
-        color={style.color}
-      >
-        {icon}
-      </Flex>
+      <Link href={link}>
+        <HStack gap={3.5} minW={0}>
+          <ToneIcon icon={icon} tone={tone} />
+          <Box minW={0}>
+            <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
+              {label}
+            </Text>
+            <Heading
+              as="h3"
+              fontSize="2xl"
+              fontWeight="bold"
+              color="fg.primary"
+              letterSpacing="tight"
+              lineHeight={1.15}
+              fontVariantNumeric="tabular-nums"
+            >
+              {count || 0}
+            </Heading>
+          </Box>
+        </HStack>
+
+        <HStack
+          gap={1}
+          fontSize="xs"
+          fontWeight="semibold"
+          color={{ base: 'brand.600', _dark: 'brand.400' }}
+          flexShrink={0}
+        >
+          <Text display={{ base: 'none', sm: 'inline' }}>{linkText}</Text>
+          <Icon icon="lucide:arrow-right" width={15} height={15} />
+        </HStack>
+      </Link>
+    </Flex>
+  );
+}
+
+function MetricCard({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+  tone: AccentTone;
+}) {
+  return (
+    <Flex
+      bg="bg.surface"
+      p={4}
+      rounded="xl"
+      borderWidth="1px"
+      borderColor="border.subtle"
+      align="center"
+      gap={3.5}
+    >
+      <ToneIcon icon={icon} tone={tone} />
       <Box minW={0}>
         <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
           {label}
@@ -849,6 +722,7 @@ function MetricCard({ icon, label, value, color }: any) {
           fontWeight="bold"
           color="fg.primary"
           letterSpacing="tight"
+          lineHeight={1.15}
           fontVariantNumeric="tabular-nums"
           mt={0.5}
         >
@@ -859,51 +733,46 @@ function MetricCard({ icon, label, value, color }: any) {
   );
 }
 
-function StatMiniCard({ icon, label, value, color }: any) {
-  const style = ICON_BADGE_STYLES[color] || ICON_BADGE_STYLES.amber;
-
+function AlertBanner({
+  icon,
+  tone,
+  href,
+  children,
+}: {
+  icon: string;
+  tone: AccentTone;
+  href: string;
+  children: ReactNode;
+}) {
+  const s = TONE_STYLES[tone];
   return (
     <Flex
-      bg={{ base: 'white', _dark: 'slate.900' }}
-      p={{ base: 4, sm: 5 }}
-      rounded="2xl"
+      asChild
+      px={4}
+      py={3}
+      bg={s.bg}
       borderWidth="1px"
-      borderColor="border.subtle"
-      shadow="xs"
+      borderColor={s.border}
+      rounded="xl"
       align="center"
       justify="space-between"
-      gap={4}
+      gap={3}
+      transition="opacity 0.15s"
+      _hover={{ opacity: 0.9 }}
     >
-      <Box minW={0}>
-        <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-          {label}
-        </Text>
-        <Heading
-          as="h3"
-          fontSize="2xl"
-          fontWeight="bold"
-          color="fg.primary"
-          letterSpacing="tight"
-          fontVariantNumeric="tabular-nums"
-          mt={0.5}
-        >
-          {(value || 0).toLocaleString('pt-BR')}
-        </Heading>
-      </Box>
-      <Flex
-        w={11}
-        h={11}
-        rounded="xl"
-        borderWidth="1px"
-        align="center"
-        justify="center"
-        flexShrink={0}
-        bg={style.bg}
-        borderColor={style.borderColor}
-        color={style.color}
-      >
-        {icon}
-      </Flex>
+      <Link href={href}>
+        <HStack gap={2.5} minW={0}>
+          <Box color={s.color} flexShrink={0} display="inline-flex">
+            <Icon icon={icon} width={16} height={16} />
+          </Box>
+          <Text fontSize="xs" fontWeight="medium" color="fg.primary">
+            {children}
+          </Text>
+        </HStack>
+        <Box color={s.color} flexShrink={0} display="inline-flex">
+          <Icon icon="lucide:chevron-right" width={15} height={15} />
+        </Box>
+      </Link>
     </Flex>
   );
 }

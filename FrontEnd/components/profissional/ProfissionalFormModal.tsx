@@ -1,29 +1,28 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, useMemo, FormEvent } from 'react';
 import {
   Badge,
   Box,
   Button,
+  Checkbox,
   Flex,
   GridItem,
   Heading,
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   chakra,
-  Select,
-  Portal,
   createListCollection,
-  Checkbox,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
-
 import { profissionalService } from '@/services/profissionalService';
 import { especialidadeService } from '@/services/especialidadeService';
 import { conselhoService } from '@/services/conselhoService';
@@ -51,6 +50,8 @@ interface ProfissionalFormModalProps {
   profissionalParaEditar?: Profissional | null;
 }
 
+type AbaProfissional = 'pessoal' | 'registro' | 'acesso';
+
 export function ProfissionalFormModal({
   isOpen,
   onClose,
@@ -70,8 +71,10 @@ export function ProfissionalFormModal({
     nivel_profissional: NivelProfissional.SUPERIOR,
   };
 
+  const [abaAtiva, setAbaAtiva] = useState<AbaProfissional>('pessoal');
   const [formData, setFormData] = useState<ProfissionalFormData>(estadoInicial);
   const [todasEspecialidades, setTodasEspecialidades] = useState<Especialidade[]>([]);
+  const [buscaEsp, setBuscaEsp] = useState('');
   const [conselhos, setConselhos] = useState<Conselho[]>([]);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
@@ -84,6 +87,56 @@ export function ProfissionalFormModal({
   const [confirmarSenhaUsuario, setConfirmarSenhaUsuario] = useState('');
   const [rolesDisponiveis, setRolesDisponiveis] = useState<Role[]>([]);
 
+  const conselhosCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Selecione...' },
+          ...conselhos.map((c) => ({ value: String(c.id), label: `${c.sigla} - ${c.nome}` })),
+        ],
+      }),
+    [conselhos],
+  );
+
+  const tipoCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: String(TipoProfissional.MEDICO), label: 'Médico' },
+          { value: String(TipoProfissional.NAO_MEDICO), label: 'Não Médico' },
+        ],
+      }),
+    [],
+  );
+
+  const nivelCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: String(NivelProfissional.SUPERIOR), label: 'Nível Superior' },
+          { value: String(NivelProfissional.TECNICO), label: 'Nível Técnico' },
+        ],
+      }),
+    [],
+  );
+
+  const rolesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Selecione...' },
+          ...rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) })),
+        ],
+      }),
+    [rolesDisponiveis],
+  );
+
+  const especialidadesFiltradas = useMemo(() => {
+    const termo = buscaEsp.trim().toLowerCase();
+    if (!termo) return todasEspecialidades;
+    return todasEspecialidades.filter((e) => e.nome.toLowerCase().includes(termo));
+  }, [todasEspecialidades, buscaEsp]);
+
   const resetarUsuario = () => {
     setCriarUsuario(false);
     setRoleUsuario('');
@@ -93,14 +146,8 @@ export function ProfissionalFormModal({
 
   useEffect(() => {
     if (isOpen) {
-      conselhoService
-        .listar(0, 100)
-        .then((r) => setConselhos(r.dados))
-        .catch(console.error);
-      especialidadeService
-        .listar(0, 100)
-        .then((r) => setTodasEspecialidades(r.dados))
-        .catch(console.error);
+      conselhoService.listar(0, 100).then((r) => setConselhos(r.dados)).catch(console.error);
+      especialidadeService.listar(0, 100).then((r) => setTodasEspecialidades(r.dados)).catch(console.error);
       roleService
         .listar(0, 100)
         .then((r) => setRolesDisponiveis(Array.isArray(r) ? r : r.dados || []))
@@ -110,6 +157,8 @@ export function ProfissionalFormModal({
 
   useEffect(() => {
     setErro('');
+    setAbaAtiva('pessoal');
+    setBuscaEsp('');
     if (isOpen && profissionalParaEditar) {
       setFormData({
         nome: profissionalParaEditar.nome,
@@ -133,37 +182,46 @@ export function ProfissionalFormModal({
 
   if (!isOpen) return null;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    if (!name) return;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
   const handleCheckboxChange = (id: number) => {
-    setFormData((prev) => {
-      const ids = prev.especialidade_ids;
-      return {
-        ...prev,
-        especialidade_ids: ids.includes(id)
-          ? ids.filter((espId) => espId !== id)
-          : [...ids, id],
-      };
-    });
+    setFormData((prev) => ({
+      ...prev,
+      especialidade_ids: prev.especialidade_ids.includes(id)
+        ? prev.especialidade_ids.filter((espId) => espId !== id)
+        : [...prev.especialidade_ids, id],
+    }));
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (formData.nome.trim().length < 3) return setErro('Nome muito curto.');
-    if (!formData.conselho_id) return setErro('Selecione um conselho profissional.');
-    if (removerMascara(formData.cpf).length !== 11) return setErro('CPF inválido.');
+    if (formData.nome.trim().length < 3) {
+      setAbaAtiva('pessoal');
+      return setErro('Informe o nome completo (mínimo 3 caracteres).');
+    }
+    if (removerMascara(formData.cpf).length !== 11) {
+      setAbaAtiva('pessoal');
+      return setErro('Informe um CPF válido com 11 dígitos.');
+    }
+    if (!formData.conselho_id || !formData.registro_conselho.trim()) {
+      setAbaAtiva('registro');
+      return setErro('Selecione o conselho profissional e informe o nº do registro.');
+    }
     if (criarUsuario) {
-      if (!formData.email?.trim())
+      if (!formData.email?.trim()) {
+        setAbaAtiva('pessoal');
         return setErro('Informe um e-mail do profissional para criar o usuário.');
-      if (!roleUsuario) return setErro('Selecione o cargo do usuário.');
-      if (senhaUsuario.length < 6 || senhaUsuario.length > 72)
+      }
+      if (!roleUsuario) {
+        setAbaAtiva('acesso');
+        return setErro('Selecione o cargo do usuário.');
+      }
+      if (senhaUsuario.length < 6 || senhaUsuario.length > 72) {
+        setAbaAtiva('acesso');
         return setErro('A senha deve ter entre 6 e 72 caracteres.');
-      if (senhaUsuario !== confirmarSenhaUsuario)
+      }
+      if (senhaUsuario !== confirmarSenhaUsuario) {
+        setAbaAtiva('acesso');
         return setErro('A confirmação de senha não confere.');
+      }
     }
 
     setLoading(true);
@@ -176,9 +234,7 @@ export function ProfissionalFormModal({
         telefone: removerMascara(formData.telefone || '') || undefined,
         email: formData.email || undefined,
         cartao_sus: removerMascara(formData.cartao_sus || '') || undefined,
-        usuario: criarUsuario
-          ? { role_id: Number(roleUsuario), password: senhaUsuario }
-          : undefined,
+        usuario: criarUsuario ? { role_id: Number(roleUsuario), password: senhaUsuario } : undefined,
       };
 
       if (profissionalParaEditar) {
@@ -188,12 +244,11 @@ export function ProfissionalFormModal({
         onClose();
       } else {
         await profissionalService.criar(payload);
-        toast.success(
-          criarUsuario ? 'Profissional e usuário cadastrados!' : 'Profissional cadastrado!'
-        );
+        toast.success(criarUsuario ? 'Profissional e usuário cadastrados!' : 'Profissional cadastrado!');
         onSuccess();
         setFormData(estadoInicial);
         resetarUsuario();
+        setAbaAtiva('pessoal');
       }
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -208,36 +263,20 @@ export function ProfissionalFormModal({
     (formData.tipo_de_profissional === TipoProfissional.NAO_MEDICO &&
       formData.nivel_profissional === NivelProfissional.SUPERIOR);
 
-  const inputStyles = {
-    w: 'full',
-    pl: 10,
-    pr: 3.5,
-    py: 2.5,
-    fontSize: 'sm',
-    rounded: 'xl',
-    borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.surface',
-    color: 'fg.primary',
-    _focus: { borderColor: 'blue.500' },
-  } as const;
-
-  const labelStyles = {
-    display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'semibold',
-    color: 'fg.secondary',
-    mb: 1.5,
-  } as const;
+  const abas: { id: AbaProfissional; label: string }[] = [
+    { id: 'pessoal', label: '1. Dados Pessoais' },
+    { id: 'registro', label: '2. Conselho e Especialidades' },
+    ...(!profissionalParaEditar ? [{ id: 'acesso' as const, label: '3. Acesso ao Sistema' }] : []),
+  ];
 
   return (
     <Flex
       position="fixed"
       inset={0}
-      zIndex={70}
+      zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="rgba(15, 23, 42, 0.55)"
       backdropFilter="blur(4px)"
       p={4}
     >
@@ -246,585 +285,382 @@ export function ProfissionalFormModal({
         borderWidth="1px"
         borderColor="border.subtle"
         rounded="2xl"
-        shadow="2xl"
+        shadow="xl"
         w="full"
         maxW="3xl"
         overflow="hidden"
         direction="column"
-        maxH="92vh"
+        maxH="90vh"
       >
-        {/* CABEÇALHO */}
-        <Flex
-          px={6}
-          py={4}
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          justify="space-between"
-          align="center"
-          flexShrink={0}
-        >
-          <HStack gap={3.5}>
+        {/* Cabeçalho */}
+        <Flex px={6} py={4} borderBottomWidth="1px" borderColor="border.subtle" justify="space-between" align="center" flexShrink={0}>
+          <HStack gap={3}>
             <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              w={9}
+              h={9}
+              rounded="lg"
+              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
             >
-              <Icon icon="healthicons:doctor-outline-24px" width={24} height={24} />
+              <Icon icon="lucide:stethoscope" width={18} height={18} />
             </Flex>
             <Box>
-              <HStack gap={2}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {profissionalParaEditar ? 'Editar Profissional' : 'Novo Profissional'}
-                </Heading>
-                <Badge
-                  display={{ base: 'none', sm: 'inline-flex' }}
-                  px={2}
-                  py={0.5}
-                  rounded="md"
-                  fontSize="2xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  textTransform="none"
-                >
-                  {profissionalParaEditar ? `ID #${profissionalParaEditar.id}` : 'Corpo Clínico'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Preencha os dados profissionais, registro de conselho e especialidades de atuação
+              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                {profissionalParaEditar ? 'Editar Profissional' : 'Novo Profissional'}
+              </Heading>
+              <Text fontSize="xs" color="fg.muted">
+                Dados pessoais, registro em conselho e especialidades
               </Text>
             </Box>
           </HStack>
-          <IconButton
-            type="button"
-            aria-label="Fechar modal"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            color="fg.muted"
-            rounded="xl"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-          >
-            <Icon icon="lucide:x" width={20} height={20} />
+          <IconButton type="button" aria-label="Fechar" variant="ghost" size="sm" onClick={onClose} color="fg.muted">
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <Box p={6} overflowY="auto" flex={1}>
-          <Stack gap={6}>
-            {erro && (
-              <HStack
-                p={3.5}
-                bg={{ base: 'rose.50', _dark: 'rgba(76, 5, 25, 0.4)' }}
-                color={{ base: 'rose.700', _dark: 'rose.300' }}
-                borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                rounded="xl"
+        {/* Abas */}
+        <HStack gap={1} px={6} borderBottomWidth="1px" borderColor="border.subtle" bg="bg.subtle" flexShrink={0} overflowX="auto">
+          {abas.map((aba) => {
+            const ativa = abaAtiva === aba.id;
+            return (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={() => setAbaAtiva(aba.id)}
+                px={3}
+                py={2.5}
                 fontSize="xs"
-                fontWeight="semibold"
-                gap={2.5}
+                fontWeight={ativa ? 'semibold' : 'medium'}
+                color={ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
+                borderBottomWidth="2px"
+                borderColor={ativa ? 'brand.600' : 'transparent'}
+                bg="transparent"
+                cursor="pointer"
+                whiteSpace="nowrap"
               >
-                <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
-                </Box>
-                <Text as="span">{erro}</Text>
-              </HStack>
-            )}
+                {aba.label}
+              </chakra.button>
+            );
+          })}
+        </HStack>
 
-            <chakra.form id="profissional-form" onSubmit={handleSubmit}>
-              <Stack gap={6}>
-                {/* 1. INFORMAÇÕES PESSOAIS */}
-                <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+        {/* Corpo */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="profissional-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  p={3}
+                  bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
+                  color={{ base: 'red.700', _dark: 'red.300' }}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
+                  rounded="lg"
+                  fontSize="xs"
+                  gap={2}
                 >
-                  <Stack gap={4}>
-                    <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        align="center"
-                        justify="center"
-                      >
-                        <Icon icon="lucide:user" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text>{erro}</Text>
+                </HStack>
+              )}
+
+              {abaAtiva === 'pessoal' && (
+                <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      Nome completo *
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      placeholder="Ex.: Dr. Carlos Eduardo Mendes"
+                      value={formData.nome}
+                      onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                      required
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
+                    />
+                  </GridItem>
+
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      CPF *
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      placeholder="000.000.000-00"
+                      value={formData.cpf}
+                      onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
+                      required
+                      fontFamily="mono"
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
+                    />
+                  </Box>
+
+                  <Box>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      Telefone / Celular
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      placeholder="(00) 00000-0000"
+                      value={formData.telefone}
+                      onChange={(e) => setFormData({ ...formData, telefone: maskTelefone(e.target.value) })}
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
+                    />
+                  </Box>
+
+                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      E-mail {criarUsuario ? '*' : ''}
+                    </chakra.label>
+                    <Input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      required={criarUsuario}
+                      placeholder="profissional@clinica.com.br"
+                      textTransform="lowercase"
+                      h="40px"
+                      rounded="lg"
+                      borderColor="border.input"
+                      bg="bg.surface"
+                      fontSize="sm"
+                    />
+                  </GridItem>
+                </SimpleGrid>
+              )}
+
+              {abaAtiva === 'registro' && (
+                <Stack gap={4}>
+                  <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                    <Box>
+                      <Flex align="center" justify="space-between" mb={1.5}>
+                        <chakra.label fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                          Conselho de classe *
+                        </chakra.label>
+                        <Can permission="conselho:criar">
+                          <chakra.button
+                            type="button"
+                            onClick={() => setIsConselhoModalOpen(true)}
+                            fontSize="xs"
+                            fontWeight="semibold"
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            cursor="pointer"
+                            _hover={{ textDecoration: 'underline' }}
+                          >
+                            + Novo
+                          </chakra.button>
+                        </Can>
                       </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          1. Informações Pessoais e Contato
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          Dados básicos de identificação do profissional de saúde
-                        </Text>
-                      </Box>
-                    </HStack>
-
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                      <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <Text as="label" {...labelStyles}>
-                          Nome Completo <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:user" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="nome"
-                            placeholder="Ex.: Dr. Carlos Eduardo Mendes"
-                            value={formData.nome}
-                            onChange={handleChange}
-                            required
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          CPF <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:fingerprint" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="cpf"
-                            placeholder="000.000.000-00"
-                            value={formData.cpf}
-                            onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
-                            required
-                            fontFamily="mono"
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </Box>
-
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Telefone / Celular
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:phone" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="telefone"
-                            placeholder="(00) 00000-0000"
-                            value={formData.telefone}
-                            onChange={(e) =>
-                              setFormData({ ...formData, telefone: maskTelefone(e.target.value) })
-                            }
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </Box>
-
-                      <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <Text as="label" {...labelStyles}>
-                          E-mail {criarUsuario && <Text as="span" color="rose.500">*</Text>}
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:mail" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            required={criarUsuario}
-                            placeholder="profissional@clinica.com.br"
-                            textTransform="lowercase"
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-                    </SimpleGrid>
-                  </Stack>
-                </Box>
-
-                {/* 2. REGISTRO E CATEGORIA */}
-                <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Stack gap={4}>
-                    <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        align="center"
-                        justify="center"
+                      <Select.Root
+                        collection={conselhosCollection}
+                        value={[String(formData.conselho_id ?? '')]}
+                        onValueChange={(details) =>
+                          setFormData((prev) => ({ ...prev, conselho_id: details.value[0] ?? '' }))
+                        }
+                        positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                       >
-                        <Icon icon="lucide:award" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          2. Registro em Conselho e Categoria
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          Vínculo com conselho de classe (CRM, COREN, etc.) e nível de formação
-                        </Text>
-                      </Box>
-                    </HStack>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto">
+                              {conselhosCollection.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    </Box>
 
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                      <Box>
-                        <Flex align="center" justify="space-between" mb={1.5}>
-                          <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                            Conselho de Classe <Text as="span" color="rose.500">*</Text>
+                    <Box>
+                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        Nº do registro *
+                      </chakra.label>
+                      <Input
+                        type="text"
+                        placeholder="Ex.: 123456-SP"
+                        value={formData.registro_conselho}
+                        onChange={(e) => setFormData({ ...formData, registro_conselho: e.target.value })}
+                        required
+                        fontFamily="mono"
+                        h="40px"
+                        rounded="lg"
+                        borderColor="border.input"
+                        bg="bg.surface"
+                        fontSize="sm"
+                      />
+                    </Box>
+
+                    <Box>
+                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        Categoria profissional *
+                      </chakra.label>
+                      <Select.Root
+                        collection={tipoCollection}
+                        value={[String(formData.tipo_de_profissional ?? '')]}
+                        onValueChange={(details) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            tipo_de_profissional: (details.value[0] || TipoProfissional.NAO_MEDICO) as TipoProfissional,
+                          }))
+                        }
+                        positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                      >
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5}>
+                              {tipoCollection.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    </Box>
+
+                    <Box>
+                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        Nível de formação *
+                      </chakra.label>
+                      <Select.Root
+                        collection={nivelCollection}
+                        value={[String(formData.nivel_profissional ?? '')]}
+                        onValueChange={(details) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            nivel_profissional: (details.value[0] || NivelProfissional.SUPERIOR) as NivelProfissional,
+                          }))
+                        }
+                        positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                      >
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                            <Select.ValueText placeholder="Selecione..." truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5}>
+                              {nivelCollection.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    </Box>
+                  </SimpleGrid>
+
+                  {mostrarEspecialidades && (
+                    <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Flex align="center" justify="space-between" gap={2} mb={3} flexWrap="wrap">
+                        <HStack gap={2}>
+                          <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                            Especialidades
                           </Text>
-                          <Can permission="conselho:criar">
-                            <chakra.button
-                              type="button"
-                              onClick={() => setIsConselhoModalOpen(true)}
-                              display="inline-flex"
-                              alignItems="center"
-                              gap={1}
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
-                              _hover={{ textDecoration: 'underline' }}
-                              cursor="pointer"
-                            >
-                              <Icon icon="lucide:plus-circle" width={14} height={14} />
-                              Novo Conselho
-                            </chakra.button>
-                          </Can>
-                        </Flex>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:building-2" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...conselhos.map((c) => ({ value: String(c.id), label: `${c.sigla}- ${c.nome}` }))] });
-                            return (
-                              <Select.Root collection={_col1} value={[String((formData.conselho_id) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "conselho_id" }, currentTarget: { value: details.value[0] ?? '', name: "conselho_id" } } as never)} name="conselho_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder="Selecione..." truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col1.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
-                      </Box>
-
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Nº do Registro <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:hash" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="registro_conselho"
-                            placeholder="Ex.: 123456-SP"
-                            value={formData.registro_conselho}
-                            onChange={handleChange}
-                            required
-                            fontFamily="mono"
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </Box>
-
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Categoria Profissional <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:stethoscope" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col2 = createListCollection({ items: [{ value: String(TipoProfissional.MEDICO), label: "Médico" }, { value: String(TipoProfissional.NAO_MEDICO), label: "Não Médico" }] });
-                            return (
-                              <Select.Root collection={_col2} value={String((formData.tipo_de_profissional) ?? '') !== '' ? [String(formData.tipo_de_profissional)] : []} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "tipo_de_profissional" }, currentTarget: { value: details.value[0] ?? '', name: "tipo_de_profissional" } } as never)} name="tipo_de_profissional" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder='Selecione...' truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col2.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
-                      </Box>
-
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Nível de Formação <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:graduation-cap" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col3 = createListCollection({ items: [{ value: String(NivelProfissional.SUPERIOR), label: "Nível Superior" }, { value: String(NivelProfissional.TECNICO), label: "Nível Técnico" }] });
-                            return (
-                              <Select.Root collection={_col3} value={String((formData.nivel_profissional) ?? '') !== '' ? [String(formData.nivel_profissional)] : []} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "nivel_profissional" }, currentTarget: { value: details.value[0] ?? '', name: "nivel_profissional" } } as never)} name="nivel_profissional" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder='Selecione...' truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col3.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
-                      </Box>
-                    </SimpleGrid>
-                  </Stack>
-                </Box>
-
-                {/* 3. ESPECIALIDADES */}
-                {mostrarEspecialidades && (
-                  <Box
-                    p={5}
-                    rounded="2xl"
-                    bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                    borderWidth="1px"
-                    borderColor="border.subtle"
-                  >
-                    <Stack gap={4}>
-                      <Flex
-                        align="center"
-                        justify="space-between"
-                        pb={2}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                      >
-                        <HStack gap={2.5}>
-                          <Flex
-                            w={7}
-                            h={7}
-                            rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            align="center"
-                            justify="center"
-                          >
-                            <Icon icon="lucide:layers" width={16} height={16} />
-                          </Flex>
-                          <Box>
-                            <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                              3. Especialidades de Atuação
-                            </Heading>
-                            <Text fontSize="2xs" color="fg.muted">
-                              Selecione uma ou mais especialidades atendidas pelo profissional
-                            </Text>
-                          </Box>
+                          <Badge px={2} py={0.5} rounded="full" fontSize="xs" bg="bg.surface" color="fg.muted">
+                            {formData.especialidade_ids.length} selecionadas
+                          </Badge>
                         </HStack>
                         <Can permission="especialidade:criar">
                           <chakra.button
                             type="button"
                             onClick={() => setIsEspecialidadeModalOpen(true)}
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1}
                             fontSize="xs"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            _hover={{ textDecoration: 'underline' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             cursor="pointer"
+                            _hover={{ textDecoration: 'underline' }}
                           >
-                            <Icon icon="lucide:plus-circle" width={14} height={14} />
-                            Nova Especialidade
+                            + Nova especialidade
                           </chakra.button>
                         </Can>
                       </Flex>
 
-                      <Box
-                        p={3}
+                      <Input
+                        value={buscaEsp}
+                        onChange={(e) => setBuscaEsp(e.target.value)}
+                        placeholder="Filtrar especialidade..."
+                        h="34px"
+                        mb={2.5}
+                        rounded="lg"
                         bg="bg.surface"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        maxH="12rem"
-                        overflowY="auto"
-                      >
+                        borderColor="border.input"
+                        fontSize="xs"
+                      />
+
+                      <Box maxH="180px" overflowY="auto" pr={1}>
                         <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2}>
-                          {todasEspecialidades.map((esp) => {
+                          {especialidadesFiltradas.map((esp) => {
                             const checked = formData.especialidade_ids.includes(esp.id);
                             return (
                               <chakra.label
                                 key={esp.id}
                                 display="flex"
                                 alignItems="center"
-                                gap={2.5}
-                                p={2.5}
-                                rounded="xl"
+                                gap={2}
+                                p={2}
+                                rounded="lg"
                                 cursor="pointer"
                                 borderWidth="1px"
-                                transition="all 0.15s"
-                                bg={
-                                  checked
-                                    ? { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }
-                                    : 'transparent'
-                                }
-                                borderColor={
-                                  checked
-                                    ? { base: 'blue.200', _dark: 'blue.800' }
-                                    : 'transparent'
-                                }
-                                color={
-                                  checked
-                                    ? { base: 'blue.700', _dark: 'blue.300' }
-                                    : 'fg.secondary'
-                                }
-                                fontWeight={checked ? 'semibold' : 'normal'}
-                                _hover={
-                                  checked
-                                    ? undefined
-                                    : { bg: { base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' } }
-                                }
+                                bg={checked ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' } : 'bg.surface'}
+                                borderColor={checked ? 'brand.400' : 'border.subtle'}
                               >
-                                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(checked)} onCheckedChange={() => handleCheckboxChange(esp.id)}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                                <Text as="span" fontSize="xs" truncate>
+                                <Checkbox.Root
+                                  colorPalette="brand"
+                                  size="sm"
+                                  as="span"
+                                  checked={Boolean(checked)}
+                                  onCheckedChange={() => handleCheckboxChange(esp.id)}
+                                >
+                                  <Checkbox.HiddenInput />
+                                  <Checkbox.Control cursor="pointer" />
+                                </Checkbox.Root>
+                                <Text fontSize="xs" color="fg.primary" truncate>
                                   {esp.nome}
                                 </Text>
                               </chakra.label>
@@ -832,244 +668,143 @@ export function ProfissionalFormModal({
                           })}
                         </SimpleGrid>
                       </Box>
-                    </Stack>
-                  </Box>
-                )}
-
-                {/* 4. USUÁRIO DE ACESSO */}
-                {!profissionalParaEditar && (
-                  <Can permission="usuario:criar">
-                    <Box
-                      p={5}
-                      rounded="2xl"
-                      bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                    >
-                      <Stack gap={4}>
-                        <Flex align="center" justify="space-between" gap={3}>
-                          <HStack gap={2.5}>
-                            <Flex
-                              w={7}
-                              h={7}
-                              rounded="lg"
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
-                              align="center"
-                              justify="center"
-                            >
-                              <Icon icon="lucide:key-round" width={16} height={16} />
-                            </Flex>
-                            <Box>
-                              <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                                4. Credenciais de Acesso ao Sistema
-                              </Heading>
-                              <Text fontSize="2xs" color="fg.muted">
-                                Opcionalmente, crie uma conta de acesso imediato para este profissional
-                              </Text>
-                            </Box>
-                          </HStack>
-
-                          <chakra.label
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={2}
-                            cursor="pointer"
-                            flexShrink={0}
-                          >
-                            <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(criarUsuario)} onCheckedChange={(details) => setCriarUsuario(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                            <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                              Criar usuário
-                            </Text>
-                          </chakra.label>
-                        </Flex>
-
-                        {criarUsuario && (
-                          <Stack gap={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
-                            <HStack
-                              p={3}
-                              rounded="xl"
-                              bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                              borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
-                              fontSize="xs"
-                              color={{ base: 'blue.700', _dark: 'blue.300' }}
-                              gap={2}
-                            >
-                              <Box flexShrink={0} display="inline-flex">
-                                <Icon icon="lucide:info" width={16} height={16} />
-                              </Box>
-                              <Text as="span">
-                                O login será vinculado automaticamente ao nome, CPF e e-mail informados acima.
-                              </Text>
-                            </HStack>
-
-                            <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
-                              <Box>
-                                <Text as="label" {...labelStyles}>
-                                  Cargo / Perfil <Text as="span" color="rose.500">*</Text>
-                                </Text>
-                                <Box position="relative">
-                                  <Box
-                                    position="absolute"
-                                    left={3.5}
-                                    top="50%"
-                                    transform="translateY(-50%)"
-                                    pointerEvents="none"
-                                    color="fg.muted"
-                                    zIndex={1}
-                                    display="inline-flex"
-                                  >
-                                    <Icon icon="lucide:shield" width={16} height={16} />
-                                  </Box>
-                                  {(() => {
-                                    const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) }))] });
-                                    return (
-                                      <Select.Root collection={_col4} value={[String((roleUsuario) ?? '')]} onValueChange={(details) => setRoleUsuario((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                        <Select.HiddenSelect />
-                                        <Select.Control>
-                                          <Select.Trigger aria-required={criarUsuario ? 'true' : undefined} pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                            <Select.ValueText placeholder="Selecione..." truncate />
-                                          </Select.Trigger>
-                                          <Select.IndicatorGroup>
-                                            <Select.Indicator />
-                                          </Select.IndicatorGroup>
-                                        </Select.Control>
-                                        <Portal>
-                                          <Select.Positioner zIndex={2000}>
-                                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                              {_col4.items.map((item) => (
-                                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                                  <Select.ItemText>{item.label}</Select.ItemText>
-                                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                                </Select.Item>
-                                              ))}
-                                            </Select.Content>
-                                          </Select.Positioner>
-                                        </Portal>
-                                      </Select.Root>
-                                    );
-                                  })()}
-                                </Box>
-                              </Box>
-
-                              <Box>
-                                <Text as="label" {...labelStyles}>
-                                  Senha <Text as="span" color="rose.500">*</Text>
-                                </Text>
-                                <Box position="relative">
-                                  <Box
-                                    position="absolute"
-                                    left={3.5}
-                                    top="50%"
-                                    transform="translateY(-50%)"
-                                    pointerEvents="none"
-                                    color="fg.muted"
-                                    zIndex={1}
-                                    display="inline-flex"
-                                  >
-                                    <Icon icon="lucide:lock" width={16} height={16} />
-                                  </Box>
-                                  <Input
-                                    type="password"
-                                    value={senhaUsuario}
-                                    onChange={(e) => setSenhaUsuario(e.target.value)}
-                                    required={criarUsuario}
-                                    minLength={6}
-                                    placeholder="Mín. 6 caracteres"
-                                    {...inputStyles}
-                                  />
-                                </Box>
-                              </Box>
-
-                              <Box>
-                                <Text as="label" {...labelStyles}>
-                                  Confirmar Senha <Text as="span" color="rose.500">*</Text>
-                                </Text>
-                                <Box position="relative">
-                                  <Box
-                                    position="absolute"
-                                    left={3.5}
-                                    top="50%"
-                                    transform="translateY(-50%)"
-                                    pointerEvents="none"
-                                    color="fg.muted"
-                                    zIndex={1}
-                                    display="inline-flex"
-                                  >
-                                    <Icon icon="lucide:lock-keyhole" width={16} height={16} />
-                                  </Box>
-                                  <Input
-                                    type="password"
-                                    value={confirmarSenhaUsuario}
-                                    onChange={(e) => setConfirmarSenhaUsuario(e.target.value)}
-                                    required={criarUsuario}
-                                    minLength={6}
-                                    placeholder="Repita a senha"
-                                    {...inputStyles}
-                                  />
-                                </Box>
-                              </Box>
-                            </SimpleGrid>
-                          </Stack>
-                        )}
-                      </Stack>
                     </Box>
-                  </Can>
-                )}
-              </Stack>
-            </chakra.form>
-          </Stack>
+                  )}
+                </Stack>
+              )}
+
+              {abaAtiva === 'acesso' && !profissionalParaEditar && (
+                <Can permission="usuario:criar">
+                  <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                    <Flex align="center" justify="space-between" gap={3}>
+                      <Box>
+                        <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                          Criar usuário de acesso agora
+                        </Text>
+                        <Text fontSize="xs" color="fg.muted">
+                          O login usará automaticamente nome, CPF e e-mail informados na aba 1
+                        </Text>
+                      </Box>
+                      <chakra.label display="inline-flex" alignItems="center" gap={2} cursor="pointer">
+                        <Checkbox.Root
+                          colorPalette="brand"
+                          size="sm"
+                          as="span"
+                          checked={Boolean(criarUsuario)}
+                          onCheckedChange={(details) => setCriarUsuario(Boolean(details.checked))}
+                        >
+                          <Checkbox.HiddenInput />
+                          <Checkbox.Control cursor="pointer" />
+                        </Checkbox.Root>
+                        <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                          Criar
+                        </Text>
+                      </chakra.label>
+                    </Flex>
+
+                    {criarUsuario && (
+                      <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3} mt={4} pt={4} borderTopWidth="1px" borderColor="border.subtle">
+                        <Box>
+                          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                            Cargo / Perfil *
+                          </chakra.label>
+                          <Select.Root
+                            collection={rolesCollection}
+                            value={[String(roleUsuario ?? '')]}
+                            onValueChange={(details) => setRoleUsuario(details.value[0] ?? '')}
+                            positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                          >
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                                <Select.ValueText placeholder="Selecione..." truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="220px" overflowY="auto">
+                                  {rolesCollection.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        </Box>
+
+                        <Box>
+                          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                            Senha *
+                          </chakra.label>
+                          <Input
+                            type="password"
+                            value={senhaUsuario}
+                            onChange={(e) => setSenhaUsuario(e.target.value)}
+                            required={criarUsuario}
+                            minLength={6}
+                            placeholder="Mín. 6 caracteres"
+                            h="40px"
+                            rounded="lg"
+                            borderColor="border.input"
+                            bg="bg.surface"
+                            fontSize="sm"
+                          />
+                        </Box>
+
+                        <Box>
+                          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                            Confirmar senha *
+                          </chakra.label>
+                          <Input
+                            type="password"
+                            value={confirmarSenhaUsuario}
+                            onChange={(e) => setConfirmarSenhaUsuario(e.target.value)}
+                            required={criarUsuario}
+                            minLength={6}
+                            placeholder="Repita a senha"
+                            h="40px"
+                            rounded="lg"
+                            borderColor="border.input"
+                            bg="bg.surface"
+                            fontSize="sm"
+                          />
+                        </Box>
+                      </SimpleGrid>
+                    )}
+                  </Box>
+                </Can>
+              )}
+            </Stack>
+          </chakra.form>
         </Box>
 
-        {/* RODAPÉ */}
-        <Flex
-          px={6}
-          py={4}
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          align="center"
-          justify="flex-end"
-          gap={3}
-          flexShrink={0}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
+        {/* Rodapé */}
+        <Flex px={6} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" align="center" justify="flex-end" gap={2.5} flexShrink={0}>
+          <Button type="button" variant="outline" onClick={onClose} h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
             Cancelar
           </Button>
           <Button
             type="submit"
             form="profissional-form"
             disabled={loading}
-            px={6}
-            py={2.5}
-            h="auto"
-            bg="blue.600"
+            h="38px"
+            px={5}
+            bg="brand.600"
             color="white"
-            rounded="xl"
+            rounded="lg"
             fontWeight="semibold"
             fontSize="xs"
-            shadow="md"
-            _hover={{ bg: 'blue.700' }}
+            _hover={{ bg: 'brand.700' }}
+            gap={1.5}
           >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {profissionalParaEditar ? 'Salvar Alterações' : 'Cadastrar Profissional'}
+            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
+            {profissionalParaEditar ? 'Salvar alterações' : 'Cadastrar profissional'}
           </Button>
         </Flex>
       </Flex>
@@ -1079,7 +814,7 @@ export function ProfissionalFormModal({
         onClose={() => setIsConselhoModalOpen(false)}
         onSuccess={() => {}}
         simpleMode
-        zIndex={110}
+        zIndex={210}
         onCreated={(id) => {
           conselhoService.listar(0, 100).then((r) => {
             setConselhos(r.dados || []);
@@ -1093,7 +828,7 @@ export function ProfissionalFormModal({
         onClose={() => setIsEspecialidadeModalOpen(false)}
         onSuccess={() => {}}
         simpleMode
-        zIndex={110}
+        zIndex={210}
         onCreated={(id) => {
           especialidadeService.listar(0, 100).then((r) => {
             setTodasEspecialidades(r.dados || []);
