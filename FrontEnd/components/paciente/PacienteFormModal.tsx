@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent, useEffect } from 'react';
+import { useState, FormEvent, useEffect, useMemo } from 'react';
 import {
   Badge,
   Box,
@@ -12,13 +12,13 @@ import {
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
   Spinner,
   Stack,
   Text,
   chakra,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -36,6 +36,37 @@ interface PacienteFormModalProps {
   onSuccess: () => void;
   pacienteParaEditar?: Paciente | null;
   onPacienteCreated?: (paciente: Paciente) => void;
+}
+
+type AbaFormulario = 'identificacao' | 'perfil' | 'contato';
+
+const OPCOES_SEXO = [
+  { value: 'M', label: 'Masculino', icon: 'lucide:mars' },
+  { value: 'F', label: 'Feminino', icon: 'lucide:venus' },
+  { value: 'O', label: 'Outro', icon: 'lucide:user' },
+] as const;
+
+const OPCOES_RACA = ['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Sem Informação'];
+const OPCOES_RELIGIAO = [
+  'Católica',
+  'Evangélica',
+  'Espírita',
+  'Matriz Africana',
+  'Judaica',
+  'Islâmica',
+  'Sem Religião',
+  'Outra',
+];
+
+function calcularIdadeTexto(dataStr?: string): string | null {
+  if (!dataStr) return null;
+  const [ano, mes, dia] = dataStr.split('-').map(Number);
+  if (!ano || !mes || !dia || ano < 1900) return null;
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - ano;
+  const m = hoje.getMonth() + 1 - mes;
+  if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
+  return idade >= 0 && idade < 130 ? `${idade} anos` : null;
 }
 
 export function PacienteFormModal({
@@ -61,11 +92,23 @@ export function PacienteFormModal({
   };
 
   const [formData, setFormData] = useState<PacienteFormData>(estadoInicial);
+  const [abaAtiva, setAbaAtiva] = useState<AbaFormulario>('identificacao');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
 
+  const racaCollection = useMemo(
+    () => createListCollection({ items: OPCOES_RACA.map((c) => ({ value: c, label: c })) }),
+    [],
+  );
+
+  const religiaoCollection = useMemo(
+    () => createListCollection({ items: OPCOES_RELIGIAO.map((r) => ({ value: r, label: r })) }),
+    [],
+  );
+
   useEffect(() => {
     setErro('');
+    setAbaAtiva('identificacao');
     if (isOpen && pacienteParaEditar) {
       setFormData({
         nome: pacienteParaEditar.nome || '',
@@ -90,7 +133,29 @@ export function PacienteFormModal({
 
   if (!isOpen) return null;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const cpfDigitos = removerMascara(formData.cpf).length;
+  const idadePreview = calcularIdadeTexto(formData.data_nascimento);
+
+  const identificacaoCompleta =
+    formData.nome.trim().length >= 3 &&
+    cpfDigitos === 11 &&
+    Boolean(formData.data_nascimento) &&
+    Boolean(formData.sexo);
+
+  const perfilCompleto =
+    Boolean(formData.raca_cor) &&
+    Boolean(formData.religiao) &&
+    formData.nome_mae.trim().length >= 2;
+
+  const contatoPreenchido = Boolean(formData.telefone || formData.email || formData.endereco);
+
+  const abas: { id: AbaFormulario; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
+    { id: 'identificacao', numero: '1', titulo: 'Identificação', completo: identificacaoCompleta },
+    { id: 'perfil', numero: '2', titulo: 'Perfil & Filiação', completo: perfilCompleto },
+    { id: 'contato', numero: '3', titulo: 'Contato & Endereço', completo: contatoPreenchido, opcional: true },
+  ];
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     if (!name) return;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -98,11 +163,34 @@ export function PacienteFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (formData.nome.trim().length < 3) return setErro('Informe o nome completo do paciente (mínimo 3 caracteres).');
-    if (removerMascara(formData.cpf).length !== 11) return setErro('O CPF informado deve conter 11 dígitos válidos.');
-    if (!formData.sexo) return setErro('Selecione o sexo do paciente.');
-    if (!formData.raca_cor) return setErro('Selecione a raça/cor do paciente.');
-    if (!formData.religiao) return setErro('Selecione a religião do paciente.');
+    if (formData.nome.trim().length < 3) {
+      setAbaAtiva('identificacao');
+      return setErro('Informe o nome completo do paciente (mínimo 3 caracteres).');
+    }
+    if (removerMascara(formData.cpf).length !== 11) {
+      setAbaAtiva('identificacao');
+      return setErro('O CPF informado deve conter 11 dígitos válidos.');
+    }
+    if (!formData.data_nascimento) {
+      setAbaAtiva('identificacao');
+      return setErro('Informe a data de nascimento do paciente.');
+    }
+    if (!formData.sexo) {
+      setAbaAtiva('identificacao');
+      return setErro('Selecione o sexo do paciente.');
+    }
+    if (!formData.raca_cor) {
+      setAbaAtiva('perfil');
+      return setErro('Selecione a raça/cor do paciente.');
+    }
+    if (!formData.religiao) {
+      setAbaAtiva('perfil');
+      return setErro('Selecione a religião do paciente.');
+    }
+    if (formData.nome_mae.trim().length < 2) {
+      setAbaAtiva('perfil');
+      return setErro('Informe o nome completo da mãe.');
+    }
 
     setLoading(true);
     setErro('');
@@ -131,6 +219,7 @@ export function PacienteFormModal({
           onPacienteCreated(novoPaciente);
         }
         setFormData(estadoInicial);
+        setAbaAtiva('identificacao');
       }
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -141,26 +230,37 @@ export function PacienteFormModal({
   };
 
   const inputStyles = {
+    h: '42px',
     w: 'full',
     pl: 10,
     pr: 3.5,
-    py: 2.5,
     fontSize: 'sm',
     rounded: 'xl',
     borderWidth: '1px',
     borderColor: 'border.subtle',
-    bg: 'bg.surface',
+    bg: 'bg.subtle',
     color: 'fg.primary',
-    _focus: { borderColor: 'blue.500' },
   } as const;
 
   const labelStyles = {
     display: 'block',
     fontSize: 'xs',
-    fontWeight: 'semibold',
+    fontWeight: 'medium',
     color: 'fg.secondary',
     mb: 1.5,
   } as const;
+
+  const avancarAba = () => {
+    setErro('');
+    if (abaAtiva === 'identificacao') setAbaAtiva('perfil');
+    else if (abaAtiva === 'perfil') setAbaAtiva('contato');
+  };
+
+  const voltarAba = () => {
+    setErro('');
+    if (abaAtiva === 'contato') setAbaAtiva('perfil');
+    else if (abaAtiva === 'perfil') setAbaAtiva('identificacao');
+  };
 
   return (
     <Flex
@@ -169,7 +269,7 @@ export function PacienteFormModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(4px)"
       p={4}
     >
@@ -180,63 +280,51 @@ export function PacienteFormModal({
         rounded="2xl"
         shadow="2xl"
         w="full"
-        maxW="3xl"
+        maxW="2xl"
         overflow="hidden"
         direction="column"
-        maxH="92vh"
+        maxH="90vh"
       >
-        {/* CABEÇALHO DO MODAL */}
+        {/* CABEÇALHO MINIMALISTA */}
         <Flex
           px={6}
-          py={4}
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          pt={5}
+          pb={4}
           justify="space-between"
-          align="center"
+          align="flex-start"
           flexShrink={0}
         >
-          <HStack gap={3.5}>
+          <HStack gap={3} align="center">
             <Flex
-              w={11}
-              h={11}
+              w={10}
+              h={10}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon
                 icon={pacienteParaEditar ? 'lucide:user-pen' : 'lucide:user-plus'}
-                width={20}
-                height={20}
+                width={18}
+                height={18}
               />
             </Flex>
             <Box>
-              <HStack gap={2}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {pacienteParaEditar ? 'Editar Cadastro do Paciente' : 'Novo Cadastro de Paciente'}
-                </Heading>
-                <Badge
-                  display={{ base: 'none', sm: 'inline-flex' }}
-                  px={2}
-                  py={0.5}
-                  rounded="md"
-                  fontSize="2xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  textTransform="none"
-                >
-                  {pacienteParaEditar ? `ID #${pacienteParaEditar.id}` : 'Prontuário Geral'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Preencha os dados obrigatórios (<Text as="span" color="rose.500" fontWeight="bold">*</Text>) para manter o prontuário atualizado
+              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
+                {pacienteParaEditar ? 'Editar Paciente' : 'Novo Paciente'}
+              </Heading>
+              <Text fontSize="xs" color="fg.muted">
+                {pacienteParaEditar
+                  ? 'Atualize os dados cadastrais do prontuário'
+                  : 'Preencha as etapas abaixo para registrar o paciente'}
               </Text>
             </Box>
           </HStack>
+
           <IconButton
             type="button"
             aria-label="Fechar modal"
@@ -245,25 +333,89 @@ export function PacienteFormModal({
             onClick={onClose}
             color="fg.muted"
             rounded="xl"
+            cursor="pointer"
             _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
+        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
+        <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+          <SimpleGrid columns={3} gap={2}>
+            {abas.map((aba) => {
+              const ativa = abaAtiva === aba.id;
+              return (
+                <chakra.button
+                  key={aba.id}
+                  type="button"
+                  onClick={() => {
+                    setErro('');
+                    setAbaAtiva(aba.id);
+                  }}
+                  display="flex"
+                  alignItems="center"
+                  gap={2}
+                  px={3}
+                  py={2.5}
+                  rounded="xl"
+                  borderWidth="1px"
+                  borderColor={ativa ? 'brand.500' : 'border.subtle'}
+                  bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                  cursor="pointer"
+                  transition="all 0.15s ease"
+                  _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
+                >
+                  <Flex
+                    w={5}
+                    h={5}
+                    rounded="full"
+                    align="center"
+                    justify="center"
+                    fontSize="2xs"
+                    fontWeight="bold"
+                    flexShrink={0}
+                    bg={
+                      aba.completo
+                        ? 'emerald.500'
+                        : ativa
+                          ? 'brand.600'
+                          : 'bg.muted'
+                    }
+                    color={aba.completo || ativa ? 'white' : 'fg.muted'}
+                  >
+                    {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
+                  </Flex>
+                  <Box textAlign="left" minW={0}>
+                    <Text
+                      fontSize="xs"
+                      fontWeight={ativa ? 'semibold' : 'medium'}
+                      color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                      truncate
+                    >
+                      {aba.titulo}
+                    </Text>
+                  </Box>
+                </chakra.button>
+              );
+            })}
+          </SimpleGrid>
+        </Box>
+
         {/* CORPO DO FORMULÁRIO */}
-        <Box p={6} overflowY="auto" flex={1}>
-          <Stack gap={6}>
+        <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
+          <Stack gap={4}>
             {erro && (
               <HStack
+                role="alert"
                 p={3.5}
-                bg={{ base: 'rose.50', _dark: 'rgba(76, 5, 25, 0.4)' }}
+                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
                 color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
+                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
                 rounded="xl"
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="medium"
                 gap={2.5}
               >
                 <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
@@ -273,581 +425,429 @@ export function PacienteFormModal({
               </HStack>
             )}
 
-            <chakra.form id="paciente-form" onSubmit={handleSubmit}>
-              <Stack gap={6}>
-                {/* SEÇÃO 1: IDENTIFICAÇÃO BÁSICA */}
-                <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Stack gap={4}>
-                    <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        align="center"
-                        justify="center"
-                      >
-                        <Icon icon="lucide:id-card" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          1. Identificação Civil e Documentos
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          Dados principais para abertura de ficha e emissão de documentos médicos
-                        </Text>
+            <chakra.form id="paciente-form" onSubmit={handleSubmit} noValidate>
+              {/* ETAPA 1: IDENTIFICAÇÃO */}
+              {abaAtiva === 'identificacao' && (
+                <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
+                  <GridItem colSpan={{ base: 1, sm: 12 }}>
+                    <chakra.label htmlFor="pac-nome" {...labelStyles}>
+                      Nome completo <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:user" width={15} height={15} />
                       </Box>
-                    </HStack>
+                      <Input
+                        id="pac-nome"
+                        type="text"
+                        name="nome"
+                        placeholder="Ex.: Maria Aparecida dos Santos"
+                        value={formData.nome}
+                        onChange={handleChange}
+                        autoFocus
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-                    <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
-                      <GridItem colSpan={{ base: 1, sm: 12 }}>
-                        <Text as="label" {...labelStyles}>
-                          Nome Completo <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:user" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="nome"
-                            placeholder="Ex.: Maria Aparecida dos Santos"
-                            value={formData.nome}
-                            onChange={handleChange}
-                            required
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <Text as="label" {...labelStyles}>
-                          CPF <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:fingerprint" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="cpf"
-                            placeholder="000.000.000-00"
-                            value={formData.cpf}
-                            onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
-                            required
-                            fontFamily="mono"
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <Text as="label" {...labelStyles}>
-                          Data de Nascimento <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:calendar" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="date"
-                            name="data_nascimento"
-                            value={formData.data_nascimento}
-                            onChange={handleChange}
-                            required
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <Text as="label" {...labelStyles}>
-                          Cartão Nacional de Saúde (SUS)
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:credit-card" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="cartao_sus"
-                            placeholder="000 0000 0000 0000"
-                            value={formData.cartao_sus}
-                            onChange={(e) =>
-                              setFormData({ ...formData, cartao_sus: maskCartaoSUS(e.target.value) })
-                            }
-                            fontFamily="mono"
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <Text as="label" {...labelStyles}>
-                          Sexo Biológico / Identidade <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:venus-and-mars" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, { value: "M", label: "Masculino" }, { value: "F", label: "Feminino" }, { value: "O", label: "Outro" }] });
-                            return (
-                              <Select.Root collection={_col1} value={[String((formData.sexo) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "sexo" }, currentTarget: { value: details.value[0] ?? '', name: "sexo" } } as never)} name="sexo" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder="Selecione..." truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col1.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
-                      </GridItem>
-                    </Grid>
-                  </Stack>
-                </Box>
-
-                {/* SEÇÃO 2: DADOS COMPLEMENTARES E FILIAÇÃO */}
-                <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Stack gap={4}>
-                    <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        align="center"
-                        justify="center"
-                      >
-                        <Icon icon="lucide:users" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          2. Perfil Demográfico e Filiação
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          Informações exigidas no prontuário hospitalar e censo clínico
-                        </Text>
+                  <GridItem colSpan={{ base: 1, sm: 6 }}>
+                    <Flex align="center" justify="space-between" mb={1.5}>
+                      <chakra.label htmlFor="pac-cpf" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                        CPF <Text as="span" color="rose.500">*</Text>
+                      </chakra.label>
+                      {cpfDigitos > 0 && (
+                        <Badge
+                          size="xs"
+                          rounded="full"
+                          variant="subtle"
+                          colorPalette={cpfDigitos === 11 ? 'emerald' : 'amber'}
+                          fontSize="2xs"
+                        >
+                          {cpfDigitos === 11 ? '11 dígitos ✓' : `${cpfDigitos}/11`}
+                        </Badge>
+                      )}
+                    </Flex>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:fingerprint" width={15} height={15} />
                       </Box>
-                    </HStack>
+                      <Input
+                        id="pac-cpf"
+                        type="text"
+                        name="cpf"
+                        placeholder="000.000.000-00"
+                        value={formData.cpf}
+                        onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
+                        fontFamily="mono"
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Raça / Cor <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:globe" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Sem Informação'].map((c) => ({ value: String(c), label: String(c) }))] });
-                            return (
-                              <Select.Root collection={_col2} value={[String((formData.raca_cor) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "raca_cor" }, currentTarget: { value: details.value[0] ?? '', name: "raca_cor" } } as never)} name="raca_cor" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder="Selecione..." truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col2.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
+                  <GridItem colSpan={{ base: 1, sm: 6 }}>
+                    <Flex align="center" justify="space-between" mb={1.5}>
+                      <chakra.label htmlFor="pac-nascimento" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                        Data de nascimento <Text as="span" color="rose.500">*</Text>
+                      </chakra.label>
+                      {idadePreview && (
+                        <Badge size="xs" rounded="full" variant="subtle" colorPalette="brand" fontSize="2xs">
+                          {idadePreview}
+                        </Badge>
+                      )}
+                    </Flex>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:calendar" width={15} height={15} />
                       </Box>
+                      <Input
+                        id="pac-nascimento"
+                        type="date"
+                        name="data_nascimento"
+                        value={formData.data_nascimento}
+                        onChange={handleChange}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Religião <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
+                  <GridItem colSpan={{ base: 1, sm: 12 }}>
+                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
+                      Sexo biológico / identidade <Text as="span" color="rose.500">*</Text>
+                    </Text>
+                    <SimpleGrid columns={3} gap={2.5}>
+                      {OPCOES_SEXO.map((op) => {
+                        const selecionado = formData.sexo === op.value;
+                        return (
+                          <chakra.button
+                            key={op.value}
+                            type="button"
+                            aria-pressed={selecionado}
+                            onClick={() => setFormData((prev) => ({ ...prev, sexo: op.value }))}
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap={2}
+                            h="42px"
+                            rounded="xl"
+                            borderWidth="1px"
+                            borderColor={selecionado ? 'brand.500' : 'border.subtle'}
+                            bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                            color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                            fontSize="sm"
+                            fontWeight={selecionado ? 'semibold' : 'medium'}
+                            cursor="pointer"
+                            transition="all 0.15s ease"
+                            _hover={{ borderColor: selecionado ? 'brand.500' : 'border.strong' }}
                           >
-                            <Icon icon="lucide:heart-handshake" width={16} height={16} />
-                          </Box>
-                          {(() => {
-                            const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...[
-                                'Católica',
-                                'Evangélica',
-                                'Espírita',
-                                'Matriz Africana',
-                                'Judaica',
-                                'Islâmica',
-                                'Sem Religião',
-                                'Outra',
-                              ].map((r) => ({ value: String(r), label: String(r) }))] });
-                            return (
-                              <Select.Root collection={_col3} value={[String((formData.religiao) ?? '')]} onValueChange={(details) => (handleChange)({ target: { value: details.value[0] ?? '', name: "religiao" }, currentTarget: { value: details.value[0] ?? '', name: "religiao" } } as never)} name="religiao" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                                <Select.HiddenSelect />
-                                <Select.Control>
-                                  <Select.Trigger aria-required="true" pl={10} pr={8} rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
-                                    <Select.ValueText placeholder="Selecione..." truncate />
-                                  </Select.Trigger>
-                                  <Select.IndicatorGroup>
-                                    <Select.Indicator />
-                                  </Select.IndicatorGroup>
-                                </Select.Control>
-                                <Portal>
-                                  <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                      {_col3.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                          <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                        </Select.Item>
-                                      ))}
-                                    </Select.Content>
-                                  </Select.Positioner>
-                                </Portal>
-                              </Select.Root>
-                            );
-                          })()}
-                        </Box>
-                      </Box>
-
-                      <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <Text as="label" {...labelStyles}>
-                          Nome Completo da Mãe <Text as="span" color="rose.500">*</Text>
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:user-check" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="nome_mae"
-                            placeholder="Nome completo da filiação materna"
-                            value={formData.nome_mae}
-                            onChange={handleChange}
-                            required
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <Text as="label" {...labelStyles}>
-                          Nome Completo do Pai
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:user" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="nome_pai"
-                            placeholder="Nome completo da filiação paterna (opcional)"
-                            value={formData.nome_pai}
-                            onChange={handleChange}
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
+                            <Icon icon={op.icon} width={15} height={15} />
+                            {op.label}
+                          </chakra.button>
+                        );
+                      })}
                     </SimpleGrid>
-                  </Stack>
-                </Box>
+                  </GridItem>
 
-                {/* SEÇÃO 3: CONTATO E ENDEREÇO */}
-                <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Stack gap={4}>
-                    <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'emerald.100', _dark: 'emerald.950' }}
-                        color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-                        align="center"
-                        justify="center"
-                      >
-                        <Icon icon="lucide:map-pin" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          3. Contato e Localização
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          Meios de comunicação para avisos de exames, consultas e endereço residencial
-                        </Text>
+                  <GridItem colSpan={{ base: 1, sm: 12 }}>
+                    <chakra.label htmlFor="pac-sus" {...labelStyles}>
+                      Cartão Nacional de Saúde (SUS) <Text as="span" color="fg.muted" fontWeight="normal">(opcional)</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:credit-card" width={15} height={15} />
                       </Box>
-                    </HStack>
+                      <Input
+                        id="pac-sus"
+                        type="text"
+                        name="cartao_sus"
+                        placeholder="000 0000 0000 0000"
+                        value={formData.cartao_sus}
+                        onChange={(e) => setFormData({ ...formData, cartao_sus: maskCartaoSUS(e.target.value) })}
+                        fontFamily="mono"
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
+                </Grid>
+              )}
 
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          Telefone / WhatsApp
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:phone" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="telefone"
-                            placeholder="(00) 00000-0000"
-                            value={formData.telefone}
-                            onChange={(e) =>
-                              setFormData({ ...formData, telefone: maskTelefone(e.target.value) })
-                            }
-                            {...inputStyles}
-                          />
-                        </Box>
+              {/* ETAPA 2: PERFIL E FILIAÇÃO */}
+              {abaAtiva === 'perfil' && (
+                <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                  <Box>
+                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
+                      Raça / Cor <Text as="span" color="rose.500">*</Text>
+                    </Text>
+                    <Select.Root
+                      collection={racaCollection}
+                      value={formData.raca_cor ? [formData.raca_cor] : []}
+                      onValueChange={(details) => setFormData((prev) => ({ ...prev, raca_cor: details.value[0] ?? '' }))}
+                      positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger h="42px" px={3.5} rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" fontSize="sm">
+                          <Select.ValueText placeholder="Selecione..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                            {racaCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
+
+                  <Box>
+                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
+                      Religião <Text as="span" color="rose.500">*</Text>
+                    </Text>
+                    <Select.Root
+                      collection={religiaoCollection}
+                      value={formData.religiao ? [formData.religiao] : []}
+                      onValueChange={(details) => setFormData((prev) => ({ ...prev, religiao: details.value[0] ?? '' }))}
+                      positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger h="42px" px={3.5} rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" fontSize="sm">
+                          <Select.ValueText placeholder="Selecione..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                            {religiaoCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
+
+                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                    <chakra.label htmlFor="pac-mae" {...labelStyles}>
+                      Nome completo da mãe <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:user-check" width={15} height={15} />
                       </Box>
+                      <Input
+                        id="pac-mae"
+                        type="text"
+                        name="nome_mae"
+                        placeholder="Nome completo da filiação materna"
+                        value={formData.nome_mae}
+                        onChange={handleChange}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-                      <Box>
-                        <Text as="label" {...labelStyles}>
-                          E-mail
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:mail" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="email"
-                            name="email"
-                            placeholder="paciente@email.com"
-                            value={formData.email}
-                            onChange={handleChange}
-                            textTransform="lowercase"
-                            {...inputStyles}
-                          />
-                        </Box>
+                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                    <chakra.label htmlFor="pac-pai" {...labelStyles}>
+                      Nome completo do pai <Text as="span" color="fg.muted" fontWeight="normal">(opcional)</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:user" width={15} height={15} />
                       </Box>
+                      <Input
+                        id="pac-pai"
+                        type="text"
+                        name="nome_pai"
+                        placeholder="Nome completo da filiação paterna"
+                        value={formData.nome_pai}
+                        onChange={handleChange}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
+                </SimpleGrid>
+              )}
 
-                      <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <Text as="label" {...labelStyles}>
-                          Endereço Completo
-                        </Text>
-                        <Box position="relative">
-                          <Box
-                            position="absolute"
-                            left={3.5}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            pointerEvents="none"
-                            color="fg.muted"
-                            zIndex={1}
-                            display="inline-flex"
-                          >
-                            <Icon icon="lucide:home" width={16} height={16} />
-                          </Box>
-                          <Input
-                            type="text"
-                            name="endereco"
-                            placeholder="Rua, Número, Bairro, Cidade - UF, CEP"
-                            value={formData.endereco}
-                            onChange={handleChange}
-                            {...inputStyles}
-                          />
-                        </Box>
-                      </GridItem>
-                    </SimpleGrid>
-                  </Stack>
-                </Box>
-              </Stack>
+              {/* ETAPA 3: CONTATO E ENDEREÇO */}
+              {abaAtiva === 'contato' && (
+                <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                  <Box>
+                    <chakra.label htmlFor="pac-telefone" {...labelStyles}>
+                      Telefone / WhatsApp
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:phone" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="pac-telefone"
+                        type="text"
+                        name="telefone"
+                        placeholder="(00) 00000-0000"
+                        value={formData.telefone}
+                        onChange={(e) => setFormData({ ...formData, telefone: maskTelefone(e.target.value) })}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Box>
+                    <chakra.label htmlFor="pac-email" {...labelStyles}>
+                      E-mail
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:mail" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="pac-email"
+                        type="email"
+                        name="email"
+                        placeholder="paciente@email.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                        textTransform="lowercase"
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </Box>
+
+                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                    <chakra.label htmlFor="pac-endereco" {...labelStyles}>
+                      Endereço completo
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:map-pin" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="pac-endereco"
+                        type="text"
+                        name="endereco"
+                        placeholder="Rua, Número, Bairro, Cidade - UF, CEP"
+                        value={formData.endereco}
+                        onChange={handleChange}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
+                </SimpleGrid>
+              )}
             </chakra.form>
           </Stack>
         </Box>
 
-        {/* RODAPÉ DO MODAL */}
+        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
         <Flex
           px={6}
           py={4}
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.subtle"
           borderTopWidth="1px"
           borderColor="border.subtle"
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="paciente-form"
-            disabled={loading}
-            px={6}
-            py={2.5}
-            h="auto"
-            bg="blue.600"
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="md"
-            _hover={{ bg: 'blue.700' }}
-          >
-            {loading ? (
-              <Spinner size="xs" color="white" />
+          <HStack gap={2}>
+            {abaAtiva !== 'identificacao' ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                h="38px"
+                px={3.5}
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={voltarAba}
+              >
+                <Icon icon="lucide:arrow-left" width={14} height={14} />
+                Anterior
+              </Button>
             ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                h="38px"
+                px={3.5}
+                rounded="xl"
+                color="fg.muted"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={onClose}
+              >
+                Cancelar
+              </Button>
             )}
-            {pacienteParaEditar ? 'Salvar Alterações' : 'Cadastrar Paciente'}
-          </Button>
+          </HStack>
+
+          <HStack gap={2}>
+            {abaAtiva !== 'contato' && (
+              <Button
+                type="button"
+                variant="subtle"
+                colorPalette="brand"
+                size="sm"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={avancarAba}
+              >
+                Próximo
+                <Icon icon="lucide:arrow-right" width={14} height={14} />
+              </Button>
+            )}
+
+            <Button
+              type="submit"
+              form="paciente-form"
+              disabled={loading}
+              size="sm"
+              h="38px"
+              px={5}
+              rounded="xl"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              fontWeight="semibold"
+              fontSize="xs"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+            >
+              {loading ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={15} height={15} />
+              )}
+              {pacienteParaEditar ? 'Salvar Alterações' : 'Cadastrar Paciente'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

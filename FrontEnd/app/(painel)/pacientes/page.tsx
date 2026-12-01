@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Badge,
@@ -11,6 +11,8 @@ import {
   HStack,
   IconButton,
   Input,
+  SimpleGrid,
+  Stack,
   Table,
   Text,
   VStack,
@@ -31,6 +33,10 @@ import { LaudoAihModal } from '@/components/atendimento/LaudoAihModal';
 import { maskCPF, maskTelefone, maskCartaoSUS } from '@/utils/masks';
 import { usePacientes } from './usePacientes';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import type { Paciente } from '@/types/assistencial/paciente';
+
+type FiltroRapido = 'TODOS' | 'INTERNADOS' | 'COM_SUS' | 'PENDENTES';
+type ModoVisualizacao = 'tabela' | 'cards';
 
 export default function PacientesPage() {
   const router = useRouter();
@@ -66,10 +72,13 @@ export default function PacientesPage() {
   } = usePacientes();
 
   const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [pacienteHistorico, setPacienteHistorico] = useState<any | null>(null);
-  const [pacienteSolicitarInternacao, setPacienteSolicitarInternacao] = useState<any | null>(null);
+  const [pacienteHistorico, setPacienteHistorico] = useState<Paciente | null>(null);
+  const [pacienteSolicitarInternacao, setPacienteSolicitarInternacao] = useState<Paciente | null>(null);
+  const [pacienteSelecionado, setPacienteSelecionado] = useState<Paciente | null>(null);
+  const [filtroRapido, setFiltroRapido] = useState<FiltroRapido>('TODOS');
+  const [modoVisualizacao, setModoVisualizacao] = useState<ModoVisualizacao>('tabela');
 
-  const formatarData = (dataStr: string) => {
+  const formatarData = (dataStr?: string) => {
     if (!dataStr) return '-';
     const [ano, mes, dia] = dataStr.split('T')[0].split('-');
     return `${dia}/${mes}/${ano}`;
@@ -95,7 +104,8 @@ export default function PacientesPage() {
     return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
   };
 
-  const copiarCPF = (id: number, cpf: string) => {
+  const copiarCPF = (id: number, cpf: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!cpf) return;
     navigator.clipboard.writeText(maskCPF(cpf));
     setCopiedId(id);
@@ -105,9 +115,71 @@ export default function PacientesPage() {
 
   const limparBusca = () => {
     setBuscaInput('');
+    setFiltroRapido('TODOS');
     setPaginaAtual(1);
     carregarPacientes('', 1);
   };
+
+  const resumoPagina = useMemo(() => {
+    const internados = pacientes.filter((p) => p.esta_internado).length;
+    const comSus = pacientes.filter((p) => Boolean(p.cartao_sus)).length;
+    const pendentes = pacientes.filter((p) => !p.telefone || !p.cartao_sus).length;
+    return { internados, comSus, pendentes };
+  }, [pacientes]);
+
+  const pacientesVisiveis = useMemo(() => {
+    if (filtroRapido === 'INTERNADOS') return pacientes.filter((p) => p.esta_internado);
+    if (filtroRapido === 'COM_SUS') return pacientes.filter((p) => Boolean(p.cartao_sus));
+    if (filtroRapido === 'PENDENTES') return pacientes.filter((p) => !p.telefone || !p.cartao_sus);
+    return pacientes;
+  }, [pacientes, filtroRapido]);
+
+  const pacienteAtivo = useMemo(() => {
+    if (!pacienteSelecionado) return null;
+    return pacientes.find((p) => p.id === pacienteSelecionado.id) ?? pacienteSelecionado;
+  }, [pacientes, pacienteSelecionado]);
+
+  const kpiCards: {
+    id: FiltroRapido;
+    label: string;
+    valor: number;
+    subtitulo: string;
+    icone: string;
+    cor: string;
+  }[] = [
+    {
+      id: 'TODOS',
+      label: 'Total cadastrados',
+      valor: totalRegistros,
+      subtitulo: 'Base ativa da unidade',
+      icone: 'lucide:users',
+      cor: 'brand',
+    },
+    {
+      id: 'INTERNADOS',
+      label: 'Internados (página)',
+      valor: resumoPagina.internados,
+      subtitulo: 'Em acompanhamento hospitalar',
+      icone: 'lucide:bed-double',
+      cor: 'indigo',
+    },
+    {
+      id: 'COM_SUS',
+      label: 'Com Cartão SUS',
+      valor: resumoPagina.comSus,
+      subtitulo: 'CNS validado no cadastro',
+      icone: 'lucide:credit-card',
+      cor: 'emerald',
+    },
+    {
+      id: 'PENDENTES',
+      label: 'Dados pendentes',
+      valor: resumoPagina.pendentes,
+      subtitulo: 'Sem telefone ou Cartão SUS',
+      icone: 'lucide:alert-circle',
+      cor: 'amber',
+    },
+  ];
 
   return (
     <ProtectedRoute permission="paciente:pagina">
@@ -118,410 +190,686 @@ export default function PacientesPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* TOP HEADER & ACTION BAR CARD */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* CABEÇALHO LIMPO + AÇÕES PRINCIPAIS */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ base: 'stretch', lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* TÍTULO E INDICADOR */}
-            <Flex align={{ base: 'flex-start', sm: 'center' }} gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:users-round" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex wrap="wrap" align="center" gap={2.5}>
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Pacientes
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      textTransform="none"
-                    >
-                      <Box
-                        w={1.5}
-                        h={1.5}
-                        rounded="full"
-                        bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'cadastro' : 'cadastros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerencie prontuários, dados cadastrais e pacotes de atendimento dos pacientes
-                </Text>
-              </Box>
-            </Flex>
-
-            {/* BOTÕES DE AÇÃO */}
-            <Flex wrap="wrap" align="center" gap={2.5}>
-              <Can permission="pacote_paciente:criar">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setIsVendaPacoteModal(true)}
-                  px={3.5}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.35)' }}
-                  color={{ base: 'emerald.700', _dark: 'emerald.300' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' }}
-                  _hover={{
-                    bg: { base: 'emerald.100', _dark: 'rgba(2, 44, 34, 0.55)' },
-                  }}
-                >
-                  <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
-                    <Icon icon="lucide:badge-dollar-sign" width={16} height={16} />
-                  </Box>
-                  Vender Pacote
-                </Button>
-              </Can>
-
-              <Can permission="pacote_paciente:ler">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setIsPacotePacienteModalOpen(true)}
-                  px={3.5}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.7)' }}
-                  color="fg.primary"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                  _hover={{
-                    bg: { base: 'slate.100', _dark: 'slate.800' },
-                  }}
-                >
-                  <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-                    <Icon icon="lucide:layers" width={16} height={16} />
-                  </Box>
-                  Pacotes Ativos
-                </Button>
-              </Can>
-
-              <Can permission="paciente:criar">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    setPacienteEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg="blue.600"
-                  color="white"
-                  shadow="md"
-                  _hover={{ bg: 'blue.700' }}
-                  ml={{ base: 'auto', sm: 0 }}
-                >
-                  <Icon icon="lucide:user-plus" width={16} height={16} />
-                  Novo Paciente
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
-
-          {/* BARRA DE BUSCA E ATUALIZAÇÃO */}
-          <Flex
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-            gap={3}
-          >
-            <chakra.form
-              onSubmit={handleBusca}
-              display="flex"
-              alignItems="center"
-              gap={2}
-              flex={1}
-              maxW="xl"
+          <HStack gap={3} align="center">
+            <Flex
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Box position="relative" flex={1}>
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                  display="inline-flex"
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Pesquisar por nome, CPF ou número de prontuário..."
-                  value={buscaInput}
-                  onChange={(e) => setBuscaInput(e.target.value)}
-                  pl={10}
-                  pr={9}
-                  py={2}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                  fontSize="sm"
-                  color="fg.primary"
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                  }}
-                />
-                {buscaInput && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar busca"
-                    title="Limpar busca"
-                    variant="ghost"
-                    size="xs"
-                    onClick={limparBusca}
-                    position="absolute"
-                    right={1.5}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="fg.muted"
-                    _hover={{ color: 'fg.primary' }}
+              <Icon icon="lucide:users-round" width={20} height={20} />
+            </Flex>
+            <Box>
+              <HStack gap={2.5} align="center">
+                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
+                  Pacientes
+                </Heading>
+                {!loading && (
+                  <Badge
+                    rounded="full"
+                    px={2.5}
+                    py={0.5}
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    variant="subtle"
+                    colorPalette="brand"
+                    textTransform="none"
                   >
-                    <Icon icon="lucide:x" width={14} height={14} />
-                  </IconButton>
+                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                  </Badge>
                 )}
-              </Box>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Diretório clínico, prontuários, histórico de saúde e pacotes assistenciais
+              </Text>
+            </Box>
+          </HStack>
+
+          <HStack gap={2} flexWrap="wrap" justify={{ base: 'flex-start', lg: 'flex-end' }}>
+            <Can permission="pacote_paciente:ler">
               <Button
-                type="submit"
+                type="button"
                 size="sm"
-                px={4}
-                py={2}
-                h="auto"
+                variant="outline"
+                h="38px"
+                px={3.5}
                 rounded="xl"
                 fontSize="xs"
                 fontWeight="semibold"
-                bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                color="white"
-                _hover={{ bg: { base: 'slate.800', _dark: 'slate.700' } }}
-                flexShrink={0}
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => setIsPacotePacienteModalOpen(true)}
               >
-                Buscar
+                <Icon icon="lucide:layers" width={15} height={15} />
+                Pacotes Ativos
               </Button>
-            </chakra.form>
+            </Can>
 
-            <Flex
-              align="center"
-              justify={{ base: 'space-between', sm: 'flex-end' }}
-              gap={2}
-              fontSize="xs"
-              color="fg.muted"
-            >
-              <HStack gap={1.5} display={{ base: 'none', md: 'inline-flex' }}>
-                <Box color="emerald.500" display="inline-flex">
-                  <Icon icon="lucide:shield-check" width={14} height={14} />
-                </Box>
-                <Text>Dados protegidos por LGPD</Text>
-              </HStack>
+            <Can permission="pacote_paciente:criar">
               <Button
                 type="button"
-                variant="outline"
                 size="sm"
-                onClick={() => carregarPacientes(buscaInput, paginaAtual)}
-                disabled={loading}
-                title="Atualizar lista"
-                px={3}
-                py={1.5}
-                h="auto"
+                variant="subtle"
+                colorPalette="emerald"
+                h="38px"
+                px={3.5}
                 rounded="xl"
-                borderColor="border.subtle"
-                color="fg.secondary"
                 fontSize="xs"
-                fontWeight="medium"
-                _hover={{ bg: 'bg.subtle' }}
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={() => setIsVendaPacoteModal(true)}
               >
-                <Box
-                  display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
-                  animation={loading ? 'spin 1s linear infinite' : undefined}
-                >
-                  <Icon icon="lucide:refresh-cw" width={14} height={14} />
-                </Box>
-                <Text as="span">Atualizar</Text>
+                <Icon icon="lucide:badge-dollar-sign" width={15} height={15} />
+                Vender Pacote
               </Button>
-            </Flex>
-          </Flex>
-        </Box>
+            </Can>
 
-        {/* CARD PRINCIPAL DA TABELA */}
-        <Flex
-          flex={1}
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <Box p={4}>
-                <TableSkeleton rows={8} cols={6} />
-              </Box>
-            ) : erro ? (
-              <VStack h="full" align="center" justify="center" p={8} textAlign="center" gap={0}>
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-                  align="center"
-                  justify="center"
-                  color={{ base: 'red.600', _dark: 'red.400' }}
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
+            <Can permission="paciente:criar">
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setPacienteEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:user-plus" width={15} height={15} />
+                Novo Paciente
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* FAIXA DE TELEMETRIA / FILTROS RÁPIDOS INTERATIVOS */}
+        <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} flexShrink={0}>
+          {kpiCards.map((card) => {
+            const ativo = filtroRapido === card.id;
+            return (
+              <chakra.button
+                key={card.id}
+                type="button"
+                onClick={() => setFiltroRapido(card.id)}
+                aria-pressed={ativo}
+                textAlign="left"
+                bg="bg.surface"
+                borderWidth="1px"
+                borderColor={ativo ? { base: 'brand.500', _dark: 'brand.400' } : 'border.subtle'}
+                boxShadow={
+                  ativo
+                    ? '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)'
+                    : 'xs'
+                }
+                rounded="2xl"
+                px={4}
+                py={3}
+                cursor="pointer"
+                transition="border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease"
+                _hover={{ borderColor: ativo ? 'brand.500' : 'border.strong', bg: 'bg.surface' }}
+              >
+                <Flex align="center" justify="space-between" gap={2}>
+                  <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
+                    {card.label}
+                  </Text>
+                  <Flex
+                    w={7}
+                    h={7}
+                    rounded="lg"
+                    align="center"
+                    justify="center"
+                    bg={{ base: `${card.cor}.50`, _dark: `${card.cor}.950/60` }}
+                    color={{ base: `${card.cor}.600`, _dark: `${card.cor}.400` }}
+                    flexShrink={0}
+                  >
+                    <Icon icon={card.icone} width={14} height={14} />
+                  </Flex>
                 </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  Erro ao carregar pacientes
+                <Text fontSize="2xl" fontWeight="bold" color="fg.primary" lineHeight={1.2} mt={1.5}>
+                  {loading ? '—' : card.valor}
                 </Text>
-                <Text fontSize="xs" color={{ base: 'red.600', _dark: 'red.400' }} mt={1} maxW="md">
-                  {erro}
+                <Text fontSize="2xs" color="fg.muted" mt={0.5} truncate>
+                  {card.subtitulo}
                 </Text>
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
+
+        {/* WORKSPACE PRINCIPAL: LISTA/CARDS + PAINEL LATERAL DE FICHA RÁPIDA */}
+        <Flex flex={1} minH={0} gap={4}>
+          {/* ÁREA DE DADOS */}
+          <Flex
+            flex={1}
+            direction="column"
+            minH={0}
+            minW={0}
+            bg="bg.surface"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            rounded="2xl"
+            shadow="xs"
+            overflow="hidden"
+          >
+            {/* TOOLBAR DE BUSCA E VISUALIZAÇÃO */}
+            <Flex
+              px={{ base: 4, sm: 5 }}
+              py={3.5}
+              borderBottomWidth="1px"
+              borderColor="border.subtle"
+              direction={{ base: 'column', md: 'row' }}
+              align={{ base: 'stretch', md: 'center' }}
+              justify="space-between"
+              gap={3}
+              flexShrink={0}
+            >
+              <chakra.form
+                onSubmit={handleBusca}
+                display="flex"
+                alignItems="center"
+                gap={2}
+                flex={1}
+                maxW="lg"
+              >
+                <Box position="relative" flex={1}>
+                  <Box
+                    position="absolute"
+                    left={3.5}
+                    top="50%"
+                    transform="translateY(-50%)"
+                    pointerEvents="none"
+                    color="fg.muted"
+                    zIndex={1}
+                    display="inline-flex"
+                  >
+                    <Icon icon="lucide:search" width={15} height={15} />
+                  </Box>
+                  <Input
+                    type="text"
+                    aria-label="Pesquisar paciente"
+                    placeholder="Pesquisar por nome, CPF ou prontuário..."
+                    value={buscaInput}
+                    onChange={(e) => setBuscaInput(e.target.value)}
+                    h="38px"
+                    pl={10}
+                    pr={9}
+                    rounded="xl"
+                    bg="bg.subtle"
+                    borderColor="border.subtle"
+                    fontSize="sm"
+                    color="fg.primary"
+                  />
+                  {buscaInput && (
+                    <IconButton
+                      type="button"
+                      aria-label="Limpar busca"
+                      variant="ghost"
+                      size="xs"
+                      onClick={limparBusca}
+                      position="absolute"
+                      right={1.5}
+                      top="50%"
+                      transform="translateY(-50%)"
+                      color="fg.muted"
+                      cursor="pointer"
+                      _hover={{ color: 'fg.primary' }}
+                    >
+                      <Icon icon="lucide:x" width={14} height={14} />
+                    </IconButton>
+                  )}
+                </Box>
                 <Button
-                  type="button"
+                  type="submit"
                   size="sm"
-                  onClick={() => carregarPacientes(buscaInput, paginaAtual)}
-                  mt={4}
+                  h="38px"
                   px={4}
-                  py={2}
                   rounded="xl"
                   fontSize="xs"
                   fontWeight="semibold"
-                  bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                  color="white"
-                  _hover={{ opacity: 0.9 }}
+                  variant="subtle"
+                  colorPalette="brand"
+                  cursor="pointer"
+                  flexShrink={0}
                 >
-                  Tentar novamente
+                  Buscar
                 </Button>
-              </VStack>
-            ) : pacientes.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum paciente encontrado"
-                  description={
-                    buscaInput
-                      ? `Não encontramos resultados para "${buscaInput}". Tente outro termo ou limpe o filtro.`
-                      : 'Ainda não existem pacientes cadastrados no sistema.'
-                  }
-                  icon={<Icon icon="lucide:users" width={28} height={28} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" interactive whiteSpace="nowrap">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
+              </chakra.form>
+
+              <HStack gap={2} justify="flex-end">
+                {filtroRapido !== 'TODOS' && (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    color="fg.muted"
+                    rounded="lg"
+                    cursor="pointer"
+                    onClick={() => setFiltroRapido('TODOS')}
+                  >
+                    <Icon icon="lucide:x" width={13} height={13} />
+                    Limpar filtro
+                  </Button>
+                )}
+
+                {/* Alternador Tabela / Cards */}
+                <HStack
+                  gap={0.5}
+                  p={0.5}
+                  bg="bg.subtle"
+                  rounded="xl"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
                 >
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Paciente
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={36}>
-                      Prontuário
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={44}>
-                      CPF
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={44}>
-                      Nascimento / Idade
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={44}>
-                      Contato
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32} textAlign="right">
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body fontSize="sm">
-                  {pacientes.map((paciente) => {
+                  <IconButton
+                    type="button"
+                    size="xs"
+                    aria-label="Visualização em tabela"
+                    title="Tabela"
+                    variant="ghost"
+                    rounded="lg"
+                    cursor="pointer"
+                    bg={modoVisualizacao === 'tabela' ? 'bg.surface' : 'transparent'}
+                    color={modoVisualizacao === 'tabela' ? 'brand.600' : 'fg.muted'}
+                    shadow={modoVisualizacao === 'tabela' ? 'xs' : 'none'}
+                    onClick={() => setModoVisualizacao('tabela')}
+                  >
+                    <Icon icon="lucide:table-2" width={15} height={15} />
+                  </IconButton>
+                  <IconButton
+                    type="button"
+                    size="xs"
+                    aria-label="Visualização em cards"
+                    title="Cards"
+                    variant="ghost"
+                    rounded="lg"
+                    cursor="pointer"
+                    bg={modoVisualizacao === 'cards' ? 'bg.surface' : 'transparent'}
+                    color={modoVisualizacao === 'cards' ? 'brand.600' : 'fg.muted'}
+                    shadow={modoVisualizacao === 'cards' ? 'xs' : 'none'}
+                    onClick={() => setModoVisualizacao('cards')}
+                  >
+                    <Icon icon="lucide:layout-grid" width={15} height={15} />
+                  </IconButton>
+                </HStack>
+
+                <IconButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  h="36px"
+                  w="36px"
+                  rounded="xl"
+                  borderColor="border.subtle"
+                  color="fg.secondary"
+                  aria-label="Atualizar lista"
+                  title="Atualizar lista"
+                  disabled={loading}
+                  cursor="pointer"
+                  onClick={() => carregarPacientes(buscaInput, paginaAtual)}
+                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                >
+                  <Box
+                    display="inline-flex"
+                    animation={loading ? 'spin 1s linear infinite' : undefined}
+                  >
+                    <Icon icon="lucide:refresh-cw" width={15} height={15} />
+                  </Box>
+                </IconButton>
+              </HStack>
+            </Flex>
+
+            {/* CONTEÚDO (TABELA OU CARDS) */}
+            <Box flex={1} overflowX="auto" overflowY="auto" w="full" className="custom-scrollbar">
+              {loading ? (
+                <Box p={4}>
+                  <TableSkeleton rows={8} cols={5} />
+                </Box>
+              ) : erro ? (
+                <VStack h="full" align="center" justify="center" p={8} textAlign="center" gap={2}>
+                  <Flex
+                    w={12}
+                    h={12}
+                    rounded="2xl"
+                    bg={{ base: 'rose.50', _dark: 'rose.950/50' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                    align="center"
+                    justify="center"
+                    color={{ base: 'rose.600', _dark: 'rose.400' }}
+                  >
+                    <Icon icon="lucide:alert-triangle" width={22} height={22} />
+                  </Flex>
+                  <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                    Erro ao carregar pacientes
+                  </Text>
+                  <Text fontSize="xs" color="fg.muted" maxW="md">
+                    {erro}
+                  </Text>
+                  <Button
+                    type="button"
+                    size="sm"
+                    mt={2}
+                    rounded="xl"
+                    colorPalette="brand"
+                    cursor="pointer"
+                    onClick={() => carregarPacientes(buscaInput, paginaAtual)}
+                  >
+                    Tentar novamente
+                  </Button>
+                </VStack>
+              ) : pacientesVisiveis.length === 0 ? (
+                <Flex h="full" align="center" justify="center" p={6}>
+                  <EmptyState
+                    title="Nenhum paciente encontrado"
+                    description={
+                      buscaInput
+                        ? `Não encontramos resultados para "${buscaInput}".`
+                        : filtroRapido !== 'TODOS'
+                          ? 'Nenhum paciente desta página corresponde ao filtro rápido selecionado.'
+                          : 'Ainda não existem pacientes cadastrados no sistema.'
+                    }
+                    icon={<Icon icon="lucide:users" width={28} height={28} />}
+                  />
+                </Flex>
+              ) : modoVisualizacao === 'tabela' ? (
+                <Table.Root size="sm" interactive whiteSpace="nowrap">
+                  <Table.Header
+                    position="sticky"
+                    top={0}
+                    bg="bg.subtle"
+                    zIndex={10}
+                  >
+                    <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
+                      <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                        Paciente
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                        Prontuário
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                        CPF
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                        Idade / Nasc.
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                        Contato
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        Ações
+                      </Table.ColumnHeader>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body fontSize="sm">
+                    {pacientesVisiveis.map((paciente) => {
+                      const idade = calcularIdade(paciente.data_nascimento);
+                      const selecionado = pacienteAtivo?.id === paciente.id;
+                      return (
+                        <Table.Row
+                          key={paciente.id}
+                          onClick={() => setPacienteSelecionado(selecionado ? null : paciente)}
+                          cursor="pointer"
+                          borderBottomWidth="1px"
+                          borderColor="table.rowBorder"
+                          bg={selecionado ? { base: 'brand.50/70', _dark: 'brand.950/35' } : 'transparent'}
+                          _hover={{
+                            bg: selecionado
+                              ? { base: 'brand.50', _dark: 'brand.950/45' }
+                              : 'bg.subtle',
+                          }}
+                          transition="background-color 0.15s ease"
+                        >
+                          {/* PACIENTE */}
+                          <Table.Cell px={5} py={3.5}>
+                            <HStack gap={3}>
+                              <Flex
+                                w={9}
+                                h={9}
+                                rounded="xl"
+                                bg={
+                                  paciente.esta_internado
+                                    ? { base: 'indigo.50', _dark: 'indigo.950/60' }
+                                    : { base: 'brand.50', _dark: 'brand.950/60' }
+                                }
+                                color={
+                                  paciente.esta_internado
+                                    ? { base: 'indigo.600', _dark: 'indigo.300' }
+                                    : { base: 'brand.600', _dark: 'brand.300' }
+                                }
+                                align="center"
+                                justify="center"
+                                fontWeight="bold"
+                                fontSize="xs"
+                                flexShrink={0}
+                              >
+                                {obterIniciais(paciente.nome)}
+                              </Flex>
+                              <Box minW={0}>
+                                <HStack gap={2} align="center">
+                                  <Text fontWeight="semibold" color="fg.primary" truncate maxW="240px">
+                                    {paciente.nome}
+                                  </Text>
+                                  {paciente.esta_internado && (
+                                    <Badge
+                                      display="inline-flex"
+                                      alignItems="center"
+                                      gap={1}
+                                      px={2}
+                                      py={0.5}
+                                      rounded="full"
+                                      fontSize="2xs"
+                                      fontWeight="semibold"
+                                      colorPalette="indigo"
+                                      variant="subtle"
+                                      textTransform="none"
+                                    >
+                                      <Icon icon="lucide:bed-double" width={11} height={11} />
+                                      Internado
+                                    </Badge>
+                                  )}
+                                </HStack>
+                                <HStack gap={2} mt={0.5} fontSize="2xs" color="fg.muted">
+                                  {paciente.esta_internado && (paciente.internacao_ativa?.setor || paciente.internacao_ativa?.leito) ? (
+                                    <Text fontWeight="semibold" color={{ base: 'indigo.600', _dark: 'indigo.400' }}>
+                                      {[
+                                        paciente.internacao_ativa?.setor,
+                                        paciente.internacao_ativa?.leito ? `Leito ${paciente.internacao_ativa.leito}` : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' • ')}
+                                    </Text>
+                                  ) : paciente.cartao_sus ? (
+                                    <Text>CNS: {maskCartaoSUS(paciente.cartao_sus)}</Text>
+                                  ) : (
+                                    <Text color={{ base: 'amber.600', _dark: 'amber.400' }}>Sem Cartão SUS</Text>
+                                  )}
+                                </HStack>
+                              </Box>
+                            </HStack>
+                          </Table.Cell>
+
+                          {/* PRONTUÁRIO */}
+                          <Table.Cell px={4} py={3.5}>
+                            {paciente.numero_prontuario ? (
+                              <Text
+                                as="span"
+                                fontFamily="mono"
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                px={2}
+                                py={1}
+                                rounded="lg"
+                                bg="bg.subtle"
+                                color="fg.secondary"
+                                borderWidth="1px"
+                                borderColor="border.subtle"
+                              >
+                                {paciente.numero_prontuario}
+                              </Text>
+                            ) : (
+                              <Text fontSize="xs" color="fg.muted">—</Text>
+                            )}
+                          </Table.Cell>
+
+                          {/* CPF */}
+                          <Table.Cell px={4} py={3.5}>
+                            <HStack display="inline-flex" gap={1.5} fontFamily="mono" fontSize="xs" color="fg.secondary">
+                              <Text as="span">{maskCPF(paciente.cpf)}</Text>
+                              <chakra.button
+                                type="button"
+                                onClick={(e) => copiarCPF(paciente.id, paciente.cpf, e)}
+                                title="Copiar CPF"
+                                aria-label="Copiar CPF"
+                                display="inline-flex"
+                                p={1}
+                                rounded="md"
+                                color={copiedId === paciente.id ? 'emerald.500' : 'fg.muted'}
+                                cursor="pointer"
+                                _hover={{ color: 'brand.600', bg: 'bg.muted' }}
+                              >
+                                <Icon icon={copiedId === paciente.id ? 'lucide:check' : 'lucide:copy'} width={13} height={13} />
+                              </chakra.button>
+                            </HStack>
+                          </Table.Cell>
+
+                          {/* IDADE / NASCIMENTO */}
+                          <Table.Cell px={4} py={3.5}>
+                            <Stack gap={0}>
+                              <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                                {idade || '—'}
+                              </Text>
+                              <Text fontSize="2xs" color="fg.muted">
+                                {formatarData(paciente.data_nascimento)}
+                              </Text>
+                            </Stack>
+                          </Table.Cell>
+
+                          {/* CONTATO */}
+                          <Table.Cell px={4} py={3.5}>
+                            {paciente.telefone ? (
+                              <HStack gap={1.5} fontSize="xs" color="fg.secondary">
+                                <Box color="emerald.500" display="inline-flex">
+                                  <Icon icon="lucide:phone" width={13} height={13} />
+                                </Box>
+                                <Text as="span">{maskTelefone(paciente.telefone)}</Text>
+                              </HStack>
+                            ) : (
+                              <Text fontSize="xs" color="fg.muted">—</Text>
+                            )}
+                          </Table.Cell>
+
+                          {/* AÇÕES LIMPAS */}
+                          <Table.Cell px={5} py={3.5} textAlign="right" onClick={(e) => e.stopPropagation()}>
+                            <HStack justify="flex-end" gap={1.5}>
+                              <Can permission="paciente:ler">
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant="subtle"
+                                  colorPalette="brand"
+                                  rounded="lg"
+                                  px={2.5}
+                                  fontWeight="semibold"
+                                  cursor="pointer"
+                                  onClick={() => router.push(`/pacientes/${paciente.id}/prontuario`)}
+                                >
+                                  <Icon icon="lucide:folder-heart" width={13} height={13} />
+                                  Prontuário
+                                </Button>
+                              </Can>
+                              <Can permission="paciente:atualizar">
+                                <IconButton
+                                  type="button"
+                                  size="xs"
+                                  variant="ghost"
+                                  rounded="lg"
+                                  aria-label="Editar paciente"
+                                  title="Editar cadastro"
+                                  color="fg.muted"
+                                  cursor="pointer"
+                                  _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
+                                  onClick={() => handleEditarPaciente(paciente.id)}
+                                >
+                                  <Icon icon="lucide:pencil" width={14} height={14} />
+                                </IconButton>
+                              </Can>
+                              <IconButton
+                                type="button"
+                                size="xs"
+                                variant="ghost"
+                                rounded="lg"
+                                aria-label="Abrir painel de ações"
+                                title="Mais ações e resumo"
+                                color={selecionado ? 'brand.600' : 'fg.muted'}
+                                bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/60' } : 'transparent'}
+                                cursor="pointer"
+                                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+                                onClick={() => setPacienteSelecionado(selecionado ? null : paciente)}
+                              >
+                                <Icon icon="lucide:panel-right-open" width={14} height={14} />
+                              </IconButton>
+                            </HStack>
+                          </Table.Cell>
+                        </Table.Row>
+                      );
+                    })}
+                  </Table.Body>
+                </Table.Root>
+              ) : (
+                /* MODO CARDS CLÍNICOS */
+                <SimpleGrid columns={{ base: 1, md: 2, xl: pacienteAtivo ? 2 : 3 }} gap={3.5} p={4}>
+                  {pacientesVisiveis.map((paciente) => {
                     const idade = calcularIdade(paciente.data_nascimento);
+                    const selecionado = pacienteAtivo?.id === paciente.id;
                     return (
-                      <Table.Row
+                      <Box
                         key={paciente.id}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                        _hover={{
-                          bg: { base: 'rgba(239, 246, 255, 0.45)', _dark: 'rgba(30, 41, 59, 0.5)' },
-                        }}
-                        transition="background 0.15s"
+                        onClick={() => setPacienteSelecionado(selecionado ? null : paciente)}
+                        cursor="pointer"
+                        p={4}
+                        rounded="2xl"
+                        borderWidth="1px"
+                        borderColor={selecionado ? 'brand.500' : 'border.subtle'}
+                        bg={selecionado ? { base: 'brand.50/40', _dark: 'brand.950/25' } : 'bg.surface'}
+                        transition="border-color 0.15s ease, box-shadow 0.15s ease"
+                        _hover={{ borderColor: selecionado ? 'brand.500' : 'border.strong', shadow: 'xs' }}
                       >
-                        {/* PACIENTE (AVATAR + NOME + CNS/ID) */}
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack gap={3.5}>
+                        <Flex align="flex-start" justify="space-between" gap={3}>
+                          <HStack gap={3} minW={0}>
                             <Flex
                               w={10}
                               h={10}
                               rounded="xl"
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                              color={{ base: 'brand.600', _dark: 'brand.300' }}
                               align="center"
                               justify="center"
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
                               fontWeight="bold"
                               fontSize="xs"
                               flexShrink={0}
@@ -529,344 +877,387 @@ export default function PacientesPage() {
                               {obterIniciais(paciente.nome)}
                             </Flex>
                             <Box minW={0}>
-                              <HStack gap={2} align="center" flexWrap="wrap">
-                                <Text fontWeight="semibold" color="fg.primary" truncate>
-                                  {paciente.nome}
-                                </Text>
-                                {paciente.esta_internado && (
-                                  <Badge
-                                    display="inline-flex"
-                                    alignItems="center"
-                                    gap={1}
-                                    px={2}
-                                    py={0.5}
-                                    rounded="full"
-                                    fontSize="2xs"
-                                    fontWeight="semibold"
-                                    bg={{ base: 'indigo.50', _dark: 'indigo.950/60' }}
-                                    color={{ base: 'indigo.700', _dark: 'indigo.300' }}
-                                    borderWidth="1px"
-                                    borderColor={{ base: 'indigo.200', _dark: 'indigo.800' }}
-                                    textTransform="none"
-                                    title={
-                                      [
-                                        'Paciente internado (atendimento apenas via Internações e Evoluções)',
-                                        paciente.internacao_ativa?.setor,
-                                        paciente.internacao_ativa?.leito
-                                          ? `Leito ${paciente.internacao_ativa.leito}`
-                                          : null,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(' • ')
-                                    }
-                                  >
-                                    <Icon icon="lucide:bed-double" width={12} height={12} />
-                                    Internado
-                                  </Badge>
-                                )}
-                              </HStack>
-                              <HStack gap={2} mt={0.5} fontSize="xs" color="fg.muted" flexWrap="wrap">
-                                <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
-                                  ID #{paciente.id}
-                                </Text>
-                                {paciente.esta_internado && (paciente.internacao_ativa?.setor || paciente.internacao_ativa?.leito) && (
-                                  <>
-                                    <Text color="border.strong">•</Text>
-                                    <Text fontSize="2xs" fontWeight="semibold" color={{ base: 'indigo.600', _dark: 'indigo.400' }}>
-                                      {[
-                                        paciente.internacao_ativa?.setor,
-                                        paciente.internacao_ativa?.leito
-                                          ? `Leito ${paciente.internacao_ativa.leito}`
-                                          : null,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(' • ')}
-                                    </Text>
-                                  </>
-                                )}
-                                {paciente.cartao_sus && (
-                                  <>
-                                    <Text color="border.strong">•</Text>
-                                    <HStack gap={1} fontSize="2xs" fontWeight="medium" color="fg.muted">
-                                      <Box color="blue.500" display="inline-flex">
-                                        <Icon icon="lucide:credit-card" width={12} height={12} />
-                                      </Box>
-                                      <Text as="span">SUS: {maskCartaoSUS(paciente.cartao_sus)}</Text>
-                                    </HStack>
-                                  </>
-                                )}
-                              </HStack>
+                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                                {paciente.nome}
+                              </Text>
+                              <Text fontSize="xs" color="fg.muted">
+                                {idade ? `${idade} • ` : ''}{formatarData(paciente.data_nascimento)}
+                              </Text>
                             </Box>
                           </HStack>
-                        </Table.Cell>
-
-                        {/* PRONTUÁRIO */}
-                        <Table.Cell px={5} py={3.5}>
-                          {paciente.numero_prontuario ? (
-                            <HStack
-                              display="inline-flex"
-                              gap={1.5}
-                              px={2.5}
-                              py={1}
-                              rounded="lg"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              fontFamily="mono"
-                              bg="bg.subtle"
-                              color="fg.secondary"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                            >
-                              <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-                                <Icon icon="lucide:file-text" width={14} height={14} />
-                              </Box>
-                              <Text as="span">{paciente.numero_prontuario}</Text>
-                            </HStack>
-                          ) : (
-                            <Text fontSize="xs" color="fg.muted" fontStyle="italic">
-                              Não gerado
-                            </Text>
+                          {paciente.esta_internado && (
+                            <Badge colorPalette="indigo" variant="subtle" rounded="full" fontSize="2xs" px={2}>
+                              Internado
+                            </Badge>
                           )}
-                        </Table.Cell>
+                        </Flex>
 
-                        {/* CPF */}
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack
-                            display="inline-flex"
-                            gap={1.5}
-                            fontFamily="mono"
-                            fontSize="xs"
-                            fontWeight="medium"
-                            color="fg.secondary"
-                            bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                            px={2.5}
-                            py={1}
-                            rounded="lg"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                          >
-                            <Text as="span">{maskCPF(paciente.cpf)}</Text>
-                            <chakra.button
-                              type="button"
-                              onClick={() => copiarCPF(paciente.id, paciente.cpf)}
-                              title="Copiar CPF"
-                              display="inline-flex"
-                              alignItems="center"
-                              p={0.5}
-                              color={copiedId === paciente.id ? 'emerald.500' : 'fg.muted'}
-                              _hover={{ color: { base: 'blue.600', _dark: 'blue.400' } }}
-                              cursor="pointer"
-                            >
-                              <Icon
-                                icon={copiedId === paciente.id ? 'lucide:check' : 'lucide:copy'}
-                                width={14}
-                                height={14}
-                              />
-                            </chakra.button>
-                          </HStack>
-                        </Table.Cell>
-
-                        {/* NASCIMENTO / IDADE */}
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack gap={2}>
-                            <Text color="fg.secondary" fontWeight="medium" fontSize="xs">
-                              {formatarData(paciente.data_nascimento)}
+                        <SimpleGrid columns={2} gap={2} mt={3.5} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+                          <Box>
+                            <Text fontSize="2xs" color="fg.muted">CPF</Text>
+                            <Text fontSize="xs" fontFamily="mono" fontWeight="medium" color="fg.secondary">
+                              {maskCPF(paciente.cpf)}
                             </Text>
-                            {idade && (
-                              <Badge
-                                px={2}
-                                py={0.5}
-                                rounded="md"
-                                fontSize="2xs"
-                                fontWeight="semibold"
-                                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                                textTransform="none"
-                              >
-                                {idade}
-                              </Badge>
-                            )}
-                          </HStack>
-                        </Table.Cell>
-
-                        {/* TELEFONE */}
-                        <Table.Cell px={5} py={3.5}>
-                          {paciente.telefone ? (
-                            <HStack display="inline-flex" gap={1.5} fontSize="xs" fontWeight="medium" color="fg.secondary">
-                              <Flex
-                                w={6}
-                                h={6}
-                                rounded="lg"
-                                bg={{ base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.5)' }}
-                                color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-                                align="center"
-                                justify="center"
-                                flexShrink={0}
-                              >
-                                <Icon icon="lucide:phone" width={14} height={14} />
-                              </Flex>
-                              <Text as="span">{maskTelefone(paciente.telefone)}</Text>
-                            </HStack>
-                          ) : (
-                            <Text fontSize="xs" color="fg.muted" fontStyle="italic">
-                              Sem telefone
+                          </Box>
+                          <Box>
+                            <Text fontSize="2xs" color="fg.muted">Prontuário</Text>
+                            <Text fontSize="xs" fontFamily="mono" fontWeight="medium" color="fg.secondary">
+                              {paciente.numero_prontuario || '—'}
                             </Text>
-                          )}
-                        </Table.Cell>
+                          </Box>
+                        </SimpleGrid>
 
-                        {/* AÇÕES */}
-                        <Table.Cell px={5} py={3.5} textAlign="right">
-                          <HStack
-                            display="inline-flex"
-                            justify="flex-end"
-                            gap={1}
-                            bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                            p={1}
-                            rounded="xl"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                          >
-                            <Can permissions={['atendimento:atualizar', 'atendimento:criar', 'internacao:criar', 'prescricao:criar', 'evolucao:criar']}>
-                              <IconButton
-                                type="button"
-                                aria-label={paciente.esta_internado ? 'Paciente já internado' : 'Solicitar Internação'}
-                                title={
-                                  paciente.esta_internado
-                                    ? 'Paciente já se encontra internado'
-                                    : 'Solicitar Internação'
-                                }
-                                disabled={Boolean(paciente.esta_internado)}
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => setPacienteSolicitarInternacao(paciente)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'indigo.600', _dark: 'indigo.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:hospital" width={16} height={16} />
-                              </IconButton>
-                            </Can>
+                        <Flex align="center" justify="space-between" mt={3.5} pt={3} borderTopWidth="1px" borderColor="border.subtle" onClick={(e) => e.stopPropagation()}>
+                          <Text fontSize="xs" color="fg.muted" truncate>
+                            {paciente.telefone ? maskTelefone(paciente.telefone) : 'Sem telefone'}
+                          </Text>
+                          <HStack gap={1}>
                             <Can permission="paciente:ler">
-                              <IconButton
+                              <Button
                                 type="button"
-                                aria-label="Histórico de Saúde"
-                                title="Histórico de Saúde"
-                                variant="ghost"
                                 size="xs"
-                                onClick={() => setPacienteHistorico(paciente)}
-                                color="fg.muted"
+                                variant="subtle"
+                                colorPalette="brand"
                                 rounded="lg"
-                                _hover={{
-                                  color: { base: 'rose.600', _dark: 'rose.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:heart-pulse" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                            <Can permission="paciente:ler">
-                              <IconButton
-                                type="button"
-                                aria-label="Ver Prontuário"
-                                title="Ver Prontuário"
-                                variant="ghost"
-                                size="xs"
+                                cursor="pointer"
                                 onClick={() => router.push(`/pacientes/${paciente.id}/prontuario`)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
                               >
-                                <Icon icon="lucide:folder-heart" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                            <Can permission="paciente:ler">
-                              <IconButton
-                                type="button"
-                                aria-label="Visualizar Ficha Cadastral"
-                                title="Visualizar Ficha Cadastral"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => handleVisualizarPaciente(paciente.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'emerald.600', _dark: 'emerald.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:eye" width={16} height={16} />
-                              </IconButton>
+                                Prontuário
+                              </Button>
                             </Can>
                             <Can permission="paciente:atualizar">
                               <IconButton
                                 type="button"
-                                aria-label="Editar Cadastro"
-                                title="Editar Cadastro"
-                                variant="ghost"
                                 size="xs"
+                                variant="ghost"
+                                rounded="lg"
+                                aria-label="Editar paciente"
+                                color="fg.muted"
+                                cursor="pointer"
                                 onClick={() => handleEditarPaciente(paciente.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
                               >
-                                <Icon icon="lucide:pencil" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                            <Can permission="paciente:excluir">
-                              <IconButton
-                                type="button"
-                                aria-label="Excluir Paciente"
-                                title="Excluir Paciente"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => setPacienteParaExcluir(paciente)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'red.600', _dark: 'red.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
+                                <Icon icon="lucide:pencil" width={14} height={14} />
                               </IconButton>
                             </Can>
                           </HStack>
-                        </Table.Cell>
-                      </Table.Row>
+                        </Flex>
+                      </Box>
                     );
                   })}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loading && !erro && pacientes.length > 0 && (
-            <Box
-              px={5}
-              py={3.5}
-              bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.4)' }}
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
+                </SimpleGrid>
+              )}
             </Box>
+
+            {/* PAGINAÇÃO */}
+            {!loading && !erro && pacientes.length > 0 && (
+              <Box
+                px={5}
+                py={3}
+                bg="bg.subtle"
+                borderTopWidth="1px"
+                borderColor="border.subtle"
+                flexShrink={0}
+              >
+                <Pagination
+                  paginaAtual={paginaAtual}
+                  totalPaginas={totalPaginas}
+                  totalRegistros={totalRegistros}
+                  onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+                />
+              </Box>
+            )}
+          </Flex>
+
+          {/* PAINEL LATERAL DE RESUMO E AÇÕES RÁPIDAS (MASTER-DETAIL / DRAWER EM TELAS MENORES) */}
+          {pacienteAtivo && (
+            <>
+              <Box
+                display={{ base: 'block', xl: 'none' }}
+                position="fixed"
+                inset={0}
+                bg="blackAlpha.500"
+                backdropFilter="blur(2px)"
+                zIndex={55}
+                onClick={() => setPacienteSelecionado(null)}
+              />
+              <Flex
+                position={{ base: 'fixed', xl: 'static' }}
+                right={{ base: 3, xl: 'auto' }}
+                top={{ base: 3, xl: 'auto' }}
+                bottom={{ base: 3, xl: 'auto' }}
+                zIndex={{ base: 60, xl: 'auto' }}
+                w={{ base: 'min(360px, calc(100vw - 24px))', xl: '340px' }}
+                flexShrink={0}
+                direction="column"
+                bg="bg.surface"
+                borderWidth="1px"
+                borderColor="border.subtle"
+                rounded="2xl"
+                shadow={{ base: '2xl', xl: 'xs' }}
+                overflow="hidden"
+              >
+              <Flex
+                px={5}
+                py={4}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+                align="flex-start"
+                justify="space-between"
+                gap={3}
+              >
+                <HStack gap={3} minW={0}>
+                  <Flex
+                    w={11}
+                    h={11}
+                    rounded="xl"
+                    bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                    color={{ base: 'brand.600', _dark: 'brand.300' }}
+                    align="center"
+                    justify="center"
+                    fontWeight="bold"
+                    fontSize="sm"
+                    flexShrink={0}
+                  >
+                    {obterIniciais(pacienteAtivo.nome)}
+                  </Flex>
+                  <Box minW={0}>
+                    <Text fontSize="sm" fontWeight="bold" color="fg.primary" lineClamp={2}>
+                      {pacienteAtivo.nome}
+                    </Text>
+                    <HStack gap={1.5} mt={1} flexWrap="wrap">
+                      {pacienteAtivo.esta_internado ? (
+                        <Badge colorPalette="indigo" variant="subtle" rounded="full" fontSize="2xs" px={2}>
+                          Internado
+                        </Badge>
+                      ) : (
+                        <Badge colorPalette="emerald" variant="subtle" rounded="full" fontSize="2xs" px={2}>
+                          Ambulatorial
+                        </Badge>
+                      )}
+                      {calcularIdade(pacienteAtivo.data_nascimento) && (
+                        <Text fontSize="2xs" color="fg.muted">
+                          {calcularIdade(pacienteAtivo.data_nascimento)}
+                        </Text>
+                      )}
+                    </HStack>
+                  </Box>
+                </HStack>
+                <IconButton
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  rounded="lg"
+                  aria-label="Fechar painel"
+                  color="fg.muted"
+                  cursor="pointer"
+                  onClick={() => setPacienteSelecionado(null)}
+                >
+                  <Icon icon="lucide:x" width={15} height={15} />
+                </IconButton>
+              </Flex>
+
+              <Box flex={1} overflowY="auto" p={5} className="custom-scrollbar">
+                <Stack gap={5}>
+                  {/* Alerta de internação ativa */}
+                  {pacienteAtivo.esta_internado && (
+                    <Box
+                      p={3}
+                      rounded="xl"
+                      bg={{ base: 'indigo.50', _dark: 'indigo.950/40' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'indigo.200', _dark: 'indigo.800' }}
+                    >
+                      <HStack gap={2} color={{ base: 'indigo.700', _dark: 'indigo.300' }}>
+                        <Icon icon="lucide:bed-double" width={15} height={15} />
+                        <Text fontSize="xs" fontWeight="semibold">
+                          Paciente em internação ativa
+                        </Text>
+                      </HStack>
+                      {(pacienteAtivo.internacao_ativa?.setor || pacienteAtivo.internacao_ativa?.leito) && (
+                        <Text fontSize="xs" color={{ base: 'indigo.600', _dark: 'indigo.400' }} mt={1}>
+                          {[
+                            pacienteAtivo.internacao_ativa?.setor,
+                            pacienteAtivo.internacao_ativa?.leito ? `Leito ${pacienteAtivo.internacao_ativa.leito}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </Text>
+                      )}
+                    </Box>
+                  )}
+
+                  {/* Resumo de dados principais */}
+                  <Stack gap={2.5}>
+                    <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+                      Dados principais
+                    </Text>
+                    <Stack gap={2} p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <InfoRow label="Prontuário" value={pacienteAtivo.numero_prontuario || 'Não gerado'} mono />
+                      <InfoRow label="CPF" value={maskCPF(pacienteAtivo.cpf)} mono />
+                      <InfoRow
+                        label="Cartão SUS"
+                        value={pacienteAtivo.cartao_sus ? maskCartaoSUS(pacienteAtivo.cartao_sus) : 'Não informado'}
+                        mono={Boolean(pacienteAtivo.cartao_sus)}
+                      />
+                      <InfoRow label="Nascimento" value={formatarData(pacienteAtivo.data_nascimento)} />
+                      <InfoRow
+                        label="Telefone"
+                        value={pacienteAtivo.telefone ? maskTelefone(pacienteAtivo.telefone) : 'Não informado'}
+                      />
+                    </Stack>
+                  </Stack>
+
+                  {/* Ações clínicas e cadastrais com rótulos claros */}
+                  <Stack gap={2}>
+                    <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+                      Ações clínicas
+                    </Text>
+
+                    <Can permission="paciente:ler">
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="38px"
+                        rounded="xl"
+                        colorPalette="brand"
+                        bg="brand.600"
+                        color="white"
+                        justifyContent="flex-start"
+                        px={3.5}
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        cursor="pointer"
+                        _hover={{ bg: 'brand.700' }}
+                        onClick={() => router.push(`/pacientes/${pacienteAtivo.id}/prontuario`)}
+                      >
+                        <Icon icon="lucide:folder-heart" width={15} height={15} />
+                        Abrir Prontuário Completo
+                      </Button>
+                    </Can>
+
+                    <Can permission="paciente:ler">
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="38px"
+                        rounded="xl"
+                        variant="outline"
+                        borderColor="border.subtle"
+                        justifyContent="flex-start"
+                        px={3.5}
+                        fontSize="xs"
+                        fontWeight="medium"
+                        color="fg.primary"
+                        cursor="pointer"
+                        _hover={{ bg: 'bg.subtle' }}
+                        onClick={() => setPacienteHistorico(pacienteAtivo)}
+                      >
+                        <Box color="rose.500" display="inline-flex">
+                          <Icon icon="lucide:heart-pulse" width={15} height={15} />
+                        </Box>
+                        Histórico de Saúde e Alergias
+                      </Button>
+                    </Can>
+
+                    <Can permissions={['atendimento:atualizar', 'atendimento:criar', 'internacao:criar', 'prescricao:criar', 'evolucao:criar']}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="38px"
+                        rounded="xl"
+                        variant="outline"
+                        borderColor="border.subtle"
+                        justifyContent="flex-start"
+                        px={3.5}
+                        fontSize="xs"
+                        fontWeight="medium"
+                        color="fg.primary"
+                        disabled={Boolean(pacienteAtivo.esta_internado)}
+                        cursor={pacienteAtivo.esta_internado ? 'not-allowed' : 'pointer'}
+                        _hover={{ bg: 'bg.subtle' }}
+                        onClick={() => setPacienteSolicitarInternacao(pacienteAtivo)}
+                      >
+                        <Box color="indigo.500" display="inline-flex">
+                          <Icon icon="lucide:hospital" width={15} height={15} />
+                        </Box>
+                        {pacienteAtivo.esta_internado ? 'Paciente já internado' : 'Solicitar Internação (AIH)'}
+                      </Button>
+                    </Can>
+
+                    <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted" mt={2}>
+                      Cadastro
+                    </Text>
+
+                    <Can permission="paciente:ler">
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="36px"
+                        rounded="xl"
+                        variant="ghost"
+                        justifyContent="flex-start"
+                        px={3}
+                        fontSize="xs"
+                        color="fg.secondary"
+                        cursor="pointer"
+                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                        onClick={() => handleVisualizarPaciente(pacienteAtivo.id)}
+                      >
+                        <Icon icon="lucide:eye" width={15} height={15} />
+                        Visualizar Ficha Cadastral
+                      </Button>
+                    </Can>
+
+                    <Can permission="paciente:atualizar">
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="36px"
+                        rounded="xl"
+                        variant="ghost"
+                        justifyContent="flex-start"
+                        px={3}
+                        fontSize="xs"
+                        color="fg.secondary"
+                        cursor="pointer"
+                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                        onClick={() => handleEditarPaciente(pacienteAtivo.id)}
+                      >
+                        <Icon icon="lucide:pencil" width={15} height={15} />
+                        Editar Dados Cadastrais
+                      </Button>
+                    </Can>
+
+                    <Can permission="paciente:excluir">
+                      <Button
+                        type="button"
+                        size="sm"
+                        w="full"
+                        h="36px"
+                        rounded="xl"
+                        variant="ghost"
+                        justifyContent="flex-start"
+                        px={3}
+                        fontSize="xs"
+                        color={{ base: 'rose.600', _dark: 'rose.400' }}
+                        cursor="pointer"
+                        _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
+                        onClick={() => setPacienteParaExcluir(pacienteAtivo)}
+                      >
+                        <Icon icon="lucide:trash-2" width={15} height={15} />
+                        Excluir Paciente
+                      </Button>
+                    </Can>
+                  </Stack>
+                </Stack>
+              </Box>
+            </Flex>
+            </>
           )}
         </Flex>
       </Flex>
@@ -914,5 +1305,25 @@ export default function PacientesPage() {
         paciente={pacienteSolicitarInternacao}
       />
     </ProtectedRoute>
+  );
+}
+
+function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <Flex align="center" justify="space-between" gap={3}>
+      <Text fontSize="xs" color="fg.muted" flexShrink={0}>
+        {label}
+      </Text>
+      <Text
+        fontSize="xs"
+        fontWeight="medium"
+        color="fg.primary"
+        fontFamily={mono ? 'mono' : undefined}
+        truncate
+        textAlign="right"
+      >
+        {value}
+      </Text>
+    </Flex>
   );
 }

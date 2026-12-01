@@ -1,4 +1,6 @@
-import { Box, Button, Flex, Heading, HStack, Spinner, Text } from '@chakra-ui/react';
+'use client';
+
+import { Box, Button, Flex, Heading, HStack, Spinner, Stack, Text } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 
 interface ConfirmDeleteModalProps {
@@ -19,71 +21,107 @@ export function ConfirmDeleteModal({
   title,
   itemName,
   isLoading = false,
-  confirmLabel = 'Sim, Excluir',
-  loadingLabel = 'A excluir...',
+  confirmLabel = 'Sim, excluir',
+  loadingLabel = 'Excluindo...',
 }: ConfirmDeleteModalProps) {
   if (!isOpen) return null;
 
   return (
     <Flex
       position="fixed"
-      inset="0"
-      zIndex={70}
+      inset={0}
+      zIndex={90}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(4px)"
       p={4}
     >
       <Box
-        bg={{ base: 'white', _dark: '#1e293b' }}
-        rounded="xl"
-        shadow="xl"
+        role="alertdialog"
+        aria-modal="true"
+        bg="bg.surface"
+        borderWidth="1px"
+        borderColor="border.subtle"
+        rounded="2xl"
+        shadow="2xl"
         w="full"
         maxW="sm"
         overflow="hidden"
-        p={6}
-        textAlign="center"
       >
-        <Flex justify="center" mb={4} color="red.500">
-          <Icon icon="lucide:alert-triangle" width={48} height={48} />
-        </Flex>
+        <Stack p={6} gap={4} align="center" textAlign="center">
+          <Flex
+            w={12}
+            h={12}
+            rounded="2xl"
+            bg={{ base: 'rose.50', _dark: 'rose.950/60' }}
+            borderWidth="1px"
+            borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+            align="center"
+            justify="center"
+            color={{ base: 'rose.600', _dark: 'rose.400' }}
+          >
+            <Icon icon="lucide:trash-2" width={22} height={22} />
+          </Flex>
 
-        <Heading as="h3" fontSize="xl" fontWeight="bold" color="fg.primary" mb={2}>
-          {title}
-        </Heading>
+          <Stack gap={1.5}>
+            <Heading as="h3" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
+              {title}
+            </Heading>
+            <Text color="fg.muted" fontSize="sm" lineHeight="1.5">
+              Tem certeza que deseja remover{' '}
+              <Text as="span" fontWeight="semibold" color="fg.primary">
+                {itemName}
+              </Text>
+              ? Esta ação não poderá ser desfeita.
+            </Text>
+          </Stack>
+        </Stack>
 
-        <Text color="fg.secondary" fontSize="sm" mb={6}>
-          Tem a certeza de que deseja remover <strong>{itemName}</strong>? Esta ação não pode ser desfeita.
-        </Text>
-
-        <Flex direction={{ base: 'column', sm: 'row' }} justify="center" gap={3}>
+        <Flex
+          px={6}
+          py={4}
+          bg="bg.subtle"
+          borderTopWidth="1px"
+          borderColor="border.subtle"
+          gap={2.5}
+          justify="flex-end"
+        >
           <Button
             type="button"
-            variant="subtle"
+            variant="outline"
+            size="sm"
+            h="38px"
+            px={4}
+            rounded="xl"
+            borderColor="border.subtle"
+            bg="bg.surface"
+            color="fg.secondary"
+            fontSize="xs"
+            fontWeight="semibold"
+            cursor="pointer"
             onClick={onClose}
             disabled={isLoading}
-            order={{ base: 2, sm: 1 }}
-            rounded="lg"
-            px={4}
-            bg={{ base: '#f1f5f9', _dark: 'rgba(2, 6, 23, 0.5)' }}
-            color="fg.primary"
-            _hover={{ bg: { base: '#e2e8f0', _dark: 'rgba(15, 23, 42, 0.6)' } }}
+            _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
           >
-            Voltar
+            Cancelar
           </Button>
 
           <Button
             type="button"
+            size="sm"
+            h="38px"
+            px={4}
+            minW="124px"
+            rounded="xl"
+            bg="rose.600"
+            color="white"
+            fontSize="xs"
+            fontWeight="semibold"
+            cursor="pointer"
             onClick={onConfirm}
             disabled={isLoading}
-            order={{ base: 1, sm: 2 }}
-            rounded="lg"
-            px={4}
-            minW="120px"
-            bg="red.600"
-            color="white"
-            _hover={{ bg: 'red.700' }}
+            _hover={{ bg: 'rose.700' }}
           >
             <HStack gap={2}>
               {isLoading && <Spinner size="xs" color="white" />}
