@@ -330,10 +330,10 @@ export default function PedidosEstoquePage() {
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:package-plus" width={20} height={20} />
@@ -395,8 +395,8 @@ export default function PedidosEstoquePage() {
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -426,8 +426,8 @@ export default function PedidosEstoquePage() {
                           gap={1}
                           fontSize="xs"
                           fontWeight="semibold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          _hover={{ color: 'blue.700' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
+                          _hover={{ color: 'brand.700' }}
                           cursor="pointer"
                         >
                           <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -491,8 +491,8 @@ export default function PedidosEstoquePage() {
                           gap={1}
                           fontSize="xs"
                           fontWeight="semibold"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
-                          _hover={{ color: 'blue.700' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
+                          _hover={{ color: 'brand.700' }}
                           cursor="pointer"
                         >
                           <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -556,14 +556,14 @@ export default function PedidosEstoquePage() {
                       <Flex
                         mt={2}
                         p={2.5}
-                        bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                        bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                         rounded="xl"
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         justify="space-between"
                         align="center"
                       >
-                        <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.300' }}>
+                        <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.300' }}>
                           <Box flexShrink={0}>
                             <Icon icon="lucide:user-check" width={16} height={16} />
                           </Box>
@@ -628,8 +628,8 @@ export default function PedidosEstoquePage() {
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -684,9 +684,9 @@ export default function PedidosEstoquePage() {
                     ) : (
                       <Flex
                         p={3}
-                        bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                        bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         rounded="xl"
                         align="center"
                         justify="space-between"
@@ -694,9 +694,9 @@ export default function PedidosEstoquePage() {
                         <HStack gap={3} overflow="hidden">
                           <Flex
                             p={2}
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
                             rounded="lg"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             flexShrink={0}
                           >
                             <Icon icon="lucide:package" width={16} height={16} />
@@ -705,7 +705,7 @@ export default function PedidosEstoquePage() {
                             <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
                               {produtoSelecionado?.nome}
                             </Text>
-                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }} gap={1}>
+                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} gap={1}>
                               <Icon icon="lucide:tag" width={12} height={12} />
                               <Text>
                                 {produtoSelecionado?.unidade_dispensacao?.sigla || produtoSelecionado?.unidade?.sigla}
@@ -744,7 +744,7 @@ export default function PedidosEstoquePage() {
                             transform="translateY(-50%)"
                             pointerEvents="none"
                             zIndex={1}
-                            color="blue.500"
+                            color="brand.500"
                           >
                             <Icon icon="lucide:flask-conical" width={16} height={16} />
                           </Flex>
@@ -758,7 +758,7 @@ export default function PedidosEstoquePage() {
                             pr={3.5}
                             fontSize="sm"
                             rounded="xl"
-                            borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                             bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }}
                             color="fg.primary"
                             placeholder="Ex: 1000"
@@ -775,7 +775,7 @@ export default function PedidosEstoquePage() {
                             <Select.Root collection={_col3} value={[String((tipoDosagemId) ?? '')]} onValueChange={(details) => setTipoDosagemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger h="42px" fontSize="sm" rounded="xl" borderColor={{ base: 'blue.200', _dark: 'blue.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
+                                <Select.Trigger h="42px" fontSize="sm" rounded="xl" borderColor={{ base: 'brand.200', _dark: 'brand.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -806,7 +806,7 @@ export default function PedidosEstoquePage() {
                       <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                         Quantidade Física <Box as="span" color="red.500">*</Box>
                         {possuiDosagens && doseSolicitada && (
-                          <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} ml={1} fontSize="11px">
+                          <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
                             (Calculada)
                           </Box>
                         )}
@@ -868,14 +868,14 @@ export default function PedidosEstoquePage() {
                     w="full"
                     size="sm"
                     h="40px"
-                    bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                     rounded="xl"
                     fontSize="xs"
                     fontWeight="semibold"
-                    _hover={{ bg: 'blue.600', color: 'white', borderColor: 'blue.600' }}
+                    _hover={{ bg: 'brand.600', color: 'white', borderColor: 'brand.600' }}
                   >
                     <Icon icon="lucide:package-plus" width={16} height={16} />
                     Adicionar Item
@@ -895,7 +895,7 @@ export default function PedidosEstoquePage() {
             >
               <Flex justify="space-between" align="center" mb={4} pb={3} borderBottomWidth="1px" borderColor="border.subtle">
                 <HStack gap={2}>
-                  <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                     <Icon icon="lucide:list-checks" width={20} height={20} />
                   </Box>
                   <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
@@ -912,10 +912,10 @@ export default function PedidosEstoquePage() {
                   rounded="full"
                   fontSize="xs"
                   fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
-                  <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                  <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                   {itens.length} {itens.length === 1 ? 'item' : 'itens'}
                 </Flex>
               </Flex>
@@ -954,10 +954,10 @@ export default function PedidosEstoquePage() {
                               <Box
                                 as="span"
                                 display={{ base: 'none', sm: 'inline-block' }}
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
                                 borderWidth="1px"
-                                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 px={2}
                                 py={0.5}
                                 rounded="md"
@@ -981,8 +981,8 @@ export default function PedidosEstoquePage() {
                               <Box
                                 as="span"
                                 display={{ base: 'inline-block', sm: 'none' }}
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
                                 px={1.5}
                                 py={0.5}
                                 rounded="sm"
@@ -1055,9 +1055,9 @@ export default function PedidosEstoquePage() {
               px={5}
               fontSize="xs"
               fontWeight="semibold"
-              bg="blue.600"
+              bg="brand.600"
               color="white"
-              _hover={{ bg: 'blue.700' }}
+              _hover={{ bg: 'brand.700' }}
               disabled={loadingForm || itens.length === 0}
               onClick={handleSubmit}
             >
@@ -1094,7 +1094,7 @@ export default function PedidosEstoquePage() {
               Paciente vinculado: <strong>{internacaoSelecionada.paciente?.nome}</strong>
             </Text>
           )}
-          <Text fontSize="xs" color={{ base: 'blue.600', _dark: 'blue.400' }} mt={2} fontWeight="semibold">
+          <Text fontSize="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} mt={2} fontWeight="semibold">
             Este pedido precisará ser atendido pelo almoxarifado de origem para atualizar os saldos.
           </Text>
         </InfoModal>

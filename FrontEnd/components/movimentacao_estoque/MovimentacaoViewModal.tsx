@@ -127,10 +127,10 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:package" width={20} height={20} />
@@ -207,7 +207,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                 flexShrink={0}
               >
                 <Box
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   transform={{ base: 'rotate(90deg)', md: 'rotate(0deg)' }}
                 >
                   <Icon icon="lucide:arrow-right" width={20} height={20} />
@@ -237,7 +237,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
               <Flex
                 bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.15)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+                borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
                 rounded="2xl"
                 p={4}
                 align="center"
@@ -251,7 +251,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                   shadow="xs"
                   align="center"
                   justify="center"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   flexShrink={0}
                 >
                   <Icon icon="lucide:user-circle" width={24} height={24} />
@@ -259,7 +259,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                 <Box flex="1">
                   <Flex justify="space-between" align="flex-start" gap={2} flexWrap="wrap">
                     <Box>
-                      <Text fontSize="xs" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                      <Text fontSize="xs" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                         Gerado por Internação
                       </Text>
                       <Heading as="h3" fontSize="md" fontWeight="bold" color="fg.primary">
@@ -270,13 +270,13 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                       <Badge
                         px={2.5}
                         py={0.5}
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                        color={{ base: 'blue.700', _dark: 'blue.300' }}
+                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                        color={{ base: 'brand.700', _dark: 'brand.300' }}
                         fontSize="xs"
                         fontWeight="semibold"
                         rounded="md"
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         textTransform="none"
                       >
                         Num. Ficha Internação: {internacao.num_ficha || internacao.id}
@@ -423,7 +423,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
             >
               <Box>
                 <HStack fontSize="xs" fontWeight="semibold" color="fg.muted" gap={1.5} mb={1}>
-                  <Box color="blue.500">
+                  <Box color="brand.500">
                     <Icon icon="lucide:calendar" width={14} height={14} />
                   </Box>
                   <Text as="span">Data</Text>
@@ -434,7 +434,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
               </Box>
               <Box>
                 <HStack fontSize="xs" fontWeight="semibold" color="fg.muted" gap={1.5} mb={1}>
-                  <Box color="blue.500">
+                  <Box color="brand.500">
                     <Icon icon="lucide:hash" width={14} height={14} />
                   </Box>
                   <Text as="span">Nota Fiscal</Text>
@@ -445,7 +445,7 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
               </Box>
               <Box>
                 <HStack fontSize="xs" fontWeight="semibold" color="fg.muted" gap={1.5} mb={1}>
-                  <Box color="blue.500">
+                  <Box color="brand.500">
                     <Icon icon="lucide:user" width={14} height={14} />
                   </Box>
                   <Text as="span">Operador</Text>
@@ -461,8 +461,8 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                 <Badge
                   px={2.5}
                   py={0.5}
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.700', _dark: 'blue.300' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
                   fontSize="xs"
                   fontWeight="semibold"
                   rounded="full"

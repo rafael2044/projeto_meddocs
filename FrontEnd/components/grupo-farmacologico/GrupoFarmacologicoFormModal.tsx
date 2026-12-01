@@ -226,10 +226,10 @@ export function GrupoFarmacologicoFormModal({
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:pill" width={20} height={20} />
@@ -250,8 +250,8 @@ export function GrupoFarmacologicoFormModal({
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
                     {totalRegistros} {totalRegistros === 1 ? 'grupo' : 'grupos'}
@@ -306,8 +306,8 @@ export function GrupoFarmacologicoFormModal({
                     w={7}
                     h={7}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                     fontSize="xs"
@@ -399,7 +399,7 @@ export function GrupoFarmacologicoFormModal({
                       bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                   </Box>
                 </Box>
@@ -461,10 +461,10 @@ export function GrupoFarmacologicoFormModal({
                     rounded="xl"
                     fontWeight="semibold"
                     fontSize="xs"
-                    bg="blue.600"
+                    bg="brand.600"
                     color="white"
                     shadow="md"
-                    _hover={{ bg: 'blue.700' }}
+                    _hover={{ bg: 'brand.700' }}
                     _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
                   >
                     {loadingForm ? (
@@ -501,8 +501,8 @@ export function GrupoFarmacologicoFormModal({
                   w={7}
                   h={7}
                   rounded="lg"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   align="center"
                   justify="center"
                   fontSize="xs"
@@ -552,7 +552,7 @@ export function GrupoFarmacologicoFormModal({
                       bg="bg.surface"
                       color="fg.primary"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -577,8 +577,8 @@ export function GrupoFarmacologicoFormModal({
                     px={3.5}
                     py={2}
                     h="auto"
-                    bg="blue.600"
-                    _hover={{ bg: 'blue.700' }}
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
                     color="white"
                     fontSize="xs"
                     fontWeight="semibold"
@@ -601,7 +601,7 @@ export function GrupoFarmacologicoFormModal({
               >
                 {loadingList ? (
                   <VStack p={8} justify="center" align="center" gap={2.5} h="full">
-                    <Spinner size="md" color="blue.600" />
+                    <Spinner size="md" color="brand.600" />
                     <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                       Carregando grupos farmacológicos...
                     </Text>
@@ -638,8 +638,8 @@ export function GrupoFarmacologicoFormModal({
                               w={8}
                               h={8}
                               rounded="lg"
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
+                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
                               align="center"
                               justify="center"
                               flexShrink={0}
@@ -676,7 +676,7 @@ export function GrupoFarmacologicoFormModal({
                                 rounded="lg"
                                 color="fg.muted"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: { base: 'white', _dark: '#334155' },
                                 }}
                                 onClick={() => handleEditarClick(grupo)}

@@ -355,7 +355,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
               justifyContent="center"
               gap={2}
               bg={abaAtiva === 'busca' ? 'bg.surface' : 'transparent'}
-              color={abaAtiva === 'busca' ? 'blue.600' : 'fg.muted'}
+              color={abaAtiva === 'busca' ? 'brand.600' : 'fg.muted'}
               shadow={abaAtiva === 'busca' ? 'xs' : 'none'}
               transition="all 0.15s"
             >
@@ -374,7 +374,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
               justifyContent="center"
               gap={2}
               bg={abaAtiva === 'resumo' ? 'bg.surface' : 'transparent'}
-              color={abaAtiva === 'resumo' ? 'blue.600' : 'fg.muted'}
+              color={abaAtiva === 'resumo' ? 'brand.600' : 'fg.muted'}
               shadow={abaAtiva === 'resumo' ? 'xs' : 'none'}
               transition="all 0.15s"
             >
@@ -400,8 +400,8 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -419,7 +419,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                     gap={1}
                     fontSize="xs"
                     fontWeight="semibold"
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     cursor="pointer"
                   >
                     <Text as="span">{isFiltrosExpanded ? 'Recolher' : 'Expandir'} Filtros</Text>
@@ -475,7 +475,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                           bg="bg.surface"
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                         />
                       </Box>
                     </GridItem>
@@ -606,7 +606,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                           variant="plain"
                           size="xs"
                           mt={2}
-                          color="blue.600"
+                          color="brand.600"
                           fontWeight="semibold"
                           textDecoration="underline"
                           onClick={() => setIsFiltrosExpanded(true)}
@@ -626,7 +626,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                         >
                           <Flex justify="space-between" align="center" mb={3}>
                             <Box minW={0}>
-                              <Text fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.400' }} fontSize="xs" fontFamily="mono">
+                              <Text fontWeight="bold" color={{ base: 'brand.600', _dark: 'brand.400' }} fontSize="xs" fontFamily="mono">
                                 Lote #{pedido.codigo_pedido}
                               </Text>
                               <Text fontSize="xs" color="fg.muted" fontWeight="medium" truncate>
@@ -654,14 +654,14 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                                   p={3.5}
                                   rounded="xl"
                                   borderWidth="1px"
-                                  borderColor={jaSel ? 'blue.600' : 'border.subtle'}
+                                  borderColor={jaSel ? 'brand.600' : 'border.subtle'}
                                   bg={
                                     jaSel
                                       ? { base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.3)' }
                                       : { base: 'white', _dark: 'rgba(30, 41, 59, 0.5)' }
                                   }
                                   boxShadow={jaSel ? '0 0 0 1px var(--chakra-colors-brand-600)' : undefined}
-                                  _hover={saldo > 0 ? { borderColor: 'blue.400' } : undefined}
+                                  _hover={saldo > 0 ? { borderColor: 'brand.400' } : undefined}
                                   opacity={saldo <= 0 ? 0.4 : 1}
                                   filter={saldo <= 0 ? 'grayscale(1)' : undefined}
                                   cursor={saldo <= 0 ? 'not-allowed' : 'pointer'}
@@ -677,10 +677,10 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                                     <Flex fontSize="11px" color="fg.muted" mt={1} align="center" gap={2} flexWrap="wrap">
                                       {item.lote && (
                                         <Badge
-                                          color={{ base: 'blue.700', _dark: 'blue.300' }}
-                                          bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.5)' }}
+                                          color={{ base: 'brand.700', _dark: 'brand.300' }}
+                                          bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.5)' }}
                                           borderWidth="1px"
-                                          borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                           px={2}
                                           py={0.5}
                                           rounded="md"
@@ -695,13 +695,13 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                                     </Flex>
                                     <Text fontSize="11px" color="fg.muted" mt={1}>
                                       Disponível:{' '}
-                                      <Text as="strong" color={saldo > 0 ? { base: 'blue.600', _dark: 'blue.400' } : undefined}>
+                                      <Text as="strong" color={saldo > 0 ? { base: 'brand.600', _dark: 'brand.400' } : undefined}>
                                         {saldo} {item.produto.unidade_dispensacao?.sigla || item.produto.unidade?.sigla}
                                       </Text>
                                     </Text>
                                   </Box>
                                   {jaSel && (
-                                    <Flex bg="blue.600" rounded="full" p={1} flexShrink={0} color="white">
+                                    <Flex bg="brand.600" rounded="full" p={1} flexShrink={0} color="white">
                                       <Icon icon="lucide:check" width={14} height={14} />
                                     </Flex>
                                   )}
@@ -737,7 +737,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                   flexShrink={0}
                 >
                   <HStack gap={2}>
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                       <Icon icon="lucide:list-checks" width={20} height={20} />
                     </Box>
                     <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
@@ -750,8 +750,8 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     textTransform="none"
                   >
                     {itensSelecionados.length} {itensSelecionados.length === 1 ? 'item' : 'itens'}
@@ -803,7 +803,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                         variant="plain"
                         size="xs"
                         mt={1}
-                        color="blue.600"
+                        color="brand.600"
                         fontWeight="semibold"
                         textDecoration="underline"
                         display={{ base: 'inline-flex', lg: 'none' }}
@@ -851,10 +851,10 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                             {item.numero_lote && (
                               <Badge
                                 fontWeight="semibold"
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
                                 borderWidth="1px"
-                                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 px={2}
                                 py={0.5}
                                 rounded="md"
@@ -903,7 +903,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                                   bg={{ base: 'slate.50', _dark: 'slate.800' }}
                                   color="fg.primary"
                                   fontWeight="bold"
-                                  _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                                   max={item.quantidade_maxima}
                                   min={0.1}
                                   step="any"
@@ -945,15 +945,15 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                       <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
                         Total a Devolver
                       </Text>
-                      <Text fontSize="xl" fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                      <Text fontSize="xl" fontWeight="bold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                         {formatarMoeda(itensSelecionados.reduce((acc, i) => acc + parseNumber(i.valor_total), 0))}
                       </Text>
                     </Box>
                     <Badge
                       fontSize="xs"
                       fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       px={3}
                       py={1}
                       rounded="full"
@@ -975,8 +975,8 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                     fontSize="xs"
                     rounded="xl"
                     shadow="sm"
-                    bg={loading || itensSelecionados.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : 'blue.600'}
-                    _hover={loading || itensSelecionados.length === 0 ? undefined : { bg: 'blue.700' }}
+                    bg={loading || itensSelecionados.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : 'brand.600'}
+                    _hover={loading || itensSelecionados.length === 0 ? undefined : { bg: 'brand.700' }}
                     _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                   >
                     <HStack gap={2}>
@@ -1021,7 +1021,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
           <Text color="fg.secondary">
             Deseja confirmar a devolução de <Text as="strong">{itensSelecionados.length} item(ns)</Text> ao estoque?
           </Text>
-          <Text fontSize="xs" color={{ base: 'blue.600', _dark: 'blue.400' }} fontWeight="semibold">
+          <Text fontSize="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} fontWeight="semibold">
             Esta ação irá reintegrar os produtos selecionados ao saldo físico dos respectivos estoques de destino.
           </Text>
         </Stack>

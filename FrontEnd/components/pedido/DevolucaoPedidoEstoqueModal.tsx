@@ -280,11 +280,11 @@ export function DevolucaoPedidoEstoqueModal({
                 gap={3}
                 p={3.5}
                 rounded="xl"
-                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               >
-                <HStack gap={2} fontSize="xs" color={{ base: 'blue.700', _dark: 'blue.300' }}>
+                <HStack gap={2} fontSize="xs" color={{ base: 'brand.700', _dark: 'brand.300' }}>
                   <Box flexShrink={0}>
                     <Icon icon="lucide:info" width={16} height={16} />
                   </Box>
@@ -405,7 +405,7 @@ export function DevolucaoPedidoEstoqueModal({
                             textAlign="right"
                             fontSize="xs"
                             fontWeight="bold"
-                            color={esgotado ? 'fg.muted' : { base: 'blue.600', _dark: 'blue.400' }}
+                            color={esgotado ? 'fg.muted' : { base: 'brand.600', _dark: 'brand.400' }}
                           >
                             {formatarNumero(item.quantidade_disponivel)} {item.unidade_sigla}
                           </Table.Cell>

@@ -374,10 +374,10 @@ function RequisicaoEntreEstoquesForm() {
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:arrow-left-right" width={20} height={20} />
@@ -440,8 +440,8 @@ function RequisicaoEntreEstoquesForm() {
                     w={7}
                     h={7}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                   >
@@ -471,8 +471,8 @@ function RequisicaoEntreEstoquesForm() {
                         gap={1}
                         fontSize="xs"
                         fontWeight="semibold"
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        _hover={{ color: 'blue.700' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                        _hover={{ color: 'brand.700' }}
                         cursor="pointer"
                       >
                         <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -610,8 +610,8 @@ function RequisicaoEntreEstoquesForm() {
                     w={7}
                     h={7}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                   >
@@ -643,9 +643,9 @@ function RequisicaoEntreEstoquesForm() {
                         fontWeight="semibold"
                         cursor="pointer"
                         borderWidth="1px"
-                        borderColor={ativo ? 'blue.500' : 'border.subtle'}
-                        bg={ativo ? { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.35)' } : 'bg.surface'}
-                        color={ativo ? { base: 'blue.700', _dark: 'blue.300' } : 'fg.secondary'}
+                        borderColor={ativo ? 'brand.500' : 'border.subtle'}
+                        bg={ativo ? { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.35)' } : 'bg.surface'}
+                        color={ativo ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
                       >
                         {op === 'materiais' ? 'Materiais / Insumos' : 'Medicamentos'}
                       </chakra.button>
@@ -682,9 +682,9 @@ function RequisicaoEntreEstoquesForm() {
                   ) : (
                     <Flex
                       p={3}
-                      bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                      bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                       borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                       rounded="xl"
                       align="center"
                       justify="space-between"
@@ -692,9 +692,9 @@ function RequisicaoEntreEstoquesForm() {
                       <HStack gap={3} overflow="hidden">
                         <Flex
                           p={2}
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                          bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
                           rounded="lg"
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           flexShrink={0}
                         >
                           <Icon icon="lucide:package" width={16} height={16} />
@@ -703,7 +703,7 @@ function RequisicaoEntreEstoquesForm() {
                           <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
                             {produtoSelecionado?.nome}
                           </Text>
-                          <Text fontSize="11px" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                          <Text fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
                             Arm.: {siglaArmazenamento} • Disp.: {siglaDispensacao}
                           </Text>
                         </Box>
@@ -900,7 +900,7 @@ function RequisicaoEntreEstoquesForm() {
           >
             <Flex justify="space-between" align="center" mb={4} pb={3} borderBottomWidth="1px" borderColor="border.subtle">
               <HStack gap={2}>
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:list-checks" width={20} height={20} />
                 </Box>
                 <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary">
@@ -913,8 +913,8 @@ function RequisicaoEntreEstoquesForm() {
                 rounded="full"
                 fontSize="xs"
                 fontWeight="semibold"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                color={{ base: 'brand.700', _dark: 'brand.300' }}
               >
                 {itens.length} {itens.length === 1 ? 'item' : 'itens'}
               </Badge>
@@ -1052,9 +1052,9 @@ function RequisicaoEntreEstoquesForm() {
             px={5}
             fontSize="xs"
             fontWeight="semibold"
-            bg="blue.600"
+            bg="brand.600"
             color="white"
-            _hover={{ bg: 'blue.700' }}
+            _hover={{ bg: 'brand.700' }}
             disabled={salvando || itens.length === 0}
             onClick={handleSubmit}
             gap={1.5}
@@ -1081,7 +1081,7 @@ function RequisicaoEntreEstoquesForm() {
           </strong>
           ?
         </Text>
-        <Text fontSize="xs" color={{ base: 'blue.600', _dark: 'blue.400' }} mt={2} fontWeight="semibold">
+        <Text fontSize="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} mt={2} fontWeight="semibold">
           Após a baixa em Baixa de Pedidos, o saldo será transferido do Estoque Atendedor para o Estoque Solicitante.
         </Text>
       </InfoModal>

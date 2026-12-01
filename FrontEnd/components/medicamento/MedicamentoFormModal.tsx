@@ -155,8 +155,8 @@ const inputBaseProps = {
   color: 'fg.primary',
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+    borderColor: 'brand.500',
+    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
   },
 } as const;
 
@@ -172,8 +172,8 @@ const textareaBaseProps = {
   resize: 'none' as const,
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+    borderColor: 'brand.500',
+    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
   },
 };
 
@@ -628,8 +628,8 @@ export function MedicamentoFormModal({
               w="11"
               h="11"
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -650,8 +650,8 @@ export function MedicamentoFormModal({
                     rounded="md"
                     fontSize="11px"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
                     ID #{produtoAtivo.id}
                   </Badge>
@@ -702,17 +702,17 @@ export function MedicamentoFormModal({
                 h="auto"
                 fontSize="xs"
                 fontWeight="semibold"
-                bg={ativo ? 'blue.600' : 'bg.surface'}
+                bg={ativo ? 'brand.600' : 'bg.surface'}
                 color={ativo ? 'white' : 'fg.secondary'}
                 borderWidth={ativo ? '0px' : '1px'}
                 borderColor="border.subtle"
                 shadow={ativo ? 'md' : 'none'}
                 _hover={
                   ativo
-                    ? { bg: 'blue.700' }
+                    ? { bg: 'brand.700' }
                     : {
-                        borderColor: { base: 'blue.300', _dark: 'blue.700' },
-                        color: { base: 'blue.600', _dark: 'blue.400' },
+                        borderColor: { base: 'brand.300', _dark: 'brand.700' },
+                        color: { base: 'brand.600', _dark: 'brand.400' },
                       }
                 }
               >
@@ -770,8 +770,8 @@ export function MedicamentoFormModal({
                         w="7"
                         h="7"
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -832,11 +832,11 @@ export function MedicamentoFormModal({
                             py="2.5"
                             rounded="xl"
                             borderWidth="1px"
-                            borderColor="blue.400"
-                            bg={{ base: 'blue.50/70', _dark: 'blue.950/30' }}
+                            borderColor="brand.400"
+                            bg={{ base: 'brand.50/70', _dark: 'brand.950/30' }}
                           >
                             <HStack gap="2" minW="0">
-                              <Box color="blue.600" display="inline-flex" flexShrink={0}>
+                              <Box color="brand.600" display="inline-flex" flexShrink={0}>
                                 <Icon icon="lucide:package" width={16} height={16} />
                               </Box>
                               <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
@@ -1118,8 +1118,8 @@ export function MedicamentoFormModal({
                           w="7"
                           h="7"
                           rounded="lg"
-                          bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -1142,8 +1142,8 @@ export function MedicamentoFormModal({
                         rounded="md"
                         fontSize="11px"
                         fontWeight="semibold"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                       >
                         {principiosIds.length} selecionado(s)
                       </Badge>
@@ -1198,7 +1198,7 @@ export function MedicamentoFormModal({
                           return (
                             <Badge
                               key={id}
-                              colorPalette="blue"
+                              colorPalette="brand"
                               variant="solid"
                               rounded="xl"
                               px="3"
@@ -1245,8 +1245,8 @@ export function MedicamentoFormModal({
                         w="7"
                         h="7"
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -1539,8 +1539,8 @@ export function MedicamentoFormModal({
                         w="7"
                         h="7"
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -1731,8 +1731,8 @@ export function MedicamentoFormModal({
                           w="7"
                           h="7"
                           rounded="lg"
-                          bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -1755,8 +1755,8 @@ export function MedicamentoFormModal({
                         rounded="md"
                         fontSize="11px"
                         fontWeight="semibold"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                       >
                         {dosagensSelecionadas.length} selecionada(s)
                       </Badge>
@@ -1812,7 +1812,7 @@ export function MedicamentoFormModal({
                           return (
                             <Badge
                               key={dosagem.tipo_dosagem_id}
-                              colorPalette="blue"
+                              colorPalette="brand"
                               variant="solid"
                               rounded="xl"
                               px="3"
@@ -1887,8 +1887,8 @@ export function MedicamentoFormModal({
                           w="7"
                           h="7"
                           rounded="lg"
-                          bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           align="center"
                           justify="center"
                         >
@@ -1911,8 +1911,8 @@ export function MedicamentoFormModal({
                         rounded="md"
                         fontSize="11px"
                         fontWeight="semibold"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                       >
                         {viasSelecionadas.length} selecionada(s)
                       </Badge>
@@ -1968,7 +1968,7 @@ export function MedicamentoFormModal({
                           return (
                             <Badge
                               key={via.via_administracao_id}
-                              colorPalette="blue"
+                              colorPalette="brand"
                               variant="solid"
                               rounded="xl"
                               px="3"
@@ -2066,7 +2066,7 @@ export function MedicamentoFormModal({
                             <Text
                               fontSize="sm"
                               fontWeight="semibold"
-                              color={{ base: 'blue.700', _dark: 'blue.400' }}
+                              color={{ base: 'brand.700', _dark: 'brand.400' }}
                             >
                               {solvente.nome}
                             </Text>
@@ -2221,8 +2221,8 @@ export function MedicamentoFormModal({
                         w="7"
                         h="7"
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -2284,8 +2284,8 @@ export function MedicamentoFormModal({
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -2372,8 +2372,8 @@ export function MedicamentoFormModal({
                         p="3"
                         rounded="xl"
                         borderWidth="1px"
-                        borderColor={ind.checked ? 'blue.400' : 'border.subtle'}
-                        bg={ind.checked ? { base: 'blue.50/70', _dark: 'blue.950/30' } : 'bg.surface'}
+                        borderColor={ind.checked ? 'brand.400' : 'border.subtle'}
+                        bg={ind.checked ? { base: 'brand.50/70', _dark: 'brand.950/30' } : 'bg.surface'}
                         cursor="pointer"
                         transition="all 0.15s"
                       >
@@ -2405,8 +2405,8 @@ export function MedicamentoFormModal({
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -2488,8 +2488,8 @@ export function MedicamentoFormModal({
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -2541,8 +2541,8 @@ export function MedicamentoFormModal({
                       w="7"
                       h="7"
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -2623,9 +2623,9 @@ export function MedicamentoFormModal({
             px="6"
             py="2.5"
             h="auto"
-            bg="blue.600"
+            bg="brand.600"
             color="white"
-            _hover={{ bg: 'blue.700' }}
+            _hover={{ bg: 'brand.700' }}
             rounded="xl"
             fontWeight="semibold"
             fontSize="xs"

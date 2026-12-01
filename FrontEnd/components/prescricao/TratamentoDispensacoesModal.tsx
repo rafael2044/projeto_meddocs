@@ -87,8 +87,8 @@ export function TratamentoDispensacoesModal({
               w={10}
               h={10}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
@@ -111,8 +111,8 @@ export function TratamentoDispensacoesModal({
                   rounded="full"
                   fontSize="2xs"
                   fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-                  color={{ base: 'blue.700', _dark: 'blue.300' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
                 >
                   D{tratamento.dia} de {tratamento.duracao}
                 </Badge>
@@ -196,10 +196,10 @@ export function TratamentoDispensacoesModal({
                           rounded="full"
                           fontSize="xs"
                           fontWeight="bold"
-                          bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-                          color={{ base: 'blue.700', _dark: 'blue.300' }}
+                          bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.700', _dark: 'brand.300' }}
                           borderWidth="1px"
-                          borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
                         >
                           D{item.dia_tratamento}
                         </Badge>

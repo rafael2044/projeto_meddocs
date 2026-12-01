@@ -423,12 +423,12 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                             <Box
                               as="span"
                               rounded="md"
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
                               px={2}
                               py={0.5}
                               fontSize="xs"
                               fontWeight="semibold"
-                              color={{ base: 'blue.700', _dark: 'blue.300' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                             >
                               Diluente de {item.diluente_de_nome}
                             </Box>
@@ -439,13 +439,13 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                               as="span"
                               px={2}
                               py={0.5}
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                              color={{ base: 'blue.700', _dark: 'blue.300' }}
+                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                               fontSize="10px"
                               fontWeight="semibold"
                               rounded="md"
                               borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               flexShrink={0}
                               title="A categoria deste produto exige controle de lote e validade"
                             >
@@ -456,10 +456,10 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                             <Box
                               as="span"
                               fontSize="11px"
-                              bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                              color={{ base: 'blue.700', _dark: 'blue.300' }}
+                              bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                               borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               px={2}
                               py={0.5}
                               rounded="md"

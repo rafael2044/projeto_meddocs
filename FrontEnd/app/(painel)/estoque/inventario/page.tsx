@@ -165,76 +165,42 @@ export default function InventarioPage() {
   return (
     <ProtectedRoute permission="saldo_estoque:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH="0" gap="4" color="fg.primary">
-        {/* CABEÇALHO E FILTROS */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap="3"
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap="2.5" wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Inventário de Saldos
+              </Heading>
+              {!loading && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px="2.5" py="0.5" fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Visão detalhada de saldos físicos por almoxarifado e lote
+            </Text>
+          </Box>
+        </Flex>
+
+        {/* FILTROS */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: '4', sm: '5' }}
+          px="4"
+          py="3"
           shadow="xs"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ sm: 'center' }}
-            justify="space-between"
-            gap="4"
-          >
-            <HStack gap="3.5">
-              <Flex
-                w="12"
-                h="12"
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="fa7-solid:boxes" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap="2.5" wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Inventário de Saldos
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                      px="2.5"
-                      py="0.5"
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    >
-                      <Box
-                        as="span"
-                        w="1.5"
-                        h="1.5"
-                        rounded="full"
-                        bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Visão detalhada de saldos físicos por almoxarifado e lote
-                </Text>
-              </Box>
-            </HStack>
-          </Flex>
 
           {/* Botão Mobile de Filtros */}
           <Box
@@ -262,11 +228,11 @@ export default function InventarioPage() {
               variant="outline"
             >
               <HStack gap="2">
-                <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                   <Icon icon="lucide:sliders-horizontal" width={16} height={16} />
                 </Box>
                 <span>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</span>
-                {temFiltrosAtivos && <Box as="span" w="2" h="2" rounded="full" bg="blue.600" />}
+                {temFiltrosAtivos && <Box as="span" w="2" h="2" rounded="full" bg="brand.600" />}
               </HStack>
               <Box
                 as="span"

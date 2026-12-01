@@ -148,10 +148,10 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
               w="11"
               h="11"
               rounded="xl"
-              bg="blue.100"
+              bg="brand.100"
               align="center"
               justify="center"
-              color="blue.600"
+              color="brand.600"
               flexShrink={0}
             >
               <Icon icon="lucide:file-text" width={20} height={20} />
@@ -241,14 +241,14 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                 </Flex>
               </Box>
 
-              <Box p="4" bg="blue.50" borderWidth="1px" borderColor="blue.100" rounded="xl">
-                <Flex align="center" gap="2" color="blue.700" mb="1">
+              <Box p="4" bg="brand.50" borderWidth="1px" borderColor="brand.100" rounded="xl">
+                <Flex align="center" gap="2" color="brand.700" mb="1">
                   <Icon icon="lucide:rotate-ccw" width={14} height={14} />
                   <Text as="span" fontSize="0.5625rem" fontWeight="black" textTransform="uppercase" letterSpacing="widest">Total Devoluções</Text>
                 </Flex>
                 <Flex justify="space-between" align="baseline">
-                  <Text as="b" fontSize="xl" fontWeight="black" color="blue.800">{formatarMoeda(totalValorDevolvido)}</Text>
-                  <Text as="span" fontSize="0.625rem" color="blue.600" fontWeight="bold">{totalQtdDevolvidas} Itens</Text>
+                  <Text as="b" fontSize="xl" fontWeight="black" color="brand.800">{formatarMoeda(totalValorDevolvido)}</Text>
+                  <Text as="span" fontSize="0.625rem" color="brand.600" fontWeight="bold">{totalQtdDevolvidas} Itens</Text>
                 </Flex>
               </Box>
 
@@ -289,7 +289,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                       <Table.Row key={`${item.cabecalho_id}-${idx}`} borderBottomWidth="1px" borderColor="slate.200" _hover={{ bg: 'slate.50' }} transition="colors 0.15s" bg="white">
                         <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100">
                           <Box fontWeight="bold" color="slate.800">{formatDataBr(item.data_movimentacao)}</Box>
-                          <Box fontSize="0.5rem" color="blue.600" fontWeight="black" textTransform="uppercase" mt="0.5">#{item.codigo_pedido}</Box>
+                          <Box fontSize="0.5rem" color="brand.600" fontWeight="black" textTransform="uppercase" mt="0.5">#{item.codigo_pedido}</Box>
                         </Table.Cell>
                         <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100">
                           <Box fontWeight="bold" textTransform="uppercase" color="slate.800">{item.produto.nome}</Box>
@@ -307,7 +307,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                                     ? 'amber.100'
                                     : item.tipo === 'PERDA'
                                       ? 'red.100'
-                                      : 'blue.100'
+                                      : 'brand.100'
                               }
                               color={
                                 item.tipo === 'ENTRADA'
@@ -316,7 +316,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                                     ? 'amber.800'
                                     : item.tipo === 'PERDA'
                                       ? 'red.800'
-                                      : 'blue.800'
+                                      : 'brand.800'
                               }
                             >
                               {item.tipo}
@@ -352,7 +352,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                                 ? 'amber.600'
                                 : item.tipo === 'PERDA'
                                   ? 'red.600'
-                                  : 'blue.600'
+                                  : 'brand.600'
                           }
                         >
                           {item.tipo === 'ENTRADA' || item.tipo === 'DEVOLUCAO' ? '+' : '-'}{item.quantidade}
@@ -425,14 +425,14 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
             px="5"
             py="2.5"
             h="auto"
-            bg="blue.600"
+            bg="brand.600"
             color="white"
             fontWeight="semibold"
             fontSize="xs"
             rounded="xl"
             gap="2"
             shadow="sm"
-            _hover={{ bg: 'blue.700' }}
+            _hover={{ bg: 'brand.700' }}
             _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
             cursor="pointer"
           >

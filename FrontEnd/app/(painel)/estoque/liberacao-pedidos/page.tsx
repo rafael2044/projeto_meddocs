@@ -317,66 +317,53 @@ export default function BaixaPedidosEstoquePage() {
     borderColor: 'border.subtle',
     bg: { base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' },
     color: 'fg.primary',
-    _focus: { bg: 'bg.surface', borderColor: 'blue.500' },
+    _focus: { bg: 'bg.surface', borderColor: 'brand.500' },
   };
 
   return (
     <ProtectedRoute permission="pedido_estoque:finalizar">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO E FILTROS */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Liberação de Pedidos de Materiais
+              </Heading>
+              {!loading && (
+                <Flex
+                  as="span"
+                  display="inline-flex"
+                  align="center"
+                  px={2.5}
+                  py={0.5}
+                  rounded="full"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Flex>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Separação de lotes e baixa física de requisições para setores
+            </Text>
+          </Box>
+        </Flex>
+
+        {/* FILTROS */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} justify="space-between" gap={4}>
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:package-check" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Liberação de Pedidos de Materiais
-                  </Heading>
-                  {!loading && (
-                    <Flex
-                      as="span"
-                      display="inline-flex"
-                      align="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    >
-                      <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Flex>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Separação de lotes e baixa física de requisições para setores
-                </Text>
-              </Box>
-            </Flex>
-          </Flex>
 
           {/* Botão Mobile de Filtros */}
           <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
@@ -399,11 +386,11 @@ export default function BaixaPedidosEstoquePage() {
               cursor="pointer"
             >
               <HStack gap={2}>
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:sliders-horizontal" width={16} height={16} />
                 </Box>
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
-                {temFiltrosAtivos && <Box as="span" w={2} h={2} rounded="full" bg="blue.600" />}
+                {temFiltrosAtivos && <Box as="span" w={2} h={2} rounded="full" bg="brand.600" />}
               </HStack>
               <Box transition="transform 0.2s" transform={showMobileFilters ? 'rotate(180deg)' : 'none'}>
                 <Icon icon="lucide:chevron-down" width={16} height={16} />
@@ -684,7 +671,7 @@ export default function BaixaPedidosEstoquePage() {
                         {pedido.internacao ? (
                           <Flex direction="column" gap={0.5}>
                             <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              <Box color="blue.500" flexShrink={0}>
+                              <Box color="brand.500" flexShrink={0}>
                                 <Icon icon="lucide:user-circle" width={16} height={16} />
                               </Box>
                               <Text>{pedido.internacao.paciente?.nome}</Text>
@@ -698,13 +685,13 @@ export default function BaixaPedidosEstoquePage() {
                                   as="span"
                                   px={2}
                                   py={0.5}
-                                  bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                                   fontSize="11px"
                                   fontWeight="semibold"
                                   rounded="md"
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 >
                                   Ficha #{pedido.atendimento.num_ficha || pedido.atendimento.id}
                                 </Box>
@@ -714,7 +701,7 @@ export default function BaixaPedidosEstoquePage() {
                         ) : pedido.atendimento ? (
                           <Flex direction="column" gap={0.5}>
                             <HStack gap={1.5} fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              <Box color="blue.500" flexShrink={0}>
+                              <Box color="brand.500" flexShrink={0}>
                                 <Icon icon="lucide:user-circle" width={16} height={16} />
                               </Box>
                               <Text>{pedido.atendimento.paciente?.nome}</Text>
@@ -723,13 +710,13 @@ export default function BaixaPedidosEstoquePage() {
                               as="span"
                               px={2}
                               py={0.5}
-                              bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
+                              bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
                               fontSize="11px"
                               fontWeight="semibold"
                               rounded="md"
                               borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               w="fit-content"
                             >
                               Ficha #{pedido.atendimento.num_ficha || pedido.atendimento.id}
@@ -773,8 +760,8 @@ export default function BaixaPedidosEstoquePage() {
                             rounded="xl"
                             color="fg.muted"
                             _hover={{
-                              color: { base: 'blue.600', _dark: 'blue.400' },
-                              bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' },
+                              color: { base: 'brand.600', _dark: 'brand.400' },
+                              bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' },
                             }}
                             onClick={() => handleOpenView(pedido)}
                           >

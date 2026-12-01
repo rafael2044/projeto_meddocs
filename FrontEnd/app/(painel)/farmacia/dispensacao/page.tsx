@@ -116,15 +116,15 @@ function StatusFluxoBadge({ presc }: { presc: PrescricaoParaDispensacao }) {
         gap="1.5"
         rounded="full"
         borderWidth="1px"
-        borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
-        bg={{ base: 'blue.50', _dark: 'blue.950/50' }}
+        borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
         px="2.5"
         py="0.5"
         fontSize="xs"
         fontWeight="semibold"
-        color={{ base: 'blue.700', _dark: 'blue.300' }}
+        color={{ base: 'brand.700', _dark: 'brand.300' }}
       >
-        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'blue.500', _dark: 'blue.400' }} />
+        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'brand.500', _dark: 'brand.400' }} />
         Parcialmente Dispensado
       </Badge>
     );
@@ -293,101 +293,84 @@ function DispensacaoPrescricoes() {
   return (
     <Flex h="calc(100vh - 5.5rem)" minH="0" direction="column" gap="4" color="fg.primary">
       {/* Cabeçalho */}
-      <chakra.header
+      <Flex
+        as="header"
+        flexShrink={0}
+        direction={{ base: 'column', sm: 'row' }}
+        align={{ base: 'stretch', sm: 'center' }}
+        justify="space-between"
+        gap="3"
+      >
+        <Box>
+          <Flex wrap="wrap" align="center" gap="2.5">
+            <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+              Dispensação de Prescrições
+            </Heading>
+            {!carregando && !erro && (
+              <Badge
+                colorPalette="brand"
+                variant="subtle"
+                rounded="full"
+                px="2.5"
+                py="0.5"
+                fontSize="xs"
+                fontWeight="semibold"
+                fontVariantNumeric="tabular-nums"
+              >
+                {resultado?.total ?? 0}
+              </Badge>
+            )}
+          </Flex>
+          <Text fontSize="xs" color="fg.muted" mt="0.5">
+            Triagem farmacêutica das prescrições e dispensação (baixa com seleção de lotes) dos pedidos validados
+          </Text>
+        </Box>
+
+        <Button
+          type="button"
+          onClick={() => setRevisao((v) => v + 1)}
+          disabled={carregando}
+          variant="outline"
+          size="sm"
+          h="38px"
+          px="3.5"
+          rounded="xl"
+          borderColor="border.subtle"
+          bg="bg.surface"
+          fontSize="xs"
+          fontWeight="semibold"
+          color="fg.secondary"
+          cursor="pointer"
+          _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+        >
+          <Box as="span" display="inline-flex" animation={carregando ? 'spin 1s linear infinite' : undefined}>
+            <Icon icon="lucide:refresh-cw" width={15} height={15} />
+          </Box>
+          Atualizar
+        </Button>
+      </Flex>
+
+      {/* Filtros */}
+      <Box
         flexShrink={0}
         rounded="2xl"
         borderWidth="1px"
         borderColor="border.subtle"
         bg="bg.surface"
-        p={{ base: '4', sm: '5' }}
+        px="4"
+        py="3"
         shadow="xs"
       >
-        <Flex wrap="wrap" align="center" justify="space-between" gap="3">
-          <HStack gap="3.5">
-            <Flex
-              h="11"
-              w="11"
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              borderWidth="1px"
-              borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
-              bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-            >
-              <Icon icon="lucide:package-check" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex wrap="wrap" align="center" gap="2.5">
-                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Dispensação de Prescrições
-                </Heading>
-                {!carregando && !erro && (
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap="1.5"
-                    rounded="full"
-                    borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
-                    bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-                    px="2.5"
-                    py="0.5"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color={{ base: 'blue.700', _dark: 'blue.400' }}
-                    fontVariantNumeric="tabular-nums"
-                  >
-                    <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                    {resultado?.total ?? 0}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt="0.5">
-                Realize a triagem farmacêutica das prescrições e a dispensação (baixa com seleção de lotes) dos pedidos validados
-              </Text>
-            </Box>
-          </HStack>
-
-          <Button
-            type="button"
-            onClick={() => setRevisao((v) => v + 1)}
-            disabled={carregando}
-            variant="outline"
-            rounded="xl"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            px="3.5"
-            py="2"
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            gap="2"
-            _hover={{ bg: 'bg.subtle' }}
-          >
-            <Box as="span" display="inline-flex" animation={carregando ? 'spin 1s linear infinite' : undefined}>
-              <Icon icon="lucide:refresh-cw" width={16} height={16} />
-            </Box>
-            Atualizar
-          </Button>
-        </Flex>
-
         <chakra.form
           onSubmit={(e) => {
             e.preventDefault();
             setPagina(1);
             setFiltroPaciente(pacienteInput.trim());
           }}
-          mt="4"
           display="flex"
           flexWrap="wrap"
           alignItems="flex-end"
-          gap="3"
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          pt="4"
+          gap="2.5"
         >
           <chakra.label minW="56" flex="1" fontSize="xs" fontWeight="semibold" color="fg.secondary">
             Paciente
@@ -424,8 +407,8 @@ function DispensacaoPrescricoes() {
                 _placeholder={{ color: 'fg.muted' }}
                 _focus={{
                   bg: 'bg.surface',
-                  borderColor: 'blue.500',
-                  boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                  borderColor: 'brand.500',
+                  boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
                 }}
               />
             </Box>
@@ -468,19 +451,17 @@ function DispensacaoPrescricoes() {
 
           <Button
             type="submit"
-            rounded="xl"
-            bg="blue.600"
-            color="white"
+            size="sm"
+            variant="subtle"
+            colorPalette="brand"
+            h="38px"
             px="4"
-            py="2.5"
-            h="auto"
+            rounded="xl"
             fontSize="xs"
             fontWeight="semibold"
-            shadow="sm"
-            gap="2"
-            _hover={{ bg: 'blue.700' }}
+            cursor="pointer"
           >
-            <Icon icon="lucide:search" width={16} height={16} /> Buscar
+            <Icon icon="lucide:search" width={14} height={14} /> Buscar
           </Button>
 
           {temFiltros && (
@@ -495,20 +476,21 @@ function DispensacaoPrescricoes() {
                 setPagina(1);
               }}
               variant="outline"
+              size="sm"
+              h="38px"
+              w="38px"
               rounded="xl"
               borderColor="border.subtle"
-              bg="bg.subtle"
-              px="3"
-              py="2.5"
-              h="auto"
+              bg="bg.surface"
               color="fg.secondary"
-              _hover={{ bg: 'bg.muted' }}
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             >
-              <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+              <Icon icon="lucide:rotate-ccw" width={15} height={15} />
             </IconButton>
           )}
         </chakra.form>
-      </chakra.header>
+      </Box>
 
       {/* Tabela */}
       <Flex
@@ -599,7 +581,7 @@ function DispensacaoPrescricoes() {
                       key={presc.id}
                       bg="transparent"
                       transition="background-color 0.15s"
-                      _hover={{ bg: { base: 'blue.50/30', _dark: 'gray.800/40' } }}
+                      _hover={{ bg: { base: 'brand.50/30', _dark: 'gray.800/40' } }}
                     >
                       <Table.Cell px="5" py="3.5" borderColor="border.subtle">
                         <Text display="block" fontWeight="semibold" color="fg.primary">
@@ -655,8 +637,8 @@ function DispensacaoPrescricoes() {
                           rounded="full"
                           fontSize="xs"
                           fontWeight="semibold"
-                          bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-                          color={{ base: 'blue.700', _dark: 'blue.300' }}
+                          bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                          color={{ base: 'brand.700', _dark: 'brand.300' }}
                         >
                           {presc.total_itens_farmacia} {presc.total_itens_farmacia === 1 ? 'item' : 'itens'}
                         </Badge>
@@ -796,7 +778,7 @@ function DispensacaoPrescricoes() {
                                 color="fg.muted"
                                 rounded="lg"
                                 _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
                                   bg: 'bg.surface',
                                 }}
                               >
@@ -833,7 +815,7 @@ function DispensacaoPrescricoes() {
                             color="fg.muted"
                             rounded="lg"
                             _hover={{
-                              color: { base: 'blue.600', _dark: 'blue.400' },
+                              color: { base: 'brand.600', _dark: 'brand.400' },
                               bg: 'bg.surface',
                             }}
                           >

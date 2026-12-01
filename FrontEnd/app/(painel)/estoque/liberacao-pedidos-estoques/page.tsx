@@ -332,66 +332,53 @@ export default function BaixaPedidosEntreEstoquesPage() {
     borderColor: 'border.subtle',
     bg: { base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' },
     color: 'fg.primary',
-    _focus: { bg: 'bg.surface', borderColor: 'blue.500' },
+    _focus: { bg: 'bg.surface', borderColor: 'brand.500' },
   };
 
   return (
     <ProtectedRoute permission="pedido_estoque:finalizar">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO E FILTROS */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Liberação de Pedidos entre Estoques
+              </Heading>
+              {!loading && (
+                <Flex
+                  as="span"
+                  display="inline-flex"
+                  align="center"
+                  px={2.5}
+                  py={0.5}
+                  rounded="full"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Flex>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
+            </Text>
+          </Box>
+        </Flex>
+
+        {/* FILTROS */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} justify="space-between" gap={4}>
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:arrow-left-right" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                    Liberação de Pedidos entre Estoques
-                  </Heading>
-                  {!loading && (
-                    <Flex
-                      as="span"
-                      display="inline-flex"
-                      align="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    >
-                      <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Flex>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
-                </Text>
-              </Box>
-            </Flex>
-          </Flex>
 
           {/* Botão Mobile de Filtros */}
           <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
@@ -414,11 +401,11 @@ export default function BaixaPedidosEntreEstoquesPage() {
               cursor="pointer"
             >
               <HStack gap={2}>
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                   <Icon icon="lucide:sliders-horizontal" width={16} height={16} />
                 </Box>
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
-                {temFiltrosAtivos && <Box as="span" w={2} h={2} rounded="full" bg="blue.600" />}
+                {temFiltrosAtivos && <Box as="span" w={2} h={2} rounded="full" bg="brand.600" />}
               </HStack>
               <Box transition="transform 0.2s" transform={showMobileFilters ? 'rotate(180deg)' : 'none'}>
                 <Icon icon="lucide:chevron-down" width={16} height={16} />
@@ -721,7 +708,7 @@ export default function BaixaPedidosEntreEstoquesPage() {
                         </Table.Cell>
                         <Table.Cell px={5} py={3.5}>
                           <HStack gap={1.5} fontSize="sm" fontWeight="semibold" color="fg.primary">
-                            <Box color={{ base: 'blue.600', _dark: 'blue.400' }} flexShrink={0}>
+                            <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
                               <Icon icon="lucide:warehouse" width={15} height={15} />
                             </Box>
                             <Text>{pedido.estoque_destino?.nome || '—'}</Text>
@@ -786,8 +773,8 @@ export default function BaixaPedidosEntreEstoquesPage() {
                               rounded="xl"
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
-                                bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
+                                bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' },
                               }}
                               onClick={() => handleOpenView(pedido)}
                             >

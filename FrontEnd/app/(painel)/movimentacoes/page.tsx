@@ -156,10 +156,10 @@ export default function MovimentacoesPage() {
       },
       DEVOLUCAO: {
         label: 'DEVOLUÇÃO',
-        bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.35)' },
-        color: { base: 'blue.700', _dark: 'blue.300' },
-        borderColor: { base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.7)' },
-        dot: 'blue.500',
+        bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.35)' },
+        color: { base: 'brand.700', _dark: 'brand.300' },
+        borderColor: { base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.7)' },
+        dot: 'brand.500',
       },
       TRANSFERENCIA: {
         label: 'TRANSFERÊNCIA',
@@ -259,138 +259,104 @@ export default function MovimentacoesPage() {
   return (
     <ProtectedRoute permission="movimentacao_estoque:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH="0" gap="4" color="fg.primary">
-        {/* CABEÇALHO E FILTROS */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap="3"
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap="2.5" wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Movimentação de Estoque
+              </Heading>
+              {!loading && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px="2.5" py="0.5" fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Gerenciamento de lotes, requisições, transferências e devoluções
+            </Text>
+          </Box>
+
+          <Flex wrap="wrap" align="center" gap="2" justify="flex-end">
+            <Can permission="setor:pagina">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => setIsSetorModalOpen(true)}
+              >
+                <Icon icon="lucide:building-2" width={15} height={15} />
+                Setores
+              </Button>
+            </Can>
+
+            <Can permission="movimentacao_estoque:criar">
+              <Button
+                type="button"
+                size="sm"
+                variant="subtle"
+                colorPalette="amber"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={() => setIsDevolucaoModalOpen(true)}
+              >
+                <Icon icon="lucide:rotate-ccw" width={15} height={15} />
+                Devolução
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px="4"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => setIsMovimentacaoModalOpen(true)}
+              >
+                <Icon icon="lucide:arrow-right-left" width={15} height={15} />
+                Novo Lote
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
+
+        {/* FILTROS */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: '4', sm: '5' }}
+          px="4"
+          py="3"
           shadow="xs"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap="4"
-          >
-            <HStack gap="3.5">
-              <Flex
-                w="12"
-                h="12"
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="mdi:hand-truck" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap="2.5" wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Movimentação de Estoque
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                      px="2.5"
-                      py="0.5"
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    >
-                      <Box
-                        as="span"
-                        w="1.5"
-                        h="1.5"
-                        rounded="full"
-                        bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Gerenciamento de lotes, requisições, transferências e devoluções
-                </Text>
-              </Box>
-            </HStack>
-
-            <Flex wrap="wrap" align="center" gap="2.5">
-              <Can permission="setor:pagina">
-                <Button
-                  type="button"
-                  onClick={() => setIsSetorModalOpen(true)}
-                  px="4"
-                  py="2.5"
-                  h="auto"
-                  bg="bg.subtle"
-                  color="fg.secondary"
-                  _hover={{ bg: 'bg.muted' }}
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  gap="2"
-                  variant="ghost"
-                >
-                  <Box as="span" color="fg.muted" display="inline-flex">
-                    <Icon icon="lucide:building-2" width={16} height={16} />
-                  </Box>
-                  Setores
-                </Button>
-              </Can>
-
-              <Can permission="movimentacao_estoque:criar">
-                <Button
-                  type="button"
-                  onClick={() => setIsDevolucaoModalOpen(true)}
-                  px="4"
-                  py="2.5"
-                  h="auto"
-                  bg="amber.500"
-                  color="white"
-                  _hover={{ bg: 'amber.600' }}
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  shadow="sm"
-                  gap="2"
-                >
-                  <Icon icon="lucide:rotate-ccw" width={16} height={16} /> Devolução
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => setIsMovimentacaoModalOpen(true)}
-                  px="4"
-                  py="2.5"
-                  h="auto"
-                  bg="blue.600"
-                  color="white"
-                  _hover={{ bg: 'blue.700' }}
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  shadow="sm"
-                  gap="2"
-                >
-                  <Icon icon="lucide:arrow-right-left" width={16} height={16} /> Novo Lote
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
 
           {/* Botão Mobile de Filtros */}
           <Box
@@ -418,11 +384,11 @@ export default function MovimentacoesPage() {
               variant="outline"
             >
               <HStack gap="2">
-                <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                   <Icon icon="lucide:sliders-horizontal" width={16} height={16} />
                 </Box>
                 <span>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</span>
-                {temFiltrosAtivos && <Box as="span" w="2" h="2" rounded="full" bg="blue.600" />}
+                {temFiltrosAtivos && <Box as="span" w="2" h="2" rounded="full" bg="brand.600" />}
               </HStack>
               <Box
                 as="span"
@@ -495,8 +461,8 @@ export default function MovimentacoesPage() {
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
                   }}
                 />
               </Box>
@@ -705,8 +671,8 @@ export default function MovimentacoesPage() {
                   color="fg.primary"
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
                   }}
                 />
               </Box>
@@ -750,8 +716,8 @@ export default function MovimentacoesPage() {
                   color="fg.primary"
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
                   }}
                 />
               </Box>
@@ -985,8 +951,8 @@ export default function MovimentacoesPage() {
                               color="fg.muted"
                               rounded="xl"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
-                                bg: { base: 'blue.50', _dark: 'blue.900/20' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
+                                bg: { base: 'brand.50', _dark: 'brand.900/20' },
                               }}
                             >
                               <Icon icon="lucide:eye" width={16} height={16} />

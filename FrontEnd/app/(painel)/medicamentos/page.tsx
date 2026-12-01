@@ -60,108 +60,70 @@ export default function MedicamentosPage() {
   return (
     <ProtectedRoute permission="medicamento:pagina">
       <Flex direction="column" h="calc(100vh - 5.5rem)" minH="0" gap="4" color="fg.primary">
-        {/* TOP HEADER & ACTION BAR CARD */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap="3"
+          flexShrink={0}
+        >
+          <Box>
+            <Flex wrap="wrap" align="center" gap="2.5">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Medicamentos
+              </Heading>
+              {!loading && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px="2.5" py="0.5" fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'medicamento' : 'medicamentos'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt="0.5">
+              Gerencie o cadastro farmacêutico, princípios ativos, dosagens e vias de administração
+            </Text>
+          </Box>
+
+          <Can permission="medicamento:criar">
+            <Button
+              type="button"
+              size="sm"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              h="38px"
+              px="4"
+              rounded="xl"
+              fontSize="xs"
+              fontWeight="semibold"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+              onClick={abrirNovoMedicamento}
+              flexShrink={0}
+            >
+              <Icon icon="lucide:plus" width={15} height={15} />
+              Novo Medicamento
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* BARRA DE BUSCA, FILTROS E ATUALIZAÇÃO */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: '4', sm: '5' }}
+          px="4"
+          py="3"
           shadow="xs"
           flexShrink={0}
         >
           <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap="4"
-          >
-            {/* TÍTULO E INDICADOR */}
-            <Flex align={{ base: 'start', sm: 'center' }} gap="3.5">
-              <Flex
-                w="12"
-                h="12"
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:pill" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex wrap="wrap" align="center" gap="2.5">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Medicamentos
-                  </Heading>
-                  {!loading && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                      px="2.5"
-                      py="0.5"
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    >
-                      <Box
-                        as="span"
-                        w="1.5"
-                        h="1.5"
-                        rounded="full"
-                        bg={{ base: 'blue.600', _dark: 'blue.400' }}
-                      />
-                      {totalRegistros} {totalRegistros === 1 ? 'medicamento' : 'medicamentos'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Gerencie o cadastro farmacêutico, princípios ativos, dosagens e vias de administração
-                </Text>
-              </Box>
-            </Flex>
-
-            <Can permission="medicamento:criar">
-              <Button
-                type="button"
-                onClick={abrirNovoMedicamento}
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                color="white"
-                rounded="xl"
-                px="4"
-                h="10"
-                fontWeight="semibold"
-                fontSize="sm"
-                w={{ base: 'full', sm: 'auto' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Novo Medicamento
-              </Button>
-            </Can>
-          </Flex>
-
-          {/* BARRA DE BUSCA, FILTROS E ATUALIZAÇÃO */}
-          <Flex
-            mt="4"
-            pt="4"
-            borderTopWidth="1px"
-            borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             align={{ base: 'stretch', sm: 'center' }}
             justify="space-between"
-            gap="3"
+            gap="2.5"
           >
             <chakra.form
               onSubmit={handleBusca}
@@ -202,8 +164,8 @@ export default function MedicamentosPage() {
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px var(--chakra-colors-blue-500)',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
                   }}
                 />
                 {buscaInput && (
@@ -228,15 +190,15 @@ export default function MedicamentosPage() {
               </Box>
               <Button
                 type="submit"
+                size="sm"
+                h="38px"
                 px="4"
-                py="2"
-                h="auto"
                 rounded="xl"
                 fontSize="xs"
                 fontWeight="semibold"
-                bg={{ base: 'gray.900', _dark: 'gray.800' }}
-                color="white"
-                _hover={{ bg: { base: 'gray.800', _dark: 'gray.700' } }}
+                variant="subtle"
+                colorPalette="brand"
+                cursor="pointer"
                 flexShrink={0}
               >
                 Buscar
@@ -363,7 +325,7 @@ export default function MedicamentosPage() {
                 <Box
                   as="span"
                   display="inline-flex"
-                  color={loading ? 'blue.600' : undefined}
+                  color={loading ? 'brand.600' : undefined}
                   animation={loading ? 'spin 1s linear infinite' : undefined}
                 >
                   <Icon icon="lucide:refresh-cw" width={14} height={14} />
@@ -490,7 +452,7 @@ export default function MedicamentosPage() {
                     <Table.Row
                       key={produto.id}
                       bg="transparent"
-                      _hover={{ bg: { base: 'blue.50/40', _dark: 'gray.800/50' } }}
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'gray.800/50' } }}
                       transition="background-color 0.15s"
                     >
                       {/* MEDICAMENTO (AVATAR + NOME + ID) */}
@@ -500,8 +462,8 @@ export default function MedicamentosPage() {
                             w="10"
                             h="10"
                             rounded="xl"
-                            bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -522,7 +484,7 @@ export default function MedicamentosPage() {
                                     •
                                   </Text>
                                   <HStack as="span" gap="1" fontSize="11px" fontWeight="medium" color="fg.muted">
-                                    <Box as="span" color="blue.500" display="inline-flex">
+                                    <Box as="span" color="brand.500" display="inline-flex">
                                       <Icon
                                         icon={
                                           produto.gerenciado_por === 'FARMACIA'
@@ -560,7 +522,7 @@ export default function MedicamentosPage() {
                           borderWidth="1px"
                           borderColor="border.subtle"
                         >
-                          <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+                          <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                             <Icon icon="lucide:folder-tree" width={14} height={14} />
                           </Box>
                           {categoriaLabel(produto)}
@@ -615,8 +577,8 @@ export default function MedicamentosPage() {
                               rounded="md"
                               fontSize="11px"
                               fontWeight="semibold"
-                              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
+                              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
                             >
                               Antimicrobiano
                             </Badge>
@@ -677,36 +639,22 @@ export default function MedicamentosPage() {
 
                       {/* AÇÕES */}
                       <Table.Cell px="5" py="3.5" textAlign="right" borderColor="border.subtle">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap="1"
-                          bg="bg.subtle"
-                          p="1"
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
+                        <HStack justify="flex-end" gap="1">
                           {produto.gerenciado_por === 'NUTRICAO' ? (
                             <Can permission="dieta:gerenciar">
                               <Button
                                 asChild
-                                variant="ghost"
+                                variant="subtle"
+                                colorPalette="brand"
                                 size="xs"
                                 px="2.5"
-                                py="1.5"
-                                h="auto"
+                                rounded="lg"
                                 fontSize="xs"
                                 fontWeight="semibold"
-                                color="fg.secondary"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
+                                cursor="pointer"
                               >
                                 <Link href="/nutricao/dietas">
-                                  <Icon icon="lucide:external-link" width={14} height={14} />
+                                  <Icon icon="lucide:external-link" width={13} height={13} />
                                   Abrir Dietas
                                 </Link>
                               </Button>
@@ -717,25 +665,17 @@ export default function MedicamentosPage() {
                                 type="button"
                                 onClick={() => abrirMedicamento(produto)}
                                 title="Completar cadastro"
-                                variant="ghost"
+                                variant="subtle"
+                                colorPalette="brand"
                                 size="xs"
                                 px="2.5"
-                                py="1.5"
-                                h="auto"
-                                gap="1.5"
+                                rounded="lg"
                                 fontSize="xs"
                                 fontWeight="semibold"
-                                color="fg.secondary"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
+                                cursor="pointer"
                               >
-                                <Box as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-                                  <Icon icon="lucide:clipboard-check" width={14} height={14} />
-                                </Box>
-                                <span>Completar</span>
+                                <Icon icon="lucide:clipboard-check" width={13} height={13} />
+                                Completar
                               </Button>
                             </Can>
                           ) : (
@@ -747,17 +687,12 @@ export default function MedicamentosPage() {
                                 title="Editar Medicamento"
                                 variant="ghost"
                                 size="xs"
-                                p="1.5"
-                                h="auto"
-                                minW="auto"
-                                color="fg.muted"
                                 rounded="lg"
-                                _hover={{
-                                  color: { base: 'blue.600', _dark: 'blue.400' },
-                                  bg: 'bg.surface',
-                                }}
+                                color="fg.muted"
+                                cursor="pointer"
+                                _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
                               >
-                                <Icon icon="lucide:pencil" width={16} height={16} />
+                                <Icon icon="lucide:pencil" width={15} height={15} />
                               </IconButton>
                             </Can>
                           )}

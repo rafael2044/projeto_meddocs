@@ -670,8 +670,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                         w={7}
                         h={7}
                         rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                       >
@@ -803,7 +803,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </Box>
@@ -869,7 +869,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             borderColor="border.subtle"
                             bg="bg.surface"
                             color="fg.primary"
-                            _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                            _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                             placeholder="Opcional"
                           />
                         </Box>
@@ -933,8 +933,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -966,7 +966,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                         p={3}
                         bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.2)' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         rounded="xl"
                         align="center"
                         justify="space-between"
@@ -974,9 +974,9 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                         <HStack gap={3} overflow="hidden">
                           <Flex
                             p={2}
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
                             rounded="lg"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                           >
                             <Icon icon="lucide:package" width={16} height={16} />
                           </Flex>
@@ -989,13 +989,13 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                 <Badge
                                   px={2}
                                   py={0.5}
-                                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                  color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
                                   fontSize="10px"
                                   fontWeight="semibold"
                                   rounded="md"
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                   flexShrink={0}
                                   textTransform="none"
                                   title="A categoria deste produto exige controle de lote e validade"
@@ -1004,7 +1004,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                 </Badge>
                               )}
                             </HStack>
-                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }} gap={1}>
+                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} gap={1}>
                               <Icon icon="lucide:tag" width={12} height={12} />
                               <Text as="span">{produtos.find(p => p.id === Number(produtoId))?.unidade?.sigla}</Text>
                             </HStack>
@@ -1046,10 +1046,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                           bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }}
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="Ex: 1000"
                         />
                       </Box>
@@ -1063,7 +1063,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <Select.Root collection={_col5} value={[String((tipoDosagemId) ?? '')]} onValueChange={(details) => setTipoDosagemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'blue.200', _dark: 'blue.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
+                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'brand.200', _dark: 'brand.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -1097,10 +1097,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                       p={3.5}
                       rounded="xl"
                       borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      borderColor={{ base: 'brand.200', _dark: 'rgba(30, 58, 138, 0.3)' }}
                     >
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.400' }} mb={1.5}>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
                           Lote {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                         </chakra.label>
                         <Input
@@ -1112,15 +1112,15 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
                           bg="bg.surface"
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="EX: L123"
                         />
                       </Box>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.400' }} mb={1.5}>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
                           Validade {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                         </chakra.label>
                         <Input
@@ -1133,10 +1133,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
                           bg="bg.surface"
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           _disabled={{ opacity: 0.5 }}
                         />
                       </Box>
@@ -1190,7 +1190,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                       <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                         Quantidade <Text as="span" color="rose.500">*</Text>
                         {possuiDosagens && doseSolicitada && (
-                          <Text as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} ml={1} fontSize="11px">
+                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
                             (Calculada)
                           </Text>
                         )}
@@ -1222,7 +1222,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           borderColor="border.subtle"
                           bg={possuiDosagens && doseSolicitada ? 'bg.subtle' : 'bg.surface'}
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="0.00"
                         />
                       </Box>
@@ -1257,7 +1257,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             borderColor="border.subtle"
                             bg="bg.surface"
                             color="fg.primary"
-                            _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                            _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                             placeholder="0,00"
                           />
                         </Box>
@@ -1286,14 +1286,14 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                     w="full"
                     py={2.5}
                     h="auto"
-                    bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                     rounded="xl"
                     fontSize="xs"
                     fontWeight="semibold"
-                    _hover={{ bg: 'blue.600', color: 'white' }}
+                    _hover={{ bg: 'brand.600', color: 'white' }}
                     shadow="xs"
                   >
                     <HStack gap={2}>
@@ -1399,10 +1399,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <HStack fontSize="xs" color="fg.muted" mt={0.5} gap={2}>
                               {item.numero_lote_display && (
                                 <Badge
-                                  color={{ base: 'blue.700', _dark: 'blue.300' }}
-                                  bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
+                                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                   px={2}
                                   py={0.5}
                                   rounded="md"
@@ -1470,7 +1470,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               color="fg.primary"
                               fontSize="xs"
                               fontWeight="bold"
-                              _focus={{ borderColor: 'blue.500' }}
+                              _focus={{ borderColor: 'brand.500' }}
                             />
                           </HStack>
                           <HStack gap={3} textAlign="right">
@@ -1499,7 +1499,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                 textAlign="right"
                                 fontSize="xs"
                                 fontWeight="bold"
-                                _focus={{ borderColor: 'blue.500' }}
+                                _focus={{ borderColor: 'brand.500' }}
                               />
                             )}
                             <Box>

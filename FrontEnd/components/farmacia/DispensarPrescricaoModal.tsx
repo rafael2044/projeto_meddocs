@@ -207,8 +207,8 @@ export function DispensarPrescricaoModal({
                 w={10}
                 h={10}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
@@ -229,12 +229,12 @@ export function DispensarPrescricaoModal({
                     bg={
                       isAmbulatorial
                         ? { base: 'teal.50', _dark: 'teal.950/60' }
-                        : { base: 'blue.50', _dark: 'blue.950/60' }
+                        : { base: 'brand.50', _dark: 'brand.950/60' }
                     }
                     color={
                       isAmbulatorial
                         ? { base: 'teal.700', _dark: 'teal.300' }
-                        : { base: 'blue.700', _dark: 'blue.300' }
+                        : { base: 'brand.700', _dark: 'brand.300' }
                     }
                   >
                     {detalhe.tipo}
@@ -317,11 +317,11 @@ export function DispensarPrescricaoModal({
                   gap={2.5}
                   p={3.5}
                   rounded="xl"
-                  bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
                   fontSize="xs"
-                  color={{ base: 'blue.800', _dark: 'blue.200' }}
+                  color={{ base: 'brand.800', _dark: 'brand.200' }}
                 >
                   <Box flexShrink={0} display="inline-flex">
                     <Icon icon="lucide:info" width={16} height={16} />
@@ -405,8 +405,8 @@ export function DispensarPrescricaoModal({
                               h="auto"
                               fontSize="2xs"
                               fontWeight="semibold"
-                              borderColor={{ base: 'blue.300', _dark: 'blue.700' }}
-                              color={{ base: 'blue.700', _dark: 'blue.300' }}
+                              borderColor={{ base: 'brand.300', _dark: 'brand.700' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                               disabled={abrindoCartaId !== null}
                               onClick={() => abrirCarta(item.tratamento_id!)}
                             >
@@ -592,9 +592,9 @@ export function DispensarPrescricaoModal({
                   type="button"
                   size="sm"
                   rounded="xl"
-                  bg="blue.600"
+                  bg="brand.600"
                   color="white"
-                  _hover={{ bg: 'blue.700' }}
+                  _hover={{ bg: 'brand.700' }}
                   disabled={salvando}
                   onClick={handleConfirmar}
                   gap={1.5}

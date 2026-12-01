@@ -1,19 +1,19 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import {
   Badge,
   Box,
   Button,
-  chakra,
   Flex,
   Heading,
   HStack,
   Input,
+  Portal,
+  Select,
   Table,
   Text,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -21,214 +21,263 @@ import { MedicamentoFormModal } from '@/components/medicamento/MedicamentoFormMo
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
-import { useProdutosPendentes, FiltroResponsavel, FiltroStatus } from './useProdutosPendentes';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { useProdutosPendentes, FiltroStatus, FiltroResponsavel } from './useProdutosPendentes';
 
 export default function ProdutosPendentesPage() {
   const {
     produtos,
     loading,
     erro,
-    isModalOpen,
-    setIsModalOpen,
-    produtoSelecionado,
-    buscaInput,
-    setBuscaInput,
-    filtroResponsavel,
-    setFiltroResponsavel,
-    filtroStatus,
-    setFiltroStatus,
     paginaAtual,
     setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    buscaInput,
+    setBuscaInput,
+    busca,
+    filtroStatus,
+    setFiltroStatus,
+    filtroResponsavel,
+    setFiltroResponsavel,
+    isModalOpen,
+    setIsModalOpen,
+    produtoSelecionado,
     handleBusca,
-    categoriaLabel,
     abrirMedicamento,
     carregarProdutos,
-    busca,
+    categoriaLabel,
   } = useProdutosPendentes();
 
+  const responsavelCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: 'TODOS', label: 'Responsável: Todos' },
+          { value: 'FARMACIA', label: 'Farmácia' },
+          { value: 'NUTRICAO', label: 'Nutrição' },
+        ],
+      }),
+    []
+  );
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: 'TODOS', label: 'Status: Todos' },
+          { value: 'PENDENTE', label: 'Pendentes' },
+          { value: 'COMPLETO', label: 'Completos' },
+        ],
+      }),
+    []
+  );
+
   return (
-    <>
-      <ProtectedRoute permission="medicamento:pagina">
-        {/* CONTAINER PRINCIPAL */}
+    <ProtectedRoute permission="medicamento:pagina">
+      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
+        {/* CABEÇALHO MINIMALISTA */}
         <Flex
-          direction="column"
-          h="calc(100vh - 5rem)"
-          minH={0}
-          overflow="hidden"
-          color="fg.primary"
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
         >
-          {/* CABEÇALHO */}
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Produtos Pendentes
+              </Heading>
+              {!loading && !erro && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'produto' : 'produtos'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gerencie o cadastro complementar dos medicamentos e produtos farmacêuticos
+            </Text>
+          </Box>
+        </Flex>
+
+        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
+        <Flex
+          flex="1"
+          direction="column"
+          minH={0}
+          bg="bg.surface"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          rounded="2xl"
+          shadow="xs"
+          overflow="hidden"
+        >
           <Flex
-            p={6}
+            px={4}
+            py={3}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ sm: 'center' }}
+            direction={{ base: 'column', md: 'row' }}
+            align={{ base: 'stretch', md: 'center' }}
             justify="space-between"
-            gap={6}
+            gap={2.5}
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                p={2}
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                rounded="lg"
-                flexShrink={0}
-                align="center"
-                justify="center"
-              >
-                <Icon icon="lucide:pill" width={32} height={32} />
-              </Flex>
-              <Box>
-                <Heading as="h1" fontSize="xl" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Medicamentos
-                </Heading>
-                <Text
-                  fontSize="2xs"
-                  fontWeight="black"
-                  color="fg.muted"
-                  textTransform="uppercase"
-                  letterSpacing="widest"
-                  mt={0.5}
-                >
-                  Gerencie o cadastro dos medicamentos e produtos farmacêuticos
-                </Text>
-              </Box>
-            </HStack>
-
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              align={{ base: 'stretch', sm: 'center' }}
-              gap={3}
-              w={{ base: 'full', sm: 'auto' }}
-            >
-              <chakra.form onSubmit={handleBusca} position="relative" w={{ base: 'full', sm: 'auto' }}>
+            <Flex as="form" onSubmit={handleBusca} flex="1" maxW="lg" align="center" gap={2}>
+              <Box position="relative" flex="1">
                 <Box
                   position="absolute"
-                  left={3}
+                  left={3.5}
                   top="50%"
                   transform="translateY(-50%)"
                   pointerEvents="none"
                   color="fg.muted"
                   zIndex={1}
+                  display="flex"
                 >
-                  <Icon icon="lucide:search" width={16} height={16} />
+                  <Icon icon="lucide:search" width={15} height={15} />
                 </Box>
                 <Input
                   type="text"
                   placeholder="Buscar produto..."
                   value={buscaInput}
                   onChange={(e) => setBuscaInput(e.target.value)}
-                  w={{ base: 'full', sm: '64' }}
-                  pl={10}
-                  pr={4}
-                  py={2.5}
-                  h="auto"
+                  w="full"
+                  pl={9}
+                  pr={3.5}
+                  h="38px"
                   borderColor="border.subtle"
                   rounded="xl"
-                  bg="bg.surface"
-                  fontSize="sm"
-                  fontWeight="medium"
+                  bg="bg.subtle"
+                  fontSize="xs"
                   color="fg.primary"
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
+                    bg: 'bg.surface',
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
                   }}
                 />
-                <chakra.button type="submit" display="none">
-                  Buscar
-                </chakra.button>
-              </chakra.form>
-
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: "TODOS", label: "Todos" }, { value: "FARMACIA", label: "Farmácia" }, { value: "NUTRICAO", label: "Nutrição" }] });
-                return (
-                  <Select.Root collection={_col1} value={String((filtroResponsavel) ?? '') !== '' ? [String(filtroResponsavel)] : []} onValueChange={(details) => {
-                    setFiltroResponsavel((details.value[0] ?? '') as FiltroResponsavel);
-                    setPaginaAtual(1);
-                  }} size="sm" w={{ base: 'full', sm: 'auto' }} minW="130px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger borderColor="border.subtle" rounded="xl" bg="bg.surface" fontSize="sm" fontWeight="medium" color="fg.primary">
-                        <Select.ValueText placeholder='Selecione...' truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-
-              {(() => {
-                const _col2 = createListCollection({ items: [{ value: "TODOS", label: "Todos status" }, { value: "PENDENTE", label: "Pendentes" }, { value: "COMPLETO", label: "Completos" }] });
-                return (
-                  <Select.Root collection={_col2} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => {
-                    setFiltroStatus((details.value[0] ?? '') as FiltroStatus);
-                    setPaginaAtual(1);
-                  }} size="sm" w={{ base: 'full', sm: 'auto' }} minW="140px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger borderColor="border.subtle" rounded="xl" bg="bg.surface" fontSize="sm" fontWeight="medium" color="fg.primary">
-                        <Select.ValueText placeholder='Selecione...' truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col2.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
+              </Box>
+              <Button
+                type="submit"
+                size="sm"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                variant="subtle"
+                colorPalette="brand"
+                cursor="pointer"
+                flexShrink={0}
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+                Buscar
+              </Button>
             </Flex>
+
+            <HStack gap={2} justify="flex-end" flexWrap="wrap">
+              <Select.Root
+                collection={responsavelCollection}
+                value={String(filtroResponsavel ?? '') !== '' ? [String(filtroResponsavel)] : []}
+                onValueChange={(details) => {
+                  setFiltroResponsavel((details.value[0] ?? 'TODOS') as FiltroResponsavel);
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                w="auto"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="36px" px={3} borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="xs" fontWeight="semibold" color="fg.secondary" cursor="pointer">
+                    <Select.ValueText placeholder="Responsável" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                      {responsavelCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+
+              <Select.Root
+                collection={statusCollection}
+                value={String(filtroStatus ?? '') !== '' ? [String(filtroStatus)] : []}
+                onValueChange={(details) => {
+                  setFiltroStatus((details.value[0] ?? 'TODOS') as FiltroStatus);
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                w="auto"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger h="36px" px={3} borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="xs" fontWeight="semibold" color="fg.secondary" cursor="pointer">
+                    <Select.ValueText placeholder="Status" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="lg"
+                          px={2.5}
+                          py={2}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </HStack>
           </Flex>
 
-          {/* ÁREA DA TABELA */}
           <Box flex="1" overflowX="auto" overflowY="auto" w="full">
             {loading ? (
-              <TableSkeleton rows={8} cols={4} />
+              <Box p={4}>
+                <TableSkeleton rows={8} cols={4} />
+              </Box>
             ) : erro ? (
-              <Box
-                p={8}
-                textAlign="center"
-                fontSize="2xs"
-                fontWeight="black"
-                color="red.500"
-                textTransform="uppercase"
-                letterSpacing="widest"
-              >
+              <Box p={8} textAlign="center" fontSize="xs" fontWeight="semibold" color="rose.500">
                 {erro}
               </Box>
             ) : produtos.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
+              <Flex h="full" align="center" justify="center" p={8}>
                 <EmptyState
                   title="Nenhum medicamento encontrado"
                   description="Nenhum produto corresponde aos filtros selecionados."
@@ -236,169 +285,112 @@ export default function ProdutosPendentesPage() {
                 />
               </Flex>
             ) : (
-              <Table.Root size="sm" variant="line" w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-                  backdropFilter="blur(4px)"
-                  zIndex={10}
-                >
-                  <Table.Row borderColor="border.subtle">
-                    <Table.ColumnHeader
-                      px={6}
-                      py={4}
-                      fontSize="2xs"
-                      fontWeight="black"
-                      color="fg.muted"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                      w="33%"
-                    >
+              <Table.Root size="sm" variant="line" w="full" interactive>
+                <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={10}>
+                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w="36%">
                       Produto
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={6}
-                      py={4}
-                      fontSize="2xs"
-                      fontWeight="black"
-                      color="fg.muted"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Categoria
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={6}
-                      py={4}
-                      fontSize="2xs"
-                      fontWeight="black"
-                      color="fg.muted"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
                       Saldo Global
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={6}
-                      py={4}
-                      fontSize="2xs"
-                      fontWeight="black"
-                      color="fg.muted"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                      textAlign="center"
-                      w="56"
-                    >
+                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={44}>
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {produtos.map((produto) => (
-                    <Table.Row
-                      key={produto.id}
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'bg.subtle', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background-color 0.15s"
-                    >
-                      <Table.Cell px={6} py={4} fontWeight="bold" fontSize="sm" color="fg.primary" whiteSpace="nowrap">
+                    <Table.Row key={produto.id} borderBottomWidth="1px" borderColor="border.subtle" _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
+                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
                         <HStack gap={2} display="inline-flex" align="center">
-                          <Text>{produto.nome}</Text>
-                          <Badge
-                            px={2}
-                            py={0.5}
-                            rounded="full"
-                            fontSize="2xs"
-                            fontWeight="black"
-                            textTransform="uppercase"
-                            bg="orange.100"
-                            color="orange.700"
-                          >
-                            Pendente
-                          </Badge>
+                          <Text fontWeight="semibold" fontSize="xs" color="fg.primary">
+                            {produto.nome}
+                          </Text>
+                          {produto.status_cadastro === 'PENDENTE' && (
+                            <Badge colorPalette="amber" variant="subtle" rounded="full" px={2} py={0.5} fontSize="2xs" fontWeight="semibold">
+                              Pendente
+                            </Badge>
+                          )}
                           {produto.gerenciado_por && (
                             <Badge
+                              colorPalette={produto.gerenciado_por === 'FARMACIA' ? 'brand' : 'emerald'}
+                              variant="subtle"
+                              rounded="full"
                               px={2}
                               py={0.5}
-                              rounded="full"
                               fontSize="2xs"
-                              fontWeight="black"
-                              textTransform="uppercase"
-                              bg={produto.gerenciado_por === 'FARMACIA' ? 'blue.100' : 'green.100'}
-                              color={produto.gerenciado_por === 'FARMACIA' ? 'blue.700' : 'green.700'}
+                              fontWeight="semibold"
                             >
                               {produto.gerenciado_por === 'FARMACIA' ? 'Farmácia' : 'Nutrição'}
                             </Badge>
                           )}
                         </HStack>
                       </Table.Cell>
-                      <Table.Cell px={6} py={4} color="fg.secondary" fontSize="sm" fontWeight="medium" whiteSpace="normal">
+                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="xs" whiteSpace="normal">
                         <Text lineClamp={2}>{categoriaLabel(produto)}</Text>
                       </Table.Cell>
-                      <Table.Cell px={6} py={4} color="fg.secondary" fontSize="sm" fontWeight="medium" whiteSpace="nowrap">
+                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="xs" fontWeight="medium" fontVariantNumeric="tabular-nums" whiteSpace="nowrap">
                         {Number(produto.estoque_atual || 0).toLocaleString('pt-BR')}
                       </Table.Cell>
-                      <Table.Cell px={6} py={4} whiteSpace="nowrap">
-                        <Flex justify="center" gap={2}>
+                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
+                        <Flex justify="flex-end" gap={1.5}>
                           {produto.gerenciado_por === 'NUTRICAO' ? (
                             <Can permission="dieta:gerenciar">
-                              <Box
+                              <Button
                                 asChild
-                                fontSize="sm"
+                                size="xs"
+                                variant="subtle"
+                                colorPalette="brand"
+                                rounded="lg"
+                                px={2.5}
+                                fontSize="xs"
                                 fontWeight="semibold"
-                                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                                _hover={{ textDecoration: 'underline' }}
+                                cursor="pointer"
                               >
-                                <Link href="/nutricao/dietas">Abrir Dietas</Link>
-                              </Box>
+                                <Link href="/nutricao/dietas">
+                                  <Icon icon="lucide:external-link" width={13} height={13} />
+                                  Abrir Dietas
+                                </Link>
+                              </Button>
                             </Can>
                           ) : produto.status_cadastro === 'PENDENTE' ? (
                             <Can permission="medicamento:criar">
                               <Button
                                 type="button"
+                                size="xs"
+                                variant="subtle"
+                                colorPalette="brand"
+                                rounded="lg"
+                                px={2.5}
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                cursor="pointer"
                                 onClick={() => abrirMedicamento(produto)}
-                                px={4}
-                                py={2.5}
-                                h="auto"
-                                bg="blue.600"
-                                _hover={{ bg: 'blue.700' }}
-                                color="white"
-                                rounded="xl"
-                                fontWeight="black"
-                                fontSize="2xs"
-                                textTransform="uppercase"
-                                letterSpacing="0.2em"
-                                shadow="md"
                               >
-                                <HStack gap={2}>
-                                  <Icon icon="lucide:clipboard-check" width={16} height={16} />
-                                  <Text>Completar Cadastro</Text>
-                                </HStack>
+                                <Icon icon="lucide:clipboard-check" width={13} height={13} />
+                                Completar
                               </Button>
                             </Can>
                           ) : (
                             <Can permission="medicamento:atualizar">
                               <Button
                                 type="button"
+                                size="xs"
+                                variant="subtle"
+                                colorPalette="emerald"
+                                rounded="lg"
+                                px={2.5}
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                cursor="pointer"
                                 onClick={() => abrirMedicamento(produto)}
-                                px={4}
-                                py={2.5}
-                                h="auto"
-                                bg="green.600"
-                                _hover={{ bg: 'green.700' }}
-                                color="white"
-                                rounded="xl"
-                                fontWeight="black"
-                                fontSize="2xs"
-                                textTransform="uppercase"
-                                letterSpacing="0.2em"
-                                shadow="md"
                               >
-                                <HStack gap={2}>
-                                  <Icon icon="lucide:pencil" width={16} height={16} />
-                                  <Text>Editar</Text>
-                                </HStack>
+                                <Icon icon="lucide:pencil" width={13} height={13} />
+                                Editar
                               </Button>
                             </Can>
                           )}
@@ -412,7 +404,7 @@ export default function ProdutosPendentesPage() {
           </Box>
 
           {!loading && !erro && produtos.length > 0 && (
-            <Box p={4} borderTopWidth="1px" borderColor="border.subtle">
+            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
               <Pagination
                 paginaAtual={paginaAtual}
                 totalPaginas={totalPaginas}
@@ -422,14 +414,14 @@ export default function ProdutosPendentesPage() {
             </Box>
           )}
         </Flex>
+      </Flex>
 
-        <MedicamentoFormModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          produto={produtoSelecionado}
-          onSuccess={() => carregarProdutos(busca)}
-        />
-      </ProtectedRoute>
-    </>
+      <MedicamentoFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        produto={produtoSelecionado}
+        onSuccess={() => carregarProdutos(busca)}
+      />
+    </ProtectedRoute>
   );
 }

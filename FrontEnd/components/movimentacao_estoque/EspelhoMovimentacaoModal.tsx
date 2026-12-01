@@ -571,8 +571,8 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
               px={5}
               py={2.5}
               h="auto"
-              bg="blue.600"
-              _hover={{ bg: 'blue.700' }}
+              bg="brand.600"
+              _hover={{ bg: 'brand.700' }}
               color="white"
               fontWeight="semibold"
               fontSize="xs"

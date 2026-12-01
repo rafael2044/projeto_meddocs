@@ -126,10 +126,10 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:file-text" width={20} height={20} />
@@ -468,11 +468,11 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
               size="sm"
               rounded="xl"
               px={5}
-              bg="blue.600"
+              bg="brand.600"
               color="white"
               fontSize="xs"
               fontWeight="semibold"
-              _hover={{ bg: 'blue.700' }}
+              _hover={{ bg: 'brand.700' }}
               onClick={() => handlePrint()}
             >
               <Icon icon="lucide:printer" width={16} height={16} />

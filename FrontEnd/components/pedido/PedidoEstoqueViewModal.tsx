@@ -68,7 +68,7 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
   if (carregando || !dados) {
     return (
       <HStack mt={3} pt={3} borderTopWidth="1px" borderColor="border.subtle" gap={2} fontSize="xs" color="fg.muted">
-        <Spinner size="xs" color="blue.600" />
+        <Spinner size="xs" color="brand.600" />
         <Text role="status">Carregando tratamento...</Text>
       </HStack>
     );
@@ -209,7 +209,7 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
         >
           <Flex align="center" justify="space-between" gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle" mb={2}>
             <HStack as="h4" fontWeight="bold" color="fg.primary" gap={1.5}>
-              <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+              <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                 <Icon icon="lucide:history" width={14} height={14} />
               </Box>
               <Text>Liberações registradas</Text>
@@ -467,10 +467,10 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
               w={11}
               h={11}
               rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
               <Icon icon="lucide:clipboard-list" width={20} height={20} />
@@ -557,8 +557,8 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                       w={8}
                       h={8}
                       rounded="full"
-                      bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -576,8 +576,8 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                       w={9}
                       h={9}
                       rounded="xl"
-                      bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -645,8 +645,8 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                       as="span"
                       px={2.5}
                       py={0.5}
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.700', _dark: 'blue.300' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.700', _dark: 'brand.300' }}
                       fontSize="xs"
                       fontWeight="semibold"
                       rounded="md"
@@ -750,8 +750,8 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     w={7}
                     h={7}
                     rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                     flexShrink={0}
@@ -808,8 +808,8 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                 px={2}
                                 py={0.5}
                                 rounded="md"
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
                                 fontWeight="semibold"
                               >
                                 Freq.: {posologia.frequencia || 'Não informada'}
@@ -905,10 +905,10 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     rounded="full"
                     fontSize="xs"
                     fontWeight="semibold"
-                    bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
-                    <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     {pedido.itens.length} {pedido.itens.length === 1 ? 'item' : 'itens'}
                   </Flex>
                 </HStack>
@@ -1037,10 +1037,10 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                   <Box
                                     as="span"
                                     fontSize="11px"
-                                    bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                    color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                    color={{ base: 'brand.700', _dark: 'brand.300' }}
                                     borderWidth="1px"
-                                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                     px={2}
                                     py={0.5}
                                     rounded="md"

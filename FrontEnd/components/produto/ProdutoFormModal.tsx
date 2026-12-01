@@ -276,10 +276,10 @@ export function ProdutoFormModal({
                   w={11}
                   h={11}
                   rounded="xl"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
                   align="center"
                   justify="center"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   flexShrink={0}
                 >
                   <Icon icon="lucide:package" width={20} height={20} />
@@ -339,8 +339,8 @@ export function ProdutoFormModal({
                           w={6}
                           h={6}
                           rounded="md"
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                           align="center"
                           justify="center"
                           fontSize="xs"
@@ -401,14 +401,14 @@ export function ProdutoFormModal({
                               title="Herdado da categoria"
                               px={2}
                               py={0.5}
-                              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
+                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
                               fontSize="2xs"
                               fontWeight="semibold"
                               textTransform="uppercase"
                               rounded="md"
                               borderWidth="1px"
-                              borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
+                              borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
                             >
                               Rastreia lote e validade
                             </Badge>
@@ -498,8 +498,8 @@ export function ProdutoFormModal({
                         w={6}
                         h={6}
                         rounded="md"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                         fontSize="xs"
@@ -534,8 +534,8 @@ export function ProdutoFormModal({
                               gap={1}
                               fontSize="xs"
                               fontWeight="semibold"
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
-                              _hover={{ color: { base: 'blue.700', _dark: 'blue.300' } }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
+                              _hover={{ color: { base: 'brand.700', _dark: 'brand.300' } }}
                               cursor="pointer"
                               bg="transparent"
                             >
@@ -607,7 +607,7 @@ export function ProdutoFormModal({
                             color="fg.primary"
                             _placeholder={{ color: 'fg.muted' }}
                             _focus={{
-                              borderColor: 'blue.500',
+                              borderColor: 'brand.500',
                               boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                             }}
                           />
@@ -637,7 +637,7 @@ export function ProdutoFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -736,7 +736,7 @@ export function ProdutoFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -768,7 +768,7 @@ export function ProdutoFormModal({
                           color="fg.primary"
                           _placeholder={{ color: 'fg.muted' }}
                           _focus={{
-                            borderColor: 'blue.500',
+                            borderColor: 'brand.500',
                             boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                           }}
                         />
@@ -788,7 +788,7 @@ export function ProdutoFormModal({
                           borderWidth="1px"
                           borderColor="border.subtle"
                           bg="bg.subtle"
-                          _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
+                          _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
                           cursor="pointer"
                         >
                           <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isAltoCusto)} onCheckedChange={(details) => setIsAltoCusto(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -807,8 +807,8 @@ export function ProdutoFormModal({
                         w={6}
                         h={6}
                         rounded="md"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                         align="center"
                         justify="center"
                         fontSize="xs"
@@ -845,10 +845,10 @@ export function ProdutoFormModal({
                         }
                         borderColor={
                           gerenciadoPor === 'FARMACIA'
-                            ? { base: 'blue.400', _dark: 'blue.600' }
+                            ? { base: 'brand.400', _dark: 'brand.600' }
                             : 'border.subtle'
                         }
-                        _hover={{ borderColor: 'blue.300' }}
+                        _hover={{ borderColor: 'brand.300' }}
                       >
                         <Stack gap={2}>
                           <chakra.label
@@ -885,10 +885,10 @@ export function ProdutoFormModal({
                         }
                         borderColor={
                           gerenciadoPor === 'NUTRICAO'
-                            ? { base: 'blue.400', _dark: 'blue.600' }
+                            ? { base: 'brand.400', _dark: 'brand.600' }
                             : 'border.subtle'
                         }
-                        _hover={{ borderColor: 'blue.300' }}
+                        _hover={{ borderColor: 'brand.300' }}
                       >
                         <Stack gap={2}>
                           <chakra.label
@@ -959,8 +959,8 @@ export function ProdutoFormModal({
                 fontWeight="semibold"
                 fontSize="xs"
                 shadow="md"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
               >
                 <HStack gap={2}>

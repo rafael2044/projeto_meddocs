@@ -106,186 +106,136 @@ export default function ProdutosPage() {
         gap={4}
         color="fg.primary"
       >
-        {/* --- CARD DE CABEÇALHO E FILTROS --- */}
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Box>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
+                Catálogo de Produtos
+              </Heading>
+              {!loadingList && (
+                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                  {totalRegistros} {totalRegistros === 1 ? 'produto' : 'produtos'}
+                </Badge>
+              )}
+            </Flex>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Gerenciamento completo de itens, insumos, medicamentos e saldo global
+            </Text>
+          </Box>
+
+          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              variant="outline"
+              size="sm"
+              h="36px"
+              w="36px"
+              rounded="xl"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              onClick={reloadProdutos}
+              disabled={loadingList}
+            >
+              <Box display="inline-flex" animation={loadingList ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+              </Box>
+            </IconButton>
+
+            <Can permission="estoque:pagina">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                h="38px"
+                px={3.5}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => setIsEstoqueModalOpen(true)}
+              >
+                <Icon icon="lucide:warehouse" width={15} height={15} />
+                Almoxarifados
+              </Button>
+            </Can>
+
+            <Can permission="grupo_farmacologico:pagina">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                h="38px"
+                px={3.5}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                onClick={() => setIsGrupoFarmacologicoModalOpen(true)}
+              >
+                <Icon icon="lucide:library" width={15} height={15} />
+                Grupos Farmacológicos
+              </Button>
+            </Can>
+
+            <Can permissions={['produto:atualizar', 'produto:criar']}>
+              <Button
+                type="button"
+                size="sm"
+                colorPalette="brand"
+                bg="brand.600"
+                color="white"
+                h="38px"
+                px={4}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                shadow="xs"
+                cursor="pointer"
+                _hover={{ bg: 'brand.700' }}
+                onClick={() => {
+                  setProdutoEditando(null);
+                  setIsModalOpen(true);
+                }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:plus" width={15} height={15} />
+                Novo Produto
+              </Button>
+            </Can>
+          </Flex>
+        </Flex>
+
+        {/* --- CARD DE FILTROS --- */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
           rounded="2xl"
-          p={{ base: 4, sm: 5 }}
+          px={4}
+          py={3}
           shadow="xs"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            align={{ lg: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            {/* Título & Contador */}
-            <Flex align="center" gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:package" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} wrap="wrap">
-                  <Heading
-                    as="h1"
-                    fontSize="xl"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
-                  >
-                    Catálogo de Produtos
-                  </Heading>
-                  {!loadingList && (
-                    <Badge
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={1.5}
-                      px={2.5}
-                      py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                      textTransform="none"
-                    >
-                      <Box w={1.5} h={1.5} rounded="full" bg="blue.500" />
-                      {totalRegistros} {totalRegistros === 1 ? 'produto' : 'produtos'}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gerenciamento completo de itens, insumos, medicamentos e saldo global
-                </Text>
-              </Box>
-            </Flex>
-
-            {/* Botões de Ação */}
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              wrap="wrap"
-              align={{ base: 'stretch', sm: 'center' }}
-              gap={2.5}
-              w={{ base: 'full', lg: 'auto' }}
-            >
-              <Button
-                type="button"
-                variant="outline"
-                onClick={reloadProdutos}
-                disabled={loadingList}
-                title="Atualizar lista"
-                px={3}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                bg="bg.subtle"
-                _hover={{ bg: 'bg.muted' }}
-                borderColor="border.subtle"
-              >
-                <HStack gap={1.5}>
-                  <Box
-                    display="inline-flex"
-                    animation={loadingList ? 'spin 1s linear infinite' : undefined}
-                  >
-                    <Icon icon="lucide:refresh-cw" width={14} height={14} />
-                  </Box>
-                  <Text display={{ base: 'inline', sm: 'none', xl: 'inline' }}>Atualizar</Text>
-                </HStack>
-              </Button>
-
-              <Can permission="estoque:pagina">
-                <Button
-                  type="button"
-                  onClick={() => setIsEstoqueModalOpen(true)}
-                  px={3.5}
-                  py={2.5}
-                  h="auto"
-                  bg={{ base: 'rgba(219, 234, 254, 0.7)', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  _hover={{ bg: { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.5)' } }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:warehouse" width={16} height={16} />
-                    <Text>Almoxarifados</Text>
-                  </HStack>
-                </Button>
-              </Can>
-
-              <Can permission="grupo_farmacologico:pagina">
-                <Button
-                  type="button"
-                  onClick={() => setIsGrupoFarmacologicoModalOpen(true)}
-                  px={3.5}
-                  py={2.5}
-                  h="auto"
-                  bg={{ base: 'rgba(219, 234, 254, 0.7)', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  _hover={{ bg: { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.5)' } }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="xs"
-                  w={{ base: 'full', sm: 'auto' }}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:library" width={16} height={16} />
-                    <Text>Grupos Farmacológicos</Text>
-                  </HStack>
-                </Button>
-              </Can>
-
-              <Can permissions={['produto:atualizar', 'produto:criar']}>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setProdutoEditando(null);
-                    setIsModalOpen(true);
-                  }}
-                  px={4}
-                  py={2.5}
-                  h="auto"
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  rounded="xl"
-                  fontWeight="semibold"
-                  fontSize="sm"
-                  shadow="md"
-                  w={{ base: 'full', sm: 'auto' }}
-                  flexShrink={0}
-                >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:plus" width={16} height={16} />
-                    <Text>Novo Produto</Text>
-                  </HStack>
-                </Button>
-              </Can>
-            </Flex>
-          </Flex>
 
           {/* Toggle de Filtros Mobile */}
           <Box display={{ base: 'block', md: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
@@ -307,7 +257,7 @@ export default function ProdutosPage() {
               color="fg.primary"
               cursor="pointer"
             >
-              <HStack gap={2} color={{ base: 'blue.600', _dark: 'blue.400' }}>
+              <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
                 <Icon icon="lucide:filter" width={16} height={16} />
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
               </HStack>
@@ -373,7 +323,7 @@ export default function ProdutosPage() {
                   _placeholder={{ color: 'fg.muted' }}
                   _focus={{
                     bg: 'bg.surface',
-                    borderColor: 'blue.500',
+                    borderColor: 'brand.500',
                     boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
                   }}
                 />
@@ -644,8 +594,8 @@ export default function ProdutosPage() {
                             w={8}
                             h={8}
                             rounded="lg"
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                             align="center"
                             justify="center"
                             flexShrink={0}
@@ -678,14 +628,14 @@ export default function ProdutosPage() {
                                 <Badge
                                   px={2}
                                   py={0.5}
-                                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                                   fontSize="2xs"
                                   fontWeight="semibold"
                                   textTransform="uppercase"
                                   rounded="md"
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
                                   title={`Gerenciado pela ${prod.gerenciado_por === 'FARMACIA' ? 'farmácia' : 'nutrição'}`}
                                 >
                                   {prod.gerenciado_por === 'FARMACIA' ? 'Farmácia' : 'Nutrição'}
@@ -838,7 +788,7 @@ export default function ProdutosPage() {
                               }}
                               color="fg.muted"
                               _hover={{
-                                color: { base: 'blue.600', _dark: 'blue.400' },
+                                color: { base: 'brand.600', _dark: 'brand.400' },
                                 bg: 'bg.surface',
                               }}
                               rounded="lg"

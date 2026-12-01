@@ -653,10 +653,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                 w={11}
                 h={11}
                 rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
                 align="center"
                 justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 flexShrink={0}
               >
                 <Icon icon="lucide:arrow-right-left" width={20} height={20} />
@@ -793,7 +793,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                     cursor="pointer"
                     transition="all 0.15s"
                     bg={tipo === TipoMovimentacao.TRANSFERENCIA ? 'bg.surface' : 'transparent'}
-                    color={tipo === TipoMovimentacao.TRANSFERENCIA ? { base: 'blue.600', _dark: 'blue.400' } : 'fg.muted'}
+                    color={tipo === TipoMovimentacao.TRANSFERENCIA ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
                     shadow={tipo === TipoMovimentacao.TRANSFERENCIA ? 'xs' : 'none'}
                     borderWidth={tipo === TipoMovimentacao.TRANSFERENCIA ? '1px' : '0'}
                     borderColor="border.subtle"
@@ -817,8 +817,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -849,8 +849,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             gap={1}
                             fontSize="xs"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            _hover={{ color: 'blue.700' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            _hover={{ color: 'brand.700' }}
                             cursor="pointer"
                           >
                             <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -911,8 +911,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             gap={1}
                             fontSize="xs"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            _hover={{ color: 'blue.700' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            _hover={{ color: 'brand.700' }}
                             cursor="pointer"
                           >
                             <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -976,7 +976,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                       />
                     </Box>
                   </Box>
@@ -997,8 +997,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                               gap={1}
                               fontSize="xs"
                               fontWeight="semibold"
-                              color={{ base: 'blue.600', _dark: 'blue.400' }}
-                              _hover={{ color: 'blue.700' }}
+                              color={{ base: 'brand.600', _dark: 'brand.400' }}
+                              _hover={{ color: 'brand.700' }}
                               cursor="pointer"
                             >
                               <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -1055,8 +1055,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                                 gap={1}
                                 fontSize="xs"
                                 fontWeight="semibold"
-                                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                                _hover={{ color: 'blue.700' }}
+                                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                _hover={{ color: 'brand.700' }}
                                 cursor="pointer"
                               >
                                 <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -1126,7 +1126,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                               bg="bg.surface"
                               color="fg.primary"
                               _placeholder={{ color: 'fg.muted' }}
-                              _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                             />
                           </Box>
                         </Box>
@@ -1149,8 +1149,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             gap={1}
                             fontSize="xs"
                             fontWeight="semibold"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
-                            _hover={{ color: 'blue.700' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            _hover={{ color: 'brand.700' }}
                             cursor="pointer"
                           >
                             <Icon icon="lucide:plus" width={14} height={14} /> Novo
@@ -1208,8 +1208,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                       w={7}
                       h={7}
                       rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
                       justify="center"
                     >
@@ -1241,7 +1241,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         p={3}
                         bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.2)' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                         rounded="xl"
                         align="center"
                         justify="space-between"
@@ -1249,9 +1249,9 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         <HStack gap={3} overflow="hidden">
                           <Flex
                             p={2}
-                            bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
                             rounded="lg"
-                            color={{ base: 'blue.600', _dark: 'blue.400' }}
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
                           >
                             <Icon icon="lucide:package" width={16} height={16} />
                           </Flex>
@@ -1264,13 +1264,13 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                                 <Badge
                                   px={2}
                                   py={0.5}
-                                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                  color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
                                   fontSize="10px"
                                   fontWeight="semibold"
                                   rounded="md"
                                   borderWidth="1px"
-                                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                   flexShrink={0}
                                   textTransform="none"
                                   title="A categoria deste produto exige controle de lote e validade"
@@ -1279,7 +1279,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                                 </Badge>
                               )}
                             </HStack>
-                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }} gap={1}>
+                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} gap={1}>
                               <Icon icon="lucide:tag" width={12} height={12} />
                               <Text as="span">{produtos.find(p => p.id === Number(produtoId))?.unidade?.sigla}</Text>
                             </HStack>
@@ -1321,10 +1321,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                           bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }}
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="Ex: 1000"
                         />
                       </Box>
@@ -1338,7 +1338,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             <Select.Root collection={_col6} value={[String((tipoDosagemId) ?? '')]} onValueChange={(details) => setTipoDosagemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'blue.200', _dark: 'blue.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
+                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'brand.200', _dark: 'brand.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -1372,10 +1372,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                       p={3.5}
                       rounded="xl"
                       borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      borderColor={{ base: 'brand.200', _dark: 'rgba(30, 58, 138, 0.3)' }}
                     >
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.400' }} mb={1.5}>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
                           Lote {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                         </chakra.label>
                         <Input
@@ -1387,15 +1387,15 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
                           bg="bg.surface"
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="EX: L123"
                         />
                       </Box>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.400' }} mb={1.5}>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
                           Validade {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                         </chakra.label>
                         <Input
@@ -1408,10 +1408,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           h="auto"
                           fontSize="sm"
                           rounded="xl"
-                          borderColor={{ base: 'blue.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
+                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
                           bg="bg.surface"
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           _disabled={{ opacity: 0.5 }}
                         />
                       </Box>
@@ -1516,7 +1516,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                       <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                         Quantidade <Text as="span" color="rose.500">*</Text>
                         {possuiDosagens && doseSolicitada && (
-                          <Text as="span" color={{ base: 'blue.600', _dark: 'blue.400' }} ml={1} fontSize="11px">
+                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
                             (Calculada)
                           </Text>
                         )}
@@ -1549,7 +1549,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           borderColor="border.subtle"
                           bg={possuiDosagens && doseSolicitada ? 'bg.subtle' : 'bg.surface'}
                           color="fg.primary"
-                          _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                           placeholder="0.00"
                         />
                       </Box>
@@ -1584,7 +1584,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             borderColor="border.subtle"
                             bg="bg.surface"
                             color="fg.primary"
-                            _focus={{ borderColor: 'blue.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                            _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
                             placeholder="0,00"
                           />
                         </Box>
@@ -1613,14 +1613,14 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                     w="full"
                     py={2.5}
                     h="auto"
-                    bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                     rounded="xl"
                     fontSize="xs"
                     fontWeight="semibold"
-                    _hover={{ bg: 'blue.600', color: 'white' }}
+                    _hover={{ bg: 'brand.600', color: 'white' }}
                     shadow="xs"
                   >
                     <HStack gap={2}>
@@ -1643,7 +1643,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
             >
               <Flex justify="space-between" align="center" mb={4} pb={3} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
                 <HStack gap={2}>
-                  <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                     <Icon icon="lucide:list-checks" width={20} height={20} />
                   </Box>
                   <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
@@ -1656,12 +1656,12 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                   rounded="full"
                   fontSize="xs"
                   fontWeight="semibold"
-                  bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                   textTransform="none"
                 >
                   <HStack gap={1.5}>
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                     <Text as="span">
                       {itens.length} {itens.length === 1 ? 'item' : 'itens'}
                     </Text>
@@ -1708,10 +1708,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             </Text>
                             {item.dose_solicitada && item.tipo_dosagem_nome && (
                               <Badge
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
                                 borderWidth="1px"
-                                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 px={2}
                                 py={0.5}
                                 rounded="md"
@@ -1738,10 +1738,10 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             </Text>
                             {item.numero_lote_display && (
                               <Badge
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
-                                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                color={{ base: 'brand.700', _dark: 'brand.300' }}
+                                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
                                 borderWidth="1px"
-                                borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 px={2}
                                 py={0.5}
                                 rounded="md"
@@ -1821,8 +1821,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
               fontSize="xs"
               rounded="xl"
               shadow="sm"
-              bg={loadingForm || itens.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : 'blue.600'}
-              _hover={loadingForm || itens.length === 0 ? undefined : { bg: 'blue.700' }}
+              bg={loadingForm || itens.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : 'brand.600'}
+              _hover={loadingForm || itens.length === 0 ? undefined : { bg: 'brand.700' }}
               _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
             >
               {loadingForm ? (
