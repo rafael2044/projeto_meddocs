@@ -143,20 +143,21 @@ interface MedicamentoFormModalProps {
 }
 
 const inputBaseProps = {
+  h: '42px',
   w: 'full',
   pl: '10',
   pr: '3.5',
-  py: '2.5',
-  h: 'auto',
   fontSize: 'sm',
   rounded: 'xl',
+  borderWidth: '1px',
   borderColor: 'border.subtle',
   bg: 'bg.surface',
   color: 'fg.primary',
   _placeholder: { color: 'fg.muted' },
   _focus: {
     borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
+    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    outline: 'none',
   },
 } as const;
 
@@ -166,14 +167,16 @@ const textareaBaseProps = {
   py: '2.5',
   fontSize: 'sm',
   rounded: 'xl',
+  borderWidth: '1px',
   borderColor: 'border.subtle',
   bg: 'bg.surface',
   color: 'fg.primary',
-  resize: 'none' as const,
+  resize: 'vertical' as const,
   _placeholder: { color: 'fg.muted' },
   _focus: {
     borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
+    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    outline: 'none',
   },
 };
 
@@ -589,6 +592,33 @@ export function MedicamentoFormModal({
     }
   };
 
+  const indiceAba = ABAS.findIndex((a) => a.valor === aba);
+  const avancarAba = () => {
+    setErro('');
+    if (indiceAba < ABAS.length - 1) setAba(ABAS[indiceAba + 1].valor);
+  };
+  const voltarAba = () => {
+    setErro('');
+    if (indiceAba > 0) setAba(ABAS[indiceAba - 1].valor);
+  };
+
+  const abaCompleta: Record<AbaMedicamento, boolean> = {
+    basico: Boolean(produtoAtivo) && Boolean(formData.nome.trim() || produtoAtivo?.nome),
+    formulacao: Boolean(formData.forma_farmaceutica_id || principiosIds.length > 0 || formData.composicao.trim()),
+    indicadores:
+      isAltaVigilancia ||
+      isDuplaChecagem ||
+      isRefrigerado ||
+      isFotossensivel ||
+      isPadronizado ||
+      permiteDoseFracionada ||
+      permitePrescricaoAmbulatorial,
+    tempo: Boolean(validadeDias.trim() || detalhes.tempo.trim()),
+    referenciais: dosagensSelecionadas.length > 0 || viasSelecionadas.length > 0,
+    armazenamento: Boolean(condicoesArmazenamento.trim() || isRefrigerado || isFotossensivel),
+    clinico: Boolean(avisosClinicos.trim() || doseMaximaMgKg.trim()),
+  };
+
   return (
     <Flex
       position="fixed"
@@ -597,7 +627,7 @@ export function MedicamentoFormModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(2px)"
+      backdropFilter="blur(4px)"
       p="4"
     >
       <Flex
@@ -610,25 +640,25 @@ export function MedicamentoFormModal({
         maxW="4xl"
         overflow="hidden"
         direction="column"
-        maxH="92vh"
+        maxH="90vh"
       >
-        {/* CABEÇALHO DO MODAL */}
+        {/* CABEÇALHO MINIMALISTA */}
         <Flex
           px="6"
-          py="4"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          pt="5"
+          pb="4"
           justify="space-between"
-          align="center"
+          align="flex-start"
           flexShrink={0}
         >
-          <HStack gap="3.5">
+          <HStack gap="3" align="center">
             <Flex
-              w="11"
-              h="11"
+              w={10}
+              h={10}
               rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
@@ -637,27 +667,24 @@ export function MedicamentoFormModal({
               <Icon icon="lucide:pill" width={20} height={20} />
             </Flex>
             <Box>
-              <HStack gap="2">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
+              <HStack gap="2" align="center" flexWrap="wrap">
+                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
                   {medicamentoExistente ? 'Editar Medicamento' : 'Novo Medicamento'}
                 </Heading>
-                {produtoAtivo && (
-                  <Badge
-                    display={{ base: 'none', sm: 'inline-flex' }}
-                    alignItems="center"
-                    px="2"
-                    py="0.5"
-                    rounded="md"
-                    fontSize="11px"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  >
-                    ID #{produtoAtivo.id}
-                  </Badge>
-                )}
+                <Badge
+                  rounded="full"
+                  px="2.5"
+                  py="0.5"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  textTransform="none"
+                >
+                  {medicamentoExistente ? 'Cadastro Farmacêutico' : 'Novo Registro'}
+                </Badge>
               </HStack>
-              <Text fontSize="xs" color="fg.muted" mt="0.5">
+              <Text fontSize="xs" color="fg.muted">
                 {produtoAtivo ? produtoAtivo.nome : 'Selecione o material do estoque (Farmácia) para cadastrar'}
               </Text>
             </Box>
@@ -670,80 +697,93 @@ export function MedicamentoFormModal({
             size="sm"
             color="fg.muted"
             rounded="xl"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            cursor="pointer"
+            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
-        {/* ABAS DE NAVEGAÇÃO */}
-        <Flex
-          px="6"
-          py="3"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
-          wrap="wrap"
-          gap="1.5"
-          flexShrink={0}
-        >
-          {ABAS.map((opcao) => {
-            const ativo = aba === opcao.valor;
-            return (
-              <Button
-                key={opcao.valor}
-                type="button"
-                onClick={() => setAba(opcao.valor)}
-                size="xs"
-                gap="1.5"
-                rounded="xl"
-                px="3.5"
-                py="2"
-                h="auto"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={ativo ? 'brand.600' : 'bg.surface'}
-                color={ativo ? 'white' : 'fg.secondary'}
-                borderWidth={ativo ? '0px' : '1px'}
-                borderColor="border.subtle"
-                shadow={ativo ? 'md' : 'none'}
-                _hover={
-                  ativo
-                    ? { bg: 'brand.700' }
-                    : {
-                        borderColor: { base: 'brand.300', _dark: 'brand.700' },
-                        color: { base: 'brand.600', _dark: 'brand.400' },
-                      }
-                }
-              >
-                <Icon icon={opcao.icone} width={14} height={14} />
-                <span>{opcao.rotulo}</span>
-              </Button>
-            );
-          })}
-        </Flex>
+        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
+        <Box px="6" pb="4" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+          <Flex wrap="wrap" gap="2">
+            {ABAS.map((opcao, idx) => {
+              const ativo = aba === opcao.valor;
+              const completo = abaCompleta[opcao.valor];
+              return (
+                <chakra.button
+                  key={opcao.valor}
+                  type="button"
+                  onClick={() => {
+                    setErro('');
+                    setAba(opcao.valor);
+                  }}
+                  display="inline-flex"
+                  alignItems="center"
+                  gap="2"
+                  px="3"
+                  py="2"
+                  rounded="xl"
+                  borderWidth="1px"
+                  borderColor={ativo ? 'brand.500' : 'border.subtle'}
+                  bg={ativo ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                  cursor="pointer"
+                  transition="all 0.15s ease"
+                  _hover={{ borderColor: ativo ? 'brand.500' : 'border.strong' }}
+                >
+                  <Flex
+                    w="5"
+                    h="5"
+                    rounded="full"
+                    align="center"
+                    justify="center"
+                    fontSize="2xs"
+                    fontWeight="bold"
+                    flexShrink={0}
+                    bg={completo ? 'emerald.500' : ativo ? 'brand.600' : 'bg.muted'}
+                    color={completo || ativo ? 'white' : 'fg.muted'}
+                  >
+                    {completo ? <Icon icon="lucide:check" width={11} height={11} /> : idx + 1}
+                  </Flex>
+                  <HStack gap="1.5">
+                    <Box color={ativo ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'} display="inline-flex">
+                      <Icon icon={opcao.icone} width={13} height={13} />
+                    </Box>
+                    <Text
+                      fontSize="xs"
+                      fontWeight={ativo ? 'semibold' : 'medium'}
+                      color={ativo ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                    >
+                      {opcao.rotulo}
+                    </Text>
+                  </HStack>
+                </chakra.button>
+              );
+            })}
+          </Flex>
+        </Box>
 
         {/* CORPO DO FORMULÁRIO */}
-        <Box p="6" overflowY="auto" flex="1">
-          <VStack gap="6" align="stretch">
+        <Box px="6" py="5" overflowY="auto" flex="1" className="custom-scrollbar">
+          <VStack gap="5" align="stretch">
             {erro && (
-              <Flex
+              <HStack
+                role="alert"
                 p="3.5"
                 bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
                 color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
                 rounded="xl"
                 fontSize="xs"
-                fontWeight="semibold"
-                align="center"
+                fontWeight="medium"
                 gap="2.5"
               >
                 <Box as="span" color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
                   <Icon icon="lucide:alert-circle" width={16} height={16} />
                 </Box>
-                <span>{erro}</span>
-              </Flex>
+                <Text as="span">{erro}</Text>
+              </HStack>
             )}
 
             <chakra.form
@@ -2589,7 +2629,7 @@ export function MedicamentoFormModal({
           </VStack>
         </Box>
 
-        {/* RODAPÉ DO MODAL */}
+        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
         <Flex
           px="6"
           py="4"
@@ -2597,48 +2637,94 @@ export function MedicamentoFormModal({
           borderTopWidth="1px"
           borderColor="border.subtle"
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap="3"
           flexShrink={0}
         >
-          <Button
-            type="button"
-            onClick={onClose}
-            variant="ghost"
-            px="4"
-            py="2.5"
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="medicamento-form"
-            disabled={loading}
-            px="6"
-            py="2.5"
-            h="auto"
-            bg="brand.600"
-            color="white"
-            _hover={{ bg: 'brand.700' }}
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="md"
-            gap="2"
-          >
-            {loading ? (
-              <Spinner size="xs" color="white" />
+          <HStack gap="2">
+            {indiceAba > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={voltarAba}
+              >
+                <Icon icon="lucide:arrow-left" width={14} height={14} />
+                Anterior
+              </Button>
             ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
+              <Button
+                type="button"
+                onClick={onClose}
+                variant="ghost"
+                size="sm"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                color="fg.muted"
+                cursor="pointer"
+              >
+                Cancelar
+              </Button>
             )}
-            <span>{medicamentoExistente ? 'Salvar Alterações' : 'Criar Medicamento'}</span>
-          </Button>
+          </HStack>
+
+          <HStack gap="2">
+            {indiceAba < ABAS.length - 1 && (
+              <Button
+                type="button"
+                variant="subtle"
+                colorPalette="brand"
+                size="sm"
+                h="38px"
+                px="4"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={avancarAba}
+              >
+                Próximo
+                <Icon icon="lucide:arrow-right" width={14} height={14} />
+              </Button>
+            )}
+
+            <Button
+              type="submit"
+              form="medicamento-form"
+              disabled={loading}
+              size="sm"
+              h="38px"
+              px="5"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              _hover={{ bg: 'brand.700' }}
+              rounded="xl"
+              fontWeight="semibold"
+              fontSize="xs"
+              shadow="xs"
+              cursor="pointer"
+            >
+              {loading ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={15} height={15} />
+              )}
+              {medicamentoExistente ? 'Salvar Alterações' : 'Criar Medicamento'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

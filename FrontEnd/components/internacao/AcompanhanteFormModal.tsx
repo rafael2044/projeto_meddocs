@@ -1,20 +1,23 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import {
   Box,
   Button,
   Flex,
+  Grid,
   GridItem,
   Heading,
+  HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
+  Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -23,7 +26,7 @@ import toast from 'react-hot-toast';
 import { acompanhanteService } from '@/services/acompanhanteService';
 import type { TipoPessoaInternacao } from '@/types/internacao/internacao';
 import { getApiErrorMessage } from '@/utils/apiError';
-import { maskCPF, removerMascara } from '@/utils/masks';
+import { maskCPF, maskTelefone, removerMascara } from '@/utils/masks';
 
 interface AcompanhanteFormModalProps {
   internacaoId: number;
@@ -43,8 +46,11 @@ export function AcompanhanteFormModal({
   aoSalvar,
 }: AcompanhanteFormModalProps) {
   const titulo = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [nome, setNome] = useState('');
   const [cpf, setCpf] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [vinculoId, setVinculoId] = useState('');
+  const [motivoTroca, setMotivoTroca] = useState('');
   const [motivoObrigatorio, setMotivoObrigatorio] = useState(troca);
   const [vinculos, setVinculos] = useState<{ id: number; nome: string }[]>();
   const [tentativa, setTentativa] = useState(0);
@@ -53,10 +59,12 @@ export function AcompanhanteFormModal({
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    const modal = dialog.current;
-    modal?.showModal();
-    return () => modal?.close();
-  }, []);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !salvando) fechar();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fechar, salvando]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,16 +80,25 @@ export function AcompanhanteFormModal({
     return () => controller.abort();
   }, [tentativa]);
 
+  const vinculosCollection = useMemo(
+    () =>
+      createListCollection({
+        items: (vinculos ?? []).map((v) => ({ value: String(v.id), label: String(v.nome) })),
+      }),
+    [vinculos],
+  );
+
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (salvando) return;
-    const dados = new FormData(event.currentTarget);
-    const nome = String(dados.get('nome')).trim();
-    const telefone = removerMascara(String(dados.get('telefone')));
-    const vinculo_id = Number(dados.get('vinculo_id'));
+
+    const nomeLimpo = nome.trim();
+    const telefoneDigitos = removerMascara(telefone);
     const documento = removerMascara(cpf);
-    const motivo = dados.get('motivo_troca')?.toString().trim();
-    if (!nome || documento.length !== 11 || telefone.length < 10 || telefone.length > 15 || !vinculo_id) {
+    const vinculoNum = Number(vinculoId);
+    const motivo = motivoTroca.trim();
+
+    if (!nomeLimpo || documento.length !== 11 || telefoneDigitos.length < 10 || telefoneDigitos.length > 15 || !vinculoNum) {
       setErro('Preencha o nome, um CPF de 11 dígitos, o vínculo e um telefone com 10 a 15 dígitos.');
       return;
     }
@@ -94,11 +111,11 @@ export function AcompanhanteFormModal({
     setErro('');
     try {
       await acompanhanteService.registrarEntrada(internacaoId, tipo, {
-        nome,
+        nome: nomeLimpo,
         cpf: documento,
-        vinculo_id,
-        telefone,
-        motivo_troca: motivo,
+        vinculo_id: vinculoNum,
+        telefone: telefoneDigitos,
+        motivo_troca: motivo || undefined,
       });
       toast.success(`${motivoObrigatorio ? 'Troca' : 'Entrada'} de ${tipo} registrada.`);
       aoSalvar();
@@ -119,62 +136,95 @@ export function AcompanhanteFormModal({
     }
   }
 
+  const inputStyles = {
+    h: '42px',
+    w: 'full',
+    pl: 10,
+    pr: 3.5,
+    fontSize: 'sm',
+    rounded: 'xl',
+    borderWidth: '1px',
+    borderColor: 'border.subtle',
+    bg: 'bg.subtle',
+    color: 'fg.primary',
+  } as const;
+
+  const labelStyles = {
+    display: 'block',
+    fontSize: 'xs',
+    fontWeight: 'medium',
+    color: 'fg.secondary',
+    mb: 1.5,
+  } as const;
+
+  const cpfDigitos = removerMascara(cpf).length;
+
   return (
-    <chakra.dialog
-      ref={dialog}
+    <Flex
+      position="fixed"
+      inset={0}
+      zIndex={70}
+      align="center"
+      justify="center"
+      bg="blackAlpha.600"
+      backdropFilter="blur(4px)"
+      p={4}
+      role="dialog"
+      aria-modal="true"
       aria-labelledby={titulo}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!salvando) fechar();
-      }}
-      m="auto"
-      w="calc(100% - 1rem)"
-      maxW="xl"
-      overflow="hidden"
-      rounded="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      bg="bg.surface"
-      color="fg.primary"
-      p={0}
-      shadow="2xl"
-      _backdrop={{ bg: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)' }}
     >
-      <chakra.form onSubmit={salvar} display="flex" maxH="90dvh" flexDirection="column">
-        <chakra.header
-          display="flex"
-          flexShrink={0}
-          alignItems="center"
-          justifyContent="space-between"
-          gap={3}
+      <Flex
+        bg="bg.surface"
+        borderWidth="1px"
+        borderColor="border.subtle"
+        rounded="2xl"
+        shadow="2xl"
+        w="full"
+        maxW="xl"
+        overflow="hidden"
+        direction="column"
+        maxH="90vh"
+      >
+        {/* CABEÇALHO MINIMALISTA */}
+        <Flex
+          px={6}
+          pt={5}
+          pb={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg="bg.subtle"
-          px={6}
-          py={4}
+          justify="space-between"
+          align="flex-start"
+          flexShrink={0}
         >
-          <Flex align="center" gap={3}>
+          <HStack gap={3} align="center">
             <Flex
-              h={11}
-              w={11}
-              flexShrink={0}
+              w={10}
+              h={10}
+              rounded="xl"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.900/30' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              flexShrink={0}
             >
-              <Icon icon="lucide:user-plus" width={20} height={20} />
+              <Icon
+                icon={motivoObrigatorio ? 'lucide:arrow-left-right' : 'lucide:user-plus'}
+                width={18}
+                height={18}
+              />
             </Flex>
             <Box>
-              <Heading as="h2" id={titulo} fontSize="md" fontWeight="bold">
+              <Heading as="h2" id={titulo} fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
                 {motivoObrigatorio ? `Trocar ${tipo}` : `Adicionar ${tipo}`}
               </Heading>
               <Text fontSize="xs" color="fg.muted">
-                {pacienteNome}
+                Paciente: {pacienteNome}
               </Text>
             </Box>
-          </Flex>
+          </HStack>
+
           <IconButton
             type="button"
             aria-label="Fechar formulário"
@@ -184,25 +234,31 @@ export function AcompanhanteFormModal({
             size="sm"
             rounded="xl"
             color="fg.muted"
+            cursor="pointer"
+            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
-        </chakra.header>
+        </Flex>
 
-        <Box minH={0} overflowY="auto" p={6}>
+        {/* CORPO DO FORMULÁRIO */}
+        <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
           <Stack gap={4}>
             {(motivoObrigatorio || tipo === 'visitante') && (
-              <Flex
+              <HStack
                 align="flex-start"
-                gap={2}
+                gap={2.5}
                 rounded="xl"
-                bg={{ base: 'amber.50', _dark: 'amber.900/25' }}
-                px={4}
+                bg={{ base: 'amber.50', _dark: 'amber.950/40' }}
+                borderWidth="1px"
+                borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
+                px={3.5}
                 py={3}
-                fontSize="sm"
-                color={{ base: 'amber.900', _dark: 'amber.200' }}
+                fontSize="xs"
+                fontWeight="medium"
+                color={{ base: 'amber.800', _dark: 'amber.200' }}
               >
-                <Box mt={0.5} flexShrink={0}>
+                <Box mt={0.5} color={{ base: 'amber.600', _dark: 'amber.400' }} flexShrink={0} display="inline-flex">
                   <Icon
                     icon={motivoObrigatorio ? 'lucide:triangle-alert' : 'lucide:clock'}
                     width={16}
@@ -214,188 +270,257 @@ export function AcompanhanteFormModal({
                     ? `A troca registra automaticamente a saída do ${tipo} atual.`
                     : 'A visita expira 1 hora após a entrada.'}
                 </Text>
-              </Flex>
+              </HStack>
             )}
 
             {erro && (
-              <Text role="alert" fontSize="sm" color={{ base: 'rose.700', _dark: 'rose.300' }}>
-                {erro}
-              </Text>
+              <HStack
+                role="alert"
+                p={3.5}
+                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="medium"
+                gap={2.5}
+              >
+                <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                </Box>
+                <Text as="span">{erro}</Text>
+              </HStack>
             )}
 
-            <chakra.fieldset
-              disabled={salvando}
-              display="grid"
-              gap={4}
-              rounded="2xl"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              bg="bg.subtle"
-              p={5}
-              gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-            >
-              <GridItem colSpan={{ base: 1, sm: 2 }}>
-                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Nome
-                  <Input
-                    name="nome"
-                    required
-                    maxLength={150}
-                    autoFocus
-                    mt={1.5}
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    fontSize="sm"
-                    fontWeight="normal"
-                  />
-                </chakra.label>
-              </GridItem>
+            <chakra.form id="acompanhante-form" onSubmit={salvar} noValidate>
+              <chakra.fieldset disabled={salvando} border="none" p={0} m={0}>
+                <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
+                  <GridItem colSpan={{ base: 1, sm: 12 }}>
+                    <chakra.label htmlFor="acomp-nome" {...labelStyles}>
+                      Nome completo <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:user" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="acomp-nome"
+                        name="nome"
+                        maxLength={150}
+                        autoFocus
+                        placeholder="Ex.: João Carlos da Silva"
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                CPF
-                <Input
-                  name="cpf"
-                  required
-                  inputMode="numeric"
-                  value={cpf}
-                  onChange={(event) => setCpf(maskCPF(event.target.value))}
-                  mt={1.5}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  fontSize="sm"
-                  fontWeight="normal"
-                />
-              </chakra.label>
+                  <GridItem colSpan={{ base: 1, sm: 6 }}>
+                    <Flex justify="space-between" align="center" mb={1.5}>
+                      <chakra.label htmlFor="acomp-cpf" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                        CPF <Text as="span" color="rose.500">*</Text>
+                      </chakra.label>
+                      {cpfDigitos > 0 && (
+                        <Text
+                          fontSize="2xs"
+                          fontWeight="semibold"
+                          color={cpfDigitos === 11 ? { base: 'emerald.600', _dark: 'emerald.400' } : 'fg.muted'}
+                        >
+                          {cpfDigitos}/11
+                        </Text>
+                      )}
+                    </Flex>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:credit-card" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="acomp-cpf"
+                        name="cpf"
+                        inputMode="numeric"
+                        placeholder="000.000.000-00"
+                        fontFamily="mono"
+                        value={cpf}
+                        onChange={(e) => setCpf(maskCPF(e.target.value))}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                Telefone
-                <Input
-                  name="telefone"
-                  type="tel"
-                  required
-                  maxLength={24}
-                  mt={1.5}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  fontSize="sm"
-                  fontWeight="normal"
-                />
-              </chakra.label>
+                  <GridItem colSpan={{ base: 1, sm: 6 }}>
+                    <chakra.label htmlFor="acomp-telefone" {...labelStyles}>
+                      Telefone <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:phone" width={15} height={15} />
+                      </Box>
+                      <Input
+                        id="acomp-telefone"
+                        name="telefone"
+                        type="tel"
+                        maxLength={24}
+                        placeholder="(00) 00000-0000"
+                        value={telefone}
+                        onChange={(e) => setTelefone(maskTelefone(e.target.value))}
+                        {...inputStyles}
+                      />
+                    </Box>
+                  </GridItem>
 
-              <GridItem colSpan={{ base: 1, sm: 2 }}>
-                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Vínculo
-                  <Box mt={1.5}>
-                    {(() => {
-                      const _col1 = createListCollection({ items: [{ value: '', label: String(vinculos ? 'Selecione' : 'Carregando vínculos…') }, ...(vinculos ?? []).map((vinculo) => ({ value: String(vinculo.id), label: String(vinculo.nome) }))] });
-                      return (
-                        <Select.Root collection={_col1} disabled={!vinculos?.length} name="vinculo_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                          <Select.HiddenSelect />
-                          <Select.Control>
-                            <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="normal">
-                              <Select.ValueText placeholder={String(vinculos ? 'Selecione' : 'Carregando vínculos…')} truncate />
-                            </Select.Trigger>
-                            <Select.IndicatorGroup>
-                              <Select.Indicator />
-                            </Select.IndicatorGroup>
-                          </Select.Control>
-                          <Portal>
-                            <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                    <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                  </Select.Item>
-                                ))}
-                              </Select.Content>
-                            </Select.Positioner>
-                          </Portal>
-                        </Select.Root>
-                      );
-                    })()}
-                  </Box>
-                </chakra.label>
-              </GridItem>
-
-              {vinculos?.length === 0 && (
-                <GridItem colSpan={{ base: 1, sm: 2 }}>
-                  <Text fontSize="xs" color="fg.muted">
-                    Nenhum vínculo ativo cadastrado.
-                  </Text>
-                </GridItem>
-              )}
-
-              {erroVinculos && (
-                <GridItem colSpan={{ base: 1, sm: 2 }}>
-                  <Box fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }}>
-                    <Text role="alert">{erroVinculos}</Text>
-                    <Button
-                      type="button"
-                      variant="plain"
-                      size="xs"
-                      fontWeight="semibold"
-                      textDecoration="underline"
-                      color="inherit"
-                      onClick={() => {
-                        setErroVinculos('');
-                        setTentativa((valor) => valor + 1);
-                      }}
+                  <GridItem colSpan={{ base: 1, sm: 12 }}>
+                    <chakra.label htmlFor="acomp-vinculo" {...labelStyles}>
+                      Vínculo com o paciente <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Select.Root
+                      collection={vinculosCollection}
+                      disabled={!vinculos?.length}
+                      value={vinculoId ? [vinculoId] : []}
+                      onValueChange={(details) => setVinculoId(details.value[0] ?? '')}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                     >
-                      Tentar novamente
-                    </Button>
-                  </Box>
-                </GridItem>
-              )}
+                      <Select.HiddenSelect name="vinculo_id" id="acomp-vinculo" />
+                      <Select.Control>
+                        <Select.Trigger
+                          aria-required="true"
+                          h="42px"
+                          px={3.5}
+                          rounded="xl"
+                          borderWidth="1px"
+                          borderColor="border.subtle"
+                          bg="bg.subtle"
+                          fontSize="sm"
+                          color="fg.primary"
+                          cursor="pointer"
+                        >
+                          <Select.ValueText
+                            placeholder={vinculos ? 'Selecione o grau de parentesco ou vínculo...' : 'Carregando vínculos…'}
+                            truncate
+                          />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content
+                            bg="bg.surface"
+                            borderWidth="1px"
+                            borderColor="border.subtle"
+                            rounded="xl"
+                            shadow="lg"
+                            p={1.5}
+                            maxH="260px"
+                            overflowY="auto"
+                            className="custom-scrollbar"
+                          >
+                            {vinculosCollection.items.map((item) => (
+                              <Select.Item
+                                key={item.value}
+                                item={item}
+                                rounded="lg"
+                                px={2.5}
+                                py={2}
+                                fontSize="sm"
+                                cursor="pointer"
+                                _highlighted={{
+                                  bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                  color: { base: 'brand.700', _dark: 'brand.200' },
+                                }}
+                              >
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
 
-              {motivoObrigatorio && (
-                <GridItem colSpan={{ base: 1, sm: 2 }}>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Motivo da troca
-                    <Textarea
-                      name="motivo_troca"
-                      required
-                      maxLength={1000}
-                      rows={3}
-                      mt={1.5}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      fontSize="sm"
-                      fontWeight="normal"
-                      resize="vertical"
-                    />
-                  </chakra.label>
-                </GridItem>
-              )}
-            </chakra.fieldset>
+                    {vinculos?.length === 0 && (
+                      <Text fontSize="xs" color="fg.muted" mt={1.5}>
+                        Nenhum vínculo ativo cadastrado.
+                      </Text>
+                    )}
+
+                    {erroVinculos && (
+                      <HStack fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }} mt={1.5} gap={2}>
+                        <Text role="alert">{erroVinculos}</Text>
+                        <Button
+                          type="button"
+                          variant="plain"
+                          size="xs"
+                          fontWeight="semibold"
+                          textDecoration="underline"
+                          color="inherit"
+                          cursor="pointer"
+                          onClick={() => {
+                            setErroVinculos('');
+                            setTentativa((valor) => valor + 1);
+                          }}
+                        >
+                          Tentar novamente
+                        </Button>
+                      </HStack>
+                    )}
+                  </GridItem>
+
+                  {motivoObrigatorio && (
+                    <GridItem colSpan={{ base: 1, sm: 12 }}>
+                      <chakra.label htmlFor="acomp-motivo" {...labelStyles}>
+                        Motivo da troca <Text as="span" color="rose.500">*</Text>
+                      </chakra.label>
+                      <Textarea
+                        id="acomp-motivo"
+                        name="motivo_troca"
+                        maxLength={1000}
+                        rows={3}
+                        placeholder="Descreva o motivo da substituição..."
+                        value={motivoTroca}
+                        onChange={(e) => setMotivoTroca(e.target.value)}
+                        rounded="xl"
+                        borderWidth="1px"
+                        borderColor="border.subtle"
+                        bg="bg.subtle"
+                        color="fg.primary"
+                        fontSize="sm"
+                        p={3.5}
+                        resize="vertical"
+                      />
+                    </GridItem>
+                  )}
+                </Grid>
+              </chakra.fieldset>
+            </chakra.form>
           </Stack>
         </Box>
 
-        <chakra.footer
-          display="flex"
-          flexShrink={0}
-          justifyContent="flex-end"
-          gap={3}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+        {/* RODAPÉ */}
+        <Flex
           px={6}
           py={4}
+          bg="bg.subtle"
+          borderTopWidth="1px"
+          borderColor="border.subtle"
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
         >
           <Button
             type="button"
             variant="ghost"
             size="sm"
+            h="38px"
+            px={3.5}
             rounded="xl"
-            px={4}
-            py={2.5}
-            h="auto"
+            color="fg.muted"
             fontSize="xs"
             fontWeight="semibold"
+            cursor="pointer"
             disabled={salvando}
             onClick={fechar}
           >
@@ -403,20 +528,30 @@ export function AcompanhanteFormModal({
           </Button>
           <Button
             type="submit"
-            colorPalette="blue"
-            size="sm"
-            rounded="xl"
-            px={4}
-            py={2.5}
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
+            form="acompanhante-form"
             disabled={salvando || !vinculos?.length}
+            size="sm"
+            h="38px"
+            px={5}
+            rounded="xl"
+            colorPalette="brand"
+            bg="brand.600"
+            color="white"
+            fontWeight="semibold"
+            fontSize="xs"
+            shadow="xs"
+            cursor="pointer"
+            _hover={{ bg: 'brand.700' }}
           >
+            {salvando ? (
+              <Spinner size="xs" color="white" />
+            ) : (
+              <Icon icon="lucide:check" width={15} height={15} />
+            )}
             {salvando ? 'Registrando…' : motivoObrigatorio ? 'Registrar troca' : 'Registrar entrada'}
           </Button>
-        </chakra.footer>
-      </chakra.form>
-    </chakra.dialog>
+        </Flex>
+      </Flex>
+    </Flex>
   );
 }

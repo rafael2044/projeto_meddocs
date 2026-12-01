@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, useMemo, FormEvent } from 'react';
 import {
+  Badge,
   Box,
   Button,
   chakra,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
   SimpleGrid,
@@ -45,7 +47,23 @@ interface FichaExameAberturaModalProps {
   senhaId?: number;
 }
 
-export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendamentoBase, senhaId }: FichaExameAberturaModalProps) {
+type AbaFichaExame = 'paciente' | 'exame' | 'modalidade';
+
+const TIPOS_BUSCA_ITEMS = [
+  { value: 'cpf', label: 'CPF' },
+  { value: 'nome', label: 'Nome' },
+  { value: 'cartao_sus', label: 'Cartão SUS' },
+  { value: 'data_nascimento', label: 'Nascimento' },
+];
+
+export function FichaExameAberturaModal({
+  isOpen,
+  onClose,
+  onSuccess,
+  agendamentoBase,
+  senhaId,
+}: FichaExameAberturaModalProps) {
+  const [abaAtiva, setAbaAtiva] = useState<AbaFichaExame>('paciente');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -74,6 +92,51 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
   const [valor, setValor] = useState<number>(0);
   const [isNovoPacienteOpen, setIsNovoPacienteOpen] = useState(false);
 
+  const tipoBuscaCollection = useMemo(() => createListCollection({ items: TIPOS_BUSCA_ITEMS }), []);
+
+  const especialidadesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '0', label: 'Todas as especialidades' },
+          ...especialidades.map((e) => ({ value: String(e.id), label: String(e.nome) })),
+        ],
+      }),
+    [especialidades],
+  );
+
+  const profissionaisFiltrados = useMemo(
+    () =>
+      especialidadeId === 0
+        ? profissionais
+        : profissionais.filter((p) => p.especialidades.some((e) => e.id === especialidadeId)),
+    [especialidadeId, profissionais],
+  );
+
+  const profissionaisCollection = useMemo(
+    () =>
+      createListCollection({
+        items: profissionaisFiltrados.map((p) => ({ value: String(p.id), label: String(p.nome) })),
+      }),
+    [profissionaisFiltrados],
+  );
+
+  const tiposExameCollection = useMemo(
+    () =>
+      createListCollection({
+        items: tiposExame.map((t) => ({ value: String(t.id), label: String(t.nome) })),
+      }),
+    [tiposExame],
+  );
+
+  const examesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: exames.map((e) => ({ value: String(e.id), label: String(e.nome) })),
+      }),
+    [exames],
+  );
+
   const resetForm = () => {
     setPacienteEncontrado(null);
     setTermoBusca('');
@@ -88,6 +151,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
     setFichaCriadaId(null);
     setModalidade(ModalidadeExame.PARTICULAR);
     setValor(0);
+    setAbaAtiva('paciente');
   };
 
   async function carregarDadosIniciais() {
@@ -95,7 +159,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
       const [resEsp, resProf, resTipos] = await Promise.all([
         especialidadeService.listar(0, 100),
         profissionalService.listar(0, 100),
-        tipoExameService.listar(0, 100, true)
+        tipoExameService.listar(0, 100, true),
       ]);
       setEspecialidades(resEsp.dados);
       setProfissionais(resProf.dados);
@@ -118,6 +182,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
         if (agendamentoBase.exame_id) {
           setExameId(agendamentoBase.exame_id);
         }
+        setAbaAtiva(agendamentoBase.tipo_exame_id && agendamentoBase.exame_id ? 'modalidade' : 'exame');
       } else {
         resetForm();
       }
@@ -126,9 +191,12 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
 
   useEffect(() => {
     if (tipoExameId > 0) {
-      exameService.listar(0, 100, undefined, true, tipoExameId).then(res => {
-        setExames(res.dados);
-      }).catch(console.error);
+      exameService
+        .listar(0, 100, undefined, true, tipoExameId)
+        .then((res) => {
+          setExames(res.dados);
+        })
+        .catch(console.error);
       setExameId(0);
     } else {
       setExames([]);
@@ -137,7 +205,11 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
   }, [tipoExameId]);
 
   useEffect(() => {
-    if (exames.length > 0 && agendamentoBase?.exame_id && exames.some(e => e.id === agendamentoBase.exame_id)) {
+    if (
+      exames.length > 0 &&
+      agendamentoBase?.exame_id &&
+      exames.some((e) => e.id === agendamentoBase.exame_id)
+    ) {
       setExameId(agendamentoBase.exame_id);
     }
   }, [exames, agendamentoBase]);
@@ -150,8 +222,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
       if (v.length > 4) v = v.replace(/(\d{2})(\d{2})(\d{1,4})/, '$1/$2/$3');
       else if (v.length > 2) v = v.replace(/(\d{2})(\d{1,2})/, '$1/$2');
       setTermoBusca(v);
-    }
-    else if (tipoBusca === 'cartao_sus') setTermoBusca(val.replace(/\D/g, '').substring(0, 15));
+    } else if (tipoBusca === 'cartao_sus') setTermoBusca(val.replace(/\D/g, '').substring(0, 15));
     else setTermoBusca(val);
   };
 
@@ -169,7 +240,14 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
         if (partes.length === 3) params.data_nascimento = `${partes[2]}-${partes[1]}-${partes[0]}`;
       }
 
-      const res = await pacienteService.listar(0, 50, params.nome, params.cpf, params.cartao_sus, params.data_nascimento);
+      const res = await pacienteService.listar(
+        0,
+        50,
+        params.nome,
+        params.cpf,
+        params.cartao_sus,
+        params.data_nascimento,
+      );
       if (res.dados.length === 0) setErro('Paciente não encontrado.');
       else if (res.dados.length === 1) setPacienteEncontrado(res.dados[0]);
       else setResultadosBusca(res.dados);
@@ -182,8 +260,13 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pacienteEncontrado || !profissionalId || !tipoExameId || !exameId) {
-      return setErro('Preencha todos os campos obrigatórios.');
+    if (!pacienteEncontrado) {
+      setAbaAtiva('paciente');
+      return setErro('Selecione ou cadastre o paciente antes de abrir a ficha de exame.');
+    }
+    if (!tipoExameId || !exameId || !profissionalId) {
+      setAbaAtiva('exame');
+      return setErro('Selecione o tipo de exame, o exame e o profissional executante.');
     }
 
     setLoading(true);
@@ -201,14 +284,16 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
         indicacao_clinica: indicacaoClinica || undefined,
         modalidade,
         valor: modalidade === ModalidadeExame.PARTICULAR ? valor : 0,
-        senha_id: senhaId
+        senha_id: senhaId,
       };
 
       const fichaCriada = await fichaExameService.criar(payload);
       toast.success('Ficha de exame aberta com sucesso!');
       setFichaCriadaId(fichaCriada.id);
     } catch (error: unknown) {
-      const message = (error as { response?: { data?: { detail?: string } } }).response?.data?.detail || 'Erro ao abrir ficha de exame.';
+      const message =
+        (error as { response?: { data?: { detail?: string } } }).response?.data?.detail ||
+        'Erro ao abrir ficha de exame.';
       setErro(message);
     } finally {
       setLoading(false);
@@ -221,11 +306,50 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
     onClose();
   };
 
-  const profissionaisFiltrados = especialidadeId === 0
-    ? profissionais
-    : profissionais.filter(p => p.especialidades.some(e => e.id === especialidadeId));
-
   if (!isOpen) return null;
+
+  const pacienteCompleto = Boolean(pacienteEncontrado);
+  const exameCompleto = tipoExameId > 0 && exameId > 0 && profissionalId > 0;
+  const modalidadeCompleta = Boolean(modalidade);
+
+  const abas: { id: AbaFichaExame; numero: string; titulo: string; completo: boolean }[] = [
+    { id: 'paciente', numero: '1', titulo: 'Paciente', completo: pacienteCompleto },
+    { id: 'exame', numero: '2', titulo: 'Exame & Profissional', completo: exameCompleto },
+    { id: 'modalidade', numero: '3', titulo: 'Modalidade & Clínica', completo: modalidadeCompleta },
+  ];
+
+  const avancarAba = () => {
+    setErro('');
+    if (abaAtiva === 'paciente') setAbaAtiva('exame');
+    else if (abaAtiva === 'exame') setAbaAtiva('modalidade');
+  };
+
+  const voltarAba = () => {
+    setErro('');
+    if (abaAtiva === 'modalidade') setAbaAtiva('exame');
+    else if (abaAtiva === 'exame') setAbaAtiva('paciente');
+  };
+
+  const inputStyles = {
+    h: '42px',
+    w: 'full',
+    pl: 10,
+    pr: 3.5,
+    fontSize: 'sm',
+    rounded: 'xl',
+    borderWidth: '1px',
+    borderColor: 'border.subtle',
+    bg: 'bg.subtle',
+    color: 'fg.primary',
+  } as const;
+
+  const labelStyles = {
+    display: 'block',
+    fontSize: 'xs',
+    fontWeight: 'medium',
+    color: 'fg.secondary',
+    mb: 1.5,
+  } as const;
 
   return (
     <Flex
@@ -234,7 +358,7 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(4px)"
       p="4"
     >
@@ -248,849 +372,634 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
         maxW="2xl"
         overflow="hidden"
         direction="column"
-        maxH="92vh"
+        maxH="90vh"
       >
-        {/* Header */}
+        {/* CABEÇALHO MINIMALISTA */}
         <Flex
           px="6"
-          py="4"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          pt="5"
+          pb="4"
           justify="space-between"
-          align="center"
+          align="flex-start"
           flexShrink={0}
         >
-          <Flex align="center" gap="3.5">
+          <HStack gap="3" align="center">
             <Flex
-              w="11"
-              h="11"
+              w={10}
+              h={10}
               rounded="xl"
-              bg="brand.100"
-              _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
-              color="brand.600"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
             >
-              <Icon icon="lucide:file-pen-line" width={24} height={24} />
+              <Icon icon="healthicons:clinical-a" width={20} height={20} />
             </Flex>
             <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                Nova Ficha de Exame
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt="0.5">
-                {agendamentoBase ? 'Vínculo com Agendamento' : 'Abertura de Exame Avulso'}
+              <HStack gap="2" align="center" flexWrap="wrap">
+                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
+                  Nova Ficha de Exame
+                </Heading>
+                <Badge
+                  rounded="full"
+                  px="2.5"
+                  py="0.5"
+                  fontSize="xs"
+                  fontWeight="semibold"
+                  variant="subtle"
+                  colorPalette="brand"
+                  textTransform="none"
+                >
+                  {agendamentoBase ? 'Vínculo com Agendamento' : 'Exame Avulso'}
+                </Badge>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                Preencha as etapas abaixo para abrir a ficha e encaminhar à fila de exames
               </Text>
             </Box>
-          </Flex>
+          </HStack>
+
           <IconButton
             type="button"
-            aria-label="Fechar"
+            aria-label="Fechar modal"
             title="Fechar"
             size="sm"
             variant="ghost"
             color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            rounded="lg"
+            cursor="pointer"
+            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            rounded="xl"
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Box p="6" overflowY="auto" flex="1">
-          {erro && (
-            <Flex
-              mb="5"
-              p="3.5"
-              bg="rose.50"
-              _dark={{ bg: 'rose.950/30', color: 'rose.400', borderColor: 'rose.900/50' }}
-              color="rose.600"
-              borderWidth="1px"
-              borderColor="rose.200"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              align="center"
-              gap="2.5"
-            >
-              <Box flexShrink={0} display="inline-flex">
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-              </Box>
-              <Text>{erro}</Text>
-            </Flex>
-          )}
-
-          <chakra.form id="ficha-exame-form" onSubmit={handleSubmit}>
-            <Stack gap="5">
-              {/* 1. Paciente */}
-              <Stack
-                p="5"
-                rounded="2xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                gap="4"
-              >
-                <Flex
-                  align="center"
-                  justify="space-between"
+        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
+        <Box px="6" pb="4" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+          <SimpleGrid columns={3} gap="2">
+            {abas.map((aba) => {
+              const ativa = abaAtiva === aba.id;
+              return (
+                <chakra.button
+                  key={aba.id}
+                  type="button"
+                  onClick={() => {
+                    setErro('');
+                    setAbaAtiva(aba.id);
+                  }}
+                  display="flex"
+                  alignItems="center"
                   gap="2"
-                  pb="2"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
+                  px="3"
+                  py="2.5"
+                  rounded="xl"
+                  borderWidth="1px"
+                  borderColor={ativa ? 'brand.500' : 'border.subtle'}
+                  bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                  cursor="pointer"
+                  transition="all 0.15s ease"
+                  _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
                 >
-                  <Flex align="center" gap="2.5">
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg="brand.100"
-                      _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                      color="brand.600"
-                      align="center"
-                      justify="center"
+                  <Flex
+                    w="5"
+                    h="5"
+                    rounded="full"
+                    align="center"
+                    justify="center"
+                    fontSize="2xs"
+                    fontWeight="bold"
+                    flexShrink={0}
+                    bg={aba.completo ? 'emerald.500' : ativa ? 'brand.600' : 'bg.muted'}
+                    color={aba.completo || ativa ? 'white' : 'fg.muted'}
+                  >
+                    {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
+                  </Flex>
+                  <Box textAlign="left" minW={0}>
+                    <Text
+                      fontSize="xs"
+                      fontWeight={ativa ? 'semibold' : 'medium'}
+                      color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                      truncate
                     >
-                      <Icon icon="lucide:user" width={16} height={16} />
-                    </Flex>
+                      {aba.titulo}
+                    </Text>
+                  </Box>
+                </chakra.button>
+              );
+            })}
+          </SimpleGrid>
+        </Box>
+
+        {/* CORPO DO FORMULÁRIO */}
+        <Box px="6" py="5" overflowY="auto" flex="1" className="custom-scrollbar">
+          <Stack gap="4">
+            {erro && (
+              <HStack
+                role="alert"
+                p="3.5"
+                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="medium"
+                gap="2.5"
+              >
+                <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                </Box>
+                <Text as="span">{erro}</Text>
+              </HStack>
+            )}
+
+            <chakra.form id="ficha-exame-form" onSubmit={handleSubmit} noValidate>
+              {/* ETAPA 1: PACIENTE */}
+              {abaAtiva === 'paciente' && (
+                <Stack gap="4">
+                  <Flex align="center" justify="space-between" gap="2" flexWrap="wrap">
                     <Box>
-                      <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        1. Identificação do Paciente
+                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                        Identificação do Paciente
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
-                        Busque e selecione o paciente para abertura da ficha de exame
+                      <Text fontSize="xs" color="fg.muted">
+                        Busque um paciente cadastrado ou registre um novo prontuário
                       </Text>
                     </Box>
+                    {!pacienteEncontrado && (
+                      <Button
+                        type="button"
+                        size="xs"
+                        h="34px"
+                        px="3"
+                        rounded="xl"
+                        variant="subtle"
+                        colorPalette="emerald"
+                        fontWeight="semibold"
+                        cursor="pointer"
+                        onClick={() => setIsNovoPacienteOpen(true)}
+                      >
+                        <Icon icon="lucide:user-plus" width={14} height={14} />
+                        Novo Paciente
+                      </Button>
+                    )}
                   </Flex>
-                  {!pacienteEncontrado && (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="subtle"
-                      colorPalette="emerald"
-                      rounded="lg"
-                      px="3"
-                      py="1.5"
-                      h="auto"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      borderWidth="1px"
-                      borderColor="emerald.200"
-                      _dark={{ borderColor: 'emerald.800/50' }}
-                      onClick={() => setIsNovoPacienteOpen(true)}
-                    >
-                      <Icon icon="lucide:user-plus" width={14} height={14} />
-                      Novo Paciente
-                    </Button>
-                  )}
-                </Flex>
 
-                {!pacienteEncontrado ? (
-                  <Stack gap="3">
+                  {!pacienteEncontrado ? (
                     <Flex direction={{ base: 'column', sm: 'row' }} gap="2.5">
-                      <Box position="relative" w={{ sm: '44' }}>
-                        <Box
-                          position="absolute"
-                          left="3.5"
-                          top="50%"
-                          transform="translateY(-50%)"
-                          color="fg.muted"
-                          pointerEvents="none"
-                          zIndex="1"
-                          display="flex"
-                          alignItems="center"
+                      <Box w={{ base: 'full', sm: '44' }} flexShrink={0}>
+                        <Select.Root
+                          collection={tipoBuscaCollection}
+                          value={[tipoBusca]}
+                          onValueChange={(details) => {
+                            setTipoBusca(
+                              (details.value[0] ?? 'cpf') as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento',
+                            );
+                            setTermoBusca('');
+                          }}
+                          positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                         >
-                          <Icon icon="lucide:filter" width={16} height={16} />
-                        </Box>
-                        {(() => {
-                          const _col1 = createListCollection({ items: [{ value: "cpf", label: "CPF" }, { value: "nome", label: "Nome" }, { value: "cartao_sus", label: "Cartão SUS" }, { value: "data_nascimento", label: "Nascimento" }] });
-                          return (
-                            <Select.Root collection={_col1} value={String((tipoBusca) ?? '') !== '' ? [String(tipoBusca)] : []} onValueChange={(details) => {
-                              setTipoBusca((details.value[0] ?? '') as 'cpf' | 'nome' | 'cartao_sus' | 'data_nascimento');
-                              setTermoBusca('');
-                            }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                  <Select.ValueText placeholder='Selecione...' truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger h="42px" px="3.5" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                              <Select.ValueText placeholder="Tipo..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} className="custom-scrollbar">
+                                {tipoBuscaCollection.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
                       </Box>
+
                       <Flex flex="1" gap="2">
                         <Box position="relative" flex="1">
-                          <Box
-                            position="absolute"
-                            left="3.5"
-                            top="50%"
-                            transform="translateY(-50%)"
-                            color="fg.muted"
-                            pointerEvents="none"
-                            zIndex="1"
-                            display="flex"
-                            alignItems="center"
-                          >
-                            <Icon icon="lucide:search" width={16} height={16} />
+                          <Box position="absolute" left="3.5" top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex="1" display="inline-flex">
+                            <Icon icon="lucide:search" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
                             value={termoBusca}
-                            onChange={e => handleTermoBuscaChange(e.target.value)}
-                            onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), buscarPaciente())}
-                            placeholder="Digite para pesquisar..."
-                            pl="10"
-                            pr="3.5"
-                            py="2.5"
-                            h="auto"
-                            fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
+                            onChange={(e) => handleTermoBuscaChange(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarPaciente())}
+                            placeholder={`Pesquisar por ${tipoBusca === 'data_nascimento' ? 'DD/MM/AAAA' : tipoBusca.replace('_', ' ')}...`}
+                            autoFocus
+                            {...inputStyles}
                           />
                         </Box>
                         <Button
                           type="button"
                           onClick={buscarPaciente}
                           disabled={buscandoPaciente}
-                          colorPalette="brand"
-                          rounded="xl"
+                          h="42px"
                           px="4"
-                          py="2.5"
-                          h="auto"
+                          rounded="xl"
                           fontSize="xs"
                           fontWeight="semibold"
-                          shadow="xs"
+                          variant="subtle"
+                          colorPalette="brand"
+                          cursor="pointer"
                           flexShrink={0}
                         >
-                          {buscandoPaciente ? (
-                            <Spinner size="xs" />
-                          ) : (
-                            <>
-                              <Icon icon="lucide:search" width={16} height={16} />
-                              Buscar
-                            </>
-                          )}
+                          {buscandoPaciente ? <Spinner size="xs" /> : <Icon icon="lucide:search" width={15} height={15} />}
+                          Buscar
                         </Button>
                       </Flex>
                     </Flex>
-                  </Stack>
-                ) : (
-                  <Flex
-                    align="center"
-                    justify="space-between"
-                    bg="brand.50"
-                    _dark={{ bg: 'brand.900/20', borderColor: 'brand.800/50' }}
-                    borderWidth="1px"
-                    borderColor="brand.200"
-                    p="4"
-                    rounded="2xl"
-                  >
-                    <Flex align="center" gap="3.5">
-                      <Flex
-                        w="11"
-                        h="11"
-                        bg="brand.100"
-                        _dark={{ bg: 'brand.900/50', color: 'brand.400' }}
-                        rounded="xl"
-                        align="center"
-                        justify="center"
-                        color="brand.600"
-                        fontWeight="bold"
-                        fontSize="md"
-                        flexShrink={0}
-                      >
-                        {pacienteEncontrado.nome.charAt(0)}
-                      </Flex>
-                      <Box>
-                        <Text fontWeight="semibold" color="fg.primary" fontSize="sm" lineHeight="tight">
-                          {pacienteEncontrado.nome}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted" mt="1">
-                          CPF: <Box as="span" fontFamily="mono">{pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : 'N/A'}</Box> &bull; Nasc.: {new Date(pacienteEncontrado.data_nascimento).toLocaleDateString('pt-BR')}
-                        </Text>
-                      </Box>
-                    </Flex>
-                    {!agendamentoBase && (
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        colorPalette="brand"
-                        rounded="lg"
-                        px="3"
-                        py="1.5"
-                        h="auto"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        onClick={() => setPacienteEncontrado(null)}
-                      >
-                        Trocar
-                      </Button>
-                    )}
-                  </Flex>
-                )}
-
-                {resultadosBusca.length > 0 && !pacienteEncontrado && (
-                  <Box
-                    borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    overflow="hidden"
-                    bg="bg.surface"
-                    maxH="48"
-                    overflowY="auto"
-                  >
-                    {resultadosBusca.map((p, idx) => (
-                      <chakra.button
-                        type="button"
-                        key={p.id}
-                        onClick={() => { setPacienteEncontrado(p); setResultadosBusca([]); }}
-                        w="full"
-                        p="3"
-                        textAlign="left"
-                        display="flex"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        bg="transparent"
-                        borderBottomWidth={idx === resultadosBusca.length - 1 ? '0' : '1px'}
-                        borderColor="border.subtle"
-                        _hover={{ bg: 'bg.subtle' }}
-                        transition="background 0.15s"
-                        cursor="pointer"
-                      >
+                  ) : (
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                      p="4"
+                      rounded="2xl"
+                    >
+                      <HStack gap="3.5">
+                        <Flex
+                          w="10"
+                          h="10"
+                          bg="brand.600"
+                          rounded="xl"
+                          align="center"
+                          justify="center"
+                          color="white"
+                          fontWeight="bold"
+                          fontSize="sm"
+                          flexShrink={0}
+                        >
+                          {pacienteEncontrado.nome.charAt(0)}
+                        </Flex>
                         <Box>
-                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                            {p.nome}
+                          <Text fontWeight="bold" color="fg.primary" fontSize="sm" lineHeight="tight">
+                            {pacienteEncontrado.nome}
                           </Text>
                           <Text fontSize="xs" color="fg.muted" mt="0.5" fontFamily="mono">
-                            CPF: {p.cpf ? maskCPF(p.cpf) : 'N/A'}
+                            CPF: {pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : 'N/A'} • Nasc.:{' '}
+                            {new Date(pacienteEncontrado.data_nascimento).toLocaleDateString('pt-BR')}
                           </Text>
                         </Box>
-                        <Box color="fg.muted" display="inline-flex">
-                          <Icon icon="lucide:user-check" width={16} height={16} />
-                        </Box>
-                      </chakra.button>
-                    ))}
-                  </Box>
-                )}
-              </Stack>
-
-              {/* 2. Profissional e Especialidade */}
-              <Stack
-                p="5"
-                rounded="2xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                gap="4"
-              >
-                <Flex
-                  align="center"
-                  gap="2.5"
-                  pb="2"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Flex
-                    w="7"
-                    h="7"
-                    rounded="lg"
-                    bg="brand.100"
-                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                    color="brand.600"
-                    align="center"
-                    justify="center"
-                  >
-                    <Icon icon="lucide:briefcase" width={16} height={16} />
-                  </Flex>
-                  <Box>
-                    <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      2. Profissional Responsável
-                    </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      Selecione a especialidade e o profissional executante
-                    </Text>
-                  </Box>
-                </Flex>
-                <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
-                  <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                      Especialidade
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left="3.5"
-                        top="50%"
-                        transform="translateY(-50%)"
-                        color="fg.muted"
-                        pointerEvents="none"
-                        zIndex="1"
-                        display="flex"
-                        alignItems="center"
-                      >
-                        <Icon icon="lucide:stethoscope" width={16} height={16} />
-                      </Box>
-                      {(() => {
-                        const _col2 = createListCollection({ items: [{ value: String(0), label: "Todas" }, ...especialidades.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
-                        return (
-                          <Select.Root collection={_col2} value={String((especialidadeId) ?? '') !== '' ? [String(especialidadeId)] : []} onValueChange={(details) => { setEspecialidadeId(Number((details.value[0] ?? ''))); setProfissionalId(0); }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col2.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
-                    </Box>
-                  </Box>
-                  <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                      Profissional <Box as="span" color="rose.500">*</Box>
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left="3.5"
-                        top="50%"
-                        transform="translateY(-50%)"
-                        color="fg.muted"
-                        pointerEvents="none"
-                        zIndex="1"
-                        display="flex"
-                        alignItems="center"
-                      >
-                        <Icon icon="lucide:user-round" width={16} height={16} />
-                      </Box>
-                      {(() => {
-                        const _col3 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...profissionaisFiltrados.map((p) => ({ value: String(p.id), label: String(p.nome) }))] });
-                        return (
-                          <Select.Root collection={_col3} value={String((profissionalId) ?? '') !== '' ? [String(profissionalId)] : []} onValueChange={(details) => setProfissionalId(Number((details.value[0] ?? '')))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col3.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
-                    </Box>
-                  </Box>
-                </SimpleGrid>
-              </Stack>
-
-              {/* 3. Modalidade de Exame */}
-              <Stack
-                p="5"
-                rounded="2xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                gap="4"
-              >
-                <Flex
-                  align="center"
-                  gap="2.5"
-                  pb="2"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Flex
-                    w="7"
-                    h="7"
-                    rounded="lg"
-                    bg="brand.100"
-                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                    color="brand.600"
-                    align="center"
-                    justify="center"
-                  >
-                    <Icon icon="lucide:award" width={16} height={16} />
-                  </Flex>
-                  <Box>
-                    <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      3. Modalidade de Exame
-                    </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      Defina o convênio/modalidade e o valor quando aplicável
-                    </Text>
-                  </Box>
-                </Flex>
-
-                <SimpleGrid
-                  columns={2}
-                  gap="1.5"
-                  p="1"
-                  bg="bg.muted"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  {Object.values(ModalidadeExame).map(m => {
-                    const isSelected = modalidade === m;
-                    return (
-                      <Button
-                        key={m}
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        onClick={() => setModalidade(m)}
-                        py="2"
-                        h="auto"
-                        rounded="lg"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        bg={isSelected ? 'bg.surface' : 'transparent'}
-                        color={isSelected ? 'brand.600' : 'fg.muted'}
-                        _dark={{ color: isSelected ? 'brand.400' : 'fg.muted' }}
-                        shadow={isSelected ? 'xs' : 'none'}
-                      >
-                        {m}
-                      </Button>
-                    );
-                  })}
-                </SimpleGrid>
-
-                {modalidade === ModalidadeExame.PARTICULAR && (
-                  <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                      Valor do Exame (R$)
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left="3.5"
-                        top="50%"
-                        transform="translateY(-50%)"
-                        color="fg.muted"
-                        pointerEvents="none"
-                        zIndex="1"
-                        display="flex"
-                        alignItems="center"
-                      >
-                        <Icon icon="lucide:dollar-sign" width={16} height={16} />
-                      </Box>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={valor}
-                        onChange={e => setValor(Number(e.target.value))}
-                        pl="10"
-                        pr="3.5"
-                        py="2.5"
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                      />
-                    </Box>
-                  </Box>
-                )}
-
-                {modalidade === ModalidadeExame.SUS && (
-                  <Flex
-                    p="3.5"
-                    bg="emerald.50"
-                    _dark={{ bg: 'emerald.950/30', borderColor: 'emerald.900/50' }}
-                    borderWidth="1px"
-                    borderColor="emerald.200"
-                    rounded="xl"
-                    align="center"
-                    gap="3"
-                  >
-                    <Flex
-                      w="9"
-                      h="9"
-                      bg="emerald.100"
-                      _dark={{ bg: 'emerald.900/40', color: 'emerald.400' }}
-                      rounded="xl"
-                      align="center"
-                      justify="center"
-                      color="emerald.600"
-                      flexShrink={0}
-                    >
-                      <Icon icon="lucide:check" width={20} height={20} />
+                      </HStack>
+                      {!agendamentoBase && (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="ghost"
+                          rounded="xl"
+                          px="3"
+                          fontWeight="semibold"
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
+                          cursor="pointer"
+                          _hover={{ bg: { base: 'brand.100', _dark: 'brand.900' } }}
+                          onClick={() => setPacienteEncontrado(null)}
+                        >
+                          Trocar
+                        </Button>
+                      )}
                     </Flex>
-                    <Text fontSize="xs" fontWeight="semibold" color="emerald.700" _dark={{ color: 'emerald.400' }}>
-                      Exame realizado via Sistema Único de Saúde (SUS)
-                    </Text>
-                  </Flex>
-                )}
-              </Stack>
+                  )}
 
-              {/* 4. Tipo de Exame e Exame */}
-              <Stack
-                p="5"
-                rounded="2xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                gap="4"
-              >
-                <Flex
-                  align="center"
-                  gap="2.5"
-                  pb="2"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Flex
-                    w="7"
-                    h="7"
-                    rounded="lg"
-                    bg="brand.100"
-                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                    color="brand.600"
-                    align="center"
-                    justify="center"
-                  >
-                    <Icon icon="healthicons:radiology-outline" width={16} height={16} />
-                  </Flex>
-                  <Box>
-                    <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      4. Exame
-                    </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      Escolha a categoria e o exame a ser realizado
-                    </Text>
-                  </Box>
-                </Flex>
+                  {resultadosBusca.length > 0 && !pacienteEncontrado && (
+                    <Box borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden" bg="bg.surface" maxH="220px" overflowY="auto" className="custom-scrollbar">
+                      {resultadosBusca.map((p, idx) => (
+                        <chakra.button
+                          type="button"
+                          key={p.id}
+                          onClick={() => {
+                            setPacienteEncontrado(p);
+                            setResultadosBusca([]);
+                          }}
+                          w="full"
+                          px="4"
+                          py="3"
+                          textAlign="left"
+                          display="flex"
+                          justifyContent="space-between"
+                          alignItems="center"
+                          bg="transparent"
+                          borderBottomWidth={idx === resultadosBusca.length - 1 ? '0' : '1px'}
+                          borderColor="border.subtle"
+                          _hover={{ bg: { base: 'brand.50', _dark: 'brand.950/40' } }}
+                          transition="background 0.15s"
+                          cursor="pointer"
+                        >
+                          <Box>
+                            <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                              {p.nome}
+                            </Text>
+                            <Text fontSize="xs" color="fg.muted" mt="0.5" fontFamily="mono">
+                              CPF: {p.cpf ? maskCPF(p.cpf) : 'N/A'}
+                            </Text>
+                          </Box>
+                          <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+                            <Icon icon="lucide:user-check" width={16} height={16} />
+                          </Box>
+                        </chakra.button>
+                      ))}
+                    </Box>
+                  )}
+                </Stack>
+              )}
+
+              {/* ETAPA 2: EXAME & PROFISSIONAL */}
+              {abaAtiva === 'exame' && (
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                      Tipo de Exame <Box as="span" color="rose.500">*</Box>
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left="3.5"
-                        top="50%"
-                        transform="translateY(-50%)"
-                        color="fg.muted"
-                        pointerEvents="none"
-                        zIndex="1"
-                        display="flex"
-                        alignItems="center"
-                      >
-                        <Icon icon="lucide:folder-kanban" width={16} height={16} />
-                      </Box>
-                      {(() => {
-                        const _col4 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...tiposExame.map((t) => ({ value: String(t.id), label: String(t.nome) }))] });
-                        return (
-                          <Select.Root collection={_col4} value={String((tipoExameId) ?? '') !== '' ? [String(tipoExameId)] : []} onValueChange={(details) => setTipoExameId(Number((details.value[0] ?? '')))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col4.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
-                    </Box>
+                    <chakra.label htmlFor="fex-tipo-exame" {...labelStyles}>
+                      Tipo de Exame <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Select.Root
+                      collection={tiposExameCollection}
+                      value={tipoExameId > 0 ? [String(tipoExameId)] : []}
+                      onValueChange={(details) => setTipoExameId(Number(details.value[0] ?? 0))}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect id="fex-tipo-exame" />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" h="42px" px="3.5" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                          <Select.ValueText placeholder="Selecione a categoria..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {tiposExameCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
                   </Box>
+
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                      Exame <Box as="span" color="rose.500">*</Box>
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left="3.5"
-                        top="50%"
-                        transform="translateY(-50%)"
-                        color="fg.muted"
-                        pointerEvents="none"
-                        zIndex="1"
-                        display="flex"
-                        alignItems="center"
-                      >
-                        <Icon icon="lucide:microscope" width={16} height={16} />
-                      </Box>
-                      {(() => {
-                        const _col5 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...exames.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
-                        return (
-                          <Select.Root collection={_col5} value={String((exameId) ?? '') !== '' ? [String(exameId)] : []} onValueChange={(details) => setExameId(Number((details.value[0] ?? '')))} disabled={!tipoExameId} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger aria-required="true" pl="10" pr="8" py="2.5" h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col5.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
-                    </Box>
+                    <chakra.label htmlFor="fex-exame" {...labelStyles}>
+                      Exame <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Select.Root
+                      collection={examesCollection}
+                      value={exameId > 0 ? [String(exameId)] : []}
+                      onValueChange={(details) => setExameId(Number(details.value[0] ?? 0))}
+                      disabled={!tipoExameId}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect id="fex-exame" />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" h="42px" px="3.5" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                          <Select.ValueText
+                            placeholder={tipoExameId ? 'Selecione o exame...' : 'Escolha o tipo antes'}
+                            truncate
+                          />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {examesCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
+
+                  <Box>
+                    <chakra.label htmlFor="fex-especialidade" {...labelStyles}>
+                      Especialidade (filtro opcional)
+                    </chakra.label>
+                    <Select.Root
+                      collection={especialidadesCollection}
+                      value={[String(especialidadeId)]}
+                      onValueChange={(details) => {
+                        setEspecialidadeId(Number(details.value[0] ?? 0));
+                        setProfissionalId(0);
+                      }}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect id="fex-especialidade" />
+                      <Select.Control>
+                        <Select.Trigger h="42px" px="3.5" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                          <Select.ValueText placeholder="Todas as especialidades" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {especialidadesCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
+
+                  <Box>
+                    <chakra.label htmlFor="fex-profissional" {...labelStyles}>
+                      Profissional Responsável <Text as="span" color="rose.500">*</Text>
+                    </chakra.label>
+                    <Select.Root
+                      collection={profissionaisCollection}
+                      value={profissionalId > 0 ? [String(profissionalId)] : []}
+                      onValueChange={(details) => setProfissionalId(Number(details.value[0] ?? 0))}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect id="fex-profissional" />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" h="42px" px="3.5" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                          <Select.ValueText placeholder="Selecione o profissional..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {profissionaisCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
                   </Box>
                 </SimpleGrid>
-              </Stack>
+              )}
 
-              {/* 5. Observações */}
-              <Stack
-                p="5"
-                rounded="2xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                gap="4"
-              >
-                <Flex
-                  align="center"
-                  gap="2.5"
-                  pb="2"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Flex
-                    w="7"
-                    h="7"
-                    rounded="lg"
-                    bg="brand.100"
-                    _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                    color="brand.600"
-                    align="center"
-                    justify="center"
-                  >
-                    <Icon icon="lucide:file-text" width={16} height={16} />
-                  </Flex>
+              {/* ETAPA 3: MODALIDADE & INFORMAÇÕES CLÍNICAS */}
+              {abaAtiva === 'modalidade' && (
+                <Stack gap="4">
                   <Box>
-                    <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      5. Informações Clínicas
+                    <Text {...labelStyles}>
+                      Modalidade de Exame <Text as="span" color="rose.500">*</Text>
                     </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      Indicação clínica e observações complementares
-                    </Text>
+                    <SimpleGrid columns={2} gap="2.5">
+                      {Object.values(ModalidadeExame).map((m) => {
+                        const selecionado = modalidade === m;
+                        return (
+                          <chakra.button
+                            key={m}
+                            type="button"
+                            onClick={() => setModalidade(m)}
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap="2"
+                            h="42px"
+                            px="3"
+                            rounded="xl"
+                            borderWidth="1px"
+                            borderColor={selecionado ? 'brand.500' : 'border.subtle'}
+                            bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                            color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                            fontSize="xs"
+                            fontWeight={selecionado ? 'semibold' : 'medium'}
+                            cursor="pointer"
+                            transition="all 0.15s ease"
+                          >
+                            {m}
+                          </chakra.button>
+                        );
+                      })}
+                    </SimpleGrid>
                   </Box>
-                </Flex>
-                <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                    Indicação Clínica
-                  </Text>
-                  <Textarea
-                    value={indicacaoClinica}
-                    onChange={e => setIndicacaoClinica(e.target.value)}
-                    rows={2}
-                    placeholder="Motivo / indicação para o exame..."
-                    px="3.5"
-                    py="2.5"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    resize="none"
-                  />
-                </Box>
-                <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
-                    Observações
-                  </Text>
-                  <Textarea
-                    value={observacoes}
-                    onChange={e => setObservacoes(e.target.value)}
-                    rows={2}
-                    placeholder="Observações adicionais..."
-                    px="3.5"
-                    py="2.5"
-                    fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    resize="none"
-                  />
-                </Box>
-              </Stack>
-            </Stack>
-          </chakra.form>
+
+                  {modalidade === ModalidadeExame.PARTICULAR && (
+                    <Box>
+                      <chakra.label htmlFor="fex-valor" {...labelStyles}>
+                        Valor do Exame (R$)
+                      </chakra.label>
+                      <Box position="relative">
+                        <Box position="absolute" left="3.5" top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex="1" display="inline-flex">
+                          <Icon icon="lucide:dollar-sign" width={15} height={15} />
+                        </Box>
+                        <Input
+                          id="fex-valor"
+                          type="number"
+                          step="0.01"
+                          value={valor}
+                          onChange={(e) => setValor(Number(e.target.value))}
+                          fontWeight="semibold"
+                          {...inputStyles}
+                        />
+                      </Box>
+                    </Box>
+                  )}
+
+                  {modalidade === ModalidadeExame.SUS && (
+                    <HStack
+                      p="3.5"
+                      bg={{ base: 'emerald.50', _dark: 'emerald.950/40' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                      rounded="xl"
+                      gap="3"
+                    >
+                      <Flex
+                        w="8"
+                        h="8"
+                        bg={{ base: 'emerald.100', _dark: 'emerald.900' }}
+                        rounded="lg"
+                        align="center"
+                        justify="center"
+                        color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                        flexShrink={0}
+                      >
+                        <Icon icon="lucide:check" width={16} height={16} />
+                      </Flex>
+                      <Text fontSize="xs" fontWeight="semibold" color={{ base: 'emerald.700', _dark: 'emerald.300' }}>
+                        Exame realizado via Sistema Único de Saúde (SUS)
+                      </Text>
+                    </HStack>
+                  )}
+
+                  <Box>
+                    <chakra.label htmlFor="fex-indicacao" {...labelStyles}>
+                      Indicação Clínica
+                    </chakra.label>
+                    <Textarea
+                      id="fex-indicacao"
+                      value={indicacaoClinica}
+                      onChange={(e) => setIndicacaoClinica(e.target.value)}
+                      rows={2}
+                      placeholder="Motivo / indicação para o exame..."
+                      p="3.5"
+                      fontSize="sm"
+                      rounded="xl"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      bg="bg.subtle"
+                      color="fg.primary"
+                      resize="vertical"
+                    />
+                  </Box>
+
+                  <Box>
+                    <chakra.label htmlFor="fex-obs" {...labelStyles}>
+                      Observações
+                    </chakra.label>
+                    <Textarea
+                      id="fex-obs"
+                      value={observacoes}
+                      onChange={(e) => setObservacoes(e.target.value)}
+                      rows={2}
+                      placeholder="Observações adicionais..."
+                      p="3.5"
+                      fontSize="sm"
+                      rounded="xl"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      bg="bg.subtle"
+                      color="fg.primary"
+                      resize="vertical"
+                    />
+                  </Box>
+                </Stack>
+              )}
+            </chakra.form>
+          </Stack>
         </Box>
 
-        {/* Footer */}
+        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
         <Flex
           px="6"
           py="4"
@@ -1098,47 +1007,90 @@ export function FichaExameAberturaModal({ isOpen, onClose, onSuccess, agendament
           borderTopWidth="1px"
           borderColor="border.subtle"
           align="center"
-          justify="flex-end"
-          gap="2.5"
+          justify="space-between"
+          gap="3"
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="outline"
-            bg="bg.surface"
-            borderColor="border.subtle"
-            color="fg.secondary"
-            rounded="xl"
-            px="4"
-            py="2.5"
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            _hover={{ bg: 'bg.muted' }}
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="ficha-exame-form"
-            disabled={loading || !pacienteEncontrado || !profissionalId || !tipoExameId || !exameId}
-            colorPalette="brand"
-            rounded="xl"
-            px="5"
-            py="2.5"
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            shadow="xs"
-          >
-            {loading ? (
-              <Spinner size="xs" />
+          <HStack gap="2">
+            {abaAtiva !== 'paciente' ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={voltarAba}
+              >
+                <Icon icon="lucide:arrow-left" width={14} height={14} />
+                Anterior
+              </Button>
             ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                h="38px"
+                px="3.5"
+                rounded="xl"
+                color="fg.muted"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={onClose}
+              >
+                Cancelar
+              </Button>
             )}
-            Abrir Ficha de Exame
-          </Button>
+          </HStack>
+
+          <HStack gap="2">
+            {abaAtiva !== 'modalidade' && (
+              <Button
+                type="button"
+                variant="subtle"
+                colorPalette="brand"
+                size="sm"
+                h="38px"
+                px="4"
+                rounded="xl"
+                fontSize="xs"
+                fontWeight="semibold"
+                cursor="pointer"
+                onClick={avancarAba}
+              >
+                Próximo
+                <Icon icon="lucide:arrow-right" width={14} height={14} />
+              </Button>
+            )}
+
+            <Button
+              type="submit"
+              form="ficha-exame-form"
+              disabled={loading || !pacienteEncontrado || !profissionalId || !tipoExameId || !exameId}
+              size="sm"
+              h="38px"
+              px="5"
+              rounded="xl"
+              colorPalette="brand"
+              bg="brand.600"
+              color="white"
+              fontSize="xs"
+              fontWeight="semibold"
+              shadow="xs"
+              cursor="pointer"
+              _hover={{ bg: 'brand.700' }}
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
+              Abrir Ficha de Exame
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
 
