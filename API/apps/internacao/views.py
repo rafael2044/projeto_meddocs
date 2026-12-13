@@ -1310,7 +1310,7 @@ class DietaViewSet(viewsets.ViewSet):
 
     def _get_queryset(self):
         qs = (
-            Produto.objects.select_related("unidade", "unidade_dispensacao", "categoria", "dieta")
+            Produto.objects.select_related("unidade", "categoria", "dieta")
             .filter(
                 Q(gerenciado_por=ModalidadeCadastro.NUTRICAO)
                 | Q(categoria__nome__iexact="DIETAS")
@@ -1341,7 +1341,7 @@ class DietaViewSet(viewsets.ViewSet):
                     "produto_id": prod.id,
                     "nome": prod.nome,
                     "descricao": dieta_obj.descricao if dieta_obj else None,
-                    "unidade_dispensacao": prod.unidade_dispensacao_nome or prod.unidade_nome or "",
+                    "unidade": prod.unidade_nome or "",
                     "ativo": prod.ativo,
                     "status_cadastro": prod.status_cadastro,
                     "dieta": {"tipo": dieta_obj.tipo} if dieta_obj else None,
@@ -1352,7 +1352,7 @@ class DietaViewSet(viewsets.ViewSet):
         return paginator.get_paginated_response(dados)
 
     def retrieve(self, request, pk=None):
-        prod = Produto.objects.select_related("unidade", "unidade_dispensacao", "dieta").filter(id=pk).first()
+        prod = Produto.objects.select_related("unidade", "dieta").filter(id=pk).first()
         if not prod:
             raise NotFound("Dieta não encontrada.")
         dieta_obj = getattr(prod, "dieta", None)
@@ -1362,7 +1362,7 @@ class DietaViewSet(viewsets.ViewSet):
                 "produto_id": prod.id,
                 "nome": prod.nome,
                 "descricao": dieta_obj.descricao if dieta_obj else None,
-                "unidade_dispensacao": prod.unidade_dispensacao_nome or prod.unidade_nome or "",
+                "unidade": prod.unidade_nome or "",
                 "ativo": prod.ativo,
                 "status_cadastro": prod.status_cadastro,
                 "dieta": {"tipo": dieta_obj.tipo} if dieta_obj else None,
@@ -1396,7 +1396,7 @@ class DietaViewSet(viewsets.ViewSet):
         return Response(DietaResponseSerializer(dieta).data, status=status.HTTP_201_CREATED)
 
     def update(self, request, pk=None):
-        prod = Produto.objects.select_related("unidade", "unidade_dispensacao", "dieta").filter(id=pk).first()
+        prod = Produto.objects.select_related("unidade", "dieta").filter(id=pk).first()
         if not prod:
             raise NotFound("Dieta não encontrada.")
         serializer = DietaWriteSerializer(data=request.data)
@@ -2090,7 +2090,6 @@ class PrescricaoViewSet(viewsets.ViewSet):
         trat = (
             TratamentoAntimicrobiano.objects.select_related(
                 "produto__unidade",
-                "produto__unidade_dispensacao_rel",
                 "prescricao_inicio__profissional",
             )
             .filter(id=tratamento_id)
@@ -2116,11 +2115,7 @@ class PrescricaoViewSet(viewsets.ViewSet):
             if pi.prescricao_id not in presc_info:
                 presc_info[pi.prescricao_id] = (pi.dia_tratamento, prof_nome)
 
-        unidade_obj = (
-            trat.produto.unidade_dispensacao_rel or trat.produto.unidade
-            if trat.produto_id
-            else None
-        )
+        unidade_obj = trat.produto.unidade if trat.produto_id else None
         unidade_label = (
             getattr(unidade_obj, "sigla", None) or getattr(unidade_obj, "nome", None)
             if unidade_obj

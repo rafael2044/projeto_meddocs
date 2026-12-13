@@ -141,6 +141,7 @@ export function useMovimentacoes() {
 
     setDadosReimpressao({
       tipo: movCompleta.tipo,
+      tipoEntrada: movCompleta.tipo_entrada,
         dataMovimentacao: movCompleta.data_movimentacao,
         codigoPedido: movCompleta.codigo_pedido,
         numeroNotaFiscal: movCompleta.numero_nota_fiscal,
@@ -162,7 +163,7 @@ export function useMovimentacoes() {
       itens: movCompleta.itens.map((i: any) => ({
           ...i,
           produto_nome: i.produto?.nome || '',
-          produto_unidade: i.produto?.unidade_dispensacao?.sigla || i.produto?.unidade?.sigla || '',
+          produto_unidade: i.produto?.unidade?.sigla || '',
           numero_lote_display: i.lote?.numero_lote || ''
         })),
       totalItens: movCompleta.itens.length,

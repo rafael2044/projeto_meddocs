@@ -38,8 +38,10 @@ import { NotaFiscal } from '@/types/financeiro/financeiroDocumento';
 import { useAuth } from '@/contexts/AuthContext';
 import { estoqueService } from '@/services/estoqueService';
 import { saldoEstoqueService } from '@/services/saldoEstoqueService';
-import { TipoMovimentacao, LoteCreate } from '@/types/estoque/estoque';
+import { unidadeMedidaService } from '@/services/unidadeMedidaService';
+import { TipoEntradaMaterial, TipoMovimentacao, LoteCreate } from '@/types/estoque/estoque';
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
+import { UnidadeMedida } from '@/types/estoque/unidadeMedida';
 import { produtoExigeLote, mensagemLoteObrigatorio } from '@/utils/categoriaRules';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -66,6 +68,12 @@ interface ItemLocal {
   lote_info?: LoteCreate;
   lote_id?: number;
   numero_lote_display?: string;
+  data_validade_display?: string;
+  unidade_entrada_id?: number;
+  unidade_entrada_sigla?: string;
+  quantidade_embalagem?: number;
+  fator_conversao_entrada?: number;
+  valor_embalagem?: number;
   tipo_dosagem_id?: number;
   dose_solicitada?: number;
   tipo_dosagem_nome?: string;
@@ -75,6 +83,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   const { permissions, user } = useAuth();
   const podeConsultarNotasFiscais = user?.role_nome === 'ADMINISTRADOR' || permissions.includes('nota_fiscal:ler');
   const [tipo, setTipo] = useState<TipoMovimentacao>(TipoMovimentacao.ENTRADA);
+  const [tipoEntrada, setTipoEntrada] = useState<TipoEntradaMaterial>(TipoEntradaMaterial.COMPRA);
   const [dataMovimentacao, setDataMovimentacao] = useState('');
   const [numeroNotaFiscal, setNumeroNotaFiscal] = useState('');
   const [notaFiscalId, setNotaFiscalId] = useState<number | string>('');
@@ -87,6 +96,14 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   const [quantidade, setQuantidade] = useState<number | string>('');
   const [unidadeTransferencia, setUnidadeTransferencia] = useState<'ARMAZENAMENTO' | 'DISPENSACAO'>('ARMAZENAMENTO');
   const [valorUnitario, setValorUnitario] = useState<number | string>('');
+
+  const [usarConversaoEmbalagem, setUsarConversaoEmbalagem] = useState(false);
+  const [unidadeEntradaId, setUnidadeEntradaId] = useState<string>('');
+  const [quantidadeEmbalagem, setQuantidadeEmbalagem] = useState<string>('');
+  const [fatorConversao, setFatorConversao] = useState<string>('');
+  const [valorEmbalagem, setValorEmbalagem] = useState<string>('');
+  const [itemEditandoId, setItemEditandoId] = useState<string | null>(null);
+  const preenchendoEdicaoRef = useRef(false);
 
   const [doseSolicitada, setDoseSolicitada] = useState<number | string>('');
   const [tipoDosagemId, setTipoDosagemId] = useState<number | string>('');
@@ -103,6 +120,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   const [estoques, setEstoques] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<CategoriaProduto[]>([]);
+  const [unidades, setUnidades] = useState<UnidadeMedida[]>([]);
   const [setores, setSetores] = useState<any[]>([]);
   const [fornecedores, setFornecedores] = useState<any[]>([]);
   const [notasFiscais, setNotasFiscais] = useState<NotaFiscal[]>([]);
@@ -201,35 +219,38 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   }, [ehEntrada, ehTransferencia, estoqueConsultaProdutos, podeCarregarProdutos]);
 
   useEffect(() => {
+    if (preenchendoEdicaoRef.current) {
+      preenchendoEdicaoRef.current = false;
+      return;
+    }
     if (produtoId) {
       const prod = produtos.find(p => p.id === Number(produtoId));
+      const permiteZero =
+        tipo === TipoMovimentacao.ENTRADA &&
+        (tipoEntrada === TipoEntradaMaterial.DOACAO || tipoEntrada === TipoEntradaMaterial.EMPRESTIMO);
       if (prod) {
-        let valor = 0;
-        if (
-          tipo === TipoMovimentacao.ENTRADA ||
-          (tipo === TipoMovimentacao.TRANSFERENCIA && unidadeTransferencia === 'ARMAZENAMENTO')
-        ) {
-          valor = prod.valor_unitario || 0;
-        } else {
-          if (prod.valor_dispensacao && prod.valor_dispensacao > 0) {
-            valor = prod.valor_dispensacao;
-          } else {
-            const fator = Number(prod.fator_conversao) || 1;
-            valor = (prod.valor_unitario || 0) / fator;
-          }
-        }
-        setValorUnitario(valor);
+        setValorUnitario(permiteZero ? 0 : prod.valor_unitario || 0);
       }
       setQuantidade('');
+      setUsarConversaoEmbalagem(false);
+      setUnidadeEntradaId('');
+      setQuantidadeEmbalagem('');
+      setFatorConversao('');
+      setValorEmbalagem(permiteZero ? '0' : '');
       setDoseSolicitada('');
       setTipoDosagemId('');
     } else {
       setValorUnitario('');
       setQuantidade('');
+      setUsarConversaoEmbalagem(false);
+      setUnidadeEntradaId('');
+      setQuantidadeEmbalagem('');
+      setFatorConversao('');
+      setValorEmbalagem('');
       setDoseSolicitada('');
       setTipoDosagemId('');
     }
-  }, [produtoId, produtos, tipo, unidadeTransferencia]);
+  }, [produtoId, produtos, tipo, tipoEntrada, unidadeTransferencia]);
 
   useEffect(() => {
     setLotesDisponiveis([]);
@@ -279,16 +300,18 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
   async function carregarListasApoio() {
     try {
-      const [resSetores, resFornecedores, resEstoques, resCategorias] = await Promise.all([
+      const [resSetores, resFornecedores, resEstoques, resCategorias, resUnidades] = await Promise.all([
         setorService.lists(0, 100, undefined, true),
         fornecedorService.lists(0, 100, undefined, undefined, true),
         estoqueService.lists(0, 100, undefined, true),
         categoriaProdutoService.listar(),
+        unidadeMedidaService.listar(undefined, undefined, true),
       ]);
       setSetores(resSetores.dados || []);
       setFornecedores(resFornecedores.dados || []);
       setEstoques(resEstoques.dados || []);
       setCategorias(resCategorias || []);
+      setUnidades(resUnidades || []);
       if (podeConsultarNotasFiscais) {
         const resNotas = await notaFiscalService.list({ limit: 500 }).catch(() => null);
         setNotasFiscais(resNotas?.dados || []);
@@ -300,14 +323,9 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
     }
   }
 
-  const obterSaldoDisponivelLote = (info: any, prod?: any) => {
+  const obterSaldoDisponivelLote = (info: any, _prod?: any) => {
     if (!info) return 0;
-    const saldoArm = Number(info.quantidade_disponivel) || 0;
-    if (tipo === TipoMovimentacao.TRANSFERENCIA && unidadeTransferencia === 'DISPENSACAO') {
-      const fator = Number(prod?.fator_conversao) || 1;
-      return saldoArm * fator;
-    }
-    return saldoArm;
+    return Number(info.quantidade_disponivel) || 0;
   };
 
   const handleLoteChange = (idLote: string) => {
@@ -326,6 +344,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
   const resetarFormulario = () => {
     setTipo(TipoMovimentacao.ENTRADA);
+    setTipoEntrada(TipoEntradaMaterial.COMPRA);
     setEstoqueOrigemId('');
     setEstoqueDestinoId('');
     setSetorId('');
@@ -335,6 +354,12 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
     setProdutoId('');
     setQuantidade('');
     setValorUnitario('');
+    setUsarConversaoEmbalagem(false);
+    setUnidadeEntradaId('');
+    setQuantidadeEmbalagem('');
+    setFatorConversao('');
+    setValorEmbalagem('');
+    setItemEditandoId(null);
     setNumeroLote('');
     setDataValidade('');
     setLoteId('');
@@ -373,6 +398,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   const executarMudancaTipo = () => {
     if (tipoPendente) {
       setItens([]);
+      setItemEditandoId(null);
+      setUsarConversaoEmbalagem(false);
       setTipo(tipoPendente);
       setDoseSolicitada('');
       setTipoDosagemId('');
@@ -382,8 +409,16 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
   };
 
   const handleAdicionarItem = () => {
-    const qtdClean = parseNumber(quantidade);
-    const unitClean = parseNumber(valorUnitario);
+    const usaConversao = tipo === TipoMovimentacao.ENTRADA && usarConversaoEmbalagem;
+    const qtdEmbClean = parseNumber(quantidadeEmbalagem);
+    const fatorClean = parseNumber(fatorConversao);
+    const valEmbClean = parseNumber(valorEmbalagem);
+    const unidadeEmbSel = unidades.find((u) => String(u.id) === String(unidadeEntradaId));
+
+    const qtdClean = usaConversao ? Number((qtdEmbClean * fatorClean).toFixed(6)) : parseNumber(quantidade);
+    const unitClean = usaConversao
+      ? (fatorClean > 0 ? Number((valEmbClean / fatorClean).toFixed(6)) : 0)
+      : parseNumber(valorUnitario);
     const doseClean = parseNumber(doseSolicitada);
     const loteIdSelecionado = Number(loteId) || undefined;
 
@@ -396,14 +431,45 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
     const exigeLote = produtoExigeLote(produto, categorias);
 
-    if (qtdClean <= 0) {
-      setErro('A quantidade deve ser maior que zero.');
-      return;
-    }
+    const permiteValorZeroEntrada =
+      tipo === TipoMovimentacao.ENTRADA &&
+      (tipoEntrada === TipoEntradaMaterial.DOACAO || tipoEntrada === TipoEntradaMaterial.EMPRESTIMO);
 
-    if (tipo === TipoMovimentacao.ENTRADA && unitClean <= 0) {
-      setErro('Informe um preço de aquisição maior que zero.');
-      return;
+    if (usaConversao) {
+      if (!unidadeEntradaId || !unidadeEmbSel) {
+        setErro('Selecione a unidade de armazenamento/embalagem para conversão.');
+        return;
+      }
+      if (qtdEmbClean <= 0) {
+        setErro('Informe uma quantidade de embalagens maior que zero.');
+        return;
+      }
+      if (fatorClean <= 0) {
+        setErro('Informe um fator de conversão maior que zero.');
+        return;
+      }
+      if (valEmbClean < 0 || (!permiteValorZeroEntrada && valEmbClean <= 0)) {
+        setErro(
+          permiteValorZeroEntrada
+            ? 'O valor da embalagem não pode ser negativo.'
+            : 'Informe o valor da embalagem maior que zero.'
+        );
+        return;
+      }
+    } else {
+      if (qtdClean <= 0) {
+        setErro('A quantidade deve ser maior que zero.');
+        return;
+      }
+
+      if (tipo === TipoMovimentacao.ENTRADA && (unitClean < 0 || (!permiteValorZeroEntrada && unitClean <= 0))) {
+        setErro(
+          permiteValorZeroEntrada
+            ? 'O preço de aquisição não pode ser negativo.'
+            : 'Informe um preço de aquisição maior que zero.'
+        );
+        return;
+      }
     }
 
     if (tipo === TipoMovimentacao.SAIDA) {
@@ -423,7 +489,18 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
         setErro('O campo Almoxarifado de Destino é obrigatório para Entradas.'); return;
       }
       if (!fornecedorId) {
-        setErro('O campo Fornecedor é obrigatório para Entradas.'); return;
+        setErro(
+          tipoEntrada === TipoEntradaMaterial.DOACAO
+            ? 'O campo Doador (Fornecedor) é obrigatório para Doações.'
+            : tipoEntrada === TipoEntradaMaterial.EMPRESTIMO
+              ? 'O campo Empresa / Fornecedor é obrigatório para Empréstimos.'
+              : 'O campo Fornecedor é obrigatório para Entradas.'
+        );
+        return;
+      }
+      if (tipoEntrada === TipoEntradaMaterial.COMPRA && !numeroNotaFiscal.trim() && !notaFiscalId) {
+        setErro('Informe a Nota Fiscal para entradas do tipo Compra.');
+        return;
       }
       if (exigeLote) {
         if (!numeroLote) {
@@ -451,7 +528,6 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       setErro(mensagemLoteObrigatorio(produto.nome)); return;
     }
 
-    const fatorConversao = Number(produto.fator_conversao) || 1;
     const maxLoteDisponivel = obterSaldoDisponivelLote(loteSelecionadoInfo, produto);
 
     if (loteSelecionadoInfo && qtdClean > maxLoteDisponivel) {
@@ -469,36 +545,22 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
     const dosagemSelecionada = produto.dosagens?.find((d: any) => d.tipo_dosagem_id === Number(tipoDosagemId));
 
-    const siglaArmazenamento = produto.unidade?.sigla || 'UN';
-    const siglaDispensacao = produto.unidade_dispensacao?.sigla || siglaArmazenamento;
-    let unidadeItem = siglaArmazenamento;
-    let qtdParaApi = qtdClean;
-    let equivalenciaTexto: string | undefined;
+    const siglaUnidade = produto.unidade?.sigla || 'UN';
+    let unidadeItem = siglaUnidade;
+    const qtdParaApi = qtdClean;
+    const equivalenciaTexto: string | undefined = undefined;
 
-    if (tipo === TipoMovimentacao.TRANSFERENCIA) {
-      if (unidadeTransferencia === 'ARMAZENAMENTO') {
-        unidadeItem = siglaArmazenamento;
-        qtdParaApi = qtdClean * fatorConversao;
-        if (fatorConversao !== 1) {
-          equivalenciaTexto = `${Number(qtdParaApi).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaDispensacao}`;
-        }
-      } else {
-        unidadeItem = siglaDispensacao;
-        qtdParaApi = qtdClean;
-      }
-    } else if (dosagemSelecionada && dosagemSelecionada.tipo_dosagem?.nome) {
+    if (dosagemSelecionada && dosagemSelecionada.tipo_dosagem?.nome) {
       unidadeItem = dosagemSelecionada.tipo_dosagem.nome;
-    } else if (tipo !== TipoMovimentacao.ENTRADA) {
-      unidadeItem = siglaDispensacao;
     }
 
-    setItens([...itens, {
-      id_temp: Math.random().toString(36).substring(2, 9),
+    const novoItem: ItemLocal = {
+      id_temp: itemEditandoId ?? Math.random().toString(36).substring(2, 9),
       produto_id: produto.id,
       produto_nome: produto.nome,
       produto_unidade: unidadeItem,
       valor_unitario: unitClean,
-      valor_total: unitClean * qtdClean,
+      valor_total: usaConversao ? Number((qtdEmbClean * valEmbClean).toFixed(6)) : unitClean * qtdClean,
       quantidade: qtdParaApi,
       quantidade_exibicao: qtdClean,
       equivalencia_texto: equivalenciaTexto,
@@ -507,13 +569,32 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       lote_info: loteInfoReq,
       lote_id: loteIdSelecionado,
       numero_lote_display: loteSelecionadoInfo ? loteSelecionadoInfo.numero_lote : numLoteDisplay,
+      data_validade_display: tipo === TipoMovimentacao.ENTRADA && dataValidade ? dataValidade : undefined,
+      unidade_entrada_id: usaConversao ? unidadeEmbSel?.id : undefined,
+      unidade_entrada_sigla: usaConversao ? unidadeEmbSel?.sigla : undefined,
+      quantidade_embalagem: usaConversao ? qtdEmbClean : undefined,
+      fator_conversao_entrada: usaConversao ? fatorClean : undefined,
+      valor_embalagem: usaConversao ? valEmbClean : undefined,
       tipo_dosagem_id: tipoDosagemId ? Number(tipoDosagemId) : undefined,
       dose_solicitada: doseSolicitada ? doseClean : undefined,
       tipo_dosagem_nome: dosagemSelecionada?.tipo_dosagem?.nome,
-    }]);
+    };
+
+    if (itemEditandoId) {
+      setItens((prev) => prev.map((it) => (it.id_temp === itemEditandoId ? novoItem : it)));
+      setItemEditandoId(null);
+      toast.success(`${produto.nome} atualizado na movimentação.`);
+    } else {
+      setItens((prev) => [...prev, novoItem]);
+    }
 
     setProdutoId('');
     setQuantidade('');
+    setUsarConversaoEmbalagem(false);
+    setUnidadeEntradaId('');
+    setQuantidadeEmbalagem('');
+    setFatorConversao('');
+    setValorEmbalagem('');
     setNumeroLote('');
     setDataValidade('');
     setLoteId('');
@@ -523,8 +604,56 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
     setErro('');
   };
 
+  const handleIniciarEdicao = (item: ItemLocal) => {
+    if (tipo !== TipoMovimentacao.ENTRADA) return;
+    setErro('');
+    setItemEditandoId(item.id_temp);
+    if (Number(produtoId) !== item.produto_id) {
+      preenchendoEdicaoRef.current = true;
+    }
+    setProdutoId(item.produto_id);
+
+    const usaConversao = Boolean(
+      item.unidade_entrada_id && item.quantidade_embalagem && item.fator_conversao_entrada
+    );
+    setUsarConversaoEmbalagem(usaConversao);
+
+    if (usaConversao) {
+      setUnidadeEntradaId(String(item.unidade_entrada_id));
+      setQuantidadeEmbalagem(String(item.quantidade_embalagem));
+      setFatorConversao(String(item.fator_conversao_entrada));
+      const valEmb =
+        item.valor_embalagem !== undefined
+          ? item.valor_embalagem
+          : item.valor_unitario * (item.fator_conversao_entrada || 1);
+      setValorEmbalagem(String(Number(valEmb.toFixed(6))));
+      setQuantidade('');
+      setValorUnitario('');
+    } else {
+      setQuantidade(String(item.quantidade));
+      setValorUnitario(String(item.valor_unitario));
+      setUnidadeEntradaId('');
+      setQuantidadeEmbalagem('');
+      setFatorConversao('');
+      setValorEmbalagem('');
+    }
+
+    setNumeroLote(item.numero_lote_display || '');
+    setDataValidade(item.data_validade_display || item.lote_info?.data_validade || '');
+  };
+
+  const handleCancelarEdicao = () => {
+    setItemEditandoId(null);
+    setProdutoId('');
+    setErro('');
+  };
+
   const handleRemoverItem = (id_temp: string) => {
     setItens(itens.filter(i => i.id_temp !== id_temp));
+    if (itemEditandoId === id_temp) {
+      setItemEditandoId(null);
+      setProdutoId('');
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -538,6 +667,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
       setLoadingForm(true);
       const payload: any = {
         tipo,
+        tipo_entrada: tipo === TipoMovimentacao.ENTRADA ? tipoEntrada : undefined,
         data_movimentacao: new Date(dataMovimentacao).toISOString(),
         numero_nota_fiscal: tipo === TipoMovimentacao.ENTRADA ? (numeroNotaFiscal || undefined) : undefined,
         nota_fiscal_id: tipo === TipoMovimentacao.ENTRADA && notaFiscalId ? Number(notaFiscalId) : undefined,
@@ -551,6 +681,9 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
           estoque_destino_id: i.estoque_destino_id,
           lote_info: i.lote_info,
           lote_id: i.lote_id,
+          unidade_entrada_id: tipo === TipoMovimentacao.ENTRADA ? i.unidade_entrada_id : undefined,
+          quantidade_embalagem: tipo === TipoMovimentacao.ENTRADA ? i.quantidade_embalagem : undefined,
+          fator_conversao_entrada: tipo === TipoMovimentacao.ENTRADA ? i.fator_conversao_entrada : undefined,
           tipo_dosagem_id: i.tipo_dosagem_id || null,
           dose_solicitada: i.dose_solicitada || null,
         })),
@@ -560,6 +693,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
 
       setDadosParaEspelho({
         tipo: res.tipo,
+        tipoEntrada: res.tipo_entrada,
         dataMovimentacao: res.data_movimentacao,
         codigoPedido: res.codigo_pedido,
         numeroNotaFiscal: res.numero_nota_fiscal,
@@ -578,7 +712,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
           return {
             ...i,
             produto_nome: i.produto?.nome || '',
-            produto_unidade: itemOriginal?.produto_unidade || i.produto?.unidade_dispensacao?.sigla || i.produto?.unidade?.sigla || '',
+            produto_unidade: itemOriginal?.produto_unidade || i.produto?.unidade?.sigla || '',
             numero_lote_display: i.lote?.numero_lote || '',
             dose_solicitada: itemOriginal?.dose_solicitada,
             tipo_dosagem_nome: itemOriginal?.tipo_dosagem_nome,
@@ -984,9 +1118,51 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                   {tipo === TipoMovimentacao.ENTRADA && (
                     <>
                       <Box>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                          Tipo de Entrada <Text as="span" color="rose.500">*</Text>
+                        </chakra.label>
+                        <Flex gap={1.5} p={1} bg="bg.subtle" rounded="xl" borderWidth="1px" borderColor="border.subtle">
+                          {[
+                            { value: TipoEntradaMaterial.COMPRA, label: 'Compra' },
+                            { value: TipoEntradaMaterial.DOACAO, label: 'Doação' },
+                            { value: TipoEntradaMaterial.EMPRESTIMO, label: 'Empréstimo' },
+                          ].map((opt) => {
+                            const ativo = tipoEntrada === opt.value;
+                            return (
+                              <chakra.button
+                                key={opt.value}
+                                type="button"
+                                flex="1"
+                                py={1.5}
+                                px={2}
+                                rounded="lg"
+                                fontSize="xs"
+                                fontWeight="semibold"
+                                cursor="pointer"
+                                transition="all 0.15s"
+                                bg={ativo ? 'bg.surface' : 'transparent'}
+                                color={ativo ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.muted'}
+                                shadow={ativo ? 'xs' : 'none'}
+                                borderWidth={ativo ? '1px' : '0'}
+                                borderColor="border.subtle"
+                                onClick={() => setTipoEntrada(opt.value)}
+                              >
+                                {opt.label}
+                              </chakra.button>
+                            );
+                          })}
+                        </Flex>
+                      </Box>
+
+                      <Box>
                         <Flex align="center" justify="space-between" mb={1.5}>
                           <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                            Fornecedor <Text as="span" color="rose.500">*</Text>
+                            {tipoEntrada === TipoEntradaMaterial.DOACAO
+                              ? 'Doador (Fornecedor)'
+                              : tipoEntrada === TipoEntradaMaterial.EMPRESTIMO
+                                ? 'Empresa / Fornecedor (Empréstimo)'
+                                : 'Fornecedor'}{' '}
+                            <Text as="span" color="rose.500">*</Text>
                           </chakra.label>
                           <Can permission="fornecedor:criar">
                             <chakra.button
@@ -1203,27 +1379,43 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                   borderColor="border.subtle"
                   gap={4}
                 >
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
-                    >
-                      <Icon icon="lucide:package" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Adicionar Item
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Produto, lote, validade e quantidade
-                      </Text>
-                    </Box>
-                  </HStack>
+                  <Flex justify="space-between" align="center" gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
+                    <HStack gap={2.5}>
+                      <Flex
+                        w={7}
+                        h={7}
+                        rounded="lg"
+                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                        align="center"
+                        justify="center"
+                      >
+                        <Icon icon={itemEditandoId ? 'lucide:pencil' : 'lucide:package'} width={16} height={16} />
+                      </Flex>
+                      <Box>
+                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                          {itemEditandoId ? 'Editar Item da Entrada' : 'Adicionar Item'}
+                        </Heading>
+                        <Text fontSize="11px" color="fg.muted">
+                          Produto, embalagem, lote e quantidade
+                        </Text>
+                      </Box>
+                    </HStack>
+                    {itemEditandoId && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        rounded="lg"
+                        color="fg.muted"
+                        _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+                        onClick={handleCancelarEdicao}
+                      >
+                        <Icon icon="lucide:x" width={14} height={14} />
+                        Cancelar
+                      </Button>
+                    )}
+                  </Flex>
 
                   <Box>
                     <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
@@ -1364,6 +1556,228 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                     </Grid>
                   )}
 
+                  {tipo === TipoMovimentacao.ENTRADA && produtoSelecionado && (
+                    <Stack gap={3}>
+                      <chakra.button
+                        type="button"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        w="full"
+                        p={3}
+                        rounded="xl"
+                        borderWidth="1px"
+                        borderColor={
+                          usarConversaoEmbalagem
+                            ? { base: 'brand.300', _dark: 'brand.700' }
+                            : 'border.subtle'
+                        }
+                        bg={
+                          usarConversaoEmbalagem
+                            ? { base: 'brand.50/70', _dark: 'brand.900/20' }
+                            : 'bg.surface'
+                        }
+                        textAlign="left"
+                        cursor="pointer"
+                        transition="all 0.15s"
+                        onClick={() => setUsarConversaoEmbalagem((prev) => !prev)}
+                      >
+                        <HStack gap={2.5}>
+                          <Flex
+                            w={7}
+                            h={7}
+                            rounded="lg"
+                            bg={
+                              usarConversaoEmbalagem
+                                ? { base: 'brand.100', _dark: 'brand.900/50' }
+                                : 'bg.subtle'
+                            }
+                            color={
+                              usarConversaoEmbalagem
+                                ? { base: 'brand.600', _dark: 'brand.300' }
+                                : 'fg.muted'
+                            }
+                            align="center"
+                            justify="center"
+                            flexShrink={0}
+                          >
+                            <Icon icon="lucide:arrow-left-right" width={14} height={14} />
+                          </Flex>
+                          <Box>
+                            <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                              Converter embalagem na entrada
+                            </Text>
+                            <Text fontSize="11px" color="fg.muted">
+                              Ex.: Caixa (CX) → {produtoSelecionado?.unidade?.sigla || 'UN'}
+                            </Text>
+                          </Box>
+                        </HStack>
+                        <Flex
+                          w={9}
+                          h={5}
+                          rounded="full"
+                          p={0.5}
+                          bg={
+                            usarConversaoEmbalagem
+                              ? { base: 'brand.600', _dark: 'brand.500' }
+                              : { base: 'slate.300', _dark: 'slate.600' }
+                          }
+                          align="center"
+                          justify={usarConversaoEmbalagem ? 'flex-end' : 'flex-start'}
+                          flexShrink={0}
+                        >
+                          <Box w={4} h={4} rounded="full" bg="white" shadow="xs" />
+                        </Flex>
+                      </chakra.button>
+
+                      {usarConversaoEmbalagem && (() => {
+                        const siglaBaseProd = produtoSelecionado?.unidade?.sigla || 'UN';
+                        const unEmbSel = unidades.find((u) => String(u.id) === String(unidadeEntradaId));
+                        const qtdEmbNum = parseNumber(quantidadeEmbalagem);
+                        const fatorNum = parseNumber(fatorConversao);
+                        const valEmbNum = parseNumber(valorEmbalagem);
+                        const qtdConv = qtdEmbNum > 0 && fatorNum > 0 ? qtdEmbNum * fatorNum : 0;
+                        const custoUnitConv = valEmbNum >= 0 && fatorNum > 0 ? valEmbNum / fatorNum : 0;
+                        const totalConv = qtdEmbNum > 0 && valEmbNum >= 0 ? qtdEmbNum * valEmbNum : 0;
+                        const colUn = createListCollection({
+                          items: [
+                            { value: '', label: 'Selecione a embalagem (ex.: CX, FD, PCT)...' },
+                            ...unidades.map((u) => ({ value: String(u.id), label: `${u.sigla} — ${u.nome}` })),
+                          ],
+                        });
+                        return (
+                          <Stack gap={3} p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
+                            <Box>
+                              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                                Unidade de Armazenamento / Embalagem <Text as="span" color="rose.500">*</Text>
+                              </chakra.label>
+                              <Select.Root
+                                collection={colUn}
+                                value={[String(unidadeEntradaId ?? '')]}
+                                onValueChange={(d) => setUnidadeEntradaId(d.value[0] ?? '')}
+                                size="sm"
+                                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                              >
+                                <Select.HiddenSelect />
+                                <Select.Control>
+                                  <Select.Trigger px={3} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.ValueText placeholder="Selecione a embalagem..." truncate />
+                                  </Select.Trigger>
+                                  <Select.IndicatorGroup>
+                                    <Select.Indicator />
+                                  </Select.IndicatorGroup>
+                                </Select.Control>
+                                <Portal>
+                                  <Select.Positioner zIndex={2100}>
+                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto">
+                                      {colUn.items.map((item) => (
+                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.ItemText>{item.label}</Select.ItemText>
+                                          <Select.ItemIndicator />
+                                        </Select.Item>
+                                      ))}
+                                    </Select.Content>
+                                  </Select.Positioner>
+                                </Portal>
+                              </Select.Root>
+                            </Box>
+
+                            <Grid templateColumns="repeat(2, 1fr)" gap={3}>
+                              <Box>
+                                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                                  Qtd. ({unEmbSel?.sigla || 'Emb.'}) <Text as="span" color="rose.500">*</Text>
+                                </chakra.label>
+                                <Input
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  value={quantidadeEmbalagem}
+                                  onChange={(e) => setQuantidadeEmbalagem(e.target.value)}
+                                  px={3}
+                                  py={2}
+                                  h="auto"
+                                  fontSize="sm"
+                                  rounded="xl"
+                                  borderColor="border.subtle"
+                                  bg="bg.surface"
+                                  color="fg.primary"
+                                  placeholder="Ex: 10"
+                                />
+                              </Box>
+                              <Box>
+                                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                                  1 {unEmbSel?.sigla || 'Emb.'} = quantos {siglaBaseProd}? <Text as="span" color="rose.500">*</Text>
+                                </chakra.label>
+                                <Input
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  value={fatorConversao}
+                                  onChange={(e) => setFatorConversao(e.target.value)}
+                                  px={3}
+                                  py={2}
+                                  h="auto"
+                                  fontSize="sm"
+                                  rounded="xl"
+                                  borderColor="border.subtle"
+                                  bg="bg.surface"
+                                  color="fg.primary"
+                                  placeholder="Ex: 30"
+                                />
+                              </Box>
+                            </Grid>
+
+                            <Box>
+                              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                                Valor por {unEmbSel?.sigla || 'Embalagem'} (R$){' '}
+                                {tipoEntrada === TipoEntradaMaterial.COMPRA ? (
+                                  <Text as="span" color="rose.500">*</Text>
+                                ) : (
+                                  <Text as="span" color="fg.muted" fontWeight="normal">(Permite R$ 0,00)</Text>
+                                )}
+                              </chakra.label>
+                              <Input
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={valorEmbalagem}
+                                onChange={(e) => setValorEmbalagem(e.target.value)}
+                                px={3}
+                                py={2}
+                                h="auto"
+                                fontSize="sm"
+                                rounded="xl"
+                                borderColor="border.subtle"
+                                bg="bg.surface"
+                                color="fg.primary"
+                                placeholder="Ex: 45.00"
+                              />
+                            </Box>
+
+                            {qtdConv > 0 && (
+                              <Box
+                                p={3}
+                                rounded="xl"
+                                bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                                fontSize="xs"
+                                color={{ base: 'emerald.900', _dark: 'emerald.200' }}
+                              >
+                                <Text fontWeight="bold">
+                                  Entrada no estoque: {qtdEmbNum.toLocaleString('pt-BR')} {unEmbSel?.sigla || 'Emb.'} × {fatorNum.toLocaleString('pt-BR')} = {qtdConv.toLocaleString('pt-BR', { maximumFractionDigits: 4 })} {siglaBaseProd}
+                                </Text>
+                                <Text mt={0.5}>
+                                  Custo unit.: {formatarMoeda(custoUnitConv)}/{siglaBaseProd} • Total: {formatarMoeda(totalConv)}
+                                </Text>
+                              </Box>
+                            )}
+                          </Stack>
+                        );
+                      })()}
+                    </Stack>
+                  )}
+
                   {tipo === TipoMovimentacao.ENTRADA && (
                     <Grid
                       templateColumns="repeat(2, 1fr)"
@@ -1430,11 +1844,7 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                         Lote de Origem {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
                       </chakra.label>
                       {(() => {
-                        const _col7 = createListCollection({ items: [{ value: '', label: String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...') }, ...lotesDisponiveis.map((l: any) => { const dataVal = l.data_validade || l.lote?.data_validade; const saldoExib = obterSaldoDisponivelLote(l, produtoSelecionado); const unidadeSaldo = ehTransferencia
-                              ? (unidadeTransferencia === 'ARMAZENAMENTO'
-                                ? (produtoSelecionado?.unidade?.sigla || 'UN')
-                                : (produtoSelecionado?.unidade_dispensacao?.sigla || produtoSelecionado?.unidade?.sigla || 'UN'))
-                              : (produtoSelecionado?.unidade?.sigla || 'UN'); return { value: String(l.lote_id ?? 0), label: `LOTE: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${Number(saldoExib).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidadeSaldo})` }; })] });
+                        const _col7 = createListCollection({ items: [{ value: '', label: String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...') }, ...lotesDisponiveis.map((l: any) => { const dataVal = l.data_validade || l.lote?.data_validade; const saldoExib = obterSaldoDisponivelLote(l, produtoSelecionado); const unidadeSaldo = produtoSelecionado?.unidade?.sigla || 'UN'; return { value: String(l.lote_id ?? 0), label: `LOTE: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${Number(saldoExib).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidadeSaldo})` }; })] });
                         return (
                           <Select.Root collection={_col7} value={[String((loteId) ?? '')]} onValueChange={(details) => handleLoteChange((details.value[0] ?? ''))} disabled={loadingLotes || !produtoId} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />
@@ -1464,117 +1874,36 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                     </Box>
                   )}
 
-                  {ehTransferencia && produtoSelecionado && (
-                    <Box>
-                      <Flex justify="space-between" align="center" mb={1.5}>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                          Unidade da Transferência
+                  {!(tipo === TipoMovimentacao.ENTRADA && usarConversaoEmbalagem) && (
+                    <Grid templateColumns="repeat(2, 1fr)" gap={3}>
+                      <Box>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                          Quantidade <Text as="span" color="rose.500">*</Text>
+                          {possuiDosagens && doseSolicitada && (
+                            <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
+                              (Calculada)
+                            </Text>
+                          )}
                         </chakra.label>
-                        {Number(produtoSelecionado.fator_conversao) > 1 && (
-                          <Text fontSize="11px" color="fg.muted">
-                            1 {produtoSelecionado.unidade?.sigla || 'UN'} = {Number(produtoSelecionado.fator_conversao).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}{' '}
-                            {produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'}
-                          </Text>
-                        )}
-                      </Flex>
-                      {(() => {
-                        const _col8 = createListCollection({ items: [{ value: "ARMAZENAMENTO", label: `Unidade de Armazenamento (${produtoSelecionado.unidade?.sigla || 'UN'})` }, { value: "DISPENSACAO", label: `Unidade de Dispensação (${produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})` }] });
-                        return (
-                          <Select.Root collection={_col8} value={String((unidadeTransferencia) ?? '') !== '' ? [String(unidadeTransferencia)] : []} onValueChange={(details) => {
-                            setUnidadeTransferencia((details.value[0] ?? '') as 'ARMAZENAMENTO' | 'DISPENSACAO');
-                            setQuantidade('');
-                          }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col8.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
-                    </Box>
-                  )}
-
-                  <Grid templateColumns="repeat(2, 1fr)" gap={3}>
-                    <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Quantidade <Text as="span" color="rose.500">*</Text>
-                        {possuiDosagens && doseSolicitada && (
-                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
-                            (Calculada)
-                          </Text>
-                        )}
-                      </chakra.label>
-                      <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                          <Icon icon="lucide:hash" width={16} height={16} />
-                        </Box>
-                        <Input
-                          type="number"
-                          step="any"
-                          value={quantidade}
-                          onChange={(e) => {
-                            const valStr = e.target.value;
-                            const valNum = parseNumber(valStr);
-                            const maxDisp = obterSaldoDisponivelLote(loteSelecionadoInfo, produtoSelecionado);
-                            if (loteSelecionadoInfo && valNum > maxDisp) {
-                              setQuantidade(maxDisp);
-                              toast.error(`Quantidade máxima deste lote é ${maxDisp}`);
-                            } else {
-                              setQuantidade(valStr);
-                            }
-                          }}
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg={possuiDosagens && doseSolicitada ? 'bg.subtle' : 'bg.surface'}
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                          placeholder="0.00"
-                        />
-                      </Box>
-                    </Box>
-                    <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        {tipo === TipoMovimentacao.ENTRADA ? (
-                          <>
-                            Preço de aquisição <Text as="span" color="rose.500">*</Text>
-                          </>
-                        ) : (
-                          'Custo atual'
-                        )}
-                      </chakra.label>
-                      {tipo === TipoMovimentacao.ENTRADA ? (
                         <Box position="relative">
                           <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                            <Icon icon="lucide:dollar-sign" width={16} height={16} />
+                            <Icon icon="lucide:hash" width={16} height={16} />
                           </Box>
                           <Input
                             type="number"
-                            min="0.000001"
-                            step="0.000001"
-                            value={valorUnitario}
-                            onChange={(e) => setValorUnitario(e.target.value)}
+                            step="any"
+                            value={quantidade}
+                            onChange={(e) => {
+                              const valStr = e.target.value;
+                              const valNum = parseNumber(valStr);
+                              const maxDisp = obterSaldoDisponivelLote(loteSelecionadoInfo, produtoSelecionado);
+                              if (loteSelecionadoInfo && valNum > maxDisp) {
+                                setQuantidade(maxDisp);
+                                toast.error(`Quantidade máxima deste lote é ${maxDisp}`);
+                              } else {
+                                setQuantidade(valStr);
+                              }
+                            }}
                             pl={10}
                             pr={3.5}
                             py={2.5}
@@ -1582,52 +1911,111 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             fontSize="sm"
                             rounded="xl"
                             borderColor="border.subtle"
-                            bg="bg.surface"
+                            bg={possuiDosagens && doseSolicitada ? 'bg.subtle' : 'bg.surface'}
                             color="fg.primary"
                             _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                            placeholder="0,00"
+                            placeholder="0.00"
                           />
                         </Box>
-                      ) : (
-                        <Box
-                          w="full"
-                          px={3.5}
-                          py={2.5}
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          rounded="xl"
-                          fontSize="sm"
-                          bg={{ base: 'rgba(241, 245, 249, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                          color="fg.secondary"
-                          fontWeight="semibold"
-                        >
-                          {formatarMoeda(valorUnitario)}
-                        </Box>
-                      )}
-                    </Box>
-                  </Grid>
+                      </Box>
+                      <Box>
+                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                          {tipo === TipoMovimentacao.ENTRADA ? (
+                            <>
+                              Preço de aquisição{' '}
+                              {tipoEntrada === TipoEntradaMaterial.COMPRA ? (
+                                <Text as="span" color="rose.500">*</Text>
+                              ) : (
+                                <Text as="span" fontSize="10px" color="fg.muted" fontWeight="normal">(R$ 0,00 ok)</Text>
+                              )}
+                            </>
+                          ) : (
+                            'Custo atual'
+                          )}
+                        </chakra.label>
+                        {tipo === TipoMovimentacao.ENTRADA ? (
+                          <Box position="relative">
+                            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
+                              <Icon icon="lucide:dollar-sign" width={16} height={16} />
+                            </Box>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.000001"
+                              value={valorUnitario}
+                              onChange={(e) => setValorUnitario(e.target.value)}
+                              pl={10}
+                              pr={3.5}
+                              py={2.5}
+                              h="auto"
+                              fontSize="sm"
+                              rounded="xl"
+                              borderColor="border.subtle"
+                              bg="bg.surface"
+                              color="fg.primary"
+                              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                              placeholder="0,00"
+                            />
+                          </Box>
+                        ) : (
+                          <Box
+                            w="full"
+                            px={3.5}
+                            py={2.5}
+                            borderWidth="1px"
+                            borderColor="border.subtle"
+                            rounded="xl"
+                            fontSize="sm"
+                            bg={{ base: 'rgba(241, 245, 249, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
+                            color="fg.secondary"
+                            fontWeight="semibold"
+                          >
+                            {formatarMoeda(valorUnitario)}
+                          </Box>
+                        )}
+                      </Box>
+                    </Grid>
+                  )}
 
-                  <Button
-                    type="button"
-                    onClick={handleAdicionarItem}
-                    w="full"
-                    py={2.5}
-                    h="auto"
-                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    borderWidth="1px"
-                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                    rounded="xl"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    _hover={{ bg: 'brand.600', color: 'white' }}
-                    shadow="xs"
-                  >
-                    <HStack gap={2}>
-                      <Icon icon="lucide:package-plus" width={16} height={16} />
-                      <Text as="span">Adicionar Item</Text>
-                    </HStack>
-                  </Button>
+                  <HStack gap={2} w="full">
+                    {itemEditandoId && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleCancelarEdicao}
+                        py={2.5}
+                        h="auto"
+                        rounded="xl"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        borderColor="border.subtle"
+                        color="fg.secondary"
+                      >
+                        Cancelar
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      onClick={handleAdicionarItem}
+                      flex="1"
+                      py={2.5}
+                      h="auto"
+                      bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                      rounded="xl"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      _hover={{ bg: 'brand.600', color: 'white' }}
+                      shadow="xs"
+                    >
+                      <HStack gap={2}>
+                        <Icon icon={itemEditandoId ? 'lucide:check' : 'lucide:package-plus'} width={16} height={16} />
+                        <Text as="span">{itemEditandoId ? 'Salvar Alterações' : 'Adicionar Item'}</Text>
+                      </HStack>
+                    </Button>
+                  </HStack>
                 </Stack>
               </Stack>
             </Box>
@@ -1692,20 +2080,54 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                   </VStack>
                 ) : (
                   <Stack gap={0} divideY="1px" divideColor="border.subtle">
-                    {itens.map(item => (
+                    {itens.map(item => {
+                      const emEdicao = itemEditandoId === item.id_temp;
+                      const podeEditar = tipo === TipoMovimentacao.ENTRADA;
+                      return (
                       <Flex
                         key={item.id_temp}
                         p={{ base: 3.5, sm: 4 }}
                         justify="space-between"
                         align="center"
-                        _hover={{ bg: { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                        bg={emEdicao ? { base: 'brand.50/70', _dark: 'brand.900/25' } : undefined}
+                        _hover={{ bg: emEdicao ? { base: 'brand.50', _dark: 'brand.900/35' } : { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
                         transition="background 0.15s"
+                        cursor={podeEditar ? 'pointer' : undefined}
+                        onClick={podeEditar ? () => handleIniciarEdicao(item) : undefined}
                       >
                         <Box flex="1" minW={0} pr={3}>
-                          <HStack gap={2}>
+                          <HStack gap={2} flexWrap="wrap">
                             <Text fontWeight="semibold" color="fg.primary" fontSize="sm" truncate>
                               {item.produto_nome}
                             </Text>
+                            {emEdicao && (
+                              <Badge
+                                bg={{ base: 'brand.100', _dark: 'brand.900/60' }}
+                                color={{ base: 'brand.700', _dark: 'brand.200' }}
+                                px={2}
+                                py={0.5}
+                                rounded="full"
+                                fontSize="10px"
+                                fontWeight="semibold"
+                                textTransform="none"
+                              >
+                                Editando
+                              </Badge>
+                            )}
+                            {item.unidade_entrada_sigla && item.quantidade_embalagem && item.fator_conversao_entrada && (
+                              <Badge
+                                bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.35)' }}
+                                color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                                px={2}
+                                py={0.5}
+                                rounded="md"
+                                fontSize="10px"
+                                fontWeight="semibold"
+                                textTransform="none"
+                              >
+                                Emb.: {item.quantidade_embalagem.toLocaleString('pt-BR')} {item.unidade_entrada_sigla} × {item.fator_conversao_entrada.toLocaleString('pt-BR')}
+                              </Badge>
+                            )}
                             {item.dose_solicitada && item.tipo_dosagem_nome && (
                               <Badge
                                 bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
@@ -1754,10 +2176,28 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                             )}
                           </Flex>
                         </Box>
-                        <HStack gap={3}>
-                          <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                        <HStack gap={1.5} onClick={(e) => e.stopPropagation()}>
+                          <Text fontSize="sm" fontWeight="bold" color="fg.primary" mr={1.5}>
                             {formatarMoeda(item.valor_total)}
                           </Text>
+                          {podeEditar && (
+                            <IconButton
+                              type="button"
+                              aria-label="Editar item"
+                              title="Editar item"
+                              variant="ghost"
+                              size="sm"
+                              color={emEdicao ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
+                              _hover={{
+                                color: { base: 'brand.600', _dark: 'brand.400' },
+                                bg: { base: 'brand.50', _dark: 'brand.900/35' },
+                              }}
+                              rounded="xl"
+                              onClick={() => handleIniciarEdicao(item)}
+                            >
+                              <Icon icon="lucide:pencil" width={15} height={15} />
+                            </IconButton>
+                          )}
                           <IconButton
                             type="button"
                             aria-label="Remover item"
@@ -1776,7 +2216,8 @@ export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: Movimentac
                           </IconButton>
                         </HStack>
                       </Flex>
-                    ))}
+                      );
+                    })}
                   </Stack>
                 )}
               </Box>

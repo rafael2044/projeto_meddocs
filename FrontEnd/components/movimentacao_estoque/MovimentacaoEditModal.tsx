@@ -140,7 +140,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
         id_temp: Math.random().toString(36).substring(2, 9),
         produto_id: item.produto_id,
         produto_nome: item.produto?.nome || 'Produto desconhecido',
-        produto_unidade: item.produto?.unidade_dispensacao?.sigla || item.produto?.unidade?.sigla || 'UN',
+        produto_unidade: item.produto?.unidade?.sigla || 'UN',
         quantidade: item.quantidade,
         valor_unitario: item.valor_unitario,
         valor_total: item.valor_total,
@@ -176,18 +176,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
     if (produtoId) {
       const prod = produtos.find(p => p.id === Number(produtoId));
       if (prod) {
-        let valor = 0;
-        if (tipo === TipoMovimentacao.ENTRADA) {
-          valor = prod.valor_unitario || 0;
-        } else {
-          if (prod.valor_dispensacao && prod.valor_dispensacao > 0) {
-            valor = prod.valor_dispensacao;
-          } else {
-            const fator = Number(prod.fator_conversao) || 1;
-            valor = (prod.valor_unitario || 0) / fator;
-          }
-        }
-        setValorUnitario(valor);
+        setValorUnitario(prod.valor_unitario || 0);
       }
       setQuantidade('');
       setDoseSolicitada('');
@@ -394,7 +383,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
     if (dosagemSelecionada && dosagemSelecionada.tipo_dosagem?.nome) {
       unidadeItem = dosagemSelecionada.tipo_dosagem.nome;
     } else if (tipo !== TipoMovimentacao.ENTRADA) {
-      unidadeItem = produto.unidade_dispensacao?.sigla || produto.unidade?.sigla || 'UN';
+      unidadeItem = produto.unidade?.sigla || 'UN';
     }
 
     setItens([...itens, {
@@ -508,7 +497,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
           return {
             ...i,
             produto_nome: i.produto?.nome || '',
-            produto_unidade: itemOriginal?.produto_unidade || i.produto?.unidade_dispensacao?.sigla || i.produto?.unidade?.sigla || '',
+            produto_unidade: itemOriginal?.produto_unidade || i.produto?.unidade?.sigla || '',
             numero_lote_display: i.lote?.numero_lote || '',
             dose_solicitada: itemOriginal?.dose_solicitada,
             tipo_dosagem_nome: itemOriginal?.tipo_dosagem_nome,

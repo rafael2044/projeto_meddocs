@@ -45,7 +45,6 @@ interface ItemBaixa {
   antimicrobiano?: boolean;
   psicotropico?: boolean;
   produto_unidade: string;
-  unidade_armazenamento: string;
   quantidade_solicitada: number;
   bloqueado?: boolean;
   motivo_bloqueio?: string;
@@ -57,7 +56,6 @@ interface ItemBaixa {
   loading_lotes: boolean;
   dose_solicitada?: number;
   tipo_dosagem_nome?: string;
-  fator_conversao: number;
 }
 
 export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, dispensacao = false }: PedidoEstoqueBaixaModalProps) {
@@ -94,9 +92,7 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
     if (!pedido) return;
 
     const novosItens: ItemBaixa[] = pedido.itens.map(item => {
-      const unidadeArm = item.produto?.unidade?.sigla || 'UN';
-      const unidadeDisp = item.produto?.unidade_dispensacao?.sigla || unidadeArm;
-      const fator = Number(item.produto?.fator_conversao) || 1;
+      const unidadeDisp = item.produto?.unidade?.sigla || 'UN';
       const qtdLimite =
         item.quantidade_liberada !== undefined && item.quantidade_liberada !== null
           ? parseQtdClean(item.quantidade_liberada)
@@ -136,19 +132,17 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
         antimicrobiano: !!item.tratamento_id || item.produto?.is_antimicrobiano,
         psicotropico: item.produto?.is_psicotropico,
         produto_unidade: unidadeDisp,
-        unidade_armazenamento: unidadeArm,
         quantidade_solicitada: qtdLimite,
         quantidade_atendida: qtdInicial,
         bloqueado,
         motivo_bloqueio,
         dose_solicitada: item.dose_solicitada ? parseQtdClean(item.dose_solicitada) : undefined,
-        valor_unitario: Number(item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0),
+        valor_unitario: Number(item.produto?.valor_unitario || 0),
         lote_id: item.lote_id ? String(item.lote_id) : '',
         estoque_origem_id: pedido.estoque_origem_id || pedido.estoque_origem?.id || '',
         lotes_disponiveis: [],
         loading_lotes: false,
         tipo_dosagem_nome: item.tipo_dosagem?.nome,
-        fator_conversao: fator,
       };
     });
 
@@ -387,10 +381,8 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                   return key === chaveLoteAtual;
                 });
 
-                const isUnidadeDiferente = item.unidade_armazenamento.toUpperCase() !== item.produto_unidade.toUpperCase();
                 const saldoFisico = loteSelecionado ? parseQtdClean(loteSelecionado.quantidade_disponivel) : 0;
-                const saldoComparativo = isUnidadeDiferente ? (saldoFisico * item.fator_conversao) : saldoFisico;
-                const saldoInsuficiente = loteSelecionado && Number(item.quantidade_atendida) > saldoComparativo;
+                const saldoInsuficiente = loteSelecionado && Number(item.quantidade_atendida) > saldoFisico;
 
                 const subtotal = Number(item.quantidade_atendida) * item.valor_unitario;
 
@@ -528,7 +520,7 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                                     ? 'Selecione o estoque / lote...'
                                     : 'Selecione o lote...') }, ...item.lotes_disponiveis.map((l) => { const dataVal = l.data_validade || l.lote?.data_validade; const optionValue = semEstoqueFixo
                                   ? `${l.estoque_id}:${l.lote_id ?? 0}`
-                                  : String(l.lote_id ?? ''); return { value: String(optionValue), label: `${semEstoqueFixo && l.estoque_nome ? `${l.estoque_nome} • ` : ''}Lote: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | Val: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${formatarQuantidade(l.quantidade_disponivel)}${item.unidade_armazenamento})` }; })] });
+                                  : String(l.lote_id ?? ''); return { value: String(optionValue), label: `${semEstoqueFixo && l.estoque_nome ? `${l.estoque_nome} • ` : ''}Lote: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | Val: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${formatarQuantidade(l.quantidade_disponivel)} ${item.produto_unidade})` }; })] });
                             return (
                               <Select.Root collection={_col1} value={[String((chaveLoteAtual) ?? '')]} onValueChange={(details) => {
                                 const val = (details.value[0] ?? '');
@@ -605,8 +597,7 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                         </Box>
                         <Text>
                           Qtd atendida ({formatarQuantidade(item.quantidade_atendida)} {item.produto_unidade}) é maior que o saldo do lote
-                          ({formatarQuantidade(saldoFisico)} {item.unidade_armazenamento}
-                          {isUnidadeDiferente ? ` = ${formatarQuantidade(saldoComparativo)} ${item.produto_unidade}` : ''}).
+                          ({formatarQuantidade(saldoFisico)} {item.produto_unidade}).
                         </Text>
                       </HStack>
                     )}

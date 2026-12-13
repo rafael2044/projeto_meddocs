@@ -443,7 +443,6 @@ class ProdutoViewSet(viewsets.ModelViewSet):
     queryset = (
         Produto.objects.select_related(
             "unidade",
-            "unidade_dispensacao_rel",
             "categoria__categoria_pai",
             "estoque_padrao",
         )
@@ -992,7 +991,7 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
         )
         .prefetch_related(
             "itens__produto__unidade",
-            "itens__produto__unidade_dispensacao_rel",
+            "itens__unidade_entrada",
             "itens__lote",
             "itens__estoque_origem",
             "itens__estoque_destino",
@@ -1104,8 +1103,6 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
                                 "id": item.produto.id,
                                 "nome": item.produto.nome,
                                 "unidade": item.produto.unidade_nome,
-                                "unidade_dispensacao": item.produto.unidade_dispensacao_nome,
-                                "fator_conversao": float(item.produto.fator_conversao),
                             }
                             if item.produto_id
                             else None
@@ -1169,7 +1166,6 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
         )
         .prefetch_related(
             "itens__produto__unidade",
-            "itens__produto__unidade_dispensacao_rel",
             "itens__produto__categoria__categoria_pai",
             "itens__lote",
             "itens__tipo_dosagem",
@@ -1350,7 +1346,6 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
                 "movimentacao",
                 "produto",
                 "produto__unidade",
-                "produto__unidade_dispensacao_rel",
                 "lote",
                 "estoque_origem",
                 "estoque_destino",
@@ -1376,9 +1371,7 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
             qtd_dev = ja_devolvido.get(item.id, Decimal("0"))
             qtd_avail = max(Decimal("0"), qtd_disp - qtd_dev)
             unidade_sigla = (
-                item.produto.unidade_dispensacao_rel.sigla
-                if item.produto_id and item.produto.unidade_dispensacao_rel_id
-                else (item.produto.unidade.sigla if item.produto_id and item.produto.unidade_id else "UN")
+                item.produto.unidade.sigla if item.produto_id and item.produto.unidade_id else "UN"
             )
             itens_fmt.append(
                 {

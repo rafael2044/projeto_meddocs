@@ -992,7 +992,6 @@ class PrescricaoService:
                     Produto.objects.select_related(
                         "categoria",
                         "unidade",
-                        "unidade_dispensacao_rel",
                         "medicamento__solvente_reconstituicao__produto",
                     )
                     .prefetch_related(
@@ -1186,7 +1185,6 @@ class PrescricaoService:
                         Produto.objects.select_related(
                             "categoria",
                             "unidade",
-                            "unidade_dispensacao_rel",
                             "medicamento__solvente_reconstituicao__produto",
                         )
                         .prefetch_related(
@@ -1376,7 +1374,7 @@ class PrescricaoService:
                             if not p_id:
                                 continue
                             droga_prod = (
-                                Produto.objects.select_related("categoria", "unidade", "unidade_dispensacao_rel", "medicamento")
+                                Produto.objects.select_related("categoria", "unidade", "medicamento")
                                 .prefetch_related("medicamento__dosagens__tipo_dosagem")
                                 .filter(id=int(p_id), ativo=True)
                                 .first()
@@ -1461,7 +1459,7 @@ class PrescricaoService:
                     diluicao_cfg = detalhes.get("diluicao_configurada")
                     if item_tipo == ItemTipoPrescricao.MEDICACAO and isinstance(diluicao_cfg, dict) and diluicao_cfg.get("produto_id"):
                         dil_prod = (
-                            Produto.objects.select_related("categoria", "unidade", "unidade_dispensacao_rel", "medicamento")
+                            Produto.objects.select_related("categoria", "unidade", "medicamento")
                             .prefetch_related("medicamento__dosagens__tipo_dosagem")
                             .filter(id=int(diluicao_cfg["produto_id"]), ativo=True)
                             .first()
@@ -1491,7 +1489,7 @@ class PrescricaoService:
                         for comp in detalhes.get("componentes_solucao") or []:
                             if isinstance(comp, dict) and comp.get("produto_id"):
                                 comp_prod = (
-                                    Produto.objects.select_related("categoria", "unidade", "unidade_dispensacao_rel", "medicamento")
+                                    Produto.objects.select_related("categoria", "unidade", "medicamento")
                                     .prefetch_related("medicamento__dosagens__tipo_dosagem")
                                     .filter(id=int(comp["produto_id"]), ativo=True)
                                     .first()
@@ -1762,10 +1760,8 @@ class PrescricaoService:
         itens_presc = list(
             PrescricaoItem.objects.select_related(
                 "produto__unidade",
-                "produto__unidade_dispensacao_rel",
                 "produto__categoria__categoria_pai",
                 "produto__medicamento__solvente_reconstituicao__produto__unidade",
-                "produto__medicamento__solvente_reconstituicao__produto__unidade_dispensacao_rel",
                 "tratamento",
             )
             .prefetch_related(
@@ -1799,8 +1795,6 @@ class PrescricaoService:
                 estoques_contagem[est_id] = estoques_contagem.get(est_id, 0) + 1
 
         def _unidade_produto(prod: Produto) -> str:
-            if prod.unidade_dispensacao_rel_id:
-                return prod.unidade_dispensacao_rel.sigla or prod.unidade_dispensacao_rel.nome
             if prod.unidade_id:
                 return prod.unidade.sigla or prod.unidade.nome
             return "UN"
@@ -1851,7 +1845,6 @@ class PrescricaoService:
                         Produto.objects.select_related(
                             "categoria__categoria_pai",
                             "unidade",
-                            "unidade_dispensacao_rel",
                             "medicamento",
                         )
                         .prefetch_related("medicamento__dosagens__tipo_dosagem")
@@ -2015,7 +2008,7 @@ class PrescricaoService:
             diluicao_cfg = detalhes.get("diluicao_configurada")
             if pi.item_tipo == ItemTipoPrescricao.MEDICACAO and isinstance(diluicao_cfg, dict) and diluicao_cfg.get("produto_id"):
                 dil_prod = (
-                    Produto.objects.select_related("categoria__categoria_pai", "unidade", "unidade_dispensacao_rel", "medicamento")
+                    Produto.objects.select_related("categoria__categoria_pai", "unidade", "medicamento")
                     .prefetch_related("medicamento__dosagens__tipo_dosagem")
                     .filter(id=int(diluicao_cfg["produto_id"]), ativo=True)
                     .first()
@@ -2069,7 +2062,7 @@ class PrescricaoService:
                     if not isinstance(comp, dict) or not comp.get("produto_id"):
                         continue
                     comp_prod = (
-                        Produto.objects.select_related("categoria__categoria_pai", "unidade", "unidade_dispensacao_rel", "medicamento")
+                        Produto.objects.select_related("categoria__categoria_pai", "unidade", "medicamento")
                         .prefetch_related("medicamento__dosagens__tipo_dosagem")
                         .filter(id=int(comp["produto_id"]), ativo=True)
                         .first()

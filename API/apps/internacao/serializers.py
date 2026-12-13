@@ -1204,16 +1204,16 @@ class DietaResponseSerializer(serializers.Serializer):
     produto_id = serializers.IntegerField()
     nome = serializers.CharField()
     descricao = serializers.CharField(allow_null=True, required=False)
-    unidade_dispensacao = serializers.SerializerMethodField()
+    unidade = serializers.SerializerMethodField()
     ativo = serializers.BooleanField()
     status_cadastro = serializers.SerializerMethodField()
     dieta = serializers.SerializerMethodField()
     criado_em = serializers.DateTimeField()
     atualizado_em = serializers.DateTimeField(allow_null=True)
 
-    def get_unidade_dispensacao(self, obj):
+    def get_unidade(self, obj):
         prod = obj.produto if isinstance(obj, Dieta) else obj
-        return prod.unidade_dispensacao_nome or prod.unidade_nome or ""
+        return prod.unidade_nome or ""
 
     def get_status_cadastro(self, obj):
         prod = obj.produto if isinstance(obj, Dieta) else obj

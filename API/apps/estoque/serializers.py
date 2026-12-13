@@ -26,6 +26,7 @@ from apps.estoque.models import (
     StatusItemPedido,
     StatusPedido,
     TipoDosagem,
+    TipoEntradaMaterial,
     TipoMovimentacao,
     TipoPedidoEstoque,
     UnidadeMedida,
@@ -356,23 +357,17 @@ class FornecedorSerializer(serializers.ModelSerializer):
 
 class ProdutoResponseSerializer(serializers.ModelSerializer):
     unidade_id = serializers.IntegerField(source="unidade.id", read_only=True)
-    unidade_dispensacao_id = serializers.IntegerField(
-        source="unidade_dispensacao_rel.id", read_only=True, allow_null=True
-    )
     categoria_id = serializers.IntegerField(source="categoria.id", read_only=True)
     estoque_padrao_id = serializers.IntegerField(source="estoque_padrao.id", read_only=True, allow_null=True)
 
     unidade = UnidadeMedidaResumoSerializer(read_only=True)
-    unidade_dispensacao = UnidadeMedidaResumoSerializer(source="unidade_dispensacao_rel", read_only=True)
     unidade_nome = serializers.CharField(read_only=True)
-    unidade_dispensacao_nome = serializers.CharField(read_only=True)
     categoria = CategoriaProdutoSerializer(read_only=True)
     estoque_padrao = EstoqueSerializer(read_only=True)
 
     is_antimicrobiano = serializers.BooleanField(read_only=True)
     is_psicotropico = serializers.BooleanField(read_only=True)
     estoque_atual = serializers.DecimalField(max_digits=18, decimal_places=6, read_only=True)
-    valor_dispensacao = serializers.DecimalField(max_digits=18, decimal_places=6, read_only=True)
 
     class Meta:
         model = Produto
@@ -380,8 +375,6 @@ class ProdutoResponseSerializer(serializers.ModelSerializer):
             "id",
             "nome",
             "unidade_id",
-            "unidade_dispensacao_id",
-            "fator_conversao",
             "valor_unitario",
             "categoria_id",
             "codigo_procedimento_sus",
@@ -394,11 +387,8 @@ class ProdutoResponseSerializer(serializers.ModelSerializer):
             "is_antimicrobiano",
             "is_psicotropico",
             "estoque_atual",
-            "valor_dispensacao",
             "unidade",
-            "unidade_dispensacao",
             "unidade_nome",
-            "unidade_dispensacao_nome",
             "categoria",
             "estoque_padrao",
             "criado_em",
@@ -413,13 +403,6 @@ class ProdutoWriteSerializer(serializers.ModelSerializer):
         source="unidade",
         error_messages={"does_not_exist": "Unidade de medida não encontrada."},
     )
-    unidade_dispensacao_id = serializers.PrimaryKeyRelatedField(
-        queryset=UnidadeMedida.objects.all(),
-        source="unidade_dispensacao_rel",
-        required=False,
-        allow_null=True,
-        error_messages={"does_not_exist": "Unidade de dispensação não encontrada."},
-    )
     categoria_id = serializers.PrimaryKeyRelatedField(
         queryset=CategoriaProduto.objects.all(),
         source="categoria",
@@ -432,7 +415,6 @@ class ProdutoWriteSerializer(serializers.ModelSerializer):
         allow_null=True,
         error_messages={"does_not_exist": "Almoxarifado padrão informado não encontrado."},
     )
-    fator_conversao = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0.000001"))
     valor_unitario = serializers.DecimalField(max_digits=18, decimal_places=6, min_value=Decimal("0.000001"))
 
     class Meta:
@@ -440,8 +422,6 @@ class ProdutoWriteSerializer(serializers.ModelSerializer):
         fields = [
             "nome",
             "unidade_id",
-            "unidade_dispensacao_id",
-            "fator_conversao",
             "valor_unitario",
             "categoria_id",
             "codigo_procedimento_sus",
@@ -677,7 +657,7 @@ class MovimentacaoEstoqueItemInputSerializer(serializers.Serializer):
         max_digits=18, decimal_places=6, min_value=Decimal("0"), required=False, default=Decimal("0")
     )
     valor_unitario = serializers.DecimalField(
-        max_digits=18, decimal_places=6, min_value=Decimal("0.000001"), required=False, allow_null=True
+        max_digits=18, decimal_places=6, min_value=Decimal("0"), required=False, allow_null=True
     )
     lote_id = serializers.IntegerField(required=False, allow_null=True)
     estoque_origem_id = serializers.IntegerField(required=False, allow_null=True)
@@ -688,10 +668,18 @@ class MovimentacaoEstoqueItemInputSerializer(serializers.Serializer):
         max_digits=18, decimal_places=6, required=False, allow_null=True
     )
     lote_info = LoteInfoInputSerializer(required=False, allow_null=True)
+    unidade_entrada_id = serializers.IntegerField(required=False, allow_null=True)
+    quantidade_embalagem = serializers.DecimalField(
+        max_digits=18, decimal_places=6, min_value=Decimal("0.000001"), required=False, allow_null=True
+    )
+    fator_conversao_entrada = serializers.DecimalField(
+        max_digits=18, decimal_places=6, min_value=Decimal("0.000001"), required=False, allow_null=True
+    )
 
 
 class MovimentacaoEstoqueCreateSerializer(serializers.Serializer):
     tipo = serializers.ChoiceField(choices=TipoMovimentacao.choices)
+    tipo_entrada = serializers.ChoiceField(choices=TipoEntradaMaterial.choices, required=False, allow_null=True)
     setor_id = serializers.IntegerField(required=False, allow_null=True)
     data_movimentacao = serializers.DateTimeField(required=False, allow_null=True)
     numero_nota_fiscal = serializers.CharField(max_length=100, required=False, allow_null=True, allow_blank=True)
@@ -701,10 +689,12 @@ class MovimentacaoEstoqueCreateSerializer(serializers.Serializer):
     internacao_id = serializers.IntegerField(required=False, allow_null=True)
     atendimento_id = serializers.IntegerField(required=False, allow_null=True)
     prescricao_id = serializers.IntegerField(required=False, allow_null=True)
+    observacao = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     itens = MovimentacaoEstoqueItemInputSerializer(many=True)
 
 
 class MovimentacaoEstoqueUpdateSerializer(serializers.Serializer):
+    tipo_entrada = serializers.ChoiceField(choices=TipoEntradaMaterial.choices, required=False, allow_null=True)
     setor_id = serializers.IntegerField(required=False, allow_null=True)
     data_movimentacao = serializers.DateTimeField(required=False, allow_null=True)
     numero_nota_fiscal = serializers.CharField(max_length=100, required=False, allow_null=True, allow_blank=True)
@@ -733,12 +723,14 @@ class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
     estoque_origem_id = serializers.IntegerField(source="estoque_origem.id", read_only=True, allow_null=True)
     estoque_destino_id = serializers.IntegerField(source="estoque_destino.id", read_only=True, allow_null=True)
     tipo_dosagem_id = serializers.IntegerField(source="tipo_dosagem.id", read_only=True, allow_null=True)
+    unidade_entrada_id = serializers.IntegerField(source="unidade_entrada.id", read_only=True, allow_null=True)
 
     produto = serializers.SerializerMethodField()
     lote = LoteSerializer(read_only=True)
     estoque_origem = EstoqueResumoSerializer(read_only=True)
     estoque_destino = EstoqueResumoSerializer(read_only=True)
     tipo_dosagem = serializers.SerializerMethodField()
+    unidade_entrada = UnidadeMedidaResumoSerializer(read_only=True)
 
     class Meta:
         model = MovimentacaoEstoqueItem
@@ -754,6 +746,10 @@ class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "dose_solicitada",
             "valor_unitario",
             "valor_total",
+            "unidade_entrada_id",
+            "unidade_entrada",
+            "quantidade_embalagem",
+            "fator_conversao_entrada",
             "produto",
             "lote",
             "estoque_origem",
@@ -769,11 +765,6 @@ class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "id": p.id,
             "nome": p.nome,
             "unidade": UnidadeMedidaResumoSerializer(p.unidade).data if p.unidade_id else None,
-            "unidade_dispensacao": (
-                UnidadeMedidaResumoSerializer(p.unidade_dispensacao_rel).data
-                if p.unidade_dispensacao_rel_id
-                else None
-            ),
         }
 
     def get_tipo_dosagem(self, obj):
@@ -799,6 +790,7 @@ class MovimentacaoEstoqueDetalheSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "tipo",
+            "tipo_entrada",
             "setor_id",
             "data_movimentacao",
             "numero_nota_fiscal",
@@ -1009,15 +1001,8 @@ class PedidoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "is_antimicrobiano": bool(regras.get("is_antimicrobiano", False) or p.is_antimicrobiano),
             "is_psicotropico": bool(regras.get("is_psicotropico", False) or p.is_psicotropico),
             "unidade": UnidadeMedidaResumoSerializer(p.unidade).data if p.unidade_id else None,
-            "unidade_dispensacao": (
-                UnidadeMedidaResumoSerializer(p.unidade_dispensacao_rel).data
-                if p.unidade_dispensacao_rel_id
-                else None
-            ),
             "categoria": CategoriaProdutoResumoSerializer(p.categoria).data if p.categoria_id else None,
             "valor_unitario": p.valor_unitario,
-            "fator_conversao": p.fator_conversao,
-            "valor_dispensacao": p.valor_dispensacao,
         }
 
     def get_tipo_dosagem(self, obj):

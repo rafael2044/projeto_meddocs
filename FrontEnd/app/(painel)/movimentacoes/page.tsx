@@ -903,7 +903,18 @@ export default function MovimentacoesPage() {
                           </Badge>
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5" textAlign="center" borderColor="border.subtle">
-                          {renderBadgeTipo(mov.tipo)}
+                          <Flex direction="column" align="center" gap={1}>
+                            {renderBadgeTipo(mov.tipo)}
+                            {mov.tipo === 'ENTRADA' && mov.tipo_entrada && (
+                              <Text fontSize="10px" fontWeight="semibold" color="fg.muted">
+                                {mov.tipo_entrada === 'DOACAO'
+                                  ? 'Doação'
+                                  : mov.tipo_entrada === 'EMPRESTIMO'
+                                    ? 'Empréstimo'
+                                    : 'Compra'}
+                              </Text>
+                            )}
+                          </Flex>
                         </Table.Cell>
                         <Table.Cell px="5" py="3.5" borderColor="border.subtle">
                           <Text fontWeight="semibold" fontSize="sm" color="fg.primary">

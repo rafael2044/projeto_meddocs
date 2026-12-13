@@ -239,7 +239,7 @@ export function DietaEnteralFormModal({
                   />
                   {unidadeDispensacao ? (
                     <Input
-                      aria-label="Unidade de dispensação"
+                      aria-label="Unidade de medida"
                       value={unidadeDispensacao}
                       readOnly
                       flex={1}

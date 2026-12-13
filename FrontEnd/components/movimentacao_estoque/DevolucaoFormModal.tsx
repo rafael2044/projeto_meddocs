@@ -161,11 +161,10 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
 
       if (qtdDisp <= 0) return toast.error('Item já devolvido.');
 
-      const fatorConversao = Number(itemOriginal.produto?.fator_conversao) || 1;
-      const valUnitario = parseNumber(itemOriginal.valor_unitario) / fatorConversao;
+      const valUnitario = parseNumber(itemOriginal.valor_unitario);
 
       const nomeDosagem = itemOriginal.tipo_dosagem_nome || itemOriginal.tipo_dosagem?.nome;
-      const unidadeExibicao = nomeDosagem || itemOriginal.produto_unidade || itemOriginal.produto?.unidade_dispensacao?.sigla || itemOriginal.produto?.unidade?.sigla || 'UN';
+      const unidadeExibicao = nomeDosagem || itemOriginal.produto_unidade || itemOriginal.produto?.unidade?.sigla || 'UN';
 
       setItensSelecionados([...itensSelecionados, {
         id_temp: Math.random().toString(36).substring(2, 9),
@@ -225,7 +224,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
             id_temp: i.id.toString(),
             produto_id: i.produto_id,
             produto_nome: i.produto?.nome || original?.produto_nome,
-            produto_unidade: original?.produto_unidade || i.produto?.unidade_dispensacao?.sigla || i.produto?.unidade?.sigla || 'UN',
+            produto_unidade: original?.produto_unidade || i.produto?.unidade?.sigla || 'UN',
             quantidade: parseNumber(i.quantidade),
             valor_unitario: parseNumber(i.valor_unitario),
             valor_total: parseNumber(i.valor_total),
@@ -696,7 +695,7 @@ export function DevolucaoFormModal({ isOpen, onClose, onSuccess }: DevolucaoForm
                                     <Text fontSize="11px" color="fg.muted" mt={1}>
                                       Disponível:{' '}
                                       <Text as="strong" color={saldo > 0 ? { base: 'brand.600', _dark: 'brand.400' } : undefined}>
-                                        {saldo} {item.produto.unidade_dispensacao?.sigla || item.produto.unidade?.sigla}
+                                        {saldo} {item.produto.unidade?.sigla}
                                       </Text>
                                     </Text>
                                   </Box>

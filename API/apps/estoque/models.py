@@ -197,15 +197,6 @@ class Produto(AuditableModelMixin, models.Model):
         db_column="unidade_id",
         related_name="produtos_unidade",
     )
-    unidade_dispensacao_rel = models.ForeignKey(
-        UnidadeMedida,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        db_column="unidade_dispensacao_id",
-        related_name="produtos_dispensacao",
-    )
-    fator_conversao = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("1.0"))
     valor_unitario = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0.0"))
     is_alto_custo = models.BooleanField(default=False)
     status_cadastro = models.CharField(
@@ -276,23 +267,8 @@ class Produto(AuditableModelMixin, models.Model):
         return total or Decimal("0.0")
 
     @property
-    def unidade_dispensacao(self):
-        return self.unidade_dispensacao_rel
-
-    @property
     def unidade_nome(self) -> str:
         return self.unidade.sigla if self.unidade_id else ""
-
-    @property
-    def unidade_dispensacao_nome(self) -> str:
-        if self.unidade_dispensacao_rel_id:
-            return self.unidade_dispensacao_rel.sigla
-        return self.unidade.sigla if self.unidade_id else ""
-
-    @property
-    def valor_dispensacao(self) -> Decimal:
-        fator = self.fator_conversao if self.fator_conversao and self.fator_conversao > 0 else Decimal("1.0")
-        return self.valor_unitario / fator
 
 
 class ProdutoDosagem(models.Model):
@@ -553,8 +529,21 @@ class TipoMovimentacao(models.TextChoices):
     PERDA = "PERDA", "PERDA"
 
 
+class TipoEntradaMaterial(models.TextChoices):
+    COMPRA = "COMPRA", "COMPRA"
+    DOACAO = "DOACAO", "DOACAO"
+    EMPRESTIMO = "EMPRESTIMO", "EMPRESTIMO"
+
+
 class MovimentacaoEstoque(AuditableModelMixin, models.Model):
     tipo = models.CharField(max_length=20, choices=TipoMovimentacao.choices)
+    tipo_entrada = models.CharField(
+        max_length=20,
+        choices=TipoEntradaMaterial.choices,
+        null=True,
+        blank=True,
+        db_index=True,
+    )
     data_movimentacao = models.DateTimeField()
     numero_nota_fiscal = models.CharField(max_length=100, null=True, blank=True)
     codigo_pedido = models.CharField(max_length=50, db_index=True, null=True, blank=True)
@@ -643,6 +632,16 @@ class MovimentacaoEstoqueItem(AuditableModelMixin, models.Model):
     quantidade = models.DecimalField(max_digits=18, decimal_places=6)
     valor_unitario = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0.0"), null=True, blank=True)
     valor_total = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0.0"), null=True, blank=True)
+    unidade_entrada = models.ForeignKey(
+        UnidadeMedida,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="unidade_entrada_id",
+        related_name="itens_entrada_embalagem",
+    )
+    quantidade_embalagem = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    fator_conversao_entrada = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
 
     estoque_origem = models.ForeignKey(
         Estoque,

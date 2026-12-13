@@ -374,7 +374,7 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
                           </Box>
                         </Table.Cell>
                         <Table.Cell py={2} px={0} textAlign="center" textTransform="uppercase" verticalAlign="top" color="black" borderColor="gray.200">
-                          {item.produto?.unidade_dispensacao?.sigla || item.produto?.unidade?.sigla}
+                          {item.produto?.unidade?.sigla}
                         </Table.Cell>
                         <Table.Cell py={2} px={0} textAlign="right" fontWeight="bold" verticalAlign="top" color="black" borderColor="gray.200">
                           {formatarQuantidade(item.quantidade_solicitada)}

@@ -88,7 +88,7 @@ export function PedidoFarmaciaValidacaoModal({
 
     const novosItens: ItemValidacao[] = pedido.itens.map((item) => {
       const unidadeArm = item.produto?.unidade?.sigla || 'UN';
-      const unidadeDisp = item.produto?.unidade_dispensacao?.sigla || unidadeArm;
+      const unidadeDisp = unidadeArm;
       const qtdSol = parseQtd(item.quantidade_solicitada);
       const bloqueado = Boolean(item.tratamento_suspenso || item.tratamento_periodo_encerrado);
       const motivo_bloqueio = item.tratamento_suspenso

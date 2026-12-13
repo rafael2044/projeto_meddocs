@@ -76,7 +76,6 @@ def test_hierarquia_categorias_enriquecimento_medicamento_e_reconstituicao(admin
     prod_dil = Produto.objects.create(
         nome="Água para Injeção 10mL",
         unidade=un_amp,
-        fator_conversao=Decimal("1"),
         valor_unitario=Decimal("2.50"),
         categoria=cat_dil,
     )
@@ -98,10 +97,8 @@ def test_hierarquia_categorias_enriquecimento_medicamento_e_reconstituicao(admin
         "/api/v1/produtos/",
         {
             "nome": "Ceftriaxona 1g Injetável",
-            "unidade_id": un_cx.id,
-            "unidade_dispensacao_id": un_amp.id,
-            "fator_conversao": "10.0",
-            "valor_unitario": "150.00",
+            "unidade_id": un_amp.id,
+            "valor_unitario": "15.00",
             "categoria_id": cat_filha.id,
         },
         format="json",
@@ -110,7 +107,7 @@ def test_hierarquia_categorias_enriquecimento_medicamento_e_reconstituicao(admin
     prod_id = resp_prod.data["id"]
     assert resp_prod.data["status_cadastro"] == "PENDENTE"
     assert resp_prod.data["is_antimicrobiano"] is True
-    assert Decimal(resp_prod.data["valor_dispensacao"]) == Decimal("15.00")
+    assert Decimal(resp_prod.data["valor_unitario"]) == Decimal("15.00")
 
     # 4. Enriquece como Medicamento com reconstituição e diluente -> muda status_cadastro para COMPLETO
     resp_med = admin_client.post(
@@ -148,13 +145,11 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     un_un = UnidadeMedida.objects.create(nome="Unidade", sigla="UN")
     cat = CategoriaProduto.objects.create(nome="Materiais", sigla="MAT", rastreia_lote_validade=True)
 
-    # Produto com fator_conversao = 10 (1 Caixa = 10 Unidades)
+    # Produto com unidade única (Unidade)
     prod = Produto.objects.create(
         nome="Seringa 10mL",
-        unidade=un_cx,
-        unidade_dispensacao_rel=un_un,
-        fator_conversao=Decimal("10.0"),
-        valor_unitario=Decimal("20.00"),
+        unidade=un_un,
+        valor_unitario=Decimal("2.00"),
         categoria=cat,
         estoque_padrao=almox_central,
     )
@@ -167,8 +162,8 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
             "itens": [
                 {
                     "produto_id": prod.id,
-                    "quantidade": "5",
-                    "valor_unitario": "20.00",
+                    "quantidade": "50",
+                    "valor_unitario": "2.00",
                     "estoque_destino_id": almox_central.id,
                 }
             ],
@@ -177,7 +172,7 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     )
     assert resp_sem_lote.status_code == 400
 
-    # 2. ENTRADA 1: 5 Caixas a R$ 20,00 com criação automática de lote
+    # 2. ENTRADA 1: 50 Unidades a R$ 2,00 com criação automática de lote
     resp_ent1 = admin_client.post(
         "/api/v1/movimentacoes-estoque/",
         {
@@ -185,8 +180,8 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
             "itens": [
                 {
                     "produto_id": prod.id,
-                    "quantidade": "5",
-                    "valor_unitario": "20.00",
+                    "quantidade": "50",
+                    "valor_unitario": "2.00",
                     "estoque_destino_id": almox_central.id,
                     "lote_info": {
                         "numero_lote": "LOTE-2026-A",
@@ -200,7 +195,7 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     assert resp_ent1.status_code == 201
     lote_id = resp_ent1.data["itens"][0]["lote_id"]
 
-    # 3. ENTRADA 2: +5 Caixas a R$ 40,00 no mesmo lote -> Custo médio deve ir para R$ 30,00 (10 caixas)
+    # 3. ENTRADA 2: +50 Unidades a R$ 4,00 no mesmo lote -> Custo médio deve ir para R$ 3,00 (100 unidades)
     resp_ent2 = admin_client.post(
         "/api/v1/movimentacoes-estoque/",
         {
@@ -208,8 +203,8 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
             "itens": [
                 {
                     "produto_id": prod.id,
-                    "quantidade": "5",
-                    "valor_unitario": "40.00",
+                    "quantidade": "50",
+                    "valor_unitario": "4.00",
                     "estoque_destino_id": almox_central.id,
                     "lote_id": lote_id,
                 }
@@ -220,12 +215,12 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     assert resp_ent2.status_code == 201
 
     saldo_central = SaldoEstoque.objects.get(estoque=almox_central, produto=prod, lote_id=lote_id)
-    assert saldo_central.quantidade == Decimal("10.000000")
-    assert saldo_central.custo_medio == Decimal("30.000000")
+    assert saldo_central.quantidade == Decimal("100.000000")
+    assert saldo_central.custo_medio == Decimal("3.000000")
     prod.refresh_from_db()
-    assert prod.valor_unitario == Decimal("30.000000")
+    assert prod.valor_unitario == Decimal("3.000000")
 
-    # 4. TRANSFERÊNCIA: 20 unidades de dispensação (= 2 Caixas) para a Farmácia Satélite
+    # 4. TRANSFERÊNCIA: 20 unidades para a Farmácia Satélite
     resp_transf = admin_client.post(
         "/api/v1/movimentacoes-estoque/",
         {
@@ -244,13 +239,13 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     )
     assert resp_transf.status_code == 201
     saldo_central.refresh_from_db()
-    assert saldo_central.quantidade == Decimal("8.000000")
+    assert saldo_central.quantidade == Decimal("80.000000")
 
     saldo_satelite = SaldoEstoque.objects.get(estoque=farmacia_satelite, produto=prod, lote_id=lote_id)
-    assert saldo_satelite.quantidade == Decimal("2.000000")
-    assert saldo_satelite.custo_medio == Decimal("30.000000")
+    assert saldo_satelite.quantidade == Decimal("20.000000")
+    assert saldo_satelite.custo_medio == Decimal("3.000000")
 
-    # 5. SAÍDA da Farmácia Satélite para o Setor UTI: 10 unidades (= 1 Caixa)
+    # 5. SAÍDA da Farmácia Satélite para o Setor UTI: 10 unidades
     resp_saida = admin_client.post(
         "/api/v1/movimentacoes-estoque/",
         {
@@ -271,9 +266,9 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     assert resp_saida.data["centro_custo_id"] == 10
     item_saida_id = resp_saida.data["itens"][0]["id"]
     saldo_satelite.refresh_from_db()
-    assert saldo_satelite.quantidade == Decimal("1.000000")
+    assert saldo_satelite.quantidade == Decimal("10.000000")
 
-    # 6. DEVOLUÇÃO parcial: devolve 5 unidades (= 0.5 Caixa) para a Farmácia Satélite
+    # 6. DEVOLUÇÃO parcial: devolve 5 unidades para a Farmácia Satélite
     resp_dev = admin_client.post(
         "/api/v1/movimentacoes-estoque/devolucao/",
         {
@@ -290,7 +285,7 @@ def test_movimentacoes_custo_medio_transferencia_devolucao_e_auditoria(admin_cli
     assert resp_dev.data["tipo"] == "DEVOLUCAO"
     assert resp_dev.data["centro_custo_id"] == 10
     saldo_satelite.refresh_from_db()
-    assert saldo_satelite.quantidade == Decimal("1.500000")
+    assert saldo_satelite.quantidade == Decimal("15.000000")
 
     # 7. Verifica logs de auditoria gerados automaticamente pelo AuditableModelMixin
     logs_count = LogAuditoria.objects.filter(entidade="movimentacoes_estoque").count()
@@ -305,7 +300,6 @@ def test_pedidos_de_estoque_e_geracao_automatica_no_atendimento(admin_client):
     prod = Produto.objects.create(
         nome="Dipirona 500mg",
         unidade=un,
-        fator_conversao=Decimal("1"),
         valor_unitario=Decimal("1.00"),
         categoria=cat,
         estoque_padrao=almox,

@@ -400,12 +400,12 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
   const { origem, destino, subtituloDestino } = getInfoCabecalho();
 
   const valorTotalPedido = pedido.itens.reduce((acc, item) => {
-    const valorUnit = item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0;
+    const valorUnit = item.produto?.valor_unitario || 0;
     return acc + item.quantidade_solicitada * valorUnit;
   }, 0);
 
   const valorTotalAtendido = pedido.itens.reduce((acc, item) => {
-    const valorUnit = item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0;
+    const valorUnit = item.produto?.valor_unitario || 0;
     return acc + Number(item.quantidade_atendida || 0) * valorUnit;
   }, 0);
 
@@ -972,14 +972,14 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     </Table.Header>
                     <Table.Body>
                       {pedido.itens.map((item) => {
-                        const valorUnit = item.produto?.valor_dispensacao || item.produto?.valor_unitario || 0;
+                        const valorUnit = item.produto?.valor_unitario || 0;
                         const quantidadeSolicitada = Number(item.quantidade_solicitada || 0);
                         const quantidadeAtendida = Number(item.quantidade_atendida || 0);
                         const quantidadeDevolvida = Number(item.quantidade_devolvida || 0);
                         const atendimentoParcial = quantidadeAtendida > 0 && quantidadeAtendida < quantidadeSolicitada;
                         const valorTotal = quantidadeAtendida * valorUnit;
                         const siglaUnidade =
-                          item.produto?.unidade_dispensacao?.sigla || item.produto?.unidade?.sigla || '';
+                          item.produto?.unidade?.sigla || '';
 
                         const statusItemLabel = atendimentoParcial
                           ? 'Parcial'

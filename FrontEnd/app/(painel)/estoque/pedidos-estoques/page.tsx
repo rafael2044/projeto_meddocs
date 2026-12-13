@@ -96,14 +96,11 @@ function RequisicaoEntreEstoquesForm() {
   const [pedidoCriado, setPedidoCriado] = useState<PedidoEstoque | null>(null);
 
   const produtoSelecionado = produtos.find((p) => p.id === Number(produtoId));
-  const fatorConversao = Number(produtoSelecionado?.fator_conversao) || 1;
-  const siglaArmazenamento = produtoSelecionado?.unidade?.sigla || 'UN';
-  const siglaDispensacao = produtoSelecionado?.unidade_dispensacao?.sigla || siglaArmazenamento;
+  const siglaUnidade = produtoSelecionado?.unidade?.sigla || 'UN';
 
   const saldoNaUnidade = (lote?: LoteDisponivel | null) => {
     if (!lote) return 0;
-    const base = Number(lote.quantidade_disponivel) || 0;
-    return tipoUnidade === 'DISPENSACAO' ? base * fatorConversao : base;
+    return Number(lote.quantidade_disponivel) || 0;
   };
 
   const loteSelecionado = lotesDisponiveis.find((l) => String(l.lote_id ?? 0) === loteId) || null;
@@ -179,16 +176,8 @@ function RequisicaoEntreEstoquesForm() {
       setQuantidade('');
       return;
     }
-    if (tipoUnidade === 'ARMAZENAMENTO') {
-      setValorUnitario(Number(produtoSelecionado.valor_unitario) || 0);
-    } else {
-      const fator = Number(produtoSelecionado.fator_conversao) || 1;
-      setValorUnitario(
-        Number(produtoSelecionado.valor_dispensacao) ||
-          (Number(produtoSelecionado.valor_unitario) || 0) / fator,
-      );
-    }
-  }, [produtoSelecionado, tipoUnidade]);
+    setValorUnitario(Number(produtoSelecionado.valor_unitario) || 0);
+  }, [produtoSelecionado]);
 
   useEffect(() => {
     setLotesDisponiveis([]);
@@ -252,19 +241,11 @@ function RequisicaoEntreEstoquesForm() {
       const maxSaldo = saldoNaUnidade(loteSelecionado);
       if (qtdDigitada > maxSaldo) {
         setErro(
-          `A quantidade informada (${qtdDigitada}) excede o saldo disponível no lote (${maxSaldo.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${tipoUnidade === 'ARMAZENAMENTO' ? siglaArmazenamento : siglaDispensacao}).`,
+          `A quantidade informada (${qtdDigitada}) excede o saldo disponível no lote (${maxSaldo.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaUnidade}).`,
         );
         return;
       }
     }
-
-    const usandoArmazenamento = tipoUnidade === 'ARMAZENAMENTO';
-    const qtdApi = usandoArmazenamento ? qtdDigitada * fatorConversao : qtdDigitada;
-    const unidadeExib = usandoArmazenamento ? siglaArmazenamento : siglaDispensacao;
-    const equivalencia =
-      usandoArmazenamento && fatorConversao !== 1
-        ? `${qtdApi.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaDispensacao}`
-        : undefined;
 
     setItens((prev) => [
       ...prev,
@@ -272,10 +253,10 @@ function RequisicaoEntreEstoquesForm() {
         id_temp: Math.random().toString(36).substring(2, 9),
         produto_id: produtoSelecionado.id,
         produto_nome: produtoSelecionado.nome,
-        produto_unidade: unidadeExib,
-        quantidade_api: qtdApi,
+        produto_unidade: siglaUnidade,
+        quantidade_api: qtdDigitada,
         quantidade_exibicao: qtdDigitada,
-        equivalencia_texto: equivalencia,
+        equivalencia_texto: undefined,
         lote_id: loteSelecionado?.lote_id ?? undefined,
         numero_lote_display: loteSelecionado?.numero_lote,
         valor_unitario: valorUnitario,
@@ -704,7 +685,7 @@ function RequisicaoEntreEstoquesForm() {
                             {produtoSelecionado?.nome}
                           </Text>
                           <Text fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                            Arm.: {siglaArmazenamento} • Disp.: {siglaDispensacao}
+                            Unidade: {siglaUnidade}
                           </Text>
                         </Box>
                       </HStack>
@@ -724,54 +705,6 @@ function RequisicaoEntreEstoquesForm() {
                     </Flex>
                   )}
                 </Box>
-
-                {/* Tipo de Unidade */}
-                {produtoSelecionado && (
-                  <Box>
-                    <Flex align="center" justify="space-between" mb={1.5}>
-                      <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                        Tipo de Unidade
-                      </Text>
-                      {fatorConversao > 1 && (
-                        <Text fontSize="11px" color="fg.muted">
-                          1 {siglaArmazenamento} = {fatorConversao.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}{' '}
-                          {siglaDispensacao}
-                        </Text>
-                      )}
-                    </Flex>
-                    {(() => {
-                      const _col3 = createListCollection({ items: [{ value: "ARMAZENAMENTO", label: `Unidade de Armazenamento (${siglaArmazenamento})` }, { value: "DISPENSACAO", label: `Unidade de Dispensação (${siglaDispensacao})` }] });
-                      return (
-                        <Select.Root collection={_col3} value={String((tipoUnidade) ?? '') !== '' ? [String(tipoUnidade)] : []} onValueChange={(details) => {
-                          setTipoUnidade((details.value[0] ?? '') as 'ARMAZENAMENTO' | 'DISPENSACAO');
-                          setQuantidade('');
-                        }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                          <Select.HiddenSelect />
-                          <Select.Control>
-                            <Select.Trigger h="42px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                              <Select.ValueText placeholder='Selecione...' truncate />
-                            </Select.Trigger>
-                            <Select.IndicatorGroup>
-                              <Select.Indicator />
-                            </Select.IndicatorGroup>
-                          </Select.Control>
-                          <Portal>
-                            <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                {_col3.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                    <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                  </Select.Item>
-                                ))}
-                              </Select.Content>
-                            </Select.Positioner>
-                          </Portal>
-                        </Select.Root>
-                      );
-                    })()}
-                  </Box>
-                )}
 
                 {/* Lote de Origem */}
                 {produtoSelecionado && (
@@ -793,9 +726,9 @@ function RequisicaoEntreEstoquesForm() {
                       </Flex>
                       {(() => {
                         const _col4 = createListCollection({ items: [{ value: '', label: String(loadingLotes ? 'Carregando lotes...' : 'Selecione um lote (opcional)...') }, ...lotesDisponiveis.map((l) => { const unidadeLabel =
-                              tipoUnidade === 'ARMAZENAMENTO' ? siglaArmazenamento : siglaDispensacao; const saldo = saldoNaUnidade(l); return { value: String(l.lote_id ?? 0), label: `Lote: ${l.numero_lote}${l.data_validade
+                              siglaUnidade; const saldo = saldoNaUnidade(l); return { value: String(l.lote_id ?? 0), label: `Lote: ${l.numero_lote}${l.data_validade
                                   ? ` | Val: ${new Date(`${l.data_validade.split('T')[0]}T00:00:00`).toLocaleDateString('pt-BR')}`
-                                  : ''}${' '}(Saldo: ${saldo.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidadeLabel})` }; })] });
+                                  : ''}${' '}(Saldo: ${saldo.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${unidadeLabel})` }; })] });
                         return (
                           <Select.Root collection={_col4} value={[String((loteId) ?? '')]} onValueChange={(details) => setLoteId((details.value[0] ?? ''))} disabled={loadingLotes} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />

@@ -131,7 +131,7 @@ function ConteudoDietaForm({
               </Heading>
               <Text fontSize="xs" color="fg.muted" truncate>
                 {produto.nome}
-                {produto.unidade_dispensacao ? ` · ${produto.unidade_dispensacao}` : ''}
+                {produto.unidade ? ` · ${produto.unidade}` : ''}
               </Text>
             </Box>
           </HStack>

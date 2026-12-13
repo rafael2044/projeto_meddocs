@@ -151,8 +151,7 @@ export default function PedidosEstoquePage() {
     if (produtoId) {
       const prod = produtos.find((p) => p.id === Number(produtoId));
       if (prod) {
-        const fator = Number(prod.fator_conversao) || 1;
-        setValorUnitario(prod.valor_dispensacao || (prod.valor_unitario || 0) / fator);
+        setValorUnitario(prod.valor_unitario || 0);
       }
       setQuantidade('');
       setDoseSolicitada('');
@@ -207,8 +206,7 @@ export default function PedidosEstoquePage() {
     const dosagemSelecionada = produto.dosagens?.find(
       (d: any) => d.tipo_dosagem_id === Number(tipoDosagemId)
     );
-    const siglaArmazenamento = produto.unidade?.sigla || 'UN';
-    const siglaDispensacao = produto.unidade_dispensacao?.sigla || siglaArmazenamento;
+    const siglaUnidade = produto.unidade?.sigla || 'UN';
     const qtdDigitada = Number(quantidade);
 
     setItens([
@@ -217,7 +215,7 @@ export default function PedidosEstoquePage() {
         id_temp: Math.random().toString(36).substring(2, 9),
         produto_id: produto.id,
         produto_nome: produto.nome,
-        produto_unidade: siglaDispensacao,
+        produto_unidade: siglaUnidade,
         quantidade_solicitada: qtdDigitada,
         valor_unitario: Number(valorUnitario || 0),
         valor_total: Number(valorUnitario || 0) * qtdDigitada,
@@ -708,7 +706,7 @@ export default function PedidosEstoquePage() {
                             <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} gap={1}>
                               <Icon icon="lucide:tag" width={12} height={12} />
                               <Text>
-                                {produtoSelecionado?.unidade_dispensacao?.sigla || produtoSelecionado?.unidade?.sigla}
+                                {produtoSelecionado?.unidade?.sigla}
                               </Text>
                             </HStack>
                           </Box>

@@ -322,7 +322,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                               {item.tipo}
                             </Box>
                             <Text as="span" fontSize="0.5rem" color="slate.400" textTransform="uppercase">
-                              ({item.tipo === 'ENTRADA' ? item.produto.unidade?.sigla : (item.produto.unidade_dispensacao?.sigla || item.produto.unidade?.sigla)})
+                              ({item.produto.unidade?.sigla})
                             </Text>
                           </Flex>
                         </Table.Cell>

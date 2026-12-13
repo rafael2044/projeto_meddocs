@@ -58,8 +58,6 @@ export function ProdutoFormModal({
   const [abaAtiva, setAbaAtiva] = useState<AbaProduto>('identificacao');
   const [nome, setNome] = useState('');
   const [unidadeId, setUnidadeId] = useState<string>('');
-  const [unidadeDispensacaoId, setUnidadeDispensacaoId] = useState<string>('');
-  const [fatorConversao, setFatorConversao] = useState<number | string>(1);
   const [valorUnitario, setValorUnitario] = useState<number | string>('');
   const [estoquePadraoId, setEstoquePadraoId] = useState<string>('');
 
@@ -90,10 +88,6 @@ export function ProdutoFormModal({
       if (produtoParaEditar) {
         setNome(produtoParaEditar.nome);
         setUnidadeId(produtoParaEditar.unidade?.id ? String(produtoParaEditar.unidade.id) : '');
-        setUnidadeDispensacaoId(
-          produtoParaEditar.unidade_dispensacao?.id ? String(produtoParaEditar.unidade_dispensacao.id) : '',
-        );
-        setFatorConversao(produtoParaEditar.fator_conversao || 1);
         setValorUnitario(produtoParaEditar.valor_unitario ? Number(produtoParaEditar.valor_unitario) : '');
         setEstoquePadraoId(
           produtoParaEditar.estoque_padrao_id ? String(produtoParaEditar.estoque_padrao_id) : '',
@@ -146,8 +140,6 @@ export function ProdutoFormModal({
   const resetarFormulario = () => {
     setNome('');
     setUnidadeId('');
-    setUnidadeDispensacaoId('');
-    setFatorConversao(1);
     setValorUnitario('');
     setEstoquePadraoId('');
     setCategoriaId('');
@@ -200,17 +192,6 @@ export function ProdutoFormModal({
     [unidadesMedida],
   );
 
-  const unidadesDispensacaoCollection = useMemo(
-    () =>
-      createListCollection({
-        items: [
-          { value: '', label: 'Mesma do armazenamento' },
-          ...unidadesMedida.map((u) => ({ value: String(u.id), label: `${u.nome} (${u.sigla})` })),
-        ],
-      }),
-    [unidadesMedida],
-  );
-
   const controlesHerdados = useMemo(() => {
     const efetivaId = subcategoriaId || categoriaId;
     if (!efetivaId) return null;
@@ -240,12 +221,7 @@ export function ProdutoFormModal({
     }
     if (!unidadeId) {
       setAbaAtiva('medidas');
-      setErro('Selecione uma unidade de armazenamento.');
-      return;
-    }
-    if (fatorConversao !== '' && Number(fatorConversao) <= 0) {
-      setAbaAtiva('medidas');
-      setErro('O fator de conversão deve ser maior que zero.');
+      setErro('Selecione uma unidade de medida.');
       return;
     }
     if (valorUnitario === '' || Number(valorUnitario) < 0) {
@@ -261,8 +237,6 @@ export function ProdutoFormModal({
       const payload = {
         nome: nome.trim().toUpperCase(),
         unidade_id: Number(unidadeId),
-        unidade_dispensacao_id: unidadeDispensacaoId ? Number(unidadeDispensacaoId) : undefined,
-        fator_conversao: Number(fatorConversao),
         valor_unitario: valorUnitario ? Number(valorUnitario) : 0,
         categoria_id: Number(subcategoriaId || categoriaId),
         codigo_procedimento_sus: codigoProcedimentoSus.trim() || undefined,
@@ -294,8 +268,7 @@ export function ProdutoFormModal({
   if (!isOpen) return null;
 
   const identificacaoCompleta = nome.trim().length >= 2 && Boolean(categoriaId) && Boolean(estoquePadraoId);
-  const medidasCompletas =
-    Boolean(unidadeId) && Number(fatorConversao) > 0 && valorUnitario !== '' && Number(valorUnitario) >= 0;
+  const medidasCompletas = Boolean(unidadeId) && valorUnitario !== '' && Number(valorUnitario) >= 0;
   const gestaoPreenchida = Boolean(gerenciadoPor);
 
   const abas: { id: AbaProduto; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
@@ -725,8 +698,8 @@ export function ProdutoFormModal({
                   {abaAtiva === 'medidas' && (
                     <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
                       <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <chakra.label htmlFor="prod-unid-arm" {...labelStyles}>
-                          Unidade de Armazenamento <Text as="span" color="rose.500">*</Text>
+                        <chakra.label htmlFor="prod-unid-medida" {...labelStyles}>
+                          Unidade de Medida <Text as="span" color="rose.500">*</Text>
                         </chakra.label>
                         <Select.Root
                           collection={unidadesCollection}
@@ -735,7 +708,7 @@ export function ProdutoFormModal({
                           disabled={loadingApoio}
                           positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                         >
-                          <Select.HiddenSelect id="prod-unid-arm" />
+                          <Select.HiddenSelect id="prod-unid-medida" />
                           <Select.Control>
                             <Select.Trigger aria-required="true" h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
                               <Select.ValueText placeholder="Selecione a unidade..." truncate />
@@ -757,65 +730,8 @@ export function ProdutoFormModal({
                             </Select.Positioner>
                           </Portal>
                         </Select.Root>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <chakra.label htmlFor="prod-unid-disp" {...labelStyles}>
-                          Unidade de Dispensação
-                        </chakra.label>
-                        <Select.Root
-                          collection={unidadesDispensacaoCollection}
-                          value={[unidadeDispensacaoId]}
-                          onValueChange={(details) => setUnidadeDispensacaoId(details.value[0] ?? '')}
-                          disabled={loadingApoio}
-                          positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
-                        >
-                          <Select.HiddenSelect id="prod-unid-disp" />
-                          <Select.Control>
-                            <Select.Trigger h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
-                              <Select.ValueText placeholder="Mesma do armazenamento" truncate />
-                            </Select.Trigger>
-                            <Select.IndicatorGroup>
-                              <Select.Indicator />
-                            </Select.IndicatorGroup>
-                          </Select.Control>
-                          <Portal>
-                            <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                {unidadesDispensacaoCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                    <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                  </Select.Item>
-                                ))}
-                              </Select.Content>
-                            </Select.Positioner>
-                          </Portal>
-                        </Select.Root>
-                      </GridItem>
-
-                      <GridItem colSpan={{ base: 1, sm: 6 }}>
-                        <chakra.label htmlFor="prod-fator" {...labelStyles}>
-                          Fator de Conversão <Text as="span" color="rose.500">*</Text>
-                        </chakra.label>
-                        <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                            <Icon icon="lucide:scale" width={15} height={15} />
-                          </Box>
-                          <Input
-                            id="prod-fator"
-                            type="number"
-                            min="1"
-                            step="1"
-                            value={fatorConversao}
-                            onChange={(e) => setFatorConversao(e.target.value)}
-                            placeholder="1"
-                            fontFamily="mono"
-                            {...inputStyles}
-                          />
-                        </Box>
                         <Text mt={1} fontSize="2xs" color="fg.muted">
-                          Unidades de dispensação em 1 de armazenamento.
+                          Usada em todas as entradas, saídas, transferências e pedidos.
                         </Text>
                       </GridItem>
 

@@ -86,6 +86,7 @@ export const navigationGroups: NavigationGroup[] = [
     title: 'Estoque',
     icon: 'lucide:boxes',
     items: [
+      { name: 'Entrada de Materiais', icon: 'lucide:package-plus', path: '/estoque/entrada-materiais', requiredPermission: 'movimentacao_estoque:criar' },
       { name: 'Solicitação de Materiais', icon: 'carbon:material-request', path: '/estoque/pedidos', requiredPermission: 'pedido_estoque:pagina' },
       { name: 'Solicitação entre estoques', icon: 'lucide:arrow-left-right', path: '/estoque/pedidos-estoques', requiredPermission: 'pedido_estoque:pagina' },
       { name: 'Liberação de pedidos', icon: 'lucide:package-check', path: '/estoque/liberacao-pedidos', requiredPermission: 'pedido_estoque:finalizar' },

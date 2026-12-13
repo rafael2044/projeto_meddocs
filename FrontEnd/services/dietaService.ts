@@ -8,7 +8,7 @@ export interface DietaCadastro {
 export interface DietaCatalogo {
   produto_id: number;
   nome: string;
-  unidade_dispensacao: string;
+  unidade: string;
   ativo: boolean;
   status_cadastro: 'PENDENTE' | 'COMPLETO';
   dieta: DietaCadastro | null;

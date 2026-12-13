@@ -303,7 +303,7 @@ function CadastroDietas() {
                       {item.nome}
                     </Table.Cell>
                     <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
-                      {item.unidade_dispensacao || '—'}
+                      {item.unidade || '—'}
                     </Table.Cell>
                     <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
                       {item.dieta ? (

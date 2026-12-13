@@ -458,18 +458,38 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                 <Text fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
                   Tipo
                 </Text>
-                <Badge
-                  px={2.5}
-                  py={0.5}
-                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  rounded="full"
-                  textTransform="none"
-                >
-                  {movimentacao.tipo}
-                </Badge>
+                <HStack gap={1.5} flexWrap="wrap">
+                  <Badge
+                    px={2.5}
+                    py={0.5}
+                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={{ base: 'brand.700', _dark: 'brand.300' }}
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    rounded="full"
+                    textTransform="none"
+                  >
+                    {movimentacao.tipo}
+                  </Badge>
+                  {movimentacao.tipo === TipoMovimentacao.ENTRADA && movimentacao.tipo_entrada && (
+                    <Badge
+                      px={2.5}
+                      py={0.5}
+                      bg={{ base: 'emerald.100', _dark: 'rgba(6, 78, 59, 0.35)' }}
+                      color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      rounded="full"
+                      textTransform="none"
+                    >
+                      {movimentacao.tipo_entrada === 'DOACAO'
+                        ? 'Doação'
+                        : movimentacao.tipo_entrada === 'EMPRESTIMO'
+                          ? 'Empréstimo'
+                          : 'Compra'}
+                    </Badge>
+                  )}
+                </HStack>
               </Box>
             </Grid>
 
@@ -514,11 +534,27 @@ export function MovimentacaoViewModal({ isOpen, onClose, movimentacao }: Movimen
                           <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
                             {item.produto?.nome}
                           </Text>
-                          <Text fontSize="xs" color="fg.muted" fontWeight="medium">
-                            {movimentacao.tipo === TipoMovimentacao.ENTRADA
-                              ? item.produto?.unidade?.sigla
-                              : (item.produto?.unidade_dispensacao?.sigla || item.produto?.unidade?.sigla)}
-                          </Text>
+                          <HStack gap={2} mt={0.5} flexWrap="wrap">
+                            <Text fontSize="xs" color="fg.muted" fontWeight="medium">
+                              {item.produto?.unidade?.sigla}
+                            </Text>
+                            {item.unidade_entrada && item.quantidade_embalagem && item.fator_conversao_entrada && (
+                              <Badge
+                                size="sm"
+                                rounded="md"
+                                px={1.5}
+                                bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.35)' }}
+                                color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                                fontSize="10px"
+                                fontWeight="semibold"
+                                textTransform="none"
+                              >
+                                Emb.: {Number(item.quantidade_embalagem).toLocaleString('pt-BR', { maximumFractionDigits: 4 })}{' '}
+                                {item.unidade_entrada.sigla} ×{' '}
+                                {Number(item.fator_conversao_entrada).toLocaleString('pt-BR', { maximumFractionDigits: 4 })}
+                              </Badge>
+                            )}
+                          </HStack>
                         </Table.Cell>
                         <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" fontFamily="mono" color="fg.secondary">
                           {item.lote?.numero_lote || 'N/A'}

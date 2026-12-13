@@ -78,12 +78,8 @@ export interface Produto {
   estoque_padrao_id?: number;
   nome: string;
   unidade: UnidadeMedidaResumo;
-  unidade_dispensacao?: UnidadeMedidaResumo;
   unidade_nome: string;
-  unidade_dispensacao_nome?: string;
-  fator_conversao?: number;
   valor_unitario?: number;
-  valor_dispensacao?: number;
   /** Somente leitura: derivado da cadeia de `categoria`. */
   is_antimicrobiano?: boolean;
   /** Somente leitura: derivado da cadeia de `categoria`. */
@@ -103,8 +99,6 @@ export interface Produto {
 export interface ProdutoCreate {
   nome: string;
   unidade_id: number;
-  unidade_dispensacao_id?: number;
-  fator_conversao?: number;
   estoque_padrao_id?: number;
   valor_unitario?: number;
   categoria_id: number;
@@ -119,8 +113,6 @@ export interface ProdutoCreate {
 export interface ProdutoUpdate {
   nome?: string;
   unidade_id?: number;
-  unidade_dispensacao_id?: number;
-  fator_conversao?: number;
   valor_unitario?: number;
   estoque_padrao_id?: number;
   categoria_id?: number;
@@ -138,6 +130,12 @@ export enum TipoMovimentacao {
   DEVOLUCAO = 'DEVOLUCAO',
   TRANSFERENCIA = 'TRANSFERENCIA',
   PERDA = 'PERDA'
+}
+
+export enum TipoEntradaMaterial {
+  COMPRA = 'COMPRA',
+  DOACAO = 'DOACAO',
+  EMPRESTIMO = 'EMPRESTIMO'
 }
 
 export enum TipoPedidoEstoque {
@@ -261,13 +259,11 @@ export interface PedidoEstoqueFinalizar {
 export interface MovimentacaoEstoqueItem {
   id: number;
   produto_id: number;
-  produto: { 
-    id: number; 
-    nome: string; 
+  produto: {
+    id: number;
+    nome: string;
     unidade: UnidadeMedidaResumo;
-    unidade_dispensacao?: UnidadeMedidaResumo;
     unidade_nome: string;
-    unidade_dispensacao_nome?: string;
   };
   lote_id?: number;
   lote?: Lote; // <-- Adicionado relacionamento com lote
@@ -275,6 +271,10 @@ export interface MovimentacaoEstoqueItem {
   quantidade_devolvida?: number; 
   valor_unitario: number;
   valor_total: number;
+  unidade_entrada_id?: number | null;
+  unidade_entrada?: UnidadeMedidaResumo | null;
+  quantidade_embalagem?: number | null;
+  fator_conversao_entrada?: number | null;
   estoque_origem_id?: number;
   estoque_origem?: Estoque;
   estoque_destino_id?: number; // <-- Adicionado para suportar transferências
@@ -285,6 +285,7 @@ export interface MovimentacaoEstoqueItem {
 export interface MovimentacaoEstoque {
   id: number;
   tipo: TipoMovimentacao;
+  tipo_entrada?: TipoEntradaMaterial | null;
   codigo_pedido: string;
   data_movimentacao: string;
   numero_nota_fiscal?: string;
@@ -307,18 +308,23 @@ export interface MovimentacaoEstoque {
 
 export interface MovimentacaoEstoqueCreate {
   tipo: TipoMovimentacao;
+  tipo_entrada?: TipoEntradaMaterial;
   setor_id?: number;
   fornecedor_id?: number;
   nota_fiscal_id?: number;
   numero_nota_fiscal?: string;
   data_movimentacao?: string;
   codigo_pedido?: string;
+  observacao?: string;
   itens: {
     produto_id: number;
     quantidade: number;
     valor_unitario?: number;
     lote_id?: number; // <-- Adicionado
     lote_info?: LoteCreate; // <-- Adicionado para quando for registrar lote novo na entrada
+    unidade_entrada_id?: number;
+    quantidade_embalagem?: number;
+    fator_conversao_entrada?: number;
     estoque_origem_id?: number;
     estoque_destino_id?: number; // <-- Adicionado
     movimentacao_origem_id?: number;
@@ -342,6 +348,7 @@ export interface MovimentacaoEstoqueItemUpdate {
 }
 
 export interface MovimentacaoEstoqueUpdate {
+  tipo_entrada?: TipoEntradaMaterial | null;
   setor_id?: number;
   data_movimentacao?: string;
   numero_nota_fiscal?: string;

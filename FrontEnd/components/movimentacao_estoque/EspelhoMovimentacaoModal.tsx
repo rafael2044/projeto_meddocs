@@ -36,6 +36,7 @@ interface EspelhoMovimentacaoModalProps {
   onClose: () => void;
   dados: PacienteInternadoEspelho & {
     tipo: string;
+    tipoEntrada?: string | null;
     dataMovimentacao: string;
     codigoPedido?: string;
     numeroNotaFiscal?: string;
@@ -263,6 +264,9 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
                     <Text as="strong">Operação:</Text>{' '}
                     <Text as="span" textTransform="uppercase" fontWeight="bold">
                       {dados.tipo}
+                      {dados.tipo === 'ENTRADA' && dados.tipoEntrada
+                        ? ` (${dados.tipoEntrada === 'DOACAO' ? 'DOAÇÃO' : dados.tipoEntrada === 'EMPRESTIMO' ? 'EMPRÉSTIMO' : 'COMPRA'})`
+                        : ''}
                     </Text>
                   </Text>
                   <Text>
@@ -452,7 +456,7 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
 
                       const nomeDosagem = item.tipo_dosagem_nome || item.tipo_dosagem?.nome;
                       const unidadeArmazenamento = item.produto?.unidade?.sigla || item.unidade || 'UN';
-                      const unidadeDispensacao = item.produto?.unidade_dispensacao?.sigla || item.unidade_dispensacao || unidadeArmazenamento;
+                      const unidadeDispensacao = unidadeArmazenamento;
 
                       let unidadeExibicao = item.produto_unidade || 'UN';
 
@@ -481,6 +485,16 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
                                 * DOSE: {formatarQuantidade(item.dose_solicitada)} {nomeDosagem}
                               </Box>
                             )}
+
+                            {(item.unidade_entrada?.sigla || item.unidade_entrada_sigla) &&
+                              item.quantidade_embalagem &&
+                              item.fator_conversao_entrada && (
+                                <Box fontWeight="semibold" textTransform="uppercase" fontSize="0.5625rem" color="gray.700" mt={0.5}>
+                                  EMB: {formatarQuantidade(item.quantidade_embalagem)}{' '}
+                                  {item.unidade_entrada?.sigla || item.unidade_entrada_sigla} ×{' '}
+                                  {formatarQuantidade(item.fator_conversao_entrada)}
+                                </Box>
+                              )}
 
                             <HStack fontSize="0.5rem" color="gray.500" gap={2} mt={0.5}>
                               <Text as="span">Cód: {String(item.produto_id).padStart(5, '0')}</Text>

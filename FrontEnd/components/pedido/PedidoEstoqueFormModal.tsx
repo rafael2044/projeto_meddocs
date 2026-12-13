@@ -153,12 +153,7 @@ export function PedidoEstoqueFormModal({
     if (produtoId) {
       const prod = produtos.find(p => p.id === Number(produtoId));
       if (prod) {
-        if (entreEstoques && unidadeRequisicao === 'ARMAZENAMENTO') {
-          setValorUnitario(prod.valor_unitario || 0);
-        } else {
-          const fator = Number(prod.fator_conversao) || 1;
-          setValorUnitario(prod.valor_dispensacao || ((prod.valor_unitario || 0) / fator));
-        }
+        setValorUnitario(prod.valor_unitario || 0);
       }
       setQuantidade('');
       setDoseSolicitada('');
@@ -237,26 +232,17 @@ export function PedidoEstoqueFormModal({
 
     const dosagemSelecionada = produto.dosagens?.find((d: any) => d.tipo_dosagem_id === Number(tipoDosagemId));
 
-    const fatorConversao = Number(produto.fator_conversao) || 1;
-    const siglaArmazenamento = produto.unidade?.sigla || 'UN';
-    const siglaDispensacao = produto.unidade_dispensacao?.sigla || siglaArmazenamento;
+    const siglaUnidade = produto.unidade?.sigla || 'UN';
     const qtdDigitada = Number(quantidade);
-    const usandoArmazenamento = entreEstoques && unidadeRequisicao === 'ARMAZENAMENTO';
-    const qtdParaApi = usandoArmazenamento ? qtdDigitada * fatorConversao : qtdDigitada;
-    const unidadeExibicao = usandoArmazenamento ? siglaArmazenamento : siglaDispensacao;
-    const equivalenciaTexto =
-      usandoArmazenamento && fatorConversao !== 1
-        ? `${Number(qtdParaApi).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${siglaDispensacao}`
-        : undefined;
 
     setItens([...itens, {
       id_temp: Math.random().toString(36).substring(2, 9),
       produto_id: produto.id,
       produto_nome: produto.nome,
-      produto_unidade: unidadeExibicao,
-      quantidade_solicitada: qtdParaApi,
+      produto_unidade: siglaUnidade,
+      quantidade_solicitada: qtdDigitada,
       quantidade_exibicao: qtdDigitada,
-      equivalencia_texto: equivalenciaTexto,
+      equivalencia_texto: undefined,
       valor_unitario: Number(valorUnitario || 0),
       valor_total: Number(valorUnitario || 0) * qtdDigitada,
       tipo_dosagem_id: tipoDosagemId ? Number(tipoDosagemId) : undefined,
@@ -815,8 +801,7 @@ export function PedidoEstoqueFormModal({
                           <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }} gap={1}>
                             <Icon icon="lucide:tag" width={12} height={12} />
                             <Text>
-                              {produtos.find(p => p.id === Number(produtoId))?.unidade_dispensacao?.sigla ||
-                                produtos.find(p => p.id === Number(produtoId))?.unidade?.sigla}
+                              {produtos.find(p => p.id === Number(produtoId))?.unidade?.sigla}
                             </Text>
                           </HStack>
                         </Box>
@@ -837,54 +822,6 @@ export function PedidoEstoqueFormModal({
                     </Flex>
                   )}
                 </Box>
-
-                {entreEstoques && produtoSelecionado && (
-                  <Box>
-                    <Flex align="center" justify="space-between" mb={1.5}>
-                      <Text as="label" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                        Tipo de Unidade
-                      </Text>
-                      {Number(produtoSelecionado.fator_conversao) > 1 && (
-                        <Text fontSize="11px" color="fg.muted">
-                          1 {produtoSelecionado.unidade?.sigla || 'UN'} ={' '}
-                          {Number(produtoSelecionado.fator_conversao).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}{' '}
-                          {produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'}
-                        </Text>
-                      )}
-                    </Flex>
-                    {(() => {
-                      const _col4 = createListCollection({ items: [{ value: "ARMAZENAMENTO", label: `Unidade de Armazenamento (${produtoSelecionado.unidade?.sigla || 'UN'})` }, { value: "DISPENSACAO", label: `Unidade de Dispensação (${produtoSelecionado.unidade_dispensacao?.sigla || produtoSelecionado.unidade?.sigla || 'UN'})` }] });
-                      return (
-                        <Select.Root collection={_col4} value={String((unidadeRequisicao) ?? '') !== '' ? [String(unidadeRequisicao)] : []} onValueChange={(details) => {
-                          setUnidadeRequisicao((details.value[0] ?? '') as 'ARMAZENAMENTO' | 'DISPENSACAO');
-                          setQuantidade('');
-                        }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                          <Select.HiddenSelect />
-                          <Select.Control>
-                            <Select.Trigger h="42px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                              <Select.ValueText placeholder='Selecione...' truncate />
-                            </Select.Trigger>
-                            <Select.IndicatorGroup>
-                              <Select.Indicator />
-                            </Select.IndicatorGroup>
-                          </Select.Control>
-                          <Portal>
-                            <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                {_col4.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                    <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                  </Select.Item>
-                                ))}
-                              </Select.Content>
-                            </Select.Positioner>
-                          </Portal>
-                        </Select.Root>
-                      );
-                    })()}
-                  </Box>
-                )}
 
                 {possuiDosagens && (
                   <Grid templateColumns="repeat(2, 1fr)" gap={3}>
