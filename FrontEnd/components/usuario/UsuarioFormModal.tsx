@@ -43,8 +43,7 @@ export function UsuarioFormModal(props: UsuarioFormModalProps) {
 }
 
 function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFormModalProps) {
-  const { user } = useAuth();
-  const isAdmin = user?.role_nome === 'ADMINISTRADOR';
+  const { isAdmin } = useAuth();
   const estadoInicialForm = {
     nome: '',
     cpf: '',
@@ -86,13 +85,17 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
   const [rolesDisponiveis, setRolesDisponiveis] = useState<Role[]>([]);
   const [carregandoRoles, setCarregandoRoles] = useState(true);
 
-  const rolesCollection = useMemo(
-    () =>
-      createListCollection({
-        items: rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) })),
-      }),
-    [rolesDisponiveis],
-  );
+  const rolesCollection = useMemo(() => {
+    const filtrados = isAdmin
+      ? rolesDisponiveis
+      : rolesDisponiveis.filter((r) => {
+          const upper = String(r.nome || '').toUpperCase();
+          return upper !== 'ADMINISTRADOR' && upper !== 'SUPERADMIN';
+        });
+    return createListCollection({
+      items: filtrados.map((r) => ({ value: String(r.id), label: String(r.nome) })),
+    });
+  }, [rolesDisponiveis, isAdmin]);
 
   const resetarFormulario = () => {
     setFormData(estadoInicialForm);

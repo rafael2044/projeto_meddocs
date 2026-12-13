@@ -235,7 +235,7 @@ function Quadro() {
               </Can>
             )}
             {aba === 'transferencias' && (
-              <Can permission="internacao:atualizar">
+              <Can permission="internacao:transferir">
                 <Button
                   type="button"
                   colorPalette="blue"
@@ -391,7 +391,7 @@ function Quadro() {
         )}
       </Can>
       {transferenciaAberta && (
-        <Can permission="internacao:atualizar">
+        <Can permission="internacao:transferir">
           <TransferenciaModal
             isOpen
             escolherPaciente

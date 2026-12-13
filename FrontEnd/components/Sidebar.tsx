@@ -235,7 +235,7 @@ export function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const activePath = findNavigationContext(pathname)?.item.path;
-  const { permissions } = useAuth();
+  const { hasPermission } = useAuth();
 
   const appName = process.env.NEXT_PUBLIC_APP_NAME || 'Meddocs';
 
@@ -257,7 +257,7 @@ export function Sidebar({
         const isSubgroup = section !== group;
         const breadcrumb = isSubgroup ? `${group.title} › ${section.title}` : group.title;
         for (const item of section.items) {
-          if (!permissions?.includes(item.requiredPermission)) continue;
+          if (!hasPermission(item.requiredPermission)) continue;
           lista.push({
             item,
             breadcrumb,
@@ -267,7 +267,7 @@ export function Sidebar({
       }
     }
     return lista;
-  }, [permissions]);
+  }, [hasPermission]);
 
   const normalizedQuery = normalizeSearchText(searchTerm);
   const isSearching = normalizedQuery.length > 0;
@@ -759,7 +759,7 @@ export function Sidebar({
                   icon: section.icon,
                   isSubgroup: section !== group,
                   items: section.items.filter((item) =>
-                    permissions?.includes(item.requiredPermission),
+                    hasPermission(item.requiredPermission),
                   ),
                 }))
                 .filter((section) => section.items.length > 0);

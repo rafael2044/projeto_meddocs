@@ -36,8 +36,8 @@ import { maskCPF } from '@/utils/masks';
 type FiltroRapido = 'todos' | 'ativos' | 'inativos' | 'profissionais';
 
 export default function UsuariosPage() {
-  const { user } = useAuth();
-  const podeResetarSenha = user?.role_nome === 'ADMINISTRADOR';
+  const { isAdmin } = useAuth();
+  const podeResetarSenha = isAdmin;
   const {
     usuarios,
     loading,
@@ -315,7 +315,7 @@ export default function UsuariosPage() {
               Visualizar Permissões
             </Button>
 
-            <Can permission="permissao:atualizar">
+            <Can permission="usuario:gerenciar_permissoes">
               <Button
                 type="button"
                 size="sm"

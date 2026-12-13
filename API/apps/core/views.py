@@ -132,7 +132,7 @@ class ConfiguracaoNotificacaoView(APIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [require_permission("configuracao:ler")()]
-        return [require_permission("configuracao:atualizar")()]
+        return [require_permission("configuracao:notificacoes")()]
 
     def get(self, request, canal: str):
         return Response(ConfiguracaoNotificacaoService.obter(canal))

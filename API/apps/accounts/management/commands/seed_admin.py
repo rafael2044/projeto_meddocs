@@ -12,9 +12,12 @@ DEFAULT_PERMISSIONS = [
     ("usuario:atualizar", "Atualizar usuários"),
     ("usuario:excluir", "Excluir usuários"),
     ("usuario:alterar_senha", "Alterar a própria senha"),
+    ("usuario:resetar_senha", "Resetar senha de outros usuários"),
+    ("usuario:gerenciar_permissoes", "Gerenciar permissões diretas de usuários"),
     ("role:ler", "Visualizar cargos"),
     ("role:criar", "Criar cargos"),
     ("role:atualizar", "Atualizar cargos"),
+    ("role:gerenciar_permissoes", "Gerenciar permissões vinculadas a cargos"),
     ("role:excluir", "Excluir cargos"),
     ("permissao:ler", "Visualizar permissões"),
     ("permissao:criar", "Criar permissões"),
@@ -23,6 +26,7 @@ DEFAULT_PERMISSIONS = [
     ("auditoria:ler", "Visualizar logs de auditoria"),
     ("configuracao:ler", "Visualizar configurações da instituição"),
     ("configuracao:atualizar", "Atualizar configurações da instituição"),
+    ("configuracao:notificacoes", "Configurar credenciais de notificações"),
     ("configuracao:testar", "Testar integrações de notificação"),
 ]
 

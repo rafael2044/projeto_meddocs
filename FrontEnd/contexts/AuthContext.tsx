@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { authService } from '@/services/authService';
@@ -8,11 +8,16 @@ import { clearAccessToken, getAccessToken, saveSession } from '@/services/api';
 import { AuthResponse, JWTPayload, User } from '@/types/accounts/auth';
 import { SessionExpiredModal } from '@/components/SessionExpiredModal';
 
+const ADMIN_ROLE_NAMES = new Set(['ADMINISTRADOR', 'SUPERADMIN']);
+
 type AuthContextType = {
   isAuthenticated: boolean;
+  isAdmin: boolean;
   identityNome: string | null;
   user: User | null;
   permissions: string[];
+  hasPermission: (permission: string) => boolean;
+  hasPermissions: (required: string[], matchAll?: boolean) => boolean;
   requiresPasswordChange: boolean;
   definePassword: (password: string) => Promise<void>;
   isLoading: boolean;
@@ -118,13 +123,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       : null;
 
+  const permissions = useMemo(() => session?.permissions || [], [session?.permissions]);
+  const isAdmin = !!user?.role_nome && ADMIN_ROLE_NAMES.has(user.role_nome.toUpperCase());
+
+  const hasPermission = useCallback(
+    (permission: string) => {
+      if (isAdmin) return true;
+      return permissions.includes(permission);
+    },
+    [isAdmin, permissions],
+  );
+
+  const hasPermissions = useCallback(
+    (required: string[], matchAll = false) => {
+      if (required.length === 0) return false;
+      if (isAdmin) return true;
+      return matchAll
+        ? required.every((p) => permissions.includes(p))
+        : required.some((p) => permissions.includes(p));
+    },
+    [isAdmin, permissions],
+  );
+
   return (
     <AuthContext.Provider
       value={{
         isAuthenticated: !!session && !session.requires_password_change,
+        isAdmin,
         identityNome: user?.nome || decoded?.nome || null,
         user,
-        permissions: session?.permissions || [],
+        permissions,
+        hasPermission,
+        hasPermissions,
         requiresPasswordChange: session?.requires_password_change || false,
         definePassword,
         isLoading,

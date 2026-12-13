@@ -24,7 +24,7 @@ function obterIniciais(nome?: string) {
 
 export function Header({ onOpenMenu }: HeaderProps) {
   const pathname = usePathname();
-  const { user, permissions, signOut } = useAuth();
+  const { user, hasPermission, signOut } = useAuth();
   const { fontSize, setFontSize } = useFontSize();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
   const contextVisibleItems = context
     ? navigationSections(context.group)
         .flatMap((section) => section.items)
-        .filter((item) => permissions?.includes(item.requiredPermission))
+        .filter((item) => hasPermission(item.requiredPermission))
     : [];
   const hideGroupSegment = !!context && !context.subgroup && contextVisibleItems.length === 1;
   const accessLevel = user?.role_nome || user?.role_id || 'Usuário';

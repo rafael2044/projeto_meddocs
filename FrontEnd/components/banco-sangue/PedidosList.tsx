@@ -320,7 +320,7 @@ export function PedidosList() {
                         <Table.Cell px={5} py={3.5} textAlign="center">
                           <HStack justify="center" gap={1}>
                             {(pedido.status === 'PENDENTE' || pedido.status === 'PARCIALMENTE_ATENDIDO') && (
-                              <Can permission="banco_sangue:bolsa:movimentar">
+                              <Can permission="banco_sangue:pedido:atender">
                                 <IconButton
                                   type="button"
                                   onClick={() => handleAtender(pedido)}
@@ -337,7 +337,7 @@ export function PedidosList() {
                               </Can>
                             )}
                             {pedido.status === 'PENDENTE' && (
-                              <Can permission="banco_sangue:pedido:criar">
+                              <Can permission="banco_sangue:pedido:cancelar">
                                 <IconButton
                                   type="button"
                                   onClick={() => handleCancel(pedido.id)}

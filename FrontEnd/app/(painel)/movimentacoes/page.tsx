@@ -322,7 +322,7 @@ export default function MovimentacoesPage() {
               </Button>
             </Can>
 
-            <Can permission="movimentacao_estoque:criar">
+            <Can permission="movimentacao_estoque:devolver">
               <Button
                 type="button"
                 size="sm"
@@ -339,6 +339,8 @@ export default function MovimentacoesPage() {
                 <Icon icon="lucide:rotate-ccw" width={15} height={15} />
                 Devolução
               </Button>
+            </Can>
+            <Can permission="movimentacao_estoque:criar">
               <Button
                 type="button"
                 size="sm"

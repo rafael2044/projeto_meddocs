@@ -1,11 +1,13 @@
 from django.contrib.auth import authenticate
 from django.db import transaction
 from rest_framework import serializers
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import (
+    ADMIN_ROLE_NAMES,
     Conselho,
+    EfeitoPermissao,
     Especialidade,
     NivelProfissional,
     Permission,
@@ -28,13 +30,8 @@ def validate_password_length(password: str):
 class PermissionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Permission
-        fields = ["id", "nome", "descricao"]
-
-    def validate_nome(self, value):
-        cleaned = value.strip()
-        if len(cleaned) < 2:
-            raise serializers.ValidationError("O nome da permissão deve ter ao menos 2 caracteres.")
-        return cleaned
+        fields = ["id", "nome", "descricao", "ativo"]
+        read_only_fields = ["id", "nome", "descricao"]
 
 
 class RoleSerializer(serializers.ModelSerializer):
@@ -48,6 +45,27 @@ class RoleSerializer(serializers.ModelSerializer):
         cleaned = value.strip()
         if len(cleaned) < 2:
             raise serializers.ValidationError("O nome do cargo deve ter ao menos 2 caracteres.")
+
+        upper_name = cleaned.upper()
+        if self.instance:
+            current_upper = self.instance.nome.upper()
+            if current_upper in ADMIN_ROLE_NAMES and upper_name != current_upper:
+                raise PermissionDenied("O cargo ADMINISTRADOR é protegido e não pode ser renomeado.")
+            if upper_name in ADMIN_ROLE_NAMES and current_upper not in ADMIN_ROLE_NAMES:
+                raise PermissionDenied("Não é permitido renomear um cargo para um nome de administrador reservado.")
+        else:
+            if upper_name in ADMIN_ROLE_NAMES:
+                request = self.context.get("request")
+                actor = getattr(request, "user", None)
+                if actor and actor.is_authenticated and not getattr(actor, "is_admin", False):
+                    raise PermissionDenied("Apenas administradores podem criar cargos de administrador.")
+
+        qs = Role.objects.filter(nome__iexact=cleaned)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Já existe um cargo com este nome.")
+
         return cleaned
 
 
@@ -63,6 +81,12 @@ class UsuarioPermissoesUpdateSerializer(serializers.Serializer):
         child=serializers.IntegerField(),
         allow_empty=True,
         default=list,
+    )
+    permissoes_negadas_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        allow_empty=True,
+        default=list,
+        required=False,
     )
 
 
@@ -368,7 +392,8 @@ class SetorSerializer(serializers.ModelSerializer):
 class UsuarioResponseSerializer(serializers.ModelSerializer):
     role_id = serializers.IntegerField(source="role.id", read_only=True, allow_null=True)
     role = RoleSerializer(read_only=True)
-    permissoes_diretas = PermissionSerializer(many=True, read_only=True)
+    permissoes_diretas = serializers.SerializerMethodField()
+    permissoes_negadas = serializers.SerializerMethodField()
     todas_permissoes = serializers.ListField(child=serializers.CharField(), read_only=True)
     profissional_id = serializers.IntegerField(source="profissional.id", read_only=True, allow_null=True)
     profissional = ProfissionalResponseSerializer(read_only=True)
@@ -386,11 +411,28 @@ class UsuarioResponseSerializer(serializers.ModelSerializer):
             "profissional_id",
             "profissional",
             "permissoes_diretas",
+            "permissoes_negadas",
             "todas_permissoes",
             "password_change_required",
             "criado_em",
             "atualizado_em",
         ]
+
+    def _get_vinculos(self, obj: Usuario):
+        if (
+            hasattr(obj, "_prefetched_objects_cache")
+            and "vinculos_permissoes" in obj._prefetched_objects_cache
+        ):
+            return obj.vinculos_permissoes.all()
+        return obj.vinculos_permissoes.select_related("permission").all()
+
+    def get_permissoes_diretas(self, obj: Usuario):
+        perms = [v.permission for v in self._get_vinculos(obj) if v.efeito == EfeitoPermissao.ALLOW]
+        return PermissionSerializer(perms, many=True).data
+
+    def get_permissoes_negadas(self, obj: Usuario):
+        perms = [v.permission for v in self._get_vinculos(obj) if v.efeito == EfeitoPermissao.DENY]
+        return PermissionSerializer(perms, many=True).data
 
 
 class UsuarioCreateSerializer(serializers.ModelSerializer):
@@ -440,6 +482,20 @@ class UsuarioCreateSerializer(serializers.ModelSerializer):
     def validate_password(self, value):
         return validate_password_length(value)
 
+    def validate(self, attrs):
+        request = self.context.get("request")
+        actor = getattr(request, "user", None)
+        role = attrs.get("role")
+        if (
+            actor
+            and actor.is_authenticated
+            and not getattr(actor, "is_admin", False)
+            and role
+            and role.nome.upper() in ADMIN_ROLE_NAMES
+        ):
+            raise PermissionDenied("Apenas administradores podem criar usuários com cargo de administrador.")
+        return attrs
+
     def create(self, validated_data):
         password = validated_data.pop("password")
         user = Usuario(**validated_data)
@@ -462,13 +518,12 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
-    password = serializers.CharField(write_only=True, required=False, min_length=6, max_length=72)
     cpf = serializers.CharField(required=False)
     email = serializers.CharField(required=False)
 
     class Meta:
         model = Usuario
-        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id", "password"]
+        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id"]
 
     def validate_nome(self, value):
         try:
@@ -494,21 +549,44 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("E-mail já cadastrado.")
         return email
 
-    def validate_password(self, value):
-        return validate_password_length(value)
+    def validate(self, attrs):
+        request = self.context.get("request")
+        actor = getattr(request, "user", None)
+        if not actor or not actor.is_authenticated:
+            return attrs
+
+        is_admin = bool(getattr(actor, "is_admin", False))
+
+        if self.instance.is_admin and not is_admin:
+            raise PermissionDenied("Apenas administradores podem alterar contas de administrador.")
+
+        if "ativo" in attrs and attrs["ativo"] is False and self.instance.pk == actor.pk:
+            raise serializers.ValidationError({"ativo": "Você não pode desativar sua própria conta."})
+
+        if "role" in attrs and attrs["role"] != self.instance.role:
+            if not is_admin:
+                if self.instance.pk == actor.pk:
+                    raise PermissionDenied("Você não pode alterar o próprio cargo.")
+                if attrs["role"] and attrs["role"].nome.upper() in ADMIN_ROLE_NAMES:
+                    raise PermissionDenied("Apenas administradores podem atribuir cargo de administrador.")
+
+        cpf_changed = "cpf" in attrs and attrs["cpf"] != self.instance.cpf
+        email_changed = "email" in attrs and attrs["email"] != self.instance.email
+        if (cpf_changed or email_changed) and not is_admin:
+            raise PermissionDenied("Apenas administradores podem alterar CPF ou e-mail de usuários.")
+
+        return attrs
 
     def update(self, instance, validated_data):
-        password = validated_data.pop("password", None)
         cpf_changed = "cpf" in validated_data and validated_data["cpf"] != instance.cpf
         email_changed = "email" in validated_data and validated_data["email"] != instance.email
+        role_changed = "role" in validated_data and validated_data["role"] != instance.role
+        deactivated = "ativo" in validated_data and not validated_data["ativo"] and instance.ativo
 
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
 
-        if password:
-            instance.set_password(password)
-            instance.token_version += 1
-        elif cpf_changed or email_changed:
+        if cpf_changed or email_changed or role_changed or deactivated:
             instance.token_version += 1
 
         instance.save()

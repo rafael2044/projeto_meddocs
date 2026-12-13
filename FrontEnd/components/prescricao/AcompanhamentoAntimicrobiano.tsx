@@ -227,7 +227,7 @@ export function PainelDetalheTratamento({
           )}
 
           {podeSuspender && dados.ativo && (
-            <Can permission="prescricao:atualizar">
+            <Can permission="prescricao:suspender_tratamento">
               <Box pt={2} borderTopWidth="1px" borderColor="border.subtle">
                 {motivo === null ? (
                   <Button

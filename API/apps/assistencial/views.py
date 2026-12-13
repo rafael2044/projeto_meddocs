@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Especialidade, Profissional
-from apps.accounts.permissions import require_any_permission, require_permission
+from apps.accounts.permissions import HasMedDocsPermission, require_any_permission, require_permission
 from apps.assistencial.models import (
     CID,
     Agendamento,
@@ -189,14 +189,14 @@ class ModeloLaudoViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_permissions(self):
+        if self.action in {"list", "retrieve"}:
+            return [require_any_permission("modelo_laudo:ler", "ficha_exame:ler", "laudo:criar")()]
         action_map = {
-            "list": "ficha_exame:ler",
-            "retrieve": "ficha_exame:ler",
-            "create": "ficha_exame:criar",
-            "partial_update": "ficha_exame:atualizar",
-            "destroy": "ficha_exame:excluir",
+            "create": "modelo_laudo:criar",
+            "partial_update": "modelo_laudo:atualizar",
+            "destroy": "modelo_laudo:excluir",
         }
-        return [require_permission(action_map.get(self.action, "ficha_exame:ler"))()]
+        return [require_permission(action_map.get(self.action, "modelo_laudo:ler"))()]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -1055,8 +1055,14 @@ class SalaAtendimentoViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in {"list", "retrieve"}:
-            return [IsAuthenticated()]
-        return [require_permission("atendimento:atualizar")()]
+            return [HasMedDocsPermission()]
+        action_map = {
+            "create": "sala_atendimento:criar",
+            "update": "sala_atendimento:atualizar",
+            "partial_update": "sala_atendimento:atualizar",
+            "destroy": "sala_atendimento:excluir",
+        }
+        return [require_permission(action_map.get(self.action, "sala_atendimento:ler"))()]
 
     def get_queryset(self):
         qs = super().get_queryset()

@@ -36,9 +36,10 @@ export function UsuarioPermissoesModal({
 }: UsuarioPermissoesModalProps) {
   const [todasPermissoesSistema, setTodasPermissoesSistema] = useState<any[]>([]);
   const [permissoesDiretasIds, setPermissoesDiretasIds] = useState<number[]>([]);
+  const [permissoesNegadasIds, setPermissoesNegadasIds] = useState<number[]>([]);
   const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
   const [busca, setBusca] = useState('');
-  const [filtroOrigem, setFiltroOrigem] = useState<'TODAS' | 'DIRETAS' | 'HERDADAS'>('TODAS');
+  const [filtroOrigem, setFiltroOrigem] = useState<'TODAS' | 'DIRETAS' | 'HERDADAS' | 'REVOGADAS'>('TODAS');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -60,7 +61,12 @@ export function UsuarioPermissoesModal({
         .map((p: any) => p.id)
         .filter((id: any) => typeof id === 'number');
 
+      const negadas = (usuario?.permissoes_negadas || [])
+        .map((p: any) => p.id)
+        .filter((id: any) => typeof id === 'number');
+
       setPermissoesDiretasIds(diretas);
+      setPermissoesNegadasIds(negadas);
     } catch {
       toast.error('Erro ao carregar permissões do sistema.');
     } finally {
@@ -81,11 +87,13 @@ export function UsuarioPermissoesModal({
 
     const isInherited = permissoesRoleIds.includes(perm.id);
     const isDirect = permissoesDiretasIds.includes(perm.id);
+    const isDenied = permissoesNegadasIds.includes(perm.id);
 
     const matchOrigem =
       filtroOrigem === 'TODAS' ||
       (filtroOrigem === 'DIRETAS' && isDirect) ||
-      (filtroOrigem === 'HERDADAS' && isInherited);
+      (filtroOrigem === 'HERDADAS' && isInherited && !isDenied) ||
+      (filtroOrigem === 'REVOGADAS' && isDenied);
 
     return matchBusca && matchOrigem;
   });
@@ -113,17 +121,26 @@ export function UsuarioPermissoesModal({
     setOpenFolders(novoEstado);
   };
 
-  const handleCheckboxChange = (permId: number) => {
-    setPermissoesDiretasIds((prev) =>
-      prev.includes(permId) ? prev.filter((id) => id !== permId) : [...prev, permId],
-    );
+  const handleCheckboxChange = (permId: number, isInherited: boolean) => {
+    if (isInherited) {
+      setPermissoesNegadasIds((prev) =>
+        prev.includes(permId) ? prev.filter((id) => id !== permId) : [...prev, permId],
+      );
+      setPermissoesDiretasIds((prev) => prev.filter((id) => id !== permId));
+    } else {
+      setPermissoesDiretasIds((prev) =>
+        prev.includes(permId) ? prev.filter((id) => id !== permId) : [...prev, permId],
+      );
+      setPermissoesNegadasIds((prev) => prev.filter((id) => id !== permId));
+    }
   };
 
   const handleSalvar = async () => {
     setIsSaving(true);
     try {
-      const payloadLimpo = permissoesDiretasIds.filter((id) => typeof id === 'number');
-      await usuarioService.atualizarPermissoesDiretas(usuario.id, payloadLimpo);
+      const payloadDiretas = permissoesDiretasIds.filter((id) => typeof id === 'number');
+      const payloadNegadas = permissoesNegadasIds.filter((id) => typeof id === 'number');
+      await usuarioService.atualizarPermissoesDiretas(usuario.id, payloadDiretas, payloadNegadas);
       toast.success('Permissões atualizadas com sucesso!');
       onClose();
     } catch {
@@ -133,7 +150,10 @@ export function UsuarioPermissoesModal({
     }
   };
 
-  const totalEfetivas = Array.from(new Set([...permissoesRoleIds, ...permissoesDiretasIds])).length;
+  const negadasSet = new Set(permissoesNegadasIds);
+  const totalEfetivas = Array.from(new Set([...permissoesRoleIds, ...permissoesDiretasIds])).filter(
+    (id) => !negadasSet.has(id),
+  ).length;
   const todasExpandidas =
     entidadesOrdenadas.length > 0 && entidadesOrdenadas.every((e) => openFolders[e]);
 
@@ -200,7 +220,7 @@ export function UsuarioPermissoesModal({
         {/* Corpo */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={4}>
-            <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3}>
+            <SimpleGrid columns={{ base: 2, sm: 4 }} gap={3}>
               <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
                 <Text fontSize="xs" color="fg.muted">
                   Herdadas do cargo
@@ -215,6 +235,14 @@ export function UsuarioPermissoesModal({
                 </Text>
                 <Text fontSize="lg" fontWeight="bold" color={{ base: 'brand.600', _dark: 'brand.400' }} fontVariantNumeric="tabular-nums">
                   {permissoesDiretasIds.length}
+                </Text>
+              </Box>
+              <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                <Text fontSize="xs" color="fg.muted">
+                  Revogadas (DENY)
+                </Text>
+                <Text fontSize="lg" fontWeight="bold" color={{ base: 'rose.600', _dark: 'rose.400' }} fontVariantNumeric="tabular-nums">
+                  {permissoesNegadasIds.length}
                 </Text>
               </Box>
               <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
@@ -261,7 +289,8 @@ export function UsuarioPermissoesModal({
                         [
                           { id: 'TODAS', label: 'Todas' },
                           { id: 'DIRETAS', label: `Diretas (${permissoesDiretasIds.length})` },
-                          { id: 'HERDADAS', label: `Herdadas (${permissoesRoleIds.length})` },
+                          { id: 'HERDADAS', label: `Herdadas (${permissoesRoleIds.length - permissoesNegadasIds.filter((id) => permissoesRoleIds.includes(id)).length})` },
+                          { id: 'REVOGADAS', label: `Revogadas (${permissoesNegadasIds.length})` },
                         ] as const
                       ).map((opt) => (
                         <chakra.button
@@ -303,7 +332,8 @@ export function UsuarioPermissoesModal({
                       const permissoesDestaEntidade = permissoesAgrupadas[entidade];
                       const ativasNaPasta = permissoesDestaEntidade.filter(
                         (p: any) =>
-                          permissoesRoleIds.includes(p.id) || permissoesDiretasIds.includes(p.id),
+                          (permissoesRoleIds.includes(p.id) && !negadasSet.has(p.id)) ||
+                          permissoesDiretasIds.includes(p.id),
                       ).length;
 
                       return (
@@ -341,6 +371,8 @@ export function UsuarioPermissoesModal({
                                 {permissoesDestaEntidade.map((perm: any) => {
                                   const isInherited = permissoesRoleIds.includes(perm.id);
                                   const isDirect = permissoesDiretasIds.includes(perm.id);
+                                  const isDenied = negadasSet.has(perm.id);
+                                  const isEffectivelyActive = (isInherited && !isDenied) || isDirect;
                                   const nomeExibicao = perm.nome.includes(':')
                                     ? perm.nome.split(':').slice(1).join(':')
                                     : perm.nome;
@@ -356,49 +388,78 @@ export function UsuarioPermissoesModal({
                                       rounded="lg"
                                       borderWidth="1px"
                                       borderColor={
-                                        isInherited
-                                          ? { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }
-                                          : isDirect
-                                            ? { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.35)' }
-                                            : 'border.subtle'
+                                        isDenied
+                                          ? { base: 'rose.300', _dark: 'rgba(244, 63, 94, 0.45)' }
+                                          : isInherited
+                                            ? { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }
+                                            : isDirect
+                                              ? { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.35)' }
+                                              : 'border.subtle'
                                       }
                                       bg={
-                                        isInherited
-                                          ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.1)' }
-                                          : isDirect
-                                            ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.1)' }
-                                            : 'bg.surface'
+                                        isDenied
+                                          ? { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.1)' }
+                                          : isInherited
+                                            ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.1)' }
+                                            : isDirect
+                                              ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.1)' }
+                                              : 'bg.surface'
                                       }
-                                      cursor={isInherited ? 'not-allowed' : 'pointer'}
+                                      cursor="pointer"
+                                      title={
+                                        isInherited
+                                          ? isDenied
+                                            ? 'Clique para restaurar esta permissão herdada do cargo'
+                                            : 'Clique para revogar (DENY) esta permissão herdada do cargo'
+                                          : 'Clique para conceder ou remover esta permissão direta'
+                                      }
                                     >
                                       <Flex align="flex-start" gap={2.5} minW={0}>
                                         <Checkbox.Root
-                                          colorPalette="brand"
+                                          colorPalette={isDenied ? 'rose' : 'brand'}
                                           size="sm"
                                           as="span"
-                                          checked={Boolean(isInherited || isDirect)}
-                                          disabled={isInherited}
-                                          onCheckedChange={() => handleCheckboxChange(perm.id)}
+                                          checked={Boolean(isEffectivelyActive)}
+                                          onCheckedChange={() => handleCheckboxChange(perm.id, isInherited)}
                                           mt={0.5}
                                         >
                                           <Checkbox.HiddenInput />
                                           <Checkbox.Control cursor="pointer" />
                                         </Checkbox.Root>
                                         <Box minW={0}>
-                                          <Text fontSize="xs" fontWeight="semibold" fontFamily="mono" color="fg.primary" truncate>
-                                            {nomeExibicao}
-                                          </Text>
+                                          <HStack gap={1.5} align="center">
+                                            <Text
+                                              fontSize="xs"
+                                              fontWeight="semibold"
+                                              fontFamily="mono"
+                                              color={isDenied ? 'fg.muted' : 'fg.primary'}
+                                              textDecoration={isDenied ? 'line-through' : 'none'}
+                                              truncate
+                                            >
+                                              {nomeExibicao}
+                                            </Text>
+                                            {perm.ativo === false && (
+                                              <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="rose.100" color="rose.700" flexShrink={0}>
+                                                Inativa
+                                              </Badge>
+                                            )}
+                                          </HStack>
                                           <Text fontSize="11px" color="fg.muted" truncate>
                                             {perm.descricao || perm.nome}
                                           </Text>
                                         </Box>
                                       </Flex>
-                                      {isInherited && (
+                                      {isDenied && (
+                                        <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="rose.100" color="rose.800" flexShrink={0}>
+                                          Revogada
+                                        </Badge>
+                                      )}
+                                      {isInherited && !isDenied && (
                                         <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="emerald.100" color="emerald.800" flexShrink={0}>
                                           Herdada
                                         </Badge>
                                       )}
-                                      {isDirect && !isInherited && (
+                                      {isDirect && !isInherited && !isDenied && (
                                         <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="brand.100" color="brand.800" flexShrink={0}>
                                           Direta
                                         </Badge>

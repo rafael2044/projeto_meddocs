@@ -398,10 +398,17 @@ export function CargoPermissoesModal({
                                         <Checkbox.HiddenInput />
                                         <Checkbox.Control cursor="pointer" />
                                       </Checkbox.Root>
-                                      <Box minW={0}>
-                                        <Text fontSize="xs" fontWeight="semibold" fontFamily="mono" color="fg.primary" truncate>
-                                          {nomeExibicao}
-                                        </Text>
+                                      <Box minW={0} flex={1}>
+                                        <HStack gap={1.5} align="center">
+                                          <Text fontSize="xs" fontWeight="semibold" fontFamily="mono" color="fg.primary" truncate>
+                                            {nomeExibicao}
+                                          </Text>
+                                          {perm.ativo === false && (
+                                            <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="rose.100" color="rose.700" flexShrink={0}>
+                                              Inativa
+                                            </Badge>
+                                          )}
+                                        </HStack>
                                         <Text fontSize="11px" color="fg.muted" truncate>
                                           {perm.descricao || perm.nome}
                                         </Text>

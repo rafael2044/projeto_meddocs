@@ -4,11 +4,13 @@ export interface Permissao {
   id: number;
   nome: string;
   descricao: string;
+  ativo: boolean;
 }
 
 export interface PermissaoFormData {
   nome: string;
   descricao?: string;
+  ativo?: boolean;
 }
 
 export interface Role {
@@ -36,6 +38,7 @@ export interface Usuario {
   role_id: number;
   todas_permissoes: string[];
   permissoes_diretas: Permissao[];
+  permissoes_negadas?: Permissao[];
   ativo: boolean;
   profissional_id?: number;
   profissional?: Profissional;

@@ -124,7 +124,7 @@ export default function RolesPage() {
             <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
               Permissões
             </Text>
-            <Can permission="role:atualizar">
+            <Can permission="role:gerenciar_permissoes">
               <Button
                 type="button"
                 size="sm"
@@ -443,7 +443,7 @@ export default function RolesPage() {
 
                           <Table.Cell px={4} py={3} textAlign="right" onClick={(e) => e.stopPropagation()}>
                             <HStack justify="flex-end" gap={1.5}>
-                              <Can permission="role:atualizar">
+                              <Can permission="role:gerenciar_permissoes">
                                 <Button
                                   type="button"
                                   size="xs"

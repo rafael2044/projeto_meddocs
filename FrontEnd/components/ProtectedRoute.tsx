@@ -19,7 +19,7 @@ export function ProtectedRoute({
   matchAll = false,
   children,
 }: ProtectedRouteProps) {
-  const { permissions: userPermissions, user } = useAuth();
+  const { permissions: userPermissions, user, hasPermission: checkPermission, hasPermissions } = useAuth();
   const [isChecking, setIsChecking] = useState(true);
   const router = useRouter();
 
@@ -46,16 +46,10 @@ export function ProtectedRoute({
 
   let hasPermission = false;
 
-  if (userPermissions?.includes('admin:tudo')) {
-    hasPermission = true;
-  } else if (permission) {
-    hasPermission = userPermissions?.includes(permission) || false;
+  if (permission) {
+    hasPermission = checkPermission(permission);
   } else if (requiredPermissionsArray && requiredPermissionsArray.length > 0) {
-    if (matchAll) {
-      hasPermission = requiredPermissionsArray.every((p) => userPermissions?.includes(p));
-    } else {
-      hasPermission = requiredPermissionsArray.some((p) => userPermissions?.includes(p));
-    }
+    hasPermission = hasPermissions(requiredPermissionsArray, matchAll);
   }
 
   if (!hasPermission) {

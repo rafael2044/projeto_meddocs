@@ -211,7 +211,7 @@ class FormaFarmaceuticaViewSet(viewsets.ModelViewSet):
             "retrieve": "medicamento:ler",
             "create": "medicamento:criar",
             "partial_update": "medicamento:atualizar",
-            "destroy": "medicamento:atualizar",
+            "destroy": "medicamento:excluir",
         }
         return [require_permission(action_map.get(self.action, "medicamento:ler"))()]
 
@@ -1008,7 +1008,7 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
             "list": "movimentacao_estoque:ler",
             "retrieve": "movimentacao_estoque:ler",
             "create": "movimentacao_estoque:criar",
-            "devolucao": "movimentacao_estoque:criar",
+            "devolucao": "movimentacao_estoque:devolver",
             "descartar_lote": "movimentacao_estoque:descartar",
             "update": "movimentacao_estoque:atualizar",
             "destroy": "movimentacao_estoque:excluir",

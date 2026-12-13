@@ -108,6 +108,7 @@ def test_permissions_and_rbac(api_client, setup_roles_and_users):
 
     # Concedendo permissão direta ao médico
     medico.permissoes_diretas.add(setup_roles_and_users["permissions"]["role:ler"])
+    medico.invalidate_permissions_cache()
     resp_roles_after = api_client.get("/api/v1/roles/")
     assert resp_roles_after.status_code == 200
 
@@ -227,3 +228,264 @@ def test_configuracao_clinica_and_notificacoes(api_client, setup_roles_and_users
     resp_list = api_client.get("/api/v1/configuracoes/")
     chaves_listadas = {c["chave"] for c in resp_list.data}
     assert "email_password_encrypted" not in chaves_listadas
+
+
+@pytest.mark.django_db
+def test_privilege_escalation_protections(api_client, setup_roles_and_users):
+    admin = setup_roles_and_users["admin"]
+    medico = setup_roles_and_users["medico"]
+    admin_role = setup_roles_and_users["admin_role"]
+    medico_role = setup_roles_and_users["medico_role"]
+    perms = setup_roles_and_users["permissions"]
+
+    p_role_atualizar, _ = Permission.objects.get_or_create(
+        nome="role:atualizar", defaults={"descricao": "Atualizar cargos"}
+    )
+    p_role_gerenciar_perms, _ = Permission.objects.get_or_create(
+        nome="role:gerenciar_permissoes", defaults={"descricao": "Gerenciar permissões de cargos"}
+    )
+    p_role_excluir, _ = Permission.objects.get_or_create(
+        nome="role:excluir", defaults={"descricao": "Excluir cargos"}
+    )
+    p_user_gerenciar_perms, _ = Permission.objects.get_or_create(
+        nome="usuario:gerenciar_permissoes", defaults={"descricao": "Gerenciar permissões de usuários"}
+    )
+    p_user_excluir, _ = Permission.objects.get_or_create(
+        nome="usuario:excluir", defaults={"descricao": "Excluir usuários"}
+    )
+
+    recep_role = Role.objects.create(nome="RECEPCIONISTA", descricao="Recepção")
+    gerente_role = Role.objects.create(nome="GERENTE", descricao="Gerente")
+    gerente_role.permissoes.add(
+        perms["usuario:ler"],
+        perms["usuario:criar"],
+        perms["usuario:atualizar"],
+        p_user_excluir,
+        perms["role:ler"],
+        p_role_atualizar,
+        p_role_gerenciar_perms,
+        p_role_excluir,
+        p_user_gerenciar_perms,
+    )
+    gerente = Usuario.objects.create_user(
+        cpf="99988877766",
+        email="gerente@meddocs.com",
+        nome="Gerente Unidade",
+        password="GerentePassword123",
+        role=gerente_role,
+    )
+
+    api_client.force_authenticate(user=gerente)
+
+    # 1. Não-admin não pode criar usuário com cargo ADMINISTRADOR
+    resp_create_admin = api_client.post(
+        "/api/v1/usuarios/",
+        {
+            "nome": "Fake Admin",
+            "cpf": "12312312399",
+            "email": "fakeadmin@meddocs.com",
+            "role_id": admin_role.id,
+            "password": "Password123",
+        },
+        format="json",
+    )
+    assert resp_create_admin.status_code == 403
+
+    # 2. Não-admin não pode promover a si mesmo nem outro usuário para ADMINISTRADOR
+    resp_self_role = api_client.patch(
+        f"/api/v1/usuarios/{gerente.id}/",
+        {"role_id": admin_role.id},
+        format="json",
+    )
+    assert resp_self_role.status_code == 403
+
+    resp_other_admin_role = api_client.patch(
+        f"/api/v1/usuarios/{medico.id}/",
+        {"role_id": admin_role.id},
+        format="json",
+    )
+    assert resp_other_admin_role.status_code == 403
+
+    # 3. Não-admin não pode alterar conta de administrador nem excluí-la
+    assert api_client.patch(f"/api/v1/usuarios/{admin.id}/", {"nome": "Hack"}, format="json").status_code == 403
+    assert api_client.delete(f"/api/v1/usuarios/{admin.id}/").status_code == 403
+
+    # 4. Não-admin não pode alterar CPF/e-mail nem desativar/excluir a si mesmo
+    assert api_client.patch(f"/api/v1/usuarios/{medico.id}/", {"email": "novo@meddocs.com"}, format="json").status_code == 403
+    assert api_client.patch(f"/api/v1/usuarios/{gerente.id}/", {"ativo": False}, format="json").status_code == 400
+    assert api_client.delete(f"/api/v1/usuarios/{gerente.id}/").status_code == 400
+
+    # 5. PATCH genérico não altera senha (campo ignorado) e trocar cargo sobe token_version
+    tv_antes = medico.token_version
+    resp_ok_edit = api_client.patch(
+        f"/api/v1/usuarios/{medico.id}/",
+        {"role_id": recep_role.id, "password": "HackPassword999"},
+        format="json",
+    )
+    assert resp_ok_edit.status_code == 200
+    medico.refresh_from_db()
+    assert medico.role_id == recep_role.id
+    assert medico.check_password("MedicoPassword123")
+    assert medico.token_version == tv_antes + 1
+
+    # 6. Cargo ADMINISTRADOR não pode ser renomeado, excluído ou clonado por nome
+    assert api_client.patch(f"/api/v1/roles/{admin_role.id}/", {"nome": "ADMIN2"}, format="json").status_code == 403
+    assert api_client.patch(f"/api/v1/roles/{recep_role.id}/", {"nome": "administrador"}, format="json").status_code == 403
+    assert api_client.delete(f"/api/v1/roles/{admin_role.id}/").status_code == 403
+
+    # 7. Não-admin não pode conceder permissões que não possui (em cargo ou usuário) nem alterar as próprias
+    assert (
+        api_client.put(
+            f"/api/v1/roles/{recep_role.id}/permissoes/",
+            {"permissoes_ids": [perms["configuracao:atualizar"].id]},
+            format="json",
+        ).status_code
+        == 403
+    )
+    assert (
+        api_client.put(
+            f"/api/v1/usuarios/{gerente.id}/permissoes/",
+            {"permissoes_ids": [perms["usuario:ler"].id]},
+            format="json",
+        ).status_code
+        == 403
+    )
+    assert (
+        api_client.put(
+            f"/api/v1/usuarios/{medico.id}/permissoes/",
+            {"permissoes_ids": [perms["auditoria:ler"].id]},
+            format="json",
+        ).status_code
+        == 403
+    )
+
+    # Mas pode conceder a outro usuário uma permissão que o próprio gerente já possui
+    assert (
+        api_client.put(
+            f"/api/v1/usuarios/{medico.id}/permissoes/",
+            {"permissoes_ids": [perms["usuario:ler"].id]},
+            format="json",
+        ).status_code
+        == 200
+    )
+
+    # Admin consegue conceder qualquer permissão e restaurar o cargo normalmente
+    api_client.force_authenticate(user=admin)
+    assert (
+        api_client.put(
+            f"/api/v1/usuarios/{medico.id}/permissoes/",
+            {"permissoes_ids": [perms["auditoria:ler"].id]},
+            format="json",
+        ).status_code
+        == 200
+    )
+    assert (
+        api_client.patch(
+            f"/api/v1/usuarios/{medico.id}/",
+            {"role_id": medico_role.id},
+            format="json",
+        ).status_code
+        == 200
+    )
+
+
+@pytest.mark.django_db
+def test_permission_ativo_kill_switch_and_readonly_catalog(api_client, setup_roles_and_users):
+    admin = setup_roles_and_users["admin"]
+    medico = setup_roles_and_users["medico"]
+    p_user_ler = setup_roles_and_users["permissions"]["usuario:ler"]
+
+    api_client.force_authenticate(user=admin)
+
+    # POST e DELETE não são permitidos em /api/v1/permissoes/
+    assert (
+        api_client.post(
+            "/api/v1/permissoes/",
+            {"nome": "fake:perm", "descricao": "Teste"},
+            format="json",
+        ).status_code
+        == 405
+    )
+    assert api_client.delete(f"/api/v1/permissoes/{p_user_ler.id}/").status_code == 405
+
+    # PATCH altera apenas ativo (nome e descricao são somente leitura)
+    resp_disable = api_client.patch(
+        f"/api/v1/permissoes/{p_user_ler.id}/",
+        {"ativo": False, "nome": "alterado:hack", "descricao": "Desc alterada"},
+        format="json",
+    )
+    assert resp_disable.status_code == 200
+    assert resp_disable.data["ativo"] is False
+    assert resp_disable.data["nome"] == "usuario:ler"
+    assert resp_disable.data["descricao"] == "Ler usuários"
+
+    # Médico perde imediatamente o acesso à rota, mas admin continua acessando
+    medico.invalidate_permissions_cache()
+    api_client.force_authenticate(user=medico)
+    assert api_client.get("/api/v1/usuarios/").status_code == 403
+
+    api_client.force_authenticate(user=admin)
+    assert api_client.get("/api/v1/usuarios/").status_code == 200
+
+    # Reativar restaura o acesso do médico sem precisar re-vincular ao cargo
+    resp_enable = api_client.patch(
+        f"/api/v1/permissoes/{p_user_ler.id}/",
+        {"ativo": True},
+        format="json",
+    )
+    assert resp_enable.status_code == 200
+    assert resp_enable.data["ativo"] is True
+
+    medico.invalidate_permissions_cache()
+    api_client.force_authenticate(user=medico)
+    assert api_client.get("/api/v1/usuarios/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_user_permission_deny_overrides_role_and_cache(api_client, setup_roles_and_users, django_assert_num_queries):
+    admin = setup_roles_and_users["admin"]
+    medico = setup_roles_and_users["medico"]
+    p_user_ler = setup_roles_and_users["permissions"]["usuario:ler"]
+    p_role_ler = setup_roles_and_users["permissions"]["role:ler"]
+
+    # Admin revoga usuario:ler (herdada do cargo MEDICO) e concede role:ler (direta)
+    api_client.force_authenticate(user=admin)
+    resp_put = api_client.put(
+        f"/api/v1/usuarios/{medico.id}/permissoes/",
+        {"permissoes_ids": [p_role_ler.id], "permissoes_negadas_ids": [p_user_ler.id]},
+        format="json",
+    )
+    assert resp_put.status_code == 200
+
+    # Verifica resposta do usuário com permissoes_diretas e permissoes_negadas
+    resp_detail = api_client.get(f"/api/v1/usuarios/{medico.id}/")
+    assert resp_detail.status_code == 200
+    assert [p["nome"] for p in resp_detail.data["permissoes_diretas"]] == ["role:ler"]
+    assert [p["nome"] for p in resp_detail.data["permissoes_negadas"]] == ["usuario:ler"]
+    assert "role:ler" in resp_detail.data["todas_permissoes"]
+    assert "usuario:ler" not in resp_detail.data["todas_permissoes"]
+
+    # Médico perde usuario:ler mas ganha role:ler
+    medico.invalidate_permissions_cache()
+    api_client.force_authenticate(user=medico)
+    assert api_client.get("/api/v1/usuarios/").status_code == 403
+    assert api_client.get("/api/v1/roles/").status_code == 200
+
+    # Cache por instância: após popular todas_permissoes, múltiplas checagens fazem 0 queries
+    _ = medico.todas_permissoes
+    with django_assert_num_queries(0):
+        assert medico.has_meddocs_permission("role:ler") is True
+        assert medico.has_meddocs_permission("usuario:ler") is False
+        assert medico.has_meddocs_permission("auditoria:ler") is False
+
+    # Removendo o DENY restaura a permissão herdada do cargo
+    api_client.force_authenticate(user=admin)
+    resp_clear = api_client.put(
+        f"/api/v1/usuarios/{medico.id}/permissoes/",
+        {"permissoes_ids": [], "permissoes_negadas_ids": []},
+        format="json",
+    )
+    assert resp_clear.status_code == 200
+    medico.invalidate_permissions_cache()
+    api_client.force_authenticate(user=medico)
+    assert api_client.get("/api/v1/usuarios/").status_code == 200

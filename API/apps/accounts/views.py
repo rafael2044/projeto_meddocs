@@ -12,7 +12,18 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.accounts.models import Conselho, Especialidade, Permission, Profissional, Role, Setor, Usuario
+from apps.accounts.models import (
+    ADMIN_ROLE_NAMES,
+    Conselho,
+    EfeitoPermissao,
+    Especialidade,
+    Permission,
+    Profissional,
+    Role,
+    Setor,
+    UserPermission,
+    Usuario,
+)
 from apps.accounts.permissions import HasMedDocsPermission, require_permission
 from apps.accounts.serializers import (
     AlterarSenhaSerializer,
@@ -200,15 +211,13 @@ class DefinirSenhaView(APIView):
 class PermissionViewSet(viewsets.ModelViewSet):
     queryset = Permission.objects.all().order_by("id")
     serializer_class = PermissionSerializer
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_permissions(self):
         action_map = {
             "list": "permissao:ler",
             "retrieve": "permissao:ler",
-            "create": "permissao:criar",
             "partial_update": "permissao:atualizar",
-            "destroy": "permissao:excluir",
         }
         perm = action_map.get(self.action, "permissao:ler")
         return [require_permission(perm)()]
@@ -217,10 +226,17 @@ class PermissionViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
         nome = self.request.query_params.get("nome")
         descricao = self.request.query_params.get("descricao")
+        ativo = self.request.query_params.get("ativo")
         if nome:
             qs = qs.filter(nome__icontains=nome)
         if descricao:
             qs = qs.filter(descricao__icontains=descricao)
+        if ativo is not None and ativo != "":
+            ativo_norm = ativo.strip().lower()
+            if ativo_norm in {"true", "1", "sim"}:
+                qs = qs.filter(ativo=True)
+            elif ativo_norm in {"false", "0", "nao", "não"}:
+                qs = qs.filter(ativo=False)
         return qs
 
 
@@ -235,7 +251,7 @@ class RoleViewSet(viewsets.ModelViewSet):
             "retrieve": "role:ler",
             "create": "role:criar",
             "partial_update": "role:atualizar",
-            "permissoes": "role:atualizar",
+            "permissoes": "role:gerenciar_permissoes",
             "destroy": "role:excluir",
         }
         perm = action_map.get(self.action, "role:ler")
@@ -248,7 +264,15 @@ class RoleViewSet(viewsets.ModelViewSet):
             qs = qs.filter(nome__icontains=nome)
         return qs
 
+    def perform_update(self, serializer):
+        instance: Role = serializer.instance
+        if instance.nome.upper() in ADMIN_ROLE_NAMES and not self.request.user.is_admin:
+            raise PermissionDenied("Apenas administradores podem alterar o cargo ADMINISTRADOR.")
+        serializer.save()
+
     def perform_destroy(self, instance: Role):
+        if instance.nome.upper() in ADMIN_ROLE_NAMES:
+            raise PermissionDenied("O cargo ADMINISTRADOR é protegido e não pode ser excluído.")
         if Usuario.objects.filter(role=instance).exists():
             raise ValidationError(
                 {"detail": "Não é possível deletar, pois existem usuários vinculados a este role."}
@@ -259,6 +283,10 @@ class RoleViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def permissoes(self, request, pk=None):
         role = self.get_object()
+        actor: Usuario = request.user
+        if role.nome.upper() in ADMIN_ROLE_NAMES and not actor.is_admin:
+            raise PermissionDenied("Apenas administradores podem alterar permissões do cargo ADMINISTRADOR.")
+
         serializer = RolePermissoesUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         ids = serializer.validated_data["permissoes_ids"]
@@ -271,6 +299,15 @@ class RoleViewSet(viewsets.ModelViewSet):
                     {"detail": f"Permissão com ID {pid} não encontrada."},
                     status=status.HTTP_404_NOT_FOUND,
                 )
+
+        if not actor.is_admin:
+            atuais = {p.nome for p in role.permissoes.all()}
+            novas = {p.nome for p in permissoes}
+            adicionadas = novas - atuais
+            permissoes_actor = set(actor.todas_permissoes)
+            nao_possuidas = adicionadas - permissoes_actor
+            if nao_possuidas:
+                raise PermissionDenied("Você não pode conceder permissões que não possui.")
 
         role.permissoes.set(permissoes)
         return Response({"message": "Permissões atualizadas com sucesso"})
@@ -470,7 +507,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         Usuario.objects.select_related("role", "profissional__conselho")
         .prefetch_related(
             "role__permissoes",
-            "permissoes_diretas",
+            "vinculos_permissoes__permission",
             "profissional__especialidades_vinculadas__especialidade",
         )
         .all()
@@ -493,8 +530,8 @@ class UsuarioViewSet(viewsets.ModelViewSet):
             "retrieve": "usuario:ler",
             "create": "usuario:criar",
             "partial_update": "usuario:atualizar",
-            "resetar_senha": "usuario:atualizar",
-            "permissoes": "permissao:atualizar",
+            "resetar_senha": "usuario:resetar_senha",
+            "permissoes": "usuario:gerenciar_permissoes",
             "alterar_minha_senha": "usuario:alterar_senha",
             "destroy": "usuario:excluir",
         }
@@ -567,14 +604,59 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         target.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    def perform_destroy(self, instance: Usuario):
+        actor: Usuario = self.request.user
+        if instance.pk == actor.pk:
+            raise ValidationError({"detail": "Você não pode excluir sua própria conta."})
+        if instance.is_admin and not actor.is_admin:
+            raise PermissionDenied("Apenas administradores podem excluir contas de administrador.")
+        instance.delete()
+
     @action(detail=True, methods=["put"], url_path="permissoes")
     @transaction.atomic
     def permissoes(self, request, pk=None):
         target = self.get_object()
+        actor: Usuario = request.user
+        if not actor.is_admin:
+            if target.pk == actor.pk:
+                raise PermissionDenied("Você não pode alterar suas próprias permissões.")
+            if target.is_admin:
+                raise PermissionDenied("Apenas administradores podem alterar permissões de um administrador.")
+
         serializer = UsuarioPermissoesUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        ids = serializer.validated_data["permissoes_ids"]
+        allow_ids = set(serializer.validated_data["permissoes_ids"])
+        deny_ids = set(serializer.validated_data.get("permissoes_negadas_ids", []))
+        allow_ids -= deny_ids
 
-        novas_permissoes = Permission.objects.filter(id__in=ids)
-        target.permissoes_diretas.set(novas_permissoes)
+        all_ids = allow_ids | deny_ids
+        perms_by_id = {p.id: p for p in Permission.objects.filter(id__in=all_ids)}
+        allow_perms = [perms_by_id[pid] for pid in allow_ids if pid in perms_by_id]
+        deny_perms = [perms_by_id[pid] for pid in deny_ids if pid in perms_by_id]
+
+        if not actor.is_admin:
+            atuais_allow = {
+                v.permission.nome
+                for v in target.vinculos_permissoes.select_related("permission").filter(
+                    efeito=EfeitoPermissao.ALLOW
+                )
+            }
+            novas_allow = {p.nome for p in allow_perms}
+            adicionadas = novas_allow - atuais_allow
+            permissoes_actor = set(actor.todas_permissoes)
+            if adicionadas - permissoes_actor:
+                raise PermissionDenied("Você não pode conceder permissões que não possui.")
+
+        UserPermission.objects.filter(usuario=target).delete()
+        UserPermission.objects.bulk_create(
+            [
+                UserPermission(usuario=target, permission=p, efeito=EfeitoPermissao.ALLOW)
+                for p in allow_perms
+            ]
+            + [
+                UserPermission(usuario=target, permission=p, efeito=EfeitoPermissao.DENY)
+                for p in deny_perms
+            ]
+        )
+        target.invalidate_permissions_cache()
         return Response({"message": "Permissões atualizadas com sucesso"})

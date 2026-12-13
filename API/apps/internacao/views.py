@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Especialidade, Profissional, Setor
-from apps.accounts.permissions import require_any_permission, require_permission
+from apps.accounts.permissions import HasMedDocsPermission, require_any_permission, require_permission
 from apps.accounts.serializers import SetorSerializer
 from apps.assistencial.models import CID, Exame, Paciente, Procedimento
 from apps.core.pagination import MedDocsPagination
@@ -366,13 +366,7 @@ class LaudoAihViewSet(viewsets.ViewSet):
                 )()
             ]
         if self.action == "cancelar":
-            return [
-                require_any_permission(
-                    "internacao:criar",
-                    "internacao:atualizar",
-                    "atendimento:atualizar",
-                )()
-            ]
+            return [require_permission("laudo_aih:cancelar")()]
         return [require_permission("internacao:ler")()]
 
     def _get_queryset(self):
@@ -455,8 +449,10 @@ class InternacaoViewSet(viewsets.ViewSet):
                     "prescricao:criar",
                 )()
             ]
-        if self.action in ["alta_hospitalar", "cancelar_alta_hospitalar"]:
-            return [require_any_permission("internacao:realizar_alta", "internacao:atualizar")()]
+        if self.action == "alta_hospitalar":
+            return [require_permission("internacao:realizar_alta")()]
+        if self.action == "cancelar_alta_hospitalar":
+            return [require_permission("internacao:cancelar_alta")()]
         if self.action in [
             "list",
             "retrieve",
@@ -474,7 +470,9 @@ class InternacaoViewSet(viewsets.ViewSet):
             return [require_permission("internacao:realizar_alta")()]
         if self.action == "atualizar_cadastro":
             return [require_permission("configuracao:atualizar")()]
-        if self.action in ["update", "partial_update", "transferir"]:
+        if self.action == "transferir":
+            return [require_permission("internacao:transferir")()]
+        if self.action in ["update", "partial_update"]:
             return [require_permission("internacao:atualizar")()]
         return [require_permission("internacao:ler")()]
 
@@ -1264,7 +1262,7 @@ class TipoDietaMedicaViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action == "list":
-            return []
+            return [HasMedDocsPermission()]
         return [require_permission("dieta:gerenciar")()]
 
     def get_queryset(self):
@@ -1598,7 +1596,11 @@ class PrescricaoViewSet(viewsets.ViewSet):
             return [require_permission("prescricao:ler")()]
         if self.action == "create":
             return [require_permission("prescricao:criar")()]
-        if self.action in ["update", "partial_update", "cancelar", "cancelar_itens", "suspender_tratamento"]:
+        if self.action in ["cancelar", "cancelar_itens"]:
+            return [require_permission("prescricao:cancelar")()]
+        if self.action == "suspender_tratamento":
+            return [require_permission("prescricao:suspender_tratamento")()]
+        if self.action in ["update", "partial_update"]:
             return [require_permission("prescricao:atualizar")()]
         return [require_permission("prescricao:ler")()]
 
@@ -2267,7 +2269,9 @@ class InterConsultaViewSet(viewsets.ViewSet):
             return [require_permission("inter_consulta:criar")()]
         if self.action in ["responder", "parecer"]:
             return [require_permission("inter_consulta:parecer")()]
-        if self.action in ["cancelar", "atualizar_status"]:
+        if self.action == "cancelar":
+            return [require_permission("inter_consulta:cancelar")()]
+        if self.action == "atualizar_status":
             return [require_permission("inter_consulta:editar")()]
         return [require_permission("inter_consulta:listar")()]
 
@@ -2458,6 +2462,8 @@ class BolsaSangueViewSet(viewsets.ModelViewSet):
             return [require_permission("banco_sangue:bolsa:ler")()]
         if self.action == "create":
             return [require_permission("banco_sangue:bolsa:criar")()]
+        if self.action == "descartar":
+            return [require_permission("banco_sangue:bolsa:descartar")()]
         return [require_permission("banco_sangue:bolsa:movimentar")()]
 
     def get_queryset(self):
@@ -2539,6 +2545,10 @@ class PedidoBolsaSangueViewSet(viewsets.ViewSet):
             return [require_permission("banco_sangue:pedido:ler")()]
         if self.action == "create":
             return [require_permission("banco_sangue:pedido:criar")()]
+        if self.action in ["atender", "atender_por_body"]:
+            return [require_permission("banco_sangue:pedido:atender")()]
+        if self.action == "cancelar":
+            return [require_permission("banco_sangue:pedido:cancelar")()]
         return [require_permission("banco_sangue:pedido:atualizar")()]
 
     def _get_queryset(self):

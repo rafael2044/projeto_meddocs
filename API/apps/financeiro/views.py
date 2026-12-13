@@ -110,7 +110,9 @@ class NotaFiscalViewSet(viewsets.ViewSet):
             return [require_permission("nota_fiscal:ler")()]
         if self.action == "create":
             return [require_permission("nota_fiscal:criar")()]
-        if self.action in ["update", "partial_update", "atualizar_tipo_material", "cancelar"]:
+        if self.action == "cancelar":
+            return [require_permission("nota_fiscal:cancelar")()]
+        if self.action in ["update", "partial_update", "atualizar_tipo_material"]:
             return [require_permission("nota_fiscal:atualizar")()]
         if self.action == "destroy":
             return [require_permission("nota_fiscal:excluir")()]
@@ -210,7 +212,9 @@ class BoletoViewSet(viewsets.ViewSet):
             return [require_permission("boleto:ler")()]
         if self.action == "create":
             return [require_permission("boleto:criar")()]
-        if self.action in ["update", "partial_update", "cancelar"]:
+        if self.action == "cancelar":
+            return [require_permission("boleto:cancelar")()]
+        if self.action in ["update", "partial_update"]:
             return [require_permission("boleto:atualizar")()]
         if self.action == "destroy":
             return [require_permission("boleto:excluir")()]
@@ -322,33 +326,32 @@ class BoletoViewSet(viewsets.ViewSet):
 
 class ContaPagarViewSet(viewsets.ViewSet):
     def get_permissions(self):
+        if self.action in ["recorrencias", "alertas_recorrencias", "execucoes_recorrencias"]:
+            if self.request.method == "POST":
+                return [require_permission("conta_pagar:gerenciar_recorrencias")()]
+            return [require_permission("conta_pagar:ler")()]
         if self.action in [
-            "list",
-            "retrieve",
-            "auxiliares",
-            "recorrencias",
-            "alertas_recorrencias",
-            "execucoes_recorrencias",
-            "contratos_profissionais",
-            "apuracoes_contrato",
-            "comprovante_pagamento",
+            "gerar_recorrencias",
+            "executar_recorrencias_agora",
+            "editar_recorrencia",
+            "status_recorrencia",
         ]:
+            return [require_permission("conta_pagar:gerenciar_recorrencias")()]
+        if self.action in ["contratos_profissionais", "apuracoes_contrato"]:
+            if self.request.method == "POST":
+                return [require_permission("conta_pagar:gerenciar_contratos")()]
+            return [require_permission("conta_pagar:ler")()]
+        if self.action in ["atualizar_contrato", "cancelar_apuracao_contrato"]:
+            return [require_permission("conta_pagar:gerenciar_contratos")()]
+        if self.action in ["list", "retrieve", "auxiliares", "comprovante_pagamento"]:
             if self.request.method == "POST":
                 return [require_permission("conta_pagar:criar")()]
             return [require_permission("conta_pagar:ler")()]
-        if self.action in ["create", "criar_categoria", "criar_centro_custo", "gerar_recorrencias", "executar_recorrencias_agora"]:
+        if self.action in ["create", "criar_categoria", "criar_centro_custo"]:
             return [require_permission("conta_pagar:criar")()]
-        if self.action in [
-            "update",
-            "partial_update",
-            "atualizar_categoria",
-            "atualizar_centro_custo",
-            "editar_recorrencia",
-            "status_recorrencia",
-            "atualizar_contrato",
-        ]:
+        if self.action in ["update", "partial_update", "atualizar_categoria", "atualizar_centro_custo"]:
             return [require_permission("conta_pagar:atualizar")()]
-        if self.action in ["cancelar", "destroy", "cancelar_apuracao_contrato"]:
+        if self.action in ["cancelar", "destroy"]:
             return [require_permission("conta_pagar:cancelar")()]
         if self.action == "pagar":
             return [require_permission("conta_pagar:pagar")()]

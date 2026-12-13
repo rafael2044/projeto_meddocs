@@ -26,8 +26,15 @@ export const usuarioService = {
     return response.data;
   },
 
-  atualizarPermissoesDiretas: async (usuarioId: number, permissoesIds: number[]) => {
-    const response = await api.put(`/api/v1/usuarios/${usuarioId}/permissoes`, { permissoes_ids: permissoesIds });
+  atualizarPermissoesDiretas: async (
+    usuarioId: number,
+    permissoesIds: number[],
+    permissoesNegadasIds: number[] = [],
+  ) => {
+    const response = await api.put(`/api/v1/usuarios/${usuarioId}/permissoes/`, {
+      permissoes_ids: permissoesIds,
+      permissoes_negadas_ids: permissoesNegadasIds,
+    });
     return response.data;
   },
 

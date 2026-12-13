@@ -4,9 +4,13 @@ from django.db import models
 from apps.core.utils import normalize_cpf, normalize_email, normalize_name
 
 
+ADMIN_ROLE_NAMES = frozenset({"ADMINISTRADOR", "SUPERADMIN"})
+
+
 class Permission(models.Model):
     nome = models.CharField(max_length=100, unique=True, db_index=True)
     descricao = models.CharField(max_length=255, null=True, blank=True)
+    ativo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         db_table = "permissions"
@@ -45,9 +49,25 @@ class RolePermission(models.Model):
         ]
 
 
+class EfeitoPermissao(models.TextChoices):
+    ALLOW = "ALLOW", "Permitir"
+    DENY = "DENY", "Negar"
+
+
 class UserPermission(models.Model):
-    usuario = models.ForeignKey("accounts.Usuario", on_delete=models.CASCADE, db_column="usuario_id")
+    usuario = models.ForeignKey(
+        "accounts.Usuario",
+        on_delete=models.CASCADE,
+        db_column="usuario_id",
+        related_name="vinculos_permissoes",
+    )
     permission = models.ForeignKey(Permission, on_delete=models.CASCADE, db_column="permission_id")
+    efeito = models.CharField(
+        max_length=10,
+        choices=EfeitoPermissao.choices,
+        default=EfeitoPermissao.ALLOW,
+        db_index=True,
+    )
 
     class Meta:
         db_table = "user_permissions"
@@ -279,14 +299,43 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     @property
     def is_admin(self) -> bool:
-        return bool(self.is_superuser or (self.role and self.role.nome in {"ADMINISTRADOR", "SUPERADMIN"}))
+        return bool(self.is_superuser or (self.role and self.role.nome.upper() in ADMIN_ROLE_NAMES))
+
+    def invalidate_permissions_cache(self) -> None:
+        self.__dict__.pop("_cached_todas_permissoes", None)
 
     @property
     def todas_permissoes(self) -> list[str]:
-        """Mescla permissões do cargo com as permissões diretas do usuário."""
-        permissoes_da_role = {p.nome for p in self.role.permissoes.all()} if self.role_id else set()
-        permissoes_do_usuario = {p.nome for p in self.permissoes_diretas.all()}
-        return sorted(permissoes_da_role.union(permissoes_do_usuario))
+        """Mescla permissões ativas do cargo com exceções ALLOW/DENY do usuário (com cache por instância)."""
+        cached = self.__dict__.get("_cached_todas_permissoes")
+        if cached is not None:
+            return cached
+
+        permissoes_da_role = (
+            {p.nome for p in self.role.permissoes.all() if p.ativo} if self.role_id else set()
+        )
+        allow_perms: set[str] = set()
+        deny_perms: set[str] = set()
+        if (
+            hasattr(self, "_prefetched_objects_cache")
+            and "vinculos_permissoes" in self._prefetched_objects_cache
+        ):
+            vinculos = self.vinculos_permissoes.all()
+        else:
+            vinculos = self.vinculos_permissoes.select_related("permission").all()
+
+        for vinculo in vinculos:
+            perm = vinculo.permission
+            if not perm.ativo:
+                continue
+            if vinculo.efeito == EfeitoPermissao.DENY:
+                deny_perms.add(perm.nome)
+            else:
+                allow_perms.add(perm.nome)
+
+        resultado = sorted((permissoes_da_role | allow_perms) - deny_perms)
+        self._cached_todas_permissoes = resultado
+        return resultado
 
     def has_meddocs_permission(self, permission_name: str) -> bool:
         if not self.ativo:

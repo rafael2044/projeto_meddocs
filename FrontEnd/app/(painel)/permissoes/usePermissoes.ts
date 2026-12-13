@@ -5,16 +5,16 @@ import { Permissao } from '@/types/accounts/auth';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 
+export type FiltroStatusPermissao = 'TODAS' | 'ATIVAS' | 'INATIVAS';
+
 export function usePermissoes() {
   const [permissoes, setPermissoes] = useState<Permissao[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [permissaoEditando, setPermissaoEditando] = useState<Permissao | null>(null);
-
-  const [permissaoParaExcluir, setPermissaoParaExcluir] = useState<Permissao | null>(null);
-  const [isExcluindo, setIsExcluindo] = useState(false);
+  const [filtroStatus, setFiltroStatus] = useState<FiltroStatusPermissao>('TODAS');
+  const [permissaoParaAlternar, setPermissaoParaAlternar] = useState<Permissao | null>(null);
+  const [isAlternando, setIsAlternando] = useState(false);
 
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
@@ -23,14 +23,26 @@ export function usePermissoes() {
   const limit = 10;
 
   useEffect(() => {
-    carregarPermissoes(buscaInput, paginaAtual);
-  }, [paginaAtual]);
+    carregarPermissoes(buscaInput, paginaAtual, filtroStatus);
+  }, [paginaAtual, filtroStatus]);
 
-  async function carregarPermissoes(termo: string, pagina: number) {
+  async function carregarPermissoes(
+    termo: string,
+    pagina: number,
+    status: FiltroStatusPermissao = filtroStatus,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
-      const resposta = await permissaoService.listar(skip, limit, termo || undefined);
+      const ativoParam =
+        status === 'ATIVAS' ? true : status === 'INATIVAS' ? false : undefined;
+      const resposta = await permissaoService.listar(
+        skip,
+        limit,
+        termo || undefined,
+        undefined,
+        ativoParam,
+      );
 
       setPermissoes(resposta.dados || resposta);
       setTotalPaginas(resposta.total_paginas || 1);
@@ -38,7 +50,10 @@ export function usePermissoes() {
       setErro('');
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      setErro('Não foi possível carregar a lista de permissões: ' + (axiosError.response?.data?.detail || axiosError.message));
+      setErro(
+        'Não foi possível carregar a lista de permissões: ' +
+          (axiosError.response?.data?.detail || axiosError.message),
+      );
     } finally {
       setLoading(false);
     }
@@ -47,23 +62,35 @@ export function usePermissoes() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarPermissoes(buscaInput, 1);
+    carregarPermissoes(buscaInput, 1, filtroStatus);
   };
 
-  const confirmarExclusao = async () => {
-    if (!permissaoParaExcluir) return;
-    setIsExcluindo(true);
+  const alterarFiltroStatus = (novoStatus: FiltroStatusPermissao) => {
+    setFiltroStatus(novoStatus);
+    setPaginaAtual(1);
+  };
+
+  const confirmarAlternarStatus = async () => {
+    if (!permissaoParaAlternar) return;
+    const novoAtivo = !permissaoParaAlternar.ativo;
+    setIsAlternando(true);
     try {
-      await permissaoService.excluir(permissaoParaExcluir.id);
-      toast.success('Permissão excluída com sucesso!');
-      setPermissaoParaExcluir(null);
-      carregarPermissoes(buscaInput, paginaAtual);
+      await permissaoService.atualizarStatus(permissaoParaAlternar.id, novoAtivo);
+      toast.success(
+        novoAtivo
+          ? `Permissão "${permissaoParaAlternar.nome}" reativada com sucesso!`
+          : `Permissão "${permissaoParaAlternar.nome}" desativada globalmente.`,
+      );
+      setPermissaoParaAlternar(null);
+      carregarPermissoes(buscaInput, paginaAtual, filtroStatus);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      toast.error(axiosError.response?.data?.detail || 'Erro ao excluir a permissão. Pode estar em uso.');
-      setPermissaoParaExcluir(null);
+      toast.error(
+        axiosError.response?.data?.detail || 'Erro ao alterar o status da permissão.',
+      );
+      setPermissaoParaAlternar(null);
     } finally {
-      setIsExcluindo(false);
+      setIsAlternando(false);
     }
   };
 
@@ -71,16 +98,19 @@ export function usePermissoes() {
     permissoes,
     loading,
     erro,
-    isModalOpen, setIsModalOpen,
-    permissaoEditando, setPermissaoEditando,
-    permissaoParaExcluir, setPermissaoParaExcluir,
-    isExcluindo,
-    paginaAtual, setPaginaAtual,
+    filtroStatus,
+    alterarFiltroStatus,
+    permissaoParaAlternar,
+    setPermissaoParaAlternar,
+    isAlternando,
+    paginaAtual,
+    setPaginaAtual,
     totalPaginas,
     totalRegistros,
-    buscaInput, setBuscaInput,
+    buscaInput,
+    setBuscaInput,
     handleBusca,
-    confirmarExclusao,
-    carregarPermissoes
+    confirmarAlternarStatus,
+    carregarPermissoes,
   };
 }

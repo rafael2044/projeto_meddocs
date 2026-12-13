@@ -608,7 +608,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                 <Icon icon="lucide:rotate-ccw" width={16} height={16} />
                               </IconButton>
                             </Can>
-                            <Can permission='prescricao:atualizar'>
+                            <Can permission='prescricao:cancelar'>
                               {presc.status === StatusPrescricaoClinica.ATIVA && (
                                 <>
                                   <IconButton

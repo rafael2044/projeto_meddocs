@@ -445,7 +445,7 @@ export function WhatsAppConfigForm() {
         justify="flex-end"
         gap="3"
       >
-        <Can permission="configuracao:atualizar">
+        <Can permission="configuracao:notificacoes">
           <Button
             type="button"
             onClick={handleSalvar}
