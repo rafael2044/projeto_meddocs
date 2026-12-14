@@ -3,8 +3,16 @@ import { Role, RoleCreate, RoleUpdate } from '@/types/accounts/auth';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const roleService = {
-  listar: async (skip = 0, limit = 10, nome?: string, descricao?: string): Promise<PaginatedResponse<Role>> => {
-    const response = await api.get('/api/v1/roles/', { params: { skip, limit, nome, descricao } });
+  listar: async (
+    skip = 0,
+    limit = 10,
+    nome?: string,
+    descricao?: string,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Role>> => {
+    const response = await api.get('/api/v1/roles/', {
+      params: { skip, limit, nome, descricao, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

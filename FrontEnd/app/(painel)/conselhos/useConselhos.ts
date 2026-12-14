@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { conselhoService } from '@/services/conselhoService';
 import { Conselho } from '@/types/accounts/profissional';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useConselhos() {
   const [conselhos, setConselhos] = useState<Conselho[]>([]);
@@ -23,15 +24,22 @@ export function useConselhos() {
   const [buscaInput, setBuscaInput] = useState('');
   const limit = 10;
 
-  useEffect(() => {
-    carregarConselhos(buscaInput, paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarConselhos(termo: string, pagina: number) {
+  useEffect(() => {
+    carregarConselhos(buscaInput, paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarConselhos(
+    termo: string,
+    pagina: number,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
-      const resposta = await conselhoService.listar(skip, limit, termo || undefined);
+      const resposta = await conselhoService.listar(skip, limit, termo || undefined, ordenacao);
       setConselhos(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -51,7 +59,7 @@ export function useConselhos() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarConselhos(buscaInput, 1);
+    carregarConselhos(buscaInput, 1, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -61,7 +69,7 @@ export function useConselhos() {
       await conselhoService.deletar(conselhoParaExcluir.id);
       toast.success('Conselho excluído com sucesso!');
       setConselhoParaExcluir(null);
-      carregarConselhos(buscaInput, paginaAtual);
+      carregarConselhos(buscaInput, paginaAtual, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -87,6 +95,8 @@ export function useConselhos() {
     totalPaginas,
     totalRegistros,
     buscaInput, setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarConselhos

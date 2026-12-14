@@ -489,3 +489,24 @@ def test_user_permission_deny_overrides_role_and_cache(api_client, setup_roles_a
     medico.invalidate_permissions_cache()
     api_client.force_authenticate(user=medico)
     assert api_client.get("/api/v1/usuarios/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_usuarios_ordering_by_cargo_and_nome(api_client, setup_roles_and_users):
+    admin = setup_roles_and_users["admin"]
+    api_client.force_authenticate(user=admin)
+
+    resp_asc = api_client.get("/api/v1/usuarios/?ordering=role__nome")
+    assert resp_asc.status_code == 200
+    cargos_asc = [u["role"]["nome"] for u in resp_asc.data["dados"]]
+    assert cargos_asc == ["ADMINISTRADOR", "MEDICO"]
+
+    resp_desc = api_client.get("/api/v1/usuarios/?ordering=-role__nome")
+    assert resp_desc.status_code == 200
+    cargos_desc = [u["role"]["nome"] for u in resp_desc.data["dados"]]
+    assert cargos_desc == ["MEDICO", "ADMINISTRADOR"]
+
+    resp_nome_desc = api_client.get("/api/v1/usuarios/?ordering=-nome")
+    assert resp_nome_desc.status_code == 200
+    nomes_desc = [u["nome"] for u in resp_nome_desc.data["dados"]]
+    assert nomes_desc == sorted(nomes_desc, reverse=True)

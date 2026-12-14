@@ -79,6 +79,7 @@ class EstoqueViewSet(viewsets.ModelViewSet):
     queryset = Estoque.objects.all().order_by("id")
     serializer_class = EstoqueSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -129,6 +130,16 @@ class CategoriaProdutoViewSet(viewsets.ModelViewSet):
     serializer_class = CategoriaProdutoSerializer
     pagination_class = None
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "nome",
+        "sigla",
+        "descricao",
+        "ativo",
+        "categoria_pai__nome",
+        "almoxarifado_padrao__nome",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         action_map = {
@@ -167,6 +178,7 @@ class UnidadeMedidaViewSet(viewsets.ModelViewSet):
     queryset = UnidadeMedida.objects.all().order_by("id")
     serializer_class = UnidadeMedidaSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "sigla", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -204,6 +216,7 @@ class FormaFarmaceuticaViewSet(viewsets.ModelViewSet):
     queryset = FormaFarmaceutica.objects.all().order_by("id")
     serializer_class = FormaFarmaceuticaSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "permite_reconstituicao", "ativo"]
 
     def get_permissions(self):
         action_map = {
@@ -238,6 +251,7 @@ class GrupoFarmacologicoViewSet(viewsets.ModelViewSet):
     queryset = GrupoFarmacologico.objects.all().order_by("id")
     serializer_class = GrupoFarmacologicoSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -262,6 +276,7 @@ class PrincipioAtivoViewSet(viewsets.ModelViewSet):
     serializer_class = PrincipioAtivoSerializer
     pagination_class = MedDocsPagination
     http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "classe_terapeutica", "status", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -324,6 +339,7 @@ class TipoDosagemViewSet(viewsets.ModelViewSet):
     queryset = TipoDosagem.objects.all().order_by("id")
     serializer_class = TipoDosagemSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -356,6 +372,15 @@ class ViaAdministracaoViewSet(viewsets.ModelViewSet):
     queryset = ViaAdministracao.objects.all().order_by("id")
     serializer_class = ViaAdministracaoSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "nome",
+        "habilita_diluicao",
+        "aplica_balanco",
+        "classificacao_balanco",
+        "ativo",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         if self.action == "list":
@@ -413,6 +438,16 @@ class FornecedorViewSet(viewsets.ModelViewSet):
     queryset = Fornecedor.objects.all().order_by("id")
     serializer_class = FornecedorSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "razao_social",
+        "nome_fantasia",
+        "cnpj",
+        "telefone",
+        "email",
+        "ativo",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         action_map = {
@@ -451,6 +486,19 @@ class ProdutoViewSet(viewsets.ModelViewSet):
         .order_by("id")
     )
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "nome",
+        "codigo_barras",
+        "valor_unitario",
+        "status_cadastro",
+        "gerenciado_por",
+        "ativo",
+        "categoria__nome",
+        "unidade__sigla",
+        "estoque_padrao__nome",
+        "criado_em",
+    ]
 
     def get_serializer_class(self):
         if self.action in {"create", "partial_update"}:
@@ -576,6 +624,19 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
     )
     serializer_class = MedicamentoResponseSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
+    ordering_fields = [
+        "id",
+        "nome",
+        "sigla",
+        "fabricante",
+        "concentracao",
+        "apresentacao",
+        "tipo_apresentacao",
+        "produto__nome",
+        "grupo_terapeutico__nome",
+        "forma_farmaceutica_ref__nome",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1002,6 +1063,18 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
     )
     serializer_class = MovimentacaoEstoqueDetalheSerializer
     http_method_names = ["get", "post", "put", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "tipo",
+        "tipo_entrada",
+        "data_movimentacao",
+        "numero_nota_fiscal",
+        "codigo_pedido",
+        "setor__nome",
+        "usuario__nome",
+        "fornecedor__razao_social",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         action_map = {
@@ -1175,6 +1248,17 @@ class PedidoEstoqueViewSet(viewsets.ModelViewSet):
     )
     serializer_class = PedidoEstoqueDetalheSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
+    ordering_fields = [
+        "id",
+        "codigo_pedido",
+        "tipo_pedido",
+        "status",
+        "setor__nome",
+        "usuario__nome",
+        "estoque_origem__nome",
+        "estoque_destino__nome",
+        "criado_em",
+    ]
 
     def _check_acesso_pedido(self, request, acao: str) -> bool:
         disp_param = request.query_params.get("dispensacao", "false")

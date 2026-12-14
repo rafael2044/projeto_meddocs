@@ -1,9 +1,10 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useCallback, useState, useEffect, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { Role } from '@/types/accounts/auth';
 import { roleService } from '@/services/roleService';
 import { ErrorResponse } from '@/types/core/error';
 import { AxiosError } from 'axios';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useRoles() {
     const [roles, setRoles] = useState<Role[]>([]);
@@ -22,15 +23,22 @@ export function useRoles() {
     const [buscaInput, setBuscaInput] = useState('');
     const limit = 10;
 
+    const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+    const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
     useEffect(() => {
-        carregarRoles(buscaInput, paginaAtual);
-    }, [paginaAtual]);
+        carregarRoles(buscaInput, paginaAtual, ordering);
+    }, [paginaAtual, ordering]);
     
-    async function carregarRoles(termo: string, pagina: number) {
+    async function carregarRoles(
+        termo: string,
+        pagina: number,
+        ordenacao: string | undefined = ordering,
+    ) {
         try {
             setLoading(true);
             const skip = (pagina - 1) * limit;
-            const res = await roleService.listar(skip, limit, termo || undefined);
+            const res = await roleService.listar(skip, limit, termo || undefined, undefined, ordenacao);
             setRoles(res.dados);
             setTotalPaginas(res.total_paginas);
             setTotalRegistros(res.total);
@@ -46,7 +54,7 @@ export function useRoles() {
     const handleBusca = (e: FormEvent) => {
         e.preventDefault();
         setPaginaAtual(1);
-        carregarRoles(buscaInput, 1);
+        carregarRoles(buscaInput, 1, ordering);
     };
 
     const confirmarExclusao = async () => {
@@ -56,7 +64,7 @@ export function useRoles() {
             await roleService.excluir(roleParaExcluir.id);
             toast.success('Cargo excluído!');
             setRoleParaExcluir(null);
-            carregarRoles(buscaInput, paginaAtual);
+            carregarRoles(buscaInput, paginaAtual, ordering);
         } catch (error) {
             const axiosError = error as AxiosError<ErrorResponse>;
             toast.error(axiosError.response?.data?.detail || 'Erro ao excluir. Podem existir usuários usando este cargo.');
@@ -85,6 +93,8 @@ export function useRoles() {
         totalRegistros,
         buscaInput,
         setBuscaInput,
+        ordering,
+        toggleSort,
         handleBusca,
         confirmarExclusao,
         carregarRoles

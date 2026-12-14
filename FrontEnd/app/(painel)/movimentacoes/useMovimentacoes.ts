@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { movimentacaoService } from '@/services/movimentacaoService';
 import { setorService } from '@/services/setorService';
 import { produtoService } from '@/services/produtoService';
@@ -7,6 +7,7 @@ import { TipoMovimentacao, MovimentacaoEstoque, Setor, Estoque, Produto } from '
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import toast from 'react-hot-toast';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useMovimentacoes() {
   const [movimentacoes, setMovimentacoes] = useState<MovimentacaoEstoque[]>([]);
@@ -41,15 +42,18 @@ export function useMovimentacoes() {
   const [totalRegistros, setTotalRegistros] = useState(0);
   const limit = 8;
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   // Carregar dados de apoio para os filtros ao abrir a página
   useEffect(() => {
     carregarListasFiltro();
   }, []);
 
-  // Carregar listagem principal sempre que a página mudar
+  // Carregar listagem principal sempre que a página ou ordenação mudar
   useEffect(() => {
-    carregarMovimentacoes(paginaAtual, filtroSetorId, filtroProdutoId, filtroEstoqueId, filtroTipo, filtroDataInicio, filtroDataFim, filtroCodigoPedido);
-  }, [paginaAtual]);
+    carregarMovimentacoes(paginaAtual, filtroSetorId, filtroProdutoId, filtroEstoqueId, filtroTipo, filtroDataInicio, filtroDataFim, filtroCodigoPedido, ordering);
+  }, [paginaAtual, ordering]);
 
   async function carregarListasFiltro() {
     try {
@@ -75,7 +79,8 @@ export function useMovimentacoes() {
     tipo: string = filtroTipo,
     dataInicio: string = filtroDataInicio,
     dataFim: string = filtroDataFim,
-    codigoPedido: string = filtroCodigoPedido
+    codigoPedido: string = filtroCodigoPedido,
+    ordenacao: string | undefined = ordering
   ) {
     try {
       setLoading(true);
@@ -89,7 +94,8 @@ export function useMovimentacoes() {
         tipo ? (tipo as TipoMovimentacao) : undefined,
         dataInicio || undefined,
         dataFim || undefined,
-        codigoPedido || undefined
+        codigoPedido || undefined,
+        ordenacao
       );
       setMovimentacoes(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
@@ -197,6 +203,8 @@ export function useMovimentacoes() {
     paginaAtual, setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     handleFiltrar,
     limparFiltros,
     handleReimprimirEspelho,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Badge,
   Box,
@@ -23,6 +23,7 @@ import { CardSkeleton, EmptyState } from '@/components/Skeleton';
 import { FichaExameViewModal } from '@/components/ficha-exame/FichaExameViewModal';
 import { useFilaExames } from './useFilaExames';
 import { StatusFichaExame } from '@/types/assistencial/fichaExame';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 
 const statusColorPalettes: Record<StatusFichaExame, string> = {
   ABERTA: 'brand',
@@ -73,6 +74,11 @@ export default function FilaExamesPage() {
   } = useFilaExames();
 
   const [viewFichaId, setViewFichaId] = useState<number | null>(null);
+  const { ordering, toggleSort } = useTableSort();
+  const fichasOrdenadas = useMemo(
+    () => sortClientRows(fichasFiltradas, ordering),
+    [fichasFiltradas, ordering],
+  );
 
   return (
     <ProtectedRoute permission="ficha_exame:pagina">
@@ -357,7 +363,7 @@ export default function FilaExamesPage() {
               </Flex>
             ) : viewMode === 'grid' ? (
               <SimpleGrid p="5" columns={{ base: 1, sm: 2, lg: 3 }} gap="4">
-                {fichasFiltradas.map((ficha) => {
+                {fichasOrdenadas.map((ficha) => {
                   const dataObj = new Date(ficha.data_abertura);
                   const horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                   const nomePaciente = ficha.paciente?.nome || `Paciente #${ficha.paciente_id}`;
@@ -533,22 +539,31 @@ export default function FilaExamesPage() {
                   borderColor="border.subtle"
                 >
                   <Table.Row bg="transparent">
-                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Paciente
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Horário / Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Exame / Profissional
-                    </Table.ColumnHeader>
+                    <SortableColumnHeader
+                      label="Paciente"
+                      field="paciente__nome"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
+                    <SortableColumnHeader
+                      label="Horário / Status"
+                      field="data_abertura"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
+                    <SortableColumnHeader
+                      label="Exame / Profissional"
+                      field="exame__nome"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
                     <Table.ColumnHeader px="5" py="3" fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {fichasFiltradas.map((ficha) => {
+                  {fichasOrdenadas.map((ficha) => {
                     const dataObj = new Date(ficha.data_abertura);
                     const horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                     const nomePaciente = ficha.paciente?.nome || `Paciente #${ficha.paciente_id}`;

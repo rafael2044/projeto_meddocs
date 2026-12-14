@@ -6,8 +6,15 @@ export const usuarioService = {
   resetarSenha: async (id: number, senha: string): Promise<void> => {
     await api.post(`/api/v1/usuarios/${id}/resetar-senha`, { senha });
   },
-  listar: async (skip = 0, limit = 10, nome?: string): Promise<PaginatedResponse<Usuario>> => {
-    const response = await api.get('/api/v1/usuarios/', { params: { skip, limit, nome } });
+  listar: async (
+    skip = 0,
+    limit = 10,
+    nome?: string,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Usuario>> => {
+    const response = await api.get('/api/v1/usuarios/', {
+      params: { skip, limit, nome, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

@@ -3,9 +3,9 @@ import { MovimentacaoEstoque, MovimentacaoEstoqueCreate, MovimentacaoEstoqueUpda
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const movimentacaoService = {
-  lists: async (skip = 0, limit = 10, setor_id?: number, produto_id?: number, estoque_origem_id?: number, tipo?: TipoMovimentacao, data_inicio?: string, data_fim?: string, codigo_pedido?: string): Promise<PaginatedResponse<MovimentacaoEstoque>> => {
+  lists: async (skip = 0, limit = 10, setor_id?: number, produto_id?: number, estoque_origem_id?: number, tipo?: TipoMovimentacao, data_inicio?: string, data_fim?: string, codigo_pedido?: string, ordering?: string): Promise<PaginatedResponse<MovimentacaoEstoque>> => {
     const response = await api.get('/api/v1/movimentacoes-estoque/', { 
-      params: { skip, limit, setor_id, produto_id, estoque_origem_id, tipo, data_inicio, data_fim, codigo_pedido } 
+      params: { skip, limit, setor_id, produto_id, estoque_origem_id, tipo, data_inicio, data_fim, codigo_pedido, ordering: ordering || undefined } 
     });
     return response.data;
   },

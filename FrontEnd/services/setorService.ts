@@ -8,7 +8,8 @@ export const setorService = {
     limit = 10,
     nome?: string,
     ativo?: boolean,
-    filtros?: { possui_leitos?: boolean; is_centro_de_custo?: boolean }
+    filtros?: { possui_leitos?: boolean; is_centro_de_custo?: boolean },
+    ordering?: string,
   ): Promise<PaginatedResponse<Setor>> => {
     const response = await api.get('/api/v1/setores/', {
       params: {
@@ -18,6 +19,7 @@ export const setorService = {
         ativo,
         possui_leitos: filtros?.possui_leitos,
         is_centro_de_custo: filtros?.is_centro_de_custo,
+        ordering: ordering || undefined,
       },
     });
     return response.data;

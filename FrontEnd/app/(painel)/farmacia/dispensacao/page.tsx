@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -13,6 +12,7 @@ import {
   HStack,
   IconButton,
   Input,
+  SimpleGrid,
   Table,
   Text,
   chakra,
@@ -24,6 +24,7 @@ import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort, sortClientRows } from '@/components/SortableColumnHeader';
 import { DispensarPrescricaoModal } from '@/components/farmacia/DispensarPrescricaoModal';
 import {
   dispensacaoPrescricaoService as service,
@@ -66,110 +67,90 @@ function StatusFluxoBadge({ presc }: { presc: PrescricaoParaDispensacao }) {
 
   if (presc.dispensacao_status === 'PENDENTE') {
     return (
-      <Badge
-        display="inline-flex"
-        alignItems="center"
-        gap="1.5"
-        rounded="full"
-        borderWidth="1px"
-        borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
-        bg={{ base: 'amber.50', _dark: 'amber.950/50' }}
-        px="2.5"
-        py="0.5"
-        fontSize="xs"
-        fontWeight="semibold"
-        color={{ base: 'amber.700', _dark: 'amber.300' }}
-      >
-        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'amber.500', _dark: 'amber.400' }} />
-        Aguardando Triagem
-      </Badge>
+      <HStack display="inline-flex" align="center" gap={1.5}>
+        <Box as="span" h={1.5} w={1.5} rounded="full" bg="#f59e0b" flexShrink={0} />
+        <Text
+          as="span"
+          fontSize="11px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          color={{ base: 'amber.700', _dark: 'amber.400' }}
+        >
+          AGUARDANDO TRIAGEM
+        </Text>
+      </HStack>
     );
   }
 
   if (pedidoStatus === 'VALIDADO') {
     return (
-      <Badge
-        display="inline-flex"
-        alignItems="center"
-        gap="1.5"
-        rounded="full"
-        borderWidth="1px"
-        borderColor={{ base: 'indigo.200', _dark: 'indigo.800/60' }}
-        bg={{ base: 'indigo.50', _dark: 'indigo.950/50' }}
-        px="2.5"
-        py="0.5"
-        fontSize="xs"
-        fontWeight="semibold"
-        color={{ base: 'indigo.700', _dark: 'indigo.300' }}
-      >
-        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'indigo.500', _dark: 'indigo.400' }} />
-        Validado
-      </Badge>
+      <HStack display="inline-flex" align="center" gap={1.5}>
+        <Box as="span" h={1.5} w={1.5} rounded="full" bg="#6366f1" flexShrink={0} />
+        <Text
+          as="span"
+          fontSize="11px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          color={{ base: 'indigo.700', _dark: 'indigo.400' }}
+        >
+          VALIDADO
+        </Text>
+      </HStack>
     );
   }
 
   if (pedidoStatus === 'PARCIALMENTE_ATENDIDO') {
     return (
-      <Badge
-        display="inline-flex"
-        alignItems="center"
-        gap="1.5"
-        rounded="full"
-        borderWidth="1px"
-        borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
-        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
-        px="2.5"
-        py="0.5"
-        fontSize="xs"
-        fontWeight="semibold"
-        color={{ base: 'brand.700', _dark: 'brand.300' }}
-      >
-        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'brand.500', _dark: 'brand.400' }} />
-        Parcialmente Dispensado
-      </Badge>
+      <HStack display="inline-flex" align="center" gap={1.5}>
+        <Box as="span" h={1.5} w={1.5} rounded="full" bg="#3b82f6" flexShrink={0} />
+        <Text
+          as="span"
+          fontSize="11px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          color={{ base: 'brand.700', _dark: 'brand.400' }}
+        >
+          PARCIAL
+        </Text>
+      </HStack>
     );
   }
 
   if (pedidoStatus === 'ATENDIDO') {
     return (
-      <Badge
-        display="inline-flex"
-        alignItems="center"
-        gap="1.5"
-        rounded="full"
-        borderWidth="1px"
-        borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
-        bg={{ base: 'emerald.50', _dark: 'emerald.950/50' }}
-        px="2.5"
-        py="0.5"
-        fontSize="xs"
-        fontWeight="semibold"
-        color={{ base: 'emerald.700', _dark: 'emerald.300' }}
-      >
-        <Box as="span" h="1.5" w="1.5" rounded="full" bg={{ base: 'emerald.500', _dark: 'emerald.400' }} />
-        Dispensado
-      </Badge>
+      <HStack display="inline-flex" align="center" gap={1.5}>
+        <Box as="span" h={1.5} w={1.5} rounded="full" bg="#10b981" flexShrink={0} />
+        <Text
+          as="span"
+          fontSize="11px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          color={{ base: 'emerald.700', _dark: 'emerald.400' }}
+        >
+          DISPENSADO
+        </Text>
+      </HStack>
     );
   }
 
   return (
-    <Badge
-      display="inline-flex"
-      alignItems="center"
-      gap="1.5"
-      rounded="full"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      bg="bg.subtle"
-      px="2.5"
-      py="0.5"
-      fontSize="xs"
-      fontWeight="semibold"
-      color="fg.secondary"
-    >
-      <Box as="span" h="1.5" w="1.5" rounded="full" bg="fg.muted" />
-      Triada (sem pedido)
-    </Badge>
+    <HStack display="inline-flex" align="center" gap={1.5}>
+      <Box as="span" h={1.5} w={1.5} rounded="full" bg="fg.muted" flexShrink={0} />
+      <Text
+        as="span"
+        fontSize="11px"
+        fontFamily="mono"
+        fontWeight="700"
+        letterSpacing="0.06em"
+        color="fg.secondary"
+      >
+        TRIADA (SEM PEDIDO)
+      </Text>
+    </HStack>
   );
 }
 
@@ -189,6 +170,11 @@ function DispensacaoPrescricoes() {
   const [revisao, setRevisao] = useState(0);
 
   const [resultado, setResultado] = useState<PaginatedResponse<PrescricaoParaDispensacao>>();
+  const { ordering, toggleSort } = useTableSort();
+  const dadosOrdenados = useMemo(
+    () => sortClientRows(resultado?.dados ?? [], ordering),
+    [resultado?.dados, ordering],
+  );
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
@@ -288,94 +274,161 @@ function DispensacaoPrescricoes() {
     }
   };
 
+  const resumoPagina = useMemo(() => {
+    const lista = resultado?.dados ?? [];
+    const triagem = lista.filter((p) => p.dispensacao_status === 'PENDENTE').length;
+    const validados = lista.filter(
+      (p) =>
+        p.pedido_gerado?.status === 'VALIDADO' ||
+        p.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO',
+    ).length;
+    const dispensados = lista.filter((p) => p.pedido_gerado?.status === 'ATENDIDO').length;
+    return { triagem, validados, dispensados };
+  }, [resultado?.dados]);
+
+  const kpis: { id: StatusDispensacaoFiltro; label: string; valor: number; nota: string }[] = [
+    { id: 'EM_ABERTO', label: '01 / EM ABERTO', valor: resultado?.total ?? 0, nota: 'Total no filtro atual' },
+    { id: 'PENDENTE', label: '02 / TRIAGEM', valor: resumoPagina.triagem, nota: 'Aguardando triagem (página)' },
+    { id: 'VALIDADO', label: '03 / VALIDADOS', valor: resumoPagina.validados, nota: 'Aguardando baixa (página)' },
+    { id: 'ATENDIDO', label: '04 / DISPENSADOS', valor: resumoPagina.dispensados, nota: 'Concluídos (página)' },
+  ];
+
   const temFiltros = Boolean(pacienteInput || filtroPaciente || statusFiltro !== 'EM_ABERTO');
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
   return (
-    <Flex h="calc(100vh - 5.5rem)" minH="0" direction="column" gap="4" color="fg.primary">
-      {/* Cabeçalho */}
+    <Flex
+      direction="column"
+      h="calc(100vh - 5.5rem)"
+      minH={0}
+      bg={swissSurface}
+      color={swissFgPrimary}
+      borderWidth="1px"
+      borderColor={swissBorder}
+      rounded="md"
+      overflow="hidden"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+    >
+      {/* Cabeçalho Editorial */}
       <Flex
         as="header"
-        flexShrink={0}
-        direction={{ base: 'column', sm: 'row' }}
-        align={{ base: 'stretch', sm: 'center' }}
+        px={{ base: 5, md: 7 }}
+        py={{ base: 4, md: 5 }}
+        borderBottomWidth="1px"
+        borderColor={swissBorder}
+        direction={{ base: 'column', lg: 'row' }}
         justify="space-between"
-        gap="3"
+        align={{ base: 'flex-start', lg: 'flex-end' }}
+        gap={4}
+        flexShrink={0}
       >
-        <Flex align="center" gap={3}>
-          <Flex
-            w={10}
-            h={10}
-            rounded="xl"
-            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-            borderWidth="1px"
-            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
+        <Box>
+          <Text
+            fontSize="10px"
+            fontWeight="700"
+            letterSpacing="0.18em"
+            textTransform="uppercase"
+            color={swissAccent}
+            mb={1}
           >
-            <Icon icon="lucide:package-check" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Flex wrap="wrap" align="center" gap="2.5">
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Dispensação de Prescrições
-              </Heading>
-              {!carregando && !erro && (
-                <Badge
-                  colorPalette="brand"
-                  variant="subtle"
-                  rounded="full"
-                  px="2.5"
-                  py="0.5"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  fontVariantNumeric="tabular-nums"
-                >
-                  {resultado?.total ?? 0}
-                </Badge>
-              )}
-            </Flex>
-            <Text fontSize="xs" color="fg.muted" mt="0.5">
-              Triagem farmacêutica das prescrições e dispensação (baixa com seleção de lotes) dos pedidos validados
-            </Text>
-          </Box>
-        </Flex>
+            FARMÁCIA CLÍNICA • MEDDOCS
+          </Text>
+          <Heading
+            as="h1"
+            fontSize={{ base: '2xl', md: '3xl' }}
+            fontWeight="700"
+            letterSpacing="-0.03em"
+            lineHeight="1.1"
+            color={swissFgPrimary}
+            style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+          >
+            Dispensação de Prescrições
+          </Heading>
+        </Box>
 
-        <Button
-          type="button"
-          onClick={() => setRevisao((v) => v + 1)}
-          disabled={carregando}
-          variant="outline"
-          size="sm"
-          h="38px"
-          px="3.5"
-          rounded="xl"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          fontSize="xs"
-          fontWeight="semibold"
-          color="fg.secondary"
-          cursor="pointer"
-          _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-        >
-          <Box as="span" display="inline-flex" animation={carregando ? 'spin 1s linear infinite' : undefined}>
-            <Icon icon="lucide:refresh-cw" width={15} height={15} />
-          </Box>
-          Atualizar
-        </Button>
+        <HStack gap={2}>
+          <Text fontSize="xs" color={swissFgMuted} display={{ base: 'none', xl: 'block' }}>
+            Triagem farmacêutica das prescrições e dispensação com seleção de lotes
+          </Text>
+        </HStack>
       </Flex>
 
-      {/* Filtros */}
-      <Box
+      {/* Faixa de Métricas em Grade 1px */}
+      <SimpleGrid columns={{ base: 2, md: 4 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+        {kpis.map((m, idx) => {
+          const active = statusFiltro === m.id;
+          return (
+            <chakra.button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                setStatusFiltro(m.id);
+                setPagina(1);
+              }}
+              textAlign="left"
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              bg={active ? swissActiveBg : 'transparent'}
+              borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+              borderColor={swissBorder}
+              position="relative"
+              cursor="pointer"
+              transition="background-color 0.15s ease"
+              _hover={{ bg: active ? swissActiveBg : swissHover }}
+            >
+              {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                color={active ? swissAccent : swissFgMuted}
+              >
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </chakra.button>
+          );
+        })}
+      </SimpleGrid>
+
+      {/* Barra de Busca e Filtros Minimalista */}
+      <Flex
+        px={{ base: 5, md: 7 }}
+        py={3}
+        borderBottomWidth="1px"
+        borderColor={swissBorder}
+        bg={swissSubtle}
+        align={{ base: 'stretch', xl: 'flex-end' }}
+        justify="space-between"
+        gap={3}
+        flexWrap="wrap"
         flexShrink={0}
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        px="4"
-        py="3"
-        shadow="xs"
       >
         <chakra.form
           onSubmit={(e) => {
@@ -386,63 +439,93 @@ function DispensacaoPrescricoes() {
           display="flex"
           flexWrap="wrap"
           alignItems="flex-end"
-          gap="2.5"
+          gap={2.5}
+          flex={1}
         >
-          <chakra.label minW="56" flex="1" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Paciente
-            <Box position="relative" mt="1.5">
+          <Box minW={{ base: 'full', sm: '240px' }} flex={1} maxW="420px">
+            <Text
+              as="label"
+              display="block"
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color={swissFgMuted}
+              mb={1}
+            >
+              Paciente
+            </Text>
+            <Box position="relative">
               <Box
                 pointerEvents="none"
                 position="absolute"
-                left="3.5"
+                left={3}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
                 zIndex={1}
-                display="flex"
-                alignItems="center"
+                display="inline-flex"
               >
-                <Icon icon="lucide:user" width={16} height={16} />
+                <Icon icon="lucide:user" width={14} height={14} />
               </Box>
               <Input
                 value={pacienteInput}
                 onChange={(e) => setPacienteInput(e.target.value)}
                 maxLength={150}
                 placeholder="Filtrar por nome do paciente..."
-                w="full"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                py="2.5"
-                pl="10"
-                pr="4"
-                h="auto"
-                fontSize="sm"
-                fontWeight="medium"
-                color="fg.primary"
-                _placeholder={{ color: 'fg.muted' }}
-                _focus={{
-                  bg: 'bg.surface',
-                  borderColor: 'brand.500',
-                  boxShadow: '0 0 0 2px var(--chakra-colors-brand-500)',
-                }}
+                h="36px"
+                pl={9}
+                pr={3}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
             </Box>
-          </chakra.label>
+          </Box>
 
-          <chakra.label w={{ base: 'full', sm: '56' }} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Status
+          <Box w={{ base: 'full', sm: '260px' }}>
+            <Text
+              as="label"
+              display="block"
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color={swissFgMuted}
+              mb={1}
+            >
+              Status
+            </Text>
             {(() => {
-              const _col1 = createListCollection({ items: [{ value: "EM_ABERTO", label: "Em aberto (Triagem e Dispensação)" }, { value: "PENDENTE", label: "Aguardando Triagem" }, { value: "VALIDADO", label: "Validados (Aguardando Dispensação)" }, { value: "ATENDIDO", label: "Dispensados / Concluídos" }, { value: "TODOS", label: "Todos" }] });
+              const _col1 = createListCollection({
+                items: [
+                  { value: 'EM_ABERTO', label: 'Em aberto (Triagem e Dispensação)' },
+                  { value: 'PENDENTE', label: 'Aguardando Triagem' },
+                  { value: 'VALIDADO', label: 'Validados (Aguardando Dispensação)' },
+                  { value: 'ATENDIDO', label: 'Dispensados / Concluídos' },
+                  { value: 'TODOS', label: 'Todos' },
+                ],
+              });
               return (
-                <Select.Root collection={_col1} value={String((statusFiltro) ?? '') !== '' ? [String(statusFiltro)] : []} onValueChange={(details) => {
-                  setStatusFiltro((details.value[0] ?? '') as StatusDispensacaoFiltro);
-                  setPagina(1);
-                }} mt="1.5" size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                <Select.Root
+                  collection={_col1}
+                  value={String(statusFiltro ?? '') !== '' ? [String(statusFiltro)] : []}
+                  onValueChange={(details) => {
+                    setStatusFiltro((details.value[0] ?? '') as StatusDispensacaoFiltro);
+                    setPagina(1);
+                  }}
+                  size="sm"
+                  positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                >
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.subtle" py="2.5" h="auto" fontSize="sm" fontWeight="medium" color="fg.primary">
-                      <Select.ValueText placeholder='Selecione...' truncate />
+                    <Select.Trigger h="36px" rounded="sm" borderColor={swissBorder} bg={swissSurface} fontSize="xs" color={swissFgPrimary}>
+                      <Select.ValueText placeholder="Selecione..." truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
                       <Select.Indicator />
@@ -450,11 +533,11 @@ function DispensacaoPrescricoes() {
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                      <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="md" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                         {_col1.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}>
                             <Select.ItemText>{item.label}</Select.ItemText>
-                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            <Select.ItemIndicator color={swissAccent} />
                           </Select.Item>
                         ))}
                       </Select.Content>
@@ -463,86 +546,107 @@ function DispensacaoPrescricoes() {
                 </Select.Root>
               );
             })()}
-          </chakra.label>
+          </Box>
 
-          <Button
-            type="submit"
-            size="sm"
-            variant="subtle"
-            colorPalette="brand"
-            h="38px"
-            px="4"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            cursor="pointer"
-          >
-            <Icon icon="lucide:search" width={14} height={14} /> Buscar
-          </Button>
-
-          {temFiltros && (
-            <IconButton
-              type="button"
-              aria-label="Limpar filtros"
-              title="Limpar filtros"
-              onClick={() => {
-                setPacienteInput('');
-                setFiltroPaciente('');
-                setStatusFiltro('EM_ABERTO');
-                setPagina(1);
-              }}
-              variant="outline"
-              size="sm"
-              h="38px"
-              w="38px"
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
+          <HStack gap={2}>
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
               cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              _hover={{ bg: swissInkHover }}
             >
-              <Icon icon="lucide:rotate-ccw" width={15} height={15} />
-            </IconButton>
-          )}
-        </chakra.form>
-      </Box>
+              <Icon icon="lucide:search" width={14} height={14} />
+              Buscar
+            </Button>
 
-      {/* Tabela */}
-      <Flex
-        as="section"
-        minH="0"
-        flex="1"
-        direction="column"
-        overflow="hidden"
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="xs"
-      >
-        <Box w="full" flex="1" overflow="auto">
-          {carregando ? (
+            {temFiltros && (
+              <IconButton
+                type="button"
+                aria-label="Limpar filtros"
+                title="Limpar filtros"
+                onClick={() => {
+                  setPacienteInput('');
+                  setFiltroPaciente('');
+                  setStatusFiltro('EM_ABERTO');
+                  setPagina(1);
+                }}
+                size="xs"
+                h="36px"
+                w="36px"
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                <Icon icon="lucide:rotate-ccw" width={14} height={14} />
+              </IconButton>
+            )}
+          </HStack>
+        </chakra.form>
+
+        <HStack gap={2.5} flexShrink={0}>
+          <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+            {dadosOrdenados.length} exibidos
+          </Text>
+          <IconButton
+            type="button"
+            aria-label="Atualizar lista"
+            title="Atualizar lista"
+            size="xs"
+            h="36px"
+            w="36px"
+            rounded="sm"
+            bg={swissSurface}
+            borderWidth="1px"
+            borderColor={swissBorder}
+            color={swissFgSecondary}
+            disabled={carregando}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            onClick={() => setRevisao((v) => v + 1)}
+          >
+            <Box as="span" display="inline-flex" animation={carregando ? 'spin 1s linear infinite' : undefined}>
+              <Icon icon="lucide:refresh-cw" width={14} height={14} />
+            </Box>
+          </IconButton>
+        </HStack>
+      </Flex>
+
+      {/* Tabela Editorial */}
+      <Box as="section" flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+        {carregando ? (
+          <Box p={6}>
             <TableSkeleton cols={COLUNAS.length} />
-          ) : erro ? (
-            <Flex
-              role="alert"
-              m="5"
-              align="center"
-              gap="2"
-              rounded="xl"
-              borderWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'red.800/50' }}
-              bg={{ base: 'red.50', _dark: 'red.900/30' }}
-              p="4"
-              fontSize="sm"
-              fontWeight="semibold"
-              color={{ base: 'red.600', _dark: 'red.400' }}
+          </Box>
+        ) : erro ? (
+          <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+            <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+              {erro}
+            </Text>
+            <Button
+              type="button"
+              size="xs"
+              mt={3}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => setRevisao((v) => v + 1)}
             >
-              <Icon icon="lucide:circle-alert" width={16} height={16} />
-              <span>{erro}</span>
-            </Flex>
-          ) : !resultado?.dados.length ? (
+              Tentar novamente
+            </Button>
+          </Flex>
+        ) : !resultado?.dados.length ? (
+          <Flex h="full" align="center" justify="center">
             <EmptyState
               title="Nenhuma prescrição encontrada"
               description={
@@ -550,322 +654,296 @@ function DispensacaoPrescricoes() {
                   ? 'Não há prescrições aguardando triagem ou dispensação no momento.'
                   : 'Nenhum registro encontrado para os filtros aplicados.'
               }
-              icon={<Icon icon="lucide:package-check" width={28} height={28} />}
+              icon={<Icon icon="lucide:package-check" width={26} height={26} />}
             />
-          ) : (
-            <Table.Root size="sm" variant="line" whiteSpace="nowrap" fontSize="sm">
-              <Table.Header
-                position="sticky"
-                top="0"
-                zIndex={10}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-              >
-                <Table.Row bg="transparent">
-                  {COLUNAS.map((coluna) => (
-                    <Table.ColumnHeader
-                      key={coluna}
-                      scope="col"
-                      px="5"
-                      py="3.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign={coluna === 'Ações' ? 'right' : 'left'}
-                    >
-                      {coluna}
-                    </Table.ColumnHeader>
-                  ))}
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {resultado.dados.map((presc) => {
-                  const podeTriar =
-                    presc.dispensacao_status === 'PENDENTE' && presc.status === 'ATIVA';
-                  const podeDispensar =
-                    Boolean(presc.pedido_gerado) &&
-                    (presc.pedido_gerado?.status === 'VALIDADO' ||
-                      presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
-                  const podeDevolver =
-                    Boolean(presc.pedido_gerado) &&
-                    (presc.pedido_gerado?.status === 'ATENDIDO' ||
-                      presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
+          </Flex>
+        ) : (
+          <Table.Root size="sm" w="full" whiteSpace="nowrap">
+            <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+              <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                <SortableColumnHeader label="PACIENTE" field="paciente" ordering={ordering} onSort={toggleSort} />
+                <SortableColumnHeader label="MÉDICO / TIPO" field="profissional" ordering={ordering} onSort={toggleSort} />
+                <SortableColumnHeader label="VIGÊNCIA" field="vigencia_inicio" ordering={ordering} onSort={toggleSort} />
+                <SortableColumnHeader label="ITENS" field="total_itens_farmacia" ordering={ordering} onSort={toggleSort} />
+                <SortableColumnHeader label="STATUS" field="dispensacao_status" ordering={ordering} onSort={toggleSort} />
+                <SortableColumnHeader label="PEDIDO GERADO" field="pedido_gerado.codigo_pedido" ordering={ordering} onSort={toggleSort} />
+                <Table.ColumnHeader
+                  scope="col"
+                  px={4}
+                  py={3}
+                  fontSize="xs"
+                  fontWeight="700"
+                  color={swissFgMuted}
+                  textAlign="right"
+                >
+                  AÇÕES
+                </Table.ColumnHeader>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {dadosOrdenados.map((presc) => {
+                const podeTriar =
+                  presc.dispensacao_status === 'PENDENTE' && presc.status === 'ATIVA';
+                const podeDispensar =
+                  Boolean(presc.pedido_gerado) &&
+                  (presc.pedido_gerado?.status === 'VALIDADO' ||
+                    presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
+                const podeDevolver =
+                  Boolean(presc.pedido_gerado) &&
+                  (presc.pedido_gerado?.status === 'ATENDIDO' ||
+                    presc.pedido_gerado?.status === 'PARCIALMENTE_ATENDIDO');
 
-                  return (
-                    <Table.Row
-                      key={presc.id}
-                      bg="transparent"
-                      transition="background-color 0.15s"
-                      _hover={{ bg: { base: 'brand.50/30', _dark: 'gray.800/40' } }}
-                    >
-                      <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                        <Text display="block" fontWeight="semibold" color="fg.primary">
-                          {presc.paciente}
+                return (
+                  <Table.Row
+                    key={presc.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <Text display="block" fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {presc.paciente}
+                      </Text>
+                      <Text as="span" fontSize="11px" color={swissFgMuted}>
+                        {presc.origem === 'AMBULATORIAL' || presc.atendimento_id
+                          ? `Ambulatório • Atendimento #${presc.atendimento_id ?? presc.num_ficha ?? '—'}`
+                          : [presc.setor, presc.leito ? `Leito ${presc.leito}` : null]
+                              .filter(Boolean)
+                              .join(' • ') || 'Sem leito informado'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text display="block" fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        {presc.profissional || '—'}
+                      </Text>
+                      <Text
+                        as="span"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        color={
+                          presc.tipo === 'AMBULATORIAL'
+                            ? { base: 'teal.700', _dark: 'teal.400' }
+                            : swissFgMuted
+                        }
+                      >
+                        {presc.tipo}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                      <Text display="block">{formatarDataHora(presc.vigencia_inicio || presc.criado_em)}</Text>
+                      {presc.vigencia_fim && (
+                        <Text fontSize="11px" color={swissFgMuted}>
+                          até {formatarDataHora(presc.vigencia_fim)}
                         </Text>
-                        <Text as="span" fontSize="xs" color="fg.muted">
-                          {presc.origem === 'AMBULATORIAL' || presc.atendimento_id
-                            ? `Ambulatório • Atendimento #${presc.atendimento_id ?? presc.num_ficha ?? '—'}`
-                            : [presc.setor, presc.leito ? `Leito ${presc.leito}` : null]
-                                .filter(Boolean)
-                                .join(' • ') || 'Sem leito informado'}
+                      )}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="700" color={swissAccent}>
+                      {String(presc.total_itens_farmacia).padStart(2, '0')}{' '}
+                      {presc.total_itens_farmacia === 1 ? 'item' : 'itens'}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <StatusFluxoBadge presc={presc} />
+                      {presc.dispensada_por && (
+                        <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
+                          Triado por {presc.dispensada_por}
                         </Text>
-                      </Table.Cell>
+                      )}
+                    </Table.Cell>
 
-                      <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                        <Text display="block" fontSize="xs" fontWeight="medium" color="fg.primary">
-                          {presc.profissional || '—'}
+                    <Table.Cell px={4} py={3.5}>
+                      {presc.pedido_gerado ? (
+                        <Box>
+                          <Text fontSize="xs" fontFamily="mono" fontWeight="600" color={swissFgPrimary}>
+                            {presc.pedido_gerado.codigo_pedido}
+                          </Text>
+                          <Text fontSize="10px" fontFamily="mono" color={swissFgMuted}>
+                            {presc.pedido_gerado.status.replaceAll('_', ' ')}
+                          </Text>
+                        </Box>
+                      ) : (
+                        <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+                          —
                         </Text>
-                        <Badge
-                          px={1.5}
-                          py={0}
-                          mt={0.5}
-                          rounded="md"
-                          fontSize="2xs"
-                          bg={
-                            presc.tipo === 'AMBULATORIAL'
-                              ? { base: 'teal.50', _dark: 'teal.950/60' }
-                              : 'bg.subtle'
-                          }
-                          color={
-                            presc.tipo === 'AMBULATORIAL'
-                              ? { base: 'teal.700', _dark: 'teal.300' }
-                              : 'fg.muted'
-                          }
-                        >
-                          {presc.tipo}
-                        </Badge>
-                      </Table.Cell>
+                      )}
+                    </Table.Cell>
 
-                      <Table.Cell px="5" py="3.5" fontSize="xs" color="fg.secondary" borderColor="border.subtle">
-                        <Text display="block">{formatarDataHora(presc.vigencia_inicio || presc.criado_em)}</Text>
-                        {presc.vigencia_fim && (
-                          <Text fontSize="2xs" color="fg.muted">
-                            até {formatarDataHora(presc.vigencia_fim)}
-                          </Text>
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack display="inline-flex" justify="flex-end" gap={1}>
+                        {podeTriar && (
+                          <Can permission="dispensacao:validar">
+                            <IconButton
+                              type="button"
+                              aria-label="Triar"
+                              title="Triar"
+                              variant="ghost"
+                              size="xs"
+                              rounded="sm"
+                              disabled={abrindoId !== null}
+                              onClick={() => abrirModalTriagem(presc.id, false)}
+                              color={swissFgMuted}
+                              _hover={{
+                                color: { base: 'indigo.600', _dark: 'indigo.400' },
+                                bg: swissSubtle,
+                              }}
+                            >
+                              <Icon
+                                icon={abrindoId === presc.id ? 'lucide:loader-2' : 'lucide:clipboard-check'}
+                                width={15}
+                                height={15}
+                              />
+                            </IconButton>
+                          </Can>
                         )}
-                      </Table.Cell>
 
-                      <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                        <Badge
-                          px={2.5}
-                          py={0.5}
-                          rounded="full"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                          color={{ base: 'brand.700', _dark: 'brand.300' }}
-                        >
-                          {presc.total_itens_farmacia} {presc.total_itens_farmacia === 1 ? 'item' : 'itens'}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                        <StatusFluxoBadge presc={presc} />
-                        {presc.dispensada_por && (
-                          <Text fontSize="2xs" color="fg.muted" mt={0.5}>
-                            Triado por {presc.dispensada_por}
-                          </Text>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px="5" py="3.5" borderColor="border.subtle">
-                        {presc.pedido_gerado ? (
-                          <Box>
-                            <Text fontSize="xs" fontFamily="mono" fontWeight="semibold" color="fg.primary">
-                              {presc.pedido_gerado.codigo_pedido}
-                            </Text>
-                            <Text fontSize="2xs" color="fg.muted">
-                              {presc.pedido_gerado.status.replaceAll('_', ' ')}
-                            </Text>
-                          </Box>
-                        ) : (
-                          <Text fontSize="xs" color="fg.muted">
-                            —
-                          </Text>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px="5" py="3.5" textAlign="right" borderColor="border.subtle">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          {podeTriar && (
-                            <Can permission="dispensacao:validar">
-                              <IconButton
-                                type="button"
-                                aria-label="Triar"
-                                title="Triar"
-                                variant="ghost"
-                                size="xs"
-                                disabled={abrindoId !== null}
-                                onClick={() => abrirModalTriagem(presc.id, false)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'indigo.600', _dark: 'indigo.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon
-                                  icon={abrindoId === presc.id ? 'lucide:loader-2' : 'lucide:clipboard-check'}
-                                  width={16}
-                                  height={16}
-                                />
-                              </IconButton>
-                            </Can>
-                          )}
-
-                          {podeDispensar && presc.pedido_gerado && (
-                            <Can permission="dispensacao:finalizar">
-                              <IconButton
-                                type="button"
-                                aria-label="Dispensação"
-                                title="Dispensação"
-                                variant="ghost"
-                                size="xs"
-                                disabled={abrindoBaixaId !== null}
-                                onClick={() => abrirModalDispensacao(presc.pedido_gerado!.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'emerald.600', _dark: 'emerald.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon
-                                  icon={
-                                    abrindoBaixaId === presc.pedido_gerado.id
-                                      ? 'lucide:loader-2'
-                                      : 'lucide:package-check'
-                                  }
-                                  width={16}
-                                  height={16}
-                                />
-                              </IconButton>
-                            </Can>
-                          )}
-
-                          {podeDevolver && presc.pedido_gerado && (
-                            <Can permission="dispensacao:devolver">
-                              <IconButton
-                                type="button"
-                                aria-label="Devolução ao estoque"
-                                title="Devolução ao estoque"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() =>
-                                  setDevolucaoModal({
-                                    pedidoId: presc.pedido_gerado!.id,
-                                    codigoPedido: presc.pedido_gerado!.codigo_pedido,
-                                    pacienteNome: presc.paciente,
-                                    prescricaoId: presc.id,
-                                  })
+                        {podeDispensar && presc.pedido_gerado && (
+                          <Can permission="dispensacao:finalizar">
+                            <IconButton
+                              type="button"
+                              aria-label="Dispensação"
+                              title="Dispensação"
+                              variant="ghost"
+                              size="xs"
+                              rounded="sm"
+                              disabled={abrindoBaixaId !== null}
+                              onClick={() => abrirModalDispensacao(presc.pedido_gerado!.id)}
+                              color={swissFgMuted}
+                              _hover={{
+                                color: { base: 'emerald.600', _dark: 'emerald.400' },
+                                bg: swissSubtle,
+                              }}
+                            >
+                              <Icon
+                                icon={
+                                  abrindoBaixaId === presc.pedido_gerado.id
+                                    ? 'lucide:loader-2'
+                                    : 'lucide:package-check'
                                 }
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'amber.600', _dark: 'amber.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:undo-2" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                          )}
+                                width={15}
+                                height={15}
+                              />
+                            </IconButton>
+                          </Can>
+                        )}
 
-                          {presc.pedido_gerado && (
-                            <>
-                              <IconButton
-                                type="button"
-                                aria-label="Visualizar pedido"
-                                title="Visualizar pedido"
-                                variant="ghost"
-                                size="xs"
-                                disabled={abrindoBaixaId !== null}
-                                onClick={() => abrirVisualizarPedido(presc.pedido_gerado!.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: { base: 'brand.600', _dark: 'brand.400' },
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:file-text" width={16} height={16} />
-                              </IconButton>
-                              <IconButton
-                                type="button"
-                                aria-label="2ª via do pedido"
-                                title="2ª via do pedido"
-                                variant="ghost"
-                                size="xs"
-                                disabled={abrindoBaixaId !== null}
-                                onClick={() => abrirSegundaVia(presc.pedido_gerado!.id)}
-                                color="fg.muted"
-                                rounded="lg"
-                                _hover={{
-                                  color: 'fg.primary',
-                                  bg: 'bg.surface',
-                                }}
-                              >
-                                <Icon icon="lucide:printer" width={16} height={16} />
-                              </IconButton>
-                            </>
-                          )}
+                        {podeDevolver && presc.pedido_gerado && (
+                          <Can permission="dispensacao:devolver">
+                            <IconButton
+                              type="button"
+                              aria-label="Devolução ao estoque"
+                              title="Devolução ao estoque"
+                              variant="ghost"
+                              size="xs"
+                              rounded="sm"
+                              onClick={() =>
+                                setDevolucaoModal({
+                                  pedidoId: presc.pedido_gerado!.id,
+                                  codigoPedido: presc.pedido_gerado!.codigo_pedido,
+                                  pacienteNome: presc.paciente,
+                                  prescricaoId: presc.id,
+                                })
+                              }
+                              color={swissFgMuted}
+                              _hover={{
+                                color: { base: 'amber.600', _dark: 'amber.400' },
+                                bg: swissSubtle,
+                              }}
+                            >
+                              <Icon icon="lucide:undo-2" width={15} height={15} />
+                            </IconButton>
+                          </Can>
+                        )}
 
-                          <IconButton
-                            type="button"
-                            aria-label="Visualizar itens da prescrição"
-                            title="Visualizar itens da prescrição"
-                            variant="ghost"
-                            size="xs"
-                            disabled={abrindoId !== null}
-                            onClick={() => abrirModalTriagem(presc.id, true)}
-                            color="fg.muted"
-                            rounded="lg"
-                            _hover={{
-                              color: { base: 'brand.600', _dark: 'brand.400' },
-                              bg: 'bg.surface',
-                            }}
-                          >
-                            <Icon icon="lucide:eye" width={16} height={16} />
-                          </IconButton>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  );
-                })}
-              </Table.Body>
-            </Table.Root>
-          )}
-        </Box>
+                        {presc.pedido_gerado && (
+                          <>
+                            <IconButton
+                              type="button"
+                              aria-label="Visualizar pedido"
+                              title="Visualizar pedido"
+                              variant="ghost"
+                              size="xs"
+                              rounded="sm"
+                              disabled={abrindoBaixaId !== null}
+                              onClick={() => abrirVisualizarPedido(presc.pedido_gerado!.id)}
+                              color={swissFgMuted}
+                              _hover={{
+                                color: swissAccent,
+                                bg: swissSubtle,
+                              }}
+                            >
+                              <Icon icon="lucide:file-text" width={15} height={15} />
+                            </IconButton>
+                            <IconButton
+                              type="button"
+                              aria-label="2ª via do pedido"
+                              title="2ª via do pedido"
+                              variant="ghost"
+                              size="xs"
+                              rounded="sm"
+                              disabled={abrindoBaixaId !== null}
+                              onClick={() => abrirSegundaVia(presc.pedido_gerado!.id)}
+                              color={swissFgMuted}
+                              _hover={{
+                                color: swissFgPrimary,
+                                bg: swissSubtle,
+                              }}
+                            >
+                              <Icon icon="lucide:printer" width={15} height={15} />
+                            </IconButton>
+                          </>
+                        )}
 
-        {!carregando && !erro && resultado && (
-          <Box
-            px="5"
-            py="3.5"
-            bg="bg.subtle"
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            flexShrink={0}
-            mt="auto"
-          >
-            <Pagination
-              paginaAtual={pagina}
-              totalPaginas={Math.max(1, resultado.total_paginas)}
-              totalRegistros={resultado.total}
-              onPageChange={setPagina}
-            />
-          </Box>
+                        <IconButton
+                          type="button"
+                          aria-label="Visualizar itens da prescrição"
+                          title="Visualizar itens da prescrição"
+                          variant="ghost"
+                          size="xs"
+                          rounded="sm"
+                          disabled={abrindoId !== null}
+                          onClick={() => abrirModalTriagem(presc.id, true)}
+                          color={swissFgMuted}
+                          _hover={{
+                            color: swissAccent,
+                            bg: swissSubtle,
+                          }}
+                        >
+                          <Icon icon="lucide:eye" width={15} height={15} />
+                        </IconButton>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                );
+              })}
+            </Table.Body>
+          </Table.Root>
         )}
-      </Flex>
+      </Box>
+
+      {/* Paginação Fixa no Rodapé */}
+      {!carregando && !erro && resultado && (
+        <Box
+          px={{ base: 5, md: 7 }}
+          py={3}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          flexShrink={0}
+        >
+          <Pagination
+            paginaAtual={pagina}
+            totalPaginas={Math.max(1, resultado.total_paginas)}
+            totalRegistros={resultado.total}
+            onPageChange={setPagina}
+          />
+        </Box>
+      )}
 
       <DispensarPrescricaoModal
         isOpen={Boolean(modalTriagem)}

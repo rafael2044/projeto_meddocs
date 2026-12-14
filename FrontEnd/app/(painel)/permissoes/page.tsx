@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -21,6 +20,7 @@ import toast from 'react-hot-toast';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Pagination } from '@/components/Pagination';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { FiltroStatusPermissao, usePermissoes } from './usePermissoes';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 import { Icon } from '@iconify/react';
@@ -41,6 +41,8 @@ export default function PermissoesPage() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarAlternarStatus,
     carregarPermissoes,
@@ -63,404 +65,389 @@ export default function PermissoesPage() {
     toast.success(`Chave "${chave}" copiada!`);
   };
 
+  const kpis: { id: FiltroStatusPermissao; label: string; valor: number; nota: string }[] = [
+    { id: 'TODAS', label: '01 / TOTAL', valor: totalRegistros, nota: 'Chaves no catálogo' },
+    { id: 'ATIVAS', label: '02 / ATIVAS', valor: metricas.ativas, nota: 'Nesta página' },
+    { id: 'INATIVAS', label: '03 / INATIVAS', valor: metricas.inativas, nota: 'Bloqueadas globalmente' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permission="permissao:pagina">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* Cabeçalho */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'flex-start', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:key-round" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Permissões
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Catálogo de chaves de acesso do sistema — ative ou desative globalmente para perfis não-administradores
-              </Text>
-            </Box>
-          </Flex>
+              CATÁLOGO DE SEGURANÇA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Permissões
+            </Heading>
+          </Box>
+
+          <Text fontSize="xs" color={swissFgMuted} maxW="sm" textAlign={{ base: 'left', lg: 'right' }}>
+            Chaves versionadas no código — ative ou desative globalmente para perfis não-administradores.
+          </Text>
         </Flex>
 
-        {/* KPIs */}
-        <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3} flexShrink={0}>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Total encontradas
-              </Text>
-              <Box color="brand.600" display="inline-flex">
-                <Icon icon="lucide:key-round" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {totalRegistros}
-            </Text>
-          </Box>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Ativas (página)
-              </Text>
-              <Box color="emerald.600" display="inline-flex">
-                <Icon icon="lucide:shield-check" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {metricas.ativas}
-            </Text>
-          </Box>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Inativas (página)
-              </Text>
-              <Box color="rose.600" display="inline-flex">
-                <Icon icon="lucide:shield-off" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {metricas.inativas}
-            </Text>
-          </Box>
+        {/* Faixa de Métricas Clicáveis em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => {
+            const active = filtroStatus === m.id;
+            return (
+              <chakra.button
+                key={m.id}
+                type="button"
+                onClick={() => alterarFiltroStatus(m.id)}
+                textAlign="left"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
+                cursor="pointer"
+                transition="background-color 0.15s ease"
+                _hover={{ bg: active ? swissActiveBg : swissHover }}
+              >
+                {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
+                  {String(m.valor).padStart(2, '0')}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
+                </Text>
+              </chakra.button>
+            );
+          })}
         </SimpleGrid>
 
-        {/* Toolbar */}
+        {/* Barra de Busca Minimalista */}
         <Flex
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="xl"
-          p={3}
-          direction={{ base: 'column', md: 'row' }}
-          align={{ base: 'stretch', md: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
           justify="space-between"
           gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="lg">
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
             <Box position="relative" flex={1}>
               <Box
                 position="absolute"
                 left={3}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
                 pointerEvents="none"
                 display="inline-flex"
               >
-                <Icon icon="lucide:search" width={15} height={15} />
+                <Icon icon="lucide:search" width={14} height={14} />
               </Box>
               <Input
-                type="text"
-                placeholder="Buscar por chave (ex: paciente:criar)..."
                 value={buscaInput}
                 onChange={(e) => setBuscaInput(e.target.value)}
-                h="38px"
+                placeholder="Buscar por chave (ex: paciente:criar)..."
+                h="36px"
                 pl={9}
                 pr={8}
-                rounded="lg"
-                bg="bg.subtle"
-                borderColor="border.input"
-                fontSize="sm"
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
               {buscaInput && (
                 <IconButton
                   type="button"
-                  onClick={limparBusca}
                   aria-label="Limpar busca"
                   variant="ghost"
                   size="2xs"
                   position="absolute"
-                  right={2}
+                  right={1.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="fg.muted"
+                  color={swissFgMuted}
+                  onClick={limparBusca}
                 >
-                  <Icon icon="lucide:x" width={14} height={14} />
+                  <Icon icon="lucide:x" width={13} height={13} />
                 </IconButton>
               )}
             </Box>
             <Button
               type="submit"
-              size="sm"
-              h="38px"
+              size="xs"
+              h="36px"
               px={4}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              variant="subtle"
-              colorPalette="brand"
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
               cursor="pointer"
-              flexShrink={0}
+              _hover={{ bg: swissInkHover }}
             >
-              Buscar
+              Pesquisar
             </Button>
           </chakra.form>
 
-          <HStack gap={2} justify="flex-end">
-            <HStack p={1} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" gap={0.5}>
-              {(
-                [
-                  { id: 'TODAS', label: 'Todas' },
-                  { id: 'ATIVAS', label: 'Ativas' },
-                  { id: 'INATIVAS', label: 'Inativas' },
-                ] as { id: FiltroStatusPermissao; label: string }[]
-              ).map((opt) => (
-                <chakra.button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => alterarFiltroStatus(opt.id)}
-                  px={3}
-                  py={1.5}
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={filtroStatus === opt.id ? 'bg.surface' : 'transparent'}
-                  color={filtroStatus === opt.id ? 'fg.primary' : 'fg.muted'}
-                  shadow={filtroStatus === opt.id ? 'xs' : 'none'}
-                  cursor="pointer"
-                >
-                  {opt.label}
-                </chakra.button>
-              ))}
-            </HStack>
-
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {permissoes.length} exibidas
+            </Text>
             <IconButton
               type="button"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              color="fg.secondary"
               aria-label="Atualizar lista"
               title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
               disabled={loading}
               cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               onClick={() => carregarPermissoes(buscaInput, paginaAtual, filtroStatus)}
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             >
               <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
-                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
             </IconButton>
           </HStack>
         </Flex>
 
-        {/* Tabela */}
-        <Flex
-          flex={1}
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="xl"
-          overflow="hidden"
-        >
-          <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <Box p={4}>
-                <TableSkeleton rows={10} cols={4} />
-              </Box>
-            ) : erro ? (
-              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  size="sm"
-                  mt={3}
-                  onClick={() => carregarPermissoes(buscaInput, paginaAtual, filtroStatus)}
-                  bg="brand.600"
-                  color="white"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : permissoes.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhuma permissão encontrada"
-                  description="Ajuste a busca ou o filtro de status."
-                  icon={<Icon icon="lucide:key-round" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" w="full" whiteSpace="nowrap">
-                <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={5}>
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Chave
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Descrição
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
-                      Ação
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {permissoes.map((permissao) => {
-                    const [modulo] = permissao.nome.split(':');
-                    const ativa = permissao.ativo !== false;
-                    return (
-                      <Table.Row
-                        key={permissao.id}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                        opacity={ativa ? 1 : 0.72}
-                        _hover={{ bg: 'bg.subtle' }}
-                      >
-                        <Table.Cell px={4} py={3}>
-                          <HStack gap={2}>
-                            <Badge
-                              px={2.5}
-                              py={1}
-                              rounded="md"
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={10} cols={4} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarPermissoes(buscaInput, paginaAtual, filtroStatus)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : permissoes.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhuma permissão encontrada"
+                description="Ajuste a busca ou o filtro de status."
+                icon={<Icon icon="lucide:key-round" width={24} height={24} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="CHAVE" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="DESCRIÇÃO" field="descricao" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÃO
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {permissoes.map((permissao) => {
+                  const [modulo] = permissao.nome.split(':');
+                  const ativa = permissao.ativo !== false;
+                  return (
+                    <Table.Row
+                      key={permissao.id}
+                      borderBottomWidth="1px"
+                      borderColor={swissBorder}
+                      opacity={ativa ? 1 : 0.65}
+                      transition="background-color 0.12s ease"
+                      _hover={{ bg: swissHover }}
+                    >
+                      <Table.Cell px={4} py={3.5}>
+                        <HStack gap={2}>
+                          <Text
+                            fontFamily="mono"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={ativa ? swissAccent : swissFgMuted}
+                            textDecoration={ativa ? 'none' : 'line-through'}
+                          >
+                            {permissao.nome}
+                          </Text>
+                          <IconButton
+                            type="button"
+                            onClick={() => copiarChave(permissao.nome)}
+                            title="Copiar chave"
+                            aria-label="Copiar chave"
+                            variant="ghost"
+                            size="2xs"
+                            color={swissFgMuted}
+                            _hover={{ color: swissAccent }}
+                          >
+                            <Icon icon="lucide:copy" width={12} height={12} />
+                          </IconButton>
+                          {modulo && (
+                            <Text
+                              display={{ base: 'none', md: 'inline' }}
+                              fontSize="10px"
                               fontFamily="mono"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              bg={
-                                ativa
-                                  ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }
-                                  : { base: 'slate.100', _dark: 'slate.800' }
-                              }
-                              color={
-                                ativa
-                                  ? { base: 'brand.700', _dark: 'brand.300' }
-                                  : 'fg.muted'
-                              }
-                              textTransform="none"
+                              textTransform="uppercase"
+                              letterSpacing="0.08em"
+                              color={swissFgMuted}
                             >
-                              {permissao.nome}
-                            </Badge>
-                            <IconButton
-                              type="button"
-                              onClick={() => copiarChave(permissao.nome)}
-                              title="Copiar chave"
-                              aria-label="Copiar chave"
-                              variant="ghost"
-                              size="2xs"
-                              color="fg.muted"
-                              _hover={{ color: 'brand.600' }}
-                            >
-                              <Icon icon="lucide:copy" width={13} height={13} />
-                            </IconButton>
-                            {modulo && (
-                              <Badge
-                                display={{ base: 'none', md: 'inline-flex' }}
-                                px={2}
-                                py={0.5}
-                                rounded="md"
-                                fontSize="2xs"
-                                bg="bg.subtle"
-                                color="fg.muted"
-                              >
-                                {modulo}
-                              </Badge>
-                            )}
-                          </HStack>
-                        </Table.Cell>
-
-                        <Table.Cell px={4} py={3} color="fg.secondary" fontSize="sm" maxW="md" truncate>
-                          {permissao.descricao || (
-                            <Text as="span" fontSize="xs" fontStyle="italic" color="fg.muted">
-                              Sem descrição
+                              • {modulo}
                             </Text>
                           )}
-                        </Table.Cell>
+                        </HStack>
+                      </Table.Cell>
 
-                        <Table.Cell px={4} py={3}>
-                          <Badge
-                            px={2.5}
-                            py={0.5}
-                            rounded="full"
-                            fontSize="2xs"
-                            fontWeight="semibold"
-                            bg={
-                              ativa
-                                ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' }
-                                : { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.16)' }
-                            }
-                            color={
-                              ativa
-                                ? { base: 'emerald.700', _dark: 'emerald.300' }
-                                : { base: 'rose.700', _dark: 'rose.300' }
-                            }
+                      <Table.Cell px={4} py={3.5} color={swissFgSecondary} fontSize="xs" maxW="md" truncate>
+                        {permissao.descricao || (
+                          <Text as="span" fontStyle="italic" color={swissFgMuted}>
+                            Sem descrição
+                          </Text>
+                        )}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5}>
+                        <Text
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.06em"
+                          color={ativa ? { base: 'emerald.700', _dark: 'emerald.400' } : swissDanger}
+                        >
+                          {ativa ? 'ATIVA' : 'INATIVA'}
+                        </Text>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="right">
+                        <Can permission="permissao:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={ativa ? swissDanger : { base: 'emerald.700', _dark: 'emerald.400' }}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={() => setPermissaoParaAlternar(permissao)}
                           >
-                            {ativa ? 'Ativa' : 'Inativa'}
-                          </Badge>
-                        </Table.Cell>
-
-                        <Table.Cell px={4} py={3} textAlign="right">
-                          <HStack justify="flex-end" gap={1.5}>
-                            <Can permission="permissao:atualizar">
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="subtle"
-                                colorPalette={ativa ? 'rose' : 'emerald'}
-                                rounded="lg"
-                                px={2.5}
-                                fontWeight="semibold"
-                                cursor="pointer"
-                                onClick={() => setPermissaoParaAlternar(permissao)}
-                              >
-                                <Icon
-                                  icon={ativa ? 'lucide:shield-off' : 'lucide:shield-check'}
-                                  width={13}
-                                  height={13}
-                                />
-                                {ativa ? 'Desativar' : 'Ativar'}
-                              </Button>
-                            </Can>
-                          </HStack>
-                        </Table.Cell>
-                      </Table.Row>
-                    );
-                  })}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loading && !erro && (
-            <Box px={4} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
-            </Box>
+                            {ativa ? 'Desativar' : 'Reativar'}
+                          </chakra.button>
+                        </Can>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
+
+        {/* Paginação Fixa */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
+        )}
       </Flex>
 
       {/* Modal de Confirmação de Ativação/Desativação */}
@@ -477,10 +464,10 @@ export default function PermissoesPage() {
           onClick={() => !isAlternando && setPermissaoParaAlternar(null)}
         >
           <Box
-            bg="bg.surface"
+            bg={swissSurface}
             borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="2xl"
+            borderColor={swissBorder}
+            rounded="md"
             shadow="xl"
             maxW="md"
             w="full"
@@ -489,41 +476,18 @@ export default function PermissoesPage() {
           >
             <Stack gap={4}>
               <Flex align="center" gap={3}>
-                <Flex
-                  w={10}
-                  h={10}
-                  rounded="xl"
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                  bg={
-                    permissaoParaAlternar.ativo
-                      ? { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.16)' }
-                      : { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' }
-                  }
-                  color={
-                    permissaoParaAlternar.ativo
-                      ? { base: 'rose.600', _dark: 'rose.400' }
-                      : { base: 'emerald.600', _dark: 'emerald.400' }
-                  }
-                >
-                  <Icon
-                    icon={permissaoParaAlternar.ativo ? 'lucide:shield-off' : 'lucide:shield-check'}
-                    width={20}
-                    height={20}
-                  />
-                </Flex>
+                <Box w="3px" h="36px" bg={permissaoParaAlternar.ativo ? swissDanger : 'emerald.600'} />
                 <Box>
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                  <Heading as="h2" fontSize="md" fontWeight="bold" color={swissFgPrimary}>
                     {permissaoParaAlternar.ativo ? 'Desativar permissão?' : 'Reativar permissão?'}
                   </Heading>
-                  <Text fontSize="xs" fontFamily="mono" color="fg.muted" mt={0.5}>
+                  <Text fontSize="xs" fontFamily="mono" color={swissFgMuted} mt={0.5}>
                     {permissaoParaAlternar.nome}
                   </Text>
                 </Box>
               </Flex>
 
-              <Text fontSize="sm" color="fg.secondary" lineHeight="relaxed">
+              <Text fontSize="sm" color={swissFgSecondary} lineHeight="relaxed">
                 {permissaoParaAlternar.ativo
                   ? 'Ao desativar esta permissão, todos os usuários e cargos (exceto ADMINISTRADOR) perderão imediatamente o acesso a esta ação. Os vínculos dos cargos são preservados para quando desejar reativar.'
                   : 'Ao reativar esta permissão, todos os cargos e usuários que já possuíam vínculo voltarão a ter acesso automaticamente.'}
@@ -534,8 +498,8 @@ export default function PermissoesPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  rounded="xl"
-                  borderColor="border.input"
+                  rounded="sm"
+                  borderColor={swissBorder}
                   disabled={isAlternando}
                   onClick={() => setPermissaoParaAlternar(null)}
                 >
@@ -544,8 +508,7 @@ export default function PermissoesPage() {
                 <Button
                   type="button"
                   size="sm"
-                  rounded="xl"
-                  colorPalette={permissaoParaAlternar.ativo ? 'rose' : 'emerald'}
+                  rounded="sm"
                   bg={permissaoParaAlternar.ativo ? 'rose.600' : 'emerald.600'}
                   color="white"
                   _hover={{ bg: permissaoParaAlternar.ativo ? 'rose.700' : 'emerald.700' }}

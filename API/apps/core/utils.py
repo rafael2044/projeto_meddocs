@@ -63,3 +63,21 @@ def normalize_name(value: str) -> str:
     if not isinstance(value, str) or not 2 <= len(value.strip()) <= 150:
         raise ValueError("Informe um nome com 2 a 150 caracteres.")
     return value.strip()
+
+
+def apply_ordering(queryset, request, allowed_fields: dict[str, str] | set[str] | list[str]):
+    raw = (request.query_params.get("ordering") or "").strip()
+    if not raw:
+        return queryset
+    desc = raw.startswith("-")
+    field = raw[1:] if desc else raw
+    if isinstance(allowed_fields, dict):
+        mapped = allowed_fields.get(field)
+        if not mapped:
+            return queryset
+        target = f"-{mapped}" if desc else mapped
+    else:
+        if field not in allowed_fields:
+            return queryset
+        target = f"-{field}" if desc else field
+    return queryset.order_by(target, "id")

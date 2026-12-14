@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Badge,
   Box,
@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 import { faturamentoService } from '@/services/faturamentoService';
 import { Procedimento } from '@/types/assistencial/procedimento';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -44,6 +45,9 @@ export default function ValoresProcedimentosPage() {
   const [totalPaginas, setTotalPaginas] = useState(0);
   const [total, setTotal] = useState(0);
   const limite = 25;
+
+  const { ordering, toggleSort } = useTableSort();
+  const itensOrdenados = useMemo(() => sortClientRows(itens, ordering), [itens, ordering]);
 
   const carregar = useCallback(async () => {
     setLoading(true);
@@ -262,22 +266,16 @@ export default function ValoresProcedimentosPage() {
                   borderColor="border.subtle"
                 >
                   <Table.Row bg="transparent">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Código
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Procedimento
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader w="56" px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Valor padrão
-                    </Table.ColumnHeader>
+                    <SortableColumnHeader label="Código" field="codigo" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Procedimento" field="nome" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Valor padrão" field="valor" ordering={ordering} onSort={toggleSort} />
                     <Table.ColumnHeader w="32" px={5} py={3.5} textAlign="right" fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {itens.map((item) => (
+                  {itensOrdenados.map((item) => (
                     <Table.Row
                       key={item.id}
                       transition="background 0.15s"

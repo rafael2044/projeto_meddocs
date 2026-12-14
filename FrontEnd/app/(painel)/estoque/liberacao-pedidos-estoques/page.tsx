@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -14,6 +14,7 @@ import {
   HStack,
   IconButton,
   Input,
+  SimpleGrid,
   Table,
   Text,
   Select,
@@ -24,6 +25,7 @@ import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader, useTableSort } from '@/components/SortableColumnHeader';
 import { ErrorResponse } from '@/types/core/error';
 import { Estoque, PedidoEstoque, StatusPedido, TipoPedidoEstoque } from '@/types/estoque/estoque';
 import { pedidoEstoqueService } from '@/services/pedidoEstoqueService';
@@ -63,6 +65,8 @@ export default function BaixaPedidosEntreEstoquesPage() {
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [totalRegistros, setTotalRegistros] = useState(0);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
   // Modais
   const [pedidoSelecionado, setPedidoSelecionado] = useState<PedidoEstoque | null>(null);
@@ -125,7 +129,8 @@ export default function BaixaPedidosEntreEstoquesPage() {
           true,
           TipoPedidoEstoque.ENTRE_ESTOQUES,
           atendedorAtual ? Number(atendedorAtual) : undefined,
-          solicitanteAtual ? Number(solicitanteAtual) : undefined
+          solicitanteAtual ? Number(solicitanteAtual) : undefined,
+          ordering
         );
         setPedidos(resposta.dados);
         setTotalPaginas(resposta.total_paginas);
@@ -147,13 +152,14 @@ export default function BaixaPedidosEntreEstoquesPage() {
       filtroEstoqueAtendedorId,
       filtroDataInicio,
       filtroDataFim,
+      ordering,
     ]
   );
 
   useEffect(() => {
     carregarPedidos(paginaAtual);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginaAtual]);
+  }, [paginaAtual, ordering]);
 
   const carregarPedidoPorId = async (id: number): Promise<PedidoEstoque | null> => {
     try {
@@ -172,6 +178,21 @@ export default function BaixaPedidosEntreEstoquesPage() {
       setPaginaAtual(1);
     } else {
       carregarPedidos(1);
+    }
+  };
+
+  const aplicarFiltroStatusRapido = (novoStatus: StatusPedido | '') => {
+    setFiltroStatus(novoStatus);
+    if (paginaAtual !== 1) {
+      setPaginaAtual(1);
+    } else {
+      carregarPedidos(1, {
+        status: novoStatus,
+        estoqueSolicitanteId: filtroEstoqueSolicitanteId,
+        estoqueAtendedorId: filtroEstoqueAtendedorId,
+        dataInicio: filtroDataInicio,
+        dataFim: filtroDataFim,
+      });
     }
   };
 
@@ -248,73 +269,91 @@ export default function BaixaPedidosEntreEstoquesPage() {
     }
   };
 
+  const resumoPagina = useMemo(() => {
+    const pendentes = pedidos.filter(
+      (p) => p.status === StatusPedido.PENDENTE || p.status === StatusPedido.VALIDADO
+    ).length;
+    const parciais = pedidos.filter((p) => p.status === StatusPedido.PARCIALMENTE_ATENDIDO).length;
+    const atendidos = pedidos.filter((p) => p.status === StatusPedido.ATENDIDO).length;
+    return { pendentes, parciais, atendidos };
+  }, [pedidos]);
+
+  const kpis: { id: StatusPedido | ''; label: string; valor: number; nota: string }[] = [
+    { id: '', label: '01 / TOTAL', valor: totalRegistros, nota: 'Transferências encontradas' },
+    { id: StatusPedido.PENDENTE, label: '02 / PENDENTES', valor: resumoPagina.pendentes, nota: 'Aguardando baixa (página)' },
+    { id: StatusPedido.PARCIALMENTE_ATENDIDO, label: '03 / PARCIAIS', valor: resumoPagina.parciais, nota: 'Atendimento parcial (página)' },
+    { id: StatusPedido.ATENDIDO, label: '04 / ATENDIDOS', valor: resumoPagina.atendidos, nota: 'Transferência concluída (página)' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   const renderBadgeStatus = (status: StatusPedido) => {
     const config: Record<
       StatusPedido,
       {
-        bg: { base: string; _dark: string };
         color: { base: string; _dark: string };
-        borderColor: { base: string; _dark: string };
         dot: string;
+        label: string;
       }
     > = {
       [StatusPedido.PENDENTE]: {
-        bg: { base: '#fffbeb', _dark: 'rgba(120, 53, 15, 0.3)' },
-        color: { base: '#b45309', _dark: '#fcd34d' },
-        borderColor: { base: 'rgba(253, 230, 138, 0.8)', _dark: 'rgba(146, 64, 14, 0.6)' },
+        color: { base: 'amber.700', _dark: 'amber.400' },
         dot: '#f59e0b',
+        label: 'PENDENTE',
       },
       [StatusPedido.VALIDADO]: {
-        bg: { base: '#eef2ff', _dark: 'rgba(49, 46, 129, 0.35)' },
-        color: { base: '#4338ca', _dark: '#a5b4fc' },
-        borderColor: { base: 'rgba(199, 210, 254, 0.9)', _dark: 'rgba(67, 56, 202, 0.6)' },
+        color: { base: 'indigo.700', _dark: 'indigo.400' },
         dot: '#6366f1',
+        label: 'VALIDADO',
       },
       [StatusPedido.PARCIALMENTE_ATENDIDO]: {
-        bg: { base: '#eff6ff', _dark: 'rgba(30, 58, 138, 0.3)' },
-        color: { base: '#1d4ed8', _dark: '#93c5fd' },
-        borderColor: { base: 'rgba(191, 219, 254, 0.8)', _dark: 'rgba(30, 64, 175, 0.6)' },
+        color: { base: 'brand.700', _dark: 'brand.400' },
         dot: '#3b82f6',
+        label: 'PARCIAL',
       },
       [StatusPedido.ATENDIDO]: {
-        bg: { base: '#ecfdf5', _dark: 'rgba(6, 78, 59, 0.3)' },
-        color: { base: '#047857', _dark: '#6ee7b7' },
-        borderColor: { base: 'rgba(167, 243, 208, 0.8)', _dark: 'rgba(6, 95, 70, 0.6)' },
+        color: { base: 'emerald.700', _dark: 'emerald.400' },
         dot: '#10b981',
+        label: 'ATENDIDO',
       },
       [StatusPedido.CANCELADO]: {
-        bg: { base: '#fff1f2', _dark: 'rgba(136, 19, 55, 0.3)' },
-        color: { base: '#be123c', _dark: '#fda4af' },
-        borderColor: { base: 'rgba(254, 205, 211, 0.8)', _dark: 'rgba(159, 18, 57, 0.6)' },
+        color: { base: 'rose.600', _dark: 'rose.400' },
         dot: '#f43f5e',
+        label: 'CANCELADO',
       },
     };
     const item = config[status] || {
-      bg: { base: '#f1f5f9', _dark: '#1e293b' },
-      color: { base: '#334155', _dark: '#cbd5e1' },
-      borderColor: { base: '#e2e8f0', _dark: '#334155' },
+      color: { base: 'slate.700', _dark: 'slate.300' },
       dot: '#94a3b8',
+      label: String(status).toUpperCase(),
     };
 
     return (
-      <Flex
-        as="span"
-        display="inline-flex"
-        align="center"
-        gap={1.5}
-        px={2.5}
-        py={1}
-        fontSize="xs"
-        fontWeight="semibold"
-        rounded="full"
-        borderWidth="1px"
-        bg={item.bg}
-        color={item.color}
-        borderColor={item.borderColor}
-      >
-        <Box as="span" w={1.5} h={1.5} rounded="full" bg={item.dot} />
-        {status}
-      </Flex>
+      <HStack display="inline-flex" align="center" gap={1.5}>
+        <Box as="span" w={1.5} h={1.5} rounded="full" bg={item.dot} flexShrink={0} />
+        <Text
+          as="span"
+          fontSize="11px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          color={item.color}
+        >
+          {item.label}
+        </Text>
+      </HStack>
     );
   };
 
@@ -323,81 +362,135 @@ export default function BaixaPedidosEntreEstoquesPage() {
   );
 
   const inputStyles = {
-    pl: 10,
-    pr: 3.5,
-    py: 2,
-    fontSize: 'sm',
-    rounded: 'xl',
+    pl: 9,
+    pr: 3,
+    h: '36px',
+    fontSize: 'xs',
+    rounded: 'sm',
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: { base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' },
-    color: 'fg.primary',
-    _focus: { bg: 'bg.surface', borderColor: 'brand.500' },
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
   };
 
   return (
     <ProtectedRoute permission="pedido_estoque:finalizar">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO MINIMALISTA */}
-        <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:arrow-right-left" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Liberação de Pedidos entre Estoques
-                </Heading>
-                {!loading && (
-                  <Flex
-                    as="span"
-                    display="inline-flex"
-                    align="center"
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.700', _dark: 'brand.300' }}
-                  >
-                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                  </Flex>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
-              </Text>
-            </Box>
-          </Flex>
-        </Flex>
-
-        {/* FILTROS */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
+            >
+              ESTOQUE & LOGÍSTICA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Liberação de Pedidos entre Estoques
+            </Heading>
+          </Box>
 
+          <HStack gap={2}>
+            <Text fontSize="xs" color={swissFgMuted} display={{ base: 'none', xl: 'block' }}>
+              Transferência de lotes e baixa física de requisições entre almoxarifados/estoques
+            </Text>
+          </HStack>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 2, md: 4 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => {
+            const active = filtroStatus === m.id;
+            return (
+              <chakra.button
+                key={m.label}
+                type="button"
+                onClick={() => aplicarFiltroStatusRapido(m.id)}
+                textAlign="left"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
+                cursor="pointer"
+                transition="background-color 0.15s ease"
+                _hover={{ bg: active ? swissActiveBg : swissHover }}
+              >
+                {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
+                  {String(m.valor).padStart(2, '0')}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
+                </Text>
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
+
+        {/* Barra de Filtros Minimalista */}
+        <Box
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          flexShrink={0}
+        >
           {/* Botão Mobile de Filtros */}
-          <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+          <Box display={{ base: 'block', lg: 'none' }} mb={showMobileFilters ? 3 : 0}>
             <chakra.button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
@@ -407,503 +500,560 @@ export default function BaixaPedidosEntreEstoquesPage() {
               justifyContent="space-between"
               px={3.5}
               py={2}
-              bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.6)' }}
+              bg={swissSurface}
               borderWidth="1px"
-              borderColor="border.subtle"
-              rounded="xl"
+              borderColor={swissBorder}
+              rounded="sm"
               fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
+              fontWeight="600"
+              color={swissFgSecondary}
               cursor="pointer"
             >
               <HStack gap={2}>
-                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                  <Icon icon="lucide:sliders-horizontal" width={16} height={16} />
+                <Box color={swissAccent}>
+                  <Icon icon="lucide:sliders-horizontal" width={14} height={14} />
                 </Box>
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
-                {temFiltrosAtivos && <Box as="span" w={2} h={2} rounded="full" bg="brand.600" />}
+                {temFiltrosAtivos && <Box as="span" w={1.5} h={1.5} rounded="full" bg={swissAccent} />}
               </HStack>
               <Box transition="transform 0.2s" transform={showMobileFilters ? 'rotate(180deg)' : 'none'}>
-                <Icon icon="lucide:chevron-down" width={16} height={16} />
+                <Icon icon="lucide:chevron-down" width={14} height={14} />
               </Box>
             </chakra.button>
           </Box>
 
           {/* Formulário de Filtros */}
-          <chakra.form
-            onSubmit={handleFiltrar}
-            display={{ base: showMobileFilters ? 'grid' : 'none', lg: 'grid' }}
-            gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(6, 1fr)' }}
+          <Flex
+            direction={{ base: 'column', xl: 'row' }}
+            align={{ base: 'stretch', xl: 'flex-end' }}
+            justify="space-between"
             gap={3}
-            alignItems="end"
-            mt={4}
-            pt={4}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
+            display={{ base: showMobileFilters ? 'flex' : 'none', lg: 'flex' }}
           >
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Status
-              </Text>
-              <Box position="relative">
-                <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                  <Icon icon="lucide:activity" width={16} height={16} />
-                </Flex>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos" }, { value: String(StatusPedido.PENDENTE), label: "Pendente" }, { value: String(StatusPedido.PARCIALMENTE_ATENDIDO), label: "Parcial" }, { value: String(StatusPedido.ATENDIDO), label: "Atendido" }, { value: String(StatusPedido.CANCELADO), label: "Cancelado" }] });
-                  return (
-                    <Select.Root collection={_col1} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as StatusPedido | '')} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={10} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }} color="fg.primary">
-                          <Select.ValueText placeholder="Todos" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+            <chakra.form
+              onSubmit={handleFiltrar}
+              display="grid"
+              gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(6, 1fr)' }}
+              gap={2.5}
+              alignItems="end"
+              flex={1}
+            >
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Status
+                </Text>
+                <Box position="relative">
+                  <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                    <Icon icon="lucide:activity" width={14} height={14} />
+                  </Flex>
+                  {(() => {
+                    const _col1 = createListCollection({
+                      items: [
+                        { value: '', label: 'Todos' },
+                        { value: String(StatusPedido.PENDENTE), label: 'Pendente' },
+                        { value: String(StatusPedido.PARCIALMENTE_ATENDIDO), label: 'Parcial' },
+                        { value: String(StatusPedido.ATENDIDO), label: 'Atendido' },
+                        { value: String(StatusPedido.CANCELADO), label: 'Cancelado' },
+                      ],
+                    });
+                    return (
+                      <Select.Root
+                        collection={_col1}
+                        value={[String(filtroStatus ?? '')]}
+                        onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as StatusPedido | '')}
+                        size="sm"
+                        positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                      >
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger pl={9} pr={8} h="36px" fontSize="xs" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
+                            <Select.ValueText placeholder="Todos" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="md" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={swissAccent} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
+                </Box>
               </Box>
-            </Box>
 
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Estoque Solicitante
-              </Text>
-              <Box position="relative">
-                <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                  <Icon icon="lucide:warehouse" width={16} height={16} />
-                </Flex>
-                {(() => {
-                  const _col2 = createListCollection({ items: [{ value: '', label: "Todos os Estoques" }, ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) }))] });
-                  return (
-                    <Select.Root collection={_col2} value={[String((filtroEstoqueSolicitanteId) ?? '')]} onValueChange={(details) => setFiltroEstoqueSolicitanteId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={10} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }} color="fg.primary">
-                          <Select.ValueText placeholder="Todos os Estoques" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col2.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Estoque Solicitante
+                </Text>
+                <Box position="relative">
+                  <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                    <Icon icon="lucide:warehouse" width={14} height={14} />
+                  </Flex>
+                  {(() => {
+                    const _col2 = createListCollection({
+                      items: [
+                        { value: '', label: 'Todos os Estoques' },
+                        ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) })),
+                      ],
+                    });
+                    return (
+                      <Select.Root
+                        collection={_col2}
+                        value={[String(filtroEstoqueSolicitanteId ?? '')]}
+                        onValueChange={(details) => setFiltroEstoqueSolicitanteId(details.value[0] ?? '')}
+                        size="sm"
+                        positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                      >
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger pl={9} pr={8} h="36px" fontSize="xs" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
+                            <Select.ValueText placeholder="Todos os Estoques" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="md" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col2.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={swissAccent} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
+                </Box>
               </Box>
-            </Box>
 
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Estoque Atendedor
-              </Text>
-              <Box position="relative">
-                <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                  <Icon icon="lucide:boxes" width={16} height={16} />
-                </Flex>
-                {(() => {
-                  const _col3 = createListCollection({ items: [{ value: '', label: "Todos os Estoques" }, ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) }))] });
-                  return (
-                    <Select.Root collection={_col3} value={[String((filtroEstoqueAtendedorId) ?? '')]} onValueChange={(details) => setFiltroEstoqueAtendedorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={10} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.5)' }} color="fg.primary">
-                          <Select.ValueText placeholder="Todos os Estoques" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col3.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Estoque Atendedor
+                </Text>
+                <Box position="relative">
+                  <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                    <Icon icon="lucide:boxes" width={14} height={14} />
+                  </Flex>
+                  {(() => {
+                    const _col3 = createListCollection({
+                      items: [
+                        { value: '', label: 'Todos os Estoques' },
+                        ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) })),
+                      ],
+                    });
+                    return (
+                      <Select.Root
+                        collection={_col3}
+                        value={[String(filtroEstoqueAtendedorId ?? '')]}
+                        onValueChange={(details) => setFiltroEstoqueAtendedorId(details.value[0] ?? '')}
+                        size="sm"
+                        positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                      >
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger pl={9} pr={8} h="36px" fontSize="xs" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
+                            <Select.ValueText placeholder="Todos os Estoques" truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="md" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col3.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={swissAccent} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
+                    );
+                  })()}
+                </Box>
               </Box>
-            </Box>
 
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Data Início
-              </Text>
-              <Box position="relative">
-                <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                  <Icon icon="lucide:calendar" width={16} height={16} />
-                </Flex>
-                <Input
-                  type="date"
-                  size="sm"
-                  h="38px"
-                  value={filtroDataInicio}
-                  onChange={(e) => setFiltroDataInicio(e.target.value)}
-                  {...inputStyles}
-                />
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Data Início
+                </Text>
+                <Box position="relative">
+                  <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                    <Icon icon="lucide:calendar" width={14} height={14} />
+                  </Flex>
+                  <Input
+                    type="date"
+                    size="sm"
+                    value={filtroDataInicio}
+                    onChange={(e) => setFiltroDataInicio(e.target.value)}
+                    {...inputStyles}
+                  />
+                </Box>
               </Box>
-            </Box>
 
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Data Fim
-              </Text>
-              <Box position="relative">
-                <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                  <Icon icon="lucide:calendar" width={16} height={16} />
-                </Flex>
-                <Input
-                  type="date"
-                  size="sm"
-                  h="38px"
-                  value={filtroDataFim}
-                  onChange={(e) => setFiltroDataFim(e.target.value)}
-                  {...inputStyles}
-                />
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Data Fim
+                </Text>
+                <Box position="relative">
+                  <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                    <Icon icon="lucide:calendar" width={14} height={14} />
+                  </Flex>
+                  <Input
+                    type="date"
+                    size="sm"
+                    value={filtroDataFim}
+                    onChange={(e) => setFiltroDataFim(e.target.value)}
+                    {...inputStyles}
+                  />
+                </Box>
               </Box>
-            </Box>
 
-            <HStack gap={2}>
-              <Button
-                type="submit"
-                flex="1"
-                size="sm"
-                h="38px"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={{ base: '#0f172a', _dark: '#f1f5f9' }}
-                color={{ base: 'white', _dark: '#0f172a' }}
-                _hover={{ bg: { base: '#1e293b', _dark: 'white' } }}
-              >
-                <Icon icon="lucide:search" width={14} height={14} />
-                Filtrar
-              </Button>
+              <HStack gap={2}>
+                <Button
+                  type="submit"
+                  flex="1"
+                  size="xs"
+                  h="36px"
+                  px={4}
+                  rounded="sm"
+                  bg={swissInk}
+                  color="white"
+                  fontWeight="600"
+                  cursor="pointer"
+                  _hover={{ bg: swissInkHover }}
+                >
+                  <Icon icon="lucide:search" width={14} height={14} />
+                  Filtrar
+                </Button>
+                <IconButton
+                  type="button"
+                  aria-label="Limpar filtros"
+                  title="Limpar filtros"
+                  size="xs"
+                  h="36px"
+                  w="36px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgSecondary}
+                  cursor="pointer"
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                  onClick={limparFiltros}
+                >
+                  <Icon icon="lucide:rotate-ccw" width={14} height={14} />
+                </IconButton>
+              </HStack>
+            </chakra.form>
+
+            <HStack gap={2.5} justify="flex-end" flexShrink={0}>
+              <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+                {pedidos.length} exibidos
+              </Text>
               <IconButton
                 type="button"
-                aria-label="Limpar filtros"
-                title="Limpar filtros"
-                size="sm"
-                h="38px"
-                rounded="xl"
-                bg="bg.subtle"
-                color="fg.secondary"
-                _hover={{ bg: 'bg.muted' }}
-                onClick={limparFiltros}
+                aria-label="Atualizar lista"
+                title="Atualizar lista"
+                size="xs"
+                h="36px"
+                w="36px"
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                disabled={loading}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                onClick={() => carregarPedidos(paginaAtual)}
               >
-                <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+                <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                  <Icon icon="lucide:refresh-cw" width={14} height={14} />
+                </Box>
               </IconButton>
             </HStack>
-          </chakra.form>
+          </Flex>
         </Box>
 
-        {/* CARD PRINCIPAL DA TABELA */}
-        <Flex
-          direction="column"
-          flex="1"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
               <TableSkeleton rows={10} cols={8} />
-            ) : erro ? (
-              <Box p={8} textAlign="center" fontSize="xs" fontWeight="semibold" color="red.500">
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                 {erro}
-              </Box>
-            ) : pedidos.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum pedido encontrado"
-                  description="Não há requisições entre estoques para os filtros aplicados."
-                  icon={<Icon icon="lucide:clipboard-list" width={28} height={28} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" whiteSpace="nowrap">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(4px)"
-                >
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Código
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Estoque Solicitante
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Estoque Atendedor
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
-                      Qtd. Itens
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Data
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
-                      Solicitante
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={32}>
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {pedidos.map((pedido) => {
-                    const qtdItens = pedido.itens?.length ?? 0;
-                    return (
-                      <Table.Row
-                        key={pedido.id}
-                        borderBottomWidth="1px"
-                        borderColor="border.subtle"
-                        _hover={{ bg: { base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.4)' } }}
-                        transition="background 0.15s"
-                      >
-                        <Table.Cell px={5} py={3.5}>
-                          <Box
-                            as="span"
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="lg"
-                            bg="bg.subtle"
-                            color="fg.secondary"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            fontFamily="mono"
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => carregarPedidos(paginaAtual)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : pedidos.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum pedido encontrado"
+                description="Não há requisições entre estoques para os filtros aplicados."
+                icon={<Icon icon="lucide:clipboard-list" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="CÓDIGO" field="codigo_pedido" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="ESTOQUE SOLICITANTE" field="estoque_destino__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="ESTOQUE ATENDEDOR" field="estoque_origem__nome" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="center">
+                    QTD. ITENS
+                  </Table.ColumnHeader>
+                  <SortableColumnHeader label="DATA" field="criado_em" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="SOLICITANTE" field="usuario__nome" ordering={ordering} onSort={toggleSort} align="center" />
+                  <SortableColumnHeader label="STATUS" field="status" ordering={ordering} onSort={toggleSort} align="center" />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {pedidos.map((pedido) => {
+                  const qtdItens = pedido.itens?.length ?? 0;
+                  return (
+                    <Table.Row
+                      key={pedido.id}
+                      borderBottomWidth="1px"
+                      borderColor={swissBorder}
+                      transition="background-color 0.12s ease"
+                      _hover={{ bg: swissHover }}
+                    >
+                      <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        {pedido.codigo_pedido}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {pedido.estoque_destino?.nome || '—'}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontSize="sm" fontWeight="500" color={swissFgSecondary}>
+                        {pedido.estoque_origem?.nome || '—'}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="center" fontFamily="mono" fontSize="xs" fontWeight="600" color={swissFgSecondary}>
+                        {String(qtdItens).padStart(2, '0')} {qtdItens === 1 ? 'item' : 'itens'}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                        {new Date(pedido.criado_em).toLocaleDateString('pt-BR')}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="center" fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        {pedido.usuario?.nome?.split(' ')[0]}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="center">
+                        {renderBadgeStatus(pedido.status)}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="right">
+                        <HStack justify="flex-end" gap={1}>
+                          <IconButton
+                            type="button"
+                            aria-label="Visualizar"
+                            title="Visualizar"
+                            variant="ghost"
+                            size="xs"
+                            rounded="sm"
+                            color={swissFgMuted}
+                            _hover={{ color: swissAccent, bg: swissSubtle }}
+                            onClick={() => handleOpenView(pedido)}
                           >
-                            {pedido.codigo_pedido}
-                          </Box>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack gap={1.5} fontSize="sm" fontWeight="semibold" color="fg.primary">
-                            <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
-                              <Icon icon="lucide:warehouse" width={15} height={15} />
-                            </Box>
-                            <Text>{pedido.estoque_destino?.nome || '—'}</Text>
-                          </HStack>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack gap={1.5} fontSize="sm" fontWeight="medium" color="fg.secondary">
-                            <Box color="fg.muted" flexShrink={0}>
-                              <Icon icon="lucide:boxes" width={15} height={15} />
-                            </Box>
-                            <Text>{pedido.estoque_origem?.nome || '—'}</Text>
-                          </HStack>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5} textAlign="center">
-                          <Box
-                            as="span"
-                            display="inline-flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            px={2.5}
-                            py={0.5}
-                            rounded="full"
-                            bg="bg.subtle"
-                            color="fg.primary"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
+                            <Icon icon="lucide:eye" width={15} height={15} />
+                          </IconButton>
+                          <IconButton
+                            type="button"
+                            aria-label="Imprimir Pedido"
+                            title="Imprimir Pedido"
+                            variant="ghost"
+                            size="xs"
+                            rounded="sm"
+                            color={swissFgMuted}
+                            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
+                            onClick={() => handleOpenPrint(pedido)}
                           >
-                            {qtdItens} {qtdItens === 1 ? 'item' : 'itens'}
-                          </Box>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack gap={1.5} color="fg.secondary" fontSize="sm">
-                            <Box color="fg.muted" flexShrink={0}>
-                              <Icon icon="lucide:calendar" width={16} height={16} />
-                            </Box>
-                            <Text>{new Date(pedido.criado_em).toLocaleDateString('pt-BR')}</Text>
-                          </HStack>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <Flex direction="column" align="center">
-                            <HStack gap={1} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                              <Box color="fg.muted">
-                                <Icon icon="lucide:user" width={14} height={14} />
-                              </Box>
-                              <Text>{pedido.usuario?.nome?.split(' ')[0]}</Text>
-                            </HStack>
-                          </Flex>
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5} textAlign="center">
-                          {renderBadgeStatus(pedido.status)}
-                        </Table.Cell>
-                        <Table.Cell px={5} py={3.5}>
-                          <HStack justify="flex-end" gap={1}>
-                            <IconButton
-                              type="button"
-                              aria-label="Visualizar"
-                              title="Visualizar"
-                              variant="ghost"
-                              size="sm"
-                              rounded="xl"
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' },
-                              }}
-                              onClick={() => handleOpenView(pedido)}
-                            >
-                              <Icon icon="lucide:eye" width={16} height={16} />
-                            </IconButton>
-                            <IconButton
-                              type="button"
-                              aria-label="Imprimir Pedido"
-                              title="Imprimir Pedido"
-                              variant="ghost"
-                              size="sm"
-                              rounded="xl"
-                              color="fg.muted"
-                              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-                              onClick={() => handleOpenPrint(pedido)}
-                            >
-                              <Icon icon="lucide:printer" width={16} height={16} />
-                            </IconButton>
-                            {(pedido.status === StatusPedido.ATENDIDO ||
-                              pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
-                              <Can permission="pedido_estoque:devolver">
+                            <Icon icon="lucide:printer" width={15} height={15} />
+                          </IconButton>
+                          {(pedido.status === StatusPedido.ATENDIDO ||
+                            pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
+                            <Can permission="pedido_estoque:devolver">
+                              <IconButton
+                                type="button"
+                                aria-label="Devolução entre estoques"
+                                title="Devolução entre estoques"
+                                variant="ghost"
+                                size="xs"
+                                rounded="sm"
+                                color={{ base: 'amber.600', _dark: 'amber.400' }}
+                                _hover={{ bg: swissSubtle }}
+                                onClick={() =>
+                                  setDevolucaoModal({
+                                    pedidoId: pedido.id,
+                                    codigoPedido: pedido.codigo_pedido,
+                                    subtitulo:
+                                      pedido.estoque_destino?.nome && pedido.estoque_origem?.nome
+                                        ? `Retorno: ${pedido.estoque_destino.nome} → ${pedido.estoque_origem.nome}`
+                                        : undefined,
+                                  })
+                                }
+                              >
+                                <Icon icon="lucide:undo-2" width={15} height={15} />
+                              </IconButton>
+                            </Can>
+                          )}
+                          {(pedido.status === StatusPedido.PENDENTE ||
+                            pedido.status === StatusPedido.VALIDADO ||
+                            pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
+                            <>
+                              <Can permission="pedido_estoque:finalizar">
                                 <IconButton
                                   type="button"
-                                  aria-label="Devolução entre estoques"
-                                  title="Devolução entre estoques"
+                                  aria-label="Finalizar / Baixa"
+                                  title="Finalizar / Baixa"
                                   variant="ghost"
-                                  size="sm"
-                                  rounded="xl"
-                                  color={{ base: 'amber.600', _dark: 'amber.400' }}
-                                  _hover={{ bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.25)' } }}
-                                  onClick={() =>
-                                    setDevolucaoModal({
-                                      pedidoId: pedido.id,
-                                      codigoPedido: pedido.codigo_pedido,
-                                      subtitulo:
-                                        pedido.estoque_destino?.nome && pedido.estoque_origem?.nome
-                                          ? `Retorno: ${pedido.estoque_destino.nome} → ${pedido.estoque_origem.nome}`
-                                          : undefined,
-                                    })
-                                  }
+                                  size="xs"
+                                  rounded="sm"
+                                  color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                                  _hover={{ bg: swissSubtle }}
+                                  onClick={() => handleOpenBaixa(pedido)}
                                 >
-                                  <Icon icon="lucide:undo-2" width={16} height={16} />
+                                  <Icon icon="lucide:check" width={15} height={15} />
                                 </IconButton>
                               </Can>
-                            )}
-                            {(pedido.status === StatusPedido.PENDENTE ||
-                              pedido.status === StatusPedido.VALIDADO ||
-                              pedido.status === StatusPedido.PARCIALMENTE_ATENDIDO) && (
-                              <>
-                                <Can permission="pedido_estoque:finalizar">
+                              {pedido.status !== StatusPedido.PARCIALMENTE_ATENDIDO && (
+                                <Can permission="pedido_estoque:cancelar">
                                   <IconButton
                                     type="button"
-                                    aria-label="Finalizar / Baixa"
-                                    title="Finalizar / Baixa"
+                                    aria-label="Cancelar Pedido"
+                                    title="Cancelar Pedido"
                                     variant="ghost"
-                                    size="sm"
-                                    rounded="xl"
-                                    color={{ base: '#059669', _dark: '#34d399' }}
-                                    _hover={{ bg: { base: '#ecfdf5', _dark: 'rgba(6, 78, 59, 0.2)' } }}
-                                    onClick={() => handleOpenBaixa(pedido)}
+                                    size="xs"
+                                    rounded="sm"
+                                    color={swissDanger}
+                                    _hover={{ bg: swissSubtle }}
+                                    onClick={() => handleCancelarPedido(pedido)}
                                   >
-                                    <Icon icon="lucide:check" width={16} height={16} />
+                                    <Icon icon="lucide:x" width={15} height={15} />
                                   </IconButton>
                                 </Can>
-                                {pedido.status !== StatusPedido.PARCIALMENTE_ATENDIDO && (
-                                  <Can permission="pedido_estoque:cancelar">
-                                    <IconButton
-                                      type="button"
-                                      aria-label="Cancelar Pedido"
-                                      title="Cancelar Pedido"
-                                      variant="ghost"
-                                      size="sm"
-                                      rounded="xl"
-                                      color="red.500"
-                                      _hover={{ bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
-                                      onClick={() => handleCancelarPedido(pedido)}
-                                    >
-                                      <Icon icon="lucide:x" width={16} height={16} />
-                                    </IconButton>
-                                  </Can>
-                                )}
-                              </>
-                            )}
-                          </HStack>
-                        </Table.Cell>
-                      </Table.Row>
-                    );
-                  })}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.4)' }}
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={setPaginaAtual}
-              />
-            </Box>
+                              )}
+                            </>
+                          )}
+                        </HStack>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
+
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={setPaginaAtual}
+            />
+          </Box>
+        )}
       </Flex>
 
       {/* MODAIS */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Box, Button, Flex, Heading, HStack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, HStack, Text, chakra } from "@chakra-ui/react";
 import { Icon } from "@iconify/react";
 import { BolsasList } from "@/components/banco-sangue/BolsasList";
 import { PedidosList } from "@/components/banco-sangue/PedidosList";
@@ -14,162 +14,152 @@ export default function BancoSanguePage() {
   const [isHemocomponenteModalOpen, setIsHemocomponenteModalOpen] =
     useState(false);
 
+  const swissBorder = "border.subtle";
+  const swissBorderStrong = "border.strong";
+  const swissSurface = "bg.surface";
+  const swissSubtle = "bg.subtle";
+  const swissFgPrimary = "fg.primary";
+  const swissFgMuted = "fg.muted";
+  const swissAccent = { base: "brand.600", _dark: "brand.400" };
+
   return (
     <ProtectedRoute permission="banco_sangue:pagina">
       <Flex
         direction="column"
         h="calc(100vh - 5.5rem)"
         minH={0}
-        gap={4}
-        color="fg.primary"
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: "var(--font-public-sans), system-ui, sans-serif" }}
       >
-        {/* CARD SUPERIOR: CABEÇALHO + TABS */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          p={{ base: 4, sm: 5 }}
-          shadow="xs"
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: "column", lg: "row" }}
+          justify="space-between"
+          align={{ base: "flex-start", lg: "flex-end" }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: "column", sm: "row" }}
-            align={{ sm: "center" }}
-            justify="space-between"
-            gap={4}
-          >
-            <Flex align={{ base: "flex-start", sm: "center" }} gap={3.5}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: "blue.100", _dark: "rgba(30, 58, 138, 0.3)" }}
-                align="center"
-                justify="center"
-                color={{ base: "blue.600", _dark: "blue.400" }}
-                flexShrink={0}
-              >
-                <Icon
-                  icon="healthicons:blood-bag-24px"
-                  width={24}
-                  height={24}
-                />
-              </Flex>
-              <Box>
-                <Heading
-                  as="h1"
-                  fontSize="xl"
-                  fontWeight="bold"
-                  letterSpacing="tight"
-                  color="fg.primary"
-                >
-                  Banco de Sangue
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Gestão de hemocomponentes, estoque de bolsas e pedidos
-                  transfusionais
-                </Text>
-              </Box>
-            </Flex>
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
+            >
+              HEMOTERAPIA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: "2xl", md: "3xl" }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: "var(--font-libre-bodoni), Georgia, serif" }}
+            >
+              Banco de Sangue
+            </Heading>
+          </Box>
 
+          <HStack gap={2} flexWrap="wrap">
             <Can permission="banco_sangue:hemocomponente:pagina">
               <Button
                 type="button"
-                onClick={() => setIsHemocomponenteModalOpen(true)}
-                variant="outline"
                 size="sm"
+                h="36px"
                 px={3.5}
-                py={2.5}
-                h="auto"
-                rounded="xl"
+                rounded="sm"
+                bg="transparent"
+                color={swissFgPrimary}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 fontSize="xs"
-                fontWeight="semibold"
-                bg={{ base: "slate.50", _dark: "rgba(30, 41, 59, 0.7)" }}
-                color={{ base: "slate.700", _dark: "slate.200" }}
-                borderColor="border.subtle"
-                _hover={{ bg: { base: "slate.100", _dark: "slate.800" } }}
-                alignSelf={{ base: "flex-start", sm: "auto" }}
-                gap={2}
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
+                onClick={() => setIsHemocomponenteModalOpen(true)}
               >
-                <Box color="red.500" display="inline-flex">
-                  <Icon
-                    icon="healthicons:blood-cells"
-                    width={20}
-                    height={20}
-                  />
+                <Box color={{ base: "rose.600", _dark: "rose.400" }} display="inline-flex">
+                  <Icon icon="healthicons:blood-cells" width={16} height={16} />
                 </Box>
                 Configurar Hemocomponentes
               </Button>
             </Can>
-          </Flex>
-
-          <HStack
-            mt={4}
-            pt={3}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            flexWrap="wrap"
-            gap={2}
-          >
-            <Button
-              type="button"
-              onClick={() => setActiveTab("bolsas")}
-              size="sm"
-              px={4}
-              py={2}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={2}
-              variant={activeTab === "bolsas" ? "solid" : "ghost"}
-              colorPalette={activeTab === "bolsas" ? "blue" : "slate"}
-              bg={activeTab === "bolsas" ? "blue.600" : "transparent"}
-              color={activeTab === "bolsas" ? "white" : "fg.secondary"}
-              _hover={
-                activeTab === "bolsas"
-                  ? { bg: "blue.700" }
-                  : {
-                      bg: { base: "slate.100", _dark: "rgba(30, 41, 59, 0.7)" },
-                      color: "fg.primary",
-                    }
-              }
-            >
-              <Icon icon="lucide:droplet" width={16} height={16} />
-              Estoque de Bolsas
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setActiveTab("pedidos")}
-              size="sm"
-              px={4}
-              py={2}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={2}
-              variant={activeTab === "pedidos" ? "solid" : "ghost"}
-              colorPalette={activeTab === "pedidos" ? "blue" : "slate"}
-              bg={activeTab === "pedidos" ? "blue.600" : "transparent"}
-              color={activeTab === "pedidos" ? "white" : "fg.secondary"}
-              _hover={
-                activeTab === "pedidos"
-                  ? { bg: "blue.700" }
-                  : {
-                      bg: { base: "slate.100", _dark: "rgba(30, 41, 59, 0.7)" },
-                      color: "fg.primary",
-                    }
-              }
-            >
-              <Icon icon="lucide:clipboard-list" width={16} height={16} />
-              Pedidos de Sangue
-            </Button>
           </HStack>
-        </Box>
+        </Flex>
 
-        {/* CONTEÚDO */}
+        {/* Navegação de Abas Editorial */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSurface}
+          gap={6}
+          flexShrink={0}
+        >
+          <chakra.button
+            type="button"
+            onClick={() => setActiveTab("bolsas")}
+            py={3}
+            position="relative"
+            display="inline-flex"
+            alignItems="center"
+            gap={2}
+            fontSize="xs"
+            fontWeight="700"
+            letterSpacing="0.06em"
+            textTransform="uppercase"
+            color={activeTab === "bolsas" ? swissAccent : swissFgMuted}
+            bg="transparent"
+            border="none"
+            cursor="pointer"
+            _hover={{ color: activeTab === "bolsas" ? swissAccent : swissFgPrimary }}
+          >
+            <Icon icon="lucide:droplet" width={14} height={14} />
+            Estoque de Bolsas
+            {activeTab === "bolsas" && (
+              <Box position="absolute" bottom={0} left={0} right={0} h="2.5px" bg={swissAccent} />
+            )}
+          </chakra.button>
+
+          <chakra.button
+            type="button"
+            onClick={() => setActiveTab("pedidos")}
+            py={3}
+            position="relative"
+            display="inline-flex"
+            alignItems="center"
+            gap={2}
+            fontSize="xs"
+            fontWeight="700"
+            letterSpacing="0.06em"
+            textTransform="uppercase"
+            color={activeTab === "pedidos" ? swissAccent : swissFgMuted}
+            bg="transparent"
+            border="none"
+            cursor="pointer"
+            _hover={{ color: activeTab === "pedidos" ? swissAccent : swissFgPrimary }}
+          >
+            <Icon icon="lucide:clipboard-list" width={14} height={14} />
+            Pedidos de Sangue
+            {activeTab === "pedidos" && (
+              <Box position="absolute" bottom={0} left={0} right={0} h="2.5px" bg={swissAccent} />
+            )}
+          </chakra.button>
+        </Flex>
+
+        {/* Conteúdo da Aba */}
         <Flex direction="column" flex={1} minH={0}>
           {activeTab === "bolsas" ? <BolsasList /> : <PedidosList />}
         </Flex>
@@ -178,7 +168,7 @@ export default function BancoSanguePage() {
       <HemocomponenteFormModal
         isOpen={isHemocomponenteModalOpen}
         onClose={() => setIsHemocomponenteModalOpen(false)}
-        onSuccess={() => {}} // Pode adicionar refresh de dados aqui se necessário
+        onSuccess={() => {}}
       />
     </ProtectedRoute>
   );

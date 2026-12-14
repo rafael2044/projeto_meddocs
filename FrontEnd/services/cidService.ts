@@ -3,8 +3,15 @@ import { CID, CIDFormData } from '@/types/assistencial/clinico';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const cidService = {
-  listar: async (skip = 0, limit = 10, descricao?: string): Promise<PaginatedResponse<CID>> => {
-    const response = await api.get('/api/v1/cids/', { params: { skip, limit, descricao: descricao } });
+  listar: async (
+    skip = 0,
+    limit = 10,
+    descricao?: string,
+    ordering?: string,
+  ): Promise<PaginatedResponse<CID>> => {
+    const response = await api.get('/api/v1/cids/', {
+      params: { skip, limit, descricao, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { monitorizacaoService } from '@/services/monitorizacaoService';
 import { Monitorizacao } from '@/types/internacao/monitorizacao';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useMonitorizacoes() {
   const [monitorizacoes, setMonitorizacoes] = useState<Monitorizacao[]>([]);
@@ -26,17 +27,25 @@ export function useMonitorizacoes() {
   const [filtroAtivo, setFiltroAtivo] = useState<string>('true');
   const limit = 10;
 
-  useEffect(() => {
-    carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarMonitorizacoes(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarMonitorizacoes(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const valorFiltro = ativo || filtroAtivo;
       const ativoBool = valorFiltro === 'all' ? undefined : valorFiltro === 'true';
-      const resposta = await monitorizacaoService.listar(skip, limit, termo || undefined, ativoBool);
+      const resposta = await monitorizacaoService.listar(skip, limit, termo || undefined, ativoBool, ordenacao);
       setMonitorizacoes(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -117,6 +126,8 @@ export function useMonitorizacoes() {
     totalRegistros,
     buscaInput, setBuscaInput,
     filtroAtivo, setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,

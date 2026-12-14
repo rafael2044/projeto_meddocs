@@ -9,10 +9,11 @@ export const fichaExameService = {
     profissional_id?: number,
     status?: StatusFichaExame,
     tipo_exame_id?: number,
-    num_ficha?: number
+    num_ficha?: number,
+    ordering?: string
   ): Promise<{ dados: FichaExame[]; total: number; total_paginas: number }> => {
     const response = await api.get('/api/v1/fichas-exames/', {
-      params: { skip, limit, paciente_id, profissional_id, status, tipo_exame_id, num_ficha }
+      params: { skip, limit, paciente_id, profissional_id, status, tipo_exame_id, num_ficha, ordering: ordering || undefined }
     });
     return response.data;
   },

@@ -3,9 +3,9 @@ import { Inalador, InaladorCreate, InaladorUpdate } from '@/types/internacao/ina
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const inaladorService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<Inalador>> => {
+  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<Inalador>> => {
     const response = await api.get('/api/v1/inaladores/', {
-      params: { skip, limit, nome, ativo }
+      params: { skip, limit, nome, ativo, ordering }
     });
     return response.data;
   },

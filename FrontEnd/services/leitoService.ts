@@ -12,7 +12,7 @@ export const leitoService = {
     numero?: string,
     tipo?: string | number,
     status?: string | number,
-    opcoes?: { quartoId?: number; signal?: AbortSignal }
+    opcoes?: { quartoId?: number; signal?: AbortSignal; ordering?: string }
   ): Promise<PaginatedResponse<Leito>> => {
     const response = await api.get(rota, {
       params: {
@@ -21,6 +21,7 @@ export const leitoService = {
         setor_id,
         numero,
         quarto_id: opcoes?.quartoId,
+        ordering: opcoes?.ordering,
         ...(typeof tipo === 'number' ? { tipo_id: tipo } : { tipo }),
         ...(typeof status === 'number' ? { status_id: status } : { status }),
       },

@@ -1,7 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   chakra,
@@ -10,10 +10,11 @@ import {
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
+  SimpleGrid,
   Table,
   Text,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -24,7 +25,16 @@ import { InfoModal } from '@/components/InfoModal';
 import { ViaAdministracaoFormModal } from '@/components/via-administracao/ViaAdministracaoFormModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useViasAdministracao } from './useViasAdministracao';
+
+const statusCollection = createListCollection({
+  items: [
+    { value: 'true', label: 'Status: Ativos' },
+    { value: 'false', label: 'Status: Inativos' },
+    { value: 'all', label: 'Status: Todos' },
+  ],
+});
 
 export default function ViasAdministracaoPage() {
   const {
@@ -49,6 +59,8 @@ export default function ViasAdministracaoPage() {
     setBuscaInput,
     filtroAtivo,
     setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,
@@ -61,305 +73,329 @@ export default function ViasAdministracaoPage() {
     carregarViasAdministracao('', 1, filtroAtivo);
   };
 
+  const metricas = useMemo(() => {
+    const ativas = viasAdministracao.filter((v) => v.ativo).length;
+    const inativas = viasAdministracao.length - ativas;
+    return { ativas, inativas };
+  }, [viasAdministracao]);
+
+  const kpis = [
+    { label: '01 / TOTAL', valor: totalRegistros, nota: 'Vias cadastradas' },
+    { label: '02 / ATIVAS', valor: metricas.ativas, nota: 'Nesta página' },
+    { label: '03 / INATIVAS', valor: metricas.inativas, nota: 'Nesta página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permission="via_administracao:pagina">
       <Flex
         direction="column"
         h="calc(100vh - 5.5rem)"
         minH={0}
-        gap={4}
-        color="fg.primary"
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          align={{ base: 'stretch', lg: 'center' }}
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:route" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5} align="center" flexWrap="wrap">
-                <Heading
-                  as="h1"
-                  fontSize="xl"
-                  fontWeight="bold"
-                  letterSpacing="-0.02em"
-                  color="fg.primary"
-                >
-                  Vias de Administração
-                </Heading>
-                <Badge
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette="brand"
-                  textTransform="none"
-                >
-                  {totalRegistros} {totalRegistros === 1 ? 'Via' : 'Vias'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted">
-                Catálogo de vias de administração de medicamentos (oral, intravenosa, intramuscular, tópica)
+              CATÁLOGO FARMACÊUTICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Vias de Administração
+            </Heading>
+          </Box>
+
+          <Can permission="via_administracao:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setViaAdministracaoEditando(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Nova Via de Administração
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </Box>
-          </HStack>
+          ))}
+        </SimpleGrid>
 
-          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
-            <Can permission="via_administracao:criar">
-              <Button
-                type="button"
-                onClick={() => {
-                  setViaAdministracaoEditando(null);
-                  setIsModalOpen(true);
-                }}
-                size="sm"
-                colorPalette="brand"
-                bg="brand.600"
-                _hover={{ bg: 'brand.700' }}
-                color="white"
-                px={4}
-                h="38px"
-                rounded="xl"
-                fontWeight="semibold"
-                fontSize="xs"
-                shadow="xs"
-                cursor="pointer"
+        {/* Barra de Busca Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
+            <Box position="relative" flex={1}>
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
               >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Nova Via de Administração
-              </Button>
-            </Can>
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                placeholder="Filtrar por nome da via de administração..."
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {buscaInput && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar busca"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparBusca}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5} flexWrap="wrap">
+            <Select.Root
+              collection={statusCollection}
+              value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
+              onValueChange={(details) => {
+                setFiltroAtivo(details.value[0] ?? '');
+                setPaginaAtual(1);
+              }}
+              size="sm"
+              w="160px"
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  h="34px"
+                  fontSize="xs"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                >
+                  <Select.ValueText placeholder="Selecione..." truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                    maxH="260px"
+                    overflowY="auto"
+                  >
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="xs"
+                        px={2.5}
+                        py={1.5}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                          color: { base: 'brand.700', _dark: 'brand.200' },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {viasAdministracao.length} exibidos
+            </Text>
+
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarViasAdministracao(buscaInput, paginaAtual, filtroAtivo)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
           </HStack>
         </Flex>
 
-        {/* Toolbar de Busca e Filtros */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
-          flexShrink={0}
-        >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            gap={3}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-          >
-            <chakra.form
-              onSubmit={handleBusca}
-              position="relative"
-              flex="1"
-              maxW="xl"
-              display="flex"
-              alignItems="center"
-              gap={2}
-            >
-              <Box position="relative" flex="1">
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Buscar por nome da via de administração..."
-                  value={buscaInput}
-                  onChange={(e) => setBuscaInput(e.target.value)}
-                  pl={10}
-                  pr={9}
-                  py={2}
-                  h="auto"
-                  fontSize="sm"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    borderColor: 'brand.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
-                />
-                {buscaInput && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar busca"
-                    title="Limpar busca"
-                    variant="ghost"
-                    size="xs"
-                    onClick={limparBusca}
-                    position="absolute"
-                    right={2}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="fg.muted"
-                    _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-                    rounded="lg"
-                  >
-                    <Icon icon="lucide:x" width={14} height={14} />
-                  </IconButton>
-                )}
-              </Box>
-              <Button
-                type="submit"
-                px={3.5}
-                py={2}
-                h="auto"
-                bg={{ base: '#0f172a', _dark: '#1e293b' }}
-                _hover={{ bg: { base: '#1e293b', _dark: '#334155' } }}
-                color="white"
-                fontSize="xs"
-                fontWeight="semibold"
-                rounded="xl"
-                flexShrink={0}
-                borderWidth="1px"
-                borderColor={{ base: 'transparent', _dark: 'border.subtle' }}
-              >
-                <HStack gap={1.5}>
-                  <Icon icon="lucide:search" width={14} height={14} />
-                  <Text display={{ base: 'none', sm: 'inline' }}>Buscar</Text>
-                </HStack>
-              </Button>
-            </chakra.form>
-
-            <HStack gap={2} alignSelf={{ base: 'flex-end', sm: 'auto' }}>
-              <Box position="relative" display="flex" alignItems="center">
-                <Box
-                  position="absolute"
-                  left={3}
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:filter" width={14} height={14} />
-                </Box>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: "true", label: "Status: Ativos" }, { value: "false", label: "Status: Inativos" }, { value: "all", label: "Status: Todos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
-                      setFiltroAtivo((details.value[0] ?? ''));
-                      setPaginaAtual(1);
-                    }} size="sm" w="auto" minW="160px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={8} fontSize="xs" fontWeight="semibold" bg="bg.subtle" borderColor="border.subtle" rounded="xl" color="fg.primary" cursor="pointer">
-                          <Select.ValueText placeholder='Selecione...' truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
-              </Box>
-
-              <IconButton
-                type="button"
-                aria-label="Atualizar lista"
-                title="Atualizar lista"
-                variant="outline"
-                size="sm"
-                onClick={() => carregarViasAdministracao(buscaInput, paginaAtual, filtroAtivo)}
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                color={loading ? 'brand.600' : 'fg.muted'}
-                _hover={{
-                  color: { base: 'brand.600', _dark: 'brand.400' },
-                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
-                }}
-              >
-                <Box
-                  display="inline-flex"
-                  animation={loading ? 'spin 1s linear infinite' : undefined}
-                >
-                  <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                </Box>
-              </IconButton>
-            </HStack>
-          </Flex>
-        </Box>
-
-        {/* Alerta de Erro */}
-        {erro && (
-          <Flex
-            p={3.5}
-            bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-            color={{ base: 'red.600', _dark: 'red.400' }}
-            rounded="xl"
-            borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-            align="center"
-            gap={2.5}
-            fontSize="sm"
-            fontWeight="medium"
-            flexShrink={0}
-          >
-            <Box flexShrink={0}>
-              <Icon icon="lucide:alert-circle" width={16} height={16} />
-            </Box>
-            <Text>{erro}</Text>
-          </Flex>
-        )}
-
-        {/* Tabela Principal */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflow="auto">
-            {loading ? (
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
               <TableSkeleton rows={8} cols={3} />
-            ) : viasAdministracao.length === 0 ? (
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarViasAdministracao(buscaInput, paginaAtual, filtroAtivo)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : viasAdministracao.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
               <EmptyState
                 title="Nenhuma via de administração encontrada"
                 description={
@@ -367,257 +403,209 @@ export default function ViasAdministracaoPage() {
                     ? `Não encontramos resultados para "${buscaInput}". Tente outro termo.`
                     : 'Ainda não há vias de administração cadastradas para os filtros selecionados.'
                 }
-                icon="lucide:route"
+                icon={<Icon icon="lucide:route" width={26} height={26} />}
               />
-            ) : (
-              <Table.Root size="sm" variant="line" w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
-                >
-                  <Table.Row borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome da Via de Administração
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w="32">
-                      Status
-                    </Table.ColumnHeader>
-                    <Can permissions={['via_administracao:atualizar', 'via_administracao:excluir']} matchAll={false}>
-                      <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="36">
-                        Ações
-                      </Table.ColumnHeader>
-                    </Can>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body fontSize="sm">
-                  {viasAdministracao.map((via) => (
-                    <Table.Row
-                      key={via.id}
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background-color 0.15s"
-                      opacity={!via.ativo ? 0.6 : 1}
-                      bg={!via.ativo ? 'bg.subtle' : undefined}
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader
+                    label="NOME DA VIA DE ADMINISTRAÇÃO"
+                    field="nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Can permissions={['via_administracao:atualizar', 'via_administracao:excluir']} matchAll={false}>
+                    <Table.ColumnHeader
+                      px={4}
+                      py={3}
+                      fontSize="xs"
+                      fontWeight="700"
+                      color={swissFgMuted}
+                      textAlign="right"
                     >
-                      <Table.Cell px={5} py={3.5}>
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:route" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" color="fg.primary">
-                            {via.nome}
-                          </Text>
+                      AÇÕES
+                    </Table.ColumnHeader>
+                  </Can>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {viasAdministracao.map((via) => (
+                  <Table.Row
+                    key={via.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!via.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={via.ativo ? '#10B981' : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                          {via.nome}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="xs"
+                        fontFamily="mono"
+                        fontWeight="600"
+                        color={via.ativo ? { base: 'emerald.700', _dark: 'emerald.400' } : swissFgMuted}
+                      >
+                        {via.ativo ? 'Ativo' : 'Inativo'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Can permissions={['via_administracao:atualizar', 'via_administracao:excluir']} matchAll={false}>
+                      <Table.Cell px={4} py={3.5} textAlign="right">
+                        <HStack justify="flex-end" gap={3}>
+                          <Can permission="via_administracao:atualizar">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="600"
+                              color={swissFgPrimary}
+                              textDecoration="underline"
+                              textUnderlineOffset="3px"
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              onClick={() => {
+                                setViaAdministracaoEditando(via);
+                                setIsModalOpen(true);
+                              }}
+                            >
+                              Editar
+                            </chakra.button>
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissFgMuted}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ color: swissFgPrimary }}
+                              onClick={() => setViaAdministracaoParaAlternarStatus(via)}
+                            >
+                              {via.ativo ? 'Desativar' : 'Ativar'}
+                            </chakra.button>
+                          </Can>
+                          <Can permission="via_administracao:excluir">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissDanger}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                              onClick={() => setViaAdministracaoParaExcluir(via)}
+                            >
+                              Excluir
+                            </chakra.button>
+                          </Can>
                         </HStack>
                       </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1}
-                          rounded="full"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          bg={
-                            via.ativo
-                              ? { base: 'green.50', _dark: 'rgba(6, 78, 59, 0.4)' }
-                              : { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.4)' }
-                          }
-                          color={
-                            via.ativo
-                              ? { base: 'green.700', _dark: 'green.400' }
-                              : { base: 'red.700', _dark: 'red.400' }
-                          }
-                          borderWidth="1px"
-                          borderColor={
-                            via.ativo
-                              ? { base: 'green.200', _dark: 'rgba(6, 95, 70, 0.5)' }
-                              : { base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }
-                          }
-                          textTransform="none"
-                        >
-                          <Box w={1.5} h={1.5} rounded="full" bg={via.ativo ? 'green.500' : 'red.500'} />
-                          {via.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Can permissions={['via_administracao:atualizar', 'via_administracao:excluir']} matchAll={false}>
-                        <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                          <HStack
-                            display="inline-flex"
-                            justify="flex-end"
-                            gap={1}
-                            bg="bg.subtle"
-                            p={1}
-                            rounded="xl"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                          >
-                            <Can permission="via_administracao:atualizar">
-                              <IconButton
-                                type="button"
-                                aria-label="Editar Via de Administração"
-                                title="Editar Via de Administração"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => {
-                                  setViaAdministracaoEditando(via);
-                                  setIsModalOpen(true);
-                                }}
-                                color="fg.muted"
-                                _hover={{
-                                  color: { base: 'brand.600', _dark: 'brand.400' },
-                                  bg: 'bg.surface',
-                                }}
-                                rounded="lg"
-                              >
-                                <Icon icon="lucide:pencil" width={16} height={16} />
-                              </IconButton>
-                              <IconButton
-                                type="button"
-                                aria-label={via.ativo ? 'Desativar' : 'Ativar'}
-                                title={via.ativo ? 'Desativar' : 'Ativar'}
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => setViaAdministracaoParaAlternarStatus(via)}
-                                color="fg.muted"
-                                _hover={{
-                                  color: via.ativo
-                                    ? { base: 'orange.600', _dark: 'orange.400' }
-                                    : { base: 'green.600', _dark: 'green.400' },
-                                  bg: 'bg.surface',
-                                }}
-                                rounded="lg"
-                              >
-                                <Icon
-                                  icon={via.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'}
-                                  width={16}
-                                  height={16}
-                                />
-                              </IconButton>
-                            </Can>
-                            <Can permission="via_administracao:excluir">
-                              <IconButton
-                                type="button"
-                                aria-label="Excluir Via de Administração"
-                                title="Excluir Via de Administração"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => setViaAdministracaoParaExcluir(via)}
-                                color="fg.muted"
-                                _hover={{
-                                  color: { base: 'red.600', _dark: 'red.400' },
-                                  bg: 'bg.surface',
-                                }}
-                                rounded="lg"
-                              >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                          </HStack>
-                        </Table.Cell>
-                      </Can>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loading && !erro && viasAdministracao.length > 0 && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
-            </Box>
+                    </Can>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
 
-        {/* Modais */}
-        <ViaAdministracaoFormModal
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setViaAdministracaoEditando(null);
-          }}
-          paraEditar={viaAdministracaoEditando}
-          onSuccess={() => {
-            carregarViasAdministracao(buscaInput, paginaAtual, filtroAtivo);
-            setIsModalOpen(false);
-            setViaAdministracaoEditando(null);
-          }}
-          simpleMode
-        />
-
-        <ConfirmDeleteModal
-          isOpen={!!viaAdministracaoParaExcluir}
-          title="Excluir Via de Administração?"
-          itemName={viaAdministracaoParaExcluir ? viaAdministracaoParaExcluir.nome : ''}
-          isLoading={isExcluindo}
-          onClose={() => setViaAdministracaoParaExcluir(null)}
-          onConfirm={confirmarExclusao}
-        />
-
-        <InfoModal
-          isOpen={!!viaAdministracaoParaAlternarStatus}
-          onClose={() => setViaAdministracaoParaAlternarStatus(null)}
-          title={
-            viaAdministracaoParaAlternarStatus?.ativo
-              ? 'Desativar Via de Administração?'
-              : 'Reativar Via de Administração?'
-          }
-          icon={
-            viaAdministracaoParaAlternarStatus?.ativo ? (
-              <Box color="red.500">
-                <Icon icon="lucide:alert-circle" width={48} height={48} />
-              </Box>
-            ) : (
-              <Box color="green.500">
-                <Icon icon="lucide:refresh-cw" width={48} height={48} />
-              </Box>
-            )
-          }
-          confirmText={viaAdministracaoParaAlternarStatus?.ativo ? 'Sim, desativar' : 'Sim, ativar'}
-          cancelText="Voltar"
-          confirmButtonColor={viaAdministracaoParaAlternarStatus?.ativo ? 'red' : 'emerald'}
-          onConfirm={alternarStatus}
-          isLoading={isAlterandoStatus}
-        >
-          <Text color="fg.secondary">
-            Tem certeza que deseja {viaAdministracaoParaAlternarStatus?.ativo ? 'desativar' : 'ativar'} a via de
-            administração{' '}
-            <Text as="strong" color="fg.primary" textTransform="uppercase">
-              {viaAdministracaoParaAlternarStatus?.nome}
-            </Text>
-            ?
-          </Text>
-        </InfoModal>
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && viasAdministracao.length > 0 && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
+        )}
       </Flex>
+
+      {/* Modais */}
+      <ViaAdministracaoFormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setViaAdministracaoEditando(null);
+        }}
+        paraEditar={viaAdministracaoEditando}
+        onSuccess={() => {
+          carregarViasAdministracao(buscaInput, paginaAtual, filtroAtivo);
+          setIsModalOpen(false);
+          setViaAdministracaoEditando(null);
+        }}
+        simpleMode
+      />
+
+      <ConfirmDeleteModal
+        isOpen={!!viaAdministracaoParaExcluir}
+        title="Excluir Via de Administração?"
+        itemName={viaAdministracaoParaExcluir ? viaAdministracaoParaExcluir.nome : ''}
+        isLoading={isExcluindo}
+        onClose={() => setViaAdministracaoParaExcluir(null)}
+        onConfirm={confirmarExclusao}
+      />
+
+      <InfoModal
+        isOpen={!!viaAdministracaoParaAlternarStatus}
+        onClose={() => setViaAdministracaoParaAlternarStatus(null)}
+        title={
+          viaAdministracaoParaAlternarStatus?.ativo
+            ? 'Desativar Via de Administração?'
+            : 'Reativar Via de Administração?'
+        }
+        icon={
+          viaAdministracaoParaAlternarStatus?.ativo ? (
+            <Box color="red.500">
+              <Icon icon="lucide:alert-circle" width={48} height={48} />
+            </Box>
+          ) : (
+            <Box color="green.500">
+              <Icon icon="lucide:refresh-cw" width={48} height={48} />
+            </Box>
+          )
+        }
+        confirmText={viaAdministracaoParaAlternarStatus?.ativo ? 'Sim, desativar' : 'Sim, ativar'}
+        cancelText="Voltar"
+        confirmButtonColor={viaAdministracaoParaAlternarStatus?.ativo ? 'red' : 'emerald'}
+        onConfirm={alternarStatus}
+        isLoading={isAlterandoStatus}
+      >
+        <Text color="fg.secondary">
+          Tem certeza que deseja {viaAdministracaoParaAlternarStatus?.ativo ? 'desativar' : 'ativar'} a via de
+          administração{' '}
+          <Text as="strong" color="fg.primary" textTransform="uppercase">
+            {viaAdministracaoParaAlternarStatus?.nome}
+          </Text>
+          ?
+        </Text>
+      </InfoModal>
     </ProtectedRoute>
   );
 }

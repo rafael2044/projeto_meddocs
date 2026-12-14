@@ -27,6 +27,7 @@ import toast from 'react-hot-toast';
 import { Can } from '@/components/Can';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 import { contaPagarService } from '@/services/contaPagarService';
 import { profissionalService } from '@/services/profissionalService';
 import { ApuracaoContrato, AuxiliaresFinanceiros, ContratoProfissional } from '@/types/financeiro/contaPagar';
@@ -61,7 +62,8 @@ export default function ContratosProfissionaisPage() {
   const [historico, setHistorico] = useState<ContratoProfissional | null>(null);
   const [busca, setBusca] = useState('');
   const [status, setStatus] = useState('');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const { ordering, toggleSort } = useTableSort();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,6 +93,33 @@ export default function ContratosProfissionaisPage() {
     );
   }, [contratos, busca, status]);
 
+  const contratosOrdenados = useMemo(
+    () => sortClientRows(contratosFiltrados, ordering),
+    [contratosFiltrados, ordering],
+  );
+
+  const metricas = useMemo(() => {
+    const ativosLista = contratos.filter((c) => c.ativo);
+    const ativos = ativosLista.length;
+    const inativos = contratos.length - ativos;
+    const valorMedio = ativos
+      ? ativosLista.reduce((acc, c) => acc + Number(c.valor_por_consulta || 0), 0) / ativos
+      : 0;
+    return { ativos, inativos, valorMedio };
+  }, [contratos]);
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todos os status' },
+          { value: 'true', label: 'Ativos' },
+          { value: 'false', label: 'Inativos' },
+        ],
+      }),
+    [],
+  );
+
   async function toggle(contrato: ContratoProfissional) {
     try {
       await contaPagarService.updateProfessionalContract(contrato.id, { ativo: !contrato.ativo });
@@ -101,456 +130,585 @@ export default function ContratosProfissionaisPage() {
     }
   }
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
+  const kpis: {
+    id: string;
+    label: string;
+    valor: string;
+    nota: string;
+    statusTarget?: string;
+    valueColor?: string | { base: string; _dark: string };
+  }[] = [
+    {
+      id: 'todos',
+      label: '01 / TOTAL',
+      valor: String(contratos.length).padStart(2, '0'),
+      nota: 'Contratos cadastrados',
+      statusTarget: '',
+    },
+    {
+      id: 'ativos',
+      label: '02 / ATIVOS',
+      valor: String(metricas.ativos).padStart(2, '0'),
+      nota: 'Vigentes para apuração',
+      statusTarget: 'true',
+      valueColor: { base: 'emerald.700', _dark: 'emerald.400' },
+    },
+    {
+      id: 'inativos',
+      label: '03 / INATIVOS',
+      valor: String(metricas.inativos).padStart(2, '0'),
+      nota: 'Pausados ou encerrados',
+      statusTarget: 'false',
+    },
+    {
+      id: 'medio',
+      label: '04 / VALOR MÉDIO',
+      valor: money(metricas.valorMedio),
+      nota: 'Média por consulta ativa',
+    },
+  ];
+
+  const temFiltros = Boolean(busca || status);
+
   return (
     <ProtectedRoute permission="conta_pagar:pagina">
-      <Flex h="calc(100vh - 5.5rem)" minH={0} direction="column" gap={4} color="fg.primary">
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          as="header"
-          flexShrink={0}
-          direction={{ base: 'column', sm: 'row' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          align={{ base: 'stretch', sm: 'center' }}
-          gap={3}
-        >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:hand-coins" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                Contratos Profissionais
-              </Heading>
-              <Text mt={0.5} fontSize="xs" color="fg.muted">
-                Honorários médicos por consulta finalizada
-              </Text>
-            </Box>
-          </Flex>
-
-          <Can permission="conta_pagar:criar">
-            <Button
-              type="button"
-              size="sm"
-              colorPalette="brand"
-              bg="brand.600"
-              color="white"
-              h="38px"
-              px={4}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="xs"
-              cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
-              onClick={() => setNovo(true)}
-            >
-              <Icon icon="lucide:plus" width={15} height={15} />
-              Novo Contrato
-            </Button>
-          </Can>
-        </Flex>
-
-        <Box
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
-          rounded="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          px={4}
-          py={3}
-          shadow="xs"
         >
           <Box>
-            <Box display={{ base: 'block', md: 'none' }}>
-              <chakra.button
-                type="button"
-                onClick={() => setShowMobileFilters((value) => !value)}
-                display="flex"
-                w="full"
-                alignItems="center"
-                justifyContent="space-between"
-                rounded="xl"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                px={4}
-                py={2.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                shadow="xs"
-                cursor="pointer"
-              >
-                <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                  <Icon icon="lucide:filter" width={16} height={16} />
-                  <Text as="span">Filtros e busca</Text>
-                </HStack>
-                <Box
-                  as="span"
-                  display="inline-flex"
-                  transition="transform 0.15s"
-                  transform={showMobileFilters ? 'rotate(180deg)' : undefined}
-                >
-                  <Icon icon="lucide:chevron-down" width={16} height={16} />
-                </Box>
-              </chakra.button>
-            </Box>
-
-            <Grid
-              display={{ base: showMobileFilters ? 'grid' : 'none', md: 'grid' }}
-              mt={{ base: showMobileFilters ? 3 : 0, md: 0 }}
-              templateColumns={{ base: '1fr', md: 'minmax(260px, 2fr) minmax(180px, 1fr) auto' }}
-              alignItems="end"
-              gap={3}
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <chakra.label display="block">
-                <Text as="span" mb={1.5} display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Buscar
-                </Text>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left={3.5}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="fg.muted"
-                    pointerEvents="none"
-                    zIndex={1}
-                  >
-                    <Icon icon="lucide:search" width={16} height={16} />
-                  </Box>
-                  <Input
-                    value={busca}
-                    onChange={(e) => setBusca(e.target.value)}
-                    placeholder="Profissional, CPF ou categoria"
-                    w="full"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    py={2.5}
-                    pl={10}
-                    pr={4}
-                    fontSize="sm"
-                    fontWeight="medium"
-                    _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
-                  />
-                </Box>
-              </chakra.label>
+              GESTÃO FINANCEIRA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Contratos Profissionais
+            </Heading>
+          </Box>
 
-              <chakra.label display="block">
-                <Text as="span" mb={1.5} display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Status
-                </Text>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos os status" }, { value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={[String((status) ?? '')]} onValueChange={(details) => setStatus((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" fontWeight="medium" cursor="pointer">
-                          <Select.ValueText placeholder="Todos os status" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
-              </chakra.label>
-
+          <HStack gap={2} flexWrap="wrap">
+            <Can permission="conta_pagar:criar">
               <Button
                 type="button"
-                variant="outline"
+                size="sm"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => setNovo(true)}
+              >
+                <Icon icon="lucide:plus" width={14} height={14} />
+                Novo Contrato
+              </Button>
+            </Can>
+          </HStack>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 2, md: 4 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => {
+            const interactive = m.statusTarget !== undefined;
+            const active = interactive && status === m.statusTarget;
+            return (
+              <chakra.button
+                key={m.id}
+                type="button"
+                disabled={!interactive}
+                onClick={() => {
+                  if (m.statusTarget !== undefined) setStatus(m.statusTarget);
+                }}
+                textAlign="left"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
+                cursor={interactive ? 'pointer' : 'default'}
+                transition="background-color 0.15s ease"
+                _hover={interactive ? { bg: active ? swissActiveBg : swissHover } : undefined}
+              >
+                {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize={{ base: 'lg', md: 'xl' }}
+                  fontWeight="700"
+                  color={m.valueColor ?? swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                  truncate
+                >
+                  {m.valor}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted} truncate>
+                  {m.nota}
+                </Text>
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
+
+        {/* Barra de Busca e Filtros Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          direction={{ base: 'column', md: 'row' }}
+          align={{ base: 'stretch', md: 'center' }}
+          justify="space-between"
+          gap={2.5}
+          flexShrink={0}
+        >
+          <Grid
+            flex={1}
+            maxW={{ md: '620px' }}
+            gap={2}
+            templateColumns={{ base: '1fr', sm: 'minmax(200px, 2fr) minmax(150px, 1fr)' }}
+            alignItems="center"
+          >
+            <Box position="relative">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Filtrar por profissional, CPF ou categoria..."
+                h="34px"
+                pl={9}
+                pr={busca ? 7 : 3}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {busca && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar busca"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={() => setBusca('')}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+
+            <Select.Root
+              collection={statusCollection}
+              value={[String(status ?? '')]}
+              onValueChange={(details) => setStatus(details.value[0] ?? '')}
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger h="34px" minH="34px" rounded="sm" borderColor={swissBorder} bg={swissSurface} fontSize="xs" color={swissFgPrimary} cursor="pointer">
+                  <Select.ValueText placeholder="Todos os status" truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="md" p={1} minW="var(--reference-width)" maxW="min(360px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                    {statusCollection.items.map((item) => (
+                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: swissActiveBg, color: swissAccent }}>
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+          </Grid>
+
+          <HStack gap={2} justify="flex-end" flexShrink={0}>
+            {temFiltros && (
+              <Button
+                type="button"
+                size="xs"
+                h="34px"
+                px={3}
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                fontSize="xs"
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                 onClick={() => {
                   setBusca('');
                   setStatus('');
                 }}
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.subtle"
-                px={4}
-                py={2.5}
-                h="auto"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                gap={1.5}
-                _hover={{ bg: 'bg.muted' }}
               >
-                <Icon icon="lucide:rotate-ccw" width={14} height={14} />
+                <Icon icon="lucide:rotate-ccw" width={13} height={13} />
                 Limpar
               </Button>
-            </Grid>
-          </Box>
-        </Box>
+            )}
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted} whiteSpace="nowrap">
+              {contratosOrdenados.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => void load()}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
+          </HStack>
+        </Flex>
 
-        <Flex
-          flex="1"
-          minH={0}
-          direction="column"
-          overflow="hidden"
-          rounded="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.surface"
-          shadow="xs"
-        >
-          <Box as="main" w="full" flex="1" overflow="auto">
-            {loading ? (
+        {/* Tabela Editorial */}
+        <Box as="main" flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
               <TableSkeleton rows={10} cols={8} />
-            ) : erro ? (
-              <Flex
-                role="alert"
-                m={5}
-                align="center"
-                gap={2}
-                rounded="xl"
-                borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                bg={{ base: 'red.50', _dark: 'red.950' }}
-                p={4}
-                fontSize="sm"
-                fontWeight="semibold"
-                color={{ base: 'red.600', _dark: 'red.400' }}
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => void load()}
               >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:circle-alert" width={16} height={16} />
-                </Box>
-                <Text as="span">{erro}</Text>
-              </Flex>
-            ) : !contratosFiltrados.length ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum contrato encontrado"
-                  description="Tente ajustar os filtros ou cadastre um contrato profissional."
-                  icon={<Icon icon="lucide:hand-coins" width={28} height={28} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" whiteSpace="nowrap">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg="bg.subtle"
-                  borderBottomWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Table.Row bg="transparent">
-                    {['ID', 'Profissional', 'Vigência', 'Valor/consulta', 'Classificação', 'Vencimento', 'Status', 'Ações'].map(
-                      (x) => (
-                        <Table.ColumnHeader
-                          key={x}
-                          px={5}
-                          py={3.5}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.muted"
-                          textTransform="none"
-                        >
-                          {x}
-                        </Table.ColumnHeader>
-                      ),
-                    )}
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {contratosFiltrados.map((c) => (
-                    <Table.Row
-                      key={c.id}
-                      transition="background 0.15s"
-                      _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : !contratosFiltrados.length ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum contrato encontrado"
+                description="Tente ajustar os filtros ou cadastre um contrato profissional."
+                icon={<Icon icon="lucide:hand-coins" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="ID" field="id" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="PROFISSIONAL" field="profissional__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="VIGÊNCIA" field="data_inicio" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="VALOR/CONSULTA" field="valor_por_consulta" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="CLASSIFICAÇÃO" field="categoria__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="VENCIMENTO" field="dia_vencimento" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {contratosOrdenados.map((c) => (
+                  <Table.Row
+                    key={c.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!c.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell
+                      px={4}
+                      py={3.5}
+                      fontSize="xs"
+                      fontWeight="600"
+                      color={swissFgMuted}
+                      fontVariantNumeric="tabular-nums"
+                      style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
                     >
-                      <Table.Cell
-                        px={5}
-                        py={3.5}
+                      #{c.id}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {c.profissional.nome}
+                      </Text>
+                      <Text
+                        fontSize="11px"
+                        color={swissFgMuted}
+                        fontVariantNumeric="tabular-nums"
+                        style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                      >
+                        CPF {c.profissional.cpf}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell
+                      px={4}
+                      py={3.5}
+                      fontSize="xs"
+                      color={swissFgSecondary}
+                      fontVariantNumeric="tabular-nums"
+                      style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                    >
+                      {formatDate(c.data_inicio)} — {c.data_fim ? formatDate(c.data_fim) : 'Indeterminado'}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
                         fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.muted"
+                        fontWeight="700"
+                        color={swissFgPrimary}
                         fontVariantNumeric="tabular-nums"
-                        borderColor="border.subtle"
-                      >
-                        #{c.id}
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                          {c.profissional.nome}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
-                          CPF {c.profissional.cpf}
-                        </Text>
-                      </Table.Cell>
-                      <Table.Cell
-                        px={5}
-                        py={3.5}
-                        fontSize="sm"
-                        color="fg.secondary"
-                        fontVariantNumeric="tabular-nums"
-                        borderColor="border.subtle"
-                      >
-                        {formatDate(c.data_inicio)} — {c.data_fim ? formatDate(c.data_fim) : 'Indeterminado'}
-                      </Table.Cell>
-                      <Table.Cell
-                        px={5}
-                        py={3.5}
-                        fontSize="sm"
-                        fontWeight="semibold"
-                        color="fg.primary"
-                        fontVariantNumeric="tabular-nums"
-                        borderColor="border.subtle"
+                        style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
                       >
                         {money(c.valor_por_consulta)}
-                        {c.incluir_procedimentos && (
-                          <Text mt={0.5} fontSize="xs" fontWeight="semibold" color={{ base: 'violet.600', _dark: 'violet.400' }}>
-                            + procedimentos
-                          </Text>
-                        )}
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Text fontSize="sm" fontWeight="medium" color="fg.primary">
-                          {c.categoria.nome}
+                      </Text>
+                      {c.incluir_procedimentos && (
+                        <Text mt={0.5} fontSize="10px" fontFamily="mono" fontWeight="700" color={swissAccent} letterSpacing="0.06em">
+                          + PROCEDIMENTOS
                         </Text>
-                        <Text fontSize="xs" color="fg.muted">
-                          {c.centro_custo.nome}
-                        </Text>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} fontSize="sm" color="fg.secondary" borderColor="border.subtle">
-                        Dia {c.dia_vencimento}
-                        <Text fontSize="xs" color="fg.muted">
-                          {c.meses_apos_competencia === 0
-                            ? 'Na competência'
-                            : `${c.meses_apos_competencia} mês(es) depois`}
-                        </Text>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <Badge
-                          colorPalette={c.ativo ? 'emerald' : 'slate'}
-                          variant="subtle"
-                          rounded="full"
-                          px={2.5}
-                          py={0.5}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          borderWidth="1px"
-                          borderColor={
-                            c.ativo
-                              ? { base: 'emerald.200', _dark: 'emerald.800' }
-                              : 'border.subtle'
-                          }
+                      )}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        {c.categoria.nome}
+                      </Text>
+                      <Text fontSize="11px" color={swissFgMuted}>
+                        {c.centro_custo.nome}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="xs"
+                        color={swissFgSecondary}
+                        fontVariantNumeric="tabular-nums"
+                        style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                      >
+                        Dia {String(c.dia_vencimento).padStart(2, '0')}
+                      </Text>
+                      <Text fontSize="11px" color={swissFgMuted}>
+                        {c.meses_apos_competencia === 0
+                          ? 'Na competência'
+                          : `${c.meses_apos_competencia} mês(es) depois`}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2}>
+                        <Box w={2} h={2} rounded="full" bg={c.ativo ? '#10B981' : swissDanger} flexShrink={0} />
+                        <Text
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.06em"
+                          color={c.ativo ? { base: 'emerald.700', _dark: 'emerald.400' } : swissDanger}
                         >
-                          {c.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} borderColor="border.subtle">
-                        <HStack gap={1}>
-                          <Can permission="conta_pagar:atualizar">
-                            <IconButton
-                              type="button"
-                              onClick={() => setEditando(c)}
-                              title="Editar contrato"
-                              aria-label="Editar contrato"
-                              variant="ghost"
-                              colorPalette="brand"
-                              size="sm"
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                          <Can permission="conta_pagar:criar">
-                            <IconButton
-                              type="button"
-                              disabled={!c.ativo}
-                              onClick={() => {
-                                setCompetenciaApuracao('');
-                                setApurando(c);
-                              }}
-                              title="Apurar competência"
-                              aria-label="Apurar competência"
-                              variant="ghost"
-                              colorPalette="emerald"
-                              size="sm"
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:calculator" width={16} height={16} />
-                            </IconButton>
-                          </Can>
+                          {c.ativo ? 'ATIVO' : 'INATIVO'}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={1.5}>
+                        <Can permission="conta_pagar:criar">
+                          <Button
+                            type="button"
+                            size="2xs"
+                            h="26px"
+                            px={2.5}
+                            rounded="sm"
+                            disabled={!c.ativo}
+                            bg={{ base: 'emerald.600', _dark: 'emerald.500' }}
+                            color="white"
+                            fontSize="xs"
+                            fontWeight="600"
+                            cursor={c.ativo ? 'pointer' : 'not-allowed'}
+                            _hover={{ bg: { base: 'emerald.700', _dark: 'emerald.400' } }}
+                            onClick={() => {
+                              setCompetenciaApuracao('');
+                              setApurando(c);
+                            }}
+                            title="Apurar competência"
+                          >
+                            <Icon icon="lucide:calculator" width={13} height={13} />
+                            Apurar
+                          </Button>
+                        </Can>
+                        <IconButton
+                          type="button"
+                          onClick={() => setHistorico(c)}
+                          title="Histórico de apurações"
+                          aria-label="Histórico de apurações"
+                          variant="ghost"
+                          size="xs"
+                          rounded="sm"
+                          color={swissFgSecondary}
+                          cursor="pointer"
+                          _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+                        >
+                          <Icon icon="lucide:history" width={15} height={15} />
+                        </IconButton>
+                        <Can permission="conta_pagar:atualizar">
                           <IconButton
                             type="button"
-                            onClick={() => setHistorico(c)}
-                            title="Histórico de apurações"
-                            aria-label="Histórico de apurações"
+                            onClick={() => setEditando(c)}
+                            title="Editar contrato"
+                            aria-label="Editar contrato"
                             variant="ghost"
-                            colorPalette="violet"
-                            size="sm"
-                            rounded="lg"
+                            size="xs"
+                            rounded="sm"
+                            color={swissFgSecondary}
+                            cursor="pointer"
+                            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
                           >
-                            <Icon icon="lucide:history" width={16} height={16} />
+                            <Icon icon="lucide:pencil" width={15} height={15} />
                           </IconButton>
-                          <Can permission="conta_pagar:atualizar">
-                            <IconButton
-                              type="button"
-                              onClick={() => toggle(c)}
-                              title={c.ativo ? 'Desativar contrato' : 'Ativar contrato'}
-                              aria-label={c.ativo ? 'Desativar contrato' : 'Ativar contrato'}
-                              variant="ghost"
-                              colorPalette={c.ativo ? 'amber' : 'emerald'}
-                              size="sm"
-                              rounded="lg"
-                            >
-                              <Icon icon={c.ativo ? 'lucide:pause' : 'lucide:play'} width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loading && !erro && (
-            <Box
-              as="footer"
-              flexShrink={0}
-              mt="auto"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              bg="bg.subtle"
-              px={5}
-              py={3.5}
-              fontSize="xs"
-              fontWeight="medium"
-              color="fg.muted"
-            >
-              {contratosFiltrados.length} de {contratos.length} contrato(s)
-            </Box>
+                        </Can>
+                        <Can permission="conta_pagar:atualizar">
+                          <IconButton
+                            type="button"
+                            onClick={() => toggle(c)}
+                            title={c.ativo ? 'Desativar contrato' : 'Ativar contrato'}
+                            aria-label={c.ativo ? 'Desativar contrato' : 'Ativar contrato'}
+                            variant="ghost"
+                            size="xs"
+                            rounded="sm"
+                            color={c.ativo ? { base: 'amber.700', _dark: 'amber.400' } : { base: 'emerald.700', _dark: 'emerald.400' }}
+                            cursor="pointer"
+                            _hover={{ bg: swissSubtle }}
+                          >
+                            <Icon icon={c.ativo ? 'lucide:pause' : 'lucide:play'} width={15} height={15} />
+                          </IconButton>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
+
+        {/* Rodapé Fixo */}
+        {!loading && !erro && (
+          <Flex
+            as="footer"
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            justify="space-between"
+            align="center"
+            flexShrink={0}
+          >
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {contratosFiltrados.length} de {contratos.length} contrato(s)
+            </Text>
+          </Flex>
+        )}
       </Flex>
 
       <ContratoModal open={novo} onClose={() => setNovo(false)} onSaved={load} />

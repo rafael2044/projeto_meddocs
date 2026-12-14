@@ -27,11 +27,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { notificarPainelAtendimento } from '@/utils/painelChamada';
 import { SeletorSalaEstacao } from '@/components/salas/SeletorSalaEstacao';
 import { CLASSIFICACAO_RISCO_MAP } from '@/components/atendimento/historico-saude/HistoricoSaudeConstantes';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 
 export default function FilaAtendimentoPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [consultorio, setConsultorio] = useState('');
   const [buscaNome, setBuscaNome] = useState('');
+  const { ordering, toggleSort } = useTableSort();
   const { user } = useAuth();
 
   const {
@@ -76,10 +78,11 @@ export default function FilaAtendimentoPage() {
   }, [fila]);
 
   const filaVisivel = useMemo(() => {
-    if (!buscaNome.trim()) return fila;
-    const termo = buscaNome.toLowerCase();
-    return fila.filter((a) => (a.paciente?.nome || '').toLowerCase().includes(termo));
-  }, [fila, buscaNome]);
+    const filtrados = !buscaNome.trim()
+      ? fila
+      : fila.filter((a) => (a.paciente?.nome || '').toLowerCase().includes(buscaNome.toLowerCase()));
+    return sortClientRows(filtrados, ordering);
+  }, [fila, buscaNome, ordering]);
 
   const obterIniciais = (nome?: string) => {
     if (!nome) return 'P';
@@ -460,15 +463,24 @@ export default function FilaAtendimentoPage() {
               <Table.Root size="sm" interactive whiteSpace="nowrap">
                 <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
                   <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Paciente
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Horário / Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Profissional / Especialidade
-                    </Table.ColumnHeader>
+                    <SortableColumnHeader
+                      label="Paciente"
+                      field="paciente__nome"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
+                    <SortableColumnHeader
+                      label="Horário / Status"
+                      field="criado_em"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
+                    <SortableColumnHeader
+                      label="Profissional / Especialidade"
+                      field="profissional__nome"
+                      ordering={ordering}
+                      onSort={toggleSort}
+                    />
                     <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                       Ações
                     </Table.ColumnHeader>

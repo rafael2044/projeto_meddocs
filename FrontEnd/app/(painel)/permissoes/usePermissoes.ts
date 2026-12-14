@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { permissaoService } from '@/services/permissaoService';
 import { Permissao } from '@/types/accounts/auth';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export type FiltroStatusPermissao = 'TODAS' | 'ATIVAS' | 'INATIVAS';
 
@@ -22,14 +23,18 @@ export function usePermissoes() {
   const [buscaInput, setBuscaInput] = useState('');
   const limit = 10;
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   useEffect(() => {
-    carregarPermissoes(buscaInput, paginaAtual, filtroStatus);
-  }, [paginaAtual, filtroStatus]);
+    carregarPermissoes(buscaInput, paginaAtual, filtroStatus, ordering);
+  }, [paginaAtual, filtroStatus, ordering]);
 
   async function carregarPermissoes(
     termo: string,
     pagina: number,
     status: FiltroStatusPermissao = filtroStatus,
+    ordenacao: string | undefined = ordering,
   ) {
     try {
       setLoading(true);
@@ -42,6 +47,7 @@ export function usePermissoes() {
         termo || undefined,
         undefined,
         ativoParam,
+        ordenacao,
       );
 
       setPermissoes(resposta.dados || resposta);
@@ -62,7 +68,7 @@ export function usePermissoes() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarPermissoes(buscaInput, 1, filtroStatus);
+    carregarPermissoes(buscaInput, 1, filtroStatus, ordering);
   };
 
   const alterarFiltroStatus = (novoStatus: FiltroStatusPermissao) => {
@@ -82,7 +88,7 @@ export function usePermissoes() {
           : `Permissão "${permissaoParaAlternar.nome}" desativada globalmente.`,
       );
       setPermissaoParaAlternar(null);
-      carregarPermissoes(buscaInput, paginaAtual, filtroStatus);
+      carregarPermissoes(buscaInput, paginaAtual, filtroStatus, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(
@@ -109,6 +115,8 @@ export function usePermissoes() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarAlternarStatus,
     carregarPermissoes,

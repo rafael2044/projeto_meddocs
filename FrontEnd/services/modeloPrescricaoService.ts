@@ -7,9 +7,10 @@ export const modeloPrescricaoService = {
         skip = 0,
         limit = 100,
         nome?: string,
-        apenasGlobal = false
+        apenasGlobal = false,
+        ordering?: string
     ): Promise<PaginatedResponse<ModeloPrescricaoListItem>> => {
-        const params: any = { skip, limit, apenas_global: apenasGlobal };
+        const params: any = { skip, limit, apenas_global: apenasGlobal, ordering: ordering || undefined };
         if (nome) params.nome = nome;
         const response = await api.get('/api/v1/modelos-prescricao/', { params });
         return response.data;

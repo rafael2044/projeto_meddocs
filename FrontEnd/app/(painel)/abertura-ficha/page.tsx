@@ -26,6 +26,7 @@ import { SenhaSelectionModal } from '@/components/fila-senhas/SenhaSelectionModa
 import { GerarSenhaModal } from '@/components/fila-senhas/GerarSenhaModal';
 import { Can } from '@/components/Can';
 import { CardSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 import toast from 'react-hot-toast';
 
 type FiltroTipo = 'TODOS' | 'CONSULTA' | 'EXAME';
@@ -38,6 +39,7 @@ export default function RecepcaoPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filtroNome, setFiltroNome] = useState('');
   const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>('TODOS');
+  const { ordering, toggleSort } = useTableSort();
   const [isExameModalOpen, setIsExameModalOpen] = useState(false);
 
   const [isSenhaModalOpen, setIsSenhaModalOpen] = useState(false);
@@ -113,14 +115,15 @@ export default function RecepcaoPage() {
   }, [agendamentos]);
 
   const agendamentosFiltrados = useMemo(() => {
-    return agendamentos.filter((a) => {
+    const filtrados = agendamentos.filter((a) => {
       const matchNome = (a.paciente?.nome || '').toLowerCase().includes(filtroNome.toLowerCase());
       const matchTipo =
         filtroTipo === 'TODOS' ||
         (filtroTipo === 'EXAME' ? a.tipo === 'EXAME' : a.tipo !== 'EXAME');
       return matchNome && matchTipo;
     });
-  }, [agendamentos, filtroNome, filtroTipo]);
+    return sortClientRows(filtrados, ordering);
+  }, [agendamentos, filtroNome, filtroTipo, ordering]);
 
   return (
     <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
@@ -563,15 +566,24 @@ export default function RecepcaoPage() {
             <Table.Root size="sm" interactive whiteSpace="nowrap">
               <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={10}>
                 <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Paciente
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Horário
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Profissional / Especialidade
-                  </Table.ColumnHeader>
+                  <SortableColumnHeader
+                    label="Paciente"
+                    field="paciente__nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="Horário"
+                    field="data_hora"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="Profissional / Especialidade"
+                    field="profissional__nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
                   <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
                     Ações
                   </Table.ColumnHeader>

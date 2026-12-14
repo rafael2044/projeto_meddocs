@@ -1,10 +1,11 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { Agendamento } from '@/types/assistencial/agendamento';
 import { Especialidade } from '@/types/accounts/profissional';
 import { especialidadeService } from '@/services/especialidadeService';
 import { agendamentoService } from '@/services/agendamentoService';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useAgendamentos() {
   const [isCheckinOpen, setIsCheckinOpen] = useState(false);
@@ -37,25 +38,28 @@ export function useAgendamentos() {
   const [totalRegistros, setTotalRegistros] = useState(0);
   const limit = 10;
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   // Carregamento de Especialidades
   useEffect(() => {
     especialidadeService.listar().then((res) => setEspecialidades(res.dados)).catch(console.error);
   }, []);
 
-  // Carrega os agendamentos sempre que a página atual mudar
+  // Carrega os agendamentos sempre que a página atual ou ordenação mudar
   useEffect(() => {
-    aplicarFiltros(paginaAtual);
-  }, [paginaAtual]);
+    aplicarFiltros(paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
 
   // Função principal de busca na API
-  async function aplicarFiltros(pagina: number) {
+  async function aplicarFiltros(pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
 
       const resposta = await agendamentoService.listar(
         skip, limit,
-        filtroData, filtroStatus, filtroEspecialidade, filtroCpf
+        filtroData, filtroStatus, filtroEspecialidade, filtroCpf, undefined, ordenacao
       );
 
       setAgendamentos(resposta.dados);
@@ -73,7 +77,7 @@ export function useAgendamentos() {
   const handleSubmitBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    aplicarFiltros(1);
+    aplicarFiltros(1, ordering);
   };
 
   // Ação ao clicar no botão de Limpar Filtros
@@ -84,7 +88,7 @@ export function useAgendamentos() {
     setFiltroCpf('');
     setPaginaAtual(1);
 
-    agendamentoService.listar(0, limit, hoje, '', 0, '').then(res => {
+    agendamentoService.listar(0, limit, hoje, '', 0, '', undefined, ordering).then(res => {
       setAgendamentos(res.dados);
       setTotalPaginas(res.total_paginas);
       setTotalRegistros(res.total);
@@ -128,6 +132,8 @@ export function useAgendamentos() {
     paginaAtual, setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     aplicarFiltros,
     handleSubmitBusca,
     handleEditarAgendamento,

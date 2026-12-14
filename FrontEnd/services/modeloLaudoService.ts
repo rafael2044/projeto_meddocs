@@ -3,8 +3,16 @@ import { ModeloLaudo, ModeloLaudoFormData } from '@/types/assistencial/fichaExam
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const modeloLaudoService = {
-  listar: async (skip = 0, limit = 100, tipo_exame_id?: number, ativo?: boolean): Promise<PaginatedResponse<ModeloLaudo>> => {
-    const response = await api.get('/api/v1/modelos-laudos/', { params: { skip, limit, tipo_exame_id, ativo } });
+  listar: async (
+    skip = 0,
+    limit = 100,
+    tipo_exame_id?: number,
+    ativo?: boolean,
+    ordering?: string,
+  ): Promise<PaginatedResponse<ModeloLaudo>> => {
+    const response = await api.get('/api/v1/modelos-laudos/', {
+      params: { skip, limit, tipo_exame_id, ativo, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

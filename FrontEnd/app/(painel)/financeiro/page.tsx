@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Badge,
@@ -22,6 +22,7 @@ import { Icon } from '@iconify/react';
 import { Can } from '@/components/Can';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { CardSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 import { dashboardService } from '@/services/dashboardService';
 import { DashboardFinanceiro } from '@/types/financeiro/dashboardFinanceiro';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -38,6 +39,12 @@ export default function DashboardFinanceiroPage() {
   const [data, setData] = useState<DashboardFinanceiro | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const { ordering, toggleSort } = useTableSort();
+  const proximasContasOrdenadas = useMemo(
+    () => sortClientRows(data?.proximas_contas ?? [], ordering),
+    [data?.proximas_contas, ordering],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -301,26 +308,16 @@ export default function DashboardFinanceiroPage() {
                   {data.proximas_contas.length ? (
                     <Table.Root size="sm" minW="650px">
                       <Table.Header>
-                        <Table.Row bg="transparent">
-                          {['Conta', 'Categoria', 'Vencimento', 'Saldo', 'Situação'].map((label) => (
-                            <Table.ColumnHeader
-                              key={label}
-                              borderBottomWidth="1px"
-                              borderColor="border.subtle"
-                              px={4}
-                              py={3}
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color="fg.muted"
-                              textTransform="none"
-                            >
-                              {label}
-                            </Table.ColumnHeader>
-                          ))}
+                        <Table.Row bg="transparent" borderBottomWidth="1px" borderColor="border.subtle">
+                          <SortableColumnHeader label="Conta" field="descricao" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Categoria" field="categoria" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Vencimento" field="data_vencimento" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Saldo" field="saldo" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Situação" field="status" ordering={ordering} onSort={toggleSort} />
                         </Table.Row>
                       </Table.Header>
                       <Table.Body>
-                        {data.proximas_contas.map((conta) => (
+                        {proximasContasOrdenadas.map((conta) => (
                           <Table.Row
                             key={conta.id}
                             transition="background 0.15s"

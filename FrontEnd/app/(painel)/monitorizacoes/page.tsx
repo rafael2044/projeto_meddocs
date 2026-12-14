@@ -1,7 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -9,12 +9,12 @@ import {
   HStack,
   IconButton,
   Input,
-  Spinner,
+  Portal,
+  Select,
+  SimpleGrid,
   Table,
   Text,
   chakra,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -24,6 +24,7 @@ import { InfoModal } from '@/components/InfoModal';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useMonitorizacoes } from './useMonitorizacoes';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 
@@ -50,6 +51,8 @@ export default function MonitorizacoesPage() {
     setBuscaInput,
     filtroAtivo,
     setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,
@@ -62,280 +65,353 @@ export default function MonitorizacoesPage() {
     carregarMonitorizacoes('', 1, filtroAtivo);
   };
 
+  const resumoPagina = useMemo(() => {
+    const ativas = monitorizacoes.filter((m) => m.ativo).length;
+    const inativas = monitorizacoes.filter((m) => !m.ativo).length;
+    return { ativas, inativas };
+  }, [monitorizacoes]);
+
+  const kpis = [
+    { label: '01 / TOTAL MONITORIZAÇÕES', valor: totalRegistros, nota: 'Cadastro geral' },
+    { label: '02 / ATIVAS', valor: resumoPagina.ativas, nota: 'Nesta página' },
+    { label: '03 / INATIVAS', valor: resumoPagina.inativas, nota: 'Nesta página' },
+  ];
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: 'true', label: 'Status: Ativos' },
+          { value: 'false', label: 'Status: Inativos' },
+          { value: 'all', label: 'Status: Todos' },
+        ],
+      }),
+    [],
+  );
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permission="monitorizacao:pagina">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-
-        {/* Cabeçalho */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          align={{ base: 'stretch', lg: 'center' }}
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:heart-pulse" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5} align="center" flexWrap="wrap">
-                <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
-                  Monitorizações
-                </Heading>
-                <Badge
-                  rounded="full"
-                  px={2.5}
-                  py={0.5}
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette="brand"
-                  textTransform="none"
-                >
-                  {totalRegistros} {totalRegistros === 1 ? 'Monitorização' : 'Monitorizações'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted">
-                Gerencie os parâmetros e rotinas de monitoramento clínico de pacientes
+              MONITORAMENTO CLÍNICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Monitorizações
+            </Heading>
+          </Box>
+
+          <Can permission="monitorizacao:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setMonitorizacaoEditando(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Nova Monitorização
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </Box>
-          </HStack>
+          ))}
+        </SimpleGrid>
 
-          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
-            <Can permission="monitorizacao:criar">
-              <Button
-                type="button"
-                size="sm"
-                colorPalette="brand"
-                bg="brand.600"
-                _hover={{ bg: 'brand.700' }}
-                color="white"
-                px={4}
-                h="38px"
-                rounded="xl"
-                fontWeight="semibold"
-                fontSize="xs"
-                shadow="xs"
-                cursor="pointer"
-                onClick={() => {
-                  setMonitorizacaoEditando(null);
-                  setIsModalOpen(true);
-                }}
+        {/* Barra de Busca e Filtros Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form
+            onSubmit={handleBusca}
+            display="flex"
+            alignItems="center"
+            gap={2}
+            flex={1}
+            flexWrap="wrap"
+            minW={0}
+          >
+            <Box position="relative" flex={1} minW="200px" maxW="420px">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
               >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Nova Monitorização
-              </Button>
-            </Can>
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                placeholder="Buscar por nome ou descrição da monitorização..."
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {buscaInput && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar busca"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparBusca}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+
+            <Box w={{ base: 'full', sm: '160px' }}>
+              <Select.Root
+                collection={statusCollection}
+                value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
+                onValueChange={(details) => {
+                  setFiltroAtivo(details.value[0] ?? '');
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    aria-label="Filtrar por status"
+                    h="36px"
+                    fontSize="xs"
+                    fontWeight="500"
+                    rounded="sm"
+                    bg={swissSurface}
+                    borderColor={swissBorder}
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                  >
+                    <Select.ValueText placeholder="Status..." truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                    >
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="sm"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{
+                            bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                            color: { base: 'brand.700', _dark: 'brand.200' },
+                          }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </Box>
+
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {monitorizacoes.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
           </HStack>
         </Flex>
 
-        {/* Toolbar de Busca e Filtros */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
-          flexShrink={0}
-        >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            gap={3}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-          >
-            <chakra.form
-              onSubmit={handleBusca}
-              position="relative"
-              flex="1"
-              maxW="xl"
-              display="flex"
-              alignItems="center"
-              gap={2}
-            >
-              <Box position="relative" flex="1">
-                <Flex
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Flex>
-                <Input
-                  type="text"
-                  placeholder="Buscar por nome ou descrição da monitorização..."
-                  value={buscaInput}
-                  onChange={(e) => setBuscaInput(e.target.value)}
-                  w="full"
-                  pl={10}
-                  pr={9}
-                  size="sm"
-                  fontSize="sm"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  color="fg.primary"
-                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                />
-                {buscaInput && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar busca"
-                    title="Limpar busca"
-                    variant="ghost"
-                    size="xs"
-                    position="absolute"
-                    right={2}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    rounded="lg"
-                    color="fg.muted"
-                    onClick={limparBusca}
-                  >
-                    <Icon icon="lucide:x" width={14} height={14} />
-                  </IconButton>
-                )}
-              </Box>
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={4} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
               <Button
-                type="submit"
-                size="sm"
-                px={3.5}
-                variant="subtle" colorPalette="brand" cursor="pointer"
-                fontSize="xs"
-                fontWeight="semibold"
-                rounded="xl"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:search" width={14} height={14} />
-                <Text as="span" display={{ base: 'none', sm: 'inline' }}>Buscar</Text>
-              </Button>
-            </chakra.form>
-
-            <HStack gap={2} alignSelf={{ base: 'flex-end', sm: 'auto' }}>
-              <Box position="relative">
-                <Flex
-                  position="absolute"
-                  left={3}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:filter" width={14} height={14} />
-                </Flex>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: "true", label: "Status: Ativos" }, { value: "false", label: "Status: Inativos" }, { value: "all", label: "Status: Todos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
-                      setFiltroAtivo((details.value[0] ?? ''));
-                      setPaginaAtual(1);
-                    }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger pl={8} pr={8} fontSize="xs" fontWeight="semibold" bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }} borderColor="border.subtle" rounded="xl" color="fg.secondary" cursor="pointer">
-                          <Select.ValueText placeholder='Selecione...' truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
-              </Box>
-
-              <IconButton
                 type="button"
-                aria-label="Atualizar lista"
-                title="Atualizar lista"
-                variant="outline"
-                size="sm"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                color="fg.muted"
-                _hover={{
-                  color: { base: 'brand.600', _dark: 'brand.400' },
-                  borderColor: { base: 'brand.200', _dark: 'brand.800' },
-                }}
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
                 onClick={() => carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo)}
               >
-                {loading ? (
-                  <Spinner size="xs" color="brand.600" />
-                ) : (
-                  <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                )}
-              </IconButton>
-            </HStack>
-          </Flex>
-        </Box>
-
-        {/* Alerta de Erro */}
-        {erro && (
-          <HStack
-            p={3.5}
-            bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.3)' }}
-            color={{ base: 'red.600', _dark: 'red.400' }}
-            rounded="xl"
-            borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-            gap={2.5}
-            fontSize="sm"
-            fontWeight="medium"
-            flexShrink={0}
-          >
-            <Icon icon="lucide:alert-circle" width={16} height={16} />
-            <Text>{erro}</Text>
-          </HStack>
-        )}
-
-        {/* Tabela Principal */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflow="auto">
-            {loading ? (
-              <TableSkeleton rows={8} cols={4} />
-            ) : monitorizacoes.length === 0 ? (
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : monitorizacoes.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
               <EmptyState
                 title="Nenhuma monitorização encontrada"
                 description={
@@ -345,269 +421,223 @@ export default function MonitorizacoesPage() {
                 }
                 icon="lucide:activity"
               />
-            ) : (
-              <Table.Root size="sm" variant="line">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                >
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome da Monitorização
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Descrição
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w="8rem">
-                      Status
-                    </Table.ColumnHeader>
-                    <Can permissions={['monitorizacao:atualizar', 'monitorizacao:excluir']} matchAll={false}>
-                      <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="9rem">
-                        Ações
-                      </Table.ColumnHeader>
-                    </Can>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body fontSize="sm">
-                  {monitorizacoes.map((monitorizacao) => (
-                    <Table.Row
-                      key={monitorizacao.id}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                      opacity={!monitorizacao.ativo ? 0.6 : 1}
-                      bg={!monitorizacao.ativo ? { base: 'rgba(248, 250, 252, 0.4)', _dark: 'rgba(15, 23, 42, 0.4)' } : undefined}
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.4)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background 0.15s"
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader
+                    label="NOME DA MONITORIZAÇÃO"
+                    field="nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="DESCRIÇÃO"
+                    field="descricao"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Can permissions={['monitorizacao:atualizar', 'monitorizacao:excluir']} matchAll={false}>
+                    <Table.ColumnHeader
+                      px={4}
+                      py={3}
+                      fontSize="xs"
+                      fontWeight="700"
+                      color={swissFgMuted}
+                      textAlign="right"
                     >
-                      <Table.Cell px={5} py={3.5}>
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:activity" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" color="fg.primary">
-                            {monitorizacao.nome}
-                          </Text>
+                      AÇÕES
+                    </Table.ColumnHeader>
+                  </Can>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {monitorizacoes.map((monitorizacao) => (
+                  <Table.Row
+                    key={monitorizacao.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!monitorizacao.ativo ? 0.6 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {monitorizacao.nome}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary} maxW="md" truncate>
+                      {monitorizacao.descricao || (
+                        <Text as="span" fontStyle="italic" color={swissFgMuted}>
+                          Não informado
+                        </Text>
+                      )}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={monitorizacao.ativo ? '#10B981' : 'rose.500'}
+                          flexShrink={0}
+                        />
+                        <Text
+                          fontSize="xs"
+                          fontFamily="mono"
+                          fontWeight="600"
+                          color={monitorizacao.ativo ? swissFgPrimary : swissFgMuted}
+                        >
+                          {monitorizacao.ativo ? 'Ativo' : 'Inativo'}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Can permissions={['monitorizacao:atualizar', 'monitorizacao:excluir']} matchAll={false}>
+                      <Table.Cell px={4} py={3.5} textAlign="right">
+                        <HStack justify="flex-end" gap={3}>
+                          <Can permission="monitorizacao:atualizar">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="600"
+                              color={swissFgPrimary}
+                              textDecoration="underline"
+                              textUnderlineOffset="3px"
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ color: swissAccent }}
+                              onClick={() => {
+                                setMonitorizacaoEditando(monitorizacao);
+                                setIsModalOpen(true);
+                              }}
+                            >
+                              Editar
+                            </chakra.button>
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissFgMuted}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{
+                                color: monitorizacao.ativo
+                                  ? { base: 'amber.600', _dark: 'amber.400' }
+                                  : { base: 'emerald.600', _dark: 'emerald.400' },
+                              }}
+                              onClick={() => setMonitorizacaoParaAlternarStatus(monitorizacao)}
+                            >
+                              {monitorizacao.ativo ? 'Desativar' : 'Ativar'}
+                            </chakra.button>
+                          </Can>
+                          <Can permission="monitorizacao:excluir">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissDanger}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                              onClick={() => setMonitorizacaoParaExcluir(monitorizacao)}
+                            >
+                              Excluir
+                            </chakra.button>
+                          </Can>
                         </HStack>
                       </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5}>
-                        {monitorizacao.descricao ? (
-                          <Text fontSize="xs" color="fg.secondary" lineClamp={2} maxW="md">
-                            {monitorizacao.descricao}
-                          </Text>
-                        ) : (
-                          <Text as="span" fontSize="xs" color="fg.muted" fontStyle="italic">
-                            Não informado
-                          </Text>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          rounded="full"
-                          px={2.5}
-                          py={1}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          borderWidth="1px"
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                          bg={
-                            monitorizacao.ativo
-                              ? { base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.4)' }
-                              : { base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }
-                          }
-                          color={
-                            monitorizacao.ativo
-                              ? { base: 'emerald.700', _dark: 'emerald.400' }
-                              : { base: 'red.700', _dark: 'red.400' }
-                          }
-                          borderColor={
-                            monitorizacao.ativo
-                              ? { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.5)' }
-                              : { base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }
-                          }
-                        >
-                          <Box
-                            w={1.5}
-                            h={1.5}
-                            rounded="full"
-                            bg={monitorizacao.ativo ? 'emerald.500' : 'red.500'}
-                          />
-                          {monitorizacao.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Can permissions={['monitorizacao:atualizar', 'monitorizacao:excluir']} matchAll={false}>
-                        <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                          <HStack
-                            display="inline-flex"
-                            justify="flex-end"
-                            gap={1}
-                            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                            p={1}
-                            rounded="xl"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                          >
-                            <Can permission="monitorizacao:atualizar">
-                              <IconButton
-                                type="button"
-                                aria-label="Editar Monitorização"
-                                title="Editar Monitorização"
-                                variant="ghost"
-                                size="xs"
-                                rounded="lg"
-                                color="fg.muted"
-                                _hover={{
-                                  color: { base: 'brand.600', _dark: 'brand.400' },
-                                  bg: { base: 'white', _dark: 'slate.700' },
-                                }}
-                                onClick={() => {
-                                  setMonitorizacaoEditando(monitorizacao);
-                                  setIsModalOpen(true);
-                                }}
-                              >
-                                <Icon icon="lucide:pencil" width={16} height={16} />
-                              </IconButton>
-                              <IconButton
-                                type="button"
-                                aria-label={monitorizacao.ativo ? 'Desativar' : 'Ativar'}
-                                title={monitorizacao.ativo ? 'Desativar' : 'Ativar'}
-                                variant="ghost"
-                                size="xs"
-                                rounded="lg"
-                                color="fg.muted"
-                                _hover={{
-                                  color: monitorizacao.ativo
-                                    ? { base: 'amber.600', _dark: 'amber.400' }
-                                    : { base: 'emerald.600', _dark: 'emerald.400' },
-                                  bg: { base: 'white', _dark: 'slate.700' },
-                                }}
-                                onClick={() => setMonitorizacaoParaAlternarStatus(monitorizacao)}
-                              >
-                                <Icon
-                                  icon={monitorizacao.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'}
-                                  width={16}
-                                  height={16}
-                                />
-                              </IconButton>
-                            </Can>
-                            <Can permission="monitorizacao:excluir">
-                              <IconButton
-                                type="button"
-                                aria-label="Excluir Monitorização"
-                                title="Excluir Monitorização"
-                                variant="ghost"
-                                size="xs"
-                                rounded="lg"
-                                color="fg.muted"
-                                _hover={{
-                                  color: { base: 'red.600', _dark: 'red.400' },
-                                  bg: { base: 'white', _dark: 'slate.700' },
-                                }}
-                                onClick={() => setMonitorizacaoParaExcluir(monitorizacao)}
-                              >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
-                              </IconButton>
-                            </Can>
-                          </HStack>
-                        </Table.Cell>
-                      </Can>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loading && !erro && monitorizacoes.length > 0 && (
-            <Box
-              px={5}
-              py={3.5}
-              bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.4)' }}
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                onPageChange={setPaginaAtual}
-                totalRegistros={totalRegistros}
-              />
-            </Box>
+                    </Can>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
 
-        {/* Modais */}
-        <MonitorizacaoFormModal
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setMonitorizacaoEditando(null);
-          }}
-          simpleMode
-          paraEditar={monitorizacaoEditando}
-          onSuccess={() => {
-            carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo);
-            setIsModalOpen(false);
-            setMonitorizacaoEditando(null);
-          }}
-        />
-
-        <ConfirmDeleteModal
-          isOpen={!!monitorizacaoParaExcluir}
-          onClose={() => setMonitorizacaoParaExcluir(null)}
-          onConfirm={confirmarExclusao}
-          title="Excluir Monitorização?"
-          itemName={monitorizacaoParaExcluir?.nome || ''}
-          isLoading={isExcluindo}
-        />
-
-        <InfoModal
-          isOpen={!!monitorizacaoParaAlternarStatus}
-          onClose={() => setMonitorizacaoParaAlternarStatus(null)}
-          onConfirm={alternarStatus}
-          title={monitorizacaoParaAlternarStatus?.ativo ? 'Desativar Monitorização?' : 'Reativar Monitorização?'}
-          icon={
-            monitorizacaoParaAlternarStatus?.ativo ? (
-              <Box color="red.500">
-                <Icon icon="lucide:alert-circle" width={48} height={48} />
-              </Box>
-            ) : (
-              <Box color="emerald.500">
-                <Icon icon="lucide:refresh-cw" width={48} height={48} />
-              </Box>
-            )
-          }
-          confirmText={monitorizacaoParaAlternarStatus?.ativo ? 'Sim, desativar' : 'Sim, ativar'}
-          confirmButtonColor={monitorizacaoParaAlternarStatus?.ativo ? 'red' : 'emerald'}
-          cancelText="Voltar"
-          isLoading={isAlterandoStatus}
-        >
-          <Text color="fg.secondary">
-            Tem certeza que deseja {monitorizacaoParaAlternarStatus?.ativo ? 'desativar' : 'ativar'} a monitorização{' '}
-            <Text as="strong" color="fg.primary" textTransform="uppercase">
-              {monitorizacaoParaAlternarStatus?.nome}
-            </Text>?
-          </Text>
-        </InfoModal>
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && monitorizacoes.length > 0 && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              onPageChange={setPaginaAtual}
+              totalRegistros={totalRegistros}
+            />
+          </Box>
+        )}
       </Flex>
+
+      {/* Modais */}
+      <MonitorizacaoFormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setMonitorizacaoEditando(null);
+        }}
+        simpleMode
+        paraEditar={monitorizacaoEditando}
+        onSuccess={() => {
+          carregarMonitorizacoes(buscaInput, paginaAtual, filtroAtivo);
+          setIsModalOpen(false);
+          setMonitorizacaoEditando(null);
+        }}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={!!monitorizacaoParaExcluir}
+        onClose={() => setMonitorizacaoParaExcluir(null)}
+        onConfirm={confirmarExclusao}
+        title="Excluir Monitorização?"
+        itemName={monitorizacaoParaExcluir?.nome || ''}
+        isLoading={isExcluindo}
+      />
+
+      <InfoModal
+        isOpen={!!monitorizacaoParaAlternarStatus}
+        onClose={() => setMonitorizacaoParaAlternarStatus(null)}
+        onConfirm={alternarStatus}
+        title={
+          monitorizacaoParaAlternarStatus?.ativo ? 'Desativar Monitorização?' : 'Reativar Monitorização?'
+        }
+        icon={
+          monitorizacaoParaAlternarStatus?.ativo ? (
+            <Box color="red.500">
+              <Icon icon="lucide:alert-circle" width={48} height={48} />
+            </Box>
+          ) : (
+            <Box color="emerald.500">
+              <Icon icon="lucide:refresh-cw" width={48} height={48} />
+            </Box>
+          )
+        }
+        confirmText={monitorizacaoParaAlternarStatus?.ativo ? 'Sim, desativar' : 'Sim, ativar'}
+        confirmButtonColor={monitorizacaoParaAlternarStatus?.ativo ? 'red' : 'emerald'}
+        cancelText="Voltar"
+        isLoading={isAlterandoStatus}
+      >
+        <Text color="fg.secondary">
+          Tem certeza que deseja {monitorizacaoParaAlternarStatus?.ativo ? 'desativar' : 'ativar'} a monitorização{' '}
+          <Text as="strong" color="fg.primary" textTransform="uppercase">
+            {monitorizacaoParaAlternarStatus?.nome}
+          </Text>
+          ?
+        </Text>
+      </InfoModal>
     </ProtectedRoute>
   );
 }

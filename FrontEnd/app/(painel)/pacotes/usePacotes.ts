@@ -1,4 +1,4 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useCallback, useState, useEffect, FormEvent } from 'react';
 import { toast } from 'react-hot-toast';
 import { pacoteService } from '@/services/pacoteService';
 import { especialidadeService } from '@/services/especialidadeService';
@@ -6,6 +6,7 @@ import { Pacote } from '@/types/assistencial/pacote';
 import { Especialidade } from '@/types/accounts/profissional';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function usePacotes() {
     const [pacotes, setPacotes] = useState<Pacote[]>([]);
@@ -27,6 +28,9 @@ export function usePacotes() {
     const [buscaInput, setBuscaInput] = useState('');
     const limit = 8;
 
+    const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+    const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
     useEffect(() => {
         especialidadeService.listar(0, 100)
             .then((res) => setEspecialidades(res.dados))
@@ -34,14 +38,14 @@ export function usePacotes() {
     }, []);
 
     useEffect(() => {
-        carregarPacotes(buscaInput, paginaAtual, filtroEspecialidade, filtroAtivo);
-    }, [paginaAtual, filtroEspecialidade, filtroAtivo]);
+        carregarPacotes(buscaInput, paginaAtual, filtroEspecialidade, filtroAtivo, ordering);
+    }, [paginaAtual, filtroEspecialidade, filtroAtivo, ordering]);
 
-    async function carregarPacotes(nome: string, pagina: number, especialidadeId?: number, ativo?: boolean) {
+    async function carregarPacotes(nome: string, pagina: number, especialidadeId?: number, ativo?: boolean, ordenacao: string | undefined = ordering) {
         try {
             setLoading(true);
             const skip = (pagina - 1) * limit;
-            const resposta = await pacoteService.listar(skip, limit, nome || undefined, especialidadeId, ativo);
+            const resposta = await pacoteService.listar(skip, limit, nome || undefined, especialidadeId, ativo, ordenacao);
 
             setPacotes(resposta.dados);
             setTotalPaginas(resposta.total_paginas);
@@ -59,7 +63,7 @@ export function usePacotes() {
     const handleBusca = (e: FormEvent) => {
         e.preventDefault();
         setPaginaAtual(1);
-        carregarPacotes(buscaInput, 1, filtroEspecialidade, filtroAtivo);
+        carregarPacotes(buscaInput, 1, filtroEspecialidade, filtroAtivo, ordering);
     };
 
     const handleFiltroEspecialidade = (id: string) => {
@@ -104,6 +108,8 @@ export function usePacotes() {
         totalPaginas,
         totalRegistros,
         buscaInput, setBuscaInput,
+        ordering,
+        toggleSort,
         handleBusca,
         handleFiltroEspecialidade,
         handleFiltroAtivo,

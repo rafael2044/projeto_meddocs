@@ -9,6 +9,7 @@ export const permissaoService = {
     nome?: string,
     descricao?: string,
     ativo?: boolean,
+    ordering?: string,
   ): Promise<PaginatedResponse<Permissao>> => {
     const response = await api.get('/api/v1/permissoes/', {
       params: {
@@ -17,6 +18,7 @@ export const permissaoService = {
         nome,
         descricao,
         ativo: typeof ativo === 'boolean' ? String(ativo) : undefined,
+        ordering: ordering || undefined,
       },
     });
     return response.data;

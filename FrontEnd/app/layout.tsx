@@ -6,8 +6,10 @@ import {
   Geist_Mono,
   Inter,
   JetBrains_Mono,
+  Libre_Bodoni,
   Nunito_Sans,
   Plus_Jakarta_Sans,
+  Public_Sans,
   Roboto,
 } from "next/font/google";
 import "./globals.css";
@@ -70,6 +72,20 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const libreBodoni = Libre_Bodoni({
+  variable: "--font-libre-bodoni",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
 const FONT_LOADERS: Record<FontPresetKey, { sans: { variable: string }; mono: { variable: string }; sansVar: string; monoVar: string }> = {
   geist: { sans: geistSans, mono: geistMono, sansVar: "--font-geist-sans", monoVar: "--font-geist-mono" },
   inter: { sans: inter, mono: jetbrainsMono, sansVar: "--font-inter", monoVar: "--font-jetbrains-mono" },
@@ -77,6 +93,7 @@ const FONT_LOADERS: Record<FontPresetKey, { sans: { variable: string }; mono: { 
   roboto: { sans: roboto, mono: jetbrainsMono, sansVar: "--font-roboto", monoVar: "--font-jetbrains-mono" },
   dmSans: { sans: dmSans, mono: jetbrainsMono, sansVar: "--font-dm-sans", monoVar: "--font-jetbrains-mono" },
   nunito: { sans: nunitoSans, mono: jetbrainsMono, sansVar: "--font-nunito-sans", monoVar: "--font-jetbrains-mono" },
+  libreBodoni: { sans: publicSans, mono: jetbrainsMono, sansVar: "--font-public-sans", monoVar: "--font-jetbrains-mono" },
 };
 
 export const metadata: Metadata = {
@@ -98,7 +115,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body
-        className={`${activeFont.sans.variable} ${activeFont.mono.variable}`}
+        className={`${activeFont.sans.variable} ${activeFont.mono.variable} ${libreBodoni.variable} ${publicSans.variable}`}
         style={bodyFontStyle}
       >
         <script dangerouslySetInnerHTML={{ __html: fontSizeInitScript }} />

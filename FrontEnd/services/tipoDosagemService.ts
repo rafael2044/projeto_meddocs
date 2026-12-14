@@ -3,9 +3,9 @@ import { TipoDosagem } from '@/types/estoque/medicamento';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const tipoDosagemService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<TipoDosagem>> => {
+  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<TipoDosagem>> => {
     const response = await api.get('/api/v1/tipos-dosagem/', {
-      params: { skip, limit, nome, ativo }
+      params: { skip, limit, nome, ativo, ordering: ordering || undefined }
     });
     return response.data;
   },

@@ -3,9 +3,16 @@ import { Procedimento } from '@/types/assistencial/procedimento';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const procedimentoService = {
-  listar: async (skip = 0, limit = 500, nome?: string, descricao?: string, ativo?: boolean): Promise<PaginatedResponse<Procedimento>> => {
+  listar: async (
+    skip = 0,
+    limit = 500,
+    nome?: string,
+    descricao?: string,
+    ativo?: boolean,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Procedimento>> => {
     const response = await api.get('/api/v1/procedimentos/', {
-      params: { skip, limit, nome, descricao, ativo }
+      params: { skip, limit, nome, descricao, ativo, ordering: ordering || undefined },
     });
     return response.data;
   },

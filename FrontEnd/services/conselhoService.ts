@@ -3,8 +3,15 @@ import { Conselho } from '@/types/accounts/profissional';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const conselhoService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string): Promise<PaginatedResponse<Conselho>> => {
-    const response = await api.get('/api/v1/conselhos/', { params: { skip, limit, nome } });
+  listar: async (
+    skip: number = 0,
+    limit: number = 10,
+    nome?: string,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Conselho>> => {
+    const response = await api.get('/api/v1/conselhos/', {
+      params: { skip, limit, nome, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

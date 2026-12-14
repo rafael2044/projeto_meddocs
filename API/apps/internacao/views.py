@@ -166,6 +166,7 @@ class TipoLeitoViewSet(BaseCatalogoLeitoViewSet):
     permission_prefix = "tipo_leito"
     queryset = TipoLeito.objects.order_by("id")
     serializer_class = TipoLeitoSerializer
+    ordering_fields = ["id", "descricao", "status", "criado_em"]
 
     def get_queryset(self):
         ensure_default_leito_catalogs()
@@ -185,6 +186,7 @@ class StatusLeitoViewSet(BaseCatalogoLeitoViewSet):
     permission_prefix = "status_leito"
     queryset = StatusLeito.objects.order_by("id")
     serializer_class = StatusLeitoSerializer
+    ordering_fields = ["id", "descricao", "bloqueia_leito", "status", "criado_em"]
 
     def get_queryset(self):
         ensure_default_leito_catalogs()
@@ -204,6 +206,7 @@ class AtributoLeitoViewSet(BaseCatalogoLeitoViewSet):
     permission_prefix = "atributo_leito"
     queryset = AtributoLeito.objects.order_by("id")
     serializer_class = AtributoLeitoSerializer
+    ordering_fields = ["id", "nome", "descricao", "status", "criado_em"]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -222,6 +225,7 @@ class QuartoViewSet(BaseCatalogoLeitoViewSet):
     permission_prefix = "quarto"
     queryset = Quarto.objects.select_related("setor").order_by("id")
     serializer_class = QuartoSerializer
+    ordering_fields = ["id", "nome", "is_isolamento", "setor__nome"]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -254,6 +258,16 @@ class LeitoViewSet(viewsets.ModelViewSet):
         "quarto",
         "atributo_leito",
     ).order_by("id")
+    ordering_fields = [
+        "id",
+        "numero",
+        "setor__nome",
+        "tipo__descricao",
+        "status__descricao",
+        "quarto__nome",
+        "atributo_leito__nome",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve", "catalogos"]:
@@ -989,6 +1003,7 @@ class ItemBalancoHidricoViewSet(viewsets.ModelViewSet):
     queryset = ItemBalancoHidrico.objects.order_by("descricao", "id")
     serializer_class = ItemBalancoHidricoSerializer
     pagination_class = None
+    ordering_fields = ["id", "descricao", "tipo", "status"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1166,6 +1181,7 @@ class InternacaoEscalasAssistenciaisView(APIView):
 class ModeloEvolucaoViewSet(viewsets.ModelViewSet):
     queryset = ModeloEvolucao.objects.select_related("conselho").order_by("-id")
     serializer_class = ModeloEvolucaoSerializer
+    ordering_fields = ["id", "nome", "tipo", "conselho__nome", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1259,6 +1275,7 @@ class InternacaoEvolucoesView(APIView):
 class TipoDietaMedicaViewSet(viewsets.ModelViewSet):
     queryset = TipoDietaMedica.objects.order_by("nome")
     serializer_class = TipoDietaMedicaSerializer
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action == "list":
@@ -1431,6 +1448,7 @@ class DietaViewSet(viewsets.ViewSet):
 class InaladorViewSet(viewsets.ModelViewSet):
     queryset = Inalador.objects.order_by("nome")
     serializer_class = InaladorSerializer
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1461,6 +1479,7 @@ class InaladorViewSet(viewsets.ModelViewSet):
 class MonitorizacaoViewSet(viewsets.ModelViewSet):
     queryset = Monitorizacao.objects.order_by("nome")
     serializer_class = MonitorizacaoSerializer
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1495,6 +1514,7 @@ class MonitorizacaoViewSet(viewsets.ModelViewSet):
 class ModeloPrescricaoViewSet(viewsets.ModelViewSet):
     queryset = ModeloPrescricao.objects.prefetch_related("itens").order_by("-id")
     serializer_class = ModeloPrescricaoSerializer
+    ordering_fields = ["id", "nome", "descricao", "usuario__nome", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -2426,6 +2446,16 @@ class InterConsultaViewSet(viewsets.ViewSet):
 class HemocomponenteViewSet(viewsets.ModelViewSet):
     queryset = Hemocomponente.objects.order_by("id")
     serializer_class = HemocomponenteSerializer
+    ordering_fields = [
+        "id",
+        "codigo",
+        "descricao",
+        "tipo_hemocomponente",
+        "unidade_validade",
+        "valor_validade",
+        "temperatura",
+        "ativo",
+    ]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -2456,6 +2486,17 @@ class HemocomponenteViewSet(viewsets.ModelViewSet):
 class BolsaSangueViewSet(viewsets.ModelViewSet):
     queryset = BolsaSangue.objects.select_related("hemocomponente").prefetch_related("movimentacoes__usuario").order_by("-id")
     serializer_class = BolsaSangueSerializer
+    ordering_fields = [
+        "id",
+        "codigo_externo",
+        "tipo_sanguineo",
+        "hemocomponente__descricao",
+        "volume_ml",
+        "data_coleta",
+        "data_validade",
+        "status",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:

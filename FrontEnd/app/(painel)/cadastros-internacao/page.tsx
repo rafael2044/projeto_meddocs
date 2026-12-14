@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   chakra,
@@ -11,7 +10,7 @@ import {
   HStack,
   IconButton,
   Input,
-  Spinner,
+  SimpleGrid,
   Table,
   Text,
   Select,
@@ -24,6 +23,7 @@ import { Can } from '@/components/Can';
 import { InfoModal } from '@/components/InfoModal';
 import { OpcaoInternacaoFormModal } from '@/components/internacao/OpcaoInternacaoFormModal';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort, sortClientRows } from '@/components/SortableColumnHeader';
 import { cadastrosInternacao, TipoCadastroInternacao } from '@/services/admissaoService';
 import { useCadastrosInternacao } from './useCadastrosInternacao';
 
@@ -62,89 +62,183 @@ export default function CadastrosInternacaoPage() {
     []
   );
 
-  const opcoesFiltradas = opcoes.filter((opcao) => {
-    const bateBusca = opcao.nome.toLowerCase().includes(buscaInput.toLowerCase());
-    const bateStatus = filtroAtivo === 'all' || String(opcao.ativo) === filtroAtivo;
-    return bateBusca && bateStatus;
-  });
+  const { ordering, toggleSort } = useTableSort();
+
+  const resumo = useMemo(() => {
+    const ativas = opcoes.filter((o) => o.ativo).length;
+    const inativas = opcoes.filter((o) => !o.ativo).length;
+    return { total: opcoes.length, ativas, inativas };
+  }, [opcoes]);
+
+  const opcoesFiltradas = useMemo(() => {
+    const filtradas = opcoes.filter((opcao) => {
+      const bateBusca = opcao.nome.toLowerCase().includes(buscaInput.toLowerCase());
+      const bateStatus = filtroAtivo === 'all' || String(opcao.ativo) === filtroAtivo;
+      return bateBusca && bateStatus;
+    });
+    return sortClientRows(filtradas, ordering);
+  }, [opcoes, buscaInput, filtroAtivo, ordering]);
+
+  const metricas: { id: 'all' | 'true' | 'false'; label: string; valor: number; nota: string }[] = [
+    { id: 'all', label: '01 / TOTAL', valor: resumo.total, nota: cadastrosInternacao[tipo] },
+    { id: 'true', label: '02 / ATIVAS', valor: resumo.ativas, nota: 'Disponíveis no formulário' },
+    { id: 'false', label: '03 / INATIVAS', valor: resumo.inativas, nota: 'Ocultas em novos registros' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
 
   return (
     <ProtectedRoute permission="configuracao:atualizar">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO MINIMALISTA */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:list-checks" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Cadastros da Internação
-                </Heading>
-                {!loading && (
-                  <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                    {opcoesFiltradas.length} {opcoesFiltradas.length === 1 ? 'opção' : 'opções'}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gerencie as opções disponíveis no formulário de internação da unidade
-              </Text>
-            </Box>
-          </Flex>
+              CONFIGURAÇÃO ASSISTENCIAL • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Cadastros da Internação
+            </Heading>
+          </Box>
 
-          <Can permission="configuracao:atualizar">
-            <Button
-              type="button"
-              size="sm"
-              colorPalette="brand"
-              bg="brand.600"
-              color="white"
-              h="38px"
-              px={4}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="xs"
-              cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
-              onClick={() => {
-                setOpcaoEditando(null);
-                setIsModalOpen(true);
-              }}
-            >
-              <Icon icon="lucide:plus" width={15} height={15} />
-              Nova Opção
-            </Button>
-          </Can>
+          <HStack gap={2} flexWrap="wrap">
+            <Can permission="configuracao:atualizar">
+              <Button
+                type="button"
+                size="sm"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => {
+                  setOpcaoEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:plus" width={14} height={14} />
+                Nova Opção
+              </Button>
+            </Can>
+          </HStack>
         </Flex>
 
-        {/* ABAS DE SELETOR DE CADASTRO */}
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid
+          columns={{ base: 1, sm: 3 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          flexShrink={0}
+        >
+          {metricas.map((m, idx) => {
+            const active = filtroAtivo === m.id;
+            return (
+              <chakra.button
+                key={m.id}
+                type="button"
+                onClick={() => setFiltroAtivo(m.id)}
+                textAlign="left"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
+                cursor="pointer"
+                transition="background-color 0.15s ease"
+                _hover={{ bg: active ? swissActiveBg : swissHover }}
+              >
+                {active && (
+                  <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />
+                )}
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
+                  {String(m.valor).padStart(2, '0')}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
+                </Text>
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
+
+        {/* Seletor de Categoria de Cadastro */}
         <Flex
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          p={2}
+          px={{ base: 5, md: 7 }}
+          py={2.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSurface}
           wrap="wrap"
           align="center"
           gap={1.5}
@@ -158,18 +252,21 @@ export default function CadastrosInternacaoPage() {
                 type="button"
                 aria-pressed={ativo}
                 onClick={() => setTipo(item)}
-                px={3.5}
-                py={2}
-                rounded="xl"
+                px={3}
+                py={1.5}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
-                transition="all 0.15s"
-                bg={ativo ? 'brand.600' : 'transparent'}
-                color={ativo ? 'white' : 'fg.secondary'}
+                borderWidth="1px"
+                borderColor={ativo ? swissInk : swissBorder}
+                bg={ativo ? swissInk : 'transparent'}
+                color={ativo ? 'white' : swissFgSecondary}
+                transition="all 0.15s ease"
                 _hover={{
-                  bg: ativo ? 'brand.700' : 'bg.subtle',
-                  color: ativo ? 'white' : 'fg.primary',
+                  bg: ativo ? swissInkHover : swissSubtle,
+                  color: ativo ? 'white' : swissFgPrimary,
+                  borderColor: ativo ? swissInkHover : swissBorderStrong,
                 }}
               >
                 {cadastrosInternacao[item]}
@@ -178,257 +275,286 @@ export default function CadastrosInternacaoPage() {
           })}
         </Flex>
 
-        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
+        {/* Barra de Busca e Filtros Minimalista */}
         <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
         >
-          <Flex
-            px={4}
-            py={3}
-            borderBottomWidth="1px"
-            borderColor="border.subtle"
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-            gap={2.5}
-            flexShrink={0}
-          >
-            <chakra.form onSubmit={handleBusca} position="relative" flex="1" maxW="md">
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
+            <Box position="relative" flex={1}>
               <Box
                 position="absolute"
-                left={3.5}
+                left={3}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
                 pointerEvents="none"
-                zIndex={1}
-                display="flex"
+                display="inline-flex"
               >
-                <Icon icon="lucide:search" width={15} height={15} />
+                <Icon icon="lucide:search" width={14} height={14} />
               </Box>
               <Input
                 type="text"
                 placeholder={`Buscar em ${cadastrosInternacao[tipo].toLowerCase()}...`}
                 value={buscaInput}
                 onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
                 pl={9}
-                pr={9}
-                h="38px"
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
                 fontSize="xs"
-                rounded="xl"
-                bg="bg.subtle"
-                borderColor="border.subtle"
-                _focus={{
-                  bg: 'bg.surface',
-                  borderColor: 'brand.500',
-                  boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
-                }}
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
               {buscaInput && (
                 <IconButton
                   type="button"
                   aria-label="Limpar busca"
                   title="Limpar busca"
-                  onClick={() => setBuscaInput('')}
                   variant="ghost"
-                  size="xs"
+                  size="2xs"
                   position="absolute"
                   right={1.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="fg.muted"
-                  _hover={{ color: 'fg.primary' }}
+                  color={swissFgMuted}
+                  onClick={() => setBuscaInput('')}
                 >
                   <Icon icon="lucide:x" width={13} height={13} />
                 </IconButton>
               )}
-            </chakra.form>
+            </Box>
+          </chakra.form>
 
-            <HStack gap={2} justify="flex-end">
-              <Select.Root
-                collection={statusCollection}
-                value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
-                onValueChange={(details) => setFiltroAtivo(details.value[0] ?? '')}
-                size="sm"
-                w="auto"
-                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
-              >
-                <Select.HiddenSelect />
-                <Select.Control>
-                  <Select.Trigger rounded="xl" h="36px" px={3} fontSize="xs" fontWeight="semibold" bg="bg.subtle" borderColor="border.subtle" color="fg.secondary" cursor="pointer">
-                    <Select.ValueText placeholder="Status" truncate />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner zIndex={2000}>
-                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
-                      {statusCollection.items.map((item) => (
-                        <Select.Item
-                          key={item.value}
-                          item={item}
-                          rounded="lg"
-                          px={2.5}
-                          py={2}
-                          fontSize="xs"
-                          cursor="pointer"
-                          _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
-                        >
-                          <Select.ItemText>{item.label}</Select.ItemText>
-                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-
-              <IconButton
-                type="button"
-                aria-label="Atualizar lista"
-                title="Atualizar lista"
-                variant="outline"
-                size="sm"
-                h="36px"
-                w="36px"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-                onClick={carregarOpcoes}
-                disabled={loading}
-              >
-                {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
-              </IconButton>
-            </HStack>
-          </Flex>
-
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <Box p={4}>
-                <TableSkeleton rows={8} cols={3} />
-              </Box>
-            ) : erro ? (
-              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={carregarOpcoes}
-                  mt={3}
-                  size="sm"
-                  h="36px"
-                  px={4}
-                  rounded="xl"
+          <HStack gap={2.5} flexWrap="wrap">
+            <Select.Root
+              collection={statusCollection}
+              value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
+              onValueChange={(details) => setFiltroAtivo(details.value[0] ?? '')}
+              size="sm"
+              w="auto"
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  rounded="sm"
+                  h="34px"
+                  px={3}
                   fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette="brand"
+                  fontWeight="600"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgSecondary}
+                  cursor="pointer"
                 >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : opcoesFiltradas.length === 0 ? (
-              <Flex h="full" align="center" justify="center" p={8}>
-                <EmptyState
-                  title="Nenhuma opção encontrada"
-                  description="Não há opções cadastradas para os filtros aplicados."
-                  icon={<Icon icon="lucide:list-checks" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" interactive stickyHeader>
-                <Table.Header>
-                  <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome da Opção
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {opcoesFiltradas.map((opcao) => (
-                    <Table.Row key={opcao.id} opacity={!opcao.ativo ? 0.65 : 1} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Text fontWeight="semibold" fontSize="xs" color="fg.primary">
+                  <Select.ValueText placeholder="Status" truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                  >
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="sm"
+                        px={2.5}
+                        py={2}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                          color: { base: 'brand.700', _dark: 'brand.200' },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {opcoesFiltradas.length} {opcoesFiltradas.length === 1 ? 'exibida' : 'exibidas'}
+            </Text>
+
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={carregarOpcoes}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
+          </HStack>
+        </Flex>
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={3} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                _hover={{ bg: swissInkHover }}
+                onClick={carregarOpcoes}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : opcoesFiltradas.length === 0 ? (
+            <Flex h="full" align="center" justify="center" p={8}>
+              <EmptyState
+                title="Nenhuma opção encontrada"
+                description="Não há opções cadastradas para os filtros aplicados."
+                icon={<Icon icon="lucide:list-checks" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME DA OPÇÃO" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader
+                    px={4}
+                    py={3}
+                    fontSize="xs"
+                    fontWeight="700"
+                    color={swissFgMuted}
+                    textAlign="right"
+                  >
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {opcoesFiltradas.map((opcao) => (
+                  <Table.Row
+                    key={opcao.id}
+                    opacity={!opcao.ativo ? 0.65 : 1}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={opcao.ativo ? '#10B981' : swissDanger}
+                          flexShrink={0}
+                        />
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                           {opcao.nome}
                         </Text>
-                      </Table.Cell>
+                      </HStack>
+                    </Table.Cell>
 
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge colorPalette={opcao.ativo ? 'emerald' : 'gray'} variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
-                          {opcao.ativo ? 'Ativa' : 'Inativa'}
-                        </Badge>
-                      </Table.Cell>
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        color={opcao.ativo ? { base: 'emerald.700', _dark: 'emerald.400' } : swissDanger}
+                      >
+                        {opcao.ativo ? 'ATIVA' : 'INATIVA'}
+                      </Text>
+                    </Table.Cell>
 
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack justify="flex-end" gap={1}>
-                          <Can permission="configuracao:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label="Editar"
-                              title="Editar"
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              cursor="pointer"
-                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
-                              onClick={() => {
-                                setOpcaoEditando(opcao);
-                                setIsModalOpen(true);
-                              }}
-                            >
-                              <Icon icon="lucide:pencil" width={15} height={15} />
-                            </IconButton>
-                            <IconButton
-                              type="button"
-                              aria-label={opcao.ativo ? 'Desativar' : 'Ativar'}
-                              title={opcao.ativo ? 'Desativar' : 'Ativar'}
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              cursor="pointer"
-                              _hover={{
-                                color: opcao.ativo ? 'rose.600' : 'emerald.600',
-                                bg: 'bg.subtle',
-                              }}
-                              onClick={() => setOpcaoParaAlternarStatus(opcao)}
-                            >
-                              <Icon icon={opcao.ativo ? 'lucide:power' : 'lucide:refresh-cw'} width={15} height={15} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-        </Flex>
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={3}>
+                        <Can permission="configuracao:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={() => {
+                              setOpcaoEditando(opcao);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={opcao.ativo ? swissDanger : { base: 'emerald.700', _dark: 'emerald.400' }}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ opacity: 0.8 }}
+                            onClick={() => setOpcaoParaAlternarStatus(opcao)}
+                          >
+                            {opcao.ativo ? 'Desativar' : 'Ativar'}
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </Box>
       </Flex>
 
       <OpcaoInternacaoFormModal

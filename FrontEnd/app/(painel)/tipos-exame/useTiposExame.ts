@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { tipoExameService } from '@/services/tipoExameService';
 import { TipoExame } from '@/types/assistencial/fichaExame';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useTiposExame() {
   const [tiposExame, setTiposExame] = useState<TipoExame[]>([]);
@@ -26,17 +27,31 @@ export function useTiposExame() {
   const [filtroAtivo, setFiltroAtivo] = useState<string>('true');
   const limit = 10;
 
-  useEffect(() => {
-    carregarTiposExame(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarTiposExame(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarTiposExame(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarTiposExame(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const valorFiltro = ativo || filtroAtivo;
       const ativoBool = valorFiltro === 'all' ? undefined : valorFiltro === 'true';
-      const resposta = await tipoExameService.listar(skip, limit, ativoBool, termo || undefined);
+      const resposta = await tipoExameService.listar(
+        skip,
+        limit,
+        ativoBool,
+        termo || undefined,
+        ordenacao,
+      );
       setTiposExame(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -56,7 +71,7 @@ export function useTiposExame() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarTiposExame(buscaInput, 1, filtroAtivo);
+    carregarTiposExame(buscaInput, 1, filtroAtivo, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -66,7 +81,7 @@ export function useTiposExame() {
       await tipoExameService.excluir(tipoExameParaExcluir.id);
       toast.success('Tipo de exame excluído com sucesso!');
       setTipoExameParaExcluir(null);
-      carregarTiposExame(buscaInput, paginaAtual, filtroAtivo);
+      carregarTiposExame(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -88,7 +103,7 @@ export function useTiposExame() {
       await tipoExameService.atualizar(tipoExameParaAlternarStatus.id, { ativo: novoStatus });
       toast.success(`Tipo de exame ${novoStatus ? 'ativado' : 'desativado'} com sucesso!`);
       setTipoExameParaAlternarStatus(null);
-      carregarTiposExame(buscaInput, paginaAtual, filtroAtivo);
+      carregarTiposExame(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -117,6 +132,8 @@ export function useTiposExame() {
     totalRegistros,
     buscaInput, setBuscaInput,
     filtroAtivo, setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,

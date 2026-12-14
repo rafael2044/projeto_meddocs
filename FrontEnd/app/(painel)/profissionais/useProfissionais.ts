@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { profissionalService } from '@/services/profissionalService';
 import { Profissional } from '@/types/accounts/profissional';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useProfissionais() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
@@ -23,11 +24,18 @@ export function useProfissionais() {
   const [nivelProfissional, setNivelProfissional] = useState('');
   const limit = 10;
 
-  useEffect(() => {
-    carregarProfissionais(buscaInput, paginaAtual);
-  }, [paginaAtual, tipoProfissional, nivelProfissional]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarProfissionais(termo: string, pagina: number) {
+  useEffect(() => {
+    carregarProfissionais(buscaInput, paginaAtual, ordering);
+  }, [paginaAtual, tipoProfissional, nivelProfissional, ordering]);
+
+  async function carregarProfissionais(
+    termo: string,
+    pagina: number,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
@@ -36,7 +44,8 @@ export function useProfissionais() {
         limit,
         termo || undefined,
         tipoProfissional || undefined,
-        nivelProfissional || undefined
+        nivelProfissional || undefined,
+        ordenacao,
       );
       setProfissionais(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
@@ -54,7 +63,7 @@ export function useProfissionais() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarProfissionais(buscaInput, 1);
+    carregarProfissionais(buscaInput, 1, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -64,7 +73,7 @@ export function useProfissionais() {
       await profissionalService.excluir(profissionalParaExcluir.id);
       toast.success('Profissional excluído com sucesso!');
       setProfissionalParaExcluir(null);
-      carregarProfissionais(buscaInput, paginaAtual);
+      carregarProfissionais(buscaInput, paginaAtual, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(axiosError.response?.data?.detail || 'Não é possível excluir este profissional (pode estar vinculado a um atendimento).');
@@ -90,6 +99,8 @@ export function useProfissionais() {
     buscaInput, setBuscaInput,
     tipoProfissional, setTipoProfissional,
     nivelProfissional, setNivelProfissional,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarProfissionais

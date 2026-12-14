@@ -24,7 +24,8 @@ export const pedidoEstoqueService = {
     entre_estoques?: boolean,
     tipo_pedido?: TipoPedidoEstoque,
     estoque_origem_id?: number,
-    estoque_destino_id?: number
+    estoque_destino_id?: number,
+    ordering?: string
   ): Promise<PaginatedResponse<PedidoEstoque>> => {
     const response = await api.get('/api/v1/pedidos-estoque/', { 
       params: {
@@ -42,6 +43,7 @@ export const pedidoEstoqueService = {
         tipo_pedido,
         estoque_origem_id,
         estoque_destino_id,
+        ordering,
       } 
     });
     return response.data;

@@ -3,8 +3,8 @@ import { Estoque, EstoqueCreate, EstoqueUpdate } from '@/types/estoque/estoque';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const estoqueService = {
-  lists: async (skip = 0, limit = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<Estoque>> => {
-    const response = await api.get('/api/v1/almoxarifados/', { params: { skip, limit, nome, ativo } });
+  lists: async (skip = 0, limit = 10, nome?: string, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<Estoque>> => {
+    const response = await api.get('/api/v1/almoxarifados/', { params: { skip, limit, nome, ativo, ordering: ordering || undefined } });
     return response.data;
   },
   listarLotesDisponiveis: async (estoqueId: number, produtoId: number) => {

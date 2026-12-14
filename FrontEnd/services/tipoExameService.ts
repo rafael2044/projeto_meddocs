@@ -3,8 +3,16 @@ import { TipoExame, TipoExameFormData } from '@/types/assistencial/fichaExame';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const tipoExameService = {
-  listar: async (skip = 0, limit = 100, ativo?: boolean, nome?: string): Promise<PaginatedResponse<TipoExame>> => {
-    const response = await api.get('/api/v1/tipos-exames/', { params: { skip, limit, ativo, nome } });
+  listar: async (
+    skip = 0,
+    limit = 100,
+    ativo?: boolean,
+    nome?: string,
+    ordering?: string,
+  ): Promise<PaginatedResponse<TipoExame>> => {
+    const response = await api.get('/api/v1/tipos-exames/', {
+      params: { skip, limit, ativo, nome, ordering: ordering || undefined },
+    });
     return response.data;
   },
 

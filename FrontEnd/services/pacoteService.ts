@@ -4,8 +4,8 @@ import { Pacote, CreatePacote } from '@/types/assistencial/pacote';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const pacoteService = {
-  listar: async (skip = 0, limit = 10, nome?: string, especialidade_id?: number, ativo?: boolean): Promise<PaginatedResponse<Pacote>> => {
-    const response = await api.get('/api/v1/pacotes/', { params: { skip, limit, nome: nome, especialidade_id: especialidade_id, ativo: ativo } });
+  listar: async (skip = 0, limit = 10, nome?: string, especialidade_id?: number, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<Pacote>> => {
+    const response = await api.get('/api/v1/pacotes/', { params: { skip, limit, nome: nome, especialidade_id: especialidade_id, ativo: ativo, ordering: ordering || undefined } });
     return response.data;
   },
 

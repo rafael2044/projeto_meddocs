@@ -3,9 +3,9 @@ import { GrupoFarmacologico } from '@/types/estoque/medicamento';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const grupoFarmacologicoService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string): Promise<PaginatedResponse<GrupoFarmacologico>> => {
+  listar: async (skip: number = 0, limit: number = 10, nome?: string, ordering?: string): Promise<PaginatedResponse<GrupoFarmacologico>> => {
     const response = await api.get('/api/v1/grupos-farmacologicos/', {
-      params: { skip, limit, nome }
+      params: { skip, limit, nome, ordering: ordering || undefined }
     });
     return response.data;
   },

@@ -11,6 +11,7 @@ from apps.accounts.permissions import require_permission
 from apps.assistencial.models import Atendimento, Procedimento, StatusAtendimento
 from apps.assistencial.serializers import ProcedimentoSerializer
 from apps.core.pagination import MedDocsPagination
+from apps.core.utils import apply_ordering
 from apps.financeiro.models import (
     Boleto,
     ContaPagar,
@@ -78,6 +79,11 @@ class BeneficiarioFinanceiroViewSet(viewsets.ViewSet):
         busca = request.query_params.get("busca")
         incluir_inativos = (request.query_params.get("incluir_inativos") or "").lower() in ("true", "1")
         qs = BeneficiarioFinanceiroService.listar(busca=busca, incluir_inativos=incluir_inativos)
+        qs = apply_ordering(
+            qs,
+            request,
+            {"id", "nome", "documento", "tipo", "telefone", "email", "ativo", "criado_em"},
+        )
         return Response(BeneficiarioFinanceiroSerializer(qs, many=True).data)
 
     def create(self, request):
@@ -133,6 +139,23 @@ class NotaFiscalViewSet(viewsets.ViewSet):
             qs = qs.filter(fornecedor_id=fornecedor_id)
         if status_param:
             qs = qs.filter(status=status_param)
+        qs = apply_ordering(
+            qs,
+            request,
+            {
+                "id",
+                "numero",
+                "serie",
+                "emitente_nome",
+                "fornecedor__razao_social",
+                "tipo_material__nome",
+                "data_emissao",
+                "data_entrada",
+                "valor_total",
+                "status",
+                "criado_em",
+            },
+        )
         return _paginate_queryset(request, qs, NotaFiscalListagemSerializer)
 
     def retrieve(self, request, pk=None):
@@ -249,6 +272,25 @@ class BoletoViewSet(viewsets.ViewSet):
             qs = qs.filter(data_vencimento__gte=venc_ini)
         if venc_fim:
             qs = qs.filter(data_vencimento__lte=venc_fim)
+
+        qs = apply_ordering(
+            qs,
+            request,
+            {
+                "id",
+                "numero_documento",
+                "nosso_numero",
+                "beneficiario_nome",
+                "fornecedor__razao_social",
+                "data_emissao",
+                "data_vencimento",
+                "data_pagamento",
+                "valor",
+                "valor_pago",
+                "status",
+                "criado_em",
+            },
+        )
 
         paginator = MedDocsPagination()
         page = paginator.paginate_queryset(qs, request)
@@ -386,6 +428,27 @@ class ContaPagarViewSet(viewsets.ViewSet):
                 qs = qs.filter(competencia__gte=comp_date, competencia__lt=fim_comp)
             except ValueError:
                 pass
+        qs = apply_ordering(
+            qs,
+            request,
+            {
+                "id",
+                "descricao",
+                "numero_documento",
+                "tipo_beneficiario",
+                "beneficiario_nome",
+                "fornecedor__razao_social",
+                "categoria__nome",
+                "centro_custo__nome",
+                "competencia",
+                "data_emissao",
+                "data_vencimento",
+                "valor_original",
+                "valor_liquido",
+                "status",
+                "criado_em",
+            },
+        )
         return _paginate_queryset(request, qs, ContaPagarOutSerializer)
 
     def retrieve(self, request, pk=None):

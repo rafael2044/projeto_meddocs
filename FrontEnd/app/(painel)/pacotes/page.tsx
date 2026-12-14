@@ -1,7 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -9,11 +9,12 @@ import {
   HStack,
   IconButton,
   Input,
-  Stack,
+  SimpleGrid,
   Table,
   Text,
   Select,
   Portal,
+  chakra,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -21,8 +22,17 @@ import { Pagination } from '@/components/Pagination';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { PacoteFormModal } from '@/components/pacote/PacoteFormModal';
 import { usePacotes } from './usePacotes';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+
+const statusCollection = createListCollection({
+  items: [
+    { value: '', label: 'Todos Status' },
+    { value: 'true', label: 'Ativos' },
+    { value: 'false', label: 'Inativos' },
+  ],
+});
 
 export default function PacotesPage() {
   const {
@@ -45,6 +55,8 @@ export default function PacotesPage() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     handleFiltroEspecialidade,
     handleFiltroAtivo,
@@ -52,7 +64,6 @@ export default function PacotesPage() {
     carregarPacotes,
   } = usePacotes();
 
-  // Função utilitária para formatar moeda
   const formatarMoeda = (valor: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -60,446 +71,594 @@ export default function PacotesPage() {
     }).format(valor);
   };
 
+  const limparBusca = () => {
+    setBuscaInput('');
+    setPaginaAtual(1);
+    carregarPacotes('', 1);
+  };
+
+  const especialidadesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todas Especialidades' },
+          ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) })),
+        ],
+      }),
+    [especialidades],
+  );
+
+  const metricas = useMemo(() => {
+    const ativos = pacotes.filter((p) => p.ativo).length;
+    const especialidadesUnicas = new Set(pacotes.map((p) => p.especialidade?.id).filter(Boolean)).size;
+    return { ativos, especialidadesUnicas };
+  }, [pacotes]);
+
+  const kpis = [
+    { label: '01 / TOTAL PACOTES', valor: totalRegistros, nota: 'Catálogo de pacotes' },
+    { label: '02 / ATIVOS', valor: metricas.ativos, nota: 'Nesta página' },
+    { label: '03 / ESPECIALIDADES', valor: metricas.especialidadesUnicas, nota: 'Vinculadas na página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+  const swissSuccess = { base: 'emerald.600', _dark: 'emerald.400' };
+
   return (
     <ProtectedRoute permission="pacote:pagina">
-      {/* CONTAINER PRINCIPAL */}
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO MINIMALISTA */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="heroicons:square-3-stack-3d" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                Pacotes
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gestão de pacotes e convênios
-              </Text>
-            </Box>
-          </Flex>
+              CONVÊNIOS E PLANOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Pacotes
+            </Heading>
+          </Box>
 
           <Button
             type="button"
             size="sm"
-            colorPalette="brand"
-            bg="brand.600"
-            color="white"
-            h="38px"
+            h="36px"
             px={4}
-            rounded="xl"
+            rounded="sm"
+            bg={swissInk}
+            color="white"
             fontSize="xs"
-            fontWeight="semibold"
-            shadow="xs"
+            fontWeight="600"
+            letterSpacing="0.02em"
             cursor="pointer"
-            _hover={{ bg: 'brand.700' }}
+            _hover={{ bg: swissInkHover }}
             onClick={() => {
               setPacoteEditando(null);
               setIsModalOpen(true);
             }}
-            flexShrink={0}
           >
-            <Icon icon="lucide:plus" width={15} height={15} />
+            <Icon icon="lucide:plus" width={14} height={14} />
             Novo Pacote
           </Button>
         </Flex>
 
-        {/* FILTROS */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
+
+        {/* Barra de Busca Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
           py={3}
-          shadow="xs"
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <Stack gap={3}>
-            <Flex direction={{ base: 'column', md: 'row' }} gap={3} align="center">
-              <Box flex="1" w="full" position="relative">
-                <Flex
+          <HStack gap={2} flex={1} minW={{ base: 'full', md: 'auto' }} flexWrap="wrap">
+            <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="420px" minW="220px">
+              <Box position="relative" flex={1}>
+                <Box
                   position="absolute"
-                  left={3.5}
+                  left={3}
                   top="50%"
                   transform="translateY(-50%)"
+                  color={swissFgMuted}
                   pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
+                  display="inline-flex"
                 >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Flex>
-                <form onSubmit={handleBusca}>
-                  <Input
-                    type="text"
-                    placeholder="Buscar por nome do pacote..."
-                    value={buscaInput}
-                    onChange={(e) => setBuscaInput(e.target.value)}
+                  <Icon icon="lucide:search" width={14} height={14} />
+                </Box>
+                <Input
+                  type="text"
+                  value={buscaInput}
+                  onChange={(e) => setBuscaInput(e.target.value)}
+                  placeholder="Buscar por nome do pacote..."
+                  h="36px"
+                  pl={9}
+                  pr={8}
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  fontSize="xs"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                />
+                {buscaInput && (
+                  <IconButton
+                    type="button"
+                    aria-label="Limpar busca"
+                    variant="ghost"
+                    size="2xs"
+                    position="absolute"
+                    right={1.5}
+                    top="50%"
+                    transform="translateY(-50%)"
+                    color={swissFgMuted}
+                    onClick={limparBusca}
+                  >
+                    <Icon icon="lucide:x" width={13} height={13} />
+                  </IconButton>
+                )}
+              </Box>
+              <Button
+                type="submit"
+                size="xs"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+              >
+                Pesquisar
+              </Button>
+            </chakra.form>
+
+            <Box w={{ base: 'full', sm: '200px' }} position="relative">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                pointerEvents="none"
+                color={swissFgMuted}
+                zIndex={1}
+                display="inline-flex"
+              >
+                <Icon icon="lucide:filter" width={13} height={13} />
+              </Box>
+              <Select.Root
+                collection={especialidadesCollection}
+                value={[String(filtroEspecialidade || '')]}
+                onValueChange={(details) => handleFiltroEspecialidade(details.value[0] ?? '')}
+                size="sm"
+                w="full"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
                     w="full"
-                    pl={10}
-                    pr={4}
-                    py={2.5}
-                    h="auto"
+                    h="36px"
+                    pl={8}
+                    pr={8}
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    bg="bg.subtle"
-                    fontSize="sm"
-                    fontWeight="medium"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      bg: 'bg.surface',
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
-                  />
-                </form>
-              </Box>
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    bg={swissSurface}
+                    fontSize="xs"
+                    fontWeight="500"
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  >
+                    <Select.ValueText placeholder="Todas Especialidades" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator color={swissFgMuted} />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {especialidadesCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="xs"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{
+                            bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                            color: { base: 'brand.700', _dark: 'brand.200' },
+                          }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </Box>
 
-              <Box w={{ base: 'full', md: 56 }} position="relative">
-                <Flex
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:filter" width={16} height={16} />
-                </Flex>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: '', label: "Todas Especialidades" }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
-                  return (
-                    <Select.Root collection={_col1} value={[String((filtroEspecialidade || '') ?? '')]} onValueChange={(details) => handleFiltroEspecialidade((details.value[0] ?? ''))} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger w="full" pl={10} pr={9} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="sm" fontWeight="medium" color="fg.primary" cursor="pointer" _focus={{
-                      bg: 'bg.surface',
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}>
-                          <Select.ValueText placeholder="Todas Especialidades" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator color="fg.muted" />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+            <Box w={{ base: 'full', sm: '150px' }} position="relative">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                pointerEvents="none"
+                color={swissFgMuted}
+                zIndex={1}
+                display="inline-flex"
+              >
+                <Icon icon="lucide:filter" width={13} height={13} />
               </Box>
+              <Select.Root
+                collection={statusCollection}
+                value={[String(filtroAtivo === undefined ? '' : String(filtroAtivo))]}
+                onValueChange={(details) => handleFiltroAtivo(details.value[0] ?? '')}
+                size="sm"
+                w="full"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    w="full"
+                    h="36px"
+                    pl={8}
+                    pr={8}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    bg={swissSurface}
+                    fontSize="xs"
+                    fontWeight="500"
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  >
+                    <Select.ValueText placeholder="Todos Status" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator color={swissFgMuted} />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="xs"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{
+                            bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                            color: { base: 'brand.700', _dark: 'brand.200' },
+                          }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </Box>
+          </HStack>
 
-              <Box w={{ base: 'full', md: 48 }} position="relative">
-                <Flex
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
-                >
-                  <Icon icon="lucide:filter" width={16} height={16} />
-                </Flex>
-                {(() => {
-                  const _col2 = createListCollection({ items: [{ value: '', label: "Todos Status" }, { value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }] });
-                  return (
-                    <Select.Root collection={_col2} value={[String((filtroAtivo === undefined ? '' : String(filtroAtivo)) ?? '')]} onValueChange={(details) => handleFiltroAtivo((details.value[0] ?? ''))} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger w="full" pl={10} pr={9} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" rounded="xl" bg="bg.subtle" fontSize="sm" fontWeight="medium" color="fg.primary" cursor="pointer" _focus={{
-                      bg: 'bg.surface',
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}>
-                          <Select.ValueText placeholder="Todos Status" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator color="fg.muted" />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col2.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {pacotes.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarPacotes(buscaInput, paginaAtual)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
+            </IconButton>
+          </HStack>
+        </Flex>
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={6} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarPacotes(buscaInput, paginaAtual)}
+              >
+                Tentar novamente
+              </Button>
             </Flex>
-          </Stack>
+          ) : pacotes.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum pacote encontrado"
+                description="Tente ajustar seus filtros ou termos de busca."
+                icon={<Icon icon="lucide:package" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="ESPECIALIDADE" field="especialidade__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="SESSÕES" field="quant_sessoes" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="VALOR DA SESSÃO" field="valor_sessao" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} align="center" />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {pacotes.map((pacote) => (
+                  <Table.Row
+                    key={pacote.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!pacote.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={pacote.ativo ? '#10B981' : swissDanger}
+                          flexShrink={0}
+                        />
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                          {pacote.nome}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                      {pacote.especialidade.nome}
+                    </Table.Cell>
+
+                    <Table.Cell
+                      px={4}
+                      py={3.5}
+                      fontFamily="mono"
+                      fontSize="xs"
+                      color={swissFgSecondary}
+                      fontVariantNumeric="tabular-nums"
+                    >
+                      {pacote.quant_sessoes}
+                    </Table.Cell>
+
+                    <Table.Cell
+                      px={4}
+                      py={3.5}
+                      fontFamily="mono"
+                      fontSize="xs"
+                      fontWeight="600"
+                      color={swissFgPrimary}
+                      fontVariantNumeric="tabular-nums"
+                    >
+                      {formatarMoeda(pacote.valor_sessao)}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="center">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        color={pacote.ativo ? swissSuccess : swissDanger}
+                      >
+                        {pacote.ativo ? 'ATIVO' : 'INATIVO'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <chakra.button
+                          type="button"
+                          fontSize="xs"
+                          fontWeight="600"
+                          color={swissFgPrimary}
+                          textDecoration="underline"
+                          textUnderlineOffset="3px"
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          onClick={() => {
+                            setPacoteEditando(pacote);
+                            setIsModalOpen(true);
+                          }}
+                        >
+                          Editar
+                        </chakra.button>
+                        <chakra.button
+                          type="button"
+                          fontSize="xs"
+                          fontWeight="500"
+                          color={swissDanger}
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                          onClick={() => setPacoteParaExcluir(pacote)}
+                        >
+                          Excluir
+                        </chakra.button>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
         </Box>
 
-        {/* ÁREA DA TABELA */}
-        <Flex
-          flex="1"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          direction="column"
-          overflow="hidden"
-        >
-          <Box flex="1" overflow="auto" w="full">
-            {loading ? (
-              <TableSkeleton rows={8} cols={6} />
-            ) : erro ? (
-              <HStack
-                role="alert"
-                m={5}
-                p={4}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
-                borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                rounded="xl"
-                fontSize="sm"
-                fontWeight="semibold"
-                gap={2}
-              >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:circle-alert" width={16} height={16} />
-                </Box>
-                <Text>{erro}</Text>
-              </HStack>
-            ) : pacotes.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum pacote encontrado"
-                  description="Tente ajustar seus filtros ou termos de busca."
-                  icon={<Icon icon="lucide:package" width={28} height={28} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" w="full" variant="line">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  zIndex={10}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(4px)"
-                >
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Especialidade
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Sessões
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Valor da Sessão
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="center"
-                    >
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="center"
-                      w={28}
-                    >
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {pacotes.map((pacote) => (
-                    <Table.Row
-                      key={pacote.id}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                      opacity={!pacote.ativo ? 0.6 : 1}
-                      filter={!pacote.ativo ? 'grayscale(30%)' : undefined}
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.3)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
-                      transition="background 0.15s"
-                    >
-                      <Table.Cell px={5} py={3.5} fontWeight="semibold" fontSize="sm" color="fg.primary" whiteSpace="nowrap">
-                        {pacote.nome}
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          px={2.5}
-                          py={0.5}
-                          bg="bg.subtle"
-                          color="fg.secondary"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          rounded="lg"
-                          textTransform="none"
-                        >
-                          {pacote.especialidade.nome}
-                        </Badge>
-                      </Table.Cell>
-                      <Table.Cell
-                        px={5}
-                        py={3.5}
-                        fontSize="sm"
-                        color="fg.secondary"
-                        fontWeight="medium"
-                        fontVariantNumeric="tabular-nums"
-                        whiteSpace="nowrap"
-                      >
-                        {pacote.quant_sessoes}
-                      </Table.Cell>
-                      <Table.Cell
-                        px={5}
-                        py={3.5}
-                        fontSize="sm"
-                        fontWeight="semibold"
-                        color="fg.primary"
-                        fontVariantNumeric="tabular-nums"
-                        whiteSpace="nowrap"
-                      >
-                        {formatarMoeda(pacote.valor_sessao)}
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} textAlign="center" whiteSpace="nowrap">
-                        <Badge
-                          display="inline-flex"
-                          alignItems="center"
-                          rounded="full"
-                          px={2.5}
-                          py={0.5}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          borderWidth="1px"
-                          textTransform="none"
-                          bg={
-                            pacote.ativo
-                              ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.6)' }
-                              : { base: 'red.50', _dark: 'rgba(69, 10, 10, 0.6)' }
-                          }
-                          color={
-                            pacote.ativo
-                              ? { base: 'emerald.700', _dark: 'emerald.400' }
-                              : { base: 'red.700', _dark: 'red.400' }
-                          }
-                          borderColor={
-                            pacote.ativo
-                              ? { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' }
-                              : { base: 'red.200', _dark: 'rgba(153, 27, 27, 0.6)' }
-                          }
-                        >
-                          {pacote.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </Table.Cell>
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack justify="center" gap={1}>
-                          <IconButton
-                            type="button"
-                            aria-label="Editar"
-                            title="Editar"
-                            size="sm"
-                            variant="ghost"
-                            rounded="lg"
-                            color="fg.muted"
-                            _hover={{
-                              color: { base: 'brand.600', _dark: 'brand.400' },
-                              bg: { base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' },
-                            }}
-                            onClick={() => {
-                              setPacoteEditando(pacote);
-                              setIsModalOpen(true);
-                            }}
-                          >
-                            <Icon icon="lucide:pencil" width={16} height={16} />
-                          </IconButton>
-                          <IconButton
-                            type="button"
-                            aria-label="Excluir"
-                            title="Excluir"
-                            size="sm"
-                            variant="ghost"
-                            rounded="lg"
-                            color="fg.muted"
-                            _hover={{
-                              color: { base: 'red.600', _dark: 'red.400' },
-                              bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' },
-                            }}
-                            onClick={() => setPacoteParaExcluir(pacote)}
-                          >
-                            <Icon icon="lucide:trash-2" width={16} height={16} />
-                          </IconButton>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
+        {/* Paginação Fixa */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
           </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loading && !erro && (
-            <Box px={5} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
-            </Box>
-          )}
-        </Flex>
+        )}
       </Flex>
 
-      {/* --- MODAIS --- */}
+      {/* Modais */}
       <ConfirmDeleteModal
         isOpen={!!pacoteParaExcluir}
         title="Excluir Pacote?"

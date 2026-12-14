@@ -1,22 +1,21 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   chakra,
   Flex,
-  Grid,
-  GridItem,
   Heading,
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
+  SimpleGrid,
   Stack,
   Table,
   Text,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -30,6 +29,15 @@ import { Can } from '@/components/Can';
 import { maskCNPJ, maskTelefone } from '@/utils/masks';
 import { useFornecedores } from './useFornecedores';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
+
+const statusCollection = createListCollection({
+  items: [
+    { value: '', label: 'Status: Todos' },
+    { value: 'true', label: 'Status: Ativos' },
+    { value: 'false', label: 'Status: Inativos' },
+  ],
+});
 
 export default function FornecedoresPage() {
   const {
@@ -46,6 +54,8 @@ export default function FornecedoresPage() {
     setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     fornecedorEditando,
     setFornecedorEditando,
     isFormModalOpen,
@@ -68,620 +78,559 @@ export default function FornecedoresPage() {
 
   const temFiltros = Boolean(buscaInput || buscaCNPJ || filtroAtivo !== 'true');
 
+  const metricas = useMemo(() => {
+    const ativos = fornecedores.filter((f) => f.ativo).length;
+    const inativos = fornecedores.length - ativos;
+    const comEmail = fornecedores.filter((f) => Boolean(f.email)).length;
+    return { ativos, inativos, comEmail };
+  }, [fornecedores]);
+
+  const kpis = [
+    { label: '01 / TOTAL', valor: totalRegistros, nota: 'Empresas cadastradas' },
+    { label: '02 / ATIVOS', valor: metricas.ativos, nota: 'Nesta página' },
+    { label: '03 / INATIVOS', valor: metricas.inativos, nota: 'Nesta página' },
+    { label: '04 / COM E-MAIL', valor: metricas.comEmail, nota: 'Contato preenchido' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permission="fornecedor:pagina">
       <Flex
         direction="column"
         h="calc(100vh - 5.5rem)"
         minH={0}
-        gap={4}
-        color="fg.primary"
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="fa7-solid:truck-fast" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Fornecedores
-                </Heading>
-                {!loading && (
-                  <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                    {totalRegistros} {totalRegistros === 1 ? 'fornecedor' : 'fornecedores'}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gerenciamento de empresas parceiras, fabricantes e prestadores
+              CADASTRO DE PARCEIROS • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Fornecedores
+            </Heading>
+          </Box>
+
+          <Can permission="fornecedor:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setFornecedorEditando(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Novo Fornecedor
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 2, md: 4 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </Box>
-          </Flex>
+          ))}
+        </SimpleGrid>
 
-          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+        {/* Barra de Busca Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form
+            onSubmit={handleBusca}
+            display="flex"
+            alignItems="center"
+            gap={2}
+            flex={1}
+            flexWrap="wrap"
+            maxW="820px"
+          >
+            <Box position="relative" flex={1} minW="200px">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                placeholder="Filtrar por razão social ou fantasia..."
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={3}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+            </Box>
+
+            <Box position="relative" w={{ base: 'full', sm: '185px' }}>
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:building-2" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                placeholder="Filtrar por CNPJ..."
+                value={buscaCNPJ}
+                onChange={(e) => setBuscaCNPJ(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={3}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                fontFamily="mono"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+            </Box>
+
+            <Select.Root
+              collection={statusCollection}
+              value={[String(filtroAtivo ?? '')]}
+              onValueChange={(details) => {
+                setFiltroAtivo(details.value[0] ?? '');
+                setPaginaAtual(1);
+              }}
+              size="sm"
+              w={{ base: 'full', sm: '155px' }}
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  h="36px"
+                  fontSize="xs"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                >
+                  <Select.ValueText placeholder="Status: Todos" truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                    maxH="260px"
+                    overflowY="auto"
+                  >
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="xs"
+                        px={2.5}
+                        py={1.5}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                          color: { base: 'brand.700', _dark: 'brand.200' },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+
+            {temFiltros && (
+              <IconButton
+                type="button"
+                aria-label="Limpar filtros"
+                title="Limpar filtros"
+                size="xs"
+                h="36px"
+                w="36px"
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                onClick={async () => {
+                  setBuscaInput('');
+                  setBuscaCNPJ('');
+                  setFiltroAtivo('');
+                  setPaginaAtual(1);
+                  await carregarFornecedores(1, '', '', '');
+                }}
+              >
+                <Icon icon="lucide:filter-x" width={14} height={14} />
+              </IconButton>
+            )}
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {fornecedores.length} exibidos
+            </Text>
             <IconButton
               type="button"
               aria-label="Atualizar lista"
               title="Atualizar lista"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
               disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
             >
               <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
-                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
             </IconButton>
+          </HStack>
+        </Flex>
 
-            <Can permission="fornecedor:criar">
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={5} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
               <Button
                 type="button"
-                size="sm"
-                colorPalette="brand"
-                bg="brand.600"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
                 color="white"
-                h="38px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                shadow="xs"
-                cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
-                onClick={() => {
-                  setFornecedorEditando(null);
-                  setIsFormModalOpen(true);
-                }}
-                flexShrink={0}
+                onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
               >
-                <Icon icon="lucide:plus" width={15} height={15} />
-                Novo Fornecedor
+                Tentar novamente
               </Button>
-            </Can>
-          </Flex>
-        </Flex>
-
-        {/* --- CARD DE FILTROS --- */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
-          flexShrink={0}
-        >
-          <chakra.form onSubmit={handleBusca}>
-            <Grid
-              templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
-              gap={3}
-              alignItems="end"
-            >
-              {/* Razão Social / Fantasia */}
-              <GridItem colSpan={{ base: 1, lg: 4 }}>
-                <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                  Razão Social ou Nome Fantasia
-                </Text>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left={3.5}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color="fg.muted"
-                    zIndex={1}
-                  >
-                    <Icon icon="lucide:search" width={16} height={16} />
-                  </Box>
-                  <Input
-                    type="text"
-                    placeholder="Buscar por nome..."
-                    value={buscaInput}
-                    onChange={(e) => setBuscaInput(e.target.value)}
-                    pl={10}
-                    pr={3.5}
-                    py={2}
-                    h="auto"
-                    fontSize="xs"
-                    fontWeight="medium"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      bg: 'bg.surface',
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
+            </Flex>
+          ) : fornecedores.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum fornecedor encontrado"
+                description="Tente ajustar seus filtros ou termos de busca."
+                icon={<Icon icon="lucide:truck" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader
+                    label="RAZÃO SOCIAL / FANTASIA"
+                    field="razao_social"
+                    ordering={ordering}
+                    onSort={toggleSort}
                   />
-                </Box>
-              </GridItem>
-
-              {/* CNPJ */}
-              <GridItem colSpan={{ base: 1, lg: 3 }}>
-                <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                  CNPJ
-                </Text>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left={3.5}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color="fg.muted"
-                    zIndex={1}
-                  >
-                    <Icon icon="lucide:building-2" width={16} height={16} />
-                  </Box>
-                  <Input
-                    type="text"
-                    placeholder="Filtrar por CNPJ..."
-                    value={buscaCNPJ}
-                    onChange={(e) => setBuscaCNPJ(e.target.value)}
-                    pl={10}
-                    pr={3.5}
-                    py={2}
-                    h="auto"
-                    fontSize="xs"
-                    fontFamily="mono"
-                    fontWeight="medium"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      bg: 'bg.surface',
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
+                  <SortableColumnHeader label="CNPJ" field="cnpj" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader
+                    label="CONTATO COMERCIAL"
+                    field="email"
+                    ordering={ordering}
+                    onSort={toggleSort}
                   />
-                </Box>
-              </GridItem>
-
-              {/* Status */}
-              <GridItem colSpan={{ base: 1, lg: 3 }}>
-                <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                  Status
-                </Text>
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: '', label: "Todos os Status" }, { value: "true", label: "Apenas Ativos" }, { value: "false", label: "Apenas Inativos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={[String((filtroAtivo) ?? '')]} onValueChange={(details) => {
-                      setFiltroAtivo((details.value[0] ?? ''));
-                      setPaginaAtual(1);
-                    }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger fontSize="xs" fontWeight="medium" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                          <Select.ValueText placeholder="Todos os Status" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
-              </GridItem>
-
-              {/* Botões Filtrar / Limpar */}
-              <GridItem colSpan={{ base: 1, sm: 2, lg: 2 }}>
-                <HStack gap={2}>
-                  <Button
-                    type="submit"
-                    flex="1"
-                    bg="brand.600"
-                    _hover={{ bg: 'brand.700' }}
-                    color="white"
-                    px={4}
-                    py={2}
-                    h="auto"
-                    rounded="xl"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    shadow="md"
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {fornecedores.map((fornecedor) => (
+                  <Table.Row
+                    key={fornecedor.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!fornecedor.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
                   >
-                    <HStack gap={1.5}>
-                      <Icon icon="lucide:filter" width={14} height={14} />
-                      <Text>Filtrar</Text>
-                    </HStack>
-                  </Button>
-                  {temFiltros && (
-                    <IconButton
-                      type="button"
-                      aria-label="Limpar Filtros"
-                      title="Limpar Filtros"
-                      size="sm"
-                      onClick={async () => {
-                        setBuscaInput('');
-                        setBuscaCNPJ('');
-                        setFiltroAtivo('');
-                        setPaginaAtual(1);
-                        await carregarFornecedores(1, '', '', '');
-                      }}
-                      bg="bg.subtle"
-                      _hover={{ bg: 'bg.muted' }}
-                      color="fg.secondary"
-                      rounded="xl"
-                    >
-                      <Icon icon="lucide:filter-x" width={16} height={16} />
-                    </IconButton>
-                  )}
-                </HStack>
-              </GridItem>
-            </Grid>
-          </chakra.form>
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={fornecedor.ativo ? '#10B981' : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Box>
+                          <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                            {fornecedor.razao_social}
+                          </Text>
+                          {fornecedor.nome_fantasia && (
+                            <Text fontSize="11px" color={swissFgMuted}>
+                              {fornecedor.nome_fantasia}
+                            </Text>
+                          )}
+                        </Box>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                      {maskCNPJ(fornecedor.cnpj)}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Stack gap={0.5}>
+                        <Text fontSize="xs" fontFamily="mono" color={swissFgSecondary}>
+                          {maskTelefone(fornecedor.telefone || '') || '—'}
+                        </Text>
+                        <Text fontSize="11px" color={swissFgMuted} textTransform="lowercase">
+                          {fornecedor.email || 'Sem e-mail'}
+                        </Text>
+                      </Stack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="xs"
+                        fontFamily="mono"
+                        fontWeight="600"
+                        color={fornecedor.ativo ? { base: 'emerald.700', _dark: 'emerald.400' } : swissFgMuted}
+                      >
+                        {fornecedor.ativo ? 'Ativo' : 'Inativo'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={3}>
+                        <chakra.button
+                          type="button"
+                          fontSize="xs"
+                          fontWeight="600"
+                          color={swissFgPrimary}
+                          textDecoration="underline"
+                          textUnderlineOffset="3px"
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          onClick={() => handleVisualizarFornecedor(fornecedor.id)}
+                        >
+                          Ficha
+                        </chakra.button>
+                        <Can permission="fornecedor:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={swissFgMuted}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ color: swissFgPrimary }}
+                            onClick={() => {
+                              setFornecedorEditando(fornecedor);
+                              setIsFormModalOpen(true);
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={swissFgMuted}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ color: swissFgPrimary }}
+                            onClick={() => setFornecedorParaAlternarStatus(fornecedor)}
+                          >
+                            {fornecedor.ativo ? 'Desativar' : 'Ativar'}
+                          </chakra.button>
+                        </Can>
+                        <Can permission="fornecedor:excluir">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={swissDanger}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                            onClick={() => setFornecedorParaExcluir(fornecedor)}
+                          >
+                            Excluir
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
         </Box>
 
-        {/* --- CARD DA TABELA --- */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <TableSkeleton rows={8} cols={5} />
-            ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p={8}
-                textAlign="center"
-              >
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                  align="center"
-                  justify="center"
-                  color="red.500"
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={() => carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo)}
-                  mt={3}
-                  px={4}
-                  py={2}
-                  h="auto"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  _hover={{ bg: 'bg.muted' }}
-                  color="fg.primary"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : fornecedores.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum fornecedor encontrado"
-                  description="Tente ajustar seus filtros ou termos de busca."
-                  icon={<Icon icon="lucide:truck" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" variant="line" w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
-                >
-                  <Table.Row borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Razão Social / Fantasia
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      CNPJ
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Contato Comercial
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w="28">
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="36">
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {fornecedores.map((fornecedor) => (
-                    <Table.Row
-                      key={fornecedor.id}
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background-color 0.15s"
-                      opacity={!fornecedor.ativo ? 0.65 : 1}
-                    >
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            fontWeight="bold"
-                            fontSize="xs"
-                            textTransform="uppercase"
-                            flexShrink={0}
-                          >
-                            {fornecedor.razao_social?.slice(0, 2) || 'FN'}
-                          </Flex>
-                          <Box>
-                            <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              {fornecedor.razao_social}
-                            </Text>
-                            {fornecedor.nome_fantasia && (
-                              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                                {fornecedor.nome_fantasia}
-                              </Text>
-                            )}
-                          </Box>
-                        </HStack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          px={2.5}
-                          py={1}
-                          rounded="lg"
-                          fontSize="xs"
-                          fontFamily="mono"
-                          fontWeight="semibold"
-                          bg="bg.subtle"
-                          color="fg.secondary"
-                          textTransform="none"
-                        >
-                          {maskCNPJ(fornecedor.cnpj)}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Stack gap={0.5}>
-                          <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                            <Box color="fg.muted" flexShrink={0}>
-                              <Icon icon="lucide:phone" width={14} height={14} />
-                            </Box>
-                            <Text>{maskTelefone(fornecedor.telefone || '') || 'Não informado'}</Text>
-                          </HStack>
-                          <HStack gap={1.5} fontSize="xs" color="fg.muted" textTransform="lowercase">
-                            <Box color="fg.muted" flexShrink={0}>
-                              <Icon icon="lucide:mail" width={14} height={14} />
-                            </Box>
-                            <Text>{fornecedor.email || 'Sem e-mail'}</Text>
-                          </HStack>
-                        </Stack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        {fornecedor.ativo ? (
-                          <Badge
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg={{ base: 'green.50', _dark: 'rgba(6, 78, 59, 0.25)' }}
-                            color={{ base: 'green.700', _dark: 'green.400' }}
-                            borderWidth="1px"
-                            borderColor={{ base: 'green.200', _dark: 'rgba(6, 95, 70, 0.5)' }}
-                            textTransform="none"
-                          >
-                            <Box w={1.5} h={1.5} rounded="full" bg="green.500" />
-                            Ativo
-                          </Badge>
-                        ) : (
-                          <Badge
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg="bg.subtle"
-                            color="fg.muted"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            textTransform="none"
-                          >
-                            <Box w={1.5} h={1.5} rounded="full" bg="fg.muted" />
-                            Inativo
-                          </Badge>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          <IconButton
-                            type="button"
-                            aria-label="Ver Cadastro"
-                            title="Ver Cadastro"
-                            variant="ghost"
-                            size="xs"
-                            onClick={() => handleVisualizarFornecedor(fornecedor.id)}
-                            color="fg.muted"
-                            _hover={{
-                              color: { base: 'brand.600', _dark: 'brand.400' },
-                              bg: 'bg.surface',
-                            }}
-                            rounded="lg"
-                          >
-                            <Icon icon="lucide:eye" width={16} height={16} />
-                          </IconButton>
-                          <Can permission="fornecedor:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label="Editar"
-                              title="Editar"
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => {
-                                setFornecedorEditando(fornecedor);
-                                setIsFormModalOpen(true);
-                              }}
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
-                            </IconButton>
-                            <IconButton
-                              type="button"
-                              aria-label={fornecedor.ativo ? 'Desativar' : 'Ativar'}
-                              title={fornecedor.ativo ? 'Desativar' : 'Ativar'}
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => setFornecedorParaAlternarStatus(fornecedor)}
-                              color="fg.muted"
-                              _hover={{
-                                color: fornecedor.ativo
-                                  ? { base: 'orange.600', _dark: 'orange.400' }
-                                  : { base: 'green.600', _dark: 'green.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon
-                                icon={fornecedor.ativo ? 'lucide:lock' : 'lucide:lock-open'}
-                                width={16}
-                                height={16}
-                              />
-                            </IconButton>
-                          </Can>
-                          <Can permission="fornecedor:excluir">
-                            <IconButton
-                              type="button"
-                              aria-label="Excluir"
-                              title="Excluir"
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => setFornecedorParaExcluir(fornecedor)}
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'red.600', _dark: 'red.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={setPaginaAtual}
+            />
           </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={setPaginaAtual}
-              />
-            </Box>
-          )}
-        </Flex>
+        )}
       </Flex>
 
-      {/* MODAIS */}
+      {/* Modais */}
       <FornecedorFormModal
         isOpen={isFormModalOpen}
         onClose={() => {

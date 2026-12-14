@@ -3,9 +3,9 @@ import { Monitorizacao } from '@/types/internacao/monitorizacao';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const monitorizacaoService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<Monitorizacao>> => {
+  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<Monitorizacao>> => {
     const response = await api.get('/api/v1/monitorizacoes/', {
-      params: { skip, limit, nome, ativo }
+      params: { skip, limit, nome, ativo, ordering }
     });
     return response.data;
   },

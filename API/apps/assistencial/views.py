@@ -92,6 +92,7 @@ class CIDViewSet(viewsets.ModelViewSet):
     queryset = CID.objects.all().order_by("id")
     serializer_class = CIDSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "codigo", "descricao", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -120,6 +121,7 @@ class TipoExameViewSet(viewsets.ModelViewSet):
     queryset = TipoExame.objects.all().order_by("id")
     serializer_class = TipoExameSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -152,6 +154,7 @@ class ExameViewSet(viewsets.ModelViewSet):
     queryset = Exame.objects.all().order_by("id")
     serializer_class = ExameSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "tipo_exame__nome", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -187,6 +190,7 @@ class ModeloLaudoViewSet(viewsets.ModelViewSet):
     queryset = ModeloLaudo.objects.all().order_by("id")
     serializer_class = ModeloLaudoSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "tipo_exame__nome", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in {"list", "retrieve"}:
@@ -213,6 +217,7 @@ class ProcedimentoViewSet(viewsets.ModelViewSet):
     queryset = Procedimento.objects.all().order_by("id")
     serializer_class = ProcedimentoSerializer
     http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+    ordering_fields = ["id", "codigo", "nome", "valor", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -248,6 +253,7 @@ class PacoteViewSet(viewsets.ModelViewSet):
     queryset = Pacote.objects.select_related("especialidade").all().order_by("id")
     serializer_class = PacoteSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "especialidade__nome", "quant_sessoes", "valor_sessao", "valor_base", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -282,6 +288,7 @@ class PacoteViewSet(viewsets.ModelViewSet):
 class PacienteViewSet(viewsets.ModelViewSet):
     queryset = Paciente.objects.all().order_by("id")
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "numero_prontuario", "nome", "cpf", "data_nascimento", "telefone", "email", "criado_em"]
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -976,6 +983,7 @@ class PacotePacienteViewSet(viewsets.ModelViewSet):
         .order_by("criado_em", "-ativo")
     )
     http_method_names = ["get", "post", "patch", "head", "options"]
+    ordering_fields = ["id", "pacote__nome", "paciente__nome", "valor_final", "sessoes_restantes", "ativo", "criado_em"]
 
     def get_serializer_class(self):
         if self.action == "partial_update":
@@ -1028,6 +1036,7 @@ class GuicheViewSet(viewsets.ModelViewSet):
     serializer_class = GuicheSerializer
     pagination_class = None
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -1052,6 +1061,7 @@ class SalaAtendimentoViewSet(viewsets.ModelViewSet):
     serializer_class = SalaAtendimentoSerializer
     pagination_class = None
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "tipo", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in {"list", "retrieve"}:
@@ -1189,6 +1199,16 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
         .order_by("-data_hora", "-id")
     )
     http_method_names = ["get", "post", "patch", "head", "options"]
+    ordering_fields = [
+        "id",
+        "data_hora",
+        "status",
+        "tipo",
+        "paciente__nome",
+        "profissional__nome",
+        "especialidade__nome",
+        "criado_em",
+    ]
 
     def get_serializer_class(self):
         if self.action == "partial_update":
@@ -1281,6 +1301,17 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
     )
     serializer_class = AtendimentoResponseSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
+    ordering_fields = [
+        "id",
+        "num_ficha",
+        "data_inicio",
+        "status",
+        "modalidade",
+        "paciente__nome",
+        "profissional__nome",
+        "especialidade__nome",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         if self.action == "partial_update":
@@ -1611,6 +1642,18 @@ class FichaExameViewSet(viewsets.ModelViewSet):
     )
     serializer_class = FichaExameResponseSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "num_ficha",
+        "status",
+        "modalidade",
+        "valor",
+        "paciente__nome",
+        "profissional__nome",
+        "exame__nome",
+        "tipo_exame__nome",
+        "criado_em",
+    ]
 
     def get_permissions(self):
         action_map = {

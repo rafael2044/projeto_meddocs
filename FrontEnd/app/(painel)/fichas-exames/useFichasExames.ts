@@ -1,8 +1,9 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { FichaExame } from '@/types/assistencial/fichaExame';
 import { fichaExameService } from '@/services/fichaExameService';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useFichasExames() {
   const [fichas, setFichas] = useState<FichaExame[]>([]);
@@ -20,11 +21,14 @@ export function useFichasExames() {
   const [laudoSelecionadoId, setLaudoSelecionadoId] = useState<number | null>(null);
   const [isLaudoModalOpen, setIsLaudoModalOpen] = useState(false);
 
-  useEffect(() => {
-    carregarFichas(buscaNumFicha, paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarFichas(numFicha: string, pagina: number) {
+  useEffect(() => {
+    carregarFichas(buscaNumFicha, paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarFichas(numFicha: string, pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
@@ -35,7 +39,8 @@ export function useFichasExames() {
         undefined,
         undefined,
         undefined,
-        numFicha ? Number(numFicha) : undefined
+        numFicha ? Number(numFicha) : undefined,
+        ordenacao
       );
 
       setFichas(resposta.dados);
@@ -56,7 +61,7 @@ export function useFichasExames() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarFichas(buscaNumFicha, 1);
+    carregarFichas(buscaNumFicha, 1, ordering);
   };
 
   const abrirFicha = (ficha_id: number) => {
@@ -80,6 +85,8 @@ export function useFichasExames() {
     isViewModalOpen, setIsViewModalOpen,
     fichaSelecionadaId,
     laudoSelecionadoId, isLaudoModalOpen, setIsLaudoModalOpen,
+    ordering,
+    toggleSort,
     handleBusca,
     abrirFicha,
     abrirLaudo,

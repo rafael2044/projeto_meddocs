@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { setorService } from '@/services/setorService';
 import { leitoService } from '@/services/leitoService';
@@ -6,6 +6,7 @@ import type { Setor } from '@/types/estoque/estoque';
 import type { CatalogosLeito, Leito } from '@/types/internacao/leito';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useQuadroLeitos() {
     const [leitos, setLeitos] = useState<Leito[]>([]);
@@ -32,6 +33,9 @@ export function useQuadroLeitos() {
     const [totalRegistros, setTotalRegistros] = useState(0);
     const limit = 10;
 
+    const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+    const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
     useEffect(() => {
         carregarEnfermariasParaFiltro();
         const controller = new AbortController();
@@ -46,8 +50,8 @@ export function useQuadroLeitos() {
     }, []);
 
     useEffect(() => {
-        carregarLeitos(paginaAtual, filtroNumero, filtroEnfermariaId, filtroTipo, filtroStatus);
-    }, [paginaAtual]);
+        carregarLeitos(paginaAtual, filtroNumero, filtroEnfermariaId, filtroTipo, filtroStatus, ordering);
+    }, [paginaAtual, ordering]);
 
     async function carregarEnfermariasParaFiltro() {
         try {
@@ -63,7 +67,8 @@ export function useQuadroLeitos() {
         numero: string = filtroNumero,
         enfermariaId: string = filtroEnfermariaId,
         tipo: string = filtroTipo,
-        status: string = filtroStatus
+        status: string = filtroStatus,
+        ordenacao: string | undefined = ordering
     ) {
         try {
             setLoading(true);
@@ -75,7 +80,8 @@ export function useQuadroLeitos() {
                 enfermariaId ? Number(enfermariaId) : undefined,
                 numero || undefined,
                 tipo ? Number(tipo) : undefined,
-                status ? Number(status) : undefined
+                status ? Number(status) : undefined,
+                { ordering: ordenacao }
             );
 
             setLeitos(resposta.dados);
@@ -141,6 +147,8 @@ export function useQuadroLeitos() {
         paginaAtual, setPaginaAtual,
         totalPaginas,
         totalRegistros,
+        ordering,
+        toggleSort,
         handleBusca,
         limparFiltros,
         confirmarExclusao,

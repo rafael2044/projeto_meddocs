@@ -1,9 +1,10 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useCallback, useState, useEffect, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { procedimentoService } from '@/services/procedimentoService';
 import { Procedimento } from '@/types/assistencial/procedimento';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useProcedimentos() {
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
@@ -31,18 +32,33 @@ export function useProcedimentos() {
     descricao: ''
   });
 
-  useEffect(() => {
-    carregarProcedimentos(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarProcedimentos(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarProcedimentos(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarProcedimentos(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     setLoading(true);
     setErro('');
     try {
       const skip = (pagina - 1) * limit;
       const valorFiltro = ativo || filtroAtivo;
       const ativoBool = valorFiltro === 'all' ? undefined : valorFiltro === 'true';
-      const resProc = await procedimentoService.listar(skip, limit, termo || undefined, undefined, ativoBool);
+      const resProc = await procedimentoService.listar(
+        skip,
+        limit,
+        termo || undefined,
+        undefined,
+        ativoBool,
+        ordenacao,
+      );
       setProcedimentos(resProc.dados || resProc);
       setTotalPaginas(resProc.total_paginas);
       setTotalRegistros(resProc.total);
@@ -59,7 +75,7 @@ export function useProcedimentos() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarProcedimentos(buscaInput, 1, filtroAtivo);
+    carregarProcedimentos(buscaInput, 1, filtroAtivo, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -69,7 +85,7 @@ export function useProcedimentos() {
       await procedimentoService.excluir(procedimentoParaExcluir.id);
       toast.success('Procedimento excluído com sucesso!');
       setProcedimentoParaExcluir(null);
-      carregarProcedimentos(buscaInput, paginaAtual, filtroAtivo);
+      carregarProcedimentos(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(axiosError.response?.data?.detail || 'Não é possível excluir este procedimento (pode estar vinculado a um prontuário).');
@@ -163,6 +179,8 @@ export function useProcedimentos() {
     procedimentoParaAlternarStatus, setProcedimentoParaAlternarStatus,
     isAlterandoStatus,
     procedimentoEdit, setProcedimentoEdit,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatusProcedimento,

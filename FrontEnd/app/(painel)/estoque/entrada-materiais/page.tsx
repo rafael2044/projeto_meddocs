@@ -26,6 +26,7 @@ import {
 import { Icon } from '@iconify/react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader, useTableSort, sortClientRows } from '@/components/SortableColumnHeader';
 import { BuscadorAutocomplete } from '@/components/BuscadorAutocomplete';
 import { InfoModal } from '@/components/InfoModal';
 import { EspelhoMovimentacaoModal } from '@/components/movimentacao_estoque/EspelhoMovimentacaoModal';
@@ -144,6 +145,8 @@ export default function EntradaMateriaisPage() {
 
   // Carrinho e feedback
   const [itens, setItens] = useState<ItemEntradaLocal[]>([]);
+  const { ordering, toggleSort } = useTableSort();
+  const itensOrdenados = useMemo(() => sortClientRows(itens, ordering), [itens, ordering]);
   const [itemEditandoId, setItemEditandoId] = useState<string | null>(null);
   const preenchendoEdicaoRef = useRef(false);
   const formItemRef = useRef<HTMLDivElement>(null);
@@ -1735,26 +1738,16 @@ export default function EntradaMateriaisPage() {
                     <Table.Root size="sm">
                       <Table.Header bg="bg.subtle">
                         <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                            Material / Lote
-                          </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                            Embalagem
-                          </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" textTransform="none">
-                            Qtd. Estoque
-                          </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" textTransform="none">
-                            V. Unit.
-                          </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" textTransform="none">
-                            V. Total
-                          </Table.ColumnHeader>
+                          <SortableColumnHeader label="Material / Lote" field="produto_nome" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Embalagem" field="unidade_entrada_sigla" ordering={ordering} onSort={toggleSort} />
+                          <SortableColumnHeader label="Qtd. Estoque" field="quantidade" ordering={ordering} onSort={toggleSort} align="right" />
+                          <SortableColumnHeader label="V. Unit." field="valor_unitario" ordering={ordering} onSort={toggleSort} align="right" />
+                          <SortableColumnHeader label="V. Total" field="valor_total" ordering={ordering} onSort={toggleSort} align="right" />
                           <Table.ColumnHeader px={3} py={3} w="76px" />
                         </Table.Row>
                       </Table.Header>
                       <Table.Body>
-                        {itens.map((item) => {
+                        {itensOrdenados.map((item) => {
                           const emEdicao = itemEditandoId === item.id_temp;
                           return (
                           <Table.Row

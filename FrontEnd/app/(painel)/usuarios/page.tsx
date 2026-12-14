@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -11,7 +10,6 @@ import {
   IconButton,
   Input,
   SimpleGrid,
-  Stack,
   Table,
   Text,
   chakra,
@@ -29,6 +27,7 @@ import { Pagination } from '@/components/Pagination';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useUsuarios } from './useUsuarios';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 import { maskCPF } from '@/utils/masks';
@@ -59,6 +58,8 @@ export default function UsuariosPage() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarUsuarios,
@@ -88,14 +89,8 @@ export default function UsuariosPage() {
     [usuarios, selecionadoId],
   );
 
-  const obterIniciais = (nome?: string) => {
-    if (!nome) return 'U';
-    const partes = nome.trim().split(/\s+/);
-    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-    return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
-  };
-
-  const copiarCPF = (id: number, cpf?: string) => {
+  const copiarCPF = (id: number, cpf?: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!cpf) return;
     navigator.clipboard.writeText(maskCPF(cpf));
     setCopiedId(id);
@@ -110,773 +105,561 @@ export default function UsuariosPage() {
     carregarUsuarios('', 1);
   };
 
-  const getRoleName = (roleData: any) =>
+  const getRoleName = (roleData: Usuario['role'] | string | undefined) =>
     typeof roleData === 'string' ? roleData : roleData?.nome || 'Sem cargo';
 
-  const kpis: {
-    id: FiltroRapido;
-    label: string;
-    value: number;
-    icon: string;
-    accent: string;
-  }[] = [
-    {
-      id: 'todos',
-      label: 'Total cadastrados',
-      value: totalRegistros,
-      icon: 'lucide:users',
-      accent: 'brand.600',
-    },
-    {
-      id: 'ativos',
-      label: 'Ativos na página',
-      value: metricas.ativos,
-      icon: 'lucide:user-check',
-      accent: 'emerald.600',
-    },
-    {
-      id: 'inativos',
-      label: 'Inativos na página',
-      value: metricas.inativos,
-      icon: 'lucide:user-x',
-      accent: 'red.600',
-    },
-    {
-      id: 'profissionais',
-      label: 'Com vínculo clínico',
-      value: metricas.comProfissional,
-      icon: 'lucide:stethoscope',
-      accent: 'purple.600',
-    },
+  const kpis: { id: FiltroRapido; label: string; valor: number; nota: string }[] = [
+    { id: 'todos', label: '01 / TOTAL', valor: totalRegistros, nota: 'Contas cadastradas' },
+    { id: 'ativos', label: '02 / ATIVOS', valor: metricas.ativos, nota: 'Nesta página' },
+    { id: 'inativos', label: '03 / INATIVOS', valor: metricas.inativos, nota: 'Acesso bloqueado' },
+    { id: 'profissionais', label: '04 / CLÍNICOS', valor: metricas.comProfissional, nota: 'Com vínculo profissional' },
   ];
 
-  const renderPainelDetalhes = (u: Usuario) => (
-    <Flex
-      direction="column"
-      h="full"
-      bg="bg.surface"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      rounded="xl"
-      overflow="hidden"
-    >
-      <Flex
-        px={5}
-        py={4}
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        align="center"
-        justify="space-between"
-        gap={3}
-      >
-        <HStack gap={3} minW={0}>
-          <Flex
-            w={10}
-            h={10}
-            rounded="lg"
-            bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            align="center"
-            justify="center"
-            fontWeight="bold"
-            fontSize="sm"
-            flexShrink={0}
-          >
-            {obterIniciais(u.nome)}
-          </Flex>
-          <Box minW={0}>
-            <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
-              {u.nome}
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" truncate>
-              {getRoleName(u.role)}
-            </Text>
-          </Box>
-        </HStack>
-        <IconButton
-          type="button"
-          aria-label="Fechar detalhes"
-          variant="ghost"
-          size="xs"
-          onClick={() => setSelecionadoId(null)}
-          color="fg.muted"
-        >
-          <Icon icon="lucide:x" width={16} height={16} />
-        </IconButton>
-      </Flex>
-
-      <Box flex={1} overflowY="auto" p={5}>
-        <Stack gap={4}>
-          <HStack gap={2} flexWrap="wrap">
-            <Badge
-              px={2.5}
-              py={0.5}
-              rounded="full"
-              fontSize="xs"
-              fontWeight="semibold"
-              bg={
-                u.ativo
-                  ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' }
-                  : { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.16)' }
-              }
-              color={
-                u.ativo
-                  ? { base: 'emerald.700', _dark: 'emerald.400' }
-                  : { base: 'red.700', _dark: 'red.400' }
-              }
-            >
-              {u.ativo ? 'Ativo' : 'Inativo'}
-            </Badge>
-            {u.profissional_id && (
-              <Badge
-                px={2.5}
-                py={0.5}
-                rounded="full"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-                color={{ base: 'brand.700', _dark: 'brand.300' }}
-              >
-                Profissional vinculado
-              </Badge>
-            )}
-          </HStack>
-
-          <Stack gap={2.5}>
-            <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-              <Text fontSize="xs" color="fg.muted" mb={0.5}>
-                CPF
-              </Text>
-              <Flex align="center" justify="space-between" gap={2}>
-                <Text fontSize="sm" fontFamily="mono" fontWeight="medium" color="fg.primary">
-                  {u.cpf ? maskCPF(u.cpf) : 'Não informado'}
-                </Text>
-                {u.cpf && (
-                  <IconButton
-                    type="button"
-                    aria-label="Copiar CPF"
-                    variant="ghost"
-                    size="2xs"
-                    onClick={() => copiarCPF(u.id, u.cpf)}
-                    color={copiedId === u.id ? 'emerald.500' : 'fg.muted'}
-                  >
-                    <Icon
-                      icon={copiedId === u.id ? 'lucide:check' : 'lucide:copy'}
-                      width={14}
-                      height={14}
-                    />
-                  </IconButton>
-                )}
-              </Flex>
-            </Box>
-
-            <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-              <Text fontSize="xs" color="fg.muted" mb={0.5}>
-                E-mail
-              </Text>
-              <Text fontSize="sm" fontWeight="medium" color="fg.primary" wordBreak="break-all">
-                {u.email || 'Não informado'}
-              </Text>
-            </Box>
-
-            <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-              <Text fontSize="xs" color="fg.muted" mb={0.5}>
-                Nível de acesso
-              </Text>
-              <Text fontSize="sm" fontWeight="medium" color="fg.primary">
-                {getRoleName(u.role)}
-              </Text>
-            </Box>
-          </Stack>
-
-          <Stack gap={2} pt={2} borderTopWidth="1px" borderColor="border.subtle">
-            <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-              Ações de acesso
-            </Text>
-
-            <Button
-              type="button"
-              size="sm"
-              w="full"
-              h="38px"
-              rounded="xl"
-              colorPalette="brand"
-              bg="brand.600"
-              color="white"
-              justifyContent="flex-start"
-              px={3.5}
-              fontSize="xs"
-              fontWeight="semibold"
-              cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
-              onClick={() => setUsuarioVisualizando(u)}
-            >
-              <Icon icon="lucide:eye" width={15} height={15} />
-              Visualizar Permissões
-            </Button>
-
-            <Can permission="usuario:gerenciar_permissoes">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="38px"
-                rounded="xl"
-                variant="outline"
-                borderColor="border.subtle"
-                justifyContent="flex-start"
-                px={3.5}
-                fontSize="xs"
-                fontWeight="medium"
-                color="fg.primary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle' }}
-                onClick={() => setUsuarioPermissoes(u)}
-              >
-                <Box color="amber.500" display="inline-flex">
-                  <Icon icon="lucide:shield-plus" width={15} height={15} />
-                </Box>
-                Permissões de Exceção
-              </Button>
-            </Can>
-
-            {podeResetarSenha && (
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="38px"
-                rounded="xl"
-                variant="outline"
-                borderColor="border.subtle"
-                justifyContent="flex-start"
-                px={3.5}
-                fontSize="xs"
-                fontWeight="medium"
-                color="fg.primary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle' }}
-                onClick={() => setUsuarioParaReset(u)}
-              >
-                <Box color="brand.500" display="inline-flex">
-                  <Icon icon="lucide:key-round" width={15} height={15} />
-                </Box>
-                Resetar Senha
-              </Button>
-            )}
-
-            <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted" mt={2}>
-              Cadastro
-            </Text>
-
-            <Can permission="usuario:atualizar">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="36px"
-                rounded="xl"
-                variant="ghost"
-                justifyContent="flex-start"
-                px={3}
-                fontSize="xs"
-                color="fg.secondary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-                onClick={() => {
-                  setUsuarioEditando(u);
-                  setIsModalOpen(true);
-                }}
-              >
-                <Icon icon="lucide:pencil" width={15} height={15} />
-                Editar / Alterar Status
-              </Button>
-            </Can>
-
-            <Can permission="usuario:excluir">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="36px"
-                rounded="xl"
-                variant="ghost"
-                justifyContent="flex-start"
-                px={3}
-                fontSize="xs"
-                color={{ base: 'rose.600', _dark: 'rose.400' }}
-                cursor="pointer"
-                _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
-                onClick={() => setUsuarioParaExcluir(u)}
-              >
-                <Icon icon="lucide:trash-2" width={15} height={15} />
-                Excluir Usuário
-              </Button>
-            </Can>
-          </Stack>
-        </Stack>
-      </Box>
-    </Flex>
-  );
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
 
   return (
     <ProtectedRoute permission="usuario:pagina">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* Cabeçalho */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'flex-start', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="material-symbols:account-circle" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
-                Usuários
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Contas de acesso, cargos vinculados e permissões de exceção
-              </Text>
-            </Box>
-          </HStack>
+              GESTÃO DE ACESSOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Usuários
+            </Heading>
+          </Box>
 
-          <Can permission="usuario:criar">
-            <Button
-              type="button"
-              size="sm"
-              colorPalette="brand"
-              bg="brand.600"
-              color="white"
-              h="38px"
-              px={4}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="xs"
-              cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
-              onClick={() => {
-                setUsuarioEditando(null);
-                setIsModalOpen(true);
-              }}
-            >
-              <Icon icon="lucide:user-plus" width={15} height={15} />
-              Novo Acesso
-            </Button>
-          </Can>
+          <HStack gap={2}>
+            <Can permission="usuario:criar">
+              <Button
+                type="button"
+                size="sm"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => {
+                  setUsuarioEditando(null);
+                  setIsModalOpen(true);
+                }}
+              >
+                <Icon icon="lucide:user-plus" width={14} height={14} />
+                Novo Usuário
+              </Button>
+            </Can>
+          </HStack>
         </Flex>
 
-        {/* KPIs Clicáveis */}
-        <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} flexShrink={0}>
-          {kpis.map((kpi) => {
-            const ativo = filtroRapido === kpi.id;
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 2, md: 4 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => {
+            const active = filtroRapido === m.id;
             return (
               <chakra.button
-                key={kpi.id}
+                key={m.id}
                 type="button"
-                onClick={() => setFiltroRapido(kpi.id)}
+                onClick={() => setFiltroRapido(m.id)}
                 textAlign="left"
-                p={3.5}
-                rounded="xl"
-                bg="bg.surface"
-                borderWidth="1px"
-                borderColor={ativo ? 'brand.500' : 'border.subtle'}
-                boxShadow={ativo ? '0 0 0 1px var(--chakra-colors-brand-500)' : 'none'}
-                transition="all 0.15s"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
                 cursor="pointer"
-                _hover={{ borderColor: ativo ? 'brand.500' : 'border.strong' }}
+                transition="background-color 0.15s ease"
+                _hover={{ bg: active ? swissActiveBg : swissHover }}
               >
-                <HStack justify="space-between" mb={1}>
-                  <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-                    {kpi.label}
-                  </Text>
-                  <Box color={kpi.accent} display="inline-flex">
-                    <Icon icon={kpi.icon} width={16} height={16} />
-                  </Box>
-                </HStack>
+                {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
                 <Text
-                  fontSize="xl"
-                  fontWeight="bold"
-                  color="fg.primary"
-                  fontVariantNumeric="tabular-nums"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
                 >
-                  {kpi.value}
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
+                  {String(m.valor).padStart(2, '0')}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
                 </Text>
               </chakra.button>
             );
           })}
         </SimpleGrid>
 
-        {/* Toolbar */}
+        {/* Barra de Busca Minimalista */}
         <Flex
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="xl"
-          p={3}
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
           justify="space-between"
           gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="md">
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
             <Box position="relative" flex={1}>
               <Box
                 position="absolute"
                 left={3}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
                 pointerEvents="none"
                 display="inline-flex"
               >
-                <Icon icon="lucide:search" width={15} height={15} />
+                <Icon icon="lucide:search" width={14} height={14} />
               </Box>
               <Input
-                type="text"
-                placeholder="Buscar por nome, CPF ou e-mail..."
                 value={buscaInput}
                 onChange={(e) => setBuscaInput(e.target.value)}
-                h="38px"
+                placeholder="Filtrar por nome, CPF ou e-mail..."
+                h="36px"
                 pl={9}
                 pr={8}
-                rounded="lg"
-                bg="bg.subtle"
-                borderColor="border.input"
-                fontSize="sm"
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
               {buscaInput && (
                 <IconButton
                   type="button"
-                  onClick={limparBusca}
                   aria-label="Limpar busca"
                   variant="ghost"
                   size="2xs"
                   position="absolute"
-                  right={2}
+                  right={1.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="fg.muted"
+                  color={swissFgMuted}
+                  onClick={limparBusca}
                 >
-                  <Icon icon="lucide:x" width={14} height={14} />
+                  <Icon icon="lucide:x" width={13} height={13} />
                 </IconButton>
               )}
             </Box>
-            <Button type="submit" size="sm" h="38px" px={4} rounded="xl" fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" cursor="pointer" flexShrink={0}>
-              Buscar
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
             </Button>
           </chakra.form>
 
-          <HStack gap={2} justify="flex-end">
-            {filtroRapido !== 'todos' && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                rounded="lg"
-                cursor="pointer"
-                onClick={() => setFiltroRapido('todos')}
-                color="fg.muted"
-              >
-                <Icon icon="lucide:x" width={13} height={13} />
-                Limpar filtro
-              </Button>
-            )}
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {usuariosFiltrados.length} exibidos
+            </Text>
             <IconButton
               type="button"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              color="fg.secondary"
               aria-label="Atualizar lista"
               title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
               disabled={loading}
               cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               onClick={() => carregarUsuarios(buscaInput, paginaAtual)}
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             >
-              <Box
-                as="span"
-                display="inline-flex"
-                animation={loading ? 'spin 1s linear infinite' : undefined}
-              >
-                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
             </IconButton>
           </HStack>
         </Flex>
 
-        {/* Área Principal: Tabela + Master-Detail */}
-        <Flex flex={1} minH={0} gap={4}>
-          <Flex
-            flex={1}
-            direction="column"
-            minH={0}
-            bg="bg.surface"
-            borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="xl"
-            overflow="hidden"
-          >
-            <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-              {loading ? (
-                <Box p={4}>
-                  <TableSkeleton rows={8} cols={5} />
-                </Box>
-              ) : erro ? (
-                <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                  <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                    Erro ao carregar usuários
-                  </Text>
-                  <Text fontSize="xs" color="red.500" mt={1}>
-                    {erro}
-                  </Text>
-                  <Button
-                    type="button"
-                    size="sm"
-                    mt={4}
-                    onClick={() => carregarUsuarios(buscaInput, paginaAtual)}
-                    bg="brand.600"
-                    color="white"
-                  >
-                    Tentar novamente
-                  </Button>
-                </Flex>
-              ) : usuariosFiltrados.length === 0 ? (
-                <Flex h="full" align="center" justify="center">
-                  <EmptyState
-                    title="Nenhum usuário encontrado"
-                    description="Ajuste a busca ou os filtros rápidos para visualizar registros."
-                    icon={<Icon icon="lucide:users" width={28} height={28} />}
-                  />
-                </Flex>
-              ) : (
-                <Table.Root size="sm" w="full" whiteSpace="nowrap">
-                  <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={5}>
-                    <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Usuário
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        CPF
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Cargo
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Status
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
-                        Ações
-                      </Table.ColumnHeader>
-                    </Table.Row>
-                  </Table.Header>
-                  <Table.Body fontSize="sm">
-                    {usuariosFiltrados.map((usuario) => {
-                      const selecionado = selecionadoId === usuario.id;
-                      return (
-                        <Table.Row
-                          key={usuario.id}
-                          onClick={() => setSelecionadoId(selecionado ? null : usuario.id)}
-                          cursor="pointer"
-                          borderBottomWidth="1px"
-                          borderColor="border.subtle"
-                          bg={selecionado ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.12)' } : undefined}
-                          _hover={{ bg: selecionado ? undefined : 'bg.subtle' }}
-                          opacity={!usuario.ativo ? 0.65 : 1}
-                        >
-                          <Table.Cell px={4} py={3}>
-                            <HStack gap={3}>
-                              <Flex
-                                w={9}
-                                h={9}
-                                rounded="lg"
-                                bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-                                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                                align="center"
-                                justify="center"
-                                fontWeight="bold"
-                                fontSize="xs"
-                                flexShrink={0}
-                              >
-                                {obterIniciais(usuario.nome)}
-                              </Flex>
-                              <Box minW={0}>
-                                <Text fontWeight="semibold" color="fg.primary" truncate>
-                                  {usuario.nome}
-                                </Text>
-                                <Text fontSize="xs" color="fg.muted" truncate>
-                                  {usuario.email || 'Sem e-mail'}
-                                </Text>
-                              </Box>
-                            </HStack>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            {usuario.cpf ? (
-                              <Text fontFamily="mono" fontSize="xs" color="fg.secondary">
-                                {maskCPF(usuario.cpf)}
-                              </Text>
-                            ) : (
-                              <Text fontSize="xs" color="fg.muted">
-                                —
-                              </Text>
-                            )}
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            <Badge
-                              px={2.5}
-                              py={0.5}
-                              rounded="md"
-                              fontSize="xs"
-                              fontWeight="medium"
-                              bg="bg.subtle"
-                              color="fg.secondary"
-                              borderWidth="1px"
-                              borderColor="border.subtle"
-                              textTransform="none"
-                            >
-                              {getRoleName(usuario.role)}
-                            </Badge>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            <Badge
-                              px={2}
-                              py={0.5}
-                              rounded="full"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              bg={
-                                usuario.ativo
-                                  ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' }
-                                  : { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.16)' }
-                              }
-                              color={
-                                usuario.ativo
-                                  ? { base: 'emerald.700', _dark: 'emerald.400' }
-                                  : { base: 'red.700', _dark: 'red.400' }
-                              }
-                            >
-                              {usuario.ativo ? 'Ativo' : 'Inativo'}
-                            </Badge>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3} textAlign="right" onClick={(e) => e.stopPropagation()}>
-                            <HStack justify="flex-end" gap={1.5}>
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="subtle"
-                                colorPalette="brand"
-                                rounded="lg"
-                                px={2.5}
-                                fontWeight="semibold"
-                                cursor="pointer"
-                                onClick={() => setUsuarioVisualizando(usuario)}
-                              >
-                                <Icon icon="lucide:shield-check" width={13} height={13} />
-                                Permissões
-                              </Button>
-                              <Can permission="usuario:atualizar">
-                                <IconButton
-                                  type="button"
-                                  size="xs"
-                                  variant="ghost"
-                                  rounded="lg"
-                                  aria-label="Editar usuário"
-                                  title="Editar cadastro"
-                                  color="fg.muted"
-                                  cursor="pointer"
-                                  _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
-                                  onClick={() => {
-                                    setUsuarioEditando(usuario);
-                                    setIsModalOpen(true);
-                                  }}
-                                >
-                                  <Icon icon="lucide:pencil" width={14} height={14} />
-                                </IconButton>
-                              </Can>
-                              <IconButton
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                rounded="lg"
-                                aria-label="Abrir painel de ações"
-                                title="Mais ações e resumo"
-                                color={selecionado ? 'brand.600' : 'fg.muted'}
-                                bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/60' } : 'transparent'}
-                                cursor="pointer"
-                                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-                                onClick={() => setSelecionadoId(selecionado ? null : usuario.id)}
-                              >
-                                <Icon icon="lucide:panel-right-open" width={14} height={14} />
-                              </IconButton>
-                            </HStack>
-                          </Table.Cell>
-                        </Table.Row>
-                      );
-                    })}
-                  </Table.Body>
-                </Table.Root>
-              )}
-            </Box>
-
-            {!loading && !erro && usuarios.length > 0 && (
-              <Box px={4} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
-                <Pagination
-                  paginaAtual={paginaAtual}
-                  totalPaginas={totalPaginas}
-                  totalRegistros={totalRegistros}
-                  onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-                />
-              </Box>
-            )}
-          </Flex>
-
-          {/* Painel Lateral Master-Detail (Desktop) */}
-          {usuarioSelecionado && (
-            <Box display={{ base: 'none', xl: 'block' }} w="320px" flexShrink={0} h="full">
-              {renderPainelDetalhes(usuarioSelecionado)}
-            </Box>
-          )}
-        </Flex>
-
-        {/* Drawer Responsivo (< xl) */}
+        {/* Faixa Contextual do Usuário Selecionado */}
         {usuarioSelecionado && (
           <Flex
-            display={{ base: 'flex', xl: 'none' }}
-            position="fixed"
-            inset={0}
-            bg="rgba(15, 23, 42, 0.5)"
-            zIndex={150}
-            justify="flex-end"
-            onClick={() => setSelecionadoId(null)}
+            px={{ base: 5, md: 7 }}
+            py={2.5}
+            bg={swissActiveBg}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            justify="space-between"
+            align="center"
+            flexWrap="wrap"
+            gap={3}
+            flexShrink={0}
           >
-            <Box w="full" maxW="360px" h="full" p={3} onClick={(e) => e.stopPropagation()}>
-              {renderPainelDetalhes(usuarioSelecionado)}
-            </Box>
+            <HStack gap={3} minW={0}>
+              <Box w="3px" h="28px" bg={swissAccent} flexShrink={0} />
+              <Box minW={0}>
+                <Text fontSize="xs" fontWeight="700" color={swissFgPrimary} truncate>
+                  {usuarioSelecionado.nome}
+                </Text>
+                <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} truncate>
+                  {getRoleName(usuarioSelecionado.role)} • {usuarioSelecionado.email || 'Sem e-mail'}
+                </Text>
+              </Box>
+            </HStack>
+
+            <HStack gap={1.5} flexWrap="wrap">
+              <Button
+                type="button"
+                size="xs"
+                h="30px"
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => setUsuarioVisualizando(usuarioSelecionado)}
+              >
+                Ver Permissões
+              </Button>
+              <Can permission="usuario:gerenciar_permissoes">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                  onClick={() => setUsuarioPermissoes(usuarioSelecionado)}
+                >
+                  Permissões de Exceção
+                </Button>
+              </Can>
+              {podeResetarSenha && (
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                  onClick={() => setUsuarioParaReset(usuarioSelecionado)}
+                >
+                  Resetar Senha
+                </Button>
+              )}
+              <Can permission="usuario:atualizar">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                  onClick={() => {
+                    setUsuarioEditando(usuarioSelecionado);
+                    setIsModalOpen(true);
+                  }}
+                >
+                  Editar
+                </Button>
+              </Can>
+              <Can permission="usuario:excluir">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg="transparent"
+                  color={swissDanger}
+                  cursor="pointer"
+                  onClick={() => setUsuarioParaExcluir(usuarioSelecionado)}
+                >
+                  Excluir
+                </Button>
+              </Can>
+              <IconButton
+                type="button"
+                aria-label="Fechar barra"
+                size="2xs"
+                variant="ghost"
+                color={swissFgMuted}
+                onClick={() => setSelecionadoId(null)}
+              >
+                <Icon icon="lucide:x" width={13} height={13} />
+              </IconButton>
+            </HStack>
           </Flex>
+        )}
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={5} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarUsuarios(buscaInput, paginaAtual)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : usuariosFiltrados.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum usuário encontrado"
+                description="Ajuste a busca ou os filtros rápidos para visualizar registros."
+                icon={<Icon icon="lucide:users" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="USUÁRIO" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="CPF" field="cpf" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="CARGO" field="role__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {usuariosFiltrados.map((usuario) => {
+                  const selecionado = selecionadoId === usuario.id;
+                  return (
+                    <Table.Row
+                      key={usuario.id}
+                      onClick={() => setSelecionadoId(selecionado ? null : usuario.id)}
+                      cursor="pointer"
+                      bg={selecionado ? swissActiveBg : 'transparent'}
+                      borderBottomWidth="1px"
+                      borderColor={swissBorder}
+                      boxShadow={
+                        selecionado
+                          ? {
+                              base: 'inset 3px 0 0 0 var(--chakra-colors-brand-600)',
+                              _dark: 'inset 3px 0 0 0 var(--chakra-colors-brand-400)',
+                            }
+                          : 'none'
+                      }
+                      opacity={!usuario.ativo ? 0.65 : 1}
+                      transition="background-color 0.12s ease"
+                      _hover={{ bg: selecionado ? swissActiveBg : swissHover }}
+                    >
+                      <Table.Cell px={4} py={3.5}>
+                        <HStack gap={2.5}>
+                          <Box
+                            w={2}
+                            h={2}
+                            rounded="full"
+                            bg={usuario.ativo ? '#10B981' : swissDanger}
+                            flexShrink={0}
+                          />
+                          <Box minW={0}>
+                            <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
+                              {usuario.nome}
+                            </Text>
+                            <Text fontSize="xs" color={swissFgMuted} truncate>
+                              {usuario.email || 'Sem e-mail'}
+                            </Text>
+                          </Box>
+                        </HStack>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                        <HStack gap={1.5}>
+                          <span>{usuario.cpf ? maskCPF(usuario.cpf) : '—'}</span>
+                          {usuario.cpf && (
+                            <IconButton
+                              type="button"
+                              aria-label="Copiar CPF"
+                              title="Copiar CPF"
+                              variant="ghost"
+                              size="2xs"
+                              color={copiedId === usuario.id ? '#10B981' : swissFgMuted}
+                              onClick={(e) => copiarCPF(usuario.id, usuario.cpf, e)}
+                            >
+                              <Icon icon={copiedId === usuario.id ? 'lucide:check' : 'lucide:copy'} width={12} height={12} />
+                            </IconButton>
+                          )}
+                        </HStack>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5}>
+                        <Text fontSize="xs" fontFamily="mono" fontWeight="600" color={swissAccent}>
+                          {getRoleName(usuario.role)}
+                        </Text>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5}>
+                        <Text
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.06em"
+                          color={usuario.ativo ? { base: 'emerald.700', _dark: 'emerald.400' } : swissDanger}
+                        >
+                          {usuario.ativo ? 'ATIVO' : 'INATIVO'}
+                        </Text>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="right" onClick={(e) => e.stopPropagation()}>
+                        <HStack justify="flex-end" gap={2.5}>
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={() => setUsuarioVisualizando(usuario)}
+                          >
+                            Permissões
+                          </chakra.button>
+                          <Can permission="usuario:atualizar">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissFgMuted}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ color: swissFgPrimary }}
+                              onClick={() => {
+                                setUsuarioEditando(usuario);
+                                setIsModalOpen(true);
+                              }}
+                            >
+                              Editar
+                            </chakra.button>
+                          </Can>
+                        </HStack>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </Box>
+
+        {/* Paginação Fixa */}
+        {!loading && !erro && usuarios.length > 0 && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
         )}
       </Flex>
 

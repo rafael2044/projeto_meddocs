@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { categoriaProdutoService } from '@/services/categoriaProdutoService';
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
+import { sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 
 export type FiltroStatusCategoria = 'ATIVAS' | 'INATIVAS' | 'TODAS';
 
@@ -21,6 +22,7 @@ export function useCategoriaProdutos() {
   const [buscaInput, setBuscaInput] = useState('');
   const [busca, setBusca] = useState('');
   const [filtroStatus, setFiltroStatus] = useState<FiltroStatusCategoria>('TODAS');
+  const { ordering, toggleSort } = useTableSort();
 
   useEffect(() => {
     carregarCategorias();
@@ -46,7 +48,7 @@ export function useCategoriaProdutos() {
 
   const categoriasFiltradas = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    return categorias.filter((categoria) => {
+    const filtradas = categorias.filter((categoria) => {
       if (filtroStatus === 'ATIVAS' && !categoria.ativo) return false;
       if (filtroStatus === 'INATIVAS' && categoria.ativo) return false;
       if (termo && !categoria.nome.toLowerCase().includes(termo) && !categoria.sigla.toLowerCase().includes(termo)) {
@@ -54,7 +56,8 @@ export function useCategoriaProdutos() {
       }
       return true;
     });
-  }, [categorias, busca, filtroStatus]);
+    return sortClientRows(filtradas, ordering);
+  }, [categorias, busca, filtroStatus, ordering]);
 
   const nomeCategoriaPai = (categoria: CategoriaProduto) => {
     if (!categoria.categoria_pai_id) return '—';
@@ -103,6 +106,8 @@ export function useCategoriaProdutos() {
     setBuscaInput,
     filtroStatus,
     setFiltroStatus,
+    ordering,
+    toggleSort,
     handleBusca,
     nomeCategoriaPai,
     alternarStatus,

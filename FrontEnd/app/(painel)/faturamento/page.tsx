@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Badge,
   Box,
@@ -17,6 +17,7 @@ import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 import { FaturarAtendimentoModal } from '@/components/faturamento/FaturarAtendimentoModal';
 import { faturamentoService, SituacaoFaturamento } from '@/services/faturamentoService';
 import { FaturamentoPendente } from '@/types/financeiro/faturamento';
@@ -34,6 +35,9 @@ export default function FaturamentoPage() {
   const [pagina, setPagina] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(0);
+
+  const { ordering, toggleSort } = useTableSort();
+  const itensOrdenados = useMemo(() => sortClientRows(itens, ordering), [itens, ordering]);
 
   const carregar = useCallback(async () => {
     setLoading(true);
@@ -256,31 +260,19 @@ export default function FaturamentoPage() {
                   borderColor="border.subtle"
                 >
                   <Table.Row bg="transparent">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Ficha
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Paciente
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Profissional
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Conclusão clínica
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Situação
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} textAlign="right" fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
-                      Valor faturado
-                    </Table.ColumnHeader>
+                    <SortableColumnHeader label="Ficha" field="num_ficha" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Paciente" field="paciente_nome" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Profissional" field="profissional_nome" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Conclusão clínica" field="data_termino" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Situação" field="status" ordering={ordering} onSort={toggleSort} />
+                    <SortableColumnHeader label="Valor faturado" field="valor_total" ordering={ordering} onSort={toggleSort} align="right" />
                     <Table.ColumnHeader px={5} py={3.5} textAlign="right" fontSize="xs" fontWeight="semibold" color="fg.muted" textTransform="none">
                       Ações
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {itens.map((item) => {
+                  {itensOrdenados.map((item) => {
                     const faturada = item.status === 'FATURAMENTO_FINALIZADO';
                     const emFaturamento = item.status === 'FATURAMENTO_PENDENTE';
                     const badgePalette = faturada ? 'emerald' : emFaturamento ? 'blue' : 'amber';

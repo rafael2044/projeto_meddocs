@@ -7,7 +7,8 @@ export const modeloEvolucaoService = {
     skip = 0,
     limit = 100,
     conselhoId?: number,
-    titulo?: string
+    titulo?: string,
+    ordering?: string
   ) => {
     const params = new URLSearchParams({
       skip: skip.toString(),
@@ -16,6 +17,7 @@ export const modeloEvolucaoService = {
 
     if (conselhoId) params.append('conselho_id', conselhoId.toString());
     if (titulo) params.append('titulo', titulo);
+    if (ordering) params.append('ordering', ordering);
 
     const response = await api.get<PaginatedResponse<ModeloEvolucao>>(
       `/api/v1/modelos-evolucao/?${params.toString()}`

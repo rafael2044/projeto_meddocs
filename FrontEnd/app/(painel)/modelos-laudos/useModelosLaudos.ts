@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { ModeloLaudo, TipoExame } from '@/types/assistencial/fichaExame';
 import { modeloLaudoService } from '@/services/modeloLaudoService';
 import { tipoExameService } from '@/services/tipoExameService';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export type ModeloLaudoComTipo = ModeloLaudo & { tipo_exame?: TipoExame };
 
@@ -22,16 +23,19 @@ export function useModelosLaudos() {
   const [modeloParaExcluir, setModeloParaExcluir] = useState<ModeloLaudo | null>(null);
   const [isExcluindo, setIsExcluindo] = useState(false);
 
-  useEffect(() => {
-    carregarModelos(paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarModelos(pagina: number) {
+  useEffect(() => {
+    carregarModelos(paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarModelos(pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const [resposta, tiposRes] = await Promise.all([
-        modeloLaudoService.listar(skip, limit),
+        modeloLaudoService.listar(skip, limit, undefined, undefined, ordenacao),
         tipoExameService.listar(0, 100, true),
       ]);
 
@@ -62,7 +66,7 @@ export function useModelosLaudos() {
     try {
       await modeloLaudoService.excluir(modeloParaExcluir.id);
       setModeloParaExcluir(null);
-      carregarModelos(paginaAtual);
+      carregarModelos(paginaAtual, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       setErro(axiosError.response?.data?.detail || 'Erro ao excluir template.');
@@ -82,6 +86,8 @@ export function useModelosLaudos() {
     modeloEditando, setModeloEditando,
     modeloParaExcluir, setModeloParaExcluir,
     isExcluindo,
+    ordering,
+    toggleSort,
     carregarModelos,
     confirmarExclusao
   };

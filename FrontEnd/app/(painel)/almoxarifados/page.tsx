@@ -1,23 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Badge,
   Box,
   Button,
   chakra,
+  createListCollection,
   Flex,
-  GridItem,
   Heading,
   HStack,
   IconButton,
   Input,
-  Spinner,
+  Portal,
+  Select,
+  SimpleGrid,
   Table,
   Text,
-  Select,
-  Portal,
-  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -27,11 +25,20 @@ import { AlmoxarifadoFormModal } from '@/components/almoxarifado/AlmoxarifadoFor
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort } from '@/components/SortableColumnHeader';
 import { estoqueService } from '@/services/estoqueService';
 import type { Estoque } from '@/types/estoque/estoque';
 import { getApiErrorMessage } from '@/utils/apiError';
 
 const LIMITE = 15;
+
+const statusCollection = createListCollection({
+  items: [
+    { value: 'true', label: 'Ativos' },
+    { value: 'false', label: 'Inativos' },
+    { value: 'todos', label: 'Todos' },
+  ],
+});
 
 export default function AlmoxarifadosPage() {
   const [almoxarifados, setAlmoxarifados] = useState<Estoque[]>([]);
@@ -42,7 +49,6 @@ export default function AlmoxarifadosPage() {
   const [buscaAplicada, setBuscaAplicada] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('true');
   const [statusAplicado, setStatusAplicado] = useState('true');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
@@ -55,14 +61,17 @@ export default function AlmoxarifadosPage() {
 
   const temFiltrosAtivos = Boolean(filtroNome || filtroStatus !== 'true' || buscaAplicada || statusAplicado !== 'true');
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   const carregarAlmoxarifados = useCallback(
-    async (pagina: number, busca = buscaAplicada, status = statusAplicado) => {
+    async (pagina: number, busca = buscaAplicada, status = statusAplicado, ordenacao = ordering) => {
       try {
         setLoading(true);
         setErro('');
         const skip = (pagina - 1) * LIMITE;
         const ativo = status === 'todos' ? undefined : status === 'true';
-        const resposta = await estoqueService.lists(skip, LIMITE, busca || undefined, ativo);
+        const resposta = await estoqueService.lists(skip, LIMITE, busca || undefined, ativo, ordenacao);
         if (pagina > Math.max(1, resposta.total_paginas)) {
           setPaginaAtual(Math.max(1, resposta.total_paginas));
           return;
@@ -76,7 +85,7 @@ export default function AlmoxarifadosPage() {
         setLoading(false);
       }
     },
-    [buscaAplicada, statusAplicado],
+    [buscaAplicada, statusAplicado, ordering],
   );
 
   useEffect(() => {
@@ -123,490 +132,471 @@ export default function AlmoxarifadosPage() {
     }
   };
 
+  const metricas = useMemo(() => {
+    const ativos = almoxarifados.filter((e) => e.ativo).length;
+    const inativos = almoxarifados.filter((e) => !e.ativo).length;
+    return { ativos, inativos };
+  }, [almoxarifados]);
+
+  const kpis = [
+    { label: '01 / TOTAL ALMOXARIFADOS', valor: totalRegistros, nota: 'Cadastro no filtro' },
+    { label: '02 / ATIVOS', valor: metricas.ativos, nota: 'Nesta página' },
+    { label: '03 / INATIVOS', valor: metricas.inativos, nota: 'Nesta página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+  const swissSuccess = { base: 'emerald.600', _dark: 'emerald.400' };
+
   return (
     <ProtectedRoute permissions={['estoque:pagina', 'estoque:ler']} matchAll>
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO MINIMALISTA */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:warehouse" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Almoxarifados
-                </Heading>
-                {!loading && (
-                  <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                    {totalRegistros} {totalRegistros === 1 ? 'almoxarifado' : 'almoxarifados'}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gerencie os almoxarifados da unidade
+              ESTOQUE & SUPRIMENTOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Almoxarifados
+            </Heading>
+          </Box>
+
+          <Can permission="estoque:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setEstoqueEditando(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Novo Almoxarifado
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </Box>
-          </Flex>
+          ))}
+        </SimpleGrid>
 
-          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
+        {/* Barra de Busca e Filtros Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form
+            onSubmit={handleBusca}
+            display="flex"
+            alignItems="center"
+            gap={2}
+            flex={1}
+            maxW="680px"
+            flexWrap="wrap"
+          >
+            <Box position="relative" flex={1} minW="220px">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                value={filtroNome}
+                onChange={(e) => setFiltroNome(e.target.value)}
+                placeholder="Filtrar almoxarifado por nome..."
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {temFiltrosAtivos && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar filtros"
+                  title="Limpar filtros"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparFiltros}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+
+            <Select.Root
+              collection={statusCollection}
+              value={String(filtroStatus ?? '') !== '' ? [String(filtroStatus)] : []}
+              onValueChange={(details) => {
+                const novoStatus = details.value[0] ?? '';
+                setFiltroStatus(novoStatus);
+                setStatusAplicado(novoStatus);
+                if (paginaAtual !== 1) {
+                  setPaginaAtual(1);
+                } else {
+                  carregarAlmoxarifados(1, buscaAplicada, novoStatus);
+                }
+              }}
+              size="sm"
+              w="136px"
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  aria-label="Filtrar por status"
+                  h="36px"
+                  fontSize="xs"
+                  fontWeight="500"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                >
+                  <Select.ValueText placeholder="Status..." truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                  >
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="xs"
+                        px={2.5}
+                        py={1.5}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                          color: { base: 'brand.700', _dark: 'brand.200' },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {almoxarifados.length} exibidos
+            </Text>
             <IconButton
               type="button"
               aria-label="Atualizar lista"
               title="Atualizar lista"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={() => carregarAlmoxarifados(paginaAtual)}
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
               disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarAlmoxarifados(paginaAtual)}
             >
-              {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
             </IconButton>
+          </HStack>
+        </Flex>
 
-            <Can permission="estoque:criar">
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={4} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
               <Button
                 type="button"
-                size="sm"
-                colorPalette="brand"
-                bg="brand.600"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
                 color="white"
-                h="38px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                shadow="xs"
-                cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
-                onClick={() => {
-                  setEstoqueEditando(null);
-                  setIsModalOpen(true);
-                }}
-                flexShrink={0}
+                onClick={() => carregarAlmoxarifados(paginaAtual)}
               >
-                <Icon icon="lucide:plus" width={15} height={15} />
-                Novo Almoxarifado
+                Tentar novamente
               </Button>
-            </Can>
-          </Flex>
-        </Flex>
-
-        {/* --- CARD DE FILTROS --- */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
-          flexShrink={0}
-        >
-
-          {/* Toggle de Filtros Mobile */}
-          <Box display={{ base: 'block', lg: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
-            <Button
-              type="button"
-              onClick={() => setShowMobileFilters(!showMobileFilters)}
-              w="full"
-              justifyContent="space-between"
-              px={3.5}
-              h={9}
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.primary"
-              variant="outline"
-            >
-              <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                <Icon icon="lucide:filter" width={16} height={16} />
-                <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
-              </HStack>
-              <Box
-                display="inline-flex"
-                transition="transform 0.2s"
-                transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}
-              >
-                <Icon icon="lucide:chevron-down" width={16} height={16} />
-              </Box>
-            </Button>
-          </Box>
-
-          {/* Barra de Filtros */}
-          <chakra.form
-            onSubmit={(e) => {
-              handleBusca(e);
-              setShowMobileFilters(false);
-            }}
-            display={{ base: showMobileFilters ? 'grid' : 'none', lg: 'grid' }}
-            mt={{ base: 3, lg: 4 }}
-            pt={{ lg: 4 }}
-            borderTopWidth={{ lg: '1px' }}
-            borderColor="border.subtle"
-            gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' }}
-            gap={3}
-            alignItems="end"
-          >
-            {/* Nome */}
-            <GridItem colSpan={{ lg: 7 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Nome
-              </chakra.label>
-              <Box position="relative">
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="fg.muted"
-                  pointerEvents="none"
-                  zIndex={1}
-                  display="flex"
-                >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Buscar por nome..."
-                  value={filtroNome}
-                  onChange={(e) => setFiltroNome(e.target.value)}
-                  pl={10}
-                  pr={3.5}
-                  h={9}
-                  fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  borderColor="border.subtle"
-                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
-                />
-              </Box>
-            </GridItem>
-
-            {/* Status */}
-            <GridItem colSpan={{ lg: 3 }}>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Status
-              </chakra.label>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "todos", label: "Todos" }] });
-                return (
-                  <Select.Root collection={_col1} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => {
-                    const novoStatus = (details.value[0] ?? '');
-                    setFiltroStatus(novoStatus);
-                    setStatusAplicado(novoStatus);
-                    if (paginaAtual !== 1) {
-                      setPaginaAtual(1);
-                    } else {
-                      carregarAlmoxarifados(1, buscaAplicada, novoStatus);
-                    }
-                  }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger aria-label="Filtrar por status" h={9} fontSize="xs" fontWeight="medium" rounded="xl" bg="bg.subtle" borderColor="border.subtle" color="fg.primary">
-                        <Select.ValueText placeholder='Selecione...' truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </GridItem>
-
-            {/* Botões Filtrar / Limpar */}
-            <GridItem colSpan={{ sm: 2, lg: 2 }}>
-              <HStack gap={2}>
-                <Button
-                  type="submit"
-                  flex="1"
-                  px={4}
-                  h={9}
-                  bg="brand.600"
-                  _hover={{ bg: 'brand.700' }}
-                  color="white"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                >
-                  <Icon icon="lucide:filter" width={14} height={14} />
-                  Filtrar
-                </Button>
-                {temFiltrosAtivos && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar Filtros"
-                    title="Limpar Filtros"
-                    onClick={() => {
-                      limparFiltros();
-                      setShowMobileFilters(false);
-                    }}
-                    variant="subtle"
-                    h={9}
-                    px={3}
-                    rounded="xl"
-                    color="fg.secondary"
-                    bg="bg.subtle"
-                    _hover={{ bg: 'bg.muted' }}
+            </Flex>
+          ) : almoxarifados.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum almoxarifado encontrado"
+                description="Não foram encontrados almoxarifados com os critérios selecionados."
+                icon={<Icon icon="lucide:warehouse" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="DESCRIÇÃO" field="descricao" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {almoxarifados.map((estoque) => (
+                  <Table.Row
+                    key={estoque.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!estoque.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
                   >
-                    <Icon icon="lucide:filter-x" width={16} height={16} />
-                  </IconButton>
-                )}
-              </HStack>
-            </GridItem>
-          </chakra.form>
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={estoque.ativo ? '#10B981' : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                          {estoque.nome}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary} maxW="md" truncate>
+                      {estoque.descricao || (
+                        <Text as="span" fontStyle="italic" color={swissFgMuted}>
+                          —
+                        </Text>
+                      )}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        color={estoque.ativo ? swissSuccess : swissFgMuted}
+                      >
+                        {estoque.ativo ? 'ATIVO' : 'INATIVO'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <Can permission="estoque:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={() => {
+                              setEstoqueEditando(estoque);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={estoque.ativo ? swissDanger : swissSuccess}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ opacity: 0.8 }}
+                            onClick={() => setEstoqueParaAlternar(estoque)}
+                          >
+                            {estoque.ativo ? 'Desativar' : 'Ativar'}
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
         </Box>
 
-        {/* --- CARD DA TABELA --- */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <TableSkeleton rows={8} cols={4} />
-            ) : erro ? (
-              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color="red.500"
-                  align="center"
-                  justify="center"
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={() => carregarAlmoxarifados(paginaAtual)}
-                  mt={3}
-                  size="sm"
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : almoxarifados.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum almoxarifado encontrado"
-                  description="Não foram encontrados almoxarifados com os critérios selecionados."
-                  icon={<Icon icon="lucide:warehouse" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" interactive stickyHeader>
-                <Table.Header>
-                  <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Descrição
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      px={5}
-                      py={3.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textAlign="right"
-                      w={28}
-                    >
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {almoxarifados.map((estoque) => (
-                    <Table.Row key={estoque.id} _hover={{ bg: { base: 'brand.50/40', _dark: 'slate.800/50' } }}>
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={9}
-                            h={9}
-                            rounded="xl"
-                            bg={{ base: 'brand.100', _dark: 'brand.950' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:warehouse" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                            {estoque.nome}
-                          </Text>
-                        </HStack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} fontSize="sm" color="fg.secondary" maxW="md" truncate>
-                        {estoque.descricao || (
-                          <Text as="span" fontSize="xs" fontStyle="italic" color="fg.muted">
-                            —
-                          </Text>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          colorPalette={estoque.ativo ? 'emerald' : 'gray'}
-                          variant="subtle"
-                          rounded="full"
-                          px={2.5}
-                          py={1}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                        >
-                          <Box w={1.5} h={1.5} rounded="full" bg={estoque.ativo ? 'emerald.500' : 'fg.muted'} />
-                          {estoque.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          <Can permission="estoque:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label={`Editar ${estoque.nome}`}
-                              title="Editar"
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: 'bg.surface',
-                              }}
-                              onClick={() => {
-                                setEstoqueEditando(estoque);
-                                setIsModalOpen(true);
-                              }}
-                            >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
-                            </IconButton>
-                            <IconButton
-                              type="button"
-                              aria-label={estoque.ativo ? `Desativar ${estoque.nome}` : `Ativar ${estoque.nome}`}
-                              title={estoque.ativo ? 'Desativar' : 'Ativar'}
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              _hover={{
-                                color: estoque.ativo
-                                  ? { base: 'red.600', _dark: 'red.400' }
-                                  : { base: 'emerald.600', _dark: 'emerald.400' },
-                                bg: 'bg.surface',
-                              }}
-                              onClick={() => setEstoqueParaAlternar(estoque)}
-                            >
-                              <Icon icon={estoque.ativo ? 'lucide:ban' : 'lucide:refresh-cw'} width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
           </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loading && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
-            </Box>
-          )}
-        </Flex>
+        )}
       </Flex>
 
-      {/* MODAIS */}
+      {/* Modais */}
       <AlmoxarifadoFormModal
         simpleMode={true}
         estoqueParaEditar={estoqueEditando}

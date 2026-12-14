@@ -41,6 +41,13 @@ export const FONT_PRESETS = {
     sansVariable: '--font-nunito-sans',
     monoVariable: '--font-jetbrains-mono',
   },
+
+  /** Swiss Editorial (Public Sans + JetBrains Mono, combinada com Libre Bodoni nos títulos) */
+  libreBodoni: {
+    label: 'Swiss Editorial (Public Sans)',
+    sansVariable: '--font-public-sans',
+    monoVariable: '--font-jetbrains-mono',
+  },
 } satisfies Record<string, FontPreset>;
 
 export type FontPresetKey = keyof typeof FONT_PRESETS;
@@ -48,7 +55,7 @@ export type FontPresetKey = keyof typeof FONT_PRESETS;
 /**
  * Altere a fonte do sistema inteiro trocando esta constante
  * ou definindo NEXT_PUBLIC_FONT no arquivo .env.local
- * Opções: 'geist' | 'inter' | 'plusJakarta' | 'roboto' | 'dmSans' | 'nunito'
+ * Opções: 'geist' | 'inter' | 'plusJakarta' | 'roboto' | 'dmSans' | 'nunito' | 'libreBodoni'
  */
 export const DEFAULT_FONT_PRESET: FontPresetKey = 'geist';
 

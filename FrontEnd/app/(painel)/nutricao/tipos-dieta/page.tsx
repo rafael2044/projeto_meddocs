@@ -1,22 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
-  Spinner,
+  SimpleGrid,
   Table,
   Text,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort, sortClientRows } from '@/components/SortableColumnHeader';
 import { TipoDietaFormModal } from '@/components/nutricao/TipoDietaFormModal';
 import { dietaService, TipoDietaMedica } from '@/services/dietaService';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -36,6 +38,8 @@ function TiposDieta() {
   const [buscaAplicada, setBuscaAplicada] = useState('');
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [tipos, setTipos] = useState<TipoDietaMedica[]>([]);
+  const { ordering, toggleSort } = useTableSort();
+  const tiposOrdenados = useMemo(() => sortClientRows(tipos, ordering), [tipos, ordering]);
   const [totalRegistros, setTotalRegistros] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -81,275 +85,344 @@ function TiposDieta() {
     setPaginaAtual(1);
   };
 
-  return (
-    <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-      {/* CABEÇALHO MINIMALISTA */}
-      <Flex
-        direction={{ base: 'column', sm: 'row' }}
-        align={{ base: 'stretch', sm: 'center' }}
-        justify="space-between"
-        gap={3}
-        flexShrink={0}
-      >
-        <Flex align="center" gap={3}>
-          <Flex
-            w={10}
-            h={10}
-            rounded="xl"
-            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-            borderWidth="1px"
-            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
-          >
-            <Icon icon="lucide:list" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Flex align="center" gap={2.5} wrap="wrap">
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Tipos de Dieta
-              </Heading>
-              {!loading && !erro && (
-                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                  {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
-                </Badge>
-              )}
-            </Flex>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Cadastro de tipos de dieta médica disponíveis para prescrição
-            </Text>
-          </Box>
-        </Flex>
+  const resumoPagina = useMemo(() => {
+    const ativos = tipos.filter((t) => t.ativo).length;
+    const inativos = tipos.filter((t) => !t.ativo).length;
+    return { ativos, inativos };
+  }, [tipos]);
 
-        <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
-          <IconButton
-            type="button"
-            aria-label="Atualizar lista"
-            title="Atualizar lista"
-            variant="outline"
-            size="sm"
-            h="36px"
-            w="36px"
-            rounded="xl"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.secondary"
-            cursor="pointer"
-            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-            onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
-            disabled={loading}
-          >
-            {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
-          </IconButton>
+  const kpis = [
+    { label: '01 / TOTAL TIPOS', valor: totalRegistros, nota: 'Prescrição médica' },
+    { label: '02 / ATIVOS', valor: resumoPagina.ativos, nota: 'Nesta página' },
+    { label: '03 / INATIVOS', valor: resumoPagina.inativos, nota: 'Nesta página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
+  return (
+    <>
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
+          flexShrink={0}
+        >
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
+            >
+              NUTRIÇÃO CLÍNICA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Tipos de Dieta
+            </Heading>
+          </Box>
 
           <Button
             type="button"
             size="sm"
-            colorPalette="brand"
-            bg="brand.600"
-            color="white"
-            h="38px"
+            h="36px"
             px={4}
-            rounded="xl"
+            rounded="sm"
+            bg={swissInk}
+            color="white"
             fontSize="xs"
-            fontWeight="semibold"
-            shadow="xs"
+            fontWeight="600"
+            letterSpacing="0.02em"
             cursor="pointer"
-            _hover={{ bg: 'brand.700' }}
+            _hover={{ bg: swissInkHover }}
             onClick={() => {
               setTipoEditando(null);
               setIsModalOpen(true);
             }}
           >
-            <Icon icon="lucide:plus" width={15} height={15} />
+            <Icon icon="lucide:plus" width={14} height={14} />
             Novo Tipo
           </Button>
         </Flex>
-      </Flex>
 
-      {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
-      <Flex
-        flex="1"
-        direction="column"
-        minH={0}
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="xs"
-        overflow="hidden"
-      >
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
+
+        {/* Barra de Busca Minimalista */}
         <Flex
-          as="form"
-          onSubmit={handleBusca}
-          px={4}
+          px={{ base: 5, md: 7 }}
           py={3}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
+          bg={swissSubtle}
           align="center"
-          gap={2}
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <Box position="relative" flex="1" maxW="md">
-            <Box
-              position="absolute"
-              left={3.5}
-              top="50%"
-              transform="translateY(-50%)"
-              color="fg.muted"
-              pointerEvents="none"
-              zIndex={1}
-              display="flex"
-            >
-              <Icon icon="lucide:search" width={15} height={15} />
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
+            <Box position="relative" flex={1}>
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                aria-label="Buscar tipo de dieta"
+                placeholder="Buscar tipo de dieta..."
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {temFiltrosAtivos && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar Filtros"
+                  title="Limpar Filtros"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparFiltros}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
             </Box>
-            <Input
-              type="text"
-              aria-label="Buscar tipo de dieta"
-              placeholder="Buscar tipo de dieta..."
-              value={buscaInput}
-              onChange={(e) => setBuscaInput(e.target.value)}
-              pl={9}
-              pr={3.5}
-              h="38px"
-              fontSize="xs"
-              rounded="xl"
-              bg="bg.subtle"
-              borderColor="border.subtle"
-              _focus={{
-                bg: 'bg.surface',
-                borderColor: 'brand.500',
-                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
-              }}
-            />
-          </Box>
-          <Button
-            type="submit"
-            size="sm"
-            h="38px"
-            px={4}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            variant="subtle"
-            colorPalette="brand"
-            cursor="pointer"
-          >
-            <Icon icon="lucide:search" width={14} height={14} />
-            Buscar
-          </Button>
-          {temFiltrosAtivos && (
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {tiposOrdenados.length} exibidos
+            </Text>
             <IconButton
               type="button"
-              aria-label="Limpar Filtros"
-              title="Limpar Filtros"
-              onClick={limparFiltros}
-              variant="outline"
-              size="sm"
-              h="38px"
-              w="38px"
-              rounded="xl"
-              borderColor="border.subtle"
-              color="fg.secondary"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
               cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
             >
-              <Icon icon="lucide:filter-x" width={15} height={15} />
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
             </IconButton>
-          )}
+          </HStack>
         </Flex>
 
-        <Box flex="1" overflowX="auto" overflowY="auto" w="full">
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
           {loading ? (
-            <Box p={4}>
+            <Box p={6}>
               <TableSkeleton rows={8} cols={3} />
             </Box>
           ) : erro ? (
             <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-              <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
-                <Icon icon="lucide:alert-triangle" width={24} height={24} />
-              </Flex>
-              <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                 {erro}
               </Text>
               <Button
                 type="button"
-                onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
+                size="xs"
                 mt={3}
-                size="sm"
-                h="36px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                variant="subtle"
-                colorPalette="brand"
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => void carregarTipos(paginaAtual, buscaAplicada)}
               >
                 Tentar novamente
               </Button>
             </Flex>
           ) : tipos.length === 0 ? (
-            <Flex h="full" align="center" justify="center" p={8}>
+            <Flex h="full" align="center" justify="center">
               <EmptyState
                 title="Nenhum tipo de dieta encontrado"
                 description="Não há tipos de dieta para os filtros selecionados."
-                icon={<Icon icon="lucide:utensils-crossed" width={24} height={24} />}
+                icon={<Icon icon="lucide:utensils-crossed" width={26} height={26} />}
               />
             </Flex>
           ) : (
-            <Table.Root size="sm" interactive stickyHeader>
-              <Table.Header>
-                <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Nome
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                    Situação
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
-                    Ações
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="SITUAÇÃO" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader
+                    px={4}
+                    py={3}
+                    fontSize="xs"
+                    fontWeight="700"
+                    color={swissFgMuted}
+                    textAlign="right"
+                  >
+                    AÇÕES
                   </Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {tipos.map((tipo) => (
-                  <Table.Row key={tipo.id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
-                    <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                      {tipo.nome}
+                {tiposOrdenados.map((tipo) => (
+                  <Table.Row
+                    key={tipo.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!tipo.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {tipo.nome}
+                      </Text>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                      <Badge
-                        colorPalette={tipo.ativo ? 'emerald' : 'gray'}
-                        variant="subtle"
-                        rounded="full"
-                        px={2.5}
-                        py={0.5}
-                        fontSize="2xs"
-                        fontWeight="semibold"
-                      >
-                        {tipo.ativo ? 'Ativo' : 'Inativo'}
-                      </Badge>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={tipo.ativo ? '#10B981' : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Text
+                          fontSize="xs"
+                          fontFamily="mono"
+                          fontWeight="600"
+                          color={tipo.ativo ? swissFgPrimary : swissFgMuted}
+                        >
+                          {tipo.ativo ? 'Ativo' : 'Inativo'}
+                        </Text>
+                      </HStack>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                      <IconButton
-                        type="button"
-                        aria-label={`Editar ${tipo.nome}`}
-                        title="Editar"
-                        variant="ghost"
-                        size="xs"
-                        rounded="lg"
-                        color="fg.muted"
-                        cursor="pointer"
-                        _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
-                        onClick={() => {
-                          setTipoEditando(tipo);
-                          setIsModalOpen(true);
-                        }}
-                      >
-                        <Icon icon="lucide:pencil" width={15} height={15} />
-                      </IconButton>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <chakra.button
+                          type="button"
+                          fontSize="xs"
+                          fontWeight="600"
+                          color={swissFgPrimary}
+                          textDecoration="underline"
+                          textUnderlineOffset="3px"
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          _hover={{ color: swissAccent }}
+                          onClick={() => {
+                            setTipoEditando(tipo);
+                            setIsModalOpen(true);
+                          }}
+                        >
+                          Editar
+                        </chakra.button>
+                      </HStack>
                     </Table.Cell>
                   </Table.Row>
                 ))}
@@ -358,8 +431,16 @@ function TiposDieta() {
           )}
         </Box>
 
+        {/* Paginação Fixa no Rodapé */}
         {!loading && !erro && (
-          <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
             <Pagination
               paginaAtual={paginaAtual}
               totalPaginas={totalPaginas}
@@ -379,6 +460,6 @@ function TiposDieta() {
         }}
         onSuccess={() => void carregarTipos(paginaAtual, buscaAplicada)}
       />
-    </Flex>
+    </>
   );
 }

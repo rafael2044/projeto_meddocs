@@ -1,28 +1,38 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
-  Badge,
   Box,
   Button,
   chakra,
+  createListCollection,
   Flex,
   Heading,
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
+  SimpleGrid,
   Table,
   Text,
-  Select,
-  Portal,
-  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { UnidadeMedidaFormModal } from '@/components/unidade-medida/UnidadeMedidaFormModal';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useUnidadesMedida } from './useUnidadesMedida';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+
+const statusCollection = createListCollection({
+  items: [
+    { value: 'ATIVAS', label: 'Somente Ativas' },
+    { value: 'INATIVAS', label: 'Somente Inativas' },
+    { value: 'TODAS', label: 'Todas' },
+  ],
+});
 
 export default function UnidadesMedidaPage() {
   const {
@@ -40,6 +50,8 @@ export default function UnidadesMedidaPage() {
     setBuscaInput,
     filtroStatus,
     setFiltroStatus,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,
@@ -51,528 +63,466 @@ export default function UnidadesMedidaPage() {
     carregarUnidades('', filtroStatus);
   };
 
+  const metricas = useMemo(() => {
+    const ativas = unidades.filter((u) => u.ativo).length;
+    const inativas = unidades.filter((u) => !u.ativo).length;
+    return { ativas, inativas };
+  }, [unidades]);
+
+  const kpis = [
+    { label: '01 / TOTAL UNIDADES', valor: unidades.length, nota: 'No filtro atual' },
+    { label: '02 / ATIVAS', valor: metricas.ativas, nota: 'Em uso no sistema' },
+    { label: '03 / INATIVAS', valor: metricas.inativas, nota: 'Desativadas' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+  const swissSuccess = { base: 'emerald.600', _dark: 'emerald.400' };
+
   return (
     <ProtectedRoute permission="unidade_medida:pagina">
       <Flex
         direction="column"
         h="calc(100vh - 5.5rem)"
         minH={0}
-        gap={4}
-        color="fg.primary"
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'stretch', lg: 'center' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:ruler" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5} align="center" flexWrap="wrap">
-                <Heading
-                  as="h1"
-                  fontSize="xl"
-                  fontWeight="bold"
-                  letterSpacing="-0.02em"
-                  color="fg.primary"
-                >
-                  Unidades de Medida
-                </Heading>
-                {!loading && (
-                  <Badge
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    variant="subtle"
-                    colorPalette="brand"
-                    textTransform="none"
-                  >
-                    {unidades.length} {unidades.length === 1 ? 'unidade' : 'unidades'}
-                  </Badge>
-                )}
-              </HStack>
-              <Text fontSize="xs" color="fg.muted">
-                Gerencie as unidades de armazenamento e dispensação dos produtos
+              CATÁLOGO DE PRODUTOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Unidades de Medida
+            </Heading>
+          </Box>
+
+          <Can permission="unidade_medida:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setUnidadeEditando(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Nova Unidade
+            </Button>
+          </Can>
+        </Flex>
+
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </Box>
-          </HStack>
+          ))}
+        </SimpleGrid>
 
-          <HStack gap={2} justify={{ base: 'flex-start', lg: 'flex-end' }}>
-            <Can permission="unidade_medida:criar">
-              <Button
-                type="button"
-                onClick={() => {
-                  setUnidadeEditando(null);
-                  setIsModalOpen(true);
-                }}
-                size="sm"
-                colorPalette="brand"
-                px={4}
-                h="38px"
-                bg="brand.600"
-                _hover={{ bg: 'brand.700' }}
-                color="white"
-                rounded="xl"
-                fontWeight="semibold"
-                fontSize="xs"
-                shadow="xs"
-                cursor="pointer"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Nova Unidade
-              </Button>
-            </Can>
-          </HStack>
-        </Flex>
-
-        {/* Toolbar de Busca e Filtro */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
+        {/* Barra de Busca e Filtros Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
           py={3}
-          shadow="xs"
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <Flex
-            direction={{ base: 'column', sm: 'row' }}
-            align={{ base: 'stretch', sm: 'center' }}
-            justify="space-between"
-            gap={3}
+          <chakra.form
+            onSubmit={handleBusca}
+            display="flex"
+            alignItems="center"
+            gap={2}
+            flex={1}
+            maxW="700px"
+            flexWrap="wrap"
           >
-            <chakra.form
-              onSubmit={handleBusca}
-              position="relative"
-              flex="1"
-              maxW="xl"
-              display="flex"
-              alignItems="center"
-              gap={2}
-            >
-              <Box position="relative" flex="1">
-                <Box
+            <Box position="relative" flex={1} minW="220px">
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                placeholder="Filtrar por nome ou sigla..."
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {buscaInput && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar busca"
+                  title="Limpar busca"
+                  variant="ghost"
+                  size="2xs"
                   position="absolute"
-                  left={3.5}
+                  right={1.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  pointerEvents="none"
-                  color="fg.muted"
-                  zIndex={1}
+                  color={swissFgMuted}
+                  onClick={limparBusca}
                 >
-                  <Icon icon="lucide:search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  placeholder="Buscar por nome ou sigla..."
-                  value={buscaInput}
-                  onChange={(e) => setBuscaInput(e.target.value)}
-                  pl={10}
-                  pr={9}
-                  py={2}
-                  h="auto"
-                  fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'brand.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
-                />
-                {buscaInput && (
-                  <IconButton
-                    type="button"
-                    aria-label="Limpar busca"
-                    title="Limpar busca"
-                    variant="ghost"
-                    size="xs"
-                    onClick={limparBusca}
-                    position="absolute"
-                    right={2}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="fg.muted"
-                    _hover={{ color: 'fg.primary' }}
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+
+            <Select.Root
+              collection={statusCollection}
+              value={String(filtroStatus ?? '') !== '' ? [String(filtroStatus)] : []}
+              onValueChange={(details) =>
+                setFiltroStatus((details.value[0] ?? '') as 'ATIVAS' | 'INATIVAS' | 'TODAS')
+              }
+              size="sm"
+              w="160px"
+              positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+            >
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  aria-label="Filtrar por status"
+                  h="36px"
+                  fontSize="xs"
+                  fontWeight="500"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                >
+                  <Select.ValueText placeholder="Status..." truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
                   >
-                    <Icon icon="lucide:x" width={14} height={14} />
-                  </IconButton>
-                )}
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="xs"
+                        px={2.5}
+                        py={1.5}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                          color: { base: 'brand.700', _dark: 'brand.200' },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {unidades.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarUnidades(buscaInput, filtroStatus)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
-              <Button
-                type="submit"
-                px={3.5}
-                py={2}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg="bg.subtle"
-                _hover={{ bg: 'bg.muted' }}
-                color="fg.primary"
-                flexShrink={0}
-              >
-                Buscar
-              </Button>
-            </chakra.form>
+            </IconButton>
+          </HStack>
+        </Flex>
 
-            <HStack justify="flex-end" gap={2}>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: "ATIVAS", label: "Somente Ativas" }, { value: "INATIVAS", label: "Somente Inativas" }, { value: "TODAS", label: "Todas" }] });
-                return (
-                  <Select.Root collection={_col1} value={String((filtroStatus) ?? '') !== '' ? [String(filtroStatus)] : []} onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as 'ATIVAS' | 'INATIVAS' | 'TODAS')} size="sm" w="auto" minW="150px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger rounded="xl" fontSize="xs" fontWeight="semibold" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                        <Select.ValueText placeholder='Selecione...' truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={5} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
               <Button
                 type="button"
-                variant="outline"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
                 onClick={() => carregarUnidades(buscaInput, filtroStatus)}
-                disabled={loading}
-                title="Atualizar lista"
-                px={3}
-                py={2}
-                h="auto"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="medium"
-                color="fg.secondary"
-                bg="bg.subtle"
-                _hover={{ bg: 'bg.muted' }}
-                borderColor="border.subtle"
               >
-                <HStack gap={1.5}>
-                  <Box
-                    display="inline-flex"
-                    animation={loading ? 'spin 1s linear infinite' : undefined}
-                  >
-                    <Icon icon="lucide:refresh-cw" width={14} height={14} />
-                  </Box>
-                  <Text display={{ base: 'none', sm: 'inline' }}>Atualizar</Text>
-                </HStack>
+                Tentar novamente
               </Button>
-            </HStack>
-          </Flex>
-        </Box>
+            </Flex>
+          ) : unidades.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhuma unidade encontrada"
+                description="Não há unidades de medida cadastradas para o filtro selecionado."
+                icon={<Icon icon="lucide:ruler" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="SIGLA" field="sigla" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="DESCRIÇÃO" field="descricao" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {unidades.map((unidade) => (
+                  <Table.Row
+                    key={unidade.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!unidade.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={unidade.ativo ? '#10B981' : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                          {unidade.nome}
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
 
-        {/* --- CARD DA TABELA --- */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <TableSkeleton rows={8} cols={5} />
-            ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p={8}
-                textAlign="center"
-              >
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                  align="center"
-                  justify="center"
-                  color="red.500"
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={() => carregarUnidades(buscaInput, filtroStatus)}
-                  mt={3}
-                  px={4}
-                  py={2}
-                  h="auto"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  _hover={{ bg: 'bg.muted' }}
-                  color="fg.primary"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : unidades.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhuma unidade encontrada"
-                  description="Não há unidades de medida cadastradas para o filtro selecionado."
-                  icon={<Icon icon="lucide:ruler" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" variant="line" w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
-                >
-                  <Table.Row borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Sigla
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Descrição
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" w="32">
-                      Status
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="32">
-                      Ações
-                    </Table.ColumnHeader>
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="xs" fontFamily="mono" fontWeight="700" color={swissAccent}>
+                        {unidade.sigla}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary} maxW="md" truncate>
+                      {unidade.descricao || (
+                        <Text as="span" fontStyle="italic" color={swissFgMuted}>
+                          —
+                        </Text>
+                      )}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        color={unidade.ativo ? swissSuccess : swissFgMuted}
+                      >
+                        {unidade.ativo ? 'ATIVA' : 'INATIVA'}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <Can permission="unidade_medida:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={() => {
+                              setUnidadeEditando(unidade);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                        </Can>
+                        <Can permission="unidade_medida:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={unidade.ativo ? swissFgMuted : swissSuccess}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ color: unidade.ativo ? swissFgPrimary : swissSuccess }}
+                            onClick={() => alternarStatus(unidade)}
+                          >
+                            {unidade.ativo ? 'Desativar' : 'Ativar'}
+                          </chakra.button>
+                        </Can>
+                        <Can permission="unidade_medida:excluir">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={swissDanger}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ opacity: 0.8 }}
+                            onClick={() => setUnidadeParaExcluir(unidade)}
+                          >
+                            Excluir
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
                   </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {unidades.map((unidade) => (
-                    <Table.Row
-                      key={unidade.id}
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background-color 0.15s"
-                      opacity={!unidade.ativo ? 0.65 : 1}
-                    >
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={8}
-                            h={8}
-                            rounded="lg"
-                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:ruler" width={16} height={16} />
-                          </Flex>
-                          <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                            {unidade.nome}
-                          </Text>
-                        </HStack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          px={2.5}
-                          py={1}
-                          rounded="lg"
-                          fontSize="xs"
-                          fontFamily="mono"
-                          fontWeight="semibold"
-                          bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                          color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          borderWidth="1px"
-                          borderColor={{ base: 'brand.200', _dark: 'brand.800/50' }}
-                          textTransform="none"
-                        >
-                          {unidade.sigla}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} color="fg.secondary" fontSize="sm" whiteSpace="normal" maxW="xs">
-                        {unidade.descricao ? (
-                          <Text lineClamp={2}>{unidade.descricao}</Text>
-                        ) : (
-                          <Text fontSize="xs" fontStyle="italic" color="fg.muted">
-                            —
-                          </Text>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        {unidade.ativo ? (
-                          <Badge
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg={{ base: 'green.50', _dark: 'rgba(6, 78, 59, 0.25)' }}
-                            color={{ base: 'green.700', _dark: 'green.400' }}
-                            borderWidth="1px"
-                            borderColor={{ base: 'green.200', _dark: 'rgba(6, 95, 70, 0.5)' }}
-                            textTransform="none"
-                          >
-                            <Box w={1.5} h={1.5} rounded="full" bg="green.500" />
-                            Ativa
-                          </Badge>
-                        ) : (
-                          <Badge
-                            display="inline-flex"
-                            alignItems="center"
-                            gap={1.5}
-                            px={2.5}
-                            py={1}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            bg="bg.subtle"
-                            color="fg.muted"
-                            borderWidth="1px"
-                            borderColor="border.subtle"
-                            textTransform="none"
-                          >
-                            <Box w={1.5} h={1.5} rounded="full" bg="fg.muted" />
-                            Inativa
-                          </Badge>
-                        )}
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          <Can permission="unidade_medida:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label="Editar"
-                              title="Editar"
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => {
-                                setUnidadeEditando(unidade);
-                                setIsModalOpen(true);
-                              }}
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                          <Can permission="unidade_medida:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label={unidade.ativo ? 'Desativar' : 'Ativar'}
-                              title={unidade.ativo ? 'Desativar' : 'Ativar'}
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => alternarStatus(unidade)}
-                              color="fg.muted"
-                              _hover={{
-                                color: unidade.ativo
-                                  ? { base: 'orange.600', _dark: 'orange.400' }
-                                  : { base: 'green.600', _dark: 'green.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon
-                                icon={unidade.ativo ? 'lucide:ban' : 'lucide:check-circle'}
-                                width={16}
-                                height={16}
-                              />
-                            </IconButton>
-                          </Can>
-                          <Can permission="unidade_medida:excluir">
-                            <IconButton
-                              type="button"
-                              aria-label="Excluir"
-                              title="Excluir"
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => setUnidadeParaExcluir(unidade)}
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'red.600', _dark: 'red.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-        </Flex>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </Box>
       </Flex>
 
       <UnidadeMedidaFormModal

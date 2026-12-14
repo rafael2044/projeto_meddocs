@@ -3,9 +3,15 @@ import { Especialidade } from '@/types/accounts/profissional';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const especialidadeService = {
-  listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean): Promise<PaginatedResponse<Especialidade>> => {
+  listar: async (
+    skip: number = 0,
+    limit: number = 10,
+    nome?: string,
+    ativo?: boolean,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Especialidade>> => {
     const response = await api.get('/api/v1/especialidades/', {
-      params: { skip, limit, nome, ativo }
+      params: { skip, limit, nome, ativo, ordering: ordering || undefined },
     });
     return response.data;
   },

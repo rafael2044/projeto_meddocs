@@ -224,6 +224,52 @@ export const THEME_PRESETS = {
     light: SLATE_LIGHT,
     dark: SLATE_DARK,
   },
+
+  /** Minimalist Swiss — Editorial moderno com azul-petróleo clínico e neutros suaves */
+  minimalist: {
+    label: 'Minimalist Swiss',
+    primary: {
+      50: '#f0f9fa',
+      100: '#d8f1f4',
+      200: '#b5e3e9',
+      300: '#81ced9',
+      400: '#45b0c2',
+      500: '#1f8fa3',
+      600: '#0f7488',
+      700: '#0d5e70',
+      800: '#104e5d',
+      900: '#12414e',
+      950: '#072a34',
+    },
+    light: {
+      canvas: '#f5f7fa',
+      surface: '#ffffff',
+      subtle: '#eef2f6',
+      muted: '#e2e8f0',
+      textPrimary: '#0f172a',
+      textSecondary: '#334155',
+      textMuted: '#64748b',
+      borderSubtle: '#e2e8f0',
+      borderStrong: '#cbd5e1',
+      borderInput: '#cbd5e1',
+      tableRowBorder: '#eef2f6',
+      tableHeaderBorder: '#cbd5e1',
+    },
+    dark: {
+      canvas: '#0b1117',
+      surface: '#111922',
+      subtle: '#16202b',
+      muted: '#1e2b38',
+      textPrimary: '#f1f5f9',
+      textSecondary: '#cbd5e1',
+      textMuted: '#94a3b8',
+      borderSubtle: '#1e2b38',
+      borderStrong: '#2c3d4f',
+      borderInput: '#33475c',
+      tableRowBorder: 'rgba(51, 71, 92, 0.35)',
+      tableHeaderBorder: '#2c3d4f',
+    },
+  },
 } satisfies Record<string, ThemePreset>;
 
 export type ThemePresetKey = keyof typeof THEME_PRESETS;
@@ -231,7 +277,7 @@ export type ThemePresetKey = keyof typeof THEME_PRESETS;
 /**
  * Altere o tema do sistema inteiro trocando esta constante
  * ou definindo NEXT_PUBLIC_THEME no arquivo .env.local
- * Opções: 'azul' | 'teal' | 'verde' | 'indigo' | 'grafite' | 'roxo' | 'laranja'
+ * Opções: 'azul' | 'teal' | 'verde' | 'indigo' | 'grafite' | 'roxo' | 'laranja' | 'minimalist'
  */
 export const DEFAULT_THEME_PRESET: ThemePresetKey = 'roxo';
 

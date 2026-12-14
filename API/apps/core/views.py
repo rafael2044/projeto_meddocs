@@ -29,6 +29,7 @@ from apps.core.services import (
     RegrasFuncionamentoService,
     WhatsAppService,
 )
+from apps.core.utils import apply_ordering
 
 BR_TZ = ZoneInfo("America/Sao_Paulo")
 
@@ -69,6 +70,19 @@ class AuditoriaLogsView(APIView):
         if data_fim:
             dt_fim = datetime.combine(datetime.fromisoformat(data_fim).date(), time.max).replace(tzinfo=BR_TZ)
             qs = qs.filter(criado_em__lte=dt_fim)
+
+        qs = apply_ordering(
+            qs,
+            request,
+            {
+                "id": "id",
+                "criado_em": "criado_em",
+                "acao": "acao",
+                "tabela": "entidade",
+                "entidade": "entidade",
+                "usuario__nome": "usuario__nome",
+            },
+        )
 
         paginator = MedDocsPagination()
         page = paginator.paginate_queryset(qs, request, view=self)

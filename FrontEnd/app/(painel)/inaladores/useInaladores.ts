@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { inaladorService } from '@/services/inaladorService';
 import { Inalador } from '@/types/internacao/inalador';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useInaladores() {
   const [inaladores, setInaladores] = useState<Inalador[]>([]);
@@ -26,17 +27,25 @@ export function useInaladores() {
   const [filtroAtivo, setFiltroAtivo] = useState<string>('true');
   const limit = 10;
 
-  useEffect(() => {
-    carregarInaladores(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarInaladores(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarInaladores(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarInaladores(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const valorFiltro = ativo || filtroAtivo;
       const ativoBool = valorFiltro === 'all' ? undefined : valorFiltro === 'true';
-      const resposta = await inaladorService.listar(skip, limit, termo || undefined, ativoBool);
+      const resposta = await inaladorService.listar(skip, limit, termo || undefined, ativoBool, ordenacao);
       setInaladores(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -117,6 +126,8 @@ export function useInaladores() {
     totalRegistros,
     buscaInput, setBuscaInput,
     filtroAtivo, setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,

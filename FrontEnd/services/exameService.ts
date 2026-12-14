@@ -3,8 +3,17 @@ import { Exame, ExameFormData } from '@/types/assistencial/clinico';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const exameService = {
-  listar: async (skip = 0, limit = 10, nome?: string, ativo?: boolean, tipo_exame_id?: number): Promise<PaginatedResponse<Exame>> => {
-    const response = await api.get('/api/v1/exames/', { params: { skip, limit, nome, ativo, tipo_exame_id } });
+  listar: async (
+    skip = 0,
+    limit = 10,
+    nome?: string,
+    ativo?: boolean,
+    tipo_exame_id?: number,
+    ordering?: string,
+  ): Promise<PaginatedResponse<Exame>> => {
+    const response = await api.get('/api/v1/exames/', {
+      params: { skip, limit, nome, ativo, tipo_exame_id, ordering: ordering || undefined },
+    });
     return response.data;
   },
   criar: async (dados: ExameFormData): Promise<Exame> => {

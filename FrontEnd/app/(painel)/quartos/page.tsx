@@ -1,16 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Badge,
   Box,
   Button,
+  chakra,
   Flex,
   Heading,
   HStack,
   IconButton,
   Input,
-  Spinner,
+  SimpleGrid,
   Table,
   Text,
 } from '@chakra-ui/react';
@@ -22,6 +22,7 @@ import { QuartoFormModal, type QuartoCatalogo } from '@/components/leito/QuartoF
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort } from '@/components/SortableColumnHeader';
 import { catalogoLeitoService } from '@/services/catalogoLeitoService';
 import { getApiErrorMessage } from '@/utils/apiError';
 
@@ -38,6 +39,8 @@ export default function QuartosPage() {
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [totalRegistros, setTotalRegistros] = useState(0);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [quartoEditando, setQuartoEditando] = useState<QuartoCatalogo | null>(null);
@@ -46,14 +49,16 @@ export default function QuartosPage() {
 
   const temFiltrosAtivos = Boolean(filtroNome || buscaAplicada);
 
-  const carregarQuartos = useCallback(async (pagina: number, nomeFiltro: string) => {
+  const carregarQuartos = useCallback(async (pagina: number, nomeFiltro: string, ordenacao?: string) => {
     setLoading(true);
     setErro('');
     try {
       const resposta = await catalogoLeitoService.quartos.listar(
         (pagina - 1) * LIMITE,
         LIMITE,
-        nomeFiltro.trim() || undefined
+        nomeFiltro.trim() || undefined,
+        undefined,
+        ordenacao
       );
       setQuartos(resposta.dados);
       const ultimaPagina = Math.max(1, resposta.total_paginas);
@@ -70,8 +75,8 @@ export default function QuartosPage() {
   }, []);
 
   useEffect(() => {
-    void carregarQuartos(paginaAtual, buscaAplicada);
-  }, [paginaAtual, buscaAplicada, carregarQuartos]);
+    void carregarQuartos(paginaAtual, buscaAplicada, ordering);
+  }, [paginaAtual, buscaAplicada, ordering, carregarQuartos]);
 
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
@@ -92,7 +97,7 @@ export default function QuartosPage() {
       await catalogoLeitoService.quartos.excluir(quartoParaExcluir.id);
       toast.success('Registro excluído.');
       setQuartoParaExcluir(null);
-      await carregarQuartos(paginaAtual, buscaAplicada);
+      await carregarQuartos(paginaAtual, buscaAplicada, ordering);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Não foi possível concluir a ação.'));
     } finally {
@@ -100,329 +105,385 @@ export default function QuartosPage() {
     }
   };
 
+  const resumoPagina = useMemo(() => {
+    const isolamento = quartos.filter((q) => q.is_isolamento).length;
+    const convencionais = quartos.length - isolamento;
+    return { isolamento, convencionais };
+  }, [quartos]);
+
+  const kpis = [
+    { label: '01 / TOTAL QUARTOS', valor: totalRegistros, nota: 'Quartos e enfermarias' },
+    { label: '02 / ISOLAMENTO', valor: resumoPagina.isolamento, nota: 'Nesta página' },
+    { label: '03 / CONVENCIONAIS', valor: resumoPagina.convencionais, nota: 'Nesta página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permissions={['quarto:pagina', 'quarto:ler']} matchAll>
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* CABEÇALHO MINIMALISTA */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          align={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:door-open" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Quartos
-                </Heading>
-                {!loading && !erro && (
-                  <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                    {totalRegistros} {totalRegistros === 1 ? 'quarto' : 'quartos'}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gerencie os quartos / enfermarias por setor e identifique os de isolamento
-              </Text>
-            </Box>
-          </Flex>
+              ESTRUTURA HOSPITALAR • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Quartos
+            </Heading>
+          </Box>
 
-          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
-            <IconButton
+          <Can permission="quarto:criar">
+            <Button
               type="button"
-              aria-label="Atualizar lista"
-              title="Atualizar lista"
-              variant="outline"
               size="sm"
               h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
               cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={() => void carregarQuartos(paginaAtual, buscaAplicada)}
-              disabled={loading}
+              _hover={{ bg: swissInkHover }}
+              onClick={() => {
+                setQuartoEditando(null);
+                setIsModalOpen(true);
+              }}
             >
-              {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
-            </IconButton>
-
-            <Can permission="quarto:criar">
-              <Button
-                type="button"
-                size="sm"
-                colorPalette="brand"
-                bg="brand.600"
-                color="white"
-                h="38px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                shadow="xs"
-                cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
-                onClick={() => {
-                  setQuartoEditando(null);
-                  setIsModalOpen(true);
-                }}
-              >
-                <Icon icon="lucide:plus" width={15} height={15} />
-                Novo Quarto
-              </Button>
-            </Can>
-          </Flex>
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Novo Quarto
+            </Button>
+          </Can>
         </Flex>
 
-        {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
+
+        {/* Barra de Busca Minimalista */}
         <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
         >
-          <Flex
-            as="form"
-            onSubmit={handleBusca}
-            px={4}
-            py={3}
-            borderBottomWidth="1px"
-            borderColor="border.subtle"
-            align="center"
-            gap={2}
-            flexShrink={0}
-          >
-            <Box position="relative" flex="1" maxW="md">
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
+            <Box position="relative" flex={1}>
               <Box
                 position="absolute"
-                left={3.5}
+                left={3}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
                 pointerEvents="none"
-                zIndex={1}
-                display="flex"
+                display="inline-flex"
               >
-                <Icon icon="lucide:search" width={15} height={15} />
+                <Icon icon="lucide:search" width={14} height={14} />
               </Box>
               <Input
                 type="text"
                 placeholder="Buscar por nome..."
                 value={filtroNome}
                 onChange={(e) => setFiltroNome(e.target.value)}
+                h="36px"
                 pl={9}
-                pr={3.5}
-                h="38px"
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
                 fontSize="xs"
-                rounded="xl"
-                bg="bg.subtle"
-                borderColor="border.subtle"
-                _focus={{
-                  bg: 'bg.surface',
-                  borderColor: 'brand.500',
-                  boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
-                }}
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
+              {temFiltrosAtivos && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar Filtros"
+                  title="Limpar Filtros"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparFiltros}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
             </Box>
             <Button
               type="submit"
-              size="sm"
-              h="38px"
+              size="xs"
+              h="36px"
               px={4}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              variant="subtle"
-              colorPalette="brand"
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
               cursor="pointer"
+              _hover={{ bg: swissInkHover }}
             >
-              <Icon icon="lucide:search" width={14} height={14} />
-              Buscar
+              Pesquisar
             </Button>
-            {temFiltrosAtivos && (
-              <IconButton
-                type="button"
-                aria-label="Limpar Filtros"
-                title="Limpar Filtros"
-                onClick={limparFiltros}
-                variant="outline"
-                size="sm"
-                h="38px"
-                w="38px"
-                rounded="xl"
-                borderColor="border.subtle"
-                color="fg.secondary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              >
-                <Icon icon="lucide:filter-x" width={15} height={15} />
-              </IconButton>
-            )}
-          </Flex>
+          </chakra.form>
 
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loading ? (
-              <Box p={4}>
-                <TableSkeleton rows={8} cols={4} />
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {quartos.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => void carregarQuartos(paginaAtual, buscaAplicada, ordering)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
-            ) : erro ? (
-              <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={() => void carregarQuartos(paginaAtual, buscaAplicada)}
-                  mt={3}
-                  size="sm"
-                  h="36px"
-                  px={4}
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette="brand"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : quartos.length === 0 ? (
-              <Flex h="full" align="center" justify="center" p={8}>
-                <EmptyState
-                  title="Nenhum quarto encontrado"
-                  description="Não há quartos para os filtros selecionados."
-                  icon={<Icon icon="lucide:door-open" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" interactive stickyHeader>
-                <Table.Header>
-                  <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Nome
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Setor
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                      Isolamento
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={28}>
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {quartos.map((quarto) => (
-                    <Table.Row key={quarto.id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Text fontWeight="semibold" fontSize="xs" color="fg.primary">
-                          {quarto.nome}
-                        </Text>
-                      </Table.Cell>
+            </IconButton>
+          </HStack>
+        </Flex>
 
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
-                          {quarto.setor?.nome ?? '—'}
-                        </Text>
-                      </Table.Cell>
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={4} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                _hover={{ bg: swissInkHover }}
+                onClick={() => void carregarQuartos(paginaAtual, buscaAplicada, ordering)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : quartos.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum quarto encontrado"
+                description="Não há quartos para os filtros selecionados."
+                icon={<Icon icon="lucide:door-open" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="NOME" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="SETOR" field="setor__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="ISOLAMENTO" field="is_isolamento" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {quartos.map((quarto) => (
+                  <Table.Row
+                    key={quarto.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {quarto.nome}
+                      </Text>
+                    </Table.Cell>
 
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          colorPalette={quarto.is_isolamento ? 'amber' : 'gray'}
-                          variant="subtle"
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                      {quarto.setor?.nome ?? '—'}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2}>
+                        <Box
+                          w={2}
+                          h={2}
                           rounded="full"
-                          px={2.5}
-                          py={0.5}
-                          fontSize="2xs"
-                          fontWeight="semibold"
+                          bg={quarto.is_isolamento ? { base: 'amber.500', _dark: 'amber.400' } : swissFgMuted}
+                          flexShrink={0}
+                        />
+                        <Text
+                          fontSize="xs"
+                          fontFamily="mono"
+                          fontWeight="600"
+                          color={quarto.is_isolamento ? { base: 'amber.700', _dark: 'amber.400' } : swissFgMuted}
                         >
                           {quarto.is_isolamento ? 'Sim' : 'Não'}
-                        </Badge>
-                      </Table.Cell>
+                        </Text>
+                      </HStack>
+                    </Table.Cell>
 
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack justify="flex-end" gap={1}>
-                          <Can permission="quarto:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label={`Editar ${quarto.nome}`}
-                              title="Editar"
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              cursor="pointer"
-                              _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
-                              onClick={() => {
-                                setQuartoEditando(quarto);
-                                setIsModalOpen(true);
-                              }}
-                            >
-                              <Icon icon="lucide:pencil" width={15} height={15} />
-                            </IconButton>
-                          </Can>
-                          <Can permission="quarto:excluir">
-                            <IconButton
-                              type="button"
-                              aria-label={`Excluir ${quarto.nome}`}
-                              title="Excluir"
-                              variant="ghost"
-                              size="xs"
-                              rounded="lg"
-                              color="fg.muted"
-                              cursor="pointer"
-                              _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
-                              onClick={() => setQuartoParaExcluir(quarto)}
-                            >
-                              <Icon icon="lucide:trash-2" width={15} height={15} />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loading && !erro && (
-            <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-              />
-            </Box>
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={3}>
+                        <Can permission="quarto:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                            onClick={() => {
+                              setQuartoEditando(quarto);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                        </Can>
+                        <Can permission="quarto:excluir">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={swissDanger}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                            onClick={() => setQuartoParaExcluir(quarto)}
+                          >
+                            Excluir
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
+
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
+        )}
       </Flex>
 
       <ConfirmDeleteModal
@@ -443,7 +504,7 @@ export default function QuartosPage() {
           setIsModalOpen(false);
           setQuartoEditando(null);
         }}
-        onSuccess={() => void carregarQuartos(paginaAtual, buscaAplicada)}
+        onSuccess={() => void carregarQuartos(paginaAtual, buscaAplicada, ordering)}
       />
     </ProtectedRoute>
   );

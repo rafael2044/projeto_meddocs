@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { pacienteService } from '@/services/pacienteService';
 import { Paciente } from '@/types/assistencial/paciente';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function usePacientes() {
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
@@ -29,15 +30,18 @@ export function usePacientes() {
   const [pacienteVisualizando, setPacienteVisualizando] = useState<any | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
-  useEffect(() => {
-    carregarPacientes(buscaInput, paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarPacientes(termo: string, pagina: number) {
+  useEffect(() => {
+    carregarPacientes(buscaInput, paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarPacientes(termo: string, pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
-      const resposta = await pacienteService.listar(skip, limit, termo || undefined);
+      const resposta = await pacienteService.listar(skip, limit, termo || undefined, undefined, undefined, undefined, ordenacao);
       setPacientes(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -53,7 +57,7 @@ export function usePacientes() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarPacientes(buscaInput, 1);
+    carregarPacientes(buscaInput, 1, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -63,7 +67,7 @@ export function usePacientes() {
       await pacienteService.excluir(pacienteParaExcluir.id);
       toast.success('Paciente excluído com sucesso!');
       setPacienteParaExcluir(null);
-      carregarPacientes(buscaInput, paginaAtual);
+      carregarPacientes(buscaInput, paginaAtual, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(axiosError.response?.data?.detail || 'Não é possível excluir este paciente (pode estar vinculado a um prontuário).');
@@ -112,6 +116,8 @@ export function usePacientes() {
     isPacotePacienteModalOpen, setIsPacotePacienteModalOpen,
     pacienteVisualizando,
     isViewModalOpen, setIsViewModalOpen,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     handleVisualizarPaciente,

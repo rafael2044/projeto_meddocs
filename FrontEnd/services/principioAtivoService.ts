@@ -15,9 +15,10 @@ export const principioAtivoService = {
     limit: number = 15,
     busca?: string,
     status?: boolean,
+    ordering?: string,
   ): Promise<PaginatedResponse<PrincipioAtivo>> => {
     const response = await api.get<PaginatedResponse<PrincipioAtivo>>('/api/v1/principios-ativos/', {
-      params: { skip, limit, busca, status },
+      params: { skip, limit, busca, status, ordering: ordering || undefined },
     });
     return response.data;
   },

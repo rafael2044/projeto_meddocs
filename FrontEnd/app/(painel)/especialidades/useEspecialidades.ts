@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { especialidadeService } from '@/services/especialidadeService';
 import { Especialidade } from '@/types/accounts/profissional';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useEspecialidades() {
   const [especialidades, setEspecialidades] = useState<Especialidade[]>([]);
@@ -26,17 +27,31 @@ export function useEspecialidades() {
   const [filtroAtivo, setFiltroAtivo] = useState<string>('true');
   const limit = 10;
 
-  useEffect(() => {
-    carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarEspecialidades(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarEspecialidades(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const valorFiltro = ativo || filtroAtivo;
       const ativoBool = valorFiltro === 'all' ? undefined : valorFiltro === 'true';
-      const resposta = await especialidadeService.listar(skip, limit, termo || undefined, ativoBool);
+      const resposta = await especialidadeService.listar(
+        skip,
+        limit,
+        termo || undefined,
+        ativoBool,
+        ordenacao,
+      );
       setEspecialidades(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
       setTotalRegistros(resposta.total);
@@ -56,7 +71,7 @@ export function useEspecialidades() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarEspecialidades(buscaInput, 1, filtroAtivo);
+    carregarEspecialidades(buscaInput, 1, filtroAtivo, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -66,7 +81,7 @@ export function useEspecialidades() {
       await especialidadeService.excluir(especialidadeParaExcluir.id);
       toast.success('Especialidade excluída com sucesso!');
       setEspecialidadeParaExcluir(null);
-      carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo);
+      carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -88,7 +103,7 @@ export function useEspecialidades() {
       await especialidadeService.update(especialidadeParaAlternarStatus.id, { ativo: novoStatus });
       toast.success(`Especialidade ${novoStatus ? 'ativada' : 'desativada'} com sucesso!`);
       setEspecialidadeParaAlternarStatus(null);
-      carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo);
+      carregarEspecialidades(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -117,6 +132,8 @@ export function useEspecialidades() {
     totalRegistros,
     buscaInput, setBuscaInput,
     filtroAtivo, setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,

@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { exameService } from '@/services/exameService';
 import { Exame } from '@/types/assistencial/clinico';
@@ -6,6 +6,7 @@ import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { tipoExameService } from '@/services/tipoExameService';
 import { TipoExame } from '@/types/assistencial/fichaExame';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useExames() {
   const [exames, setExames] = useState<Exame[]>([]);
@@ -28,11 +29,19 @@ export function useExames() {
   const [filtroAtivo, setFiltroAtivo] = useState<string>('true');
   const limit = 10;
 
-  useEffect(() => {
-    carregarExames(buscaInput, paginaAtual, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarExames(termo: string, pagina: number, ativo?: string) {
+  useEffect(() => {
+    carregarExames(buscaInput, paginaAtual, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarExames(
+    termo: string,
+    pagina: number,
+    ativo?: string,
+    ordenacao: string | undefined = ordering,
+  ) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
@@ -41,7 +50,7 @@ export function useExames() {
       
       const [tiposExameResponse, examesResponse] = await Promise.all([
         tipoExameService.listar(0, 100, true),
-        exameService.listar(skip, limit, termo || undefined, ativoBool)
+        exameService.listar(skip, limit, termo || undefined, ativoBool, undefined, ordenacao)
       ]);
       
       const tiposExame = tiposExameResponse.dados;
@@ -74,7 +83,7 @@ export function useExames() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarExames(buscaInput, 1, filtroAtivo);
+    carregarExames(buscaInput, 1, filtroAtivo, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -84,7 +93,7 @@ export function useExames() {
       await exameService.excluir(exameParaExcluir.id);
       toast.success('Exame excluído com sucesso!');
       setExameParaExcluir(null);
-      carregarExames(buscaInput, paginaAtual, filtroAtivo);
+      carregarExames(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -106,7 +115,7 @@ export function useExames() {
       await exameService.atualizar(exameParaAlternarStatus.id, { ativo: novoStatus });
       toast.success(`Exame ${novoStatus ? 'ativado' : 'desativado'} com sucesso!`);
       setExameParaAlternarStatus(null);
-      carregarExames(buscaInput, paginaAtual, filtroAtivo);
+      carregarExames(buscaInput, paginaAtual, filtroAtivo, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const detail = axiosError.response?.data?.detail;
@@ -134,6 +143,8 @@ export function useExames() {
     totalRegistros,
     buscaInput, setBuscaInput,
     filtroAtivo, setFiltroAtivo,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatusExame,

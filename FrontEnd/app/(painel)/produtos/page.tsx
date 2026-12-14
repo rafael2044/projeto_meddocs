@@ -12,11 +12,12 @@ import {
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
+  SimpleGrid,
   Stack,
   Table,
   Text,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -25,6 +26,7 @@ import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useProduto } from './useProduto';
 
 const InfoModal = dynamic(() => import('@/components/InfoModal').then((m) => m.InfoModal));
@@ -39,6 +41,8 @@ const GrupoFarmacologicoFormModal = dynamic(() =>
 const AlmoxarifadoFormModal = dynamic(() =>
   import('@/components/almoxarifado/AlmoxarifadoFormModal').then((m) => m.AlmoxarifadoFormModal)
 );
+
+type FiltroRapido = 'TODOS' | 'ATIVOS' | 'SEM_ESTOQUE' | 'CONTROLADOS';
 
 export default function ProdutosPage() {
   const {
@@ -61,6 +65,8 @@ export default function ProdutosPage() {
     setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     isModalOpen,
     setIsModalOpen,
     isEstoqueModalOpen,
@@ -80,15 +86,59 @@ export default function ProdutosPage() {
   } = useProduto();
 
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [filtroRapido, setFiltroRapido] = useState<FiltroRapido>('TODOS');
 
-  // Categorias raiz e subcategorias da raiz selecionada no filtro
   const categoriasRaiz = useMemo(() => categorias.filter((c) => !c.categoria_pai_id), [categorias]);
   const subcategoriasFiltro = useMemo(
     () => (filtroCategoria ? categorias.filter((c) => c.categoria_pai_id === Number(filtroCategoria)) : []),
     [categorias, filtroCategoria]
   );
 
-  // Exibe "pai / filho" quando a categoria do produto tem pai
+  const estoquesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todos os Locais' },
+          ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) })),
+        ],
+      }),
+    [estoques]
+  );
+
+  const categoriasCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todas as Categorias' },
+          ...categoriasRaiz.map((cat) => ({ value: String(cat.id), label: String(cat.nome) })),
+        ],
+      }),
+    [categoriasRaiz]
+  );
+
+  const subcategoriasCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todas as Subcategorias' },
+          ...subcategoriasFiltro.map((cat) => ({ value: String(cat.id), label: String(cat.nome) })),
+        ],
+      }),
+    [subcategoriasFiltro]
+  );
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: '', label: 'Todos os Status' },
+          { value: 'true', label: 'Somente Ativos' },
+          { value: 'false', label: 'Somente Inativos' },
+        ],
+      }),
+    []
+  );
+
   const formatarCategoria = (prod: (typeof produtos)[number]) => {
     if (!prod.categoria) return '—';
     const pai = prod.categoria.categoria_pai_id
@@ -97,96 +147,111 @@ export default function ProdutosPage() {
     return pai ? `${pai.nome} / ${prod.categoria.nome}` : prod.categoria.nome;
   };
 
+  const resumoPagina = useMemo(() => {
+    const ativos = produtos.filter((p) => p.ativo).length;
+    const semEstoque = produtos.filter((p) => Number(p.estoque_atual) <= 0).length;
+    const controlados = produtos.filter((p) => p.is_antimicrobiano || p.is_psicotropico).length;
+    return { ativos, semEstoque, controlados };
+  }, [produtos]);
+
+  const produtosVisiveis = useMemo(() => {
+    if (filtroRapido === 'ATIVOS') return produtos.filter((p) => p.ativo);
+    if (filtroRapido === 'SEM_ESTOQUE') return produtos.filter((p) => Number(p.estoque_atual) <= 0);
+    if (filtroRapido === 'CONTROLADOS') return produtos.filter((p) => p.is_antimicrobiano || p.is_psicotropico);
+    return produtos;
+  }, [produtos, filtroRapido]);
+
+  const metricas: { id: FiltroRapido; label: string; valor: number; nota: string }[] = [
+    { id: 'TODOS', label: '01 / TOTAL', valor: totalRegistros, nota: 'Catálogo geral' },
+    { id: 'ATIVOS', label: '02 / ATIVOS', valor: resumoPagina.ativos, nota: 'Nesta página' },
+    { id: 'SEM_ESTOQUE', label: '03 / SEM ESTOQUE', valor: resumoPagina.semEstoque, nota: 'Saldo zerado' },
+    { id: 'CONTROLADOS', label: '04 / CONTROLADOS', valor: resumoPagina.controlados, nota: 'ATM / Psicotrópicos' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissInkInverse = '#FFFFFF';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
+
   return (
     <ProtectedRoute permission="produto:pagina">
       <Flex
         direction="column"
         h="calc(100vh - 5.5rem)"
         minH={0}
-        gap={4}
-        color="fg.primary"
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'stretch', lg: 'center' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="ant-design:product-filled" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                  Catálogo de Produtos
-                </Heading>
-                {!loadingList && (
-                  <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                    {totalRegistros} {totalRegistros === 1 ? 'produto' : 'produtos'}
-                  </Badge>
-                )}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Gerenciamento completo de itens, insumos, medicamentos e saldo global
-              </Text>
-            </Box>
-          </Flex>
-
-          <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
-            <IconButton
-              type="button"
-              aria-label="Atualizar lista"
-              title="Atualizar lista"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={reloadProdutos}
-              disabled={loadingList}
+              CATÁLOGO DE ESTOQUE • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
             >
-              <Box display="inline-flex" animation={loadingList ? 'spin 1s linear infinite' : undefined}>
-                <Icon icon="lucide:refresh-cw" width={15} height={15} />
-              </Box>
-            </IconButton>
+              Catálogo de Produtos
+            </Heading>
+          </Box>
 
+          <HStack gap={2} flexWrap="wrap">
             <Can permission="estoque:pagina">
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                h="38px"
+                h="36px"
                 px={3.5}
-                rounded="xl"
+                rounded="sm"
+                bg="transparent"
+                color={swissFgPrimary}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 fontSize="xs"
-                fontWeight="semibold"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
+                fontWeight="600"
                 cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
                 onClick={() => setIsEstoqueModalOpen(true)}
               >
-                <Icon icon="lucide:warehouse" width={15} height={15} />
+                <Icon icon="lucide:warehouse" width={14} height={14} />
                 Almoxarifados
               </Button>
             </Can>
@@ -195,20 +260,20 @@ export default function ProdutosPage() {
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                h="38px"
+                h="36px"
                 px={3.5}
-                rounded="xl"
+                rounded="sm"
+                bg="transparent"
+                color={swissFgPrimary}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 fontSize="xs"
-                fontWeight="semibold"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
+                fontWeight="600"
                 cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
                 onClick={() => setIsGrupoFarmacologicoModalOpen(true)}
               >
-                <Icon icon="lucide:library" width={15} height={15} />
+                <Icon icon="lucide:library" width={14} height={14} />
                 Grupos Farmacológicos
               </Button>
             </Can>
@@ -217,64 +282,115 @@ export default function ProdutosPage() {
               <Button
                 type="button"
                 size="sm"
-                colorPalette="brand"
-                bg="brand.600"
-                color="white"
-                h="38px"
+                h="36px"
                 px={4}
-                rounded="xl"
+                rounded="sm"
+                bg={swissInk}
+                color={swissInkInverse}
                 fontSize="xs"
-                fontWeight="semibold"
-                shadow="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
                 cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
+                _hover={{ bg: swissInkHover }}
                 onClick={() => {
                   setProdutoEditando(null);
                   setIsModalOpen(true);
                 }}
-                flexShrink={0}
               >
-                <Icon icon="lucide:plus" width={15} height={15} />
+                <Icon icon="lucide:plus" width={14} height={14} />
                 Novo Produto
               </Button>
             </Can>
-          </Flex>
+          </HStack>
         </Flex>
 
-        {/* --- CARD DE FILTROS --- */}
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          px={4}
-          py={3}
-          shadow="xs"
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid
+          columns={{ base: 2, md: 4 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           flexShrink={0}
         >
+          {metricas.map((m, idx) => {
+            const active = filtroRapido === m.id;
+            return (
+              <chakra.button
+                key={m.id}
+                type="button"
+                onClick={() => setFiltroRapido(m.id)}
+                textAlign="left"
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                bg={active ? swissActiveBg : 'transparent'}
+                borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+                borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+                borderColor={swissBorder}
+                position="relative"
+                cursor="pointer"
+                transition="background-color 0.15s ease"
+                _hover={{ bg: active ? swissActiveBg : swissHover }}
+              >
+                {active && (
+                  <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />
+                )}
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={active ? swissAccent : swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
+                  {String(m.valor).padStart(2, '0')}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
+                </Text>
+              </chakra.button>
+            );
+          })}
+        </SimpleGrid>
 
+        {/* Barra de Busca e Filtros Minimalista */}
+        <Box
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          flexShrink={0}
+        >
           {/* Toggle de Filtros Mobile */}
-          <Box display={{ base: 'block', md: 'none' }} mt={4} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+          <Flex display={{ base: 'flex', md: 'none' }} justify="space-between" align="center" gap={2} mb={showMobileFilters ? 3 : 0}>
             <chakra.button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
-              w="full"
+              flex={1}
               display="flex"
               alignItems="center"
               justifyContent="space-between"
-              px={3.5}
-              py={2}
-              bg="bg.subtle"
+              px={3}
+              h="34px"
+              bg={swissSurface}
               borderWidth="1px"
-              borderColor="border.subtle"
-              rounded="xl"
+              borderColor={swissBorder}
+              rounded="sm"
               fontSize="xs"
-              fontWeight="semibold"
-              color="fg.primary"
+              fontWeight="600"
+              color={swissFgPrimary}
               cursor="pointer"
             >
-              <HStack gap={2} color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                <Icon icon="lucide:filter" width={16} height={16} />
+              <HStack gap={2} color={swissAccent}>
+                <Icon icon="lucide:filter" width={14} height={14} />
                 <Text>{showMobileFilters ? 'Ocultar Filtros' : 'Filtros e Busca'}</Text>
               </HStack>
               <Box
@@ -282,27 +398,47 @@ export default function ProdutosPage() {
                 transition="transform 0.2s"
                 transform={showMobileFilters ? 'rotate(180deg)' : 'rotate(0deg)'}
               >
-                <Icon icon="lucide:chevron-down" width={16} height={16} />
+                <Icon icon="lucide:chevron-down" width={14} height={14} />
               </Box>
             </chakra.button>
-          </Box>
 
-          {/* Barra de Filtros */}
-          <Grid
-            display={{ base: showMobileFilters ? 'grid' : 'none', md: 'grid' }}
-            mt={{ base: 3, md: 4 }}
-            pt={{ base: 0, md: 4 }}
-            borderTopWidth={{ base: '0', md: '1px' }}
-            borderColor="border.subtle"
-            templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(5, 1fr)' }}
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loadingList}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={reloadProdutos}
+            >
+              <Box display="inline-flex" animation={loadingList ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
+          </Flex>
+
+          <Flex
+            display={{ base: showMobileFilters ? 'flex' : 'none', md: 'flex' }}
+            direction={{ base: 'column', xl: 'row' }}
+            align={{ base: 'stretch', xl: 'center' }}
+            justify="space-between"
             gap={3}
-            alignItems="end"
           >
-            {/* Buscar */}
-            <Box>
-              <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Buscar Produto
-              </Text>
+            <Grid
+              flex={1}
+              templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'minmax(200px, 1.4fr) repeat(4, minmax(130px, 1fr))' }}
+              gap={2}
+              alignItems="center"
+            >
+              {/* Buscar */}
               <chakra.form
                 onSubmit={(e) => {
                   handleBuscaSubmit(e);
@@ -312,563 +448,582 @@ export default function ProdutosPage() {
               >
                 <Box
                   position="absolute"
-                  left={3.5}
+                  left={3}
                   top="50%"
                   transform="translateY(-50%)"
+                  color={swissFgMuted}
                   pointerEvents="none"
-                  color="fg.muted"
+                  display="inline-flex"
                   zIndex={1}
                 >
-                  <Icon icon="lucide:search" width={16} height={16} />
+                  <Icon icon="lucide:search" width={14} height={14} />
                 </Box>
                 <Input
                   type="text"
-                  placeholder="Nome do produto..."
+                  placeholder="Filtrar por nome do produto..."
                   value={buscaInput}
                   onChange={(e) => setBuscaInput(e.target.value)}
-                  pl={10}
-                  pr={3.5}
-                  py={2}
-                  h="auto"
+                  h="36px"
+                  pl={9}
+                  pr={3}
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
                   fontSize="xs"
-                  fontWeight="medium"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{
-                    bg: 'bg.surface',
-                    borderColor: 'brand.500',
-                    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                  }}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </chakra.form>
-            </Box>
 
-            {/* Almoxarifado */}
-            <Box>
-              <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Almoxarifado
-              </Text>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: '', label: "Todos os Locais" }, ...estoques.map((est) => ({ value: String(est.id), label: String(est.nome) }))] });
-                return (
-                  <Select.Root collection={_col1} value={[String((filtroEstoque) ?? '')]} onValueChange={(details) => {
-                    setFiltroEstoque((details.value[0] ?? ''));
-                    setPaginaAtual(1);
-                  }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger fontSize="xs" fontWeight="medium" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todos os Locais" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
+              {/* Almoxarifado */}
+              <Select.Root
+                collection={estoquesCollection}
+                value={[String(filtroEstoque ?? '')]}
+                onValueChange={(details) => {
+                  setFiltroEstoque(details.value[0] ?? '');
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    h="36px"
+                    fontSize="xs"
+                    fontWeight="500"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                  >
+                    <Select.ValueText placeholder="Todos os Locais" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {estoquesCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="sm"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: swissActiveBg, color: swissAccent }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
 
-            {/* Categoria */}
-            <Box>
-              <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Categoria
-              </Text>
-              {(() => {
-                const _col2 = createListCollection({ items: [{ value: '', label: "Todas as Categorias" }, ...categoriasRaiz.map((cat) => ({ value: String(cat.id), label: String(cat.nome) }))] });
-                return (
-                  <Select.Root collection={_col2} value={[String((filtroCategoria) ?? '')]} onValueChange={(details) => {
-                    setFiltroCategoria((details.value[0] ?? ''));
-                    setFiltroSubcategoria('');
-                    setPaginaAtual(1);
-                  }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger fontSize="xs" fontWeight="medium" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todas as Categorias" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col2.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
+              {/* Categoria */}
+              <Select.Root
+                collection={categoriasCollection}
+                value={[String(filtroCategoria ?? '')]}
+                onValueChange={(details) => {
+                  setFiltroCategoria(details.value[0] ?? '');
+                  setFiltroSubcategoria('');
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    h="36px"
+                    fontSize="xs"
+                    fontWeight="500"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                  >
+                    <Select.ValueText placeholder="Todas as Categorias" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {categoriasCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="sm"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: swissActiveBg, color: swissAccent }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
 
-            {/* Subcategoria */}
-            <Box>
-              <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Subcategoria
-              </Text>
-              {(() => {
-                const _col3 = createListCollection({ items: [{ value: '', label: "Todas as Subcategorias" }, ...subcategoriasFiltro.map((cat) => ({ value: String(cat.id), label: String(cat.nome) }))] });
-                return (
-                  <Select.Root collection={_col3} value={[String((filtroSubcategoria) ?? '')]} onValueChange={(details) => {
-                    setFiltroSubcategoria((details.value[0] ?? ''));
-                    setPaginaAtual(1);
-                  }} disabled={!filtroCategoria || subcategoriasFiltro.length === 0} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger fontSize="xs" fontWeight="medium" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todas as Subcategorias" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col3.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
+              {/* Subcategoria */}
+              <Select.Root
+                collection={subcategoriasCollection}
+                value={[String(filtroSubcategoria ?? '')]}
+                onValueChange={(details) => {
+                  setFiltroSubcategoria(details.value[0] ?? '');
+                  setPaginaAtual(1);
+                }}
+                disabled={!filtroCategoria || subcategoriasFiltro.length === 0}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    h="36px"
+                    fontSize="xs"
+                    fontWeight="500"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                  >
+                    <Select.ValueText placeholder="Todas as Subcategorias" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {subcategoriasCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="sm"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: swissActiveBg, color: swissAccent }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
 
-            {/* Status */}
-            <Box>
-              <Text as="label" display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted" mb={1}>
-                Status
+              {/* Status */}
+              <Select.Root
+                collection={statusCollection}
+                value={[String(filtroAtivo ?? '')]}
+                onValueChange={(details) => {
+                  setFiltroAtivo(details.value[0] ?? '');
+                  setPaginaAtual(1);
+                }}
+                size="sm"
+                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger
+                    h="36px"
+                    fontSize="xs"
+                    fontWeight="500"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                  >
+                    <Select.ValueText placeholder="Todos os Status" truncate />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner zIndex={2000}>
+                    <Select.Content
+                      bg={swissSurface}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="md"
+                      p={1}
+                      minW="var(--reference-width)"
+                      maxW="min(440px, calc(100vw - 24px))"
+                      maxH="260px"
+                      overflowY="auto"
+                      className="custom-scrollbar"
+                    >
+                      {statusCollection.items.map((item) => (
+                        <Select.Item
+                          key={item.value}
+                          item={item}
+                          rounded="sm"
+                          px={2.5}
+                          py={1.5}
+                          fontSize="xs"
+                          cursor="pointer"
+                          _highlighted={{ bg: swissActiveBg, color: swissAccent }}
+                        >
+                          <Select.ItemText>{item.label}</Select.ItemText>
+                          <Select.ItemIndicator color={swissAccent} />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </Grid>
+
+            <HStack gap={2.5} justify="flex-end" flexShrink={0}>
+              <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+                {produtosVisiveis.length} exibidos
               </Text>
-              {(() => {
-                const _col4 = createListCollection({ items: [{ value: '', label: "Todos os Status" }, { value: "true", label: "Somente Ativos" }, { value: "false", label: "Somente Inativos" }] });
-                return (
-                  <Select.Root collection={_col4} value={[String((filtroAtivo) ?? '')]} onValueChange={(details) => {
-                    setFiltroAtivo((details.value[0] ?? ''));
-                    setPaginaAtual(1);
-                  }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger fontSize="xs" fontWeight="medium" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
-                        <Select.ValueText placeholder="Todos os Status" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col4.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
-          </Grid>
+              <IconButton
+                display={{ base: 'none', md: 'inline-flex' }}
+                type="button"
+                aria-label="Atualizar lista"
+                title="Atualizar lista"
+                size="xs"
+                h="34px"
+                w="34px"
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                disabled={loadingList}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                onClick={reloadProdutos}
+              >
+                <Box display="inline-flex" animation={loadingList ? 'spin 1s linear infinite' : undefined}>
+                  <Icon icon="lucide:refresh-cw" width={14} height={14} />
+                </Box>
+              </IconButton>
+            </HStack>
+          </Flex>
         </Box>
 
-        {/* --- CARD DA TABELA --- */}
-        <Flex
-          flex="1"
-          direction="column"
-          minH={0}
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex="1" overflowX="auto" overflowY="auto" w="full">
-            {loadingList ? (
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loadingList ? (
+            <Box p={6}>
               <TableSkeleton rows={10} cols={6} />
-            ) : erro ? (
-              <Flex
-                h="full"
-                direction="column"
-                align="center"
-                justify="center"
-                p={8}
-                textAlign="center"
-              >
-                <Flex
-                  w={12}
-                  h={12}
-                  rounded="2xl"
-                  bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                  align="center"
-                  justify="center"
-                  color="red.500"
-                  mb={3}
-                >
-                  <Icon icon="lucide:alert-triangle" width={24} height={24} />
-                </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                  {erro}
-                </Text>
-                <Button
-                  type="button"
-                  onClick={reloadProdutos}
-                  mt={3}
-                  px={4}
-                  py={2}
-                  h="auto"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  rounded="xl"
-                  bg="bg.subtle"
-                  _hover={{ bg: 'bg.muted' }}
-                  color="fg.primary"
-                >
-                  Tentar novamente
-                </Button>
-              </Flex>
-            ) : produtos.length === 0 ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum produto encontrado"
-                  description="Tente ajustar seus filtros ou termos de busca."
-                  icon={<Icon icon="lucide:package-open" width={24} height={24} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" variant="line" w="full">
-                <Table.Header
-                  position="sticky"
-                  top={0}
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(8px)"
-                  zIndex={10}
-                >
-                  <Table.Row borderColor="border.subtle">
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Produto
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Categoria
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Almoxarifado
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Unid.
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                      Saldo Global
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w="28">
-                      Ações
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {produtos.map((prod) => (
-                    <Table.Row
-                      key={prod.id}
-                      borderColor="border.subtle"
-                      _hover={{ bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                      transition="background-color 0.15s"
-                      opacity={!prod.ativo ? 0.65 : 1}
-                    >
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <HStack gap={3}>
-                          <Flex
-                            w={8}
-                            h={8}
-                            rounded="lg"
-                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:package" width={16} height={16} />
-                          </Flex>
-                          <Flex align="center" gap={2} wrap="wrap">
-                            <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
-                              {prod.nome}
-                            </Text>
-                            <HStack gap={1}>
-                              {prod.status_cadastro === 'PENDENTE' && (
-                                <Badge
-                                  px={2}
-                                  py={0.5}
-                                  bg={{ base: 'orange.50', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                                  color={{ base: 'orange.700', _dark: 'orange.300' }}
-                                  fontSize="2xs"
-                                  fontWeight="semibold"
-                                  textTransform="uppercase"
-                                  rounded="md"
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'orange.200', _dark: 'rgba(146, 64, 14, 0.5)' }}
-                                  title="Pendente de cadastro"
-                                >
-                                  Pendente
-                                </Badge>
-                              )}
-                              {prod.gerenciado_por && (
-                                <Badge
-                                  px={2}
-                                  py={0.5}
-                                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                                  fontSize="2xs"
-                                  fontWeight="semibold"
-                                  textTransform="uppercase"
-                                  rounded="md"
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.5)' }}
-                                  title={`Gerenciado pela ${prod.gerenciado_por === 'FARMACIA' ? 'farmácia' : 'nutrição'}`}
-                                >
-                                  {prod.gerenciado_por === 'FARMACIA' ? 'Farmácia' : 'Nutrição'}
-                                </Badge>
-                              )}
-                              {prod.is_antimicrobiano && (
-                                <Badge
-                                  px={2}
-                                  py={0.5}
-                                  bg={{ base: 'purple.50', _dark: 'rgba(88, 28, 135, 0.3)' }}
-                                  color={{ base: 'purple.700', _dark: 'purple.300' }}
-                                  fontSize="2xs"
-                                  fontWeight="semibold"
-                                  textTransform="uppercase"
-                                  rounded="md"
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'purple.200', _dark: 'rgba(107, 33, 168, 0.5)' }}
-                                  title="Antimicrobiano"
-                                >
-                                  ATM
-                                </Badge>
-                              )}
-                              {prod.is_psicotropico && (
-                                <Badge
-                                  px={2}
-                                  py={0.5}
-                                  bg={{ base: 'orange.50', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                                  color={{ base: 'orange.700', _dark: 'orange.300' }}
-                                  fontSize="2xs"
-                                  fontWeight="semibold"
-                                  textTransform="uppercase"
-                                  rounded="md"
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'orange.200', _dark: 'rgba(146, 64, 14, 0.5)' }}
-                                  title="Psicotrópico"
-                                >
-                                  PSI
-                                </Badge>
-                              )}
-                            </HStack>
-                          </Flex>
-                        </HStack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1}
-                          bg="bg.subtle"
-                          color="fg.secondary"
-                          fontSize="xs"
-                          fontWeight="medium"
-                          rounded="lg"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          textTransform="none"
-                        >
-                          <Box color="fg.muted">
-                            <Icon icon="lucide:tag" width={12} height={12} />
-                          </Box>
-                          {formatarCategoria(prod)}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} fontSize="sm" fontWeight="medium" color="fg.secondary" whiteSpace="nowrap">
-                        <HStack gap={1.5}>
-                          <Box color="fg.muted" flexShrink={0}>
-                            <Icon icon="lucide:warehouse" width={14} height={14} />
-                          </Box>
-                          <Text>{prod.estoque_padrao?.nome || 'N/A'}</Text>
-                        </HStack>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          px={2}
-                          py={0.5}
-                          rounded="md"
-                          fontSize="xs"
-                          fontFamily="mono"
-                          fontWeight="semibold"
-                          bg="bg.subtle"
-                          color="fg.secondary"
-                          textTransform="none"
-                        >
-                          {prod.unidade?.sigla || prod.unidade_nome || '—'}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                        <Badge
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1}
-                          rounded="lg"
-                          fontFamily="mono"
-                          fontWeight="bold"
-                          fontSize="xs"
-                          borderWidth="1px"
-                          bg={
-                            prod.estoque_atual <= 0
-                              ? { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.25)' }
-                              : { base: 'green.50', _dark: 'rgba(6, 78, 59, 0.25)' }
-                          }
-                          color={
-                            prod.estoque_atual <= 0
-                              ? { base: 'red.600', _dark: 'red.400' }
-                              : { base: 'green.700', _dark: 'green.400' }
-                          }
-                          borderColor={
-                            prod.estoque_atual <= 0
-                              ? { base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }
-                              : { base: 'green.200', _dark: 'rgba(6, 95, 70, 0.5)' }
-                          }
-                          textTransform="none"
-                        >
-                          {Number(prod.estoque_atual).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
-                        </Badge>
-                      </Table.Cell>
-
-                      <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                        <HStack
-                          display="inline-flex"
-                          justify="flex-end"
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                        >
-                          <Can permission="produto:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label="Editar Produto"
-                              title="Editar Produto"
-                              variant="ghost"
-                              size="xs"
-                              onClick={async () => {
-                                const produtoCompleto = await carregarProdutoPorId(prod.id);
-                                if (produtoCompleto) {
-                                  setProdutoEditando(produtoCompleto);
-                                  setIsModalOpen(true);
-                                }
-                              }}
-                              color="fg.muted"
-                              _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
-                            </IconButton>
-                          </Can>
-                          <Can permission="produto:atualizar">
-                            <IconButton
-                              type="button"
-                              aria-label={prod.ativo ? 'Desativar Produto' : 'Ativar Produto'}
-                              title={prod.ativo ? 'Desativar Produto' : 'Ativar Produto'}
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => setProdutoParaAlternarStatus(prod)}
-                              color={
-                                prod.ativo
-                                  ? { base: 'green.600', _dark: 'green.400' }
-                                  : 'fg.muted'
-                              }
-                              _hover={{
-                                color: prod.ativo
-                                  ? { base: 'orange.600', _dark: 'orange.400' }
-                                  : { base: 'green.600', _dark: 'green.400' },
-                                bg: 'bg.surface',
-                              }}
-                              rounded="lg"
-                            >
-                              <Icon
-                                icon={prod.ativo ? 'lucide:toggle-right' : 'lucide:toggle-left'}
-                                width={20}
-                                height={20}
-                              />
-                            </IconButton>
-                          </Can>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {/* PAGINAÇÃO */}
-          {!loadingList && !erro && (
-            <Box
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={paginaAtual}
-                totalPaginas={totalPaginas}
-                totalRegistros={totalRegistros}
-                onPageChange={setPaginaAtual}
-              />
             </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color={swissInkInverse}
+                onClick={reloadProdutos}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : produtosVisiveis.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum produto encontrado"
+                description="Tente ajustar seus filtros ou termos de busca."
+                icon={<Icon icon="lucide:package-open" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader
+                    label="PRODUTO"
+                    field="nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="CATEGORIA"
+                    field="categoria__nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="ALMOXARIFADO"
+                    field="estoque_padrao__nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="UNID."
+                    field="unidade__sigla"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                    SALDO GLOBAL
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {produtosVisiveis.map((prod) => (
+                  <Table.Row
+                    key={prod.id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!prod.ativo ? 0.6 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={prod.ativo ? '#10B981' : swissDanger}
+                          flexShrink={0}
+                        />
+                        <Flex align="center" gap={2} wrap="wrap">
+                          <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                            {prod.nome}
+                          </Text>
+                          <HStack gap={1}>
+                            {prod.status_cadastro === 'PENDENTE' && (
+                              <Badge
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                bg={{ base: 'amber.50', _dark: 'amber.950/40' }}
+                                color={{ base: 'amber.700', _dark: 'amber.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
+                                title="Pendente de cadastro"
+                              >
+                                PENDENTE
+                              </Badge>
+                            )}
+                            {prod.gerenciado_por && (
+                              <Badge
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                bg={swissSubtle}
+                                color={swissAccent}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                title={`Gerenciado pela ${prod.gerenciado_por === 'FARMACIA' ? 'farmácia' : 'nutrição'}`}
+                              >
+                                {prod.gerenciado_por === 'FARMACIA' ? 'FARMÁCIA' : 'NUTRIÇÃO'}
+                              </Badge>
+                            )}
+                            {prod.is_antimicrobiano && (
+                              <Badge
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                bg={{ base: 'purple.50', _dark: 'purple.950/40' }}
+                                color={{ base: 'purple.700', _dark: 'purple.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'purple.200', _dark: 'purple.800/60' }}
+                                title="Antimicrobiano"
+                              >
+                                ATM
+                              </Badge>
+                            )}
+                            {prod.is_psicotropico && (
+                              <Badge
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                bg={{ base: 'orange.50', _dark: 'orange.950/40' }}
+                                color={{ base: 'orange.700', _dark: 'orange.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'orange.200', _dark: 'orange.800/60' }}
+                                title="Psicotrópico"
+                              >
+                                PSI
+                              </Badge>
+                            )}
+                          </HStack>
+                        </Flex>
+                      </HStack>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                      {formatarCategoria(prod)}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                      {prod.estoque_padrao?.nome || '—'}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                      {prod.unidade?.sigla || prod.unidade_nome || '—'}
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="xs"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontVariantNumeric="tabular-nums"
+                        color={
+                          Number(prod.estoque_atual) <= 0
+                            ? swissDanger
+                            : { base: 'emerald.700', _dark: 'emerald.400' }
+                        }
+                      >
+                        {Number(prod.estoque_atual).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                      </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <Can permission="produto:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="600"
+                            color={swissFgPrimary}
+                            textDecoration="underline"
+                            textUnderlineOffset="3px"
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            onClick={async () => {
+                              const produtoCompleto = await carregarProdutoPorId(prod.id);
+                              if (produtoCompleto) {
+                                setProdutoEditando(produtoCompleto);
+                                setIsModalOpen(true);
+                              }
+                            }}
+                          >
+                            Editar
+                          </chakra.button>
+                        </Can>
+                        <Can permission="produto:atualizar">
+                          <chakra.button
+                            type="button"
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={prod.ativo ? swissFgMuted : { base: 'emerald.700', _dark: 'emerald.400' }}
+                            bg="transparent"
+                            border="none"
+                            cursor="pointer"
+                            _hover={{ color: prod.ativo ? swissDanger : { base: 'emerald.800', _dark: 'emerald.300' } }}
+                            onClick={() => setProdutoParaAlternarStatus(prod)}
+                          >
+                            {prod.ativo ? 'Desativar' : 'Ativar'}
+                          </chakra.button>
+                        </Can>
+                      </HStack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           )}
-        </Flex>
+        </Box>
+
+        {/* Paginação Fixa no Rodapé */}
+        {!loadingList && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={setPaginaAtual}
+            />
+          </Box>
+        )}
       </Flex>
 
       {/* MODAIS */}

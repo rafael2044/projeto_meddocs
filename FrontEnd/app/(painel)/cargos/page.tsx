@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -11,7 +10,6 @@ import {
   IconButton,
   Input,
   SimpleGrid,
-  Stack,
   Table,
   Text,
   chakra,
@@ -23,6 +21,7 @@ import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
 import { CargoFormModal } from '@/components/cargo/CargoFormModal';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { useRoles } from './useRoles';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 
@@ -46,6 +45,8 @@ export default function RolesPage() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarRoles,
@@ -71,466 +72,493 @@ export default function RolesPage() {
     carregarRoles('', 1);
   };
 
-  const renderPainelDetalhes = (role: (typeof roles)[number]) => (
-    <Flex
-      direction="column"
-      h="full"
-      bg="bg.surface"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      rounded="xl"
-      overflow="hidden"
-    >
-      <Flex px={5} py={4} borderBottomWidth="1px" borderColor="border.subtle" align="center" justify="space-between" gap={3}>
-        <HStack gap={3} minW={0}>
-          <Flex
-            w={9}
-            h={9}
-            rounded="lg"
-            bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            align="center"
-            justify="center"
-            flexShrink={0}
-          >
-            <Icon icon="lucide:shield" width={17} height={17} />
-          </Flex>
-          <Box minW={0}>
-            <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
-              {role.nome}
-            </Heading>
-            <Text fontSize="xs" color="fg.muted">
-              {role.permissoes?.length ?? 0} permissões vinculadas
-            </Text>
-          </Box>
-        </HStack>
-        <IconButton type="button" aria-label="Fechar" variant="ghost" size="xs" onClick={() => setSelecionadoId(null)} color="fg.muted">
-          <Icon icon="lucide:x" width={16} height={16} />
-        </IconButton>
-      </Flex>
+  const kpis = [
+    { label: '01 / TOTAL CARGOS', valor: totalRegistros, nota: 'Perfis da instituição' },
+    { label: '02 / COM PERMISSÕES', valor: metricas.comPermissoes, nota: 'Nesta página' },
+    { label: '03 / MÉDIA / CARGO', valor: metricas.media, nota: 'Chaves vinculadas' },
+  ];
 
-      <Box flex={1} overflowY="auto" p={5}>
-        <Stack gap={4}>
-          <Box p={3.5} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Text fontSize="xs" color="fg.muted" mb={1}>
-              Descrição
-            </Text>
-            <Text fontSize="sm" color="fg.primary">
-              {role.descricao || 'Sem descrição informada.'}
-            </Text>
-          </Box>
-
-          <Stack gap={2} pt={2} borderTopWidth="1px" borderColor="border.subtle">
-            <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-              Permissões
-            </Text>
-            <Can permission="role:gerenciar_permissoes">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="38px"
-                rounded="xl"
-                colorPalette="brand"
-                bg="brand.600"
-                color="white"
-                justifyContent="flex-start"
-                px={3.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
-                onClick={() => setRolePermissoes(role)}
-              >
-                <Icon icon="lucide:shield-check" width={15} height={15} />
-                Gerenciar Permissões
-              </Button>
-            </Can>
-
-            <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted" mt={2}>
-              Cadastro
-            </Text>
-            <Can permission="role:atualizar">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="36px"
-                rounded="xl"
-                variant="ghost"
-                justifyContent="flex-start"
-                px={3}
-                fontSize="xs"
-                color="fg.secondary"
-                cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-                onClick={() => {
-                  setRoleEditando(role);
-                  setIsFormOpen(true);
-                }}
-              >
-                <Icon icon="lucide:pencil" width={15} height={15} />
-                Editar Cargo
-              </Button>
-            </Can>
-            <Can permission="role:excluir">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="36px"
-                rounded="xl"
-                variant="ghost"
-                justifyContent="flex-start"
-                px={3}
-                fontSize="xs"
-                color={{ base: 'rose.600', _dark: 'rose.400' }}
-                cursor="pointer"
-                _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
-                onClick={() => setRoleParaExcluir(role)}
-              >
-                <Icon icon="lucide:trash-2" width={15} height={15} />
-                Excluir Cargo
-              </Button>
-            </Can>
-          </Stack>
-        </Stack>
-      </Box>
-    </Flex>
-  );
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
 
   return (
     <ProtectedRoute permission="role:pagina">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* Cabeçalho */}
-        <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'flex-start', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
+          flexShrink={0}
+        >
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="material-symbols:badge-outline-sharp" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
-                Cargos
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Perfis funcionais e matrizes de permissões base da instituição
-              </Text>
-            </Box>
-          </HStack>
+              CONTROLE DE ACESSO • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Cargos
+            </Heading>
+          </Box>
+
           <Can permission="role:criar">
             <Button
               type="button"
               size="sm"
-              colorPalette="brand"
-              bg="brand.600"
-              color="white"
-              h="38px"
+              h="36px"
               px={4}
-              rounded="xl"
+              rounded="sm"
+              bg={swissInk}
+              color="white"
               fontSize="xs"
-              fontWeight="semibold"
-              shadow="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
               cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
+              _hover={{ bg: swissInkHover }}
               onClick={() => {
                 setRoleEditando(null);
                 setIsFormOpen(true);
               }}
             >
-              <Icon icon="lucide:plus" width={15} height={15} />
+              <Icon icon="lucide:plus" width={14} height={14} />
               Novo Cargo
             </Button>
           </Can>
         </Flex>
 
-        {/* KPIs */}
-        <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3} flexShrink={0}>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Total de cargos
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid columns={{ base: 1, sm: 3 }} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: '0px', sm: idx < 2 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', sm: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
               </Text>
-              <Box color="brand.600" display="inline-flex">
-                <Icon icon="lucide:shield" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {totalRegistros}
-            </Text>
-          </Box>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Com permissões (página)
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
               </Text>
-              <Box color="emerald.600" display="inline-flex">
-                <Icon icon="lucide:shield-check" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {metricas.comPermissoes}
-            </Text>
-          </Box>
-          <Box p={3.5} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-            <HStack justify="space-between" mb={1}>
-              <Text fontSize="xs" color="fg.muted">
-                Média de permissões / cargo
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
-              <Box color="purple.600" display="inline-flex">
-                <Icon icon="lucide:layers" width={16} height={16} />
-              </Box>
-            </HStack>
-            <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-              {metricas.media}
-            </Text>
-          </Box>
+            </Box>
+          ))}
         </SimpleGrid>
 
-        {/* Toolbar */}
-        <Flex bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" p={3} direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'center' }} justify="space-between" gap={3} flexShrink={0}>
-          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="md">
+        {/* Barra de Busca Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
             <Box position="relative" flex={1}>
-              <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" display="inline-flex">
-                <Icon icon="lucide:search" width={15} height={15} />
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
               </Box>
               <Input
-                type="text"
-                placeholder="Buscar cargo por nome ou descrição..."
                 value={buscaInput}
                 onChange={(e) => setBuscaInput(e.target.value)}
-                h="38px"
+                placeholder="Filtrar cargo por nome..."
+                h="36px"
                 pl={9}
                 pr={8}
-                rounded="lg"
-                bg="bg.subtle"
-                borderColor="border.input"
-                fontSize="sm"
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
               {buscaInput && (
-                <IconButton type="button" onClick={limparBusca} aria-label="Limpar busca" variant="ghost" size="2xs" position="absolute" right={2} top="50%" transform="translateY(-50%)" color="fg.muted">
-                  <Icon icon="lucide:x" width={14} height={14} />
+                <IconButton
+                  type="button"
+                  aria-label="Limpar busca"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparBusca}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
                 </IconButton>
               )}
             </Box>
-            <Button type="submit" size="sm" h="38px" px={4} rounded="xl" fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" cursor="pointer" flexShrink={0}>
-              Buscar
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
             </Button>
           </chakra.form>
 
-          <IconButton
-            type="button"
-            variant="outline"
-            size="sm"
-            h="36px"
-            w="36px"
-            rounded="xl"
-            borderColor="border.subtle"
-            color="fg.secondary"
-            aria-label="Atualizar lista"
-            title="Atualizar lista"
-            disabled={loading}
-            cursor="pointer"
-            onClick={() => carregarRoles(buscaInput, paginaAtual)}
-            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-          >
-            <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
-              <Icon icon="lucide:refresh-cw" width={15} height={15} />
-            </Box>
-          </IconButton>
-        </Flex>
-
-        {/* Tabela + Master-Detail */}
-        <Flex flex={1} minH={0} gap={4}>
-          <Flex flex={1} direction="column" minH={0} bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden">
-            <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-              {loading ? (
-                <Box p={4}>
-                  <TableSkeleton rows={8} cols={3} />
-                </Box>
-              ) : erro ? (
-                <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                  <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                    Erro ao carregar cargos
-                  </Text>
-                  <Text fontSize="xs" color="red.500" mt={1}>
-                    {erro}
-                  </Text>
-                  <Button type="button" size="sm" mt={4} onClick={() => carregarRoles(buscaInput, paginaAtual)} bg="brand.600" color="white">
-                    Tentar novamente
-                  </Button>
-                </Flex>
-              ) : roles.length === 0 ? (
-                <Flex h="full" align="center" justify="center">
-                  <EmptyState
-                    title="Nenhum cargo encontrado"
-                    description="Não há cargos cadastrados para o termo informado."
-                    icon={<Icon icon="lucide:briefcase" width={28} height={28} />}
-                  />
-                </Flex>
-              ) : (
-                <Table.Root size="sm" w="full" whiteSpace="nowrap">
-                  <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={5}>
-                    <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Cargo
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Descrição
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
-                        Ações
-                      </Table.ColumnHeader>
-                    </Table.Row>
-                  </Table.Header>
-                  <Table.Body fontSize="sm">
-                    {roles.map((role) => {
-                      const selecionado = selecionadoId === role.id;
-                      return (
-                        <Table.Row
-                          key={role.id}
-                          onClick={() => setSelecionadoId(selecionado ? null : role.id)}
-                          cursor="pointer"
-                          borderBottomWidth="1px"
-                          borderColor="border.subtle"
-                          bg={selecionado ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.12)' } : undefined}
-                          _hover={{ bg: selecionado ? undefined : 'bg.subtle' }}
-                        >
-                          <Table.Cell px={4} py={3}>
-                            <HStack gap={3}>
-                              <Flex
-                                w={8}
-                                h={8}
-                                rounded="lg"
-                                bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-                                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                                align="center"
-                                justify="center"
-                                flexShrink={0}
-                              >
-                                <Icon icon="lucide:shield" width={15} height={15} />
-                              </Flex>
-                              <Box>
-                                <Text fontWeight="semibold" color="fg.primary">
-                                  {role.nome}
-                                </Text>
-                                {role.permissoes && (
-                                  <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="bg.subtle" color="fg.muted" textTransform="none">
-                                    {role.permissoes.length} {role.permissoes.length === 1 ? 'permissão' : 'permissões'}
-                                  </Badge>
-                                )}
-                              </Box>
-                            </HStack>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3} fontSize="xs" color="fg.secondary" whiteSpace="normal" maxW="xl">
-                            {role.descricao || (
-                              <Text as="span" color="fg.muted" fontStyle="italic">
-                                Sem descrição
-                              </Text>
-                            )}
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3} textAlign="right" onClick={(e) => e.stopPropagation()}>
-                            <HStack justify="flex-end" gap={1.5}>
-                              <Can permission="role:gerenciar_permissoes">
-                                <Button
-                                  type="button"
-                                  size="xs"
-                                  variant="subtle"
-                                  colorPalette="brand"
-                                  rounded="lg"
-                                  px={2.5}
-                                  fontWeight="semibold"
-                                  cursor="pointer"
-                                  onClick={() => setRolePermissoes(role)}
-                                >
-                                  <Icon icon="lucide:shield-check" width={13} height={13} />
-                                  Permissões
-                                </Button>
-                              </Can>
-                              <Can permission="role:atualizar">
-                                <IconButton
-                                  type="button"
-                                  size="xs"
-                                  variant="ghost"
-                                  rounded="lg"
-                                  aria-label="Editar cargo"
-                                  title="Editar cadastro"
-                                  color="fg.muted"
-                                  cursor="pointer"
-                                  _hover={{ color: 'brand.600', bg: 'bg.subtle' }}
-                                  onClick={() => {
-                                    setRoleEditando(role);
-                                    setIsFormOpen(true);
-                                  }}
-                                >
-                                  <Icon icon="lucide:pencil" width={14} height={14} />
-                                </IconButton>
-                              </Can>
-                              <IconButton
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                rounded="lg"
-                                aria-label="Abrir painel de ações"
-                                title="Mais ações e resumo"
-                                color={selecionado ? 'brand.600' : 'fg.muted'}
-                                bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/60' } : 'transparent'}
-                                cursor="pointer"
-                                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-                                onClick={() => setSelecionadoId(selecionado ? null : role.id)}
-                              >
-                                <Icon icon="lucide:panel-right-open" width={14} height={14} />
-                              </IconButton>
-                            </HStack>
-                          </Table.Cell>
-                        </Table.Row>
-                      );
-                    })}
-                  </Table.Body>
-                </Table.Root>
-              )}
-            </Box>
-
-            {!loading && !erro && roles.length > 0 && (
-              <Box px={4} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
-                <Pagination
-                  paginaAtual={paginaAtual}
-                  totalPaginas={totalPaginas}
-                  totalRegistros={totalRegistros}
-                  onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-                />
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {roles.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => carregarRoles(buscaInput, paginaAtual)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
-            )}
-          </Flex>
-
-          {roleSelecionada && (
-            <Box display={{ base: 'none', xl: 'block' }} w="320px" flexShrink={0} h="full">
-              {renderPainelDetalhes(roleSelecionada)}
-            </Box>
-          )}
+            </IconButton>
+          </HStack>
         </Flex>
 
+        {/* Faixa Contextual do Cargo Selecionado */}
         {roleSelecionada && (
-          <Flex display={{ base: 'flex', xl: 'none' }} position="fixed" inset={0} bg="rgba(15, 23, 42, 0.5)" zIndex={150} justify="flex-end" onClick={() => setSelecionadoId(null)}>
-            <Box w="full" maxW="360px" h="full" p={3} onClick={(e) => e.stopPropagation()}>
-              {renderPainelDetalhes(roleSelecionada)}
-            </Box>
+          <Flex
+            px={{ base: 5, md: 7 }}
+            py={2.5}
+            bg={swissActiveBg}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            justify="space-between"
+            align="center"
+            flexWrap="wrap"
+            gap={3}
+            flexShrink={0}
+          >
+            <HStack gap={3} minW={0}>
+              <Box w="3px" h="28px" bg={swissAccent} flexShrink={0} />
+              <Box minW={0}>
+                <Text fontSize="xs" fontWeight="700" color={swissFgPrimary} truncate>
+                  {roleSelecionada.nome}
+                </Text>
+                <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} truncate>
+                  {roleSelecionada.permissoes?.length ?? 0} permissões vinculadas
+                </Text>
+              </Box>
+            </HStack>
+            <HStack gap={1.5} flexWrap="wrap">
+              <Can permission="role:gerenciar_permissoes">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissInk}
+                  color="white"
+                  cursor="pointer"
+                  _hover={{ bg: swissInkHover }}
+                  onClick={() => setRolePermissoes(roleSelecionada)}
+                >
+                  Gerenciar Permissões
+                </Button>
+              </Can>
+              <Can permission="role:atualizar">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                  onClick={() => {
+                    setRoleEditando(roleSelecionada);
+                    setIsFormOpen(true);
+                  }}
+                >
+                  Editar Cargo
+                </Button>
+              </Can>
+              <Can permission="role:excluir">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg="transparent"
+                  color={swissDanger}
+                  cursor="pointer"
+                  onClick={() => setRoleParaExcluir(roleSelecionada)}
+                >
+                  Excluir
+                </Button>
+              </Can>
+              <IconButton
+                type="button"
+                aria-label="Fechar barra"
+                size="2xs"
+                variant="ghost"
+                color={swissFgMuted}
+                onClick={() => setSelecionadoId(null)}
+              >
+                <Icon icon="lucide:x" width={13} height={13} />
+              </IconButton>
+            </HStack>
           </Flex>
+        )}
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={4} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarRoles(buscaInput, paginaAtual)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : roles.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum cargo encontrado"
+                description="Ajuste a busca ou cadastre um novo cargo."
+                icon={<Icon icon="lucide:shield" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="CARGO" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                    DESCRIÇÃO
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                    PERMISSÕES
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {roles.map((role) => {
+                  const selecionado = selecionadoId === role.id;
+                  const qtd = role.permissoes?.length ?? 0;
+                  return (
+                    <Table.Row
+                      key={role.id}
+                      onClick={() => setSelecionadoId(selecionado ? null : role.id)}
+                      cursor="pointer"
+                      bg={selecionado ? swissActiveBg : 'transparent'}
+                      borderBottomWidth="1px"
+                      borderColor={swissBorder}
+                      boxShadow={
+                        selecionado
+                          ? {
+                              base: 'inset 3px 0 0 0 var(--chakra-colors-brand-600)',
+                              _dark: 'inset 3px 0 0 0 var(--chakra-colors-brand-400)',
+                            }
+                          : 'none'
+                      }
+                      transition="background-color 0.12s ease"
+                      _hover={{ bg: selecionado ? swissActiveBg : swissHover }}
+                    >
+                      <Table.Cell px={4} py={3.5}>
+                        <Text fontSize="sm" fontWeight="600" fontFamily="mono" color={swissFgPrimary}>
+                          {role.nome}
+                        </Text>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary} maxW="md" truncate>
+                        {role.descricao || (
+                          <Text as="span" fontStyle="italic" color={swissFgMuted}>
+                            Sem descrição
+                          </Text>
+                        )}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5}>
+                        <Text fontSize="xs" fontFamily="mono" fontWeight="600" color={qtd > 0 ? swissAccent : swissFgMuted}>
+                          {qtd} {qtd === 1 ? 'chave' : 'chaves'}
+                        </Text>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="right" onClick={(e) => e.stopPropagation()}>
+                        <HStack justify="flex-end" gap={2.5}>
+                          <Can permission="role:gerenciar_permissoes">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="600"
+                              color={swissFgPrimary}
+                              textDecoration="underline"
+                              textUnderlineOffset="3px"
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              onClick={() => setRolePermissoes(role)}
+                            >
+                              Permissões
+                            </chakra.button>
+                          </Can>
+                          <Can permission="role:atualizar">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissFgMuted}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ color: swissFgPrimary }}
+                              onClick={() => {
+                                setRoleEditando(role);
+                                setIsFormOpen(true);
+                              }}
+                            >
+                              Editar
+                            </chakra.button>
+                          </Can>
+                        </HStack>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </Box>
+
+        {/* Paginação Fixa */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
         )}
       </Flex>
 
+      {/* Modais */}
+      <CargoFormModal
+        isOpen={isFormOpen}
+        onClose={() => {
+          setIsFormOpen(false);
+          setRoleEditando(null);
+        }}
+        onSuccess={() => carregarRoles(buscaInput, paginaAtual)}
+        roleParaEditar={roleEditando}
+      />
+      <CargoPermissoesModal
+        isOpen={!!rolePermissoes}
+        onClose={() => setRolePermissoes(null)}
+        onSuccess={() => carregarRoles(buscaInput, paginaAtual)}
+        role={rolePermissoes}
+      />
       <ConfirmDeleteModal
         isOpen={!!roleParaExcluir}
         title="Excluir Cargo?"
@@ -538,18 +566,6 @@ export default function RolesPage() {
         isLoading={isExcluindo}
         onClose={() => setRoleParaExcluir(null)}
         onConfirm={confirmarExclusao}
-      />
-      <CargoFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        onSuccess={() => carregarRoles(buscaInput, paginaAtual)}
-        roleParaEditar={roleEditando}
-      />
-      <CargoPermissoesModal
-        isOpen={!!rolePermissoes}
-        onClose={() => setRolePermissoes(null)}
-        role={rolePermissoes}
-        onSuccess={() => carregarRoles(buscaInput, paginaAtual)}
       />
     </ProtectedRoute>
   );

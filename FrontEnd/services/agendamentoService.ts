@@ -5,14 +5,15 @@ import { PaginatedResponse } from '@/types/core/paginacao';
 export const agendamentoService = {
   listar: async (
     skip = 0, limit = 10,
-    data?: string, status?: string, especialidade_id?: number, paciente_cpf?: string, profissional_id?: number
+    data?: string, status?: string, especialidade_id?: number, paciente_cpf?: string, profissional_id?: number, ordering?: string
   ): Promise<PaginatedResponse<Agendamento>> => {
     const response = await api.get('/api/v1/agendamentos/', {
       params: {
         skip, limit, data, status,
         especialidade_id: especialidade_id === 0 ? undefined : especialidade_id,
         paciente_cpf: paciente_cpf || undefined,
-        profissional_id: profissional_id || undefined
+        profissional_id: profissional_id || undefined,
+        ordering: ordering || undefined,
       }
     });
     return response.data;

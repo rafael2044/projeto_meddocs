@@ -8,10 +8,18 @@ export const profissionalService = {
     limit: number = 10,
     nome?: string,
     tipo_de_profissional?: string,
-    nivel_profissional?: string
+    nivel_profissional?: string,
+    ordering?: string,
   ): Promise<PaginatedResponse<Profissional>> => {
     const response = await api.get('/api/v1/profissionais/', {
-      params: { skip, limit, nome, tipo_de_profissional, nivel_profissional }
+      params: {
+        skip,
+        limit,
+        nome,
+        tipo_de_profissional,
+        nivel_profissional,
+        ordering: ordering || undefined,
+      },
     });
     return response.data;
   },

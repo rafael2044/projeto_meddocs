@@ -4,9 +4,9 @@ import { PacientePacote } from '@/types/assistencial/pacientePacote';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const pacienteService = {
-  listar: async (skip: number = 0, limit: number = 100, nome?: string, cpf?: string, cartao_sus?: string, data_nascimento?: string): Promise<PaginatedResponse<Paciente>> => {
+  listar: async (skip: number = 0, limit: number = 100, nome?: string, cpf?: string, cartao_sus?: string, data_nascimento?: string, ordering?: string): Promise<PaginatedResponse<Paciente>> => {
     const response = await api.get('/api/v1/pacientes/', {
-      params: { skip, limit, nome, cpf, cartao_sus, data_nascimento }
+      params: { skip, limit, nome, cpf, cartao_sus, data_nascimento, ordering: ordering || undefined }
     });
     return response.data;
   },

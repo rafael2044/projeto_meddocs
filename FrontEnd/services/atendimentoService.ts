@@ -16,6 +16,7 @@ export const atendimentoService = {
     profissional_id?: number,
     status?: string,
     num_ficha?: number,
+    ordering?: string,
   ): Promise<{
     dados: Atendimento[];
     total: number;
@@ -31,6 +32,7 @@ export const atendimentoService = {
         profissional_id,
         status,
         num_ficha,
+        ordering: ordering || undefined,
       },
     });
     return response.data;

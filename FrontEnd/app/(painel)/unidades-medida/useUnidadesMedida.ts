@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useEffect, useMemo, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { unidadeMedidaService } from '@/services/unidadeMedidaService';
 import { UnidadeMedida } from '@/types/estoque/unidadeMedida';
+import { sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 
 type FiltroStatus = 'ATIVAS' | 'INATIVAS' | 'TODAS';
 
@@ -20,6 +21,8 @@ export function useUnidadesMedida() {
 
   const [buscaInput, setBuscaInput] = useState('');
   const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>('ATIVAS');
+  const { ordering, toggleSort } = useTableSort();
+  const unidadesOrdenadas = useMemo(() => sortClientRows(unidades, ordering), [unidades, ordering]);
 
   useEffect(() => {
     carregarUnidades(buscaInput, filtroStatus);
@@ -86,7 +89,7 @@ export function useUnidadesMedida() {
   };
 
   return {
-    unidades,
+    unidades: unidadesOrdenadas,
     loading,
     erro,
     unidadeParaExcluir, setUnidadeParaExcluir,
@@ -95,6 +98,8 @@ export function useUnidadesMedida() {
     unidadeEditando, setUnidadeEditando,
     buscaInput, setBuscaInput,
     filtroStatus, setFiltroStatus,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     alternarStatus,

@@ -1,10 +1,11 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { auditoriaService } from '@/services/auditoriaService';
 import { usuarioService } from '@/services/usuarioService';
 import { AuditoriaLog, AcaoAuditoria, EntidadeAuditoria } from '@/types/core/auditoria';
 import { Usuario } from '@/types/accounts/auth';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useAuditoria() {
   const [logs, setLogs] = useState<AuditoriaLog[]>([]);
@@ -25,10 +26,13 @@ export function useAuditoria() {
   const [logSelecionado, setLogSelecionado] = useState<AuditoriaLog | null>(null);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   useEffect(() => {
-    carregarLogs(paginaAtual);
+    carregarLogs(paginaAtual, ordering);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginaAtual]);
+  }, [paginaAtual, ordering]);
 
   useEffect(() => {
     async function carregarUsuarios() {
@@ -42,7 +46,7 @@ export function useAuditoria() {
     carregarUsuarios();
   }, []);
 
-  async function carregarLogs(pagina: number) {
+  async function carregarLogs(pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
@@ -52,6 +56,7 @@ export function useAuditoria() {
         usuario_id: buscaUsuarioId ? Number(buscaUsuarioId) : undefined,
         data_inicio: filtroDataInicio || undefined,
         data_fim: filtroDataFim || undefined,
+        ordering: ordenacao || undefined,
       });
       setLogs(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
@@ -71,7 +76,7 @@ export function useAuditoria() {
   const handleFiltrar = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarLogs(1);
+    carregarLogs(1, ordering);
   };
 
   const limparFiltros = () => {
@@ -97,6 +102,8 @@ export function useAuditoria() {
     buscaUsuarioId, setBuscaUsuarioId,
     usuarios,
     logSelecionado, setLogSelecionado,
+    ordering,
+    toggleSort,
     handleFiltrar,
     limparFiltros,
     carregarLogs,

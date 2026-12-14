@@ -12,9 +12,9 @@ interface FiltrosBalanco {
 
 export const viaAdministracaoService = {
   listar: async (skip: number = 0, limit: number = 10, nome?: string, ativo?: boolean,
-    filtros?: FiltrosBalanco, signal?: AbortSignal): Promise<PaginatedResponse<ViaAdministracao>> => {
+    filtros?: FiltrosBalanco, signal?: AbortSignal, ordering?: string): Promise<PaginatedResponse<ViaAdministracao>> => {
     const response = await api.get('/api/v1/vias-administracao/', {
-      params: { skip, limit, nome, ativo, ...filtros },
+      params: { skip, limit, nome, ativo, ...filtros, ordering: ordering || undefined },
       signal,
     });
     return response.data;

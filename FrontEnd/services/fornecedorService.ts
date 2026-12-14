@@ -3,8 +3,8 @@ import { Fornecedor, FornecedorCreate, FornecedorUpdate } from '@/types/estoque/
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const fornecedorService = {
-  lists: async (skip = 0, limit = 10, razao_social?: string, cnpj?: string, ativo?: boolean): Promise<PaginatedResponse<Fornecedor>> => {
-    const response = await api.get('/api/v1/fornecedores/', { params: { skip, limit, razao_social, cnpj, ativo } });
+  lists: async (skip = 0, limit = 10, razao_social?: string, cnpj?: string, ativo?: boolean, ordering?: string): Promise<PaginatedResponse<Fornecedor>> => {
+    const response = await api.get('/api/v1/fornecedores/', { params: { skip, limit, razao_social, cnpj, ativo, ordering: ordering || undefined } });
     return response.data;
   },
 

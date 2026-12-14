@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
-  Badge,
   Box,
   Button,
   chakra,
@@ -15,7 +14,7 @@ import {
   Select,
   Portal,
   createListCollection,
-} from '@chakra-ui/react';
+} from "@chakra-ui/react";
 import { BolsaSangue, StatusBolsa, TipoSanguineo } from "@/types/internacao/bancoSangue";
 import { bancoSangueService } from "@/services/bancoSangueService";
 import { NovaBolsaModal } from "./NovaBolsaModal";
@@ -47,6 +46,41 @@ export function BolsasList() {
   const [bolsaSelecionada, setBolsaSelecionada] = useState<BolsaSangue | null>(
     null,
   );
+
+  const statusCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: "", label: "Todos Status" },
+          { value: "DISPONIVEL", label: "Disponível" },
+          { value: "RESERVADA", label: "Reservada" },
+          { value: "UTILIZADA", label: "Utilizada" },
+          { value: "DESCARTADA", label: "Descartada" },
+        ],
+      }),
+    [],
+  );
+
+  const tipoCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: "", label: "Todos Tipos" },
+          ...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((t) => ({
+            value: t,
+            label: t,
+          })),
+        ],
+      }),
+    [],
+  );
+
+  const resumo = useMemo(() => {
+    const disponiveis = bolsas.filter((b) => b.status === "DISPONIVEL").length;
+    const reservadas = bolsas.filter((b) => b.status === "RESERVADA").length;
+    const volumeTotal = bolsas.reduce((acc, b) => acc + (Number(b.volume_ml) || 0), 0);
+    return { disponiveis, reservadas, volumeTotal };
+  }, [bolsas]);
 
   useEffect(() => {
     setPagina(1);
@@ -86,326 +120,529 @@ export function BolsasList() {
     setIsHistoricoModalOpen(true);
   };
 
-  const getStatusBadge = (status: StatusBolsa) => {
-    const configs: Record<StatusBolsa, "emerald" | "blue" | "rose" | "amber"> =
-      {
-        DISPONIVEL: "emerald",
-        UTILIZADA: "blue",
-        DESCARTADA: "rose",
-        RESERVADA: "amber",
-      };
-    return (
-      <Badge
-        colorPalette={configs[status]}
-        variant="subtle"
-        px={2.5}
-        py={0.5}
-        rounded="full"
-        fontSize="xs"
-        fontWeight="semibold"
-        borderWidth="1px"
-      >
-        {status}
-      </Badge>
-    );
+  const swissBorder = "border.subtle";
+  const swissBorderStrong = "border.strong";
+  const swissSurface = "bg.surface";
+  const swissSubtle = "bg.subtle";
+  const swissHover = { base: "brand.50/40", _dark: "whiteAlpha.50" };
+  const swissActiveBg = { base: "brand.50/70", _dark: "brand.950/35" };
+  const swissFgPrimary = "fg.primary";
+  const swissFgSecondary = "fg.secondary";
+  const swissFgMuted = "fg.muted";
+  const swissInk = { base: "brand.600", _dark: "brand.500" };
+  const swissInkHover = { base: "brand.700", _dark: "brand.400" };
+  const swissAccent = { base: "brand.600", _dark: "brand.400" };
+  const swissDanger = { base: "rose.600", _dark: "rose.400" };
+
+  const getStatusStyle = (status: StatusBolsa) => {
+    switch (status) {
+      case "DISPONIVEL":
+        return {
+          dot: "#10B981",
+          color: { base: "emerald.700", _dark: "emerald.400" },
+          label: "DISPONÍVEL",
+        };
+      case "RESERVADA":
+        return {
+          dot: "#F59E0B",
+          color: { base: "amber.700", _dark: "amber.400" },
+          label: "RESERVADA",
+        };
+      case "UTILIZADA":
+        return {
+          dot: "#3B82F6",
+          color: swissAccent,
+          label: "UTILIZADA",
+        };
+      case "DESCARTADA":
+      default:
+        return {
+          dot: "#E11D48",
+          color: swissDanger,
+          label: "DESCARTADA",
+        };
+    }
   };
 
+  const kpis: {
+    id: string;
+    label: string;
+    valor: string;
+    nota: string;
+    filterValue?: StatusBolsa | null;
+  }[] = [
+    {
+      id: "total",
+      label: "01 / TOTAL",
+      valor: String(totalRegistros).padStart(2, "0"),
+      nota: "Registros no filtro",
+      filterValue: null,
+    },
+    {
+      id: "disponiveis",
+      label: "02 / DISPONÍVEIS",
+      valor: String(resumo.disponiveis).padStart(2, "0"),
+      nota: "Nesta página",
+      filterValue: "DISPONIVEL",
+    },
+    {
+      id: "reservadas",
+      label: "03 / RESERVADAS",
+      valor: String(resumo.reservadas).padStart(2, "0"),
+      nota: "Nesta página",
+      filterValue: "RESERVADA",
+    },
+    {
+      id: "volume",
+      label: "04 / VOLUME",
+      valor: String(resumo.volumeTotal).padStart(2, "0"),
+      nota: "mL nesta página",
+    },
+  ];
+
   return (
-    <Flex direction="column" flex={1} minH={0} gap={4}>
-      {/* BARRA DE FILTROS E AÇÃO */}
-      <Flex
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        p={4}
-        shadow="xs"
+    <Flex direction="column" flex={1} minH={0}>
+      {/* Faixa de Métricas em Grade 1px */}
+      <SimpleGrid
+        columns={{ base: 2, md: 4 }}
+        borderBottomWidth="1px"
+        borderColor={swissBorder}
         flexShrink={0}
-        direction={{ base: "column", md: "row" }}
-        align={{ md: "flex-end" }}
+      >
+        {kpis.map((m, idx) => {
+          const clickable = m.filterValue !== undefined;
+          const active =
+            (m.filterValue === null && statusFiltro === undefined) ||
+            (m.filterValue !== undefined && m.filterValue !== null && statusFiltro === m.filterValue);
+
+          if (!clickable) {
+            return (
+              <Box
+                key={m.id}
+                px={{ base: 4, md: 6 }}
+                py={3.5}
+                borderRightWidth={{ base: idx % 2 === 0 ? "1px" : "0px", md: idx < 3 ? "1px" : "0px" }}
+                borderBottomWidth={{ base: idx < 2 ? "1px" : "0px", md: "0px" }}
+                borderColor={swissBorder}
+              >
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  color={swissFgMuted}
+                >
+                  {m.label}
+                </Text>
+                <Text
+                  fontSize="2xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  mt={0.5}
+                  fontVariantNumeric="tabular-nums"
+                  style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
+                >
+                  {m.valor}
+                </Text>
+                <Text fontSize="11px" color={swissFgMuted}>
+                  {m.nota}
+                </Text>
+              </Box>
+            );
+          }
+
+          return (
+            <chakra.button
+              key={m.id}
+              type="button"
+              onClick={() => setStatusFiltro(m.filterValue ?? undefined)}
+              textAlign="left"
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              bg={active ? swissActiveBg : "transparent"}
+              borderRightWidth={{ base: idx % 2 === 0 ? "1px" : "0px", md: idx < 3 ? "1px" : "0px" }}
+              borderBottomWidth={{ base: idx < 2 ? "1px" : "0px", md: "0px" }}
+              borderColor={swissBorder}
+              position="relative"
+              cursor="pointer"
+              transition="background-color 0.15s ease"
+              _hover={{ bg: active ? swissActiveBg : swissHover }}
+            >
+              {active && <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />}
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                color={active ? swissAccent : swissFgMuted}
+              >
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
+              >
+                {m.valor}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </chakra.button>
+          );
+        })}
+      </SimpleGrid>
+
+      {/* Barra de Filtros e Ação */}
+      <Flex
+        px={{ base: 5, md: 7 }}
+        py={3}
+        borderBottomWidth="1px"
+        borderColor={swissBorder}
+        bg={swissSubtle}
+        align="center"
         justify="space-between"
         gap={3}
+        flexWrap="wrap"
+        flexShrink={0}
       >
-        <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3} flex={1} maxW="xl">
-          <Box>
-            <chakra.label
-              display="block"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
-              mb={1.5}
+        <HStack gap={2.5} flexWrap="wrap">
+          <Box w={{ base: "full", sm: "190px" }}>
+            <Select.Root
+              collection={statusCollection}
+              value={[String(statusFiltro || "")]}
+              onValueChange={(details) =>
+                setStatusFiltro(((details.value[0] ?? "") || undefined) as StatusBolsa | undefined)
+              }
+              size="sm"
+              positioning={{ sameWidth: false, placement: "bottom-start", gutter: 4 }}
             >
-              Status da Bolsa
-            </chakra.label>
-            <Box position="relative">
-              <Box
-                position="absolute"
-                left={3.5}
-                top="50%"
-                transform="translateY(-50%)"
-                pointerEvents="none"
-                color="fg.muted"
-                zIndex={1}
-              >
-                <Icon icon="lucide:activity" width={16} height={16} />
-              </Box>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: '', label: "Todos Status" }, { value: "DISPONIVEL", label: "Disponível" }, { value: "RESERVADA", label: "Reservada" }, { value: "UTILIZADA", label: "Utilizada" }, { value: "DESCARTADA", label: "Descartada" }] });
-                return (
-                  <Select.Root collection={_col1} value={[String((statusFiltro || "") ?? '')]} onValueChange={(details) => setStatusFiltro(((details.value[0] ?? '') || undefined) as any)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger pl={10} pr={8} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }} color="fg.primary">
-                        <Select.ValueText placeholder="Todos Status" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  h="36px"
+                  px={3}
+                  fontSize="xs"
+                  fontWeight="600"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                >
+                  <Select.ValueText placeholder="Todos Status" truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                    maxH="260px"
+                    overflowY="auto"
+                    className="custom-scrollbar"
+                  >
+                    {statusCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="sm"
+                        px={2.5}
+                        py={2}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: "brand.50", _dark: "brand.900/45" },
+                          color: { base: "brand.700", _dark: "brand.200" },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
           </Box>
 
-          <Box>
-            <chakra.label
-              display="block"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
-              mb={1.5}
+          <Box w={{ base: "full", sm: "160px" }}>
+            <Select.Root
+              collection={tipoCollection}
+              value={[String(tipoSanguineoFiltro || "")]}
+              onValueChange={(details) =>
+                setTipoSanguineoFiltro(
+                  ((details.value[0] ?? "") || undefined) as TipoSanguineo | undefined,
+                )
+              }
+              size="sm"
+              positioning={{ sameWidth: false, placement: "bottom-start", gutter: 4 }}
             >
-              Tipo Sanguíneo
-            </chakra.label>
-            <Box position="relative">
-              <Box
-                position="absolute"
-                left={3.5}
-                top="50%"
-                transform="translateY(-50%)"
-                pointerEvents="none"
-                color="fg.muted"
-                zIndex={1}
-              >
-                <Icon icon="lucide:droplet" width={16} height={16} />
-              </Box>
-              {(() => {
-                const _col2 = createListCollection({ items: [{ value: '', label: "Todos Tipos" }, ...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((t) => ({ value: String(t), label: String(t) }))] });
-                return (
-                  <Select.Root collection={_col2} value={[String((tipoSanguineoFiltro || "") ?? '')]} onValueChange={(details) => setTipoSanguineoFiltro(((details.value[0] ?? '') || undefined) as any)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger pl={10} pr={8} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: "rgba(248, 250, 252, 0.5)", _dark: "rgba(2, 6, 23, 0.5)" }} color="fg.primary">
-                        <Select.ValueText placeholder="Todos Tipos" truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col2.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger
+                  h="36px"
+                  px={3}
+                  fontSize="xs"
+                  fontWeight="600"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                >
+                  <Select.ValueText placeholder="Todos Tipos" truncate />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                  <Select.Indicator />
+                </Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content
+                    bg={swissSurface}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="md"
+                    p={1}
+                    minW="var(--reference-width)"
+                    maxH="260px"
+                    overflowY="auto"
+                    className="custom-scrollbar"
+                  >
+                    {tipoCollection.items.map((item) => (
+                      <Select.Item
+                        key={item.value}
+                        item={item}
+                        rounded="sm"
+                        px={2.5}
+                        py={2}
+                        fontSize="xs"
+                        cursor="pointer"
+                        _highlighted={{
+                          bg: { base: "brand.50", _dark: "brand.900/45" },
+                          color: { base: "brand.700", _dark: "brand.200" },
+                        }}
+                      >
+                        <Select.ItemText>{item.label}</Select.ItemText>
+                        <Select.ItemIndicator color={swissAccent} />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
           </Box>
-        </SimpleGrid>
+        </HStack>
 
-        <Can permission="banco_sangue:bolsa:criar">
-          <Button
+        <HStack gap={2.5} flexWrap="wrap">
+          <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+            {bolsas.length} exibidas
+          </Text>
+          <IconButton
             type="button"
-            onClick={() => setIsNovaBolsaModalOpen(true)}
-            colorPalette="blue"
-            size="sm"
-            px={4}
-            py={2.5}
-            h="auto"
-            bg="blue.600"
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="sm"
-            _hover={{ bg: "blue.700" }}
-            gap={2}
+            aria-label="Atualizar bolsas"
+            title="Atualizar bolsas"
+            size="xs"
+            h="34px"
+            w="34px"
+            rounded="sm"
+            bg={swissSurface}
+            borderWidth="1px"
+            borderColor={swissBorder}
+            color={swissFgSecondary}
+            disabled={loading}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            onClick={carregarBolsas}
           >
-            <Icon icon="lucide:plus" width={16} height={16} />
-            Nova Bolsa
-          </Button>
-        </Can>
+            <Box display="inline-flex" animation={loading ? "spin 1s linear infinite" : undefined}>
+              <Icon icon="lucide:refresh-cw" width={14} height={14} />
+            </Box>
+          </IconButton>
+
+          <Can permission="banco_sangue:bolsa:criar">
+            <Button
+              type="button"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              onClick={() => setIsNovaBolsaModalOpen(true)}
+            >
+              <Icon icon="lucide:plus" width={14} height={14} />
+              Nova Bolsa
+            </Button>
+          </Can>
+        </HStack>
       </Flex>
 
-      {/* CARD DA TABELA */}
-      <Flex
-        flex={1}
-        minH={0}
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="xs"
-        direction="column"
-        overflow="hidden"
-      >
-        <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-          {loading ? (
+      {/* Tabela Editorial */}
+      <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+        {loading ? (
+          <Box p={6}>
             <TableSkeleton rows={8} cols={7} />
-          ) : bolsas.length === 0 ? (
-            <Flex h="full" align="center" justify="center" p={6}>
-              <EmptyState
-                title="Nenhuma bolsa encontrada"
-                description="Não há bolsas registradas com os filtros selecionados."
-                icon={<Icon icon="lucide:droplet" width={28} height={28} />}
-              />
-            </Flex>
-          ) : (
-            <Table.Root size="sm" interactive whiteSpace="nowrap">
-              <Table.Header
-                position="sticky"
-                top={0}
-                zIndex={10}
-                bg={{ base: "rgba(248, 250, 252, 0.95)", _dark: "rgba(2, 6, 23, 0.9)" }}
-                backdropFilter="blur(4px)"
-              >
-                <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Cód. Externo
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Tipo
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Hemocomponente
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Volume
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Validade
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Status
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
-                    Ações
-                  </Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {bolsas.map((bolsa) => (
+          </Box>
+        ) : bolsas.length === 0 ? (
+          <Flex h="full" align="center" justify="center" p={6}>
+            <EmptyState
+              title="Nenhuma bolsa encontrada"
+              description="Não há bolsas registradas com os filtros selecionados."
+              icon={<Icon icon="lucide:droplet" width={26} height={26} />}
+            />
+          </Flex>
+        ) : (
+          <Table.Root size="sm" w="full" whiteSpace="nowrap">
+            <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+              <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  CÓD. EXTERNO
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  TIPO
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  HEMOCOMPONENTE
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  VOLUME
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  VALIDADE
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                  STATUS
+                </Table.ColumnHeader>
+                <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                  AÇÕES
+                </Table.ColumnHeader>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {bolsas.map((bolsa) => {
+                const st = getStatusStyle(bolsa.status);
+                return (
                   <Table.Row
                     key={bolsa.id}
                     borderBottomWidth="1px"
-                    borderColor="border.subtle"
-                    _hover={{ bg: { base: "rgba(248, 250, 252, 0.8)", _dark: "rgba(30, 41, 59, 0.4)" } }}
+                    borderColor={swissBorder}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
                   >
-                    <Table.Cell px={5} py={3.5} fontSize="sm" fontWeight="bold" color="fg.primary">
-                      {bolsa.codigo_externo}
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2.5}>
+                        <Box w={2} h={2} rounded="full" bg={st.dot} flexShrink={0} />
+                        <Text fontSize="xs" fontFamily="mono" fontWeight="700" color={swissFgPrimary}>
+                          {bolsa.codigo_externo}
+                        </Text>
+                      </HStack>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
-                      <HStack gap={1.5} fontSize="sm" fontWeight="bold" color={{ base: "red.600", _dark: "red.400" }}>
-                        <Icon icon="lucide:droplet" width={14} height={14} />
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={1.5} fontSize="xs" fontFamily="mono" fontWeight="700" color={swissDanger}>
+                        <Icon icon="lucide:droplet" width={13} height={13} />
                         <Text>{bolsa.tipo_sanguineo}</Text>
                       </HStack>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="medium" color="fg.secondary">
+                    <Table.Cell px={4} py={3.5} fontSize="xs" fontWeight="600" color={swissFgPrimary}>
                       {bolsa.hemocomponente?.descricao || "N/A"}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                      {bolsa.volume_ml} ml
+                    <Table.Cell px={4} py={3.5} fontSize="xs" fontFamily="mono" color={swissFgSecondary}>
+                      {bolsa.volume_ml} mL
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
-                      <HStack gap={1.5} fontSize="xs" color="fg.muted">
-                        <Icon icon="lucide:calendar" width={14} height={14} />
-                        <Text>{new Date(bolsa.data_validade).toLocaleDateString()}</Text>
-                      </HStack>
+                    <Table.Cell px={4} py={3.5} fontSize="xs" fontFamily="mono" color={swissFgSecondary}>
+                      {new Date(bolsa.data_validade).toLocaleDateString("pt-BR")}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5}>
-                      {getStatusBadge(bolsa.status)}
+                    <Table.Cell px={4} py={3.5}>
+                      <Text
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        color={st.color}
+                      >
+                        {st.label}
+                      </Text>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} textAlign="center">
-                      <HStack justify="center" gap={1}>
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={3}>
                         {bolsa.status === "DISPONIVEL" && (
                           <Can permission="banco_sangue:bolsa:movimentar">
-                            <IconButton
+                            <chakra.button
                               type="button"
+                              fontSize="xs"
+                              fontWeight="600"
+                              color={swissFgPrimary}
+                              textDecoration="underline"
+                              textUnderlineOffset="3px"
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
                               onClick={() => handleMovimentar(bolsa)}
-                              variant="ghost"
-                              size="sm"
-                              rounded="xl"
-                              color={{ base: "blue.600", _dark: "blue.400" }}
-                              _hover={{ bg: { base: "blue.100", _dark: "rgba(30, 58, 138, 0.3)" } }}
-                              title="Movimentar Bolsa"
-                              aria-label="Movimentar Bolsa"
                             >
-                              <Icon icon="lucide:arrow-right-left" width={16} height={16} />
-                            </IconButton>
+                              Movimentar
+                            </chakra.button>
                           </Can>
                         )}
-                        <IconButton
+                        <chakra.button
                           type="button"
+                          fontSize="xs"
+                          fontWeight="500"
+                          color={swissFgMuted}
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          _hover={{ color: swissFgPrimary }}
                           onClick={() => handleHistorico(bolsa)}
-                          variant="ghost"
-                          size="sm"
-                          rounded="xl"
-                          color="fg.muted"
-                          _hover={{ bg: { base: "slate.100", _dark: "slate.800" } }}
-                          title="Rastreabilidade Clínica"
-                          aria-label="Rastreabilidade Clínica"
                         >
-                          <Icon icon="lucide:history" width={16} height={16} />
-                        </IconButton>
+                          Histórico
+                        </chakra.button>
                       </HStack>
                     </Table.Cell>
                   </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          )}
-        </Box>
-
-        {!loading && bolsas.length > 0 && (
-          <Box
-            px={5}
-            py={3.5}
-            bg={{ base: "rgba(248, 250, 252, 0.6)", _dark: "rgba(2, 6, 23, 0.4)" }}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            flexShrink={0}
-            mt="auto"
-          >
-            <Pagination
-              paginaAtual={pagina}
-              totalPaginas={totalPaginas}
-              totalRegistros={totalRegistros}
-              onPageChange={setPagina}
-            />
-          </Box>
+                );
+              })}
+            </Table.Body>
+          </Table.Root>
         )}
-      </Flex>
+      </Box>
+
+      {/* Paginação Fixa no Rodapé */}
+      {!loading && bolsas.length > 0 && (
+        <Box
+          px={{ base: 5, md: 7 }}
+          py={3}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          flexShrink={0}
+        >
+          <Pagination
+            paginaAtual={pagina}
+            totalPaginas={totalPaginas}
+            totalRegistros={totalRegistros}
+            onPageChange={setPagina}
+          />
+        </Box>
+      )}
 
       <NovaBolsaModal
         isOpen={isNovaBolsaModalOpen}

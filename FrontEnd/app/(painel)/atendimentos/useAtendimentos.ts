@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { Atendimento, StatusAtendimento } from '@/types/assistencial/atendimento';
 import { atendimentoService } from '@/services/atendimentoService';
 import { removerMascara } from '@/utils/masks';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useAtendimentos() {
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>([]);
@@ -25,11 +26,14 @@ export function useAtendimentos() {
   const [isLaudoModalOpen, setIsLaudoModalOpen] = useState(false);
   const [atendimentoParaLaudo, setAtendimentoParaLaudo] = useState<Atendimento | null>(null);
 
-  useEffect(() => {
-    carregarAtendimentos(buscaCpf, buscaNumFicha, paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarAtendimentos(cpf: string, numFicha: string, pagina: number) {
+  useEffect(() => {
+    carregarAtendimentos(buscaCpf, buscaNumFicha, paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarAtendimentos(cpf: string, numFicha: string, pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
@@ -41,7 +45,8 @@ export function useAtendimentos() {
         removerMascara(cpf) || undefined,
         undefined,
         `${StatusAtendimento.ATENDIMENTO_FINALIZADO},${StatusAtendimento.FATURAMENTO_PENDENTE},${StatusAtendimento.FATURAMENTO_FINALIZADO}`,
-        numFicha ? Number(numFicha) : undefined
+        numFicha ? Number(numFicha) : undefined,
+        ordenacao
       );
 
       setAtendimentos(resposta.dados);
@@ -64,7 +69,7 @@ export function useAtendimentos() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarAtendimentos(buscaCpf, buscaNumFicha, 1);
+    carregarAtendimentos(buscaCpf, buscaNumFicha, 1, ordering);
   };
 
   const abrirFichaAtendimento = async (atendimento_id: number) => {
@@ -96,6 +101,8 @@ export function useAtendimentos() {
     atendimentoSelecionado, setAtendimentoSelecionado,
     isLaudoModalOpen, setIsLaudoModalOpen,
     atendimentoParaLaudo, setAtendimentoParaLaudo,
+    ordering,
+    toggleSort,
     handleBusca,
     abrirFichaAtendimento,
     abrirLaudo,

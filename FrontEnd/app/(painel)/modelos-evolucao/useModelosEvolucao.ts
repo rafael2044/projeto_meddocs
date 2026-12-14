@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useCallback, useState, useEffect, FormEvent } from 'react';
 import { ModeloEvolucao } from '@/types/internacao/evolucao';
 import { modeloEvolucaoService } from '@/services/modeloEvolucaoService';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useModelosEvolucao() {
   const [modelos, setModelos] = useState<ModeloEvolucao[]>([]);
@@ -27,15 +28,18 @@ export function useModelosEvolucao() {
   // Busca
   const [buscaInput, setBuscaInput] = useState('');
 
-  useEffect(() => {
-    carregarModelos(buscaInput, paginaAtual);
-  }, [paginaAtual]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarModelos(termo: string, pagina: number) {
+  useEffect(() => {
+    carregarModelos(buscaInput, paginaAtual, ordering);
+  }, [paginaAtual, ordering]);
+
+  async function carregarModelos(termo: string, pagina: number, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
-      const res = await modeloEvolucaoService.listar(skip, limit, undefined, termo || undefined);
+      const res = await modeloEvolucaoService.listar(skip, limit, undefined, termo || undefined, ordenacao);
       
       setModelos(res.dados);
       setTotalPaginas(res.total_paginas);
@@ -52,7 +56,7 @@ export function useModelosEvolucao() {
   const handleBusca = (e: FormEvent) => {
     e.preventDefault();
     setPaginaAtual(1);
-    carregarModelos(buscaInput, 1);
+    carregarModelos(buscaInput, 1, ordering);
   };
 
   const confirmarExclusao = async () => {
@@ -62,7 +66,7 @@ export function useModelosEvolucao() {
       await modeloEvolucaoService.excluir(modeloParaExcluir.id);
       toast.success('Modelo excluído com sucesso!');
       setModeloParaExcluir(null);
-      carregarModelos(buscaInput, paginaAtual);
+      carregarModelos(buscaInput, paginaAtual, ordering);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error('Erro ao excluir o modelo: ' + (axiosError.response?.data?.detail || axiosError.message));
@@ -88,6 +92,8 @@ export function useModelosEvolucao() {
     totalRegistros,
     buscaInput,
     setBuscaInput,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarModelos

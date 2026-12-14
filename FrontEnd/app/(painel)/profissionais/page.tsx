@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
@@ -13,7 +12,6 @@ import {
   Portal,
   Select,
   SimpleGrid,
-  Stack,
   Table,
   Text,
   chakra,
@@ -28,6 +26,7 @@ import { Pagination } from '@/components/Pagination';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Can } from '@/components/Can';
+import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { maskCPF, maskTelefone } from '@/utils/masks';
 import { useProfissionais } from './useProfissionais';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
@@ -58,6 +57,8 @@ export default function ProfissionalPage() {
     setTipoProfissional,
     nivelProfissional,
     setNivelProfissional,
+    ordering,
+    toggleSort,
     handleBusca,
     confirmarExclusao,
     carregarProfissionais,
@@ -102,14 +103,8 @@ export default function ProfissionalPage() {
     [profissionais, selecionadoId],
   );
 
-  const obterIniciais = (nome?: string) => {
-    if (!nome) return 'PR';
-    const partes = nome.trim().split(/\s+/);
-    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-    return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
-  };
-
-  const copiarCPF = (id: number, cpf: string) => {
+  const copiarCPF = (id: number, cpf: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!cpf) return;
     navigator.clipboard.writeText(maskCPF(cpf));
     setCopiedId(id);
@@ -129,261 +124,119 @@ export default function ProfissionalPage() {
     setPaginaAtual(1);
   };
 
-  const renderPainelDetalhes = (p: (typeof profissionais)[number]) => (
-    <Flex
-      direction="column"
-      h="full"
-      bg="bg.surface"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      rounded="xl"
-      overflow="hidden"
-    >
-      <Flex
-        px={5}
-        py={4}
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        align="center"
-        justify="space-between"
-        gap={3}
-      >
-        <HStack gap={3} minW={0}>
-          <Flex
-            w={10}
-            h={10}
-            rounded="lg"
-            bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            align="center"
-            justify="center"
-            fontWeight="bold"
-            fontSize="sm"
-            flexShrink={0}
-          >
-            {obterIniciais(p.nome)}
-          </Flex>
-          <Box minW={0}>
-            <Heading as="h2" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
-              {p.nome}
-            </Heading>
-            <Text fontSize="xs" color="fg.muted">
-              {p.tipo_de_profissional === 'MEDICO' ? 'Médico' : 'Não Médico'}
-              {p.nivel_profissional
-                ? ` • ${p.nivel_profissional === 'SUPERIOR' ? 'Superior' : 'Técnico'}`
-                : ''}
-            </Text>
-          </Box>
-        </HStack>
-        <IconButton
-          type="button"
-          aria-label="Fechar detalhes"
-          variant="ghost"
-          size="xs"
-          onClick={() => setSelecionadoId(null)}
-          color="fg.muted"
-        >
-          <Icon icon="lucide:x" width={16} height={16} />
-        </IconButton>
-      </Flex>
+  const kpis = [
+    {
+      label: '01 / TOTAL',
+      valor: totalRegistros,
+      nota: 'Equipe cadastrada',
+      ativo: !tipoProfissional && !nivelProfissional,
+      onClick: () => aplicarFiltroKpi('', ''),
+    },
+    {
+      label: '02 / MÉDICOS',
+      valor: metricas.medicos,
+      nota: 'Nesta página',
+      ativo: tipoProfissional === 'MEDICO' && !nivelProfissional,
+      onClick: () => aplicarFiltroKpi('MEDICO', ''),
+    },
+    {
+      label: '03 / NÃO MÉDICOS',
+      valor: metricas.naoMedicos,
+      nota: 'Nesta página',
+      ativo: tipoProfissional === 'NAO_MEDICO' && !nivelProfissional,
+      onClick: () => aplicarFiltroKpi('NAO_MEDICO', ''),
+    },
+    {
+      label: '04 / NÍVEL SUPERIOR',
+      valor: metricas.superior,
+      nota: 'Nesta página',
+      ativo: nivelProfissional === 'SUPERIOR' && !tipoProfissional,
+      onClick: () => aplicarFiltroKpi('', 'SUPERIOR'),
+    },
+  ];
 
-      <Box flex={1} overflowY="auto" p={5}>
-        <Stack gap={3}>
-          <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Text fontSize="xs" color="fg.muted" mb={0.5}>
-              Registro no conselho
-            </Text>
-            <HStack gap={2}>
-              {p.conselho?.sigla && (
-                <Badge
-                  px={1.5}
-                  py={0.5}
-                  rounded="sm"
-                  fontSize="xs"
-                  bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.18)' }}
-                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                >
-                  {p.conselho.sigla}
-                </Badge>
-              )}
-              <Text fontFamily="mono" fontSize="sm" fontWeight="semibold" color="fg.primary">
-                {p.registro_conselho}
-              </Text>
-            </HStack>
-          </Box>
-
-          <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Text fontSize="xs" color="fg.muted" mb={0.5}>
-              CPF
-            </Text>
-            <Flex align="center" justify="space-between" gap={2}>
-              <Text fontFamily="mono" fontSize="sm" fontWeight="medium" color="fg.primary">
-                {maskCPF(p.cpf)}
-              </Text>
-              <IconButton
-                type="button"
-                aria-label="Copiar CPF"
-                variant="ghost"
-                size="2xs"
-                onClick={() => copiarCPF(p.id, p.cpf)}
-                color={copiedId === p.id ? 'emerald.500' : 'fg.muted'}
-              >
-                <Icon
-                  icon={copiedId === p.id ? 'lucide:check' : 'lucide:copy'}
-                  width={14}
-                  height={14}
-                />
-              </IconButton>
-            </Flex>
-          </Box>
-
-          <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Text fontSize="xs" color="fg.muted" mb={0.5}>
-              Telefone
-            </Text>
-            <Text fontSize="sm" fontWeight="medium" color="fg.primary">
-              {p.telefone ? maskTelefone(p.telefone) : 'Não informado'}
-            </Text>
-          </Box>
-
-          <Box p={3} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Text fontSize="xs" color="fg.muted" mb={1.5}>
-              Especialidades
-            </Text>
-            {p.especialidades && p.especialidades.length > 0 ? (
-              <Flex wrap="wrap" gap={1.5}>
-                {p.especialidades.map((esp) => (
-                  <Badge
-                    key={esp.id}
-                    px={2}
-                    py={0.5}
-                    rounded="md"
-                    fontSize="xs"
-                    bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-                    color={{ base: 'brand.700', _dark: 'brand.300' }}
-                    textTransform="none"
-                  >
-                    {esp.nome}
-                  </Badge>
-                ))}
-              </Flex>
-            ) : (
-              <Text fontSize="xs" color="fg.muted">
-                Sem especialidade vinculada
-              </Text>
-            )}
-          </Box>
-
-          <Stack gap={2} pt={2} borderTopWidth="1px" borderColor="border.subtle">
-            <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-              Cadastro
-            </Text>
-            <Can permission="profissional:atualizar">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="38px"
-                rounded="xl"
-                colorPalette="brand"
-                bg="brand.600"
-                color="white"
-                justifyContent="flex-start"
-                px={3.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
-                onClick={() => {
-                  setProfissionalEditando(p);
-                  setIsModalOpen(true);
-                }}
-              >
-                <Icon icon="lucide:pencil" width={15} height={15} />
-                Editar Profissional
-              </Button>
-            </Can>
-            <Can permission="profissional:excluir">
-              <Button
-                type="button"
-                size="sm"
-                w="full"
-                h="36px"
-                rounded="xl"
-                variant="ghost"
-                justifyContent="flex-start"
-                px={3}
-                fontSize="xs"
-                color={{ base: 'rose.600', _dark: 'rose.400' }}
-                cursor="pointer"
-                _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
-                onClick={() => setProfissionalParaExcluir(p)}
-              >
-                <Icon icon="lucide:trash-2" width={15} height={15} />
-                Excluir Profissional
-              </Button>
-            </Can>
-          </Stack>
-        </Stack>
-      </Box>
-    </Flex>
-  );
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissActiveBg = { base: 'brand.50/70', _dark: 'brand.950/35' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissDanger = { base: 'rose.600', _dark: 'rose.400' };
 
   return (
     <ProtectedRoute permission="profissional:pagina">
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-        {/* Cabeçalho */}
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        bg={swissSurface}
+        color={swissFgPrimary}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        rounded="md"
+        overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
+        {/* Cabeçalho Editorial */}
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'flex-start', lg: 'center' }}
           justify="space-between"
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="healthicons:doctor-outline-24px" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="xl" fontWeight="bold" letterSpacing="-0.02em" color="fg.primary">
-                Profissionais
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Equipe clínica, registros em conselhos e especialidades
-              </Text>
-            </Box>
-          </HStack>
+              CORPO CLÍNICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Profissionais
+            </Heading>
+          </Box>
 
           <HStack gap={2} flexWrap="wrap">
             <Can permission="especialidade:pagina">
               <Button
                 type="button"
-                variant="outline"
                 size="sm"
-                h="38px"
+                h="36px"
                 px={3.5}
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
+                rounded="sm"
+                bg="transparent"
+                color={swissFgPrimary}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
-                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
                 onClick={() => setIsEspecialidadeModalOpen(true)}
               >
-                <Icon icon="lucide:award" width={15} height={15} />
                 Especialidades
               </Button>
             </Can>
@@ -392,17 +245,19 @@ export default function ProfissionalPage() {
               <Button
                 type="button"
                 size="sm"
-                variant="subtle"
-                colorPalette="emerald"
-                h="38px"
+                h="36px"
                 px={3.5}
-                rounded="xl"
+                rounded="sm"
+                bg="transparent"
+                color={swissFgPrimary}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
                 onClick={() => setIsConselhoModalOpen(true)}
               >
-                <Icon icon="lucide:landmark" width={15} height={15} />
                 Conselhos
               </Button>
             </Can>
@@ -411,134 +266,121 @@ export default function ProfissionalPage() {
               <Button
                 type="button"
                 size="sm"
-                colorPalette="brand"
-                bg="brand.600"
-                color="white"
-                h="38px"
+                h="36px"
                 px={4}
-                rounded="xl"
+                rounded="sm"
+                bg={swissInk}
+                color="white"
                 fontSize="xs"
-                fontWeight="semibold"
-                shadow="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
                 cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
+                _hover={{ bg: swissInkHover }}
                 onClick={() => {
                   setProfissionalEditando(null);
                   setIsModalOpen(true);
                 }}
               >
-                <Icon icon="lucide:user-plus" width={15} height={15} />
+                <Icon icon="lucide:plus" width={14} height={14} />
                 Novo Profissional
               </Button>
             </Can>
           </HStack>
         </Flex>
 
-        {/* KPIs Clicáveis */}
-        <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} flexShrink={0}>
-          {[
-            {
-              label: 'Total cadastrados',
-              value: totalRegistros,
-              icon: 'lucide:users',
-              accent: 'brand.600',
-              ativo: !tipoProfissional && !nivelProfissional,
-              onClick: () => aplicarFiltroKpi('', ''),
-            },
-            {
-              label: 'Médicos (página)',
-              value: metricas.medicos,
-              icon: 'lucide:stethoscope',
-              accent: 'emerald.600',
-              ativo: tipoProfissional === 'MEDICO' && !nivelProfissional,
-              onClick: () => aplicarFiltroKpi('MEDICO', ''),
-            },
-            {
-              label: 'Não Médicos (página)',
-              value: metricas.naoMedicos,
-              icon: 'lucide:heart-handshake',
-              accent: 'purple.600',
-              ativo: tipoProfissional === 'NAO_MEDICO' && !nivelProfissional,
-              onClick: () => aplicarFiltroKpi('NAO_MEDICO', ''),
-            },
-            {
-              label: 'Nível Superior (página)',
-              value: metricas.superior,
-              icon: 'lucide:graduation-cap',
-              accent: 'amber.600',
-              ativo: nivelProfissional === 'SUPERIOR' && !tipoProfissional,
-              onClick: () => aplicarFiltroKpi('', 'SUPERIOR'),
-            },
-          ].map((kpi) => (
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid
+          columns={{ base: 2, md: 4 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          flexShrink={0}
+        >
+          {kpis.map((m, idx) => (
             <chakra.button
-              key={kpi.label}
+              key={m.label}
               type="button"
-              onClick={kpi.onClick}
+              onClick={m.onClick}
               textAlign="left"
-              p={3.5}
-              rounded="xl"
-              bg="bg.surface"
-              borderWidth="1px"
-              borderColor={kpi.ativo ? 'brand.500' : 'border.subtle'}
-              boxShadow={kpi.ativo ? '0 0 0 1px var(--chakra-colors-brand-500)' : 'none'}
-              transition="all 0.15s"
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              bg={m.ativo ? swissActiveBg : 'transparent'}
+              borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+              borderColor={swissBorder}
+              position="relative"
               cursor="pointer"
-              _hover={{ borderColor: kpi.ativo ? 'brand.500' : 'border.strong' }}
+              transition="background-color 0.15s ease"
+              _hover={{ bg: m.ativo ? swissActiveBg : swissHover }}
             >
-              <HStack justify="space-between" mb={1}>
-                <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-                  {kpi.label}
-                </Text>
-                <Box color={kpi.accent} display="inline-flex">
-                  <Icon icon={kpi.icon} width={16} height={16} />
-                </Box>
-              </HStack>
-              <Text fontSize="xl" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
-                {kpi.value}
+              {m.ativo && (
+                <Box position="absolute" top={0} left={0} right={0} h="2.5px" bg={swissAccent} />
+              )}
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                color={m.ativo ? swissAccent : swissFgMuted}
+              >
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
               </Text>
             </chakra.button>
           ))}
         </SimpleGrid>
 
-        {/* Toolbar */}
+        {/* Barra de Busca Minimalista */}
         <Flex
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="xl"
-          p={3}
-          direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'stretch', lg: 'center' }}
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
           justify="space-between"
           gap={3}
+          flexWrap="wrap"
           flexShrink={0}
         >
-          <Flex direction={{ base: 'column', sm: 'row' }} gap={2} flex={1}>
-            <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="md">
+          <Flex align="center" gap={2} flex={1} flexWrap="wrap">
+            <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} minW="240px" maxW="420px">
               <Box position="relative" flex={1}>
                 <Box
                   position="absolute"
                   left={3}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="fg.muted"
+                  color={swissFgMuted}
                   pointerEvents="none"
                   display="inline-flex"
                 >
-                  <Icon icon="lucide:search" width={15} height={15} />
+                  <Icon icon="lucide:search" width={14} height={14} />
                 </Box>
                 <Input
-                  type="text"
-                  placeholder="Buscar por nome, CPF ou registro..."
                   value={buscaInput}
                   onChange={(e) => setBuscaInput(e.target.value)}
-                  h="38px"
+                  placeholder="Filtrar por nome, CPF ou registro..."
+                  h="36px"
                   pl={9}
                   pr={8}
-                  rounded="lg"
-                  bg="bg.subtle"
-                  borderColor="border.input"
-                  fontSize="sm"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  fontSize="xs"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
                 {buscaInput && (
                   <IconButton
@@ -546,24 +388,35 @@ export default function ProfissionalPage() {
                     aria-label="Limpar busca"
                     variant="ghost"
                     size="2xs"
-                    onClick={limparBusca}
                     position="absolute"
-                    right={2}
+                    right={1.5}
                     top="50%"
                     transform="translateY(-50%)"
-                    color="fg.muted"
+                    color={swissFgMuted}
+                    onClick={limparBusca}
                   >
-                    <Icon icon="lucide:x" width={14} height={14} />
+                    <Icon icon="lucide:x" width={13} height={13} />
                   </IconButton>
                 )}
               </Box>
-              <Button type="submit" size="sm" h="38px" px={4} rounded="xl" fontSize="xs" fontWeight="semibold" variant="subtle" colorPalette="brand" cursor="pointer" flexShrink={0}>
-                Buscar
+              <Button
+                type="submit"
+                size="xs"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+              >
+                Pesquisar
               </Button>
             </chakra.form>
 
-            <HStack gap={2}>
-              <Box w={{ base: 'full', sm: '160px' }}>
+            <HStack gap={2} flexWrap="wrap">
+              <Box w={{ base: 'full', sm: '150px' }}>
                 <Select.Root
                   collection={tipoCollection}
                   value={[String(tipoProfissional ?? '')]}
@@ -576,7 +429,15 @@ export default function ProfissionalPage() {
                 >
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger h="38px" rounded="lg" borderColor="border.input" bg="bg.subtle" fontSize="xs" color="fg.secondary" cursor="pointer">
+                    <Select.Trigger
+                      h="36px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      fontSize="xs"
+                      color={swissFgSecondary}
+                      cursor="pointer"
+                    >
                       <Select.ValueText placeholder="Todos os tipos" truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
@@ -585,11 +446,28 @@ export default function ProfissionalPage() {
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                      <Select.Content
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        rounded="sm"
+                        shadow="md"
+                        p={1}
+                        minW="var(--reference-width)"
+                      >
                         {tipoCollection.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item
+                            key={item.value}
+                            item={item}
+                            rounded="sm"
+                            px={2.5}
+                            py={1.5}
+                            fontSize="xs"
+                            cursor="pointer"
+                            _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}
+                          >
                             <Select.ItemText>{item.label}</Select.ItemText>
-                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            <Select.ItemIndicator color={swissAccent} />
                           </Select.Item>
                         ))}
                       </Select.Content>
@@ -598,7 +476,7 @@ export default function ProfissionalPage() {
                 </Select.Root>
               </Box>
 
-              <Box w={{ base: 'full', sm: '160px' }}>
+              <Box w={{ base: 'full', sm: '150px' }}>
                 <Select.Root
                   collection={nivelCollection}
                   value={[String(nivelProfissional ?? '')]}
@@ -611,7 +489,15 @@ export default function ProfissionalPage() {
                 >
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger h="38px" rounded="lg" borderColor="border.input" bg="bg.subtle" fontSize="xs" color="fg.secondary" cursor="pointer">
+                    <Select.Trigger
+                      h="36px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      fontSize="xs"
+                      color={swissFgSecondary}
+                      cursor="pointer"
+                    >
                       <Select.ValueText placeholder="Todos os níveis" truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
@@ -620,11 +506,28 @@ export default function ProfissionalPage() {
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)">
+                      <Select.Content
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        rounded="sm"
+                        shadow="md"
+                        p={1}
+                        minW="var(--reference-width)"
+                      >
                         {nivelCollection.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item
+                            key={item.value}
+                            item={item}
+                            rounded="sm"
+                            px={2.5}
+                            py={1.5}
+                            fontSize="xs"
+                            cursor="pointer"
+                            _highlighted={{ bg: swissActiveBg, color: swissFgPrimary }}
+                          >
                             <Select.ItemText>{item.label}</Select.ItemText>
-                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            <Select.ItemIndicator color={swissAccent} />
                           </Select.Item>
                         ))}
                       </Select.Content>
@@ -632,290 +535,380 @@ export default function ProfissionalPage() {
                   </Portal>
                 </Select.Root>
               </Box>
+
+              {(tipoProfissional || nivelProfissional) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  h="34px"
+                  rounded="sm"
+                  fontSize="xs"
+                  color={swissFgMuted}
+                  cursor="pointer"
+                  _hover={{ color: swissFgPrimary }}
+                  onClick={() => aplicarFiltroKpi('', '')}
+                >
+                  Limpar filtros
+                </Button>
+              )}
             </HStack>
           </Flex>
 
-          <HStack justify="flex-end" gap={2}>
-            {(tipoProfissional || nivelProfissional) && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => aplicarFiltroKpi('', '')}
-                fontSize="xs"
-                color="fg.muted"
-              >
-                Limpar filtros
-              </Button>
-            )}
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {profissionais.length} exibidos
+            </Text>
             <IconButton
               type="button"
-              variant="outline"
-              size="sm"
-              h="36px"
-              w="36px"
-              rounded="xl"
-              borderColor="border.subtle"
-              color="fg.secondary"
               aria-label="Atualizar lista"
               title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
               disabled={loading}
               cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               onClick={() => carregarProfissionais(buscaInput, paginaAtual)}
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             >
               <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
-                <Icon icon="lucide:refresh-cw" width={15} height={15} />
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
               </Box>
             </IconButton>
           </HStack>
         </Flex>
 
-        {/* Tabela + Master-Detail */}
-        <Flex flex={1} minH={0} gap={4}>
-          <Flex
-            flex={1}
-            direction="column"
-            minH={0}
-            bg="bg.surface"
-            borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="xl"
-            overflow="hidden"
-          >
-            <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-              {loading ? (
-                <Box p={4}>
-                  <TableSkeleton rows={8} cols={5} />
-                </Box>
-              ) : erro ? (
-                <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-                  <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                    Erro ao carregar profissionais
-                  </Text>
-                  <Text fontSize="xs" color="red.500" mt={1}>
-                    {erro}
-                  </Text>
-                  <Button
-                    type="button"
-                    size="sm"
-                    mt={4}
-                    onClick={() => carregarProfissionais(buscaInput, paginaAtual)}
-                    bg="brand.600"
-                    color="white"
-                  >
-                    Tentar novamente
-                  </Button>
-                </Flex>
-              ) : profissionais.length === 0 ? (
-                <Flex h="full" align="center" justify="center">
-                  <EmptyState
-                    title="Nenhum profissional encontrado"
-                    description="Não há registros correspondentes aos filtros atuais."
-                    icon={<Icon icon="lucide:stethoscope" width={28} height={28} />}
-                  />
-                </Flex>
-              ) : (
-                <Table.Root size="sm" w="full" whiteSpace="nowrap">
-                  <Table.Header position="sticky" top={0} bg="bg.subtle" zIndex={5}>
-                    <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Profissional
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Registro
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        CPF
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                        Especialidades
-                      </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
-                        Ações
-                      </Table.ColumnHeader>
-                    </Table.Row>
-                  </Table.Header>
-                  <Table.Body fontSize="sm">
-                    {profissionais.map((profissional) => {
-                      const selecionado = selecionadoId === profissional.id;
-                      return (
-                        <Table.Row
-                          key={profissional.id}
-                          onClick={() => setSelecionadoId(selecionado ? null : profissional.id)}
-                          cursor="pointer"
-                          borderBottomWidth="1px"
-                          borderColor="border.subtle"
-                          bg={selecionado ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.12)' } : undefined}
-                          _hover={{ bg: selecionado ? undefined : 'bg.subtle' }}
-                        >
-                          <Table.Cell px={4} py={3}>
-                            <HStack gap={3}>
-                              <Flex
-                                w={9}
-                                h={9}
-                                rounded="lg"
-                                bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-                                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                                align="center"
-                                justify="center"
-                                fontWeight="bold"
-                                fontSize="xs"
-                                flexShrink={0}
-                              >
-                                {obterIniciais(profissional.nome)}
-                              </Flex>
-                              <Box minW={0}>
-                                <Text fontWeight="semibold" color="fg.primary" truncate>
-                                  {profissional.nome}
-                                </Text>
-                                <Text fontSize="xs" color="fg.muted">
-                                  {profissional.tipo_de_profissional === 'MEDICO' ? 'Médico' : 'Não Médico'}
-                                  {profissional.nivel_profissional
-                                    ? ` • ${profissional.nivel_profissional === 'SUPERIOR' ? 'Superior' : 'Técnico'}`
-                                    : ''}
-                                </Text>
-                              </Box>
-                            </HStack>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            <HStack gap={1.5}>
-                              {profissional.conselho?.sigla && (
-                                <Badge
-                                  px={1.5}
-                                  py={0.5}
-                                  rounded="sm"
-                                  fontSize="2xs"
-                                  bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.18)' }}
-                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                                >
-                                  {profissional.conselho.sigla}
-                                </Badge>
-                              )}
-                              <Text fontFamily="mono" fontSize="xs" fontWeight="medium" color="fg.primary">
-                                {profissional.registro_conselho}
-                              </Text>
-                            </HStack>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            <Text fontFamily="mono" fontSize="xs" color="fg.secondary">
-                              {maskCPF(profissional.cpf)}
-                            </Text>
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3}>
-                            {profissional.especialidades && profissional.especialidades.length > 0 ? (
-                              <HStack gap={1} flexWrap="wrap" maxW="280px">
-                                {profissional.especialidades.slice(0, 2).map((esp) => (
-                                  <Badge
-                                    key={esp.id}
-                                    px={2}
-                                    py={0.5}
-                                    rounded="md"
-                                    fontSize="xs"
-                                    bg="bg.subtle"
-                                    color="fg.secondary"
-                                    borderWidth="1px"
-                                    borderColor="border.subtle"
-                                    textTransform="none"
-                                  >
-                                    {esp.nome}
-                                  </Badge>
-                                ))}
-                                {profissional.especialidades.length > 2 && (
-                                  <Badge px={1.5} py={0.5} rounded="md" fontSize="xs" bg="bg.subtle" color="fg.muted">
-                                    +{profissional.especialidades.length - 2}
-                                  </Badge>
-                                )}
-                              </HStack>
-                            ) : (
-                              <Text fontSize="xs" color="fg.muted">
-                                —
-                              </Text>
-                            )}
-                          </Table.Cell>
-
-                          <Table.Cell px={4} py={3} textAlign="right" onClick={(e) => e.stopPropagation()}>
-                            <HStack justify="flex-end" gap={1.5}>
-                              <Can permission="profissional:atualizar">
-                                <Button
-                                  type="button"
-                                  size="xs"
-                                  variant="subtle"
-                                  colorPalette="brand"
-                                  rounded="lg"
-                                  px={2.5}
-                                  fontWeight="semibold"
-                                  cursor="pointer"
-                                  onClick={() => {
-                                    setProfissionalEditando(profissional);
-                                    setIsModalOpen(true);
-                                  }}
-                                >
-                                  <Icon icon="lucide:pencil" width={13} height={13} />
-                                  Editar
-                                </Button>
-                              </Can>
-                              <IconButton
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                rounded="lg"
-                                aria-label="Abrir painel de ações"
-                                title="Mais ações e resumo"
-                                color={selecionado ? 'brand.600' : 'fg.muted'}
-                                bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/60' } : 'transparent'}
-                                cursor="pointer"
-                                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-                                onClick={() => setSelecionadoId(selecionado ? null : profissional.id)}
-                              >
-                                <Icon icon="lucide:panel-right-open" width={14} height={14} />
-                              </IconButton>
-                            </HStack>
-                          </Table.Cell>
-                        </Table.Row>
-                      );
-                    })}
-                  </Table.Body>
-                </Table.Root>
-              )}
-            </Box>
-
-            {!loading && !erro && profissionais.length > 0 && (
-              <Box px={4} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
-                <Pagination
-                  paginaAtual={paginaAtual}
-                  totalPaginas={totalPaginas}
-                  totalRegistros={totalRegistros}
-                  onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
-                />
-              </Box>
-            )}
-          </Flex>
-
-          {profissionalSelecionado && (
-            <Box display={{ base: 'none', xl: 'block' }} w="320px" flexShrink={0} h="full">
-              {renderPainelDetalhes(profissionalSelecionado)}
-            </Box>
-          )}
-        </Flex>
-
+        {/* Faixa Contextual do Profissional Selecionado */}
         {profissionalSelecionado && (
           <Flex
-            display={{ base: 'flex', xl: 'none' }}
-            position="fixed"
-            inset={0}
-            bg="rgba(15, 23, 42, 0.5)"
-            zIndex={150}
-            justify="flex-end"
-            onClick={() => setSelecionadoId(null)}
+            px={{ base: 5, md: 7 }}
+            py={2.5}
+            bg={swissActiveBg}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            justify="space-between"
+            align="center"
+            flexWrap="wrap"
+            gap={3}
+            flexShrink={0}
           >
-            <Box w="full" maxW="360px" h="full" p={3} onClick={(e) => e.stopPropagation()}>
-              {renderPainelDetalhes(profissionalSelecionado)}
-            </Box>
+            <HStack gap={3} minW={0}>
+              <Box w="3px" h="28px" bg={swissAccent} flexShrink={0} />
+              <Box minW={0}>
+                <Text fontSize="xs" fontWeight="700" color={swissFgPrimary} truncate>
+                  {profissionalSelecionado.nome}
+                </Text>
+                <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} truncate>
+                  {profissionalSelecionado.conselho?.sigla ? `${profissionalSelecionado.conselho.sigla} ` : ''}
+                  {profissionalSelecionado.registro_conselho || '—'} • CPF{' '}
+                  {profissionalSelecionado.cpf ? maskCPF(profissionalSelecionado.cpf) : '—'} • TEL{' '}
+                  {profissionalSelecionado.telefone ? maskTelefone(profissionalSelecionado.telefone) : '—'}
+                </Text>
+              </Box>
+            </HStack>
+            <HStack gap={1.5} flexWrap="wrap">
+              {profissionalSelecionado.cpf && (
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  cursor="pointer"
+                  onClick={() => copiarCPF(profissionalSelecionado.id, profissionalSelecionado.cpf)}
+                >
+                  {copiedId === profissionalSelecionado.id ? 'CPF Copiado' : 'Copiar CPF'}
+                </Button>
+              )}
+              <Can permission="profissional:atualizar">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg={swissInk}
+                  color="white"
+                  cursor="pointer"
+                  _hover={{ bg: swissInkHover }}
+                  onClick={() => {
+                    setProfissionalEditando(profissionalSelecionado);
+                    setIsModalOpen(true);
+                  }}
+                >
+                  Editar Profissional
+                </Button>
+              </Can>
+              <Can permission="profissional:excluir">
+                <Button
+                  type="button"
+                  size="xs"
+                  h="30px"
+                  rounded="sm"
+                  bg="transparent"
+                  color={swissDanger}
+                  cursor="pointer"
+                  onClick={() => setProfissionalParaExcluir(profissionalSelecionado)}
+                >
+                  Excluir
+                </Button>
+              </Can>
+              <IconButton
+                type="button"
+                aria-label="Fechar barra"
+                size="2xs"
+                variant="ghost"
+                color={swissFgMuted}
+                onClick={() => setSelecionadoId(null)}
+              >
+                <Icon icon="lucide:x" width={13} height={13} />
+              </IconButton>
+            </HStack>
           </Flex>
+        )}
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
+          {loading ? (
+            <Box p={6}>
+              <TableSkeleton rows={8} cols={5} />
+            </Box>
+          ) : erro ? (
+            <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                {erro}
+              </Text>
+              <Button
+                type="button"
+                size="xs"
+                mt={3}
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => carregarProfissionais(buscaInput, paginaAtual)}
+              >
+                Tentar novamente
+              </Button>
+            </Flex>
+          ) : profissionais.length === 0 ? (
+            <Flex h="full" align="center" justify="center">
+              <EmptyState
+                title="Nenhum profissional encontrado"
+                description="Ajuste a busca ou selecione outro filtro na faixa superior."
+                icon={<Icon icon="lucide:stethoscope" width={26} height={26} />}
+              />
+            </Flex>
+          ) : (
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader
+                    label="PROFISSIONAL"
+                    field="nome"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="REGISTRO"
+                    field="registro_conselho"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <SortableColumnHeader
+                    label="CPF"
+                    field="cpf"
+                    ordering={ordering}
+                    onSort={toggleSort}
+                  />
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted}>
+                    ESPECIALIDADES
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
+                    AÇÕES
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {profissionais.map((profissional) => {
+                  const selecionado = selecionadoId === profissional.id;
+                  return (
+                    <Table.Row
+                      key={profissional.id}
+                      onClick={() => setSelecionadoId(selecionado ? null : profissional.id)}
+                      cursor="pointer"
+                      bg={selecionado ? swissActiveBg : 'transparent'}
+                      borderBottomWidth="1px"
+                      borderColor={swissBorder}
+                      boxShadow={
+                        selecionado
+                          ? {
+                              base: 'inset 3px 0 0 0 var(--chakra-colors-brand-600)',
+                              _dark: 'inset 3px 0 0 0 var(--chakra-colors-brand-400)',
+                            }
+                          : 'none'
+                      }
+                      transition="background-color 0.12s ease"
+                      _hover={{ bg: selecionado ? swissActiveBg : swissHover }}
+                    >
+                      <Table.Cell px={4} py={3.5}>
+                        <Box>
+                          <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                            {profissional.nome}
+                          </Text>
+                          <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="600"
+                            color={swissFgMuted}
+                            letterSpacing="0.06em"
+                            textTransform="uppercase"
+                          >
+                            {profissional.tipo_de_profissional === 'MEDICO' ? 'Médico' : 'Não Médico'}
+                            {profissional.nivel_profissional
+                              ? ` • ${profissional.nivel_profissional === 'SUPERIOR' ? 'Superior' : 'Técnico'}`
+                              : ''}
+                          </Text>
+                        </Box>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs">
+                        <HStack gap={1.5}>
+                          {profissional.conselho?.sigla && (
+                            <Text as="span" fontWeight="700" color={swissAccent}>
+                              {profissional.conselho.sigla}
+                            </Text>
+                          )}
+                          <Text as="span" color={swissFgSecondary}>
+                            {profissional.registro_conselho || '—'}
+                          </Text>
+                        </HStack>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
+                        <HStack gap={1.5}>
+                          <span>{profissional.cpf ? maskCPF(profissional.cpf) : '—'}</span>
+                          {profissional.cpf && (
+                            <IconButton
+                              type="button"
+                              aria-label="Copiar CPF"
+                              title="Copiar CPF"
+                              variant="ghost"
+                              size="2xs"
+                              color={copiedId === profissional.id ? '#10B981' : swissFgMuted}
+                              onClick={(e) => copiarCPF(profissional.id, profissional.cpf, e)}
+                            >
+                              <Icon
+                                icon={copiedId === profissional.id ? 'lucide:check' : 'lucide:copy'}
+                                width={12}
+                                height={12}
+                              />
+                            </IconButton>
+                          )}
+                        </HStack>
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                        {profissional.especialidades && profissional.especialidades.length > 0 ? (
+                          <HStack gap={1.5} flexWrap="wrap" maxW="280px">
+                            {profissional.especialidades.slice(0, 2).map((esp) => (
+                              <Text
+                                key={esp.id}
+                                as="span"
+                                px={2}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="11px"
+                                bg={swissSubtle}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                color={swissFgSecondary}
+                              >
+                                {esp.nome}
+                              </Text>
+                            ))}
+                            {profissional.especialidades.length > 2 && (
+                              <Text as="span" fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+                                +{profissional.especialidades.length - 2}
+                              </Text>
+                            )}
+                          </HStack>
+                        ) : (
+                          <Text as="span" color={swissFgMuted}>
+                            —
+                          </Text>
+                        )}
+                      </Table.Cell>
+
+                      <Table.Cell px={4} py={3.5} textAlign="right" onClick={(e) => e.stopPropagation()}>
+                        <HStack justify="flex-end" gap={2.5}>
+                          <Can permission="profissional:atualizar">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="600"
+                              color={swissFgPrimary}
+                              textDecoration="underline"
+                              textUnderlineOffset="3px"
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              onClick={() => {
+                                setProfissionalEditando(profissional);
+                                setIsModalOpen(true);
+                              }}
+                            >
+                              Editar
+                            </chakra.button>
+                          </Can>
+                          <Can permission="profissional:excluir">
+                            <chakra.button
+                              type="button"
+                              fontSize="xs"
+                              fontWeight="500"
+                              color={swissDanger}
+                              bg="transparent"
+                              border="none"
+                              cursor="pointer"
+                              _hover={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                              onClick={() => setProfissionalParaExcluir(profissional)}
+                            >
+                              Excluir
+                            </chakra.button>
+                          </Can>
+                        </HStack>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </Box>
+
+        {/* Paginação Fixa no Rodapé */}
+        {!loading && !erro && (
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
+            <Pagination
+              paginaAtual={paginaAtual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              onPageChange={(novaPagina) => setPaginaAtual(novaPagina)}
+            />
+          </Box>
         )}
       </Flex>
 

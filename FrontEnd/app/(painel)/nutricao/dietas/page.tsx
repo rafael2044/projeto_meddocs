@@ -1,22 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Badge,
   Box,
   Button,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
-  Spinner,
+  SimpleGrid,
   Table,
   Text,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { Pagination } from '@/components/Pagination';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
+import { SortableColumnHeader, useTableSort, sortClientRows } from '@/components/SortableColumnHeader';
 import { DietaFormModal } from '@/components/nutricao/DietaFormModal';
 import { DietaCatalogo, dietaService } from '@/services/dietaService';
 import { getApiErrorMessage } from '@/utils/apiError';
@@ -36,6 +38,8 @@ function CadastroDietas() {
   const [buscaAplicada, setBuscaAplicada] = useState('');
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [dados, setDados] = useState<DietaCatalogo[]>([]);
+  const { ordering, toggleSort } = useTableSort();
+  const dadosOrdenados = useMemo(() => sortClientRows(dados, ordering), [dados, ordering]);
   const [totalRegistros, setTotalRegistros] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -81,271 +85,354 @@ function CadastroDietas() {
     setPaginaAtual(1);
   };
 
+  const resumoPagina = useMemo(() => {
+    const completos = dados.filter((item) => item.ativo && Boolean(item.dieta)).length;
+    const pendentes = dados.filter((item) => item.ativo && !item.dieta).length;
+    const enteral = dados.filter((item) => item.dieta?.tipo === 'ENTERAL').length;
+    return { completos, pendentes, enteral };
+  }, [dados]);
+
+  const kpis = [
+    { label: '01 / TOTAL PRODUTOS', valor: totalRegistros, nota: 'Catálogo nutricional' },
+    { label: '02 / COMPLETOS', valor: resumoPagina.completos, nota: 'Ficha preenchida' },
+    { label: '03 / PENDENTES', valor: resumoPagina.pendentes, nota: 'Aguardando ficha' },
+    { label: '04 / ENTERAL', valor: resumoPagina.enteral, nota: 'Nesta página' },
+  ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissHover = { base: 'brand.50/40', _dark: 'whiteAlpha.50' };
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
   return (
-    <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4} color="fg.primary">
-      {/* CABEÇALHO MINIMALISTA */}
+    <>
       <Flex
-        direction={{ base: 'column', sm: 'row' }}
-        align={{ base: 'stretch', sm: 'center' }}
-        justify="space-between"
-        gap={3}
-        flexShrink={0}
-      >
-        <Flex align="center" gap={3}>
-          <Flex
-            w={10}
-            h={10}
-            rounded="xl"
-            bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-            borderWidth="1px"
-            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
-          >
-            <Icon icon="lucide:utensils" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Flex align="center" gap={2.5} wrap="wrap">
-              <Heading as="h1" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" letterSpacing="tight" color="fg.primary">
-                Dietas
-              </Heading>
-              {!loading && !erro && (
-                <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
-                  {totalRegistros} {totalRegistros === 1 ? 'produto' : 'produtos'}
-                </Badge>
-              )}
-            </Flex>
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              Catálogo de produtos nutricionais e classificação de via de dieta
-            </Text>
-          </Box>
-        </Flex>
-
-        <Flex wrap="wrap" align="center" gap={2} justify="flex-end">
-          <IconButton
-            type="button"
-            aria-label="Atualizar lista"
-            title="Atualizar lista"
-            variant="outline"
-            size="sm"
-            h="36px"
-            w="36px"
-            rounded="xl"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.secondary"
-            cursor="pointer"
-            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-            onClick={() => void carregarDietas(paginaAtual, buscaAplicada)}
-            disabled={loading}
-          >
-            {loading ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
-          </IconButton>
-        </Flex>
-      </Flex>
-
-      {/* CARD PRINCIPAL: TOOLBAR + TABELA */}
-      <Flex
-        flex="1"
         direction="column"
+        h="calc(100vh - 5.5rem)"
         minH={0}
-        bg="bg.surface"
+        bg={swissSurface}
+        color={swissFgPrimary}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="xs"
+        borderColor={swissBorder}
+        rounded="md"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
+        {/* Cabeçalho Editorial */}
         <Flex
-          as="form"
-          onSubmit={handleBusca}
-          px={4}
-          py={3}
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          align="center"
-          gap={2}
+          borderColor={swissBorder}
+          direction={{ base: 'column', lg: 'row' }}
+          justify="space-between"
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
           flexShrink={0}
         >
-          <Box position="relative" flex="1" maxW="md">
-            <Box
-              position="absolute"
-              left={3.5}
-              top="50%"
-              transform="translateY(-50%)"
-              color="fg.muted"
-              pointerEvents="none"
-              zIndex={1}
-              display="flex"
+          <Box>
+            <Text
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:search" width={15} height={15} />
-            </Box>
-            <Input
-              type="text"
-              aria-label="Buscar produto da Nutrição"
-              placeholder="Buscar produto..."
-              value={buscaInput}
-              onChange={(e) => setBuscaInput(e.target.value)}
-              pl={9}
-              pr={3.5}
-              h="38px"
-              fontSize="xs"
-              rounded="xl"
-              bg="bg.subtle"
-              borderColor="border.subtle"
-              _focus={{
-                bg: 'bg.surface',
-                borderColor: 'brand.500',
-                boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
-              }}
-            />
+              NUTRIÇÃO CLÍNICA • MEDDOCS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.03em"
+              lineHeight="1.1"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Dietas
+            </Heading>
           </Box>
-          <Button
-            type="submit"
-            size="sm"
-            h="38px"
-            px={4}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            variant="subtle"
-            colorPalette="brand"
-            cursor="pointer"
-          >
-            <Icon icon="lucide:search" width={14} height={14} />
-            Buscar
-          </Button>
-          {temFiltrosAtivos && (
-            <IconButton
-              type="button"
-              aria-label="Limpar Filtros"
-              title="Limpar Filtros"
-              onClick={limparFiltros}
-              variant="outline"
-              size="sm"
-              h="38px"
-              w="38px"
-              rounded="xl"
-              borderColor="border.subtle"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-            >
-              <Icon icon="lucide:filter-x" width={15} height={15} />
-            </IconButton>
-          )}
         </Flex>
 
-        <Box flex="1" overflowX="auto" overflowY="auto" w="full">
+        {/* Faixa de Métricas em Grade 1px */}
+        <SimpleGrid
+          columns={{ base: 2, md: 4 }}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          flexShrink={0}
+        >
+          {kpis.map((m, idx) => (
+            <Box
+              key={m.label}
+              px={{ base: 4, md: 6 }}
+              py={3.5}
+              borderRightWidth={{ base: idx % 2 === 0 ? '1px' : '0px', md: idx < 3 ? '1px' : '0px' }}
+              borderBottomWidth={{ base: idx < 2 ? '1px' : '0px', md: '0px' }}
+              borderColor={swissBorder}
+            >
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" color={swissFgMuted}>
+                {m.label}
+              </Text>
+              <Text
+                fontSize="2xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                mt={0.5}
+                fontVariantNumeric="tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+              >
+                {String(m.valor).padStart(2, '0')}
+              </Text>
+              <Text fontSize="11px" color={swissFgMuted}>
+                {m.nota}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
+
+        {/* Barra de Busca Minimalista */}
+        <Flex
+          px={{ base: 5, md: 7 }}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexWrap="wrap"
+          flexShrink={0}
+        >
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
+            <Box position="relative" flex={1}>
+              <Box
+                position="absolute"
+                left={3}
+                top="50%"
+                transform="translateY(-50%)"
+                color={swissFgMuted}
+                pointerEvents="none"
+                display="inline-flex"
+              >
+                <Icon icon="lucide:search" width={14} height={14} />
+              </Box>
+              <Input
+                type="text"
+                aria-label="Buscar produto da Nutrição"
+                placeholder="Buscar produto..."
+                value={buscaInput}
+                onChange={(e) => setBuscaInput(e.target.value)}
+                h="36px"
+                pl={9}
+                pr={8}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
+              {temFiltrosAtivos && (
+                <IconButton
+                  type="button"
+                  aria-label="Limpar Filtros"
+                  title="Limpar Filtros"
+                  variant="ghost"
+                  size="2xs"
+                  position="absolute"
+                  right={1.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color={swissFgMuted}
+                  onClick={limparFiltros}
+                >
+                  <Icon icon="lucide:x" width={13} height={13} />
+                </IconButton>
+              )}
+            </Box>
+            <Button
+              type="submit"
+              size="xs"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+            >
+              Pesquisar
+            </Button>
+          </chakra.form>
+
+          <HStack gap={2.5}>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+              {dadosOrdenados.length} exibidos
+            </Text>
+            <IconButton
+              type="button"
+              aria-label="Atualizar lista"
+              title="Atualizar lista"
+              size="xs"
+              h="34px"
+              w="34px"
+              rounded="sm"
+              bg={swissSurface}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              disabled={loading}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={() => void carregarDietas(paginaAtual, buscaAplicada)}
+            >
+              <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
+                <Icon icon="lucide:refresh-cw" width={14} height={14} />
+              </Box>
+            </IconButton>
+          </HStack>
+        </Flex>
+
+        {/* Tabela Editorial */}
+        <Box flex={1} minH={0} overflowX="auto" overflowY="auto" w="full">
           {loading ? (
-            <Box p={4}>
+            <Box p={6}>
               <TableSkeleton rows={8} cols={5} />
             </Box>
           ) : erro ? (
             <Flex h="full" direction="column" align="center" justify="center" p={8} textAlign="center">
-              <Flex w={12} h={12} rounded="2xl" bg={{ base: 'rose.50', _dark: 'rose.950/40' }} color="rose.500" align="center" justify="center" mb={3}>
-                <Icon icon="lucide:alert-triangle" width={24} height={24} />
-              </Flex>
-              <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                 {erro}
               </Text>
               <Button
                 type="button"
-                onClick={() => void carregarDietas(paginaAtual, buscaAplicada)}
+                size="xs"
                 mt={3}
-                size="sm"
-                h="36px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                variant="subtle"
-                colorPalette="brand"
+                rounded="sm"
+                bg={swissInk}
+                color="white"
+                onClick={() => void carregarDietas(paginaAtual, buscaAplicada)}
               >
                 Tentar novamente
               </Button>
             </Flex>
           ) : dados.length === 0 ? (
-            <Flex h="full" align="center" justify="center" p={8}>
+            <Flex h="full" align="center" justify="center">
               <EmptyState
                 title="Nenhum produto da Nutrição encontrado"
                 description="Não há produtos nutricionais para os filtros selecionados."
-                icon={<Icon icon="lucide:utensils" width={24} height={24} />}
+                icon={<Icon icon="lucide:utensils" width={26} height={26} />}
               />
             </Flex>
           ) : (
-            <Table.Root size="sm" interactive stickyHeader>
-              <Table.Header>
-                <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Produto
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
-                    Unidade
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={32}>
-                    Tipo
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={36}>
-                    Cadastro
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader px={5} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right" w={36}>
-                    Ações
+            <Table.Root size="sm" w="full" whiteSpace="nowrap">
+              <Table.Header position="sticky" top={0} bg={swissSubtle} zIndex={5}>
+                <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
+                  <SortableColumnHeader label="PRODUTO" field="nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="UNIDADE" field="unidade" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="TIPO" field="dieta.tipo" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="CADASTRO" field="ativo" ordering={ordering} onSort={toggleSort} />
+                  <Table.ColumnHeader
+                    px={4}
+                    py={3}
+                    fontSize="xs"
+                    fontWeight="700"
+                    color={swissFgMuted}
+                    textAlign="right"
+                  >
+                    AÇÕES
                   </Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {dados.map((item) => (
-                  <Table.Row key={item.produto_id} _hover={{ bg: 'bg.subtle' }} transition="background 0.15s">
-                    <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
-                      {item.nome}
+                {dadosOrdenados.map((item) => (
+                  <Table.Row
+                    key={item.produto_id}
+                    borderBottomWidth="1px"
+                    borderColor={swissBorder}
+                    opacity={!item.ativo ? 0.65 : 1}
+                    transition="background-color 0.12s ease"
+                    _hover={{ bg: swissHover }}
+                  >
+                    <Table.Cell px={4} py={3.5}>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                        {item.nome}
+                      </Text>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
+
+                    <Table.Cell px={4} py={3.5} fontFamily="mono" fontSize="xs" color={swissFgSecondary}>
                       {item.unidade || '—'}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
+
+                    <Table.Cell px={4} py={3.5}>
                       {item.dieta ? (
-                        <Badge colorPalette="brand" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
+                        <Text
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.06em"
+                          textTransform="uppercase"
+                          color={swissAccent}
+                        >
                           {item.dieta.tipo === 'ORAL' ? 'Oral' : 'Enteral'}
-                        </Badge>
+                        </Text>
                       ) : (
-                        <Text fontSize="xs" color="fg.muted">—</Text>
+                        <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
+                          —
+                        </Text>
                       )}
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} whiteSpace="nowrap">
-                      <Badge
-                        colorPalette={!item.ativo ? 'gray' : item.dieta ? 'emerald' : 'amber'}
-                        variant="subtle"
-                        rounded="full"
-                        px={2.5}
-                        py={0.5}
-                        fontSize="2xs"
-                        fontWeight="semibold"
-                      >
-                        {!item.ativo ? 'Produto inativo' : item.dieta ? 'Completo' : 'Pendente'}
-                      </Badge>
+
+                    <Table.Cell px={4} py={3.5}>
+                      <HStack gap={2}>
+                        <Box
+                          w={2}
+                          h={2}
+                          rounded="full"
+                          bg={!item.ativo ? swissFgMuted : item.dieta ? '#10B981' : 'amber.500'}
+                          flexShrink={0}
+                        />
+                        <Text
+                          fontSize="xs"
+                          fontFamily="mono"
+                          fontWeight="600"
+                          color={!item.ativo ? swissFgMuted : swissFgPrimary}
+                        >
+                          {!item.ativo ? 'Produto inativo' : item.dieta ? 'Completo' : 'Pendente'}
+                        </Text>
+                      </HStack>
                     </Table.Cell>
-                    <Table.Cell px={5} py={3.5} textAlign="right" whiteSpace="nowrap">
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        colorPalette="brand"
-                        size="xs"
-                        rounded="lg"
-                        px={2.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        cursor="pointer"
-                        onClick={() => {
-                          setProdutoEditando(item);
-                          setIsModalOpen(true);
-                        }}
-                      >
-                        <Icon icon={item.dieta ? 'lucide:pencil' : 'lucide:plus-circle'} width={13} height={13} />
-                        {item.dieta ? 'Editar ficha' : 'Completar'}
-                      </Button>
+
+                    <Table.Cell px={4} py={3.5} textAlign="right">
+                      <HStack justify="flex-end" gap={2.5}>
+                        <chakra.button
+                          type="button"
+                          fontSize="xs"
+                          fontWeight="600"
+                          color={item.dieta ? swissFgPrimary : swissAccent}
+                          textDecoration="underline"
+                          textUnderlineOffset="3px"
+                          bg="transparent"
+                          border="none"
+                          cursor="pointer"
+                          _hover={{ color: swissAccent }}
+                          onClick={() => {
+                            setProdutoEditando(item);
+                            setIsModalOpen(true);
+                          }}
+                        >
+                          {item.dieta ? 'Editar ficha' : 'Completar'}
+                        </chakra.button>
+                      </HStack>
                     </Table.Cell>
                   </Table.Row>
                 ))}
@@ -354,8 +441,16 @@ function CadastroDietas() {
           )}
         </Box>
 
+        {/* Paginação Fixa no Rodapé */}
         {!loading && !erro && (
-          <Box px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0} mt="auto">
+          <Box
+            px={{ base: 5, md: 7 }}
+            py={3}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+          >
             <Pagination
               paginaAtual={paginaAtual}
               totalPaginas={totalPaginas}
@@ -377,6 +472,6 @@ function CadastroDietas() {
           setDados((atuais) => atuais.map((item) => (item.produto_id === atualizado.produto_id ? atualizado : item)));
         }}
       />
-    </Flex>
+    </>
   );
 }

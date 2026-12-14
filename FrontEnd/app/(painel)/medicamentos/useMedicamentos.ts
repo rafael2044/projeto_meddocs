@@ -1,9 +1,10 @@
-import { useEffect, useState, useMemo, FormEvent } from 'react';
+import { useCallback, useEffect, useState, useMemo, FormEvent } from 'react';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { produtoService } from '@/services/produtoService';
 import { categoriaProdutoService } from '@/services/categoriaProdutoService';
 import { Produto } from '@/types/estoque/estoque';
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
+import { sortClientRows, useTableSort } from '@/components/SortableColumnHeader';
 
 export type FiltroResponsavel = 'TODOS' | 'FARMACIA' | 'NUTRICAO';
 export type FiltroStatus = 'TODOS' | 'PENDENTE' | 'COMPLETO';
@@ -26,6 +27,9 @@ export function useMedicamentos() {
   // Paginação (client-side sobre a lista de pendentes)
   const [paginaAtual, setPaginaAtual] = useState(1);
   const limit = 10;
+
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
   useEffect(() => {
     carregarProdutos(busca);
@@ -71,12 +75,17 @@ export function useMedicamentos() {
     });
   }, [produtos, filtroStatus]);
 
-  const totalRegistros = produtosFiltrados.length;
+  const produtosOrdenados = useMemo(
+    () => sortClientRows(produtosFiltrados, ordering),
+    [produtosFiltrados, ordering]
+  );
+
+  const totalRegistros = produtosOrdenados.length;
   const totalPaginas = Math.max(1, Math.ceil(totalRegistros / limit));
 
   const produtosPaginados = useMemo(
-    () => produtosFiltrados.slice((Math.min(paginaAtual, totalPaginas) - 1) * limit, Math.min(paginaAtual, totalPaginas) * limit),
-    [produtosFiltrados, paginaAtual, totalPaginas]
+    () => produtosOrdenados.slice((Math.min(paginaAtual, totalPaginas) - 1) * limit, Math.min(paginaAtual, totalPaginas) * limit),
+    [produtosOrdenados, paginaAtual, totalPaginas]
   );
 
   const categoriaLabel = (produto: Produto) => {
@@ -113,6 +122,8 @@ export function useMedicamentos() {
     setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     handleBusca,
     categoriaLabel,
     abrirMedicamento,

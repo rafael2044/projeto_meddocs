@@ -1,9 +1,10 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { fornecedorService } from '@/services/fornecedorService';
 import { Fornecedor, FornecedorUpdate } from '@/types/estoque/fornecedor';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useFornecedores() {
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
@@ -33,17 +34,20 @@ export function useFornecedores() {
   const [fornecedorVisualizando, setFornecedorVisualizando] = useState<Fornecedor | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
-  useEffect(() => {
-    carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo);
-  }, [paginaAtual, filtroAtivo]);
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
 
-  async function carregarFornecedores(pagina: number, razao?: string, cnpj?: string, ativoStr?: string) {
+  useEffect(() => {
+    carregarFornecedores(paginaAtual, buscaInput, buscaCNPJ, filtroAtivo, ordering);
+  }, [paginaAtual, filtroAtivo, ordering]);
+
+  async function carregarFornecedores(pagina: number, razao?: string, cnpj?: string, ativoStr?: string, ordenacao: string | undefined = ordering) {
     try {
       setLoading(true);
       const skip = (pagina - 1) * limit;
       const ativoParam = ativoStr === '' ? undefined : ativoStr === 'true';
 
-      const resposta = await fornecedorService.lists(skip, limit, razao || undefined, cnpj || undefined, ativoParam);
+      const resposta = await fornecedorService.lists(skip, limit, razao || undefined, cnpj || undefined, ativoParam, ordenacao);
 
       setFornecedores(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
@@ -116,6 +120,8 @@ export function useFornecedores() {
     paginaAtual, setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     fornecedorEditando, setFornecedorEditando,
     isFormModalOpen, setIsFormModalOpen,
     fornecedorParaAlternarStatus, setFornecedorParaAlternarStatus,

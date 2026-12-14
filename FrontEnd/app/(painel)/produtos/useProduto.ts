@@ -1,4 +1,4 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useCallback, useState, useEffect, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { produtoService } from '@/services/produtoService';
 import { estoqueService } from '@/services/estoqueService';
@@ -7,6 +7,7 @@ import { Produto, Estoque } from '@/types/estoque/estoque';
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
+import { useTableSort } from '@/components/SortableColumnHeader';
 
 export function useProduto() {
   // Estados da Listagem e Filtros
@@ -40,6 +41,9 @@ export function useProduto() {
   const [produtoParaAlternarStatus, setProdutoParaAlternarStatus] = useState<Produto | null>(null);
   const [isAlterandoStatus, setIsAlterandoStatus] = useState(false);
 
+  const resetarPagina = useCallback(() => setPaginaAtual(1), []);
+  const { ordering, toggleSort } = useTableSort(undefined, resetarPagina);
+
   // Carregar dados de apoio (Estoques e Categorias para os filtros da listagem)
   useEffect(() => {
     carregarEstoques();
@@ -48,8 +52,8 @@ export function useProduto() {
 
   // Carregar produtos quando paginação ou filtros mudarem
   useEffect(() => {
-    carregarProdutos(busca, paginaAtual, filtroCategoria, filtroSubcategoria, filtroAtivo, filtroEstoque);
-  }, [paginaAtual, filtroCategoria, filtroSubcategoria, filtroAtivo, filtroEstoque, busca]);
+    carregarProdutos(busca, paginaAtual, filtroCategoria, filtroSubcategoria, filtroAtivo, filtroEstoque, ordering);
+  }, [paginaAtual, filtroCategoria, filtroSubcategoria, filtroAtivo, filtroEstoque, busca, ordering]);
 
   async function carregarEstoques() {
     try {
@@ -69,7 +73,7 @@ export function useProduto() {
     }
   }
 
-  async function carregarProdutos(termo: string, pagina: number, fCategoria: string, fSubcategoria: string, fAtivo: string, fEstoque: string) {
+  async function carregarProdutos(termo: string, pagina: number, fCategoria: string, fSubcategoria: string, fAtivo: string, fEstoque: string, ordenacao: string | undefined = ordering) {
     try {
       setLoadingList(true);
       const skip = (pagina - 1) * limit;
@@ -77,7 +81,7 @@ export function useProduto() {
       const estoqueParam = fEstoque ? Number(fEstoque) : undefined;
       // O backend casa a categoria informada e todos os seus descendentes
       const categoriaParam = Number(fSubcategoria || fCategoria) || undefined;
-      const resposta = await produtoService.lists(skip, limit, termo || undefined, categoriaParam, estoqueParam, undefined, ativoParam);
+      const resposta = await produtoService.lists(skip, limit, termo || undefined, categoriaParam, estoqueParam, undefined, ativoParam, undefined, undefined, undefined, undefined, ordenacao);
       
       setProdutos(resposta.dados);
       setTotalPaginas(resposta.total_paginas);
@@ -145,6 +149,8 @@ export function useProduto() {
     paginaAtual, setPaginaAtual,
     totalPaginas,
     totalRegistros,
+    ordering,
+    toggleSort,
     isModalOpen, setIsModalOpen,
     isEstoqueModalOpen, setIsEstoqueModalOpen,
     produtoEditando, setProdutoEditando,

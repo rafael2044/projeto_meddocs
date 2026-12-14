@@ -212,6 +212,7 @@ class PermissionViewSet(viewsets.ModelViewSet):
     queryset = Permission.objects.all().order_by("id")
     serializer_class = PermissionSerializer
     http_method_names = ["get", "patch", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo"]
 
     def get_permissions(self):
         action_map = {
@@ -244,6 +245,8 @@ class RoleViewSet(viewsets.ModelViewSet):
     queryset = Role.objects.prefetch_related("permissoes").all().order_by("id")
     serializer_class = RoleSerializer
     http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+    ordering_fields = ["id", "nome"]
+    ordering = ["id"]
 
     def get_permissions(self):
         action_map = {
@@ -317,6 +320,7 @@ class ConselhoViewSet(viewsets.ModelViewSet):
     queryset = Conselho.objects.all().order_by("id")
     serializer_class = ConselhoSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "sigla", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -347,6 +351,7 @@ class EspecialidadeViewSet(viewsets.ModelViewSet):
     queryset = Especialidade.objects.all().order_by("id")
     serializer_class = EspecialidadeSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -385,6 +390,16 @@ class ProfissionalViewSet(viewsets.ModelViewSet):
         .order_by("id")
     )
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = [
+        "id",
+        "nome",
+        "cpf",
+        "registro_conselho",
+        "tipo_de_profissional",
+        "nivel_profissional",
+        "conselho__nome",
+        "criado_em",
+    ]
 
     def get_serializer_class(self):
         if self.action in {"create", "partial_update"}:
@@ -459,6 +474,7 @@ class SetorViewSet(viewsets.ModelViewSet):
     queryset = Setor.objects.prefetch_related("leitos__status").order_by("nome")
     serializer_class = SetorSerializer
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "descricao", "ativo", "possui_leitos", "capacidade_leitos", "criado_em"]
 
     def get_permissions(self):
         action_map = {
@@ -514,6 +530,8 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         .order_by("id")
     )
     http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
+    ordering_fields = ["id", "nome", "email", "cpf", "role__nome", "ativo", "criado_em"]
+    ordering = ["id"]
 
     def get_serializer_class(self):
         if self.action == "create":

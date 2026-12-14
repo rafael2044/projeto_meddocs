@@ -8,8 +8,8 @@ type QuartoCatalogo = Quarto & { setor: SetorCatalogoLeito };
 function servicoCatalogo<Registro, Dados>(recurso: string) {
   const rota = `/api/v1/${recurso}/`;
   return {
-    async listar(skip: number, limit: number, nome?: string, ativo?: boolean) {
-      const { data } = await api.get<PaginatedResponse<Registro>>(rota, { params: { skip, limit, nome, ativo } });
+    async listar(skip: number, limit: number, nome?: string, ativo?: boolean, ordering?: string) {
+      const { data } = await api.get<PaginatedResponse<Registro>>(rota, { params: { skip, limit, nome, ativo, ordering } });
       return data;
     },
     async salvar(dados: Dados, id?: number) {
