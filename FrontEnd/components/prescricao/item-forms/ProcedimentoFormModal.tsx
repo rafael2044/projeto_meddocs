@@ -69,15 +69,15 @@ export function ProcedimentoFormModal({
       onConfirm={handleConfirmar}
       title="Detalhes do Procedimento"
       icon={
-        <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-          <Icon icon="lucide:clipboard-list" width={20} height={20} />
+        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+          <Icon icon="lucide:clipboard-list" width={18} height={18} />
         </Box>
       }
       itemNome={itemNome}
       itemTipo={itemTipo}
     >
       <Box
-        rounded="2xl"
+        rounded="sm"
         borderWidth="1px"
         borderColor="border.subtle"
         bg="bg.subtle"
@@ -90,14 +90,17 @@ export function ProcedimentoFormModal({
               display="flex"
               alignItems="center"
               gap={2}
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
             >
-              <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                <Icon icon="lucide:clipboard-list" width={16} height={16} />
+              <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                <Icon icon="lucide:clipboard-list" width={14} height={14} />
               </Box>
-              Instruções e Cuidados do Procedimento
+              01 / Instruções e Cuidados do Procedimento
             </chakra.label>
             <Flex align="center" gap={1} flexWrap="wrap">
               {SUGESTOES_PROCEDIMENTO.map((sug) => (
@@ -108,14 +111,16 @@ export function ProcedimentoFormModal({
                   variant="outline"
                   onClick={() => inserirSugestao(sug)}
                   px={2}
-                  py={0.5}
-                  rounded="md"
-                  fontSize="11px"
-                  fontWeight="semibold"
+                  h="24px"
+                  rounded="sm"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
                   bg="bg.surface"
                   color="fg.secondary"
                   borderColor="border.subtle"
-                  _hover={{ borderColor: 'sky.400', color: 'sky.600' }}
+                  cursor="pointer"
+                  _hover={{ borderColor: 'brand.500', color: { base: 'brand.700', _dark: 'brand.300' }, bg: { base: 'brand.50', _dark: 'brand.950/40' } }}
                 >
                   + {sug}
                 </Button>
@@ -133,10 +138,11 @@ export function ProcedimentoFormModal({
             py={2.5}
             bg="bg.surface"
             borderColor="border.subtle"
-            rounded="xl"
-            fontSize="sm"
+            rounded="sm"
+            fontSize="13px"
             color="fg.primary"
             resize="none"
+            _focus={{ borderColor: 'brand.600', outline: 'none' }}
           />
         </Stack>
       </Box>

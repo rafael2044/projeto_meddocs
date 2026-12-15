@@ -12,7 +12,6 @@ import {
   Button,
   chakra,
   Flex,
-  Heading,
   HStack,
   Input,
   SimpleGrid,
@@ -48,22 +47,19 @@ const dataHora = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const inputStyles = {
-  display: 'block',
   w: 'full',
-  rounded: 'xl',
+  h: '38px',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: { base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.8)' },
-  bg: { base: 'white', _dark: 'slate.900' },
-  pl: 10,
-  pr: 3.5,
-  py: 2.5,
-  h: 'auto',
+  borderColor: 'border.subtle',
+  bg: 'bg.surface',
+  pl: 9,
+  pr: 3,
   fontSize: 'sm',
   fontWeight: 'normal',
   color: 'fg.primary',
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
     outline: 'none',
   },
 } as const;
@@ -90,44 +86,44 @@ const iconesCampos: Record<string, string> = {
   nivel_consciencia: 'lucide:brain',
 };
 
-type NivelSemantica = 'emerald' | 'sky' | 'amber' | 'rose' | 'slate';
+type NivelSemantica = 'emerald' | 'brand' | 'amber' | 'rose' | 'neutral';
 
 function estiloSemantica(nivel: NivelSemantica) {
   switch (nivel) {
     case 'emerald':
       return {
-        bg: { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.3)' },
+        bg: { base: 'emerald.50', _dark: 'emerald.950/35' },
         color: { base: 'emerald.700', _dark: 'emerald.300' },
-        borderColor: { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' },
-        dotBg: 'emerald.500',
+        borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
+        dotBg: { base: 'emerald.600', _dark: 'emerald.400' },
       };
-    case 'sky':
+    case 'brand':
       return {
-        bg: { base: 'sky.50', _dark: 'rgba(12, 74, 110, 0.3)' },
-        color: { base: 'sky.700', _dark: 'sky.300' },
-        borderColor: { base: 'sky.200', _dark: 'rgba(7, 89, 133, 0.6)' },
-        dotBg: 'sky.500',
+        bg: { base: 'brand.50', _dark: 'brand.950/35' },
+        color: { base: 'brand.700', _dark: 'brand.300' },
+        borderColor: { base: 'brand.200', _dark: 'brand.800/60' },
+        dotBg: { base: 'brand.600', _dark: 'brand.400' },
       };
     case 'amber':
       return {
-        bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.3)' },
+        bg: { base: 'amber.50', _dark: 'amber.950/35' },
         color: { base: 'amber.700', _dark: 'amber.300' },
-        borderColor: { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' },
-        dotBg: 'amber.500',
+        borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
+        dotBg: { base: 'amber.600', _dark: 'amber.400' },
       };
     case 'rose':
       return {
-        bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' },
+        bg: { base: 'rose.50', _dark: 'rose.950/35' },
         color: { base: 'rose.700', _dark: 'rose.300' },
-        borderColor: { base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' },
-        dotBg: 'rose.500',
+        borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
+        dotBg: { base: 'rose.600', _dark: 'rose.400' },
       };
     default:
       return {
-        bg: { base: 'slate.100', _dark: 'slate.800' },
-        color: { base: 'slate.700', _dark: 'slate.300' },
-        borderColor: { base: 'slate.200', _dark: 'slate.700' },
-        dotBg: 'slate.400',
+        bg: 'bg.subtle',
+        color: 'fg.secondary',
+        borderColor: 'border.subtle',
+        dotBg: 'fg.muted',
       };
   }
 }
@@ -137,10 +133,10 @@ function semanticaScore(escala: TipoEscala, score: ScoreEscala | undefined, para
   descricao: string;
 } {
   if (score === undefined) {
-    return { nivel: 'slate', descricao: 'Preencha todos os domínios' };
+    return { nivel: 'neutral', descricao: 'Preencha todos os domínios' };
   }
   if (score === 'NT') {
-    return { nivel: 'slate', descricao: 'Não testável' };
+    return { nivel: 'neutral', descricao: 'Não testável' };
   }
   if (escala === 'glasgow') {
     if (score <= 8) return { nivel: 'rose', descricao: 'Comprometimento grave (≤ 8)' };
@@ -151,7 +147,7 @@ function semanticaScore(escala: TipoEscala, score: ScoreEscala | undefined, para
   // Braden
   if (score <= 12) return { nivel: 'rose', descricao: classificarBraden(score) };
   if (score <= 14) return { nivel: 'amber', descricao: classificarBraden(score) };
-  if (score <= 18) return { nivel: 'sky', descricao: classificarBraden(score) };
+  if (score <= 18) return { nivel: 'brand', descricao: classificarBraden(score) };
   return { nivel: 'emerald', descricao: classificarBraden(score) };
 }
 
@@ -264,10 +260,12 @@ export function PainelEscala<T extends TipoEscala>({
         <Stack gap={5}>
           {escala === 'news' && (
             <Text
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
-              borderColor={{ base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }}
-              bg={{ base: 'amber.50', _dark: 'rgba(69, 26, 3, 0.3)' }}
+              borderLeftWidth="3px"
+              borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
+              borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+              bg={{ base: 'amber.50', _dark: 'amber.950/35' }}
               px={3.5}
               py={2.5}
               fontSize="xs"
@@ -280,53 +278,62 @@ export function PainelEscala<T extends TipoEscala>({
           {/* Card de Destaque da Última Avaliação Registrada */}
           {ultimaAvaliacao && (
             <Box
-              rounded="2xl"
+              rounded="sm"
               borderWidth="1px"
               borderColor="border.subtle"
-              bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+              bg="bg.subtle"
               p={4}
             >
               <Flex flexWrap="wrap" align="center" justify="space-between" gap={3}>
                 <Flex align="center" gap={3} minW={0}>
                   <Flex
-                    h={10}
-                    w={10}
+                    h={9}
+                    w={9}
                     flexShrink={0}
                     align="center"
                     justify="center"
-                    rounded="xl"
+                    rounded="sm"
                     bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
-                    shadow="xs"
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
                     <Icon
                       icon={escala === 'glasgow' ? 'lucide:brain' : 'lucide:shield-alert'}
-                      width={20}
-                      height={20}
+                      width={18}
+                      height={18}
                     />
                   </Flex>
                   <Box minW={0}>
                     <Flex flexWrap="wrap" align="center" gap={2}>
-                      <Text as="span" fontSize="xs" fontWeight="bold" color="fg.primary">
+                      <Text
+                        as="span"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      >
                         Última avaliação registrada
                       </Text>
                       <HStack
                         as="span"
                         display="inline-flex"
                         gap={1}
-                        rounded="md"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.surface"
                         px={2}
                         py={0.5}
-                        fontSize="2xs"
-                        fontWeight="medium"
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontWeight="500"
                         color="fg.secondary"
                       >
-                        <Box color="slate.400">
+                        <Box color="fg.muted">
                           <Icon icon="lucide:clock" width={12} height={12} />
                         </Box>
                         <Text as="span">{dataHora.format(new Date(ultimaAvaliacao.data_hora_registro))}</Text>
@@ -347,7 +354,15 @@ export function PainelEscala<T extends TipoEscala>({
                   return (
                     <HStack gap={2.5}>
                       <Box textAlign="right">
-                        <Text display="block" fontSize="2xs" fontWeight="semibold" color="fg.muted">
+                        <Text
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.08em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Score anterior
                         </Text>
                         <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
@@ -359,12 +374,13 @@ export function PainelEscala<T extends TipoEscala>({
                         display="inline-flex"
                         align="center"
                         gap={1.5}
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
                         px={3}
                         py={1.5}
                         fontSize="sm"
-                        fontWeight="bold"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontVariantNumeric="tabular-nums"
                         bg={estiloUltima.bg}
                         color={estiloUltima.color}
@@ -386,11 +402,11 @@ export function PainelEscala<T extends TipoEscala>({
               <chakra.form
                 id={formId}
                 onSubmit={salvar}
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                p={5}
+                bg="bg.subtle"
+                p={{ base: 4, sm: 5 }}
               >
                 <chakra.fieldset disabled={salvando} border="none" p={0} m={0}>
                   <Stack gap={4}>
@@ -409,17 +425,26 @@ export function PainelEscala<T extends TipoEscala>({
                           w={7}
                           align="center"
                           justify="center"
-                          rounded="lg"
-                          bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                          color={{ base: 'blue.600', _dark: 'blue.400' }}
+                          rounded="sm"
+                          borderWidth="1px"
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                          bg={{ base: 'brand.50', _dark: 'brand.950/35' }}
+                          color={{ base: 'brand.600', _dark: 'brand.400' }}
                         >
-                          <Icon icon="lucide:clipboard-pen" width={16} height={16} />
+                          <Icon icon="lucide:clipboard-pen" width={15} height={15} />
                         </Flex>
                         <Box>
-                          <chakra.legend fontSize="xs" fontWeight="bold" color="fg.primary">
-                            Nova avaliação
+                          <chakra.legend
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.14em"
+                            textTransform="uppercase"
+                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                          >
+                            01 / NOVA AVALIAÇÃO
                           </chakra.legend>
-                          <Text fontSize="2xs" color="fg.muted">
+                          <Text fontSize="xs" color="fg.muted">
                             {escala === 'glasgow'
                               ? 'Selecione a melhor resposta em cada parâmetro neurológico'
                               : escala === 'news'
@@ -430,18 +455,44 @@ export function PainelEscala<T extends TipoEscala>({
                       </HStack>
 
                       <Badge
-                        colorPalette={completo ? 'emerald' : 'slate'}
                         variant="subtle"
-                        rounded="full"
+                        rounded="sm"
+                        borderWidth="1px"
+                        borderColor={
+                          completo
+                            ? { base: 'emerald.200', _dark: 'emerald.800/60' }
+                            : 'border.subtle'
+                        }
+                        bg={
+                          completo
+                            ? { base: 'emerald.50', _dark: 'emerald.950/35' }
+                            : 'bg.surface'
+                        }
+                        color={
+                          completo
+                            ? { base: 'emerald.700', _dark: 'emerald.300' }
+                            : 'fg.muted'
+                        }
                         px={2.5}
-                        py={0.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        py={1}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontVariantNumeric="tabular-nums"
-                        textTransform="none"
+                        textTransform="uppercase"
+                        letterSpacing="0.06em"
                       >
                         <HStack gap={1.5}>
-                          <Box h={1.5} w={1.5} rounded="full" bg={completo ? 'emerald.500' : 'slate.400'} />
+                          <Box
+                            h={1.5}
+                            w={1.5}
+                            rounded="full"
+                            bg={
+                              completo
+                                ? { base: 'emerald.600', _dark: 'emerald.400' }
+                                : 'fg.muted'
+                            }
+                          />
                           <Text as="span">
                             {qtdPreenchidos} de {campos.length} preenchidos
                           </Text>
@@ -464,21 +515,50 @@ export function PainelEscala<T extends TipoEscala>({
                             key={chave}
                             display="block"
                             minW={0}
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
                           >
                             <Flex as="span" align="center" justify="space-between" gap={2}>
-                              <Text as="span">{rotulo}</Text>
+                              <Text
+                                as="span"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                letterSpacing="0.08em"
+                                color="fg.muted"
+                              >
+                                {rotulo}
+                              </Text>
                               {pontos !== undefined && (
                                 <Badge
-                                  colorPalette={naoTestavel ? 'slate' : isSubtraido ? 'amber' : 'blue'}
                                   variant="subtle"
-                                  rounded="md"
+                                  rounded="sm"
+                                  borderWidth="1px"
+                                  borderColor={
+                                    naoTestavel
+                                      ? 'border.subtle'
+                                      : isSubtraido
+                                        ? { base: 'amber.200', _dark: 'amber.800/60' }
+                                        : { base: 'brand.200', _dark: 'brand.800/60' }
+                                  }
+                                  bg={
+                                    naoTestavel
+                                      ? 'bg.surface'
+                                      : isSubtraido
+                                        ? { base: 'amber.50', _dark: 'amber.950/35' }
+                                        : { base: 'brand.50', _dark: 'brand.950/35' }
+                                  }
+                                  color={
+                                    naoTestavel
+                                      ? 'fg.muted'
+                                      : isSubtraido
+                                        ? { base: 'amber.700', _dark: 'amber.300' }
+                                        : { base: 'brand.700', _dark: 'brand.300' }
+                                  }
                                   px={1.5}
                                   py={0.5}
-                                  fontSize="2xs"
-                                  fontWeight="bold"
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
                                   fontVariantNumeric="tabular-nums"
                                   textTransform="none"
                                 >
@@ -494,14 +574,14 @@ export function PainelEscala<T extends TipoEscala>({
                             <Box position="relative" mt={1.5}>
                               <Box
                                 position="absolute"
-                                left={3.5}
+                                left={3}
                                 top="50%"
                                 transform="translateY(-50%)"
                                 pointerEvents="none"
-                                color="slate.400"
+                                color="fg.muted"
                                 zIndex={1}
                               >
-                                <Icon icon={iconeCampo} width={16} height={16} />
+                                <Icon icon={iconeCampo} width={15} height={15} />
                               </Box>
                               {medida ? (
                                 <Input
@@ -517,6 +597,8 @@ export function PainelEscala<T extends TipoEscala>({
                                     const numero = event.target.valueAsNumber;
                                     alterarCampo(chave, Number.isFinite(numero) ? numero : undefined);
                                   }}
+                                  fontFamily="mono"
+                                  fontVariantNumeric="tabular-nums"
                                   {...inputStyles}
                                 />
                               ) : (
@@ -538,9 +620,9 @@ export function PainelEscala<T extends TipoEscala>({
                                       </Select.Control>
                                       <Portal>
                                         <Select.Positioner zIndex={2000}>
-                                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                             {_col1.items.map((item) => (
-                                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.950/35' }, color: { base: 'brand.700', _dark: 'brand.300' } }}>
                                                 <Select.ItemText>{item.label}</Select.ItemText>
                                                 <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                               </Select.Item>
@@ -554,7 +636,7 @@ export function PainelEscala<T extends TipoEscala>({
                               )}
                             </Box>
                             {invalido && medida && (
-                              <Text as="span" mt={1} display="block" color={{ base: 'rose.700', _dark: 'rose.300' }}>
+                              <Text as="span" mt={1} display="block" fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }}>
                                 {medida.passo === 1 ? 'Informe um inteiro válido.' : 'Informe uma temperatura válida com até uma casa decimal.'}
                               </Text>
                             )}
@@ -573,10 +655,12 @@ export function PainelEscala<T extends TipoEscala>({
               as="p"
               role="status"
               gap={2}
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
-              borderColor={{ base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' }}
-              bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.3)' }}
+              borderLeftWidth="3px"
+              borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+              borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+              bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
               px={3.5}
               py={2.5}
               fontSize="xs"
@@ -595,14 +679,29 @@ export function PainelEscala<T extends TipoEscala>({
             <Box as="section">
               <Stack gap={2.5}>
                 <Flex flexWrap="wrap" align="center" justify="space-between" gap={2}>
-                  <HStack as="h3" gap={2} fontSize="xs" fontWeight="bold" color="fg.secondary">
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                      <Icon icon="lucide:history" width={16} height={16} />
+                  <HStack
+                    as="h3"
+                    gap={2}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                      <Icon icon="lucide:history" width={15} height={15} />
                     </Box>
-                    <Text as="span">Histórico de avaliações</Text>
+                    <Text as="span">02 / Histórico de avaliações</Text>
                   </HStack>
                   {historico?.dados && (
-                    <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                    <Text
+                      fontSize="11px"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontWeight="500"
+                      color="fg.muted"
+                    >
                       {historico.dados.total}{' '}
                       {historico.dados.total === 1 ? 'registro' : 'registros'}
                     </Text>
@@ -611,11 +710,10 @@ export function PainelEscala<T extends TipoEscala>({
 
                 <Box
                   overflow="hidden"
-                  rounded="2xl"
+                  rounded="sm"
                   borderWidth="1px"
                   borderColor="border.subtle"
                   bg="bg.surface"
-                  shadow="xs"
                 >
                   {!historico ? (
                     <TableSkeleton rows={3} cols={4} />
@@ -625,10 +723,12 @@ export function PainelEscala<T extends TipoEscala>({
                         as="p"
                         role="alert"
                         gap={2.5}
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
-                        borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                        bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                        borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                        bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                         px={4}
                         py={3}
                         fontSize="sm"
@@ -636,7 +736,7 @@ export function PainelEscala<T extends TipoEscala>({
                         color={{ base: 'rose.700', _dark: 'rose.300' }}
                       >
                         <Box flexShrink={0}>
-                          <Icon icon="lucide:alert-circle" width={20} height={20} />
+                          <Icon icon="lucide:alert-circle" width={18} height={18} />
                         </Box>
                         <Text as="span">{historico.erro}</Text>
                       </HStack>
@@ -644,17 +744,16 @@ export function PainelEscala<T extends TipoEscala>({
                         <Button
                           type="button"
                           onClick={() => setRevisao((valor) => valor + 1)}
-                          rounded="xl"
-                          bg="blue.600"
-                          px={5}
-                          py={2.5}
+                          h="36px"
+                          rounded="sm"
+                          bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                          px={4}
                           fontSize="xs"
                           fontWeight="semibold"
                           color="white"
-                          shadow="sm"
-                          _hover={{ bg: 'blue.700' }}
+                          _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                         >
-                          <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+                          <Icon icon="lucide:rotate-ccw" width={15} height={15} />
                           Tentar novamente
                         </Button>
                       </Box>
@@ -669,8 +768,7 @@ export function PainelEscala<T extends TipoEscala>({
                             zIndex={10}
                             borderBottomWidth="1px"
                             borderColor="border.subtle"
-                            bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                            backdropFilter="blur(4px)"
+                            bg="bg.subtle"
                           >
                             <Table.Row bg="transparent">
                               {['Data e hora', 'Registrado por', 'Pontuação', 'Ações'].map(
@@ -679,11 +777,13 @@ export function PainelEscala<T extends TipoEscala>({
                                     key={coluna}
                                     whiteSpace="nowrap"
                                     px={4}
-                                    py={3.5}
-                                    fontSize="xs"
-                                    fontWeight="semibold"
+                                    py={2.5}
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    letterSpacing="0.1em"
+                                    textTransform="uppercase"
                                     color="fg.muted"
-                                    textTransform="none"
                                   >
                                     {coluna}
                                   </Table.ColumnHeader>
@@ -700,42 +800,45 @@ export function PainelEscala<T extends TipoEscala>({
                                 <Table.Row
                                   key={registro.id}
                                   borderBottomWidth="1px"
-                                  borderColor={{ base: 'slate.100', _dark: 'rgba(30, 41, 59, 0.6)' }}
+                                  borderColor="border.subtle"
                                   transition="background 0.15s"
-                                  _hover={{ bg: { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                                  _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                                 >
                                   <Table.Cell
                                     whiteSpace="nowrap"
                                     px={4}
-                                    py={3.5}
+                                    py={3}
                                     verticalAlign="top"
+                                    fontFamily="mono"
+                                    fontSize="xs"
                                     fontWeight="medium"
                                     fontVariantNumeric="tabular-nums"
                                     color="fg.primary"
                                   >
                                     <HStack gap={1.5} display="inline-flex">
-                                      <Box color="slate.400" flexShrink={0}>
+                                      <Box color="fg.muted" flexShrink={0}>
                                         <Icon icon="lucide:clock" width={14} height={14} />
                                       </Box>
                                       <Text as="span">{dataHora.format(new Date(registro.data_hora_registro))}</Text>
                                     </HStack>
                                   </Table.Cell>
-                                  <Table.Cell px={4} py={3.5} verticalAlign="top" fontWeight="medium" color="fg.secondary">
+                                  <Table.Cell px={4} py={3} verticalAlign="top" fontSize="xs" fontWeight="medium" color="fg.secondary">
                                     {registro.usuario.nome}
                                   </Table.Cell>
-                                  <Table.Cell px={4} py={3.5} verticalAlign="top">
+                                  <Table.Cell px={4} py={3} verticalAlign="top">
                                     <Flex flexWrap="wrap" align="center" gap={2}>
                                       <Flex
                                         as="span"
                                         display="inline-flex"
                                         align="center"
                                         gap={1.5}
-                                        rounded="lg"
+                                        rounded="sm"
                                         borderWidth="1px"
-                                        px={2.5}
-                                        py={1}
-                                        fontSize="xs"
-                                        fontWeight="semibold"
+                                        px={2}
+                                        py={0.5}
+                                        fontSize="11px"
+                                        fontFamily="mono"
+                                        fontWeight="700"
                                         fontVariantNumeric="tabular-nums"
                                         bg={estiloReg.bg}
                                         color={estiloReg.color}
@@ -752,7 +855,7 @@ export function PainelEscala<T extends TipoEscala>({
                                         )}
                                     </Flex>
                                   </Table.Cell>
-                                  <Table.Cell px={4} py={3.5} verticalAlign="top">
+                                  <Table.Cell px={4} py={3} verticalAlign="top">
                                     <chakra.details fontSize="xs">
                                       <chakra.summary
                                         display="inline-flex"
@@ -760,18 +863,18 @@ export function PainelEscala<T extends TipoEscala>({
                                         listStyleType="none"
                                         alignItems="center"
                                         gap={1.5}
-                                        rounded="lg"
+                                        rounded="sm"
                                         borderWidth="1px"
                                         borderColor="border.subtle"
-                                        bg={{ base: 'white', _dark: 'slate.800' }}
+                                        bg="bg.surface"
                                         px={2.5}
                                         py={1}
                                         fontWeight="semibold"
-                                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                                        color={{ base: 'brand.600', _dark: 'brand.400' }}
                                         transition="all 0.15s"
                                         _hover={{
-                                          borderColor: 'blue.300',
-                                          bg: { base: 'rgba(239, 246, 255, 0.5)', _dark: 'slate.700' },
+                                          borderColor: 'border.strong',
+                                          bg: { base: 'brand.50/50', _dark: 'brand.950/35' },
                                         }}
                                       >
                                         <Icon icon="lucide:list-checks" width={14} height={14} />
@@ -781,10 +884,10 @@ export function PainelEscala<T extends TipoEscala>({
                                         as="dl"
                                         mt={2.5}
                                         gap={2}
-                                        rounded="xl"
+                                        rounded="sm"
                                         borderWidth="1px"
                                         borderColor="border.subtle"
-                                        bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' }}
+                                        bg="bg.subtle"
                                         p={3}
                                         columns={{ base: 1, sm: 2 }}
                                       >
@@ -793,17 +896,33 @@ export function PainelEscala<T extends TipoEscala>({
                                           return (
                                             <Box
                                               key={chave}
-                                              rounded="lg"
+                                              rounded="sm"
                                               borderWidth="1px"
                                               borderColor="border.subtle"
                                               bg="bg.surface"
                                               px={2.5}
                                               py={1.5}
                                             >
-                                              <Box as="dt" fontSize="2xs" fontWeight="semibold" color="fg.muted">
+                                              <Box
+                                                as="dt"
+                                                fontSize="10px"
+                                                fontFamily="mono"
+                                                fontWeight="700"
+                                                textTransform="uppercase"
+                                                letterSpacing="0.06em"
+                                                color="fg.muted"
+                                              >
                                                 {rotulo}
                                               </Box>
-                                              <Box as="dd" mt={0.5} fontSize="xs" fontWeight="bold" color="fg.primary">
+                                              <Box
+                                                as="dd"
+                                                mt={0.5}
+                                                fontSize="xs"
+                                                fontWeight="semibold"
+                                                fontFamily={medida ? 'mono' : undefined}
+                                                fontVariantNumeric={medida ? 'tabular-nums' : undefined}
+                                                color="fg.primary"
+                                              >
                                                 {medida
                                                   ? `${decimal.format(valor)} ${medida.unidade}`
                                                   : `${valor} - ${opcoes.find(([opcao]) => opcao === valor)?.[1] ?? ''}`}
@@ -823,9 +942,9 @@ export function PainelEscala<T extends TipoEscala>({
 
                       {historico.dados.total_paginas > 1 && (
                         <Box
-                          px={5}
-                          py={3.5}
-                          bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.4)' }}
+                          px={4}
+                          py={3}
+                          bg="bg.subtle"
                           borderTopWidth="1px"
                           borderColor="border.subtle"
                           flexShrink={0}
@@ -865,9 +984,9 @@ export function PainelEscala<T extends TipoEscala>({
             flexShrink={0}
             borderTopWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.subtle"
             px={{ base: 4, sm: 6 }}
-            py={4}
+            py={3.5}
           >
             {erroSalvar && (
               <HStack
@@ -875,10 +994,12 @@ export function PainelEscala<T extends TipoEscala>({
                 role="alert"
                 mb={3}
                 gap={2}
-                rounded="xl"
+                rounded="sm"
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                borderLeftWidth="3px"
+                borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                 px={3.5}
                 py={2}
                 fontSize="xs"
@@ -896,34 +1017,51 @@ export function PainelEscala<T extends TipoEscala>({
               <Flex aria-live="polite" flexWrap="wrap" align="center" gap={3}>
                 <HStack
                   gap={2.5}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   borderColor="border.subtle"
                   bg="bg.surface"
                   px={3.5}
-                  py={2}
-                  shadow="xs"
+                  py={1.5}
                 >
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text
+                    as="span"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
                     Pontuação total {escala === 'glasgow' && '(GCS-P)'}
                   </Text>
-                  <Text as="strong" fontSize="lg" fontWeight="bold" fontVariantNumeric="tabular-nums" color="fg.primary">
+                  <Text
+                    as="strong"
+                    fontSize="lg"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    fontVariantNumeric="tabular-nums"
+                    color="fg.primary"
+                  >
                     {score ?? '—'}
                   </Text>
                 </HStack>
 
                 {score === 'NT' && (
                   <Badge
-                    colorPalette="slate"
                     variant="subtle"
-                    rounded="full"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor="border.subtle"
-                    px={3}
+                    bg="bg.surface"
+                    color="fg.secondary"
+                    px={2.5}
                     py={1}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    textTransform="none"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.06em"
                   >
                     Não testável
                   </Badge>
@@ -935,12 +1073,13 @@ export function PainelEscala<T extends TipoEscala>({
                     display="inline-flex"
                     align="center"
                     gap={1.5}
-                    rounded="full"
+                    rounded="sm"
                     borderWidth="1px"
-                    px={3}
+                    px={2.5}
                     py={1}
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    fontSize="11px"
+                    fontFamily="mono"
+                    fontWeight="700"
                     bg={coresScoreAtual.bg}
                     color={coresScoreAtual.color}
                     borderColor={coresScoreAtual.borderColor}
@@ -960,20 +1099,19 @@ export function PainelEscala<T extends TipoEscala>({
                 type="submit"
                 form={formId}
                 disabled={salvando || !completo}
-                rounded="xl"
-                bg="blue.600"
-                px={5}
-                py={2.5}
+                h="36px"
+                rounded="sm"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                px={4}
                 fontSize="xs"
                 fontWeight="semibold"
                 color="white"
-                shadow="sm"
-                _hover={{ bg: 'blue.700' }}
+                _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
               >
                 {salvando ? (
                   <Spinner size="xs" color="white" />
                 ) : (
-                  <Icon icon="lucide:save" width={16} height={16} />
+                  <Icon icon="lucide:save" width={15} height={15} />
                 )}
                 {salvando ? 'Salvando…' : 'Salvar avaliação'}
               </Button>

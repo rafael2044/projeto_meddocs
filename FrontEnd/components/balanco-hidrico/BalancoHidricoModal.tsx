@@ -87,9 +87,9 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="blackAlpha.600"
       p={{ base: 2, sm: 4 }}
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
     >
       <Flex
         as="section"
@@ -98,16 +98,19 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
         aria-labelledby={titulo}
         direction="column"
         h="88vh"
-        maxH="92vh"
+        maxH="90vh"
         w="full"
         maxW="6xl"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
         borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
         bg="bg.surface"
         color="fg.primary"
-        shadow="2xl"
+        shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         {/* Cabeçalho */}
         <Flex
@@ -119,99 +122,104 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
           gap={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.surface"
           px={{ base: 4, sm: 6 }}
           py={4}
         >
-          <Flex minW={0} align="center" gap={3.5}>
-            <Flex
-              h={11}
-              w={11}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+          <Box minW={0}>
+            <Text
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              mb={0.5}
             >
-              <Icon icon="lucide:droplets" width={20} height={20} />
-            </Flex>
-            <Box minW={0}>
-              <Flex flexWrap="wrap" align="center" gap={2}>
-                <Heading
-                  as="h2"
-                  id={titulo}
-                  fontSize="md"
-                  fontWeight="bold"
-                  letterSpacing="tight"
-                  color="fg.primary"
+              CONTROLE HÍDRICO • MEDDOCS
+            </Text>
+            <Flex flexWrap="wrap" align="center" gap={2.5}>
+              <Heading
+                as="h2"
+                id={titulo}
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                {novo ? 'Novo Balanço Hídrico' : 'Balanço Hídrico'}
+              </Heading>
+              {!novo && dados && (
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="sm"
+                  px={2}
+                  py={0.5}
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
                 >
-                  {novo ? 'Novo Balanço Hídrico' : 'Balanço Hídrico'}
-                </Heading>
-                {!novo && dados && (
-                  <Badge
-                    colorPalette="blue"
-                    variant="subtle"
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    textTransform="none"
-                  >
-                    <HStack gap={1.5}>
-                      <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                      <Text as="span">
-                        {dados.total} {dados.total === 1 ? 'registro' : 'registros'}
-                      </Text>
-                    </HStack>
-                  </Badge>
-                )}
-                {!ativa && (
-                  <Badge
-                    colorPalette="slate"
-                    variant="subtle"
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    textTransform="none"
-                  >
-                    Internação encerrada
-                  </Badge>
-                )}
-              </Flex>
-              <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
-                Paciente:{' '}
-                <Text as="span" fontWeight="semibold" color="fg.secondary">
-                  {pacienteNome}
-                </Text>
+                  <HStack gap={1.5}>
+                    <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
+                    <Text as="span">
+                      {dados.total} {dados.total === 1 ? 'registro' : 'registros'}
+                    </Text>
+                  </HStack>
+                </Badge>
+              )}
+              {!ativa && (
+                <Badge
+                  variant="subtle"
+                  rounded="sm"
+                  px={2}
+                  py={0.5}
+                  bg="bg.subtle"
+                  color="fg.muted"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                >
+                  Internação encerrada
+                </Badge>
+              )}
+            </Flex>
+            <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
+              Paciente:{' '}
+              <Text as="span" fontWeight="600" color="fg.secondary">
+                {pacienteNome}
               </Text>
-            </Box>
-          </Flex>
+            </Text>
+          </Box>
 
           {!novo && (
-            <HStack gap={2.5} flexShrink={0}>
+            <HStack gap={2} flexShrink={0}>
               {ativa && (
                 <Can permission="balanco_hidrico:criar">
                   <Button
                     type="button"
-                    rounded="xl"
-                    bg="blue.600"
+                    h="36px"
+                    rounded="sm"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
                     px={4}
-                    py={2.5}
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
                     color="white"
-                    shadow="sm"
-                    _hover={{ bg: 'blue.700' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                     onClick={() => {
                       setMensagem('');
                       setNovo(true);
                     }}
                   >
-                    <Icon icon="lucide:plus" width={16} height={16} />
+                    <Icon icon="lucide:plus" width={15} height={15} />
                     Novo balanço
                   </Button>
                 </Can>
@@ -220,9 +228,10 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
                 type="button"
                 variant="outline"
                 size="sm"
-                h={9}
-                w={9}
-                rounded="xl"
+                h="30px"
+                w="30px"
+                minW="30px"
+                rounded="sm"
                 borderColor="border.subtle"
                 bg="bg.surface"
                 color="fg.muted"
@@ -259,15 +268,17 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
                   as="p"
                   role="status"
                   gap={2}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={{ base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' }}
-                  bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                  bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
                   px={3.5}
                   py={2.5}
                   fontSize="xs"
-                  fontWeight="semibold"
-                  color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                  fontWeight="600"
+                  color={{ base: 'emerald.700', _dark: 'emerald.400' }}
                 >
                   <Box flexShrink={0}>
                     <Icon icon="lucide:check-circle-2" width={16} height={16} />
@@ -282,27 +293,37 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
                 flexShrink={0}
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(15, 23, 42, 0.6)' }}
+                bg="bg.subtle"
                 px={{ base: 4, sm: 6 }}
                 py={4}
               >
                 <Stack gap={2.5}>
                   <Flex align="center" justify="space-between" gap={2}>
-                    <HStack as="h3" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                        <Icon icon="lucide:bar-chart-3" width={16} height={16} />
+                    <HStack gap={2}>
+                      <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        <Icon icon="lucide:bar-chart-3" width={15} height={15} />
                       </Box>
-                      <Text as="span">Totais da internação</Text>
+                      <Heading
+                        as="h3"
+                        fontSize="sm"
+                        fontWeight="700"
+                        letterSpacing="-0.02em"
+                        color="fg.primary"
+                        style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                      >
+                        Totais da internação
+                      </Heading>
                     </HStack>
                     <HStack
                       display={{ base: 'none', sm: 'flex' }}
                       gap={3}
-                      fontSize="2xs"
-                      fontWeight="medium"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="500"
                       color="fg.muted"
                     >
                       <HStack gap={1.5}>
-                        <Box h={2} w={2} rounded="full" bg="sky.500" />
+                        <Box h={2} w={2} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                         <Text as="span">Entradas (Ganhos)</Text>
                       </HStack>
                       <HStack gap={1.5}>
@@ -333,36 +354,37 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
                     as="p"
                     role="alert"
                     gap={2.5}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                    bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                    borderLeftWidth="3px"
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                     px={4}
                     py={3}
                     fontSize="sm"
-                    fontWeight="medium"
-                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                    fontWeight="500"
+                    color={{ base: 'rose.700', _dark: 'rose.400' }}
                   >
                     <Box flexShrink={0}>
-                      <Icon icon="lucide:alert-circle" width={20} height={20} />
+                      <Icon icon="lucide:alert-circle" width={18} height={18} />
                     </Box>
                     <Text as="span">{atual.erro}</Text>
                   </HStack>
                   <Box>
                     <Button
                       type="button"
-                      rounded="xl"
-                      bg="blue.600"
+                      h="36px"
+                      rounded="sm"
+                      bg={{ base: 'brand.600', _dark: 'brand.500' }}
                       px={4}
-                      py={2.5}
                       fontSize="xs"
-                      fontWeight="semibold"
+                      fontWeight="600"
                       color="white"
-                      shadow="sm"
-                      _hover={{ bg: 'blue.700' }}
+                      _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                       onClick={() => setRevisao((valor) => valor + 1)}
                     >
-                      <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+                      <Icon icon="lucide:rotate-ccw" width={15} height={15} />
                       Tentar novamente
                     </Button>
                   </Box>
@@ -375,9 +397,9 @@ function ConteudoBalancoHidrico({ internacaoId, pacienteNome, ativa, onClose }: 
             {dados && dados.total_paginas > 1 && (
               <Box
                 as="footer"
-                px={5}
+                px={6}
                 py={3.5}
-                bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.4)' }}
+                bg="bg.subtle"
                 borderTopWidth="1px"
                 borderColor="border.subtle"
                 flexShrink={0}

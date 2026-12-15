@@ -158,355 +158,461 @@ export function GerarSenhaModal({
         zIndex={70}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
         onClick={onClose}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        <Box
+        <Flex
+          direction="column"
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="lg"
+          maxH="90vh"
           overflow="hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Cabeçalho */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
             py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            align="center"
+            align="flex-start"
             justify="space-between"
-            bg="bg.subtle"
+            gap={3}
+            flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
               >
-                <Icon icon="lucide:ticket" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                  Gerar Senha &amp; Guichê
-                </Heading>
-                <Text fontSize="xs" color="fg.muted">
-                  Emissão rápida de senhas e configuração do guichê desta estação
-                </Text>
-              </Box>
-            </HStack>
+                ESTAÇÃO &amp; SENHAS • RECEPÇÃO
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                mt={0.5}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Gerar Senha &amp; Guichê
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Emissão rápida de senhas e configuração do guichê desta estação
+              </Text>
+            </Box>
 
             <IconButton
               type="button"
               variant="ghost"
-              size="sm"
+              size="xs"
+              h="30px"
+              w="30px"
+              minW="30px"
               aria-label="Fechar"
               onClick={onClose}
-              rounded="xl"
+              rounded="sm"
               color="fg.muted"
-              _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
           {/* Corpo */}
-          <Stack p={6} gap={5}>
-            {/* Seletor de Tipo (Consulta / Exame) */}
-            <Box>
-              <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
-                1. Tipo de Atendimento
-              </Text>
-              <SimpleGrid columns={2} gap={2.5} bg="bg.subtle" p={1.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                <chakra.button
-                  type="button"
-                  onClick={() => setTipoSenha(TipoSenha.ATENDIMENTO)}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  gap={2}
-                  py={2.5}
-                  px={3}
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="bold"
-                  cursor="pointer"
-                  transition="all 0.15s"
-                  bg={tipoSenha === TipoSenha.ATENDIMENTO ? 'blue.600' : 'transparent'}
-                  color={tipoSenha === TipoSenha.ATENDIMENTO ? 'white' : 'fg.secondary'}
-                  shadow={tipoSenha === TipoSenha.ATENDIMENTO ? 'xs' : 'none'}
-                  _hover={tipoSenha === TipoSenha.ATENDIMENTO ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
+          <Box flex={1} minH={0} overflowY="auto" px={6} py={5} className="custom-scrollbar">
+            <Stack gap={5}>
+              {/* 01 / Tipo de Atendimento */}
+              <Box>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={2}
                 >
-                  <Icon icon="lucide:stethoscope" width={16} height={16} />
-                  Consulta
-                </chakra.button>
-
-                <chakra.button
-                  type="button"
-                  onClick={() => setTipoSenha(TipoSenha.EXAME)}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  gap={2}
-                  py={2.5}
-                  px={3}
-                  rounded="lg"
-                  fontSize="xs"
-                  fontWeight="bold"
-                  cursor="pointer"
-                  transition="all 0.15s"
-                  bg={tipoSenha === TipoSenha.EXAME ? 'purple.600' : 'transparent'}
-                  color={tipoSenha === TipoSenha.EXAME ? 'white' : 'fg.secondary'}
-                  shadow={tipoSenha === TipoSenha.EXAME ? 'xs' : 'none'}
-                  _hover={tipoSenha === TipoSenha.EXAME ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
-                >
-                  <Icon icon="lucide:flask-conical" width={16} height={16} />
-                  Exame
-                </chakra.button>
-              </SimpleGrid>
-            </Box>
-
-            {/* Botões Normal / Preferencial */}
-            <Box>
-              <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
-                2. Prioridade (clique para gerar e imprimir)
-              </Text>
-              <SimpleGrid columns={2} gap={3}>
-                <Button
-                  type="button"
-                  onClick={() => handleGerarSenha(TipoSenhaPrioridade.NORMAL)}
-                  disabled={gerandoPrioridade !== null}
-                  h="auto"
-                  py={4}
-                  px={4}
-                  rounded="xl"
-                  bg="blue.600"
-                  _hover={{ bg: 'blue.700' }}
-                  color="white"
-                  shadow="sm"
-                  display="flex"
-                  flexDirection="column"
-                  gap={1}
-                >
-                  <HStack gap={2}>
-                    {gerandoPrioridade === TipoSenhaPrioridade.NORMAL ? (
-                      <Spinner size="xs" color="white" />
-                    ) : (
-                      <Icon icon="lucide:user" width={18} height={18} />
-                    )}
-                    <Text fontSize="sm" fontWeight="bold">
-                      Normal
-                    </Text>
-                  </HStack>
-                  <Text fontSize="11px" opacity={0.85} fontWeight="normal">
-                    {tipoSenha === TipoSenha.EXAME ? 'Exame Normal' : 'Consulta Normal'}
-                  </Text>
-                </Button>
-
-                <Button
-                  type="button"
-                  onClick={() => handleGerarSenha(TipoSenhaPrioridade.PREFERENCIAL)}
-                  disabled={gerandoPrioridade !== null}
-                  h="auto"
-                  py={4}
-                  px={4}
-                  rounded="xl"
-                  bg="amber.500"
-                  _hover={{ bg: 'amber.600' }}
-                  color="white"
-                  shadow="sm"
-                  display="flex"
-                  flexDirection="column"
-                  gap={1}
-                >
-                  <HStack gap={2}>
-                    {gerandoPrioridade === TipoSenhaPrioridade.PREFERENCIAL ? (
-                      <Spinner size="xs" color="white" />
-                    ) : (
-                      <Icon icon="lucide:star" width={18} height={18} />
-                    )}
-                    <Text fontSize="sm" fontWeight="bold">
-                      Preferencial
-                    </Text>
-                  </HStack>
-                  <Text fontSize="11px" opacity={0.9} fontWeight="normal">
-                    {tipoSenha === TipoSenha.EXAME ? 'Exame Prioritário' : 'Consulta Prioritária'}
-                  </Text>
-                </Button>
-              </SimpleGrid>
-            </Box>
-
-            {/* Última senha gerada nesta sessão */}
-            {ultimaSenha && (
-              <Flex
-                align="center"
-                justify="space-between"
-                p={3.5}
-                rounded="xl"
-                bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.2)' }}
-                borderWidth="1px"
-                borderColor={{ base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.5)' }}
-              >
-                <HStack gap={3}>
-                  <Badge
-                    colorPalette="emerald"
-                    variant="solid"
-                    fontSize="sm"
-                    fontWeight="black"
-                    px={3}
-                    py={1}
-                    rounded="lg"
-                    fontFamily="mono"
-                  >
-                    {ultimaSenha.codigo}
-                  </Badge>
-                  <Box>
-                    <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                      Última senha gerada
-                    </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      {ultimaSenha.tipo === TipoSenha.EXAME ? 'Exame' : 'Consulta'} •{' '}
-                      {ultimaSenha.tipo_senha === TipoSenhaPrioridade.PREFERENCIAL ? 'Preferencial' : 'Normal'}
-                    </Text>
-                  </Box>
-                </HStack>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  onClick={() => setSenhaParaImprimir(ultimaSenha)}
-                  rounded="lg"
-                  borderColor="emerald.500"
-                  color={{ base: 'emerald.700', _dark: 'emerald.300' }}
-                  gap={1.5}
-                >
-                  <Icon icon="lucide:printer" width={14} height={14} />
-                  Reimprimir
-                </Button>
-              </Flex>
-            )}
-
-            <Separator borderColor="border.subtle" />
-
-            {/* Guichê fixo desta máquina */}
-            <Box>
-              <Flex align="center" justify="space-between" mb={2}>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Guichê atual desta máquina
+                  01 / Tipo de Atendimento
                 </Text>
-                {guicheFixado && (
-                  <Badge colorPalette="emerald" variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px">
-                    Fixado neste PC
-                  </Badge>
-                )}
-              </Flex>
-
-              <Flex align="center" gap={2}>
-                <Box position="relative" flex={1}>
-                  <Box
-                    position="absolute"
-                    left={3}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color={guicheFixado ? 'emerald.600' : 'fg.muted'}
-                    _dark={{ color: guicheFixado ? 'emerald.400' : 'fg.muted' }}
-                    zIndex={1}
+                <SimpleGrid columns={2} gap={2} bg="bg.subtle" p={1} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                  <chakra.button
+                    type="button"
+                    onClick={() => setTipoSenha(TipoSenha.ATENDIMENTO)}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    gap={2}
+                    h="36px"
+                    px={3}
+                    rounded="sm"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    cursor="pointer"
+                    transition="all 0.15s"
+                    bg={tipoSenha === TipoSenha.ATENDIMENTO ? { base: 'brand.600', _dark: 'brand.500' } : 'transparent'}
+                    color={tipoSenha === TipoSenha.ATENDIMENTO ? 'white' : 'fg.secondary'}
+                    _hover={tipoSenha === TipoSenha.ATENDIMENTO ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
                   >
-                    <Icon icon={guicheFixado ? 'lucide:pin' : 'lucide:monitor'} width={15} height={15} />
-                  </Box>
-                  {(() => {
-                    const _col1 = createListCollection({ items: [...(guiches.length === 0 ? [{ value: '', label: "Nenhum guichê cadastrado" }] : [{ value: '', label: "Selecione o guichê..." }, ...guiches.map((g) => ({ value: String(g.id), label: String(g.nome) }))])] });
-                    return (
-                      <Select.Root collection={_col1} value={[String((guicheSelecionadoId) ?? '')]} onValueChange={(details) => handleSelectGuiche((details.value[0] ?? ''))} disabled={guicheFixado || guiches.length === 0} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                        <Select.HiddenSelect />
-                        <Select.Control>
-                          <Select.Trigger pl={9} pr={8} h="40px" rounded="xl" fontSize="xs" fontWeight="semibold" bg={guicheFixado ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' } : 'bg.subtle'} color="fg.primary" borderColor={guicheFixado ? 'emerald.500' : 'border.subtle'}>
-                            <Select.ValueText placeholder="Selecione o guichê..." truncate />
-                          </Select.Trigger>
-                          <Select.IndicatorGroup>
-                            <Select.Indicator />
-                          </Select.IndicatorGroup>
-                        </Select.Control>
-                        <Portal>
-                          <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                              {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                  <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                </Select.Item>
-                              ))}
-                            </Select.Content>
-                          </Select.Positioner>
-                        </Portal>
-                      </Select.Root>
-                    );
-                  })()}
-                </Box>
+                    <Icon icon="lucide:stethoscope" width={15} height={15} />
+                    Consulta
+                  </chakra.button>
 
-                <IconButton
-                  type="button"
-                  size="sm"
-                  h="40px"
-                  w="40px"
-                  rounded="xl"
-                  variant={guicheFixado ? 'solid' : 'outline'}
-                  bg={guicheFixado ? 'emerald.600' : 'bg.subtle'}
-                  color={guicheFixado ? 'white' : 'fg.muted'}
-                  borderColor={guicheFixado ? 'emerald.600' : 'border.subtle'}
-                  _hover={{
-                    bg: guicheFixado ? 'emerald.700' : 'bg.muted',
-                    color: guicheFixado ? 'white' : 'fg.primary',
-                  }}
-                  onClick={handleToggleFixarGuiche}
-                  disabled={!guicheSelecionadoId}
-                  aria-label={guicheFixado ? 'Desfixar guichê deste PC' : 'Fixar guichê neste PC'}
-                  title={
-                    guicheFixado
-                      ? 'Fixado neste PC (mantido após logout). Clique para desfixar.'
-                      : 'Fixar este guichê neste PC'
-                  }
+                  <chakra.button
+                    type="button"
+                    onClick={() => setTipoSenha(TipoSenha.EXAME)}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    gap={2}
+                    h="36px"
+                    px={3}
+                    rounded="sm"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    cursor="pointer"
+                    transition="all 0.15s"
+                    bg={tipoSenha === TipoSenha.EXAME ? { base: 'brand.600', _dark: 'brand.500' } : 'transparent'}
+                    color={tipoSenha === TipoSenha.EXAME ? 'white' : 'fg.secondary'}
+                    _hover={tipoSenha === TipoSenha.EXAME ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
+                  >
+                    <Icon icon="lucide:flask-conical" width={15} height={15} />
+                    Exame
+                  </chakra.button>
+                </SimpleGrid>
+              </Box>
+
+              {/* 02 / Prioridade */}
+              <Box>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={2}
                 >
-                  <Icon icon={guicheFixado ? 'lucide:pin-off' : 'lucide:pin'} width={16} height={16} />
-                </IconButton>
+                  02 / Prioridade (gerar e imprimir)
+                </Text>
+                <SimpleGrid columns={2} gap={3}>
+                  <Button
+                    type="button"
+                    onClick={() => handleGerarSenha(TipoSenhaPrioridade.NORMAL)}
+                    disabled={gerandoPrioridade !== null}
+                    h="auto"
+                    py={4}
+                    px={4}
+                    rounded="sm"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                    color="white"
+                    display="flex"
+                    flexDirection="column"
+                    gap={1}
+                  >
+                    <HStack gap={2}>
+                      {gerandoPrioridade === TipoSenhaPrioridade.NORMAL ? (
+                        <Spinner size="xs" color="white" />
+                      ) : (
+                        <Icon icon="lucide:user" width={16} height={16} />
+                      )}
+                      <Text fontSize="sm" fontWeight="bold">
+                        Normal
+                      </Text>
+                    </HStack>
+                    <Text fontSize="11px" opacity={0.85} fontWeight="normal">
+                      {tipoSenha === TipoSenha.EXAME ? 'Exame Normal' : 'Consulta Normal'}
+                    </Text>
+                  </Button>
 
-                <Can permission="guiche:criar">
+                  <Button
+                    type="button"
+                    onClick={() => handleGerarSenha(TipoSenhaPrioridade.PREFERENCIAL)}
+                    disabled={gerandoPrioridade !== null}
+                    h="auto"
+                    py={4}
+                    px={4}
+                    rounded="sm"
+                    bg={{ base: 'amber.600', _dark: 'amber.500' }}
+                    _hover={{ bg: { base: 'amber.700', _dark: 'amber.400' } }}
+                    color="white"
+                    display="flex"
+                    flexDirection="column"
+                    gap={1}
+                  >
+                    <HStack gap={2}>
+                      {gerandoPrioridade === TipoSenhaPrioridade.PREFERENCIAL ? (
+                        <Spinner size="xs" color="white" />
+                      ) : (
+                        <Icon icon="lucide:star" width={16} height={16} />
+                      )}
+                      <Text fontSize="sm" fontWeight="bold">
+                        Preferencial
+                      </Text>
+                    </HStack>
+                    <Text fontSize="11px" opacity={0.9} fontWeight="normal">
+                      {tipoSenha === TipoSenha.EXAME ? 'Exame Prioritário' : 'Consulta Prioritária'}
+                    </Text>
+                  </Button>
+                </SimpleGrid>
+              </Box>
+
+              {/* Última senha gerada */}
+              {ultimaSenha && (
+                <Flex
+                  align="center"
+                  justify="space-between"
+                  p={3.5}
+                  rounded="sm"
+                  bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                >
+                  <HStack gap={3}>
+                    <Badge
+                      px={2.5}
+                      py={1}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontSize="sm"
+                      fontWeight="700"
+                      fontVariantNumeric="tabular-nums"
+                      bg={{ base: 'emerald.600', _dark: 'emerald.500' }}
+                      color="white"
+                    >
+                      {ultimaSenha.codigo}
+                    </Badge>
+                    <Box>
+                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                        Última senha gerada
+                      </Text>
+                      <Text fontSize="11px" color="fg.muted">
+                        {ultimaSenha.tipo === TipoSenha.EXAME ? 'Exame' : 'Consulta'} •{' '}
+                        {ultimaSenha.tipo_senha === TipoSenhaPrioridade.PREFERENCIAL ? 'Preferencial' : 'Normal'}
+                      </Text>
+                    </Box>
+                  </HStack>
+                  <Button
+                    type="button"
+                    size="xs"
+                    h="30px"
+                    variant="outline"
+                    onClick={() => setSenhaParaImprimir(ultimaSenha)}
+                    rounded="sm"
+                    borderColor={{ base: 'emerald.400', _dark: 'emerald.700' }}
+                    color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                    gap={1.5}
+                  >
+                    <Icon icon="lucide:printer" width={13} height={13} />
+                    Reimprimir
+                  </Button>
+                </Flex>
+              )}
+
+              <Separator borderColor="border.subtle" />
+
+              {/* 03 / Guichê fixo desta máquina */}
+              <Box>
+                <Flex align="center" justify="space-between" mb={2}>
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
+                    03 / Guichê desta máquina
+                  </Text>
+                  {guicheFixado && (
+                    <Badge
+                      rounded="sm"
+                      px={2}
+                      py={0.5}
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      bg={{ base: 'emerald.50', _dark: 'emerald.950/40' }}
+                      color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                    >
+                      Fixado neste PC
+                    </Badge>
+                  )}
+                </Flex>
+
+                <Flex align="center" gap={2}>
+                  <Box position="relative" flex={1}>
+                    <Box
+                      position="absolute"
+                      left={3}
+                      top="50%"
+                      transform="translateY(-50%)"
+                      pointerEvents="none"
+                      color={guicheFixado ? { base: 'emerald.600', _dark: 'emerald.400' } : 'fg.muted'}
+                      zIndex={1}
+                    >
+                      <Icon icon={guicheFixado ? 'lucide:pin' : 'lucide:monitor'} width={15} height={15} />
+                    </Box>
+                    {(() => {
+                      const _col1 = createListCollection({
+                        items:
+                          guiches.length === 0
+                            ? [{ value: '', label: 'Nenhum guichê cadastrado' }]
+                            : [
+                                { value: '', label: 'Selecione o guichê...' },
+                                ...guiches.map((g) => ({ value: String(g.id), label: String(g.nome) })),
+                              ],
+                      });
+                      return (
+                        <Select.Root
+                          collection={_col1}
+                          value={[String(guicheSelecionadoId ?? '')]}
+                          onValueChange={(details) => handleSelectGuiche(details.value[0] ?? '')}
+                          disabled={guicheFixado || guiches.length === 0}
+                          size="sm"
+                          positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                        >
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger
+                              pl={9}
+                              pr={8}
+                              h="38px"
+                              rounded="sm"
+                              fontSize="xs"
+                              fontWeight="semibold"
+                              bg={guicheFixado ? { base: 'emerald.50', _dark: 'emerald.950/35' } : 'bg.surface'}
+                              color="fg.primary"
+                              borderColor={guicheFixado ? { base: 'emerald.400', _dark: 'emerald.700' } : 'border.subtle'}
+                            >
+                              <Select.ValueText placeholder="Selecione o guichê..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                {_col1.items.map((item) => (
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
+                  </Box>
+
                   <IconButton
                     type="button"
                     size="sm"
-                    h="40px"
-                    w="40px"
-                    rounded="xl"
-                    variant="outline"
-                    bg="bg.subtle"
-                    color="fg.muted"
-                    borderColor="border.subtle"
-                    _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
-                    onClick={() => setIsGuicheManageOpen(true)}
-                    aria-label="Gerenciar guichês"
-                    title="Cadastrar / Gerenciar Guichês"
+                    h="38px"
+                    w="38px"
+                    minW="38px"
+                    rounded="sm"
+                    variant={guicheFixado ? 'solid' : 'outline'}
+                    bg={guicheFixado ? { base: 'emerald.600', _dark: 'emerald.500' } : 'bg.surface'}
+                    color={guicheFixado ? 'white' : 'fg.muted'}
+                    borderColor={guicheFixado ? { base: 'emerald.600', _dark: 'emerald.500' } : 'border.subtle'}
+                    _hover={{
+                      bg: guicheFixado ? { base: 'emerald.700', _dark: 'emerald.400' } : 'bg.subtle',
+                      color: guicheFixado ? 'white' : 'fg.primary',
+                    }}
+                    onClick={handleToggleFixarGuiche}
+                    disabled={!guicheSelecionadoId}
+                    aria-label={guicheFixado ? 'Desfixar guichê deste PC' : 'Fixar guichê neste PC'}
+                    title={
+                      guicheFixado
+                        ? 'Fixado neste PC (mantido após logout). Clique para desfixar.'
+                        : 'Fixar este guichê neste PC'
+                    }
                   >
-                    <Icon icon="lucide:settings" width={16} height={16} />
+                    <Icon icon={guicheFixado ? 'lucide:pin-off' : 'lucide:pin'} width={15} height={15} />
                   </IconButton>
-                </Can>
-              </Flex>
-              <Text fontSize="11px" color="fg.muted" mt={1.5}>
-                Ao fixar, o guichê permanece salvo neste computador mesmo após trocar de usuário.
-              </Text>
-            </Box>
-          </Stack>
-        </Box>
+
+                  <Can permission="guiche:criar">
+                    <IconButton
+                      type="button"
+                      size="sm"
+                      h="38px"
+                      w="38px"
+                      minW="38px"
+                      rounded="sm"
+                      variant="outline"
+                      bg="bg.surface"
+                      color="fg.muted"
+                      borderColor="border.subtle"
+                      _hover={{ bg: 'bg.subtle', color: 'fg.primary', borderColor: 'border.strong' }}
+                      onClick={() => setIsGuicheManageOpen(true)}
+                      aria-label="Gerenciar guichês"
+                      title="Cadastrar / Gerenciar Guichês"
+                    >
+                      <Icon icon="lucide:settings" width={15} height={15} />
+                    </IconButton>
+                  </Can>
+                </Flex>
+                <Text fontSize="11px" color="fg.muted" mt={1.5}>
+                  Ao fixar, o guichê permanece salvo neste computador mesmo após trocar de usuário.
+                </Text>
+              </Box>
+            </Stack>
+          </Box>
+
+          {/* Rodapé Editorial */}
+          <Flex
+            px={6}
+            py={3.5}
+            bg="bg.subtle"
+            borderTopWidth="1px"
+            borderColor="border.subtle"
+            justify="flex-end"
+            flexShrink={0}
+          >
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.secondary"
+              _hover={{ color: 'fg.primary', borderColor: 'border.strong' }}
+              onClick={onClose}
+            >
+              Fechar
+            </Button>
+          </Flex>
+        </Flex>
       </Flex>
 
       {senhaParaImprimir && (

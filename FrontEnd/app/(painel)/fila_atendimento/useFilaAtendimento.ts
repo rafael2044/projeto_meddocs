@@ -22,7 +22,8 @@ export function useFilaAtendimento() {
   const [erro, setErro] = useState("");
   const [triagemObrigatoria, setTriagemObrigatoria] = useState(true);
 
-  const hoje = new Date().toISOString().split("T")[0];
+  const agora = new Date();
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
   const [dataFila, setDataFila] = useState(hoje);
   const [filtroTipo, setFiltroTipo] = useState<FiltroFila>("TODOS");
   const [paginaAtual, setPaginaAtual] = useState(1);

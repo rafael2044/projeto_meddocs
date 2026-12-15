@@ -99,84 +99,119 @@ export function InterConsultasPendentesModal({
         zIndex={50}
         align="center"
         justify="center"
-        bg="rgba(0, 0, 0, 0.5)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          color="fg.primary"
+          rounded="md"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          shadow="xl"
           w="full"
           maxW="3xl"
-          maxH="85vh"
+          maxH="90vh"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           {/* Header */}
           <Flex
             align="center"
             justify="space-between"
-            p={6}
+            gap={4}
+            px={6}
+            py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.2)' }}
+            bg="bg.surface"
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                p={2}
-                bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                rounded="xl"
-                color="amber.600"
+            <Box minW={0}>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
               >
-                <Icon icon="lucide:bell-ring" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                  Inter-Consultas Pendentes
-                </Heading>
-                <Text fontSize="xs" color="fg.muted">
-                  {totalRegistros} solicitação(ões) aguardando parecer • {especialidadeNome}
-                </Text>
-              </Box>
-            </HStack>
+                PARECERES PENDENTES • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Inter-Consultas Pendentes
+              </Heading>
+              <Text mt={0.5} fontSize="xs" color="fg.muted">
+                <Text as="span" fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="700" color={{ base: 'amber.600', _dark: 'amber.400' }}>
+                  {totalRegistros}
+                </Text>{' '}
+                solicitação(ões) aguardando parecer • {especialidadeNome}
+              </Text>
+            </Box>
             <IconButton
               type="button"
-              variant="ghost"
+              variant="outline"
+              size="sm"
+              h="30px"
+              w="30px"
+              minW="30px"
               onClick={onClose}
               aria-label="Fechar modal"
-              rounded="lg"
+              rounded="sm"
+              borderColor="border.subtle"
+              bg="bg.surface"
               color="fg.muted"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
           {/* Content */}
-          <Box flex="1" overflowY="auto" p={6}>
+          <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
             {loading ? (
               <Flex align="center" justify="center" py={12}>
-                <Spinner size="lg" color="amber.600" />
+                <Spinner size="lg" color={{ base: 'brand.600', _dark: 'brand.400' }} />
               </Flex>
             ) : interConsultas.length === 0 ? (
-              <VStack justify="center" py={12} textAlign="center" gap={1}>
+              <VStack justify="center" py={12} textAlign="center" gap={1.5}>
                 <Flex
-                  w={16}
-                  h={16}
-                  bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.2)' }}
-                  rounded="2xl"
+                  w={12}
+                  h={12}
+                  bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+                  rounded="sm"
                   align="center"
                   justify="center"
-                  mb={3}
-                  color="emerald.500"
+                  mb={2}
+                  color={{ base: 'emerald.600', _dark: 'emerald.400' }}
                 >
-                  <Icon icon="lucide:check-circle" width={32} height={32} />
+                  <Icon icon="lucide:check-circle" width={24} height={24} />
                 </Flex>
-                <Heading as="h3" fontSize="md" fontWeight="bold" color="fg.secondary">
+                <Heading
+                  as="h3"
+                  fontSize="md"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
                   Nenhuma inter-consulta pendente
                 </Heading>
-                <Text fontSize="sm" color="fg.muted">
+                <Text fontSize="xs" color="fg.muted">
                   Não há solicitações aguardando parecer no momento.
                 </Text>
               </VStack>
@@ -189,32 +224,45 @@ export function InterConsultasPendentesModal({
                       key={ic.id}
                       onClick={() => setInterConsultaSelecionada(ic.id)}
                       p={4}
-                      bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                      rounded="xl"
+                      bg="bg.subtle"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      _hover={{ borderColor: { base: 'amber.300', _dark: 'amber.700' }, shadow: 'md' }}
+                      _hover={{
+                        borderColor: { base: 'brand.600', _dark: 'brand.400' },
+                        bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                      }}
                       cursor="pointer"
                       transition="all 0.15s"
                     >
                       <Flex align="flex-start" justify="space-between" gap={3}>
-                        <Box flex="1">
+                        <Box flex="1" minW={0}>
                           {/* Paciente */}
                           {paciente && (
                             <Flex wrap="wrap" align="center" gap={2} mb={2}>
-                              <Box color="blue.500">
-                                <Icon icon="lucide:user" width={16} height={16} />
+                              <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                                <Icon icon="lucide:user" width={15} height={15} />
                               </Box>
-                              <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                              <Text fontSize="sm" fontWeight="700" color="fg.primary">
                                 {paciente.nome}
                               </Text>
                               {paciente.data_nascimento && (
-                                <Text fontSize="xs" color="fg.muted">
+                                <Text
+                                  fontFamily="mono"
+                                  fontVariantNumeric="tabular-nums"
+                                  fontSize="11px"
+                                  color="fg.muted"
+                                >
                                   {calcularIdade(paciente.data_nascimento)} anos
                                 </Text>
                               )}
                               {ic.internacao?.leito && (
-                                <Text fontSize="xs" color="fg.muted">
+                                <Text
+                                  fontFamily="mono"
+                                  fontVariantNumeric="tabular-nums"
+                                  fontSize="11px"
+                                  color="fg.muted"
+                                >
                                   • Leito {ic.internacao.leito.numero}
                                 </Text>
                               )}
@@ -228,25 +276,27 @@ export function InterConsultasPendentesModal({
                               variant="subtle"
                               px={2}
                               py={0.5}
-                              fontSize="0.625rem"
-                              fontWeight="bold"
+                              fontFamily="mono"
+                              fontSize="10px"
+                              fontWeight="700"
                               rounded="sm"
                               textTransform="uppercase"
-                              letterSpacing="widest"
+                              letterSpacing="0.08em"
                             >
                               {ic.tipo_interconsulta}
                             </Badge>
                             {ic.acompanhamento_especializado && (
                               <Badge
-                                colorPalette="blue"
+                                colorPalette="brand"
                                 variant="subtle"
                                 px={2}
                                 py={0.5}
-                                fontSize="0.625rem"
-                                fontWeight="bold"
+                                fontFamily="mono"
+                                fontSize="10px"
+                                fontWeight="700"
                                 rounded="sm"
                                 textTransform="uppercase"
-                                letterSpacing="widest"
+                                letterSpacing="0.08em"
                               >
                                 Acompanhamento
                               </Badge>
@@ -259,7 +309,14 @@ export function InterConsultasPendentesModal({
                           </Text>
 
                           {/* Info */}
-                          <HStack gap={4} mt={2} fontSize="0.625rem" color="fg.muted">
+                          <HStack
+                            gap={4}
+                            mt={2.5}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontSize="10px"
+                            color="fg.muted"
+                          >
                             <HStack gap={1}>
                               <Icon icon="lucide:stethoscope" width={12} height={12} />
                               <Text>{ic.profissional_solicitante?.nome || 'N/A'}</Text>
@@ -270,8 +327,8 @@ export function InterConsultasPendentesModal({
                             </HStack>
                           </HStack>
                         </Box>
-                        <Box color="slate.300">
-                          <Icon icon="lucide:chevron-right" width={20} height={20} />
+                        <Box color="fg.muted" flexShrink={0}>
+                          <Icon icon="lucide:chevron-right" width={18} height={18} />
                         </Box>
                       </Flex>
                     </Box>
@@ -285,10 +342,10 @@ export function InterConsultasPendentesModal({
           {!loading && totalRegistros > 0 && (
             <Box
               px={6}
-              py={4}
+              py={3.5}
               borderTopWidth="1px"
               borderColor="border.subtle"
-              bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
+              bg="bg.subtle"
               flexShrink={0}
             >
               <Pagination

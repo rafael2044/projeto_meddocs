@@ -129,8 +129,8 @@ export function ExameFormModal({
       onConfirm={handleConfirmar}
       title="Detalhes do Exame"
       icon={
-        <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-          <Icon icon="lucide:microscope" width={20} height={20} />
+        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+          <Icon icon="lucide:microscope" width={18} height={18} />
         </Box>
       }
       itemNome={itemNome}
@@ -138,8 +138,8 @@ export function ExameFormModal({
     >
       {loadingDados ? (
         <VStack py={12} gap={3}>
-          <Spinner size="md" color="sky.600" />
-          <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
+          <Spinner size="md" color="brand.600" />
+          <Text fontFamily="mono" fontSize="11px" fontWeight="600" letterSpacing="0.1em" textTransform="uppercase" color="fg.muted">
             Carregando dados...
           </Text>
         </VStack>
@@ -147,24 +147,24 @@ export function ExameFormModal({
         <Stack gap={4}>
           {/* Bloco 1: Frequência, Quantidade e Horário de Coleta */}
           <Box
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
             p={4}
           >
-            <Stack gap={4}>
-              <Flex align="center" justify="space-between" gap={2} flexWrap="wrap">
-                <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:clock" width={16} height={16} />
+            <Stack gap={3.5}>
+              <Flex align="center" justify="space-between" gap={2} flexWrap="wrap" pb={2.5} borderBottomWidth="1px" borderColor="border.subtle">
+                <Flex align="center" gap={2} fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color="fg.muted">
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                    <Icon icon="lucide:clock" width={14} height={14} />
                   </Box>
-                  <Text as="span">Frequência e Coleta</Text>
+                  <Text as="span">01 / Frequência e Coleta</Text>
                 </Flex>
                 {!frequenciaExameUnica && (
                   <Flex align="center" gap={1} flexWrap="wrap">
-                    <Text as="span" fontSize="11px" fontWeight="medium" color="fg.muted" mr={1}>
-                      Atalhos:
+                    <Text as="span" fontFamily="mono" fontSize="10px" fontWeight="600" color="fg.muted" mr={1}>
+                      ATALHOS:
                     </Text>
                     {FREQ_EXAME_PRESETS.map((val) => {
                       const isActive = frequenciaValor === val;
@@ -174,14 +174,19 @@ export function ExameFormModal({
                           type="button"
                           size="2xs"
                           variant={isActive ? 'solid' : 'outline'}
-                          colorPalette={isActive ? 'sky' : 'slate'}
+                          colorPalette={isActive ? 'brand' : 'gray'}
                           onClick={() => setFrequenciaValor(val)}
                           px={2}
-                          py={0.5}
-                          rounded="md"
-                          fontSize="11px"
-                          fontWeight="semibold"
-                          bg={isActive ? undefined : 'bg.surface'}
+                          h="24px"
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="10px"
+                          fontWeight="700"
+                          bg={isActive ? 'brand.600' : 'bg.surface'}
+                          color={isActive ? 'white' : 'fg.secondary'}
+                          borderColor={isActive ? 'brand.600' : 'border.subtle'}
+                          cursor="pointer"
                         >
                           {val}/{val}h
                         </Button>
@@ -193,17 +198,17 @@ export function ExameFormModal({
 
               <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={3} alignItems="end">
                 <GridItem colSpan={{ base: 1, md: 6 }}>
-                  <Stack gap={2}>
+                  <Stack gap={1.5}>
                     <Flex align="center" justify="space-between">
-                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                      <Text as="span" fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">
                         Intervalo de Repetição
                       </Text>
                       <chakra.label
                         display="inline-flex"
                         alignItems="center"
                         gap={1.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        fontSize="11px"
+                        fontWeight="600"
                         color="fg.secondary"
                         cursor="pointer"
                       >
@@ -218,23 +223,28 @@ export function ExameFormModal({
                         disabled={frequenciaExameUnica}
                         value={frequenciaExameUnica ? '' : frequenciaValor}
                         onChange={(e) => setFrequenciaValor(e.target.value)}
+                        h="38px"
                         bg="bg.surface"
                         borderColor="border.subtle"
-                        rounded="xl"
-                        fontSize="sm"
-                        fontWeight="medium"
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize="13px"
+                        fontWeight="600"
                         color="fg.primary"
                         pr={20}
+                        _focus={{ borderColor: 'brand.600', outline: 'none' }}
                       />
                       {!frequenciaExameUnica && (
                         <Text
                           as="span"
                           position="absolute"
-                          right={3.5}
+                          right={3}
                           top="50%"
                           transform="translateY(-50%)"
-                          fontSize="xs"
-                          fontWeight="semibold"
+                          fontFamily="mono"
+                          fontSize="10px"
+                          fontWeight="700"
                           color="fg.muted"
                           pointerEvents="none"
                         >
@@ -249,9 +259,12 @@ export function ExameFormModal({
                   <chakra.label
                     htmlFor="exame-qtd"
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Quantidade
@@ -262,13 +275,17 @@ export function ExameFormModal({
                     min="1"
                     value={quantidade}
                     onChange={(e) => setQuantidade(e.target.value)}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
                     textAlign="center"
-                    fontWeight="semibold"
+                    fontWeight="600"
                     color="fg.primary"
+                    _focus={{ borderColor: 'brand.600', outline: 'none' }}
                   />
                 </GridItem>
 
@@ -276,9 +293,12 @@ export function ExameFormModal({
                   <chakra.label
                     htmlFor="exame-hr-coleta"
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Horário de Coleta
@@ -288,11 +308,15 @@ export function ExameFormModal({
                     type="time"
                     value={hrColeta}
                     onChange={(e) => setHrColeta(e.target.value)}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
                     color="fg.primary"
+                    _focus={{ borderColor: 'brand.600', outline: 'none' }}
                   />
                 </GridItem>
               </Grid>
@@ -303,19 +327,19 @@ export function ExameFormModal({
                   display="flex"
                   alignItems="center"
                   gap={2.5}
-                  px={3.5}
+                  px={3}
                   py={2.5}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   cursor="pointer"
                   transition="all 0.15s"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={realizaNoLeito ? { base: 'sky.50', _dark: 'sky.950' } : 'bg.surface'}
+                  fontSize="12px"
+                  fontWeight="600"
+                  bg={realizaNoLeito ? { base: 'brand.50/80', _dark: 'brand.950/40' } : 'bg.surface'}
                   borderColor={
-                    realizaNoLeito ? { base: 'sky.300', _dark: 'sky.800' } : 'border.subtle'
+                    realizaNoLeito ? { base: 'brand.300', _dark: 'brand.700' } : 'border.subtle'
                   }
-                  color={realizaNoLeito ? { base: 'sky.700', _dark: 'sky.300' } : 'fg.secondary'}
+                  color={realizaNoLeito ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
                   _hover={realizaNoLeito ? undefined : { borderColor: 'border.strong' }}
                 >
                   <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(realizaNoLeito)} onCheckedChange={(details) => setRealizaNoLeito(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -326,17 +350,17 @@ export function ExameFormModal({
                   display="flex"
                   alignItems="center"
                   gap={2.5}
-                  px={3.5}
+                  px={3}
                   py={2.5}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   cursor="pointer"
                   transition="all 0.15s"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={urgencia ? { base: 'rose.50', _dark: 'rose.950' } : 'bg.surface'}
+                  fontSize="12px"
+                  fontWeight="600"
+                  bg={urgencia ? { base: 'rose.50', _dark: 'rose.950/40' } : 'bg.surface'}
                   borderColor={
-                    urgencia ? { base: 'rose.300', _dark: 'rose.800' } : 'border.subtle'
+                    urgencia ? { base: 'rose.300', _dark: 'rose.700' } : 'border.subtle'
                   }
                   color={urgencia ? { base: 'rose.700', _dark: 'rose.300' } : 'fg.secondary'}
                   _hover={urgencia ? undefined : { borderColor: 'border.strong' }}
@@ -349,17 +373,17 @@ export function ExameFormModal({
                   display="flex"
                   alignItems="center"
                   gap={2.5}
-                  px={3.5}
+                  px={3}
                   py={2.5}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   cursor="pointer"
                   transition="all 0.15s"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={contraste ? { base: 'amber.50', _dark: 'amber.950' } : 'bg.surface'}
+                  fontSize="12px"
+                  fontWeight="600"
+                  bg={contraste ? { base: 'amber.50', _dark: 'amber.950/40' } : 'bg.surface'}
                   borderColor={
-                    contraste ? { base: 'amber.300', _dark: 'amber.800' } : 'border.subtle'
+                    contraste ? { base: 'amber.300', _dark: 'amber.700' } : 'border.subtle'
                   }
                   color={contraste ? { base: 'amber.700', _dark: 'amber.300' } : 'fg.secondary'}
                   _hover={contraste ? undefined : { borderColor: 'border.strong' }}
@@ -373,18 +397,18 @@ export function ExameFormModal({
 
           {/* Bloco 2: Suspeita Diagnóstica (CID) */}
           <Box
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
             p={4}
           >
             <Stack gap={3}>
-              <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                  <Icon icon="lucide:stethoscope" width={16} height={16} />
+              <Flex align="center" gap={2} fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color="fg.muted">
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                  <Icon icon="lucide:stethoscope" width={14} height={14} />
                 </Box>
-                <Text as="span">Suspeita Diagnóstica (CID-10)</Text>
+                <Text as="span">02 / Suspeita Diagnóstica (CID-10)</Text>
               </Flex>
               <BuscadorAutocomplete
                 items={cids}
@@ -400,26 +424,29 @@ export function ExameFormModal({
                   align="center"
                   justify="space-between"
                   gap={3}
-                  px={3.5}
-                  py={2.5}
-                  bg={{ base: 'sky.50', _dark: 'sky.950' }}
+                  px={3}
+                  py={2}
+                  bg={{ base: 'brand.50/80', _dark: 'brand.950/40' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'sky.200', _dark: 'sky.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                  rounded="sm"
                 >
-                  <Text fontSize="xs" fontWeight="semibold" color={{ base: 'sky.800', _dark: 'sky.300' }}>
-                    {cidSelecionado.codigo} — {cidSelecionado.descricao}
+                  <Text fontSize="12px" fontWeight="600" color={{ base: 'brand.800', _dark: 'brand.200' }}>
+                    <Text as="span" fontFamily="mono" fontWeight="700">{cidSelecionado.codigo}</Text> — {cidSelecionado.descricao}
                   </Text>
                   <IconButton
                     type="button"
                     size="xs"
+                    w="28px"
+                    h="28px"
                     variant="ghost"
                     colorPalette="rose"
                     onClick={() => setCidSelecionado(null)}
                     aria-label="Remover CID selecionado"
-                    rounded="lg"
+                    rounded="sm"
+                    cursor="pointer"
                   >
-                    <Icon icon="lucide:trash-2" width={16} height={16} />
+                    <Icon icon="lucide:trash-2" width={14} height={14} />
                   </IconButton>
                 </Flex>
               )}
@@ -428,7 +455,7 @@ export function ExameFormModal({
 
           {/* Bloco 3: Observação / Orientação */}
           <Box
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
@@ -440,14 +467,17 @@ export function ExameFormModal({
                 display="flex"
                 alignItems="center"
                 gap={2}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color="fg.muted"
               >
-                <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                  <Icon icon="lucide:file-text" width={16} height={16} />
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                  <Icon icon="lucide:file-text" width={14} height={14} />
                 </Box>
-                Indicação Clínica e Orientações
+                03 / Indicação Clínica e Orientações
               </chakra.label>
               <Textarea
                 id="exame-orientacao"
@@ -459,10 +489,11 @@ export function ExameFormModal({
                 py={2.5}
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                rounded="sm"
+                fontSize="13px"
                 color="fg.primary"
                 resize="none"
+                _focus={{ borderColor: 'brand.600', outline: 'none' }}
               />
             </Stack>
           </Box>

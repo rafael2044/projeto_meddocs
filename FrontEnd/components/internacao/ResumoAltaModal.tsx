@@ -236,8 +236,8 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
         zIndex={80}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         {/* ========================================================= */}
@@ -246,94 +246,131 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
         {step === 'FORM' && !isJaTeveAlta && (
           <Flex
             bg="bg.surface"
-            rounded="2xl"
-            shadow="2xl"
+            color="fg.primary"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="3xl"
             direction="column"
             overflow="hidden"
-            maxH="95vh"
+            maxH="90vh"
+            style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           >
             {/* Header */}
             <Flex
               px={6}
-              py={5}
+              py={4}
               borderBottomWidth="1px"
               borderColor="border.subtle"
-              bg="bg.subtle"
+              bg="bg.surface"
               justify="space-between"
-              align="center"
+              align="flex-start"
+              gap={4}
               flexShrink={0}
             >
-              <Flex align="center" gap={3}>
-                <Flex
-                  p={2}
-                  bg={{ base: 'emerald.100', _dark: 'emerald.900/30' }}
-                  color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-                  rounded="lg"
+              <Box minW={0}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
-                  <Icon icon="lucide:check-circle" width={24} height={24} />
-                </Flex>
-                <Box>
-                  <Heading as="h2" fontSize="xl" fontWeight="bold" color="fg.primary">Registrar Alta Médica</Heading>
-                  <Text fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mt={0.5}>
-                    Paciente: <Text as="span" color={{ base: 'emerald.600', _dark: 'emerald.400' }}>{internacao.paciente?.nome}</Text> (Leito {internacao.leito?.numero}) • Ficha: {internacao.num_ficha || internacao.id}
-                  </Text>
-                </Box>
-              </Flex>
+                  ALTA MÉDICA • INTERNAÇÃO
+                </Text>
+                <Heading
+                  as="h2"
+                  fontSize="2xl"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Registrar Alta Médica
+                </Heading>
+                <Text
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  color="fg.muted"
+                  mt={1}
+                >
+                  Paciente:{' '}
+                  <Text as="span" color="fg.primary" fontWeight="600">
+                    {internacao.paciente?.nome}
+                  </Text>{' '}
+                  • Leito {internacao.leito?.numero} • Ficha {internacao.num_ficha || internacao.id}
+                </Text>
+              </Box>
               <IconButton
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar"
                 variant="ghost"
                 size="sm"
+                h="30px"
+                w="30px"
+                minW="30px"
                 color="fg.muted"
-                _hover={{ color: 'red.500' }}
-                rounded="xl"
+                _hover={{
+                  color: { base: 'rose.600', _dark: 'rose.400' },
+                  bg: { base: 'rose.50', _dark: 'rose.950/30' },
+                }}
+                rounded="sm"
               >
-                <Icon icon="lucide:x" width={24} height={24} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </Flex>
 
-            <Box p={6} overflowY="auto" flex={1}>
+            <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
               {erro && (
                 <Flex
-                  mb={6}
-                  p={4}
-                  bg={{ base: 'red.50', _dark: 'red.950/30' }}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  mb={5}
+                  p={3.5}
+                  bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                  rounded="xl"
-                  fontSize="sm"
-                  fontWeight="bold"
+                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  fontWeight="600"
                   align="center"
                   gap={2}
                 >
-                  <Icon icon="lucide:x" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={16} height={16} />
                   {erro}
                 </Flex>
               )}
 
               <chakra.form id="alta-form" onSubmit={handleSubmit}>
-                <Stack gap={6}>
+                <Stack gap={5}>
                   {/* Aviso sobre fluxo em 2 etapas */}
                   <Flex
                     align="flex-start"
                     gap={2.5}
                     p={3.5}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800/60' }}
-                    bg={{ base: 'blue.50', _dark: 'blue.950/30' }}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
+                    bg={{ base: 'brand.50/70', _dark: 'brand.950/30' }}
                   >
-                    <Box color={{ base: 'blue.600', _dark: 'blue.400' }} mt={0.5} flexShrink={0}>
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} mt={0.5} flexShrink={0}>
                       <Icon icon="lucide:info" width={16} height={16} />
                     </Box>
-                    <Text fontSize="xs" color={{ base: 'blue.800', _dark: 'blue.200' }}>
-                      Ao finalizar a <Box as="strong">Alta Médica</Box>, o paciente permanecerá internado e aparecerá na aba{' '}
-                      <Box as="strong">Altas</Box> do Quadro de Internações aguardando a confirmação da{' '}
-                      <Box as="strong">Alta Hospitalar</Box> (saída e liberação do leito).
+                    <Text fontSize="xs" color="fg.secondary" lineHeight="1.5">
+                      Ao finalizar a <Box as="strong" color="fg.primary">Alta Médica</Box>, o paciente permanecerá internado e aparecerá na aba{' '}
+                      <Box as="strong" color="fg.primary">Altas</Box> do Quadro de Internações aguardando a confirmação da{' '}
+                      <Box as="strong" color="fg.primary">Alta Hospitalar</Box> (saída e liberação do leito).
                     </Text>
                   </Flex>
 
@@ -342,14 +379,18 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                     <Box>
                       <chakra.label
                         display="block"
-                        fontSize="0.625rem"
-                        fontWeight="black"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
                         color="fg.muted"
                         textTransform="uppercase"
                         mb={1.5}
-                        ml={1}
                       >
-                        Condição de Alta*
+                        Condição de Alta{' '}
+                        <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Box>
                       </chakra.label>
                       {(() => {
                         const _col1 = createListCollection({ items: [{ value: '', label: String(carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...') }, ...condicoesOpcoes.map((opcao) => ({ value: String(String(opcao.id)), label: String(opcao.nome) }))] });
@@ -357,7 +398,16 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                           <Select.Root collection={_col1} value={[String((condicaoAltaOpcaoId) ?? '')]} onValueChange={(details) => setCondicaoAltaOpcaoId((details.value[0] ?? ''))} disabled={carregandoCondicoes} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.strong" rounded="xl" fontSize="sm" color="fg.primary">
+                              <Select.Trigger
+                                aria-required="true"
+                                h="38px"
+                                bg="bg.surface"
+                                borderColor="border.subtle"
+                                _focus={{ borderColor: 'border.strong' }}
+                                rounded="sm"
+                                fontSize="sm"
+                                color="fg.primary"
+                              >
                                 <Select.ValueText placeholder={String(carregandoCondicoes ? 'Carregando opções...' : 'Selecione a condição de alta...')} truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -366,9 +416,9 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                   {_col1.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
                                       <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                     </Select.Item>
@@ -384,14 +434,18 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                     <Box position="relative">
                       <chakra.label
                         display="block"
-                        fontSize="0.625rem"
-                        fontWeight="black"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
                         color="fg.muted"
                         textTransform="uppercase"
                         mb={1.5}
-                        ml={1}
                       >
-                        Diagnóstico Principal (CID)*
+                        Diagnóstico Principal (CID){' '}
+                        <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Box>
                       </chakra.label>
                       <Box position="relative">
                         <Input
@@ -404,9 +458,15 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                             setMostrarListaCid(true);
                           }}
                           placeholder="Buscar por código ou descrição do CID..."
-                          pr={cidSelecionado ? 9 : 4}
-                          rounded="xl"
-                          borderColor={cidSelecionado ? 'emerald.500' : 'border.strong'}
+                          h="38px"
+                          pr={cidSelecionado ? 9 : 3}
+                          rounded="sm"
+                          borderColor={
+                            cidSelecionado
+                              ? { base: 'emerald.500', _dark: 'emerald.400' }
+                              : 'border.subtle'
+                          }
+                          _focus={{ borderColor: 'border.strong' }}
                           bg="bg.surface"
                           color="fg.primary"
                           fontSize="sm"
@@ -417,11 +477,13 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                             aria-label="Limpar CID"
                             variant="ghost"
                             size="xs"
+                            rounded="sm"
                             position="absolute"
                             right={1.5}
                             top="50%"
                             transform="translateY(-50%)"
                             color="fg.muted"
+                            _hover={{ color: { base: 'rose.600', _dark: 'rose.400' } }}
                             onClick={() => {
                               setCidSelecionado(null);
                               setBuscaCid('');
@@ -443,7 +505,7 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                           bg="bg.surface"
                           borderWidth="1px"
                           borderColor="border.subtle"
-                          rounded="xl"
+                          rounded="sm"
                           shadow="lg"
                           zIndex={30}
                           maxH="200px"
@@ -451,8 +513,8 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                         >
                           {buscandoCid ? (
                             <Flex align="center" justify="center" p={3} gap={2}>
-                              <Spinner size="xs" color="blue.500" />
-                              <Text fontSize="xs" color="fg.muted">
+                              <Spinner size="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              <Text fontSize="xs" fontFamily="mono" color="fg.muted">
                                 Buscando CIDs...
                               </Text>
                             </Flex>
@@ -474,10 +536,11 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                                     textAlign="left"
                                     px={3}
                                     py={2}
-                                    rounded="lg"
+                                    rounded="sm"
                                     fontSize="xs"
                                     color="fg.primary"
-                                    _hover={{ bg: 'bg.subtle' }}
+                                    cursor="pointer"
+                                    _hover={{ bg: { base: 'brand.50/70', _dark: 'whiteAlpha.50' } }}
                                     onClick={() => {
                                       setCidSelecionado({ id: item.id, rotulo });
                                       setBuscaCid(rotulo);
@@ -494,7 +557,16 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                       )}
                       {cidSelecionado && (
                         <HStack gap={1.5} mt={1.5}>
-                          <Badge colorPalette="emerald" variant="subtle" fontSize="10px" px={2} py={0.5} rounded="md">
+                          <Badge
+                            colorPalette="emerald"
+                            variant="subtle"
+                            fontFamily="mono"
+                            fontSize="10px"
+                            fontWeight="700"
+                            px={2}
+                            py={0.5}
+                            rounded="sm"
+                          >
                             CID selecionado
                           </Badge>
                         </HStack>
@@ -504,30 +576,54 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
 
                   {/* Diagnóstico Final */}
                   <Box>
-                    <chakra.label display="block" fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" mb={1.5} ml={1}>
-                      Diagnóstico Final*
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                      textTransform="uppercase"
+                      mb={1.5}
+                    >
+                      Diagnóstico Final{' '}
+                      <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Box>
                     </chakra.label>
                     <Textarea
                       required
                       rows={2}
                       value={diagnosticoFinal}
                       onChange={(e) => setDiagnosticoFinal(e.target.value)}
-                      px={4}
-                      py={3}
-                      borderColor="border.strong"
-                      rounded="xl"
+                      px={3}
+                      py={2.5}
+                      borderColor="border.subtle"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
                       bg="bg.surface"
                       color="fg.primary"
                       resize="none"
                       fontSize="sm"
-                      fontWeight="medium"
                     />
                   </Box>
 
                   {/* Resumo da Internação */}
                   <Box>
-                    <chakra.label display="block" fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" mb={1.5} ml={1}>
-                      Resumo de Internação e Procedimentos Realizados*
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                      textTransform="uppercase"
+                      mb={1.5}
+                    >
+                      Resumo de Internação e Procedimentos Realizados{' '}
+                      <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Box>
                     </chakra.label>
                     <Textarea
                       required
@@ -535,21 +631,30 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                       value={resumoInternacao}
                       onChange={(e) => setResumoInternacao(e.target.value)}
                       placeholder="Descreva a evolução do paciente, principais exames e procedimentos realizados..."
-                      px={4}
-                      py={3}
-                      borderColor="border.strong"
-                      rounded="xl"
+                      px={3}
+                      py={2.5}
+                      borderColor="border.subtle"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
                       bg="bg.surface"
                       color="fg.primary"
                       resize="none"
                       fontSize="sm"
-                      fontWeight="medium"
                     />
                   </Box>
 
                   {/* Orientações */}
                   <Box>
-                    <chakra.label display="block" fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" mb={1.5} ml={1}>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                      textTransform="uppercase"
+                      mb={1.5}
+                    >
                       Orientações Médicas e Medicações em Uso (Pós-Alta)
                     </chakra.label>
                     <Textarea
@@ -557,15 +662,15 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                       value={orientacoes}
                       onChange={(e) => setOrientacoes(e.target.value)}
                       placeholder="Receituário para casa, cuidados, retornos..."
-                      px={4}
-                      py={3}
-                      borderColor="border.strong"
-                      rounded="xl"
+                      px={3}
+                      py={2.5}
+                      borderColor="border.subtle"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
                       bg="bg.surface"
                       color="fg.primary"
                       resize="none"
                       fontSize="sm"
-                      fontWeight="medium"
                     />
                   </Box>
                 </Stack>
@@ -575,54 +680,62 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
             {/* Footer */}
             <Flex
               px={6}
-              py={5}
+              py={3.5}
               borderTopWidth="1px"
               borderColor="border.subtle"
-              justify="flex-end"
+              justify="space-between"
+              align="center"
+              flexWrap="wrap"
               gap={3}
               bg="bg.subtle"
               flexShrink={0}
             >
-              <Button
-                type="button"
-                onClick={onClose}
-                disabled={salvando}
-                variant="ghost"
-                px={6}
-                py={2.5}
-                h="auto"
-                color="fg.secondary"
-                fontWeight="black"
-                fontSize="0.625rem"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                w={{ base: 'full', sm: 'auto' }}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                form="alta-form"
-                disabled={salvando}
-                colorPalette="emerald"
-                px={8}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontWeight="black"
-                fontSize="0.625rem"
-                textTransform="uppercase"
-                letterSpacing="0.2em"
-                shadow="lg"
-                w={{ base: 'full', sm: 'auto' }}
-              >
-                {salvando ? (
-                  <Spinner size="xs" />
-                ) : (
-                  <Icon icon="lucide:check-circle" width={16} height={16} />
-                )}
-                Confirmar Alta
-              </Button>
+              <Text fontSize="11px" fontFamily="mono" color="fg.muted">
+                <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                  *
+                </Box>{' '}
+                Campos obrigatórios
+              </Text>
+              <HStack gap={2.5} w={{ base: 'full', sm: 'auto' }}>
+                <Button
+                  type="button"
+                  onClick={onClose}
+                  disabled={salvando}
+                  variant="outline"
+                  h="36px"
+                  rounded="sm"
+                  px={4}
+                  borderColor="border.subtle"
+                  bg="bg.surface"
+                  color="fg.secondary"
+                  fontWeight="600"
+                  fontSize="xs"
+                  w={{ base: 'full', sm: 'auto' }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  form="alta-form"
+                  disabled={salvando}
+                  h="36px"
+                  rounded="sm"
+                  px={5}
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  color="white"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                  fontWeight="600"
+                  fontSize="xs"
+                  w={{ base: 'full', sm: 'auto' }}
+                >
+                  {salvando ? (
+                    <Spinner size="xs" />
+                  ) : (
+                    <Icon icon="lucide:check-circle" width={15} height={15} />
+                  )}
+                  Confirmar Alta
+                </Button>
+              </HStack>
             </Flex>
           </Flex>
         )}
@@ -632,14 +745,20 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
         {/* ========================================================= */}
         {step === 'PRINT' && (
           <Flex
-            bg="bg.canvas"
-            rounded="2xl"
-            shadow="2xl"
+            bg="bg.surface"
+            color="fg.primary"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="4xl"
-            h="95vh"
+            h="90vh"
             direction="column"
             overflow="hidden"
+            style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
             _print={{
               shadow: 'none',
               border: 'none',
@@ -652,52 +771,74 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
             {/* Header da Impressão */}
             <Flex
               px={6}
-              py={5}
+              py={4}
               borderBottomWidth="1px"
               borderColor="border.subtle"
               bg="bg.surface"
               justify="space-between"
-              align="center"
+              align="flex-start"
+              gap={4}
               flexShrink={0}
               _print={{ display: 'none' }}
             >
-              <Flex align="center" gap={3}>
-                <Flex
-                  p={2}
-                  bg={{ base: 'emerald.100', _dark: 'emerald.900/30' }}
-                  color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-                  rounded="lg"
+              <Box minW={0}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
-                  <Icon icon="lucide:file-text" width={24} height={24} />
-                </Flex>
-                <Box>
-                  <Heading as="h2" fontSize="xl" fontWeight="bold" color="fg.primary">
-                    {isJaTeveAlta ? 'Segunda Via do Resumo de Alta' : 'Resumo de Alta'}
-                  </Heading>
-                  <Text fontSize="0.625rem" fontWeight="black" color="fg.muted" textTransform="uppercase" letterSpacing="widest" mt={0.5}>
-                    Pronto para Impressão
-                  </Text>
-                </Box>
-              </Flex>
+                  DOCUMENTO CLÍNICO • IMPRESSÃO A4
+                </Text>
+                <Heading
+                  as="h2"
+                  fontSize="2xl"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  {isJaTeveAlta ? 'Segunda Via do Resumo de Alta' : 'Resumo de Alta'}
+                </Heading>
+                <Text
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  color="fg.muted"
+                  mt={1}
+                >
+                  Pronto para impressão • Ficha {internacao.num_ficha || internacao.id} • Alta {dataAltaDocumento}
+                </Text>
+              </Box>
               <IconButton
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar"
                 variant="ghost"
                 size="sm"
+                h="30px"
+                w="30px"
+                minW="30px"
                 color="fg.muted"
-                _hover={{ color: 'red.500' }}
-                rounded="xl"
+                _hover={{
+                  color: { base: 'rose.600', _dark: 'rose.400' },
+                  bg: { base: 'rose.50', _dark: 'rose.950/30' },
+                }}
+                rounded="sm"
               >
-                <Icon icon="lucide:x" width={24} height={24} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </Flex>
 
             <Box
               p={{ base: 4, sm: 8 }}
-              overflowY="auto"
-              bg="bg.muted"
               flex={1}
+              minH={0}
+              overflowY="auto"
+              bg="bg.subtle"
               display="flex"
               justifyContent="center"
               alignItems="flex-start"
@@ -841,49 +982,64 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
             {/* Footer de Impressão */}
             <Flex
               px={6}
-              py={5}
+              py={3.5}
               borderTopWidth="1px"
               borderColor="border.subtle"
-              bg="bg.surface"
-              justify="flex-end"
+              bg="bg.subtle"
+              justify="space-between"
+              align="center"
+              flexWrap="wrap"
               flexShrink={0}
               gap={3}
               _print={{ display: 'none' }}
             >
-              <Button
-                type="button"
-                onClick={onClose}
-                variant="ghost"
-                px={6}
-                py={2.5}
-                h="auto"
-                color="fg.secondary"
-                fontWeight="black"
-                fontSize="0.625rem"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                w={{ base: 'full', sm: 'auto' }}
+              <Badge
+                colorPalette="emerald"
+                variant="subtle"
+                rounded="sm"
+                px={2.5}
+                py={1}
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="10px"
+                fontWeight="700"
               >
-                Fechar
-              </Button>
-              <Button
-                type="button"
-                onClick={() => imprimirFicha()}
-                colorPalette="blue"
-                px={8}
-                py={2.5}
-                h="auto"
-                rounded="xl"
-                fontWeight="black"
-                fontSize="0.625rem"
-                textTransform="uppercase"
-                letterSpacing="0.2em"
-                shadow="lg"
-                w={{ base: 'full', sm: 'auto' }}
-              >
-                <Icon icon="lucide:printer" width={16} height={16} />
-                {isJaTeveAlta ? 'Imprimir Segunda Via' : 'Imprimir Resumo'}
-              </Button>
+                {isJaTeveAlta ? '2ª VIA • IMPRESSÃO A4' : 'PRONTO PARA IMPRESSÃO A4'}
+              </Badge>
+              <HStack gap={2.5} w={{ base: 'full', sm: 'auto' }}>
+                <Button
+                  type="button"
+                  onClick={onClose}
+                  variant="outline"
+                  h="36px"
+                  rounded="sm"
+                  px={4}
+                  borderColor="border.subtle"
+                  bg="bg.surface"
+                  color="fg.secondary"
+                  fontWeight="600"
+                  fontSize="xs"
+                  w={{ base: 'full', sm: 'auto' }}
+                >
+                  Fechar
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => imprimirFicha()}
+                  h="36px"
+                  rounded="sm"
+                  px={5}
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  color="white"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                  fontWeight="600"
+                  fontSize="xs"
+                  w={{ base: 'full', sm: 'auto' }}
+                >
+                  <Icon icon="lucide:printer" width={15} height={15} />
+                  {isJaTeveAlta ? 'Imprimir Segunda Via' : 'Imprimir Resumo'}
+                </Button>
+              </HStack>
             </Flex>
           </Flex>
         )}

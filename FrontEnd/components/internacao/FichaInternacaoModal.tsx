@@ -104,19 +104,25 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
         zIndex={90}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.7)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
-          bg="bg.canvas"
-          rounded="xl"
-          shadow="2xl"
+          bg="bg.surface"
+          color="fg.primary"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="5xl"
-          h="95vh"
+          h="90vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
             shadow: 'none',
             border: 'none',
@@ -134,32 +140,45 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
             borderColor="border.subtle"
             bg="bg.surface"
             justify="space-between"
-            align="center"
+            align="flex-start"
             gap={3}
             flexWrap="wrap"
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={2.5}>
-              <Box color="blue.600" display="inline-flex">
-                <Icon icon="lucide:file-text" width={20} height={20} />
-              </Box>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="semibold" color="fg.primary" lineHeight="tight">
-                  Ficha e Termo de Internação
-                </Heading>
-                <Text fontSize="xs" color="fg.muted">
-                  A Ficha de Internação é impressa primeiro, seguida pelo Termo de Responsabilidade
-                </Text>
-              </Box>
-            </HStack>
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+              >
+                DOCUMENTO HOSPITALAR • IMPRESSÃO A4
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="2xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                mt={0.5}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Ficha e Termo de Internação
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                A Ficha de Internação é impressa primeiro, seguida pelo Termo de Responsabilidade
+              </Text>
+            </Box>
 
-            <HStack gap={2} flexWrap="wrap">
+            <HStack gap={2} flexWrap="wrap" align="center">
               <HStack
                 gap={1}
                 p={1}
                 bg="bg.subtle"
-                rounded="lg"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
               >
@@ -169,23 +188,33 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
                     ['FICHA', 'Só Ficha'],
                     ['TERMO', 'Só Termo'],
                   ] as [ModoImpressao, string][]
-                ).map(([chave, rotulo]) => (
-                  <Button
-                    key={chave}
-                    type="button"
-                    size="xs"
-                    rounded="md"
-                    px={2.5}
-                    py={1}
-                    h="auto"
-                    variant={modoImpressao === chave ? 'solid' : 'ghost'}
-                    colorPalette={modoImpressao === chave ? 'blue' : 'slate'}
-                    fontSize="xs"
-                    onClick={() => setModoImpressao(chave)}
-                  >
-                    {rotulo}
-                  </Button>
-                ))}
+                ).map(([chave, rotulo]) => {
+                  const ativo = modoImpressao === chave;
+                  return (
+                    <Button
+                      key={chave}
+                      type="button"
+                      size="xs"
+                      rounded="sm"
+                      px={2.5}
+                      h="28px"
+                      variant={ativo ? 'solid' : 'ghost'}
+                      bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'transparent'}
+                      color={ativo ? 'white' : 'fg.secondary'}
+                      _hover={
+                        ativo
+                          ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                          : { bg: 'bg.surface', color: 'fg.primary' }
+                      }
+                      fontFamily="mono"
+                      fontSize="11px"
+                      fontWeight="700"
+                      onClick={() => setModoImpressao(chave)}
+                    >
+                      {rotulo}
+                    </Button>
+                  );
+                })}
               </HStack>
 
               <IconButton
@@ -194,11 +223,17 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
                 aria-label="Fechar"
                 variant="ghost"
                 size="sm"
+                h="30px"
+                w="30px"
+                minW="30px"
                 color="fg.muted"
-                _hover={{ color: 'red.600', bg: { base: 'red.50', _dark: 'red.950/30' } }}
-                rounded="lg"
+                _hover={{
+                  color: { base: 'rose.600', _dark: 'rose.400' },
+                  bg: { base: 'rose.50', _dark: 'rose.950/30' },
+                }}
+                rounded="sm"
               >
-                <Icon icon="lucide:x" width={20} height={20} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </HStack>
           </Flex>
@@ -206,9 +241,10 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
           {/* Área de Visualização / Impressão */}
           <Box
             p={{ base: 4, sm: 8 }}
-            overflowY="auto"
-            bg="bg.muted"
             flex={1}
+            minH={0}
+            overflowY="auto"
+            bg="bg.subtle"
             _print={{ p: 0, bg: 'white' }}
           >
             <Stack
@@ -652,10 +688,10 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
           {/* Rodapé do Modal com Botões (Não aparece na impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
             borderColor="border.subtle"
-            bg="bg.surface"
+            bg="bg.subtle"
             justify="space-between"
             align="center"
             flexWrap="wrap"
@@ -664,7 +700,19 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
             _print={{ display: 'none' }}
           >
             <HStack gap={2}>
-              <Badge colorPalette="blue" variant="subtle" rounded="md" px={2.5} py={1} fontSize="xs">
+              <Badge
+                bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
+                color={{ base: 'brand.700', _dark: 'brand.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                rounded="sm"
+                px={2.5}
+                py={1}
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="10px"
+                fontWeight="700"
+              >
                 {modoImpressao === 'COMPLETO'
                   ? '2 páginas: 1ª Ficha de Internação → 2ª Termo de Internação'
                   : modoImpressao === 'FICHA'
@@ -673,32 +721,35 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
               </Badge>
             </HStack>
 
-            <HStack gap={3}>
+            <HStack gap={2.5}>
               <Button
                 type="button"
                 onClick={onClose}
-                variant="subtle"
-                colorPalette="slate"
-                rounded="lg"
+                variant="outline"
+                h="36px"
+                rounded="sm"
                 px={4}
-                py={2}
-                h="auto"
-                fontWeight="medium"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.secondary"
+                fontWeight="600"
+                fontSize="xs"
               >
                 Fechar
               </Button>
               <Button
                 type="button"
                 onClick={() => imprimirFicha()}
-                colorPalette="blue"
-                rounded="lg"
+                h="36px"
+                rounded="sm"
                 px={5}
-                py={2}
-                h="auto"
-                fontWeight="medium"
-                shadow="sm"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                color="white"
+                _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                fontWeight="600"
+                fontSize="xs"
               >
-                <Icon icon="lucide:printer" width={16} height={16} />
+                <Icon icon="lucide:printer" width={15} height={15} />
                 {modoImpressao === 'COMPLETO'
                   ? 'Imprimir Ficha e Termo'
                   : modoImpressao === 'FICHA'

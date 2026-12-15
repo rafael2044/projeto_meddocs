@@ -74,9 +74,12 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
 
   const labelStyles = {
     display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'semibold',
-    color: 'fg.secondary',
+    fontFamily: 'mono',
+    fontSize: '10px',
+    fontWeight: '700',
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase' as const,
+    color: 'fg.muted',
     mb: 1.5,
   };
 
@@ -95,83 +98,100 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
         zIndex={100}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
         color="fg.primary"
-        _print={{ p: 0, bg: 'white' }}
+        overflow="hidden"
+        _print={{ p: 0, bg: 'white', backdropFilter: 'none' }}
       >
         <Flex
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
-          boxShadow="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="6xl"
           h="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
-            boxShadow: 'none',
+            shadow: 'none',
             borderWidth: 0,
+            borderTopWidth: 0,
             rounded: 'none',
             w: 'full',
             maxW: 'none',
             h: 'auto',
+            overflow: 'visible',
           }}
         >
-          {/* Cabeçalho do Modal (Escondido na Impressão) */}
+          {/* Cabeçalho Editorial (Escondido na Impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg="bg.subtle"
+            bg="bg.surface"
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                align="center"
-                justify="center"
+            <Box>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
                 color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+                mb={1}
               >
-                <Icon icon="lucide:file-text" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Emissão de Atestado Médico
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Configure os dias de afastamento e observações do documento
-                </Text>
-              </Box>
-            </HStack>
+                DOCUMENTO CLÍNICO • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Emissão de Atestado Médico
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Configure os dias de afastamento e observações do documento
+              </Text>
+            </Box>
             <IconButton
               type="button"
               onClick={onClose}
               variant="ghost"
-              size="sm"
-              rounded="lg"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
               color="fg.muted"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               aria-label="Fechar"
               title="Fechar"
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
           <Flex
             direction={{ base: 'column', md: 'row' }}
             flex={1}
+            minH={0}
             overflow="hidden"
             _print={{ overflow: 'visible' }}
           >
@@ -189,51 +209,45 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
             >
               <Flex direction="column" minH="full">
                 <VStack
-                  p={5}
-                  rounded="2xl"
+                  p={4}
+                  rounded="sm"
                   bg="bg.subtle"
                   borderWidth="1px"
                   borderColor="border.subtle"
-                  gap={4}
+                  gap={3.5}
                   align="stretch"
                 >
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor="border.subtle">
+                    <Text
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
                       color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
                     >
-                      <Icon icon="lucide:calendar-days" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Parâmetros do Atestado
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Defina o período e informações exibidas
-                      </Text>
-                    </Box>
-                  </HStack>
+                      01 / PARÂMETROS DO ATESTADO
+                    </Text>
+                    <Text fontSize="11px" color="fg.muted" mt={0.5}>
+                      Defina o período e informações exibidas
+                    </Text>
+                  </Box>
 
                   <Box>
                     <chakra.label {...labelStyles}>
-                      Dias de Afastamento <chakra.span color="rose.500">*</chakra.span>
+                      Dias de Afastamento <chakra.span color={{ base: 'brand.600', _dark: 'brand.400' }}>*</chakra.span>
                     </chakra.label>
                     <Box position="relative">
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         color="fg.muted"
                         pointerEvents="none"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:calendar-clock" width={16} height={16} />
+                        <Icon icon="lucide:calendar-clock" width={15} height={15} />
                       </Box>
                       <Input
                         type="number"
@@ -242,17 +256,18 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                         value={dias}
                         onChange={(e) => setDias(e.target.value)}
                         w="full"
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
+                        pl={9}
+                        pr={3}
+                        h="38px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize="13px"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.primary"
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        _focus={{ borderColor: 'brand.600', outline: 'none' }}
                       />
                     </Box>
                   </Box>
@@ -261,21 +276,21 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                     display="flex"
                     alignItems="center"
                     gap={3}
-                    p={3.5}
+                    p={3}
                     bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
-                    rounded="xl"
+                    rounded="sm"
                     cursor="pointer"
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
-                    transition="border-color 0.2s"
+                    _hover={{ borderColor: 'border.strong' }}
+                    transition="border-color 0.15s"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(incluirCid)} onCheckedChange={(details) => setIncluirCid(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                     <Flex direction="column">
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                      <Text fontSize="12px" fontWeight="600" color="fg.primary">
                         Incluir CID-10
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
+                      <Text fontFamily="mono" fontSize="11px" color="fg.muted">
                         {atendimento.cid?.codigo || 'Nenhum selecionado'}
                       </Text>
                     </Flex>
@@ -289,37 +304,39 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                       onChange={(e) => setObservacao(e.target.value)}
                       placeholder="Ex: Necessita repouso absoluto..."
                       w="full"
-                      px={3.5}
-                      py={2.5}
+                      px={3}
+                      py={2}
                       bg="bg.surface"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       color="fg.primary"
-                      rounded="xl"
-                      fontSize="sm"
+                      rounded="sm"
+                      fontSize="13px"
                       _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _focus={{ borderColor: 'brand.600', outline: 'none' }}
                       resize="none"
                     />
                   </Box>
                 </VStack>
 
-                <VStack mt="auto" pt={6} gap={2.5} align="stretch">
+                <VStack mt="auto" pt={5} gap={2} align="stretch">
                   <Button
                     type="button"
                     onClick={() => gerarPDF()}
                     w="full"
+                    h="36px"
                     colorPalette="brand"
-                    fontWeight="semibold"
-                    fontSize="xs"
-                    rounded="xl"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                    color="white"
+                    fontWeight="600"
+                    fontSize="12px"
+                    rounded="sm"
                     px={5}
-                    py={2.5}
-                    h="auto"
-                    boxShadow="xs"
-                    gap={2}
+                    cursor="pointer"
+                    gap={1.5}
                   >
-                    <Icon icon="lucide:printer" width={16} height={16} />
+                    <Icon icon="lucide:printer" width={15} height={15} />
                     Imprimir Atestado
                   </Button>
                   <Button
@@ -327,18 +344,20 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
                     onClick={handleDownloadPDF}
                     disabled={isDownloading}
                     w="full"
-                    variant="subtle"
-                    bg="bg.muted"
+                    h="36px"
+                    variant="outline"
+                    bg="bg.surface"
+                    borderColor="border.subtle"
                     color="fg.primary"
-                    fontWeight="semibold"
-                    fontSize="xs"
-                    rounded="xl"
+                    _hover={{ borderColor: 'border.strong', bg: 'bg.subtle' }}
+                    fontWeight="600"
+                    fontSize="12px"
+                    rounded="sm"
                     px={5}
-                    py={2.5}
-                    h="auto"
-                    gap={2}
+                    cursor="pointer"
+                    gap={1.5}
                   >
-                    <Icon icon="lucide:download" width={16} height={16} />
+                    <Icon icon="lucide:download" width={15} height={15} />
                     {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
                   </Button>
                 </VStack>
@@ -348,9 +367,10 @@ export function AtestadoModal({ isOpen, onClose, atendimento }: AtestadoModalPro
             {/* VISUALIZAÇÃO DO ATESTADO (Área de Impressão) */}
             <Box
               flex={1}
+              minH={0}
               p={{ base: 4, sm: 8 }}
               overflowY="auto"
-              bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+              bg="bg.subtle"
               _print={{ w: 'full', p: 0, bg: 'white', overflow: 'visible' }}
             >
               <Flex justify="center" align="start">

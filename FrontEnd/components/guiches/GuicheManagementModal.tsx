@@ -84,7 +84,7 @@ export function GuicheManagementModal({ isOpen, onClose }: GuicheManagementModal
       <Flex
         position="fixed"
         inset={0}
-        zIndex={50}
+        zIndex={80}
         align="center"
         justify="center"
         bg="blackAlpha.600"

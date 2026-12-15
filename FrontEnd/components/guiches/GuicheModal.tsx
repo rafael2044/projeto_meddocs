@@ -100,7 +100,7 @@ export function GuicheModal({ isOpen, onClose, onGuicheSaved, guicheParaEditar }
     <Flex
       position="fixed"
       inset={0}
-      zIndex={50}
+      zIndex={90}
       align="center"
       justify="center"
       bg="blackAlpha.600"

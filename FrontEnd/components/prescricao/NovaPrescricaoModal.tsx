@@ -92,7 +92,7 @@ interface AlertaBloqueioAlergia {
 const TIPO_BADGE_CONFIG: Record<string, { label: string; colorPalette: string; icon: string }> = {
   MEDICACAO: {
     label: 'Medicação',
-    colorPalette: 'blue',
+    colorPalette: 'brand',
     icon: 'healthicons:medicines',
   },
   DIETA: {
@@ -102,17 +102,17 @@ const TIPO_BADGE_CONFIG: Record<string, { label: string; colorPalette: string; i
   },
   SORO: {
     label: 'Solução',
-    colorPalette: 'sky',
+    colorPalette: 'brand',
     icon: 'mdi:iv-bag',
   },
   PROCEDIMENTO: {
     label: 'Procedimento',
-    colorPalette: 'indigo',
+    colorPalette: 'brand',
     icon: 'lucide:activity',
   },
   EXAME: {
     label: 'Exame',
-    colorPalette: 'violet',
+    colorPalette: 'amber',
     icon: 'lucide:flask-conical',
   },
   MONITORIZACAO: {
@@ -122,7 +122,7 @@ const TIPO_BADGE_CONFIG: Record<string, { label: string; colorPalette: string; i
   },
   INALACAO: {
     label: 'Inalação',
-    colorPalette: 'sky',
+    colorPalette: 'brand',
     icon: 'fa6-solid:mask-ventilator',
   },
   HEMOTERAPIA: {
@@ -286,9 +286,10 @@ export function NovaPrescricaoModal({
       return {
         label: 'Prescrição Extra (Complementar)',
         description: 'Esta prescrição será adicionada como um complemento à atual.',
-        color: { base: 'purple.700', _dark: 'purple.300' },
-        bg: { base: 'purple.50', _dark: 'rgba(88, 28, 135, 0.2)' },
-        borderColor: { base: 'purple.200', _dark: 'rgba(107, 33, 168, 0.5)' },
+        color: { base: 'brand.700', _dark: 'brand.300' },
+        bg: { base: 'brand.50', _dark: 'brand.950/35' },
+        borderColor: { base: 'brand.200', _dark: 'brand.800/60' },
+        accentColor: { base: 'brand.600', _dark: 'brand.400' },
         icon: <Icon icon="lucide:plus-circle" width={16} height={16} />,
         desabilitarNova: false,
       };
@@ -299,8 +300,9 @@ export function NovaPrescricaoModal({
         label: 'Sem Prescrição Ativa',
         description: 'Não há registros de prescrição para esta internação.',
         color: { base: 'amber.700', _dark: 'amber.300' },
-        bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.2)' },
-        borderColor: { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.5)' },
+        bg: { base: 'amber.50', _dark: 'amber.950/30' },
+        borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
+        accentColor: { base: 'amber.600', _dark: 'amber.400' },
         icon: <Icon icon="lucide:alert-circle" width={16} height={16} />,
       };
     }
@@ -310,8 +312,9 @@ export function NovaPrescricaoModal({
         label: 'Prescrição Válida',
         description: `Prescrição atual válida desde ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}.`,
         color: { base: 'emerald.700', _dark: 'emerald.300' },
-        bg: { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.2)' },
-        borderColor: { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.5)' },
+        bg: { base: 'emerald.50', _dark: 'emerald.950/30' },
+        borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
+        accentColor: { base: 'emerald.600', _dark: 'emerald.400' },
         icon: <Icon icon="lucide:check-circle-2" width={16} height={16} />,
         desabilitarNova: true,
       };
@@ -321,8 +324,9 @@ export function NovaPrescricaoModal({
       label: 'Prescrição Vencida',
       description: `A última prescrição foi realizada em ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}`,
       color: { base: 'rose.700', _dark: 'rose.300' },
-      bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-      borderColor: { base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.5)' },
+      bg: { base: 'rose.50', _dark: 'rose.950/30' },
+      borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
+      accentColor: { base: 'rose.600', _dark: 'rose.400' },
       icon: <Icon icon="lucide:clock" width={16} height={16} />,
     };
   };
@@ -1009,21 +1013,25 @@ export function NovaPrescricaoModal({
         zIndex={60}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={{ base: 2, sm: 4 }}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          color="fg.primary"
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="96vw"
           h="94vh"
           overflow="hidden"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
         >
           {/* CABEÇALHO DO MODAL */}
           <Flex
@@ -1031,88 +1039,93 @@ export function NovaPrescricaoModal({
             py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.surface"
             wrap="wrap"
             align="center"
             justify="space-between"
             gap={4}
             flexShrink={0}
           >
-            <HStack gap={3.5} minW={0}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
               >
-                <Icon icon="material-symbols-light:prescriptions" width={24} height={24} />
+                ASSISTÊNCIA CLÍNICA • PRESCRIÇÃO MÉDICA
+              </Text>
+              <Flex wrap="wrap" align="center" gap={2.5}>
+                <Heading
+                  as="h2"
+                  fontSize={{ base: 'xl', sm: '2xl' }}
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  lineHeight={1.15}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Nova Prescrição Médica
+                </Heading>
+                <Badge
+                  colorPalette={tipo === TipoPrescricao.EXTRA ? 'amber' : 'brand'}
+                  variant="subtle"
+                  px={2}
+                  py={0.5}
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                >
+                  {tipo === TipoPrescricao.EXTRA ? 'Prescrição Extra' : 'Prescrição Atual'}
+                </Badge>
               </Flex>
-              <Box minW={0}>
-                <Flex wrap="wrap" align="center" gap={2}>
-                  <Heading as="h2" fontSize={{ base: 'md', sm: 'lg' }} fontWeight="bold" color="fg.primary" lineHeight="tight">
-                    Nova Prescrição Médica
-                  </Heading>
-                  <Badge
-                    colorPalette={tipo === TipoPrescricao.EXTRA ? 'purple' : 'blue'}
-                    variant="subtle"
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                  >
-                    {tipo === TipoPrescricao.EXTRA ? 'Prescrição Extra' : 'Prescrição Atual'}
-                  </Badge>
-                </Flex>
 
-                <Flex wrap="wrap" align="center" columnGap={4} rowGap={1} mt={1} fontSize="xs" color="fg.muted">
-                  <Text>
-                    Paciente:{' '}
-                    <Box as="strong" fontWeight="semibold" color="fg.primary">
-                      {internacao.paciente?.nome}
-                    </Box>
-                  </Text>
-                  <Text>
-                    Ficha:{' '}
-                    <Box as="strong" fontWeight="semibold" color="fg.primary" fontVariantNumeric="tabular-nums">
-                      #{internacao.num_ficha || internacao.id}
-                    </Box>
-                  </Text>
-                  <Text>
-                    Leito:{' '}
-                    <Box as="strong" fontWeight="semibold" color="fg.primary">
-                      {internacao.leito?.numero || 'N/I'}
-                      {internacao.setor?.nome ? ` • ${internacao.setor.nome}` : ''}
-                    </Box>
-                  </Text>
-                </Flex>
-              </Box>
-            </HStack>
+              <Flex wrap="wrap" align="center" columnGap={4} rowGap={1} mt={1} fontSize="xs" color="fg.muted">
+                <Text>
+                  Paciente:{' '}
+                  <Box as="strong" fontWeight="semibold" color="fg.primary">
+                    {internacao.paciente?.nome}
+                  </Box>
+                </Text>
+                <Text>
+                  Ficha:{' '}
+                  <Box as="strong" fontFamily="mono" fontWeight="700" color="fg.primary" fontVariantNumeric="tabular-nums">
+                    #{internacao.num_ficha || internacao.id}
+                  </Box>
+                </Text>
+                <Text>
+                  Leito:{' '}
+                  <Box as="strong" fontFamily="mono" fontWeight="700" color="fg.primary" fontVariantNumeric="tabular-nums">
+                    {internacao.leito?.numero || 'N/I'}
+                    {internacao.setor?.nome ? ` • ${internacao.setor.nome}` : ''}
+                  </Box>
+                </Text>
+              </Flex>
+            </Box>
 
             <Flex wrap="wrap" align="center" gap={2} ml="auto">
               <Button
                 type="button"
-                size="sm"
+                h="36px"
                 variant="outline"
                 onClick={() => setShowModeloSelect(true)}
                 disabled={status.desabilitarNova}
                 px={3.5}
-                py={2}
-                bg={{ base: 'white', _dark: 'slate.800' }}
-                _hover={{ bg: { base: 'slate.100', _dark: 'slate.700' } }}
+                bg="bg.surface"
+                _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                 color="fg.secondary"
                 fontSize="xs"
                 fontWeight="semibold"
-                rounded="xl"
+                rounded="sm"
                 borderColor="border.subtle"
-                shadow="2xs"
               >
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                  <Icon icon="lucide:book-open" width={16} height={16} />
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                  <Icon icon="lucide:book-open" width={15} height={15} />
                 </Box>
                 Carregar Modelo
               </Button>
@@ -1120,22 +1133,21 @@ export function NovaPrescricaoModal({
               {tipo === TipoPrescricao.EXTRA && (
                 <Button
                   type="button"
-                  size="sm"
+                  h="36px"
                   variant="outline"
                   onClick={handleCopiarUltima}
                   disabled={loadingCopia}
                   px={3.5}
-                  py={2}
-                  bg={{ base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.25)' }}
-                  _hover={{ bg: { base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.4)' } }}
-                  color={{ base: 'amber.800', _dark: 'amber.300' }}
+                  bg={{ base: 'amber.50', _dark: 'amber.950/30' }}
+                  _hover={{ bg: { base: 'amber.100', _dark: 'amber.950/50' } }}
+                  color={{ base: 'amber.700', _dark: 'amber.300' }}
                   fontSize="xs"
                   fontWeight="semibold"
-                  rounded="xl"
-                  borderColor={{ base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }}
+                  rounded="sm"
+                  borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
                 >
                   {loadingCopia ? (
-                    <Spinner size="xs" color="amber.600" />
+                    <Spinner size="xs" color={{ base: 'amber.600', _dark: 'amber.400' }} />
                   ) : (
                     <Icon icon="lucide:copy" width={14} height={14} />
                   )}
@@ -1148,11 +1160,14 @@ export function NovaPrescricaoModal({
                 variant="ghost"
                 onClick={onClose}
                 aria-label="Fechar modal"
+                h="30px"
+                w="30px"
+                minW="30px"
                 color="fg.muted"
-                _hover={{ color: 'fg.primary', bg: { base: 'slate.200', _dark: 'slate.800' } }}
-                rounded="xl"
+                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+                rounded="sm"
               >
-                <Icon icon="lucide:x" width={20} height={20} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </Flex>
           </Flex>
@@ -1163,6 +1178,8 @@ export function NovaPrescricaoModal({
             py={2}
             borderBottomWidth="1px"
             borderColor={status.borderColor}
+            borderLeftWidth="3px"
+            borderLeftColor={status.accentColor}
             bg={status.bg}
             color={status.color}
             align="center"
@@ -1171,9 +1188,13 @@ export function NovaPrescricaoModal({
           >
             <Box flexShrink={0}>{status.icon}</Box>
             <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} gap={{ base: 0.5, sm: 2.5 }} fontSize="xs">
-              <Text fontWeight="bold">{status.label}</Text>
+              <Text fontFamily="mono" fontSize="11px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">
+                {status.label}
+              </Text>
               <Box display={{ base: 'none', sm: 'block' }} w={1} h={1} rounded="full" bg="currentColor" opacity={0.4} />
-              <Text fontWeight="medium" opacity={0.9}>{status.description}</Text>
+              <Text fontWeight="medium" opacity={0.95} fontVariantNumeric="tabular-nums">
+                {status.description}
+              </Text>
             </Flex>
           </Flex>
 
@@ -1183,17 +1204,19 @@ export function NovaPrescricaoModal({
               px={6}
               py={2}
               borderBottomWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'red.800' }}
-              bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.28)' }}
-              color={{ base: 'red.800', _dark: 'red.200' }}
+              borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
               align="center"
               gap={2.5}
               flexShrink={0}
               flexWrap="wrap"
             >
               <HStack gap={1.5} flexShrink={0}>
-                <Icon icon="lucide:shield-alert" width={16} height={16} />
-                <Text fontSize="xs" fontWeight="bold">
+                <Icon icon="lucide:shield-alert" width={15} height={15} />
+                <Text fontFamily="mono" fontSize="11px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">
                   Paciente Alérgico:
                 </Text>
               </HStack>
@@ -1201,12 +1224,14 @@ export function NovaPrescricaoModal({
                 {alergiasPaciente.map((a) => (
                   <Badge
                     key={a.id}
-                    colorPalette="red"
+                    colorPalette="rose"
                     variant="solid"
-                    fontSize="11px"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
                     px={2}
                     py={0.5}
-                    rounded="md"
+                    rounded="sm"
                     title={a.reacao ? `Reação: ${a.reacao}` : undefined}
                   >
                     {a.principio_ativo_nome || a.descricao} ({a.gravidade})
@@ -1218,54 +1243,63 @@ export function NovaPrescricaoModal({
 
           {/* BARRA DE CATEGORIAS (ABAS COM CONTADORES) */}
           <Box
-            bg="bg.surface"
+            bg="bg.subtle"
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            px={4}
-            py={2.5}
+            px={6}
             overflowX="auto"
             flexShrink={0}
           >
-            <HStack gap={1.5} minW="max-content">
-              {tabs.map((tab) => {
+            <HStack gap={1} minW="max-content">
+              {tabs.map((tab, idx) => {
                 const isAtiva = activeTab === tab.id;
                 const qtdCategoria = contagemPorTipo[tab.id] || 0;
+                const numeroAba = String(idx + 1).padStart(2, '0');
 
                 return (
-                  <Button
+                  <chakra.button
                     key={tab.id}
                     type="button"
-                    size="sm"
                     onClick={() => setActiveTab(tab.id)}
-                    px={3.5}
-                    py={2}
-                    rounded="xl"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={isAtiva ? 'blue.600' : { base: 'slate.100', _dark: 'rgba(30, 41, 59, 0.7)' }}
-                    color={isAtiva ? 'white' : 'fg.secondary'}
-                    _hover={{
-                      bg: isAtiva ? 'blue.700' : { base: 'slate.200', _dark: 'slate.800' },
-                    }}
-                    shadow={isAtiva ? 'xs' : 'none'}
+                    display="flex"
+                    alignItems="center"
+                    gap={1.5}
+                    px={3}
+                    py={2.5}
+                    borderBottomWidth="2px"
+                    borderBottomColor={isAtiva ? { base: 'brand.600', _dark: 'brand.400' } : 'transparent'}
+                    color={isAtiva ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
+                    _hover={{ color: isAtiva ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary' }}
+                    fontFamily="mono"
+                    fontSize="11px"
+                    fontWeight="700"
+                    letterSpacing="0.06em"
+                    textTransform="uppercase"
+                    cursor="pointer"
+                    transition="all 0.15s"
+                    bg="transparent"
                   >
-                    <Icon icon={tab.icon} width={16} height={16} />
+                    <Icon icon={tab.icon} width={14} height={14} />
+                    <Text as="span" opacity={0.6} fontVariantNumeric="tabular-nums">
+                      {numeroAba} /
+                    </Text>
                     <Text as="span">{tab.label}</Text>
                     {qtdCategoria > 0 && (
                       <Badge
                         px={1.5}
                         py={0.5}
-                        rounded="full"
-                        fontSize="11px"
-                        fontWeight="bold"
+                        rounded="sm"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontVariantNumeric="tabular-nums"
-                        bg={isAtiva ? 'rgba(255, 255, 255, 0.25)' : { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                        color={isAtiva ? 'white' : { base: 'blue.700', _dark: 'blue.300' }}
+                        colorPalette="brand"
+                        variant={isAtiva ? 'solid' : 'subtle'}
                       >
                         {qtdCategoria}
                       </Badge>
                     )}
-                  </Button>
+                  </chakra.button>
                 );
               })}
             </HStack>
@@ -1277,7 +1311,7 @@ export function NovaPrescricaoModal({
             direction={{ base: 'column', lg: 'row' }}
             minH={0}
             overflow="hidden"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.4)' }}
+            bg="bg.subtle"
           >
             {/* PAINEL ESQUERDO: CATÁLOGO DE ITENS */}
             <Flex
@@ -1289,13 +1323,21 @@ export function NovaPrescricaoModal({
               bg="bg.surface"
               flexShrink={0}
               maxH={{ base: '38vh', lg: 'none' }}
+              minH={0}
             >
-              <Stack p={3.5} borderBottomWidth="1px" borderColor="border.subtle" gap={2}>
-                <Flex align="center" justify="space-between" fontSize="xs">
-                  <Text fontWeight="semibold" color="fg.secondary">
+              <Stack p={3.5} borderBottomWidth="1px" borderColor="border.subtle" gap={2} bg="bg.subtle">
+                <Flex align="center" justify="space-between">
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
                     Catálogo de {abaAtualLabel}
                   </Text>
-                  <Text fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+                  <Text fontSize="10px" fontFamily="mono" color="fg.muted" fontVariantNumeric="tabular-nums">
                     {totalRegistros} {totalRegistros === 1 ? 'disponível' : 'disponíveis'}
                   </Text>
                 </Flex>
@@ -1303,28 +1345,29 @@ export function NovaPrescricaoModal({
                 <Box position="relative">
                   <Flex
                     position="absolute"
-                    left={3.5}
+                    left={3}
                     top="50%"
                     transform="translateY(-50%)"
                     pointerEvents="none"
                     color="fg.muted"
                     zIndex={1}
                   >
-                    <Icon icon="lucide:search" width={16} height={16} />
+                    <Icon icon="lucide:search" width={15} height={15} />
                   </Flex>
                   <Input
                     type="text"
                     value={buscaFonte}
                     onChange={(e) => setBuscaFonte(e.target.value)}
                     placeholder={`Buscar em ${abaAtualLabel.toLowerCase()}...`}
-                    pl={10}
+                    h="38px"
+                    pl={9}
                     pr={9}
-                    py={2}
                     fontSize="sm"
-                    rounded="xl"
+                    rounded="sm"
                     borderColor="border.subtle"
-                    bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+                    bg="bg.surface"
                     color="fg.primary"
+                    _focus={{ borderColor: 'border.strong' }}
                   />
                   {buscaFonte && (
                     <IconButton
@@ -1334,11 +1377,11 @@ export function NovaPrescricaoModal({
                       onClick={() => setBuscaFonte('')}
                       aria-label="Limpar busca"
                       position="absolute"
-                      right={2}
+                      right={1.5}
                       top="50%"
                       transform="translateY(-50%)"
                       color="fg.muted"
-                      rounded="lg"
+                      rounded="sm"
                     >
                       <Icon icon="lucide:x" width={14} height={14} />
                     </IconButton>
@@ -1346,16 +1389,16 @@ export function NovaPrescricaoModal({
                 </Box>
               </Stack>
 
-              <Box flex="1" overflowY="auto" p={2.5}>
+              <Box flex={1} minH={0} overflowY="auto" p={2.5}>
                 {loadingFonte ? (
                   <VStack justify="center" h={44} gap={2} color="fg.muted">
-                    <Spinner size="md" color="blue.600" />
-                    <Text fontSize="xs" fontWeight="medium">Buscando itens...</Text>
+                    <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                    <Text fontSize="xs" fontFamily="mono">Buscando itens...</Text>
                   </VStack>
                 ) : itensFonte.length === 0 ? (
                   <VStack justify="center" h={44} color="fg.muted" textAlign="center" p={4} gap={1}>
                     <Box opacity={0.4} mb={1}>
-                      <Icon icon="lucide:search-x" width={32} height={32} />
+                      <Icon icon="lucide:search-x" width={28} height={28} />
                     </Box>
                     <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
                       Nenhum item encontrado
@@ -1381,8 +1424,9 @@ export function NovaPrescricaoModal({
                           textAlign="left"
                           px={3}
                           py={2.5}
-                          rounded="xl"
+                          rounded="sm"
                           borderWidth="1px"
+                          borderLeftWidth={bloqueadoPorAlergia || (jaAdicionado && !status.desabilitarNova) ? '3px' : '1px'}
                           display="flex"
                           alignItems="center"
                           justifyContent="space-between"
@@ -1392,27 +1436,34 @@ export function NovaPrescricaoModal({
                           cursor={status.desabilitarNova ? 'not-allowed' : 'pointer'}
                           bg={
                             bloqueadoPorAlergia
-                              ? { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.22)' }
+                              ? { base: 'rose.50', _dark: 'rose.950/30' }
                               : jaAdicionado && !status.desabilitarNova
-                              ? { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(23, 37, 84, 0.2)' }
+                              ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                               : 'transparent'
                           }
                           borderColor={
                             bloqueadoPorAlergia
-                              ? { base: 'red.300', _dark: 'red.800' }
+                              ? { base: 'rose.200', _dark: 'rose.800/60' }
                               : jaAdicionado && !status.desabilitarNova
-                              ? { base: 'blue.200', _dark: 'rgba(30, 58, 138, 0.5)' }
+                              ? { base: 'brand.200', _dark: 'brand.800/60' }
+                              : 'transparent'
+                          }
+                          borderLeftColor={
+                            bloqueadoPorAlergia
+                              ? { base: 'rose.600', _dark: 'rose.400' }
+                              : jaAdicionado && !status.desabilitarNova
+                              ? { base: 'brand.600', _dark: 'brand.400' }
                               : 'transparent'
                           }
                           _hover={
                             status.desabilitarNova
                               ? undefined
                               : bloqueadoPorAlergia
-                              ? { bg: { base: 'red.100', _dark: 'rgba(127, 29, 29, 0.35)' } }
+                              ? { bg: { base: 'rose.100', _dark: 'rose.950/50' } }
                               : jaAdicionado
-                              ? { bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' } }
+                              ? { bg: { base: 'brand.50', _dark: 'brand.950/50' } }
                               : {
-                                  bg: { base: 'slate.100', _dark: 'rgba(30, 41, 59, 0.6)' },
+                                  bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
                                   borderColor: 'border.subtle',
                                 }
                           }
@@ -1421,7 +1472,7 @@ export function NovaPrescricaoModal({
                             <Text
                               fontSize="xs"
                               fontWeight="semibold"
-                              color={bloqueadoPorAlergia ? { base: 'red.800', _dark: 'red.200' } : 'fg.primary'}
+                              color={bloqueadoPorAlergia ? { base: 'rose.700', _dark: 'rose.300' } : 'fg.primary'}
                               truncate
                             >
                               {item.nome}
@@ -1429,7 +1480,16 @@ export function NovaPrescricaoModal({
                             {(bloqueadoPorAlergia || item.is_antimicrobiano || item.is_psicotropico || jaAdicionado) && (
                               <Flex wrap="wrap" align="center" gap={1} mt={1}>
                                 {bloqueadoPorAlergia && (
-                                  <Badge colorPalette="red" variant="solid" fontSize="10px" px={1.5} py={0.5} rounded="sm">
+                                  <Badge
+                                    colorPalette="rose"
+                                    variant="solid"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    px={1.5}
+                                    py={0.5}
+                                    rounded="sm"
+                                  >
                                     <HStack gap={1}>
                                       <Icon icon="lucide:shield-alert" width={10} height={10} />
                                       <Text as="span">
@@ -1439,7 +1499,16 @@ export function NovaPrescricaoModal({
                                   </Badge>
                                 )}
                                 {jaAdicionado && (
-                                  <Badge colorPalette="blue" variant="subtle" fontSize="10px" px={1.5} py={0.5} rounded="sm">
+                                  <Badge
+                                    colorPalette="brand"
+                                    variant="subtle"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    px={1.5}
+                                    py={0.5}
+                                    rounded="sm"
+                                  >
                                     <HStack gap={1}>
                                       <Icon icon="lucide:check" width={10} height={10} />
                                       <Text as="span">Na prescrição</Text>
@@ -1447,12 +1516,30 @@ export function NovaPrescricaoModal({
                                   </Badge>
                                 )}
                                 {item.is_antimicrobiano && (
-                                  <Badge colorPalette="amber" variant="subtle" fontSize="10px" px={1.5} py={0.5} rounded="sm">
+                                  <Badge
+                                    colorPalette="amber"
+                                    variant="subtle"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    px={1.5}
+                                    py={0.5}
+                                    rounded="sm"
+                                  >
                                     Antimicrobiano
                                   </Badge>
                                 )}
                                 {item.is_psicotropico && (
-                                  <Badge colorPalette="violet" variant="subtle" fontSize="10px" px={1.5} py={0.5} rounded="sm">
+                                  <Badge
+                                    colorPalette="rose"
+                                    variant="subtle"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    px={1.5}
+                                    py={0.5}
+                                    rounded="sm"
+                                  >
                                     Psicotrópico
                                   </Badge>
                                 )}
@@ -1464,18 +1551,24 @@ export function NovaPrescricaoModal({
                             <Flex
                               w={7}
                               h={7}
-                              rounded="lg"
+                              rounded="sm"
+                              borderWidth="1px"
+                              borderColor={
+                                bloqueadoPorAlergia
+                                  ? { base: 'rose.200', _dark: 'rose.800/60' }
+                                  : 'border.subtle'
+                              }
                               bg={
                                 bloqueadoPorAlergia
-                                  ? { base: 'red.100', _dark: 'rgba(127, 29, 29, 0.5)' }
-                                  : { base: 'slate.100', _dark: 'slate.800' }
+                                  ? { base: 'rose.100', _dark: 'rose.950/50' }
+                                  : 'bg.subtle'
                               }
-                              color={bloqueadoPorAlergia ? { base: 'red.600', _dark: 'red.300' } : 'fg.muted'}
+                              color={bloqueadoPorAlergia ? { base: 'rose.600', _dark: 'rose.400' } : 'fg.muted'}
                               align="center"
                               justify="center"
                               flexShrink={0}
                             >
-                              <Icon icon={bloqueadoPorAlergia ? 'lucide:ban' : 'lucide:plus'} width={16} height={16} />
+                              <Icon icon={bloqueadoPorAlergia ? 'lucide:ban' : 'lucide:plus'} width={15} height={15} />
                             </Flex>
                           )}
                         </chakra.button>
@@ -1490,7 +1583,7 @@ export function NovaPrescricaoModal({
                 py={2.5}
                 borderTopWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.4)' }}
+                bg="bg.subtle"
                 flexShrink={0}
               >
                 <Pagination
@@ -1504,14 +1597,13 @@ export function NovaPrescricaoModal({
 
             {/* PAINEL DIREITO: TABELA DE ITENS PRESCRITOS + OBSERVAÇÕES GERAIS */}
             <Flex flex="1" direction="column" minW={0} minH={0} overflow="hidden">
-              <Box flex="1" overflow="auto" p={{ base: 4, sm: 5 }}>
+              <Box flex={1} minH={0} overflow="auto" p={{ base: 4, sm: 5 }}>
                 <Flex
                   direction="column"
                   bg="bg.surface"
-                  rounded="2xl"
+                  rounded="sm"
                   borderWidth="1px"
                   borderColor="border.subtle"
-                  shadow="xs"
                   overflow="hidden"
                 >
                   {/* Barra de título da tabela de itens prescritos */}
@@ -1524,24 +1616,32 @@ export function NovaPrescricaoModal({
                     align="center"
                     justify="space-between"
                     gap={2}
-                    bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.4)' }}
+                    bg="bg.subtle"
                   >
                     <HStack gap={2.5}>
-                      <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
+                      <Heading
+                        as="h3"
+                        fontSize="md"
+                        fontWeight="700"
+                        letterSpacing="-0.02em"
+                        color="fg.primary"
+                        style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                      >
                         Itens da Prescrição
                       </Heading>
                       <Badge
-                        colorPalette="blue"
+                        colorPalette="brand"
                         variant="subtle"
-                        px={2.5}
+                        px={2}
                         py={0.5}
-                        rounded="full"
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        rounded="sm"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontVariantNumeric="tabular-nums"
                       >
                         <HStack gap={1.5}>
-                          <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                          <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                           <Text as="span">
                             {itensPrescricao.length} {itensPrescricao.length === 1 ? 'item' : 'itens'}
                           </Text>
@@ -1549,8 +1649,8 @@ export function NovaPrescricaoModal({
                       </Badge>
                     </HStack>
                     {itensPrescricao.length > 0 && !status.desabilitarNova && (
-                      <HStack gap={1} fontSize="xs" color="fg.muted">
-                        <Icon icon="lucide:mouse-pointer-click" width={14} height={14} />
+                      <HStack gap={1.5} fontSize="11px" fontFamily="mono" color="fg.muted">
+                        <Icon icon="lucide:mouse-pointer-click" width={13} height={13} />
                         <Text>Clique em um item para editar sua posologia</Text>
                       </HStack>
                     )}
@@ -1559,26 +1659,97 @@ export function NovaPrescricaoModal({
                   <Box overflowX="auto">
                     <Table.Root size="sm" w="full" minW="720px">
                       <Table.Header>
-                        <Table.Row bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.9)' }} borderBottomWidth="1px" borderColor="border.subtle">
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={12} textAlign="center">
+                        <Table.Row bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                            w={12}
+                            textAlign="center"
+                          >
                             #
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                          >
                             Item Prescrito
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={36}>
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                            w={36}
+                          >
                             Dosagem
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={40}>
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                            w={40}
+                          >
                             Frequência / Via
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted" w={24} textAlign="center">
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                            w={24}
+                            textAlign="center"
+                          >
                             Qtde
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                          >
                             Observações
                           </Table.ColumnHeader>
-                          <Table.ColumnHeader px={4} py={3} textAlign="center" fontSize="xs" fontWeight="semibold" color="fg.muted" w={24}>
+                          <Table.ColumnHeader
+                            px={4}
+                            py={2.5}
+                            textAlign="center"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            color="fg.muted"
+                            w={24}
+                          >
                             Ações
                           </Table.ColumnHeader>
                         </Table.Row>
@@ -1587,18 +1758,20 @@ export function NovaPrescricaoModal({
                         {itensPrescricao.length === 0 ? (
                           <Table.Row>
                             <Table.Cell colSpan={7} px={5} py={16} textAlign="center">
-                              <VStack justify="center" maxW="xs" mx="auto" gap={1}>
+                              <VStack justify="center" maxW="xs" mx="auto" gap={1.5}>
                                 <Flex
-                                  w={12}
-                                  h={12}
-                                  rounded="2xl"
-                                  bg={{ base: 'slate.100', _dark: 'slate.800' }}
+                                  w={11}
+                                  h={11}
+                                  rounded="sm"
+                                  bg="bg.subtle"
+                                  borderWidth="1px"
+                                  borderColor="border.subtle"
                                   color="fg.muted"
                                   align="center"
                                   justify="center"
-                                  mb={2}
+                                  mb={1.5}
                                 >
-                                  <Icon icon="lucide:clipboard-plus" width={24} height={24} />
+                                  <Icon icon="lucide:clipboard-plus" width={22} height={22} />
                                 </Flex>
                                 <Text fontSize="sm" fontWeight="bold" color="fg.secondary">
                                   A prescrição ainda está vazia
@@ -1629,10 +1802,21 @@ export function NovaPrescricaoModal({
                                 <Table.Row
                                   onClick={() => handleEditarItem(index)}
                                   cursor={status.desabilitarNova || item.tratamento_id ? 'default' : 'pointer'}
-                                  _hover={{ bg: { base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                                  borderBottomWidth="1px"
+                                  borderColor="border.subtle"
+                                  _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                                   transition="background 0.15s"
                                 >
-                                  <Table.Cell px={4} py={3} textAlign="center" fontSize="xs" fontWeight="semibold" color="fg.muted" fontVariantNumeric="tabular-nums">
+                                  <Table.Cell
+                                    px={4}
+                                    py={3}
+                                    textAlign="center"
+                                    fontSize="11px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color="fg.muted"
+                                    fontVariantNumeric="tabular-nums"
+                                  >
                                     {index + 1}
                                   </Table.Cell>
 
@@ -1643,12 +1827,13 @@ export function NovaPrescricaoModal({
                                         variant="subtle"
                                         px={2}
                                         py={0.5}
-                                        rounded="md"
-                                        fontSize="11px"
-                                        fontWeight="semibold"
+                                        rounded="sm"
+                                        fontSize="10px"
+                                        fontFamily="mono"
+                                        fontWeight="700"
                                       >
                                         <HStack gap={1}>
-                                          <Icon icon={tipoConfig.icon} width={12} height={12} />
+                                          <Icon icon={tipoConfig.icon} width={11} height={11} />
                                           <Text as="span">{tipoConfig.label}</Text>
                                         </HStack>
                                       </Badge>
@@ -1656,12 +1841,30 @@ export function NovaPrescricaoModal({
                                         {item.item_nome || item.medicamento_nome}
                                       </Text>
                                       {isAntimicrobiano && (
-                                        <Badge colorPalette="amber" variant="subtle" px={2} py={0.5} rounded="md" fontSize="11px" fontWeight="semibold">
+                                        <Badge
+                                          colorPalette="amber"
+                                          variant="subtle"
+                                          px={2}
+                                          py={0.5}
+                                          rounded="sm"
+                                          fontSize="10px"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                        >
                                           Antimicrobiano
                                         </Badge>
                                       )}
                                       {isPsicotropico && (
-                                        <Badge colorPalette="violet" variant="subtle" px={2} py={0.5} rounded="md" fontSize="11px" fontWeight="semibold">
+                                        <Badge
+                                          colorPalette="rose"
+                                          variant="subtle"
+                                          px={2}
+                                          py={0.5}
+                                          rounded="sm"
+                                          fontSize="10px"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                        >
                                           Psicotrópico
                                         </Badge>
                                       )}
@@ -1675,7 +1878,13 @@ export function NovaPrescricaoModal({
                                         gap={2}
                                         onClick={(event) => event.stopPropagation()}
                                       >
-                                        <Text fontSize="xs" fontWeight="semibold" color={{ base: 'blue.700', _dark: 'blue.300' }}>
+                                        <Text
+                                          fontSize="11px"
+                                          fontFamily="mono"
+                                          fontWeight="600"
+                                          fontVariantNumeric="tabular-nums"
+                                          color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                        >
                                           Continuação · D{item.continuacao.dia} de{' '}
                                           {item.continuacao.duracao} · {item.continuacao.profissional}
                                         </Text>
@@ -1688,19 +1897,24 @@ export function NovaPrescricaoModal({
                                             onClick={() => toggleCarta(item.tratamento_id)}
                                             px={2.5}
                                             py={0.5}
-                                            rounded="md"
-                                            fontSize="xs"
-                                            fontWeight="semibold"
-                                            bg={cartaAberta ? { base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.5)' } : { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.25)' }}
-                                            color={cartaAberta ? { base: 'amber.900', _dark: 'amber.200' } : { base: 'amber.800', _dark: 'amber.300' }}
-                                            borderColor={cartaAberta ? { base: 'amber.300', _dark: 'amber.700' } : { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }}
+                                            rounded="sm"
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            bg={
+                                              cartaAberta
+                                                ? { base: 'amber.100', _dark: 'amber.950/50' }
+                                                : { base: 'amber.50', _dark: 'amber.950/30' }
+                                            }
+                                            color={{ base: 'amber.700', _dark: 'amber.300' }}
+                                            borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
                                           >
-                                            <Icon icon="lucide:file-check-2" width={14} height={14} />
+                                            <Icon icon="lucide:file-check-2" width={13} height={13} />
                                             Carta e liberações
                                             <Icon
                                               icon={cartaAberta ? 'lucide:chevron-up' : 'lucide:chevron-down'}
-                                              width={14}
-                                              height={14}
+                                              width={13}
+                                              height={13}
                                             />
                                           </Button>
                                         )}
@@ -1708,7 +1922,15 @@ export function NovaPrescricaoModal({
                                     )}
                                   </Table.Cell>
 
-                                  <Table.Cell px={4} py={3} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                                  <Table.Cell
+                                    px={4}
+                                    py={3}
+                                    fontSize="xs"
+                                    fontFamily="mono"
+                                    fontWeight="600"
+                                    fontVariantNumeric="tabular-nums"
+                                    color="fg.secondary"
+                                  >
                                     {dose || <Box as="span" color="fg.muted">—</Box>}
                                   </Table.Cell>
 
@@ -1718,7 +1940,16 @@ export function NovaPrescricaoModal({
                                     )}
                                   </Table.Cell>
 
-                                  <Table.Cell px={4} py={3} textAlign="center" fontSize="xs" fontWeight="semibold" color="fg.secondary" fontVariantNumeric="tabular-nums">
+                                  <Table.Cell
+                                    px={4}
+                                    py={3}
+                                    textAlign="center"
+                                    fontSize="xs"
+                                    fontFamily="mono"
+                                    fontWeight="600"
+                                    color="fg.secondary"
+                                    fontVariantNumeric="tabular-nums"
+                                  >
                                     {detalhes.quantidade || detalhes.quantidade_exame || '—'}
                                   </Table.Cell>
 
@@ -1736,21 +1967,28 @@ export function NovaPrescricaoModal({
                                       {!item.tratamento_id && !status.desabilitarNova && (
                                         <IconButton
                                           type="button"
-                                          size="xs"
+                                          h="30px"
+                                          w="30px"
+                                          minW="30px"
                                           variant="ghost"
                                           onClick={() => handleEditarItem(index)}
                                           title="Editar item"
                                           aria-label="Editar item"
                                           color="fg.muted"
-                                          _hover={{ color: 'blue.600', bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' } }}
-                                          rounded="lg"
+                                          _hover={{
+                                            color: { base: 'brand.600', _dark: 'brand.400' },
+                                            bg: { base: 'brand.50', _dark: 'brand.950/35' },
+                                          }}
+                                          rounded="sm"
                                         >
-                                          <Icon icon="lucide:pencil" width={16} height={16} />
+                                          <Icon icon="lucide:pencil" width={15} height={15} />
                                         </IconButton>
                                       )}
                                       <IconButton
                                         type="button"
-                                        size="xs"
+                                        h="30px"
+                                        w="30px"
+                                        minW="30px"
                                         variant="ghost"
                                         onClick={() => handleRemoverItem(index)}
                                         disabled={status.desabilitarNova || !!item.tratamento_id}
@@ -1761,17 +1999,20 @@ export function NovaPrescricaoModal({
                                         }
                                         aria-label="Remover item"
                                         color="fg.muted"
-                                        _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' } }}
-                                        rounded="lg"
+                                        _hover={{
+                                          color: { base: 'rose.600', _dark: 'rose.400' },
+                                          bg: { base: 'rose.50', _dark: 'rose.950/35' },
+                                        }}
+                                        rounded="sm"
                                       >
-                                        <Icon icon="lucide:trash-2" width={16} height={16} />
+                                        <Icon icon="lucide:trash-2" width={15} height={15} />
                                       </IconButton>
                                     </HStack>
                                   </Table.Cell>
                                 </Table.Row>
 
                                 {item.tratamento_id && cartaAberta && (
-                                  <Table.Row bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}>
+                                  <Table.Row bg="bg.subtle">
                                     <Table.Cell colSpan={7} px={5} pb={4} pt={1}>
                                       <PainelDetalheTratamento
                                         id={item.tratamento_id}
@@ -1799,16 +2040,26 @@ export function NovaPrescricaoModal({
 
               {/* RODAPÉ: OBSERVAÇÕES GERAIS E AÇÕES FINAIS */}
               <Box
-                px={5}
+                px={6}
                 py={4}
-                bg="bg.surface"
+                bg="bg.subtle"
                 borderTopWidth="1px"
                 borderColor="border.subtle"
                 flexShrink={0}
               >
                 <Flex direction={{ base: 'column', lg: 'row' }} align={{ lg: 'flex-end' }} gap={4}>
                   <Box flex="1">
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                    <Text
+                      as="label"
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                      mb={1.5}
+                    >
                       Observações Gerais / Condutas Complementares
                     </Text>
                     <Textarea
@@ -1816,80 +2067,81 @@ export function NovaPrescricaoModal({
                       value={orientacoesGerais}
                       onChange={(e) => setOrientacoesGerais(e.target.value)}
                       disabled={status.desabilitarNova}
-                      px={3.5}
-                      py={2.5}
+                      px={3}
+                      py={2}
                       fontSize="sm"
-                      rounded="xl"
+                      rounded="sm"
                       borderColor="border.subtle"
-                      bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+                      bg="bg.surface"
                       color="fg.primary"
+                      _focus={{ borderColor: 'border.strong' }}
                       resize="none"
                       placeholder="Digite orientações adicionais para a equipe de enfermagem e multiprofissional..."
                     />
                   </Box>
 
-                  <Flex wrap="wrap" align="center" justify="flex-end" gap={2.5} flexShrink={0}>
+                  <Flex wrap="wrap" align="center" justify="flex-end" gap={2} flexShrink={0}>
                     <Button
                       type="button"
-                      size="sm"
-                      variant="subtle"
+                      h="36px"
+                      variant="outline"
                       onClick={handleLimpar}
                       disabled={status.desabilitarNova || itensPrescricao.length === 0}
                       px={4}
-                      py={2.5}
-                      bg={{ base: 'slate.100', _dark: 'slate.800' }}
+                      bg="bg.surface"
+                      borderColor="border.subtle"
                       color="fg.secondary"
-                      _hover={{ bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' }, color: { base: 'rose.600', _dark: 'rose.400' } }}
-                      rounded="xl"
+                      _hover={{
+                        bg: { base: 'rose.50', _dark: 'rose.950/30' },
+                        borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
+                        color: { base: 'rose.600', _dark: 'rose.400' },
+                      }}
+                      rounded="sm"
                       fontSize="xs"
                       fontWeight="semibold"
                     >
-                      <Icon icon="lucide:eraser" width={16} height={16} />
+                      <Icon icon="lucide:eraser" width={15} height={15} />
                       Limpar
                     </Button>
 
                     <Button
                       type="button"
-                      size="sm"
+                      h="36px"
                       variant="outline"
                       onClick={() => setShowCriarModelo(true)}
                       disabled={itensPrescricao.length === 0 || status.desabilitarNova}
                       px={4}
-                      py={2.5}
-                      bg={{ base: 'white', _dark: 'slate.800' }}
-                      _hover={{ bg: { base: 'slate.50', _dark: 'slate.700' } }}
+                      bg="bg.surface"
+                      _hover={{ bg: 'bg.surface', borderColor: 'border.strong', color: 'fg.primary' }}
                       color="fg.secondary"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      rounded="sm"
                       fontSize="xs"
                       fontWeight="semibold"
-                      shadow="2xs"
                     >
-                      <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                        <Icon icon="lucide:bookmark-plus" width={16} height={16} />
+                      <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        <Icon icon="lucide:bookmark-plus" width={15} height={15} />
                       </Box>
                       Criar Modelo
                     </Button>
 
                     <Button
                       type="button"
-                      size="sm"
+                      h="36px"
                       onClick={handleSalvar}
                       disabled={loadingSalvar || itensPrescricao.length === 0 || status.desabilitarNova}
-                      px={6}
-                      py={2.5}
-                      bg="blue.600"
-                      _hover={{ bg: 'blue.700' }}
+                      px={5}
+                      bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                      _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                       color="white"
-                      rounded="xl"
+                      rounded="sm"
                       fontSize="xs"
                       fontWeight="semibold"
-                      shadow="sm"
                     >
                       {loadingSalvar ? (
                         <Spinner size="xs" color="white" />
                       ) : (
-                        <Icon icon="lucide:save" width={16} height={16} />
+                        <Icon icon="lucide:save" width={15} height={15} />
                       )}
                       Gravar Prescrição
                     </Button>
@@ -1964,66 +2216,80 @@ export function NovaPrescricaoModal({
           zIndex={120}
           align="center"
           justify="center"
-          bg="rgba(15, 23, 42, 0.7)"
-          backdropFilter="blur(4px)"
+          bg="blackAlpha.600"
+          backdropFilter="blur(2px)"
           p={4}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           <Flex
             direction="column"
             bg="bg.surface"
-            rounded="2xl"
-            shadow="2xl"
+            color="fg.primary"
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="lg"
+            maxH="90vh"
             overflow="hidden"
-            borderWidth="2px"
-            borderColor={{ base: 'red.400', _dark: 'red.700' }}
+            borderWidth="1px"
+            borderColor="border.subtle"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'rose.600', _dark: 'rose.400' }}
           >
             <Flex
-              px={5}
+              px={6}
               py={4}
-              bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.35)' }}
+              bg="bg.surface"
               borderBottomWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'red.800' }}
-              align="center"
+              borderColor="border.subtle"
+              align="flex-start"
               justify="space-between"
               gap={3}
             >
-              <HStack gap={2.5}>
-                <Flex
-                  w={9}
-                  h={9}
-                  rounded="xl"
-                  bg={{ base: 'red.100', _dark: 'red.900/60' }}
-                  color={{ base: 'red.600', _dark: 'red.300' }}
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:shield-alert" width={20} height={20} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="sm" fontWeight="bold" color={{ base: 'red.900', _dark: 'red.100' }}>
-                    {alertaAlergiaBloqueio.titulo}
-                  </Heading>
-                  <Text fontSize="xs" color={{ base: 'red.700', _dark: 'red.300' }}>
-                    Inclusão impedida por segurança do paciente
+              <Box>
+                <HStack gap={1.5} color={{ base: 'rose.600', _dark: 'rose.400' }} mb={0.5}>
+                  <Icon icon="lucide:shield-alert" width={13} height={13} />
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.18em"
+                    textTransform="uppercase"
+                  >
+                    SEGURANÇA DO PACIENTE • ALERGIA
                   </Text>
-                </Box>
-              </HStack>
+                </HStack>
+                <Heading
+                  as="h3"
+                  fontSize="lg"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  {alertaAlergiaBloqueio.titulo}
+                </Heading>
+                <Text fontSize="xs" color={{ base: 'rose.600', _dark: 'rose.400' }} mt={0.5}>
+                  Inclusão impedida por segurança do paciente
+                </Text>
+              </Box>
               <IconButton
                 type="button"
-                size="xs"
+                h="30px"
+                w="30px"
+                minW="30px"
                 variant="ghost"
                 aria-label="Fechar alerta"
-                color={{ base: 'red.700', _dark: 'red.300' }}
+                rounded="sm"
+                color="fg.muted"
+                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
                 onClick={() => setAlertaAlergiaBloqueio(null)}
               >
                 <Icon icon="lucide:x" width={16} height={16} />
               </IconButton>
             </Flex>
 
-            <Box p={5} maxH="60vh" overflowY="auto">
+            <Box flex={1} minH={0} px={6} py={5} maxH="60vh" overflowY="auto">
               <Stack gap={3}>
                 <Text fontSize="sm" color="fg.secondary">
                   O paciente <Box as="strong" color="fg.primary">{internacao.paciente?.nome}</Box> possui alergia ativa registrada ao princípio ativo vinculado ao(s) medicamento(s) abaixo:
@@ -2033,10 +2299,12 @@ export function NovaPrescricaoModal({
                   <Box
                     key={`${item.medicamentoNome}-${idx}`}
                     p={3.5}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                    bg={{ base: 'red.50/60', _dark: 'rgba(127, 29, 29, 0.18)' }}
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
                   >
                     <Text fontSize="sm" fontWeight="bold" color="fg.primary">
                       {item.medicamentoNome}
@@ -2044,11 +2312,21 @@ export function NovaPrescricaoModal({
                     <Stack gap={1.5} mt={2}>
                       {item.principiosConflitantes.map((pa, pIdx) => (
                         <Flex key={`${pa.nome}-${pIdx}`} align="flex-start" gap={2} fontSize="xs">
-                          <Badge colorPalette="red" variant="solid" rounded="sm" px={1.5} py={0.5} fontSize="10px" flexShrink={0}>
+                          <Badge
+                            colorPalette="rose"
+                            variant="solid"
+                            rounded="sm"
+                            px={1.5}
+                            py={0.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            flexShrink={0}
+                          >
                             {pa.gravidade}
                           </Badge>
                           <Box>
-                            <Text fontWeight="semibold" color={{ base: 'red.800', _dark: 'red.200' }}>
+                            <Text fontWeight="semibold" color={{ base: 'rose.700', _dark: 'rose.300' }}>
                               Princípio ativo: {pa.nome}
                             </Text>
                             {pa.reacao && (
@@ -2066,7 +2344,7 @@ export function NovaPrescricaoModal({
             </Box>
 
             <Flex
-              px={5}
+              px={6}
               py={3.5}
               borderTopWidth="1px"
               borderColor="border.subtle"
@@ -2075,10 +2353,14 @@ export function NovaPrescricaoModal({
             >
               <Button
                 type="button"
-                size="sm"
-                colorPalette="red"
-                rounded="xl"
+                h="36px"
+                rounded="sm"
                 px={5}
+                fontSize="xs"
+                fontWeight="semibold"
+                bg={{ base: 'rose.600', _dark: 'rose.500' }}
+                color="white"
+                _hover={{ bg: { base: 'rose.700', _dark: 'rose.400' } }}
                 onClick={() => setAlertaAlergiaBloqueio(null)}
               >
                 Entendido

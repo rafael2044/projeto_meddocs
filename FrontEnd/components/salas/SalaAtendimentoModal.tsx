@@ -8,6 +8,7 @@ import {
   Button,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
   Spinner,
@@ -108,218 +109,320 @@ export function SalaAtendimentoModal({
       zIndex={80}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
-      <Box
+      <Flex
+        direction="column"
         bg="bg.surface"
         borderWidth="1px"
         borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="md"
+        maxH="90vh"
         overflow="hidden"
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
           py={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          align="center"
+          align="flex-start"
           justify="space-between"
-          bg="bg.subtle"
+          gap={3}
+          flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              align="center"
-              justify="center"
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
             >
-              <Icon icon="lucide:door-open" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h3" fontSize="md" fontWeight="bold" color="fg.primary">
-                {salaParaEditar ? 'Editar Sala / Consultório' : 'Nova Sala / Consultório'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Local exibido no Painel de Atendimento ao chamar pacientes
-              </Text>
-            </Box>
-          </Flex>
+              {salaParaEditar ? 'EDIÇÃO DE LOCAL' : 'NOVO LOCAL'}
+            </Text>
+            <Heading
+              as="h3"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.02em"
+              color="fg.primary"
+              mt={0.5}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {salaParaEditar ? 'Editar Sala / Consultório' : 'Nova Sala / Consultório'}
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Local exibido no Painel de Atendimento ao chamar pacientes
+            </Text>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            minW="30px"
             aria-label="Fechar"
             onClick={onClose}
-            rounded="xl"
+            rounded="sm"
             color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Formulário */}
-        <chakra.form onSubmit={handleSubmit} p={6}>
-          <Stack gap={4}>
-            {erro && (
-              <Flex
-                p={3}
-                rounded="xl"
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.25)' }}
-                borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                color={{ base: 'red.700', _dark: 'red.300' }}
-                fontSize="xs"
-                fontWeight="medium"
-                align="center"
-                gap={2}
-              >
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-                <Text>{erro}</Text>
-              </Flex>
-            )}
-
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Nome da Sala / Consultório <Box as="span" color="red.500">*</Box>
-              </Text>
-              <Input
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex: Consultório 01, Sala de Triagem 01..."
-                maxLength={80}
-                required
-                rounded="xl"
-                fontSize="sm"
-                bg="bg.surface"
-                color="fg.primary"
-              />
-            </Box>
-
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Tipo <Box as="span" color="red.500">*</Box>
-              </Text>
-              {(() => {
-                const _col1 = createListCollection({ items: [{ value: "CONSULTORIO", label: "Consultório Médico" }, { value: "TRIAGEM", label: "Sala de Triagem" }, { value: "EXAME", label: "Sala de Exames" }] });
-                return (
-                  <Select.Root collection={_col1} value={String((tipo) ?? '') !== '' ? [String(tipo)] : []} onValueChange={(details) => setTipo((details.value[0] ?? '') as TipoSalaAtendimento)} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                    <Select.HiddenSelect />
-                    <Select.Control>
-                      <Select.Trigger aria-required="true" rounded="xl" fontSize="sm" h="40px" bg="bg.surface" color="fg.primary">
-                        <Select.ValueText placeholder='Selecione...' truncate />
-                      </Select.Trigger>
-                      <Select.IndicatorGroup>
-                        <Select.Indicator />
-                      </Select.IndicatorGroup>
-                    </Select.Control>
-                    <Portal>
-                      <Select.Positioner zIndex={2000}>
-                        <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                          {_col1.items.map((item) => (
-                            <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                              <Select.ItemText>{item.label}</Select.ItemText>
-                              <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Positioner>
-                    </Portal>
-                  </Select.Root>
-                );
-              })()}
-            </Box>
-
-            <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Descrição (opcional)
-              </Text>
-              <Input
-                value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                placeholder="Ex: 1º andar - Ala A"
-                maxLength={255}
-                rounded="xl"
-                fontSize="sm"
-                bg="bg.surface"
-                color="fg.primary"
-              />
-            </Box>
-
-            {salaParaEditar && (
-              <Flex
-                align="center"
-                justify="space-between"
-                p={3}
-                rounded="xl"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.subtle"
-              >
-                <Box>
-                  <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
-                    Sala Ativa
-                  </Text>
-                  <Text fontSize="11px" color="fg.muted">
-                    Salas inativas não aparecem no seletor de chamada
-                  </Text>
-                </Box>
-                <chakra.button
-                  type="button"
-                  onClick={() => setAtivo((prev) => !prev)}
-                  px={3}
-                  py={1}
-                  rounded="full"
+        <Box flex={1} minH={0} overflowY="auto" px={6} py={5} className="custom-scrollbar">
+          <chakra.form id="sala-atendimento-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  role="alert"
+                  p={3}
+                  rounded="sm"
+                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   fontSize="xs"
-                  fontWeight="bold"
-                  cursor="pointer"
-                  bg={ativo ? 'emerald.600' : 'slate.400'}
-                  color="white"
+                  fontWeight="medium"
+                  gap={2}
                 >
-                  {ativo ? 'Ativa' : 'Inativa'}
-                </chakra.button>
-              </Flex>
-            )}
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text>{erro}</Text>
+                </HStack>
+              )}
 
-            <Flex justify="flex-end" gap={2.5} pt={2}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                disabled={salvando}
-                rounded="xl"
-                color="fg.secondary"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={salvando}
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                color="white"
-                rounded="xl"
-                px={5}
-                gap={2}
-              >
-                {salvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-                {salvando ? 'Salvando...' : 'Salvar'}
-              </Button>
-            </Flex>
-          </Stack>
-        </chakra.form>
-      </Box>
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.08em"
+                  color="fg.muted"
+                  mb={1.5}
+                >
+                  Nome da Sala / Consultório{' '}
+                  <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Box>
+                </Text>
+                <Input
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  placeholder="Ex: Consultório 01, Sala de Triagem 01..."
+                  maxLength={80}
+                  required
+                  h="38px"
+                  rounded="sm"
+                  fontSize="sm"
+                  bg="bg.surface"
+                  borderColor="border.subtle"
+                  color="fg.primary"
+                  _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
+                />
+              </Box>
+
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.08em"
+                  color="fg.muted"
+                  mb={1.5}
+                >
+                  Tipo{' '}
+                  <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Box>
+                </Text>
+                {(() => {
+                  const _col1 = createListCollection({
+                    items: [
+                      { value: 'CONSULTORIO', label: 'Consultório Médico' },
+                      { value: 'TRIAGEM', label: 'Sala de Triagem' },
+                      { value: 'EXAME', label: 'Sala de Exames' },
+                    ],
+                  });
+                  return (
+                    <Select.Root
+                      collection={_col1}
+                      value={String(tipo ?? '') !== '' ? [String(tipo)] : []}
+                      onValueChange={(details) => setTipo((details.value[0] ?? '') as TipoSalaAtendimento)}
+                      size="sm"
+                      positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" rounded="sm" fontSize="sm" h="38px" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                          <Select.ValueText placeholder="Selecione..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            {_col1.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  );
+                })()}
+              </Box>
+
+              <Box>
+                <Text
+                  as="label"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.08em"
+                  color="fg.muted"
+                  mb={1.5}
+                >
+                  Descrição (opcional)
+                </Text>
+                <Input
+                  value={descricao}
+                  onChange={(e) => setDescricao(e.target.value)}
+                  placeholder="Ex: 1º andar - Ala A"
+                  maxLength={255}
+                  h="38px"
+                  rounded="sm"
+                  fontSize="sm"
+                  bg="bg.surface"
+                  borderColor="border.subtle"
+                  color="fg.primary"
+                  _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
+                />
+              </Box>
+
+              {salaParaEditar && (
+                <Flex
+                  align="center"
+                  justify="space-between"
+                  p={3}
+                  rounded="sm"
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                >
+                  <Box>
+                    <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                      Sala Ativa
+                    </Text>
+                    <Text fontSize="11px" color="fg.muted">
+                      Salas inativas não aparecem no seletor de chamada
+                    </Text>
+                  </Box>
+                  <chakra.button
+                    type="button"
+                    onClick={() => setAtivo((prev) => !prev)}
+                    px={2.5}
+                    py={1}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.06em"
+                    cursor="pointer"
+                    bg={ativo ? { base: 'emerald.600', _dark: 'emerald.500' } : 'bg.muted'}
+                    color={ativo ? 'white' : 'fg.secondary'}
+                  >
+                    {ativo ? 'Ativa' : 'Inativa'}
+                  </chakra.button>
+                </Flex>
+              )}
+            </Stack>
+          </chakra.form>
+        </Box>
+
+        {/* Rodapé Editorial */}
+        <Flex
+          px={6}
+          py={3.5}
+          bg="bg.subtle"
+          borderTopWidth="1px"
+          borderColor="border.subtle"
+          justify="space-between"
+          align="center"
+          gap={3}
+          flexShrink={0}
+        >
+          <Text fontSize="11px" color="fg.muted">
+            <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} fontWeight="700">
+              *
+            </Text>{' '}
+            Campos obrigatórios
+          </Text>
+
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              h="36px"
+              px={3.5}
+              onClick={onClose}
+              disabled={salvando}
+              rounded="sm"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.secondary"
+              _hover={{ color: 'fg.primary', borderColor: 'border.strong' }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="sala-atendimento-form"
+              size="sm"
+              h="36px"
+              px={4}
+              disabled={salvando}
+              bg={{ base: 'brand.600', _dark: 'brand.500' }}
+              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+              color="white"
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="semibold"
+              gap={1.5}
+            >
+              {salvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {salvando ? 'Salvando...' : 'Salvar'}
+            </Button>
+          </HStack>
+        </Flex>
+      </Flex>
     </Flex>
   );
 }

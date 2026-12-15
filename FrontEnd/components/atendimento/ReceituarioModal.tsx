@@ -89,86 +89,103 @@ export function ReceituarioModal({ isOpen, onClose, dados }: ReceituarioModalPro
         zIndex={100}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
         color="fg.primary"
+        overflow="hidden"
         _print={{ p: 0, bg: 'white', backdropFilter: 'none' }}
       >
         <Flex
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
-          boxShadow="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="4xl"
           h="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
-            boxShadow: 'none',
+            shadow: 'none',
             borderWidth: 0,
+            borderTopWidth: 0,
             rounded: 'none',
             w: 'full',
             maxW: 'none',
             h: 'auto',
+            overflow: 'visible',
           }}
         >
-          {/* Cabeçalho do Modal */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg="bg.subtle"
+            bg="bg.surface"
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                align="center"
-                justify="center"
+            <Box>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
                 color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+                mb={1}
               >
-                <Icon icon="lucide:file-text" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Receituário Médico
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Visualização da prescrição médica para impressão ou PDF
-                </Text>
-              </Box>
-            </HStack>
+                PRESCRIÇÃO CLÍNICA • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Receituário Médico
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Visualização da prescrição médica para impressão ou PDF
+              </Text>
+            </Box>
             <IconButton
               type="button"
               onClick={onClose}
               variant="ghost"
-              size="sm"
-              rounded="lg"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
               color="fg.muted"
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               aria-label="Fechar"
               title="Fechar"
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
           {/* Corpo com a "Folha de Papel" */}
           <Box
             flex={1}
+            minH={0}
             p={{ base: 4, sm: 8 }}
             overflowY="auto"
-            bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+            bg="bg.subtle"
             _print={{ w: 'full', p: 0, bg: 'white', overflow: 'visible' }}
           >
             <Flex justify="center" align="start">
@@ -378,70 +395,79 @@ export function ReceituarioModal({ isOpen, onClose, dados }: ReceituarioModalPro
             </Flex>
           </Box>
 
-          {/* Rodapé do Modal (Ações) */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
             flexWrap="wrap"
-            justify="end"
+            align="center"
+            justify="space-between"
             flexShrink={0}
-            gap={2.5}
+            gap={3}
             _print={{ display: 'none' }}
           >
             <Button
               type="button"
               onClick={onClose}
               variant="outline"
+              h="36px"
+              px={4}
               bg="bg.surface"
               borderColor="border.subtle"
               color="fg.secondary"
-              rounded="xl"
+              rounded="sm"
               fontSize="xs"
-              fontWeight="semibold"
-              px={4}
-              py={2.5}
-              h="auto"
+              fontWeight="600"
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
             >
               Fechar
             </Button>
-            <Button
-              type="button"
-              onClick={handleDownloadPDF}
-              disabled={isDownloading || (dados.medicamentos && dados.medicamentos.length === 0)}
-              variant="subtle"
-              bg="bg.muted"
-              color="fg.primary"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              px={4}
-              py={2.5}
-              h="auto"
-              gap={2}
-            >
-              <Icon icon="lucide:download" width={16} height={16} />
-              {isDownloading ? 'Gerando...' : 'Baixar PDF'}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => imprimirReceita()}
-              disabled={dados.medicamentos.length === 0}
-              colorPalette="brand"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              px={5}
-              py={2.5}
-              h="auto"
-              boxShadow="xs"
-              gap={2}
-            >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Imprimir Receita
-            </Button>
+            <HStack gap={2} flexWrap="wrap">
+              <Button
+                type="button"
+                onClick={handleDownloadPDF}
+                disabled={isDownloading || (dados.medicamentos && dados.medicamentos.length === 0)}
+                variant="outline"
+                h="36px"
+                px={3.5}
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.primary"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ borderColor: 'border.strong', bg: 'bg.subtle' }}
+                gap={1.5}
+              >
+                <Icon icon="lucide:download" width={14} height={14} />
+                {isDownloading ? 'Gerando...' : 'Baixar PDF'}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => imprimirReceita()}
+                disabled={dados.medicamentos.length === 0}
+                h="36px"
+                px={5}
+                colorPalette="brand"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                color="white"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                gap={1.5}
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Imprimir Receita
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
       </Flex>

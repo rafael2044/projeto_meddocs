@@ -73,16 +73,17 @@ export function Header({ onOpenMenu }: HeaderProps) {
       as="header"
       position="relative"
       zIndex={40}
-      h={16}
+      h="56px"
       flexShrink={0}
       borderBottomWidth="1px"
       borderColor="border.subtle"
-      bg={{ base: 'rgba(255, 255, 255, 0.92)', _dark: 'rgba(15, 23, 42, 0.92)' }}
-      backdropFilter="blur(8px)"
+      bg="bg.surface"
+      color="fg.primary"
       px={{ base: 4, md: 6 }}
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
       <Flex h="full" align="center" justify="space-between" gap={4}>
-        {/* Lado Esquerdo: Menu Mobile + Contexto / Breadcrumb */}
+        {/* Lado Esquerdo: Menu Mobile + Breadcrumb Editorial */}
         <Flex minW={0} align="center" gap={3}>
           <IconButton
             type="button"
@@ -90,105 +91,144 @@ export function Header({ onOpenMenu }: HeaderProps) {
             onClick={onOpenMenu}
             aria-label="Abrir menu principal"
             display={{ base: 'flex', md: 'none' }}
-            h={10}
-            w={10}
+            h="36px"
+            w="36px"
+            minW="36px"
             flexShrink={0}
-            rounded="xl"
+            rounded="sm"
             borderColor="border.subtle"
             bg="bg.surface"
             color="fg.secondary"
-            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary', borderColor: 'border.strong' }}
           >
-            <Icon icon="lucide:menu" width={19} height={19} />
+            <Icon icon="lucide:menu" width={18} height={18} />
           </IconButton>
 
           <Flex as="nav" aria-label="Localização atual" minW={0} align="center" gap={2.5}>
             <Flex
               display={{ base: 'none', sm: 'flex' }}
-              w={8}
-              h={8}
-              rounded="lg"
-              bg={{ base: 'blue.50', _dark: 'blue.950/60' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              w="30px"
+              h="30px"
+              rounded="sm"
+              bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               borderWidth="1px"
-              borderColor={{ base: 'blue.100', _dark: 'blue.900/60' }}
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
               flexShrink={0}
             >
               {context?.item.icon ? (
-                <NavigationIcon icon={context.item.icon} size={15} />
+                <NavigationIcon icon={context.item.icon} size={14} />
               ) : (
-                <Icon icon="lucide:layout-dashboard" width={15} height={15} />
+                <Icon icon="lucide:layout-dashboard" width={14} height={14} />
               )}
             </Flex>
 
-            <HStack gap={1.5} fontSize="xs" color="fg.muted" minW={0}>
+            <HStack gap={2} minW={0}>
               {!hideGroupSegment && (
                 <>
-                  <Text truncate display={{ base: 'none', sm: 'block' }} fontWeight="medium">
+                  <Text
+                    truncate
+                    display={{ base: 'none', sm: 'block' }}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.12em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     {context?.group.title || 'Sistema'}
                   </Text>
-                  <Box flexShrink={0} color="fg.muted" opacity={0.6} display={{ base: 'none', sm: 'inline-flex' }}>
-                    <Icon icon="lucide:chevron-right" width={13} height={13} />
-                  </Box>
+                  <Text
+                    as="span"
+                    display={{ base: 'none', sm: 'inline' }}
+                    fontSize="11px"
+                    fontFamily="mono"
+                    color="fg.muted"
+                    opacity={0.5}
+                    aria-hidden="true"
+                  >
+                    /
+                  </Text>
                 </>
               )}
               {context?.subgroup && (
                 <>
-                  <Text truncate display={{ base: 'none', lg: 'block' }} fontWeight="medium">
+                  <Text
+                    truncate
+                    display={{ base: 'none', lg: 'block' }}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.12em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     {context.subgroup.title}
                   </Text>
-                  <Box flexShrink={0} color="fg.muted" opacity={0.6} display={{ base: 'none', lg: 'inline-flex' }}>
-                    <Icon icon="lucide:chevron-right" width={13} height={13} />
-                  </Box>
+                  <Text
+                    as="span"
+                    display={{ base: 'none', lg: 'inline' }}
+                    fontSize="11px"
+                    fontFamily="mono"
+                    color="fg.muted"
+                    opacity={0.5}
+                    aria-hidden="true"
+                  >
+                    /
+                  </Text>
                 </>
               )}
-              <Badge
-                rounded="lg"
-                px={2.5}
-                py={1}
+              <Text
                 fontSize="xs"
-                fontWeight="bold"
-                textTransform="none"
-                bg="bg.subtle"
+                fontWeight="700"
                 color="fg.primary"
-                borderWidth="1px"
-                borderColor="border.subtle"
-                maxW={{ base: '200px', sm: '300px', md: 'none' }}
+                letterSpacing="-0.01em"
+                maxW={{ base: '190px', sm: '280px', md: 'none' }}
                 truncate
               >
                 {context?.item.name || 'Área de trabalho'}
-              </Badge>
+              </Text>
             </HStack>
           </Flex>
         </Flex>
 
-        {/* Lado Direito: Data do Plantão + Tema + Menu do Usuário */}
-        <HStack gap={2.5} ref={userMenuRef} flexShrink={0}>
+        {/* Lado Direito: Data + Tema + Menu do Usuário */}
+        <HStack gap={2} ref={userMenuRef} flexShrink={0}>
           {dataHoje && (
             <HStack
               display={{ base: 'none', xl: 'inline-flex' }}
               gap={1.5}
+              h="36px"
               px={3}
-              py={1.5}
-              rounded="xl"
+              rounded="sm"
               bg="bg.subtle"
               borderWidth="1px"
               borderColor="border.subtle"
-              fontSize="xs"
-              fontWeight="semibold"
+              fontSize="11px"
+              fontFamily="mono"
+              fontVariantNumeric="tabular-nums"
+              fontWeight="600"
+              letterSpacing="0.04em"
               color="fg.secondary"
-              textTransform="capitalize"
+              textTransform="uppercase"
             >
-              <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
+              <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                 <Icon icon="lucide:calendar" width={13} height={13} />
               </Box>
               <Text as="span">{dataHoje}</Text>
             </HStack>
           )}
 
-          <ThemeToggle isExpanded={false} />
+          <Box
+            borderWidth="1px"
+            borderColor="border.subtle"
+            rounded="sm"
+            bg="bg.surface"
+          >
+            <ThemeToggle isExpanded={false} />
+          </Box>
 
           <Box position="relative">
             <Button
@@ -197,38 +237,46 @@ export function Header({ onOpenMenu }: HeaderProps) {
               onClick={() => setUserMenuOpen((open) => !open)}
               aria-label="Abrir menu do usuário"
               aria-expanded={userMenuOpen}
-              minH={10}
-              h="auto"
+              h="36px"
               px={2}
-              py={1.5}
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
-              borderColor={userMenuOpen ? { base: 'blue.300', _dark: 'blue.700' } : 'border.subtle'}
+              borderColor={userMenuOpen ? 'border.strong' : 'border.subtle'}
               bg={userMenuOpen ? 'bg.subtle' : 'bg.surface'}
-              _hover={{ bg: 'bg.subtle' }}
-              _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+              _hover={{ bg: 'bg.subtle', borderColor: 'border.strong' }}
               transition="background-color 0.15s, border-color 0.15s"
             >
-              <HStack gap={2.5}>
+              <HStack gap={2}>
                 <Flex
-                  h={8}
-                  w={8}
+                  h="26px"
+                  w="26px"
                   align="center"
                   justify="center"
-                  rounded="lg"
-                  bg={{ base: 'blue.600', _dark: 'blue.500' }}
-                  fontSize="xs"
-                  fontWeight="bold"
+                  rounded="sm"
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  fontFamily="mono"
+                  fontSize="11px"
+                  fontWeight="700"
                   color="white"
                   flexShrink={0}
                 >
                   {obterIniciais(user?.nome)}
                 </Flex>
-                <Box display={{ base: 'none', lg: 'block' }} textAlign="left" maxW="160px">
-                  <Text fontSize="xs" fontWeight="bold" lineHeight="tight" color="fg.primary" truncate>
+                <Box display={{ base: 'none', lg: 'block' }} textAlign="left" maxW="150px">
+                  <Text fontSize="xs" fontWeight="600" lineHeight="1.15" color="fg.primary" truncate>
                     {user?.nome}
                   </Text>
-                  <Text fontSize="10px" fontWeight="semibold" lineHeight="tight" color="fg.muted" mt={0.5} truncate>
+                  <Text
+                    fontSize="9px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    lineHeight="1.15"
+                    color="fg.muted"
+                    mt={0.5}
+                    truncate
+                  >
                     {accessLevel}
                   </Text>
                 </Box>
@@ -236,53 +284,61 @@ export function Header({ onOpenMenu }: HeaderProps) {
                   display={{ base: 'none', lg: 'inline-flex' }}
                   color="fg.muted"
                   transform={userMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)'}
-                  transition="transform 0.2s"
+                  transition="transform 0.15s"
                 >
-                  <Icon icon="lucide:chevron-down" width={15} height={15} />
+                  <Icon icon="lucide:chevron-down" width={14} height={14} />
                 </Box>
               </HStack>
             </Button>
 
             {userMenuOpen && (
-              <Box position="absolute" right={0} top="100%" zIndex={50} pt={2}>
+              <Box position="absolute" right={0} top="100%" zIndex={50} pt={1.5}>
                 <Box
-                  minW="250px"
-                  rounded="2xl"
+                  minW="248px"
+                  rounded="md"
                   borderWidth="1px"
                   borderColor="border.subtle"
+                  borderTopWidth="2.5px"
+                  borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
                   bg="bg.surface"
                   overflow="hidden"
-                  shadow="2xl"
+                  shadow="xl"
                 >
                   {/* Cabeçalho de Identidade do Usuário */}
-                  <Flex align="center" gap={3} px={4} py={3.5} bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
+                  <Flex align="center" gap={3} px={4} py={3} bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
                     <Flex
-                      h={9}
-                      w={9}
+                      h="32px"
+                      w="32px"
                       align="center"
                       justify="center"
-                      rounded="xl"
-                      bg={{ base: 'blue.600', _dark: 'blue.500' }}
+                      rounded="sm"
+                      bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                      fontFamily="mono"
                       fontSize="xs"
-                      fontWeight="bold"
+                      fontWeight="700"
                       color="white"
                       flexShrink={0}
                     >
                       {obterIniciais(user?.nome)}
                     </Flex>
                     <Box minW={0}>
-                      <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                      <Text fontSize="xs" fontWeight="700" color="fg.primary" truncate>
                         {user?.nome || 'Usuário'}
                       </Text>
                       <Badge
                         mt={0.5}
-                        colorPalette="blue"
-                        variant="subtle"
-                        rounded="md"
+                        rounded="sm"
                         px={1.5}
                         py={0}
+                        fontFamily="mono"
                         fontSize="10px"
-                        fontWeight="semibold"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        textTransform="uppercase"
+                        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                        color={{ base: 'brand.700', _dark: 'brand.300' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                       >
                         {accessLevel}
                       </Badge>
@@ -293,19 +349,19 @@ export function Header({ onOpenMenu }: HeaderProps) {
                     <Box
                       asChild
                       display="flex"
-                      minH={9}
+                      h="34px"
                       alignItems="center"
                       gap={2.5}
-                      px={3}
-                      rounded="xl"
+                      px={2.5}
+                      rounded="sm"
                       fontSize="xs"
-                      fontWeight="semibold"
+                      fontWeight="medium"
                       color="fg.secondary"
                       _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                       transition="background-color 0.15s, color 0.15s"
                     >
                       <Link href="/minha-conta" onClick={() => setUserMenuOpen(false)}>
-                        <Icon icon="lucide:user-circle" width={16} height={16} />
+                        <Icon icon="lucide:user-circle" width={15} height={15} />
                         <span>Minha conta</span>
                       </Link>
                     </Box>
@@ -314,16 +370,24 @@ export function Header({ onOpenMenu }: HeaderProps) {
                   <Separator borderColor="border.subtle" />
 
                   <Box px={4} py={3}>
-                    <Text mb={2} fontSize="11px" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="wider">
+                    <Text
+                      mb={2}
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      color="fg.muted"
+                      textTransform="uppercase"
+                      letterSpacing="0.1em"
+                    >
                       Tamanho da fonte
                     </Text>
                     <Flex
-                      rounded="xl"
+                      rounded="sm"
                       bg="bg.subtle"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      p={1}
-                      gap={1}
+                      p={0.5}
+                      gap={0.5}
                       role="group"
                       aria-label="Tamanho da fonte"
                     >
@@ -336,14 +400,15 @@ export function Header({ onOpenMenu }: HeaderProps) {
                             variant="ghost"
                             size="xs"
                             flex="1"
-                            rounded="lg"
+                            h="28px"
+                            rounded="sm"
                             px={2}
-                            py={1.5}
-                            fontSize="xs"
-                            fontWeight="bold"
+                            fontFamily="mono"
+                            fontSize="11px"
+                            fontWeight="700"
                             onClick={() => setFontSize(option.value)}
                             aria-pressed={isActive}
-                            bg={isActive ? { base: 'blue.600', _dark: 'blue.500' } : 'transparent'}
+                            bg={isActive ? { base: 'brand.600', _dark: 'brand.500' } : 'transparent'}
                             color={isActive ? 'white' : 'fg.secondary'}
                             _hover={{
                               color: isActive ? 'white' : 'fg.primary',
@@ -364,16 +429,16 @@ export function Header({ onOpenMenu }: HeaderProps) {
                       type="button"
                       variant="ghost"
                       onClick={signOut}
-                      minH={9}
+                      h="34px"
                       w="full"
                       justifyContent="flex-start"
                       gap={2.5}
-                      px={3}
-                      rounded="xl"
+                      px={2.5}
+                      rounded="sm"
                       fontSize="xs"
                       fontWeight="semibold"
-                      color={{ base: 'red.600', _dark: 'red.400' }}
-                      _hover={{ bg: { base: 'red.50', _dark: 'red.950/40' } }}
+                      color={{ base: 'rose.600', _dark: 'rose.400' }}
+                      _hover={{ bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
                     >
                       <Icon icon="lucide:log-out" width={15} height={15} />
                       <span>Sair do sistema</span>

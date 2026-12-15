@@ -50,63 +50,93 @@ export function BaseItemFormModal({
       alignItems="center"
       justifyContent="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
       <Flex
         direction="column"
         bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="3xl"
         maxH="90vh"
         overflow="hidden"
         borderWidth="1px"
         borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
           py={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg="bg.subtle"
+          bg="bg.surface"
           justify="space-between"
-          align="center"
+          align="flex-start"
           gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3} minW={0}>
+          <Flex align="flex-start" gap={3} minW={0}>
             <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
+              w={9}
+              h={9}
+              rounded="sm"
+              bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
               align="center"
               justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               flexShrink={0}
+              mt={0.5}
             >
               {icon}
             </Flex>
             <Box minW={0}>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
+              >
+                {itemTipo} • PRESCRIÇÃO
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="19px"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                lineHeight="1.2"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
                 {title}
               </Heading>
-              <Flex flexWrap="wrap" align="center" gap={1.5} mt={0.5}>
+              <Flex flexWrap="wrap" align="center" gap={1.5} mt={1}>
                 <Badge
-                  colorPalette="blue"
-                  variant="subtle"
+                  bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                  color={{ base: 'brand.700', _dark: 'brand.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                   px={2}
                   py={0.5}
-                  rounded="md"
-                  fontSize="11px"
-                  fontWeight="semibold"
+                  rounded="sm"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
                 >
                   {itemTipo}
                 </Badge>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" truncate>
+                <Text fontSize="12px" fontWeight="600" color="fg.secondary" truncate>
                   {itemNome}
                 </Text>
               </Flex>
@@ -118,13 +148,16 @@ export function BaseItemFormModal({
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            rounded="xl"
+            size="xs"
+            w="30px"
+            h="30px"
+            rounded="sm"
             color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            cursor="pointer"
+            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
             flexShrink={0}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -136,48 +169,56 @@ export function BaseItemFormModal({
           minH={0}
           overflow="hidden"
         >
-          <Box flex={1} overflowY="auto" p={6} bg="bg.surface">
-            <Stack gap={5}>{children}</Stack>
+          <Box flex={1} minH={0} overflowY="auto" p={6} bg="bg.surface">
+            <Stack gap={4}>{children}</Stack>
           </Box>
 
           {!hideFooter && (
             <Flex
               px={6}
-              py={4}
+              py={3.5}
               bg="bg.subtle"
               borderTopWidth="1px"
               borderColor="border.subtle"
               justify="flex-end"
-              gap={3}
+              gap={2.5}
               flexShrink={0}
             >
               <Button
                 type="button"
                 onClick={onClose}
-                variant="subtle"
-                colorPalette="slate"
+                variant="outline"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.secondary"
+                _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                 size="sm"
+                h="36px"
                 px={4}
-                py={2.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                rounded="xl"
+                fontSize="12px"
+                fontWeight="600"
+                rounded="sm"
+                cursor="pointer"
               >
                 Cancelar
               </Button>
               <Button
                 type="button"
                 onClick={onConfirm}
-                colorPalette="blue"
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
+                color="white"
                 size="sm"
-                px={6}
-                py={2.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                rounded="xl"
-                gap={2}
+                h="36px"
+                px={5}
+                fontSize="12px"
+                fontWeight="600"
+                rounded="sm"
+                cursor="pointer"
+                gap={1.5}
               >
-                <Icon icon="lucide:check" width={16} height={16} />
+                <Icon icon="lucide:check" width={15} height={15} />
                 {confirmLabel}
               </Button>
             </Flex>

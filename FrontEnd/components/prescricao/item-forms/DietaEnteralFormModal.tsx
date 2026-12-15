@@ -196,31 +196,68 @@ export function DietaEnteralFormModal({
       onClose={onClose}
       onConfirm={handleConfirmar}
       title="Detalhes da Dieta Enteral"
-      icon={<Icon icon="lucide:utensils" width={20} height={20} />}
+      icon={
+        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+          <Icon icon="lucide:utensils" width={18} height={18} />
+        </Box>
+      }
       itemNome={itemNome}
       itemTipo={itemTipo}
     >
       {loadingDados ? (
         <VStack py={12} gap={3}>
-          <Spinner size="md" color="blue.600" />
-          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+          <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+          <Text
+            fontFamily="mono"
+            fontSize="11px"
+            fontWeight="600"
+            letterSpacing="0.06em"
+            textTransform="uppercase"
+            color="fg.muted"
+          >
             Carregando dados...
           </Text>
         </VStack>
       ) : (
-        <Stack gap={5}>
-          {/* 1. Volume/Dosagem e Via */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+        <Stack gap={4}>
+          {/* 01 / Volume/Dosagem e Via */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Flex
+              align="center"
+              justify="space-between"
+              pb={2.5}
+              mb={3.5}
+              borderBottomWidth="1px"
+              borderColor="border.subtle"
+            >
+              <Text
+                as="span"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.14em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+              >
+                01 / Dosagem e Via de Administração
+              </Text>
+            </Flex>
             <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
                   mb={1.5}
                 >
-                  Dosagem (Quantidade e Unidade)
+                  Dosagem (Quantidade e Unidade){' '}
+                  <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                    *
+                  </Text>
                 </chakra.label>
                 <Flex gap={2}>
                   <Input
@@ -231,10 +268,15 @@ export function DietaEnteralFormModal({
                     onChange={(e) => setDoseQuantidade(e.target.value)}
                     placeholder="Ex: 200"
                     w="40%"
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="sm"
+                    fontWeight="600"
                     color="fg.primary"
                   />
                   {unidadeDispensacao ? (
@@ -244,11 +286,13 @@ export function DietaEnteralFormModal({
                       readOnly
                       flex={1}
                       minW={0}
-                      rounded="xl"
+                      h="38px"
+                      rounded="sm"
                       borderColor="border.subtle"
                       bg="bg.muted"
-                      fontSize="sm"
-                      fontWeight="semibold"
+                      fontFamily="mono"
+                      fontSize="xs"
+                      fontWeight="700"
                       color="fg.secondary"
                     />
                   ) : (
@@ -258,7 +302,7 @@ export function DietaEnteralFormModal({
                         <Select.Root collection={_col1} value={[String((doseUnidade) ?? '')]} onValueChange={(details) => setDoseUnidade((details.value[0] ?? ''))} flex={1} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                            <Select.Trigger h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -267,9 +311,9 @@ export function DietaEnteralFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
                                     <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                   </Select.Item>
@@ -287,9 +331,12 @@ export function DietaEnteralFormModal({
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
                   mb={1.5}
                 >
                   Via de Administração
@@ -300,7 +347,7 @@ export function DietaEnteralFormModal({
                     <Select.Root collection={_col2} value={[String((via) ?? '')]} onValueChange={(details) => setVia((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                        <Select.Trigger h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
                           <Select.ValueText placeholder="Selecione..." truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -309,9 +356,9 @@ export function DietaEnteralFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                             {_col2.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
                                 <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                               </Select.Item>
@@ -326,20 +373,28 @@ export function DietaEnteralFormModal({
             </SimpleGrid>
           </Box>
 
-          {/* 2. Frequência */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Stack gap={4}>
+          {/* 02 / Frequência */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Stack gap={3.5}>
               <Flex
                 flexWrap="wrap"
                 align="center"
                 justify="space-between"
                 gap={2}
-                pb={2}
+                pb={2.5}
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
               >
-                <Text as="span" fontSize="xs" fontWeight="bold" color="fg.primary">
-                  Frequência de Administração
+                <Text
+                  as="span"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                >
+                  02 / Frequência de Administração
                 </Text>
                 <Flex flexWrap="wrap" align="center" gap={1}>
                   {ATALHOS_FREQUENCIA.map((atalho) => {
@@ -352,17 +407,27 @@ export function DietaEnteralFormModal({
                         type="button"
                         size="2xs"
                         variant={ativo ? 'solid' : 'outline'}
-                        colorPalette={ativo ? 'blue' : 'slate'}
+                        colorPalette={ativo ? 'brand' : undefined}
+                        bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                        color={ativo ? 'white' : 'fg.secondary'}
+                        borderColor={ativo ? 'transparent' : 'border.subtle'}
+                        _hover={
+                          ativo
+                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                        }
                         onClick={() => {
                           setFrequenciaTipo(atalho.tipo);
                           setFrequenciaValor(atalho.valor);
                         }}
                         px={2.5}
-                        py={1}
-                        rounded="lg"
+                        h="26px"
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="11px"
-                        fontWeight="semibold"
-                        bg={ativo ? undefined : 'bg.surface'}
+                        fontWeight="600"
+                        cursor="pointer"
                       >
                         {atalho.label}
                       </Button>
@@ -371,26 +436,36 @@ export function DietaEnteralFormModal({
                 </Flex>
               </Flex>
 
-              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2.5}>
                 <chakra.label
                   onClick={() => setFrequenciaTipo('DE')}
                   display="flex"
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'DE' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'DE' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'DE'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'DE' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('DE')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     De
                   </Text>
                   <Input
@@ -401,16 +476,20 @@ export function DietaEnteralFormModal({
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="3"
                     w={16}
+                    h="32px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
+                    color="fg.primary"
                     textAlign="center"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     hora(s)
                   </Text>
                 </chakra.label>
@@ -421,18 +500,24 @@ export function DietaEnteralFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'VEZES' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'VEZES'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
@@ -445,16 +530,20 @@ export function DietaEnteralFormModal({
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="4"
                     w={16}
+                    h="32px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
+                    color="fg.primary"
                     textAlign="center"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     vez(es) ao dia
                   </Text>
                 </chakra.label>
@@ -465,19 +554,29 @@ export function DietaEnteralFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'AS' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'AS' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'AS'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'AS' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('AS')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     Às
                   </Text>
                   <Input
@@ -488,15 +587,19 @@ export function DietaEnteralFormModal({
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="08, 12, 16"
                     w={28}
+                    h="32px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
+                    color="fg.primary"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     hora(s)
                   </Text>
                 </chakra.label>
@@ -507,23 +610,29 @@ export function DietaEnteralFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'CONTINUA' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'CONTINUA'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'CONTINUA' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('CONTINUA')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     Contínua
                   </Text>
                 </chakra.label>
@@ -531,16 +640,39 @@ export function DietaEnteralFormModal({
             </Stack>
           </Box>
 
-          {/* 3. Horário, Prioridade e Observações */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+          {/* 03 / Horário, Prioridade e Observações */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={4}>
+              <Flex
+                align="center"
+                justify="space-between"
+                pb={2.5}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                <Text
+                  as="span"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                >
+                  03 / Horário, Prioridade e Orientações
+                </Text>
+              </Flex>
+
               <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
                 <GridItem colSpan={{ base: 1, md: 4 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Horário de Início
@@ -549,9 +681,13 @@ export function DietaEnteralFormModal({
                     type="time"
                     value={horarioInicio}
                     onChange={(e) => setHorarioInicio(e.target.value)}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="sm"
                     color="fg.primary"
                   />
@@ -560,32 +696,46 @@ export function DietaEnteralFormModal({
                 <GridItem colSpan={{ base: 1, md: 8 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Prioridade / Condição
                   </chakra.label>
                   <Flex flexWrap="wrap" gap={1.5}>
-                    {prioridades.map((p) => (
-                      <Button
-                        key={p}
-                        type="button"
-                        size="xs"
-                        variant={prioridade === p ? 'solid' : 'outline'}
-                        colorPalette={prioridade === p ? 'blue' : 'slate'}
-                        onClick={() => setPrioridade(p)}
-                        px={3}
-                        py={2}
-                        rounded="xl"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        bg={prioridade === p ? undefined : 'bg.surface'}
-                      >
-                        {p}
-                      </Button>
-                    ))}
+                    {prioridades.map((p) => {
+                      const ativo = prioridade === p;
+                      return (
+                        <Button
+                          key={p}
+                          type="button"
+                          size="xs"
+                          h="36px"
+                          variant={ativo ? 'solid' : 'outline'}
+                          colorPalette={ativo ? 'brand' : undefined}
+                          bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                          color={ativo ? 'white' : 'fg.secondary'}
+                          borderColor={ativo ? 'transparent' : 'border.subtle'}
+                          _hover={
+                            ativo
+                              ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                              : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                          }
+                          onClick={() => setPrioridade(p)}
+                          px={3}
+                          rounded="sm"
+                          fontSize="xs"
+                          fontWeight="600"
+                          cursor="pointer"
+                        >
+                          {p}
+                        </Button>
+                      );
+                    })}
                   </Flex>
                 </GridItem>
               </Grid>
@@ -593,9 +743,12 @@ export function DietaEnteralFormModal({
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
                   mb={1.5}
                 >
                   Observações / Orientações
@@ -607,7 +760,8 @@ export function DietaEnteralFormModal({
                   placeholder="Digite orientações específicas ou condutas..."
                   bg="bg.surface"
                   borderColor="border.subtle"
-                  rounded="xl"
+                  _focus={{ borderColor: 'border.strong' }}
+                  rounded="sm"
                   fontSize="sm"
                   color="fg.primary"
                   resize="none"

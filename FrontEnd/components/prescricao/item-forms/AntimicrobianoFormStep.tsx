@@ -137,14 +137,16 @@ export function AntimicrobianoFormStep({
   };
 
   return (
-    <Stack gap={5}>
+    <Stack gap={4}>
       {/* Banner de identificação do antimicrobiano */}
       <Flex
-        p={4}
-        rounded="2xl"
-        bg={{ base: 'amber.50', _dark: 'amber.950' }}
+        p={3.5}
+        rounded="sm"
+        bg={{ base: 'amber.50', _dark: 'amber.950/40' }}
         borderWidth="1px"
+        borderLeftWidth="3px"
         borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
+        borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
         align="center"
         justify="space-between"
         gap={3}
@@ -152,58 +154,83 @@ export function AntimicrobianoFormStep({
       >
         <Flex align="center" gap={3}>
           <Flex
-            w={9}
-            h={9}
-            rounded="xl"
-            bg={{ base: 'amber.100', _dark: 'amber.900' }}
+            w={8}
+            h={8}
+            rounded="sm"
+            bg={{ base: 'amber.100', _dark: 'amber.900/60' }}
+            borderWidth="1px"
+            borderColor={{ base: 'amber.300', _dark: 'amber.700' }}
             color={{ base: 'amber.700', _dark: 'amber.300' }}
             align="center"
             justify="center"
             flexShrink={0}
           >
-            <Icon icon="lucide:shield-alert" width={20} height={20} />
+            <Icon icon="lucide:shield-alert" width={17} height={17} />
           </Flex>
           <Box>
-            <Heading as="h3" fontSize="xs" fontWeight="bold" color={{ base: 'amber.900', _dark: 'amber.200' }}>
+            <Heading
+              as="h3"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.12em"
+              textTransform="uppercase"
+              color={{ base: 'amber.800', _dark: 'amber.300' }}
+            >
               Solicitação de Antimicrobiano de Uso Restrito
             </Heading>
-            <Text fontSize="xs" color={{ base: 'amber.700', _dark: 'amber.300' }} fontWeight="semibold" mt={0.5}>
+            <Text fontSize="13px" color={{ base: 'amber.900', _dark: 'amber.100' }} fontWeight="700" mt={0.5}>
               {itemNome}
             </Text>
           </Box>
         </Flex>
         <Badge
-          colorPalette="amber"
-          variant="subtle"
-          px={2.5}
-          py={1}
-          rounded="full"
-          fontSize="11px"
-          fontWeight="semibold"
+          bg={{ base: 'amber.100', _dark: 'amber.900/60' }}
+          color={{ base: 'amber.800', _dark: 'amber.200' }}
+          borderWidth="1px"
+          borderColor={{ base: 'amber.300', _dark: 'amber.700' }}
+          px={2}
+          py={0.5}
+          rounded="sm"
+          fontFamily="mono"
+          fontSize="10px"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          textTransform="uppercase"
         >
           Etapa 2 de 2 • Carta Justificativa
         </Badge>
       </Flex>
 
       {/* 1. Parâmetros do Ciclo e Função Renal */}
-      <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+      <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
         <Stack gap={4}>
-          <Flex align="center" gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
+          <Flex align="center" gap={2.5} pb={2.5} borderBottomWidth="1px" borderColor="border.subtle">
             <Flex
               w={7}
               h={7}
-              rounded="lg"
-              bg={{ base: 'blue.100', _dark: 'blue.950' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+              rounded="sm"
+              bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
               align="center"
               justify="center"
               flexShrink={0}
             >
-              <Icon icon="lucide:calendar-clock" width={16} height={16} />
+              <Icon icon="lucide:calendar-clock" width={15} height={15} />
             </Flex>
             <Box>
-              <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
-                Duração do Tratamento e Parâmetros
+              <Heading
+                as="h4"
+                fontFamily="mono"
+                fontSize="11px"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color="fg.primary"
+              >
+                01 / Duração do Tratamento e Parâmetros
               </Heading>
               <Text fontSize="11px" color="fg.muted">
                 Defina o ciclo previsto (máximo 14 dias) e dados antropométricos/renais
@@ -215,13 +242,16 @@ export function AntimicrobianoFormStep({
             <Box>
               <chakra.label
                 display="block"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                color="fg.muted"
                 mb={1.5}
               >
                 Total de dias{' '}
-                <Text as="span" fontSize="11px" fontWeight="normal" color="fg.muted">
+                <Text as="span" fontWeight="500" color="fg.muted">
                   (máx. 14)
                 </Text>
               </chakra.label>
@@ -232,10 +262,14 @@ export function AntimicrobianoFormStep({
                 value={duracaoTratamentoDias}
                 onChange={(e) => setDuracaoTratamentoDias(e.target.value)}
                 placeholder="Ex: 7"
+                h="38px"
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="13px"
                 color="fg.primary"
               />
             </Box>
@@ -243,9 +277,12 @@ export function AntimicrobianoFormStep({
             <Box>
               <chakra.label
                 display="block"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                color="fg.muted"
                 mb={1.5}
               >
                 Inicia no dia (D)
@@ -255,10 +292,14 @@ export function AntimicrobianoFormStep({
                 min="1"
                 value={iniciaDia}
                 onChange={(e) => setIniciaDia(e.target.value)}
+                h="38px"
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="13px"
                 color="fg.primary"
               />
             </Box>
@@ -266,9 +307,12 @@ export function AntimicrobianoFormStep({
             <Box>
               <chakra.label
                 display="block"
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                color="fg.muted"
                 mb={1.5}
               >
                 Peso (kg)
@@ -279,17 +323,28 @@ export function AntimicrobianoFormStep({
                 value={peso}
                 onChange={(e) => setPeso(e.target.value)}
                 placeholder="Ex: 70"
+                h="38px"
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="13px"
                 color="fg.primary"
               />
             </Box>
 
             <Box>
               <Flex align="center" justify="space-between" mb={1.5}>
-                <chakra.label fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                <chakra.label
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                >
                   Creatinina
                 </chakra.label>
                 <chakra.label
@@ -298,7 +353,7 @@ export function AntimicrobianoFormStep({
                   gap={1.5}
                   cursor="pointer"
                   fontSize="11px"
-                  fontWeight="medium"
+                  fontWeight="500"
                   color="fg.muted"
                 >
                   <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(creatininaIgnorado)} onCheckedChange={(details) => setCreatininaIgnorado(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -312,10 +367,14 @@ export function AntimicrobianoFormStep({
                 value={creatinina}
                 onChange={(e) => setCreatinina(e.target.value)}
                 placeholder={creatininaIgnorado ? 'Ignorado' : 'Ex: 1.1'}
+                h="38px"
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontSize="13px"
                 color="fg.primary"
               />
             </Box>
@@ -324,9 +383,12 @@ export function AntimicrobianoFormStep({
           <Box>
             <chakra.label
               display="block"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color="fg.muted"
               mb={1.5}
             >
               Informações Clínicas / Justificativa
@@ -338,8 +400,9 @@ export function AntimicrobianoFormStep({
               placeholder="Descreva o quadro clínico e justificativa para o antimicrobiano..."
               bg="bg.surface"
               borderColor="border.subtle"
-              rounded="xl"
-              fontSize="sm"
+              _focus={{ borderColor: 'border.strong' }}
+              rounded="sm"
+              fontSize="13px"
               color="fg.primary"
               resize="none"
             />
@@ -348,14 +411,14 @@ export function AntimicrobianoFormStep({
       </Box>
 
       {/* 2. Indicação e Foco Infeccioso */}
-      <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+      <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
         <Stack gap={4}>
           <Flex
             flexWrap="wrap"
             align="center"
             justify="space-between"
             gap={2}
-            pb={2}
+            pb={2.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
           >
@@ -363,18 +426,28 @@ export function AntimicrobianoFormStep({
               <Flex
                 w={7}
                 h={7}
-                rounded="lg"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                rounded="sm"
+                bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                borderWidth="1px"
+                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
               >
-                <Icon icon="lucide:stethoscope" width={16} height={16} />
+                <Icon icon="lucide:stethoscope" width={15} height={15} />
               </Flex>
               <Box>
-                <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
-                  Indicação e Foco Infeccioso
+                <Heading
+                  as="h4"
+                  fontFamily="mono"
+                  fontSize="11px"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color="fg.primary"
+                >
+                  02 / Indicação e Foco Infeccioso
                 </Heading>
                 <Text fontSize="11px" color="fg.muted">
                   Selecione a síndrome clínica principal e o foco infeccioso suspeito/confirmado
@@ -382,44 +455,70 @@ export function AntimicrobianoFormStep({
               </Box>
             </Flex>
 
-            <Flex display="inline-flex" p={1} rounded="xl" bg="bg.muted">
+            <Flex
+              display="inline-flex"
+              p={0.5}
+              rounded="sm"
+              bg="bg.surface"
+              borderWidth="1px"
+              borderColor="border.subtle"
+              gap={0.5}
+            >
               <Button
                 type="button"
                 size="xs"
-                variant={activeTabAnti === 'INDICACAO' ? 'surface' : 'ghost'}
+                variant={activeTabAnti === 'INDICACAO' ? 'solid' : 'ghost'}
+                colorPalette={activeTabAnti === 'INDICACAO' ? 'brand' : undefined}
                 onClick={() => setActiveTabAnti('INDICACAO')}
+                h="28px"
                 px={3}
-                py={1}
-                rounded="lg"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={activeTabAnti === 'INDICACAO' ? 'bg.surface' : 'transparent'}
-                color={
+                rounded="sm"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                cursor="pointer"
+                bg={
                   activeTabAnti === 'INDICACAO'
-                    ? { base: 'blue.600', _dark: 'blue.400' }
-                    : 'fg.secondary'
+                    ? { base: 'brand.600', _dark: 'brand.500' }
+                    : 'transparent'
                 }
-                shadow={activeTabAnti === 'INDICACAO' ? 'xs' : 'none'}
+                color={activeTabAnti === 'INDICACAO' ? 'white' : 'fg.secondary'}
+                _hover={
+                  activeTabAnti === 'INDICACAO'
+                    ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                    : { bg: 'bg.subtle', color: 'fg.primary' }
+                }
               >
                 Indicação {indicacao ? '✓' : ''}
               </Button>
               <Button
                 type="button"
                 size="xs"
-                variant={activeTabAnti === 'FOCO' ? 'surface' : 'ghost'}
+                variant={activeTabAnti === 'FOCO' ? 'solid' : 'ghost'}
+                colorPalette={activeTabAnti === 'FOCO' ? 'brand' : undefined}
                 onClick={() => setActiveTabAnti('FOCO')}
+                h="28px"
                 px={3}
-                py={1}
-                rounded="lg"
-                fontSize="xs"
-                fontWeight="semibold"
-                bg={activeTabAnti === 'FOCO' ? 'bg.surface' : 'transparent'}
-                color={
+                rounded="sm"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                cursor="pointer"
+                bg={
                   activeTabAnti === 'FOCO'
-                    ? { base: 'blue.600', _dark: 'blue.400' }
-                    : 'fg.secondary'
+                    ? { base: 'brand.600', _dark: 'brand.500' }
+                    : 'transparent'
                 }
-                shadow={activeTabAnti === 'FOCO' ? 'xs' : 'none'}
+                color={activeTabAnti === 'FOCO' ? 'white' : 'fg.secondary'}
+                _hover={
+                  activeTabAnti === 'FOCO'
+                    ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                    : { bg: 'bg.subtle', color: 'fg.primary' }
+                }
               >
                 Foco Infeccioso {focoInfeccioso ? '✓' : ''}
               </Button>
@@ -435,13 +534,23 @@ export function AntimicrobianoFormStep({
                     <Box
                       key={ind.value}
                       p={3}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
+                      borderLeftWidth={selecionado ? '3px' : '1px'}
                       transition="all 0.15s"
-                      bg={selecionado ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                      bg={
+                        selecionado
+                          ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                          : 'bg.surface'
+                      }
                       borderColor={
                         selecionado
-                          ? { base: 'blue.300', _dark: 'blue.800' }
+                          ? { base: 'brand.300', _dark: 'brand.700' }
+                          : 'border.subtle'
+                      }
+                      borderLeftColor={
+                        selecionado
+                          ? { base: 'brand.600', _dark: 'brand.400' }
                           : 'border.subtle'
                       }
                       _hover={selecionado ? undefined : { borderColor: 'border.strong' }}
@@ -451,7 +560,7 @@ export function AntimicrobianoFormStep({
                             setIndicacao(ind.value);
                             setIndicacaoSubOpcao('');
                           }} name="indicacao"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                        <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
+                        <Text as="span" fontSize="12px" fontWeight="600" color="fg.primary">
                           {ind.label}
                         </Text>
                       </chakra.label>
@@ -460,7 +569,7 @@ export function AntimicrobianoFormStep({
                           mt={2}
                           pt={2}
                           borderTopWidth="1px"
-                          borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                           ml={6}
                           flexWrap="wrap"
                           gap={3}
@@ -474,7 +583,7 @@ export function AntimicrobianoFormStep({
                               cursor="pointer"
                             >
                               <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={indicacaoSubOpcao === opt ? String('on') : ''} onValueChange={() => setIndicacaoSubOpcao(opt)} name={`sub_${ind.value}`}><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                              <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                              <Text as="span" fontSize="12px" fontWeight="500" color="fg.secondary">
                                 {opt}
                               </Text>
                             </chakra.label>
@@ -491,14 +600,15 @@ export function AntimicrobianoFormStep({
                 alignItems="center"
                 gap={2.5}
                 p={3}
-                rounded="xl"
+                rounded="sm"
                 bg="bg.surface"
                 borderWidth="1px"
                 borderColor="border.subtle"
+                _hover={{ borderColor: 'border.strong' }}
                 cursor="pointer"
               >
                 <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(antibioticoprofilaxia)} onCheckedChange={(details) => setAntibioticoprofilaxia(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
+                <Text as="span" fontSize="12px" fontWeight="600" color="fg.primary">
                   Antibioticoprofilaxia cirúrgica
                 </Text>
               </chakra.label>
@@ -514,20 +624,30 @@ export function AntimicrobianoFormStep({
                     alignItems="center"
                     gap={2.5}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
+                    borderLeftWidth={selecionado ? '3px' : '1px'}
                     cursor="pointer"
                     transition="all 0.15s"
-                    bg={selecionado ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                    bg={
+                      selecionado
+                        ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                        : 'bg.surface'
+                    }
                     borderColor={
                       selecionado
-                        ? { base: 'blue.300', _dark: 'blue.800' }
+                        ? { base: 'brand.300', _dark: 'brand.700' }
+                        : 'border.subtle'
+                    }
+                    borderLeftColor={
+                      selecionado
+                        ? { base: 'brand.600', _dark: 'brand.400' }
                         : 'border.subtle'
                     }
                     _hover={selecionado ? undefined : { borderColor: 'border.strong' }}
                   >
                     <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={selecionado ? String('on') : ''} onValueChange={() => setFocoInfeccioso(f.value)} name="foco"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                    <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.primary">
+                    <Text as="span" fontSize="12px" fontWeight="600" color="fg.primary">
                       {f.label}
                     </Text>
                   </chakra.label>
@@ -539,13 +659,13 @@ export function AntimicrobianoFormStep({
       </Box>
 
       {/* 3. Culturas e Histórico Prévio */}
-      <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+      <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
         <Stack gap={4}>
           <Flex
             align="center"
             justify="space-between"
             gap={2}
-            pb={2}
+            pb={2.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
           >
@@ -553,18 +673,28 @@ export function AntimicrobianoFormStep({
               <Flex
                 w={7}
                 h={7}
-                rounded="lg"
-                bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+                rounded="sm"
+                bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                borderWidth="1px"
+                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 align="center"
                 justify="center"
                 flexShrink={0}
               >
-                <Icon icon="lucide:microscope" width={16} height={16} />
+                <Icon icon="lucide:microscope" width={15} height={15} />
               </Flex>
               <Box>
-                <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
-                  Culturas e Uso Prévio
+                <Heading
+                  as="h4"
+                  fontFamily="mono"
+                  fontSize="11px"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color="fg.primary"
+                >
+                  03 / Culturas e Uso Prévio
                 </Heading>
                 <Text fontSize="11px" color="fg.muted">
                   Registre resultados microbiológicos e uso anterior de antibióticos
@@ -575,13 +705,17 @@ export function AntimicrobianoFormStep({
             <Button
               type="button"
               size="xs"
-              colorPalette="blue"
+              colorPalette="brand"
+              bg={{ base: 'brand.600', _dark: 'brand.500' }}
+              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+              color="white"
               onClick={() => setShowAddCultura(true)}
+              h="32px"
               px={3}
-              py={1.5}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
+              rounded="sm"
+              fontSize="12px"
+              fontWeight="600"
+              cursor="pointer"
               gap={1.5}
             >
               <Icon icon="lucide:plus" width={14} height={14} />
@@ -591,11 +725,13 @@ export function AntimicrobianoFormStep({
 
           {showAddCultura && (
             <Box
-              p={4}
+              p={3.5}
               bg="bg.surface"
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
-              borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
+              borderLeftWidth="3px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
             >
               <Stack gap={3}>
                 <SimpleGrid columns={{ base: 1, sm: 2, md: 5 }} gap={2.5}>
@@ -603,30 +739,38 @@ export function AntimicrobianoFormStep({
                     placeholder="Cultura"
                     value={novaCultura.cultura}
                     onChange={(e) => setNovaCultura({ ...novaCultura, cultura: e.target.value })}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                   <Input
                     type="date"
                     value={novaCultura.data}
                     onChange={(e) => setNovaCultura({ ...novaCultura, data: e.target.value })}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                   <Input
                     placeholder="Material"
                     value={novaCultura.material}
                     onChange={(e) => setNovaCultura({ ...novaCultura, material: e.target.value })}
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                   <Input
@@ -635,10 +779,12 @@ export function AntimicrobianoFormStep({
                     onChange={(e) =>
                       setNovaCultura({ ...novaCultura, microorganismo: e.target.value })
                     }
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                   <Input
@@ -647,10 +793,12 @@ export function AntimicrobianoFormStep({
                     onChange={(e) =>
                       setNovaCultura({ ...novaCultura, sensibilidade: e.target.value })
                     }
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                 </SimpleGrid>
@@ -658,23 +806,35 @@ export function AntimicrobianoFormStep({
                   <Button
                     type="button"
                     size="xs"
-                    variant="ghost"
-                    colorPalette="slate"
+                    variant="outline"
+                    bg="bg.surface"
+                    borderColor="border.subtle"
+                    color="fg.secondary"
+                    _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                     onClick={() => setShowAddCultura(false)}
-                    rounded="lg"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    h="32px"
+                    px={3}
+                    rounded="sm"
+                    fontSize="12px"
+                    fontWeight="600"
+                    cursor="pointer"
                   >
                     Cancelar
                   </Button>
                   <Button
                     type="button"
                     size="xs"
-                    colorPalette="blue"
+                    colorPalette="brand"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                    color="white"
                     onClick={handleAddCultura}
-                    rounded="lg"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    h="32px"
+                    px={3.5}
+                    rounded="sm"
+                    fontSize="12px"
+                    fontWeight="600"
+                    cursor="pointer"
                   >
                     Adicionar
                   </Button>
@@ -687,30 +847,68 @@ export function AntimicrobianoFormStep({
             overflow="hidden"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="xl"
+            rounded="sm"
             bg="bg.surface"
           >
             <Table.Root size="sm">
               <Table.Header bg="bg.subtle">
                 <Table.Row>
-                  <Table.ColumnHeader fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.ColumnHeader
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Cultura
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.ColumnHeader
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Data
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.ColumnHeader
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Material
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.ColumnHeader
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Microorganismo
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.ColumnHeader
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Sensibilidade
                   </Table.ColumnHeader>
                   <Table.ColumnHeader
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
                     color="fg.muted"
                     textAlign="center"
                     w={12}
@@ -722,26 +920,35 @@ export function AntimicrobianoFormStep({
               <Table.Body>
                 {culturas.length === 0 ? (
                   <Table.Row>
-                    <Table.Cell colSpan={6} py={4} textAlign="center" fontSize="xs" color="fg.muted">
+                    <Table.Cell colSpan={6} py={4} textAlign="center" fontSize="12px" color="fg.muted">
                       Nenhuma cultura registrada
                     </Table.Cell>
                   </Table.Row>
                 ) : (
                   culturas.map((c, idx) => (
-                    <Table.Row key={idx}>
-                      <Table.Cell fontSize="xs" fontWeight="semibold" color="fg.primary">
+                    <Table.Row
+                      key={idx}
+                      borderBottomWidth="1px"
+                      _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
+                    >
+                      <Table.Cell fontSize="12px" fontWeight="600" color="fg.primary">
                         {c.cultura}
                       </Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.secondary" fontVariantNumeric="tabular-nums">
+                      <Table.Cell
+                        fontFamily="mono"
+                        fontSize="12px"
+                        color="fg.secondary"
+                        fontVariantNumeric="tabular-nums"
+                      >
                         {c.data}
                       </Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.secondary">
+                      <Table.Cell fontSize="12px" color="fg.secondary">
                         {c.material}
                       </Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.secondary">
+                      <Table.Cell fontSize="12px" color="fg.secondary">
                         {c.microorganismo}
                       </Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.secondary">
+                      <Table.Cell fontSize="12px" color="fg.secondary">
                         {c.sensibilidade}
                       </Table.Cell>
                       <Table.Cell textAlign="center">
@@ -749,13 +956,19 @@ export function AntimicrobianoFormStep({
                           type="button"
                           size="xs"
                           variant="ghost"
+                          w="30px"
+                          h="30px"
                           color="fg.muted"
-                          _hover={{ color: 'rose.600' }}
-                          rounded="lg"
+                          _hover={{
+                            color: { base: 'rose.600', _dark: 'rose.400' },
+                            bg: { base: 'rose.50', _dark: 'rose.950/40' },
+                          }}
+                          rounded="sm"
+                          cursor="pointer"
                           aria-label="Remover cultura"
                           onClick={() => setCulturas(culturas.filter((_, i) => i !== idx))}
                         >
-                          <Icon icon="lucide:trash-2" width={16} height={16} />
+                          <Icon icon="lucide:trash-2" width={15} height={15} />
                         </IconButton>
                       </Table.Cell>
                     </Table.Row>
@@ -768,7 +981,7 @@ export function AntimicrobianoFormStep({
           <Stack pt={2} gap={2.5}>
             <chakra.label display="inline-flex" alignItems="center" gap={2.5} cursor="pointer">
               <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(usoPrevio)} onCheckedChange={(details) => setUsoPrevio(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-              <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+              <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                 Uso prévio de antimicrobianos (especificar)
               </Text>
             </chakra.label>
@@ -778,10 +991,12 @@ export function AntimicrobianoFormStep({
                 value={usoPrevioEspecificar}
                 onChange={(e) => setUsoPrevioEspecificar(e.target.value)}
                 placeholder="Quais antimicrobianos foram utilizados anteriormente?"
+                h="38px"
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
+                fontSize="13px"
                 color="fg.primary"
               />
             )}
@@ -802,33 +1017,41 @@ export function AntimicrobianoFormStep({
         <Button
           type="button"
           onClick={onBack}
-          variant="subtle"
-          colorPalette="slate"
+          variant="outline"
+          bg="bg.surface"
+          borderColor="border.subtle"
+          color="fg.secondary"
+          _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
           size="sm"
+          h="36px"
           px={4}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
-          rounded="xl"
+          fontSize="12px"
+          fontWeight="600"
+          rounded="sm"
+          cursor="pointer"
           gap={1.5}
         >
-          <Icon icon="lucide:arrow-left" width={16} height={16} />
+          <Icon icon="lucide:arrow-left" width={15} height={15} />
           Voltar para Posologia
         </Button>
 
         <Button
           type="button"
           onClick={handleConfirmar}
-          colorPalette="blue"
+          colorPalette="brand"
+          bg={{ base: 'brand.600', _dark: 'brand.500' }}
+          _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+          color="white"
           size="sm"
-          px={6}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
-          rounded="xl"
-          gap={2}
+          h="36px"
+          px={5}
+          fontSize="12px"
+          fontWeight="600"
+          rounded="sm"
+          cursor="pointer"
+          gap={1.5}
         >
-          <Icon icon="lucide:check" width={16} height={16} />
+          <Icon icon="lucide:check" width={15} height={15} />
           Finalizar Solicitação
         </Button>
       </Flex>

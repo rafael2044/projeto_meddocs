@@ -85,13 +85,15 @@ function SidebarLinkRow({
       w="full"
       px={isWide ? (indented ? 8 : 5) : 0}
       py={2.5}
-      bg={isActive ? 'whiteAlpha.200' : 'transparent'}
-      color={isActive ? 'white' : 'whiteAlpha.800'}
+      bg={isActive ? { base: 'brand.50/70', _dark: 'brand.950/35' } : 'transparent'}
+      color={isActive ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
       fontWeight={isActive ? 'semibold' : 'medium'}
       transition="background 0.15s, color 0.15s"
       _hover={{
-        bg: isActive ? 'whiteAlpha.200' : 'whiteAlpha.150',
-        color: 'white',
+        bg: isActive
+          ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+          : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+        color: isActive ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary',
       }}
     >
       <Link
@@ -107,13 +109,13 @@ function SidebarLinkRow({
             top={0}
             bottom={0}
             w="3px"
-            bg="white"
+            bg={{ base: 'brand.600', _dark: 'brand.400' }}
           />
         )}
         <Box
           flexShrink={0}
           display="inline-flex"
-          color={isActive ? 'white' : 'inherit'}
+          color={isActive ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
         >
           <NavigationIcon icon={item.icon} size={isWide ? (indented ? 15 : 17) : 19} />
         </Box>
@@ -146,12 +148,14 @@ function FlyoutLinkRow({
       w="full"
       px={4}
       py={2.5}
-      bg={isActive ? { base: 'brand.50', _dark: 'brand.900/35' } : 'transparent'}
+      bg={isActive ? { base: 'brand.50/70', _dark: 'brand.950/35' } : 'transparent'}
       color={isActive ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
       fontWeight={isActive ? 'semibold' : 'medium'}
       transition="background 0.15s, color 0.15s"
       _hover={{
-        bg: isActive ? { base: 'brand.50', _dark: 'brand.900/35' } : 'bg.subtle',
+        bg: isActive
+          ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+          : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
         color: isActive ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary',
       }}
     >
@@ -415,8 +419,8 @@ export function Sidebar({
         <Box
           position="fixed"
           inset="0"
-          bg="rgba(15, 23, 42, 0.6)"
-          backdropFilter="blur(4px)"
+          bg="blackAlpha.600"
+          backdropFilter="blur(2px)"
           zIndex={100}
           display={{ base: 'block', md: 'none' }}
           onClick={onCloseMobile}
@@ -429,46 +433,47 @@ export function Sidebar({
         h="100vh"
         transition="width 0.25s ease, transform 0.25s ease"
         borderRightWidth="1px"
-        borderColor={{ base: 'brand.900', _dark: 'whiteAlpha.150' }}
+        borderColor="border.subtle"
         overflow="hidden"
-        bgGradient="to-b"
-        gradientFrom={{ base: 'brand.700', _dark: 'brand.900' }}
-        gradientTo={{ base: 'brand.900', _dark: 'brand.950' }}
-        color="whiteAlpha.900"
+        bg="bg.surface"
+        color="fg.primary"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         position={{ base: 'fixed', md: isOpenMobile ? 'fixed' : 'relative' }}
         insetY={0}
         left={0}
         zIndex={isOpenMobile ? 101 : flyout ? 60 : 20}
-        w={isOpenMobile ? '18rem' : isWide ? '17.5rem' : '4.75rem'}
+        w={isOpenMobile ? '18rem' : isWide ? '17.5rem' : '4.5rem'}
         transform={{
           base: isOpenMobile ? 'translateX(0)' : 'translateX(-100%)',
           md: 'translateX(0)',
         }}
-        shadow={isOpenMobile ? '2xl' : 'none'}
+        shadow={isOpenMobile ? 'xl' : 'none'}
         onKeyDown={(e) => {
           if (e.key === 'Escape') closeAllFlyouts();
         }}
       >
         {/* Cabeçalho da Sidebar */}
         <Flex
-          minH={16}
+          minH="56px"
           flexShrink={0}
           direction={isWide ? 'row' : 'column'}
           align="center"
           borderBottomWidth="1px"
-          borderColor="whiteAlpha.200"
+          borderColor="border.subtle"
           px={isWide ? 4 : 2}
-          py={isWide ? 0 : 2.5}
-          gap={isWide ? 0 : 2}
+          py={isWide ? 0 : 2}
+          gap={isWide ? 0 : 1.5}
           justify={isWide ? 'space-between' : 'center'}
         >
           {isWide && (
             <HStack gap={2.5} overflow="hidden">
               <Flex
-                w={8}
-                h={8}
-                rounded="lg"
-                bg="white"
+                w="32px"
+                h="32px"
+                rounded="sm"
+                bg={{ base: 'bg.subtle', _dark: 'whiteAlpha.900' }}
+                borderWidth="1px"
+                borderColor="border.subtle"
                 align="center"
                 justify="center"
                 flexShrink={0}
@@ -476,20 +481,21 @@ export function Sidebar({
                 <Image
                   src={logoImg}
                   alt="Logo"
-                  width={26}
-                  height={26}
+                  width={22}
+                  height={22}
                   style={{ objectFit: 'contain' }}
                   priority
                 />
               </Flex>
               <Heading
                 as="h1"
-                color="white"
-                fontWeight="bold"
-                fontSize="0.9375rem"
-                letterSpacing="tight"
+                color="fg.primary"
+                fontWeight="700"
+                fontSize="1.05rem"
+                letterSpacing="-0.02em"
                 lineHeight={1.1}
                 whiteSpace="nowrap"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
               >
                 {appName}
               </Heading>
@@ -500,16 +506,19 @@ export function Sidebar({
             type="button"
             variant="ghost"
             size="sm"
+            h="30px"
+            w="30px"
+            minW="30px"
             onClick={onToggleExpanded}
             aria-label={isExpanded ? 'Recolher menu lateral' : 'Expandir menu lateral'}
             aria-pressed={!isExpanded}
             title={isExpanded ? 'Recolher menu lateral' : 'Expandir menu lateral'}
             display={{ base: 'none', md: 'flex' }}
-            rounded="xl"
-            color="whiteAlpha.800"
+            rounded="sm"
+            color="fg.muted"
             _hover={{
-              bg: 'whiteAlpha.200',
-              color: 'white',
+              bg: 'bg.subtle',
+              color: 'fg.primary',
             }}
           >
             <Icon
@@ -521,18 +530,20 @@ export function Sidebar({
 
           {!isWide && (
             <Flex
-              w={8}
-              h={8}
-              rounded="lg"
-              bg="white"
+              w="32px"
+              h="32px"
+              rounded="sm"
+              bg={{ base: 'bg.subtle', _dark: 'whiteAlpha.900' }}
+              borderWidth="1px"
+              borderColor="border.subtle"
               align="center"
               justify="center"
             >
               <Image
                 src={logoImg}
                 alt="Logo"
-                width={24}
-                height={24}
+                width={20}
+                height={20}
                 style={{ objectFit: 'contain' }}
                 priority
               />
@@ -543,15 +554,18 @@ export function Sidebar({
             type="button"
             variant="ghost"
             size="sm"
+            h="32px"
+            w="32px"
+            minW="32px"
             onClick={onCloseMobile}
             aria-label="Fechar menu"
             display={{ base: 'flex', md: 'none' }}
-            rounded="xl"
-            bg="whiteAlpha.200"
-            color="white"
-            _hover={{ bg: 'whiteAlpha.300' }}
+            rounded="sm"
+            bg="bg.subtle"
+            color="fg.secondary"
+            _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={18} height={18} />
           </IconButton>
         </Flex>
 
@@ -559,20 +573,20 @@ export function Sidebar({
         <Box
           flexShrink={0}
           px={isWide ? 3 : 2}
-          pt={3}
-          pb={2}
+          py={2.5}
+          bg="bg.subtle"
           borderBottomWidth="1px"
-          borderColor="whiteAlpha.200"
+          borderColor="border.subtle"
         >
           {isWide ? (
             <Box position="relative">
               <Box
                 position="absolute"
-                left={3}
+                left={2.5}
                 top="50%"
                 transform="translateY(-50%)"
                 pointerEvents="none"
-                color="whiteAlpha.700"
+                color="fg.muted"
                 zIndex={1}
                 display="inline-flex"
               >
@@ -601,18 +615,17 @@ export function Sidebar({
                 }}
                 pl={8}
                 pr={searchTerm ? 7 : 3}
-                py={1.5}
-                h="auto"
-                rounded="xl"
+                h="34px"
+                rounded="sm"
                 fontSize="xs"
-                bg="whiteAlpha.150"
+                bg="bg.surface"
                 borderWidth="1px"
-                borderColor="whiteAlpha.250"
-                color="white"
-                _placeholder={{ color: 'whiteAlpha.700' }}
+                borderColor="border.subtle"
+                color="fg.primary"
+                _placeholder={{ color: 'fg.muted' }}
                 _focus={{
-                  bg: 'whiteAlpha.250',
-                  borderColor: 'whiteAlpha.500',
+                  borderColor: 'border.strong',
+                  boxShadow: 'none',
                 }}
               />
               {searchTerm && (
@@ -622,6 +635,7 @@ export function Sidebar({
                   title="Limpar busca"
                   variant="ghost"
                   size="2xs"
+                  rounded="sm"
                   onClick={() => {
                     setSearchTerm('');
                     searchInputRef.current?.focus();
@@ -630,8 +644,8 @@ export function Sidebar({
                   right={1.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="whiteAlpha.800"
-                  _hover={{ color: 'white', bg: 'whiteAlpha.200' }}
+                  color="fg.muted"
+                  _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
                 >
                   <Icon icon="lucide:x" width={13} height={13} />
                 </IconButton>
@@ -643,20 +657,23 @@ export function Sidebar({
                 type="button"
                 variant="ghost"
                 size="sm"
+                h="32px"
+                w="32px"
+                minW="32px"
                 aria-label="Buscar menu"
                 title="Buscar menu"
-                rounded="xl"
-                color="whiteAlpha.800"
+                rounded="sm"
+                color="fg.muted"
                 _hover={{
-                  bg: 'whiteAlpha.200',
-                  color: 'white',
+                  bg: 'bg.surface',
+                  color: 'fg.primary',
                 }}
                 onClick={() => {
                   shouldFocusSearchRef.current = true;
                   onToggleExpanded();
                 }}
               >
-                <Icon icon="lucide:search" width={17} height={17} />
+                <Icon icon="lucide:search" width={16} height={16} />
               </IconButton>
             </Flex>
           )}
@@ -679,10 +696,10 @@ export function Sidebar({
             <Stack gap={0} py={2}>
               {searchResults.length === 0 ? (
                 <Flex direction="column" align="center" justify="center" px={4} py={8} textAlign="center" gap={2}>
-                  <Box color="whiteAlpha.700">
+                  <Box color="fg.muted">
                     <Icon icon="lucide:search-x" width={22} height={22} />
                   </Box>
-                  <Text fontSize="xs" fontWeight="medium" color="whiteAlpha.700">
+                  <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                     Nenhum menu encontrado
                   </Text>
                 </Flex>
@@ -700,12 +717,14 @@ export function Sidebar({
                       w="full"
                       px={5}
                       py={2.5}
-                      bg={active ? 'whiteAlpha.200' : 'transparent'}
-                      color={active ? 'white' : 'whiteAlpha.800'}
+                      bg={active ? { base: 'brand.50/70', _dark: 'brand.950/35' } : 'transparent'}
+                      color={active ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
                       transition="background 0.15s, color 0.15s"
                       _hover={{
-                        bg: active ? 'whiteAlpha.200' : 'whiteAlpha.150',
-                        color: 'white',
+                        bg: active
+                          ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                          : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                        color: active ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary',
                       }}
                     >
                       <Link
@@ -721,13 +740,13 @@ export function Sidebar({
                             top={0}
                             bottom={0}
                             w="3px"
-                            bg="white"
+                            bg={{ base: 'brand.600', _dark: 'brand.400' }}
                           />
                         )}
                         <Box
                           flexShrink={0}
                           display="inline-flex"
-                          color={active ? 'white' : 'whiteAlpha.700'}
+                          color={active ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
                         >
                           <NavigationIcon icon={item.icon} size={16} />
                         </Box>
@@ -740,7 +759,13 @@ export function Sidebar({
                           >
                             {item.name}
                           </Text>
-                          <Text truncate fontSize="2xs" color="whiteAlpha.700" mt={0.5}>
+                          <Text
+                            truncate
+                            fontSize="10px"
+                            fontFamily="mono"
+                            color="fg.muted"
+                            mt={0.5}
+                          >
                             {breadcrumb}
                           </Text>
                         </Box>
@@ -751,7 +776,7 @@ export function Sidebar({
               )}
             </Stack>
           ) : (
-          <Flex direction="column" minH="full" py={3}>
+          <Flex direction="column" minH="full" py={2}>
             {navigationGroups.map((group) => {
               const sections: FilteredSection[] = navigationSections(group)
                 .map((section) => ({
@@ -769,7 +794,7 @@ export function Sidebar({
 
               const hasActiveChild = rotasPermitidas.some(isItemActive);
               const pinProps = group.pinToBottom
-                ? { mt: 'auto', borderTopWidth: '1px', borderColor: 'whiteAlpha.200', pt: 2 }
+                ? { mt: 'auto', borderTopWidth: '1px', borderColor: 'border.subtle', pt: 2 }
                 : {};
 
               /* Grupo com um único item sem subgrupos -> link direto */
@@ -804,13 +829,15 @@ export function Sidebar({
                       px={5}
                       py={2.5}
                       cursor="pointer"
-                      bg={hasActiveChild ? 'whiteAlpha.200' : 'transparent'}
-                      color={hasActiveChild ? 'white' : 'whiteAlpha.800'}
+                      bg={hasActiveChild ? { base: 'brand.50/70', _dark: 'brand.950/35' } : 'transparent'}
+                      color={hasActiveChild ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
                       fontWeight={hasActiveChild ? 'semibold' : 'medium'}
                       transition="background 0.15s, color 0.15s"
                       _hover={{
-                        bg: hasActiveChild ? 'whiteAlpha.200' : 'whiteAlpha.150',
-                        color: 'white',
+                        bg: hasActiveChild
+                          ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                          : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                        color: hasActiveChild ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.primary',
                       }}
                     >
                       {hasActiveChild && (
@@ -820,13 +847,13 @@ export function Sidebar({
                           top={0}
                           bottom={0}
                           w="3px"
-                          bg="white"
+                          bg={{ base: 'brand.600', _dark: 'brand.400' }}
                         />
                       )}
                       <Box
                         flexShrink={0}
                         display="inline-flex"
-                        color={hasActiveChild ? 'white' : 'inherit'}
+                        color={hasActiveChild ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
                       >
                         <NavigationIcon icon={group.icon} size={17} />
                       </Box>
@@ -835,7 +862,7 @@ export function Sidebar({
                       </Text>
                       <Box
                         flexShrink={0}
-                        color="whiteAlpha.700"
+                        color="fg.muted"
                         transition="transform 0.2s"
                         transform={isMobileOpen ? 'rotate(90deg)' : 'rotate(0deg)'}
                       >
@@ -844,7 +871,7 @@ export function Sidebar({
                     </chakra.button>
 
                     {isMobileOpen && (
-                      <Stack gap={0} py={0.5} bg="blackAlpha.200">
+                      <Stack gap={0} py={0.5} bg="bg.subtle">
                         {sections.map((section) => {
                           const key = `${group.title}/${section.title}`;
                           const open = !section.isSubgroup || !!openMobileGroups[key];
@@ -864,9 +891,9 @@ export function Sidebar({
                                   pr={5}
                                   py={2}
                                   cursor="pointer"
-                                  color={subActive ? 'white' : 'whiteAlpha.800'}
+                                  color={subActive ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
                                   fontWeight={subActive ? 'semibold' : 'medium'}
-                                  _hover={{ color: 'white' }}
+                                  _hover={{ color: 'fg.primary' }}
                                 >
                                   <NavigationIcon icon={section.icon} size={15} />
                                   <Text flex="1" truncate textAlign="left" fontSize="0.8125rem">
@@ -874,7 +901,7 @@ export function Sidebar({
                                   </Text>
                                   <Box
                                     flexShrink={0}
-                                    color="whiteAlpha.700"
+                                    color="fg.muted"
                                     transition="transform 0.2s"
                                     transform={open ? 'rotate(90deg)' : 'rotate(0deg)'}
                                   >
@@ -935,21 +962,27 @@ export function Sidebar({
                     cursor="pointer"
                     bg={
                       hasActiveChild
-                        ? 'whiteAlpha.200'
+                        ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                         : isFlyoutOpen
-                          ? 'whiteAlpha.150'
+                          ? { base: 'brand.50/40', _dark: 'whiteAlpha.50' }
                           : 'transparent'
                     }
                     color={
-                      hasActiveChild || isFlyoutOpen
-                        ? 'white'
-                        : 'whiteAlpha.800'
+                      hasActiveChild
+                        ? { base: 'brand.700', _dark: 'brand.300' }
+                        : isFlyoutOpen
+                          ? 'fg.primary'
+                          : 'fg.secondary'
                     }
                     fontWeight={hasActiveChild || isFlyoutOpen ? 'semibold' : 'medium'}
                     transition="background 0.15s, color 0.15s"
                     _hover={{
-                      bg: hasActiveChild ? 'whiteAlpha.200' : 'whiteAlpha.150',
-                      color: 'white',
+                      bg: hasActiveChild
+                        ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                        : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                      color: hasActiveChild
+                        ? { base: 'brand.700', _dark: 'brand.300' }
+                        : 'fg.primary',
                     }}
                   >
                     {hasActiveChild && (
@@ -959,13 +992,19 @@ export function Sidebar({
                         top={0}
                         bottom={0}
                         w="3px"
-                        bg="white"
+                        bg={{ base: 'brand.600', _dark: 'brand.400' }}
                       />
                     )}
                     <Box
                       flexShrink={0}
                       display="inline-flex"
-                      color={hasActiveChild || isFlyoutOpen ? 'white' : 'inherit'}
+                      color={
+                        hasActiveChild
+                          ? { base: 'brand.600', _dark: 'brand.400' }
+                          : isFlyoutOpen
+                            ? 'fg.primary'
+                            : 'fg.muted'
+                      }
                     >
                       <NavigationIcon icon={group.icon} size={isWide ? 17 : 19} />
                     </Box>
@@ -983,7 +1022,11 @@ export function Sidebar({
                         <Box
                           flexShrink={0}
                           display="inline-flex"
-                          color={hasActiveChild || isFlyoutOpen ? 'white' : 'whiteAlpha.700'}
+                          color={
+                            hasActiveChild
+                              ? { base: 'brand.600', _dark: 'brand.400' }
+                              : 'fg.muted'
+                          }
                         >
                           <Icon icon="lucide:chevron-right" width={14} height={14} />
                         </Box>
@@ -1000,13 +1043,13 @@ export function Sidebar({
         {/* Rodapé com alternância de tema */}
         <Flex
           borderTopWidth="1px"
-          borderColor="whiteAlpha.200"
-          bg="blackAlpha.200"
-          p={3}
+          borderColor="border.subtle"
+          bg="bg.subtle"
+          p={2.5}
           direction="column"
           align={!isWide ? 'center' : 'stretch'}
         >
-          <ThemeToggle isExpanded={isWide} onBrandBg />
+          <ThemeToggle isExpanded={isWide} />
         </Flex>
       </Flex>
 
@@ -1019,13 +1062,16 @@ export function Sidebar({
             left: flyout.left,
             width: flyout.width,
             maxHeight: flyout.maxHeight,
+            fontFamily: 'var(--font-public-sans), system-ui, sans-serif',
           }}
           zIndex={70}
           overflowY="auto"
           className="custom-scrollbar"
-          rounded="lg"
+          rounded="md"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
           bg="bg.surface"
           py={1.5}
           shadow="xl"
@@ -1039,9 +1085,17 @@ export function Sidebar({
             <>
               <HStack gap={2} px={4} py={2}>
                 <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
-                  <NavigationIcon icon={flyout.groupIcon} size={15} />
+                  <NavigationIcon icon={flyout.groupIcon} size={14} />
                 </Box>
-                <Text truncate fontSize="xs" fontWeight="bold" color="fg.primary">
+                <Text
+                  truncate
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.12em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                >
                   {flyout.groupTitle}
                 </Text>
               </HStack>
@@ -1160,13 +1214,16 @@ export function Sidebar({
             left: subFlyout.left,
             width: subFlyout.width,
             maxHeight: subFlyout.maxHeight,
+            fontFamily: 'var(--font-public-sans), system-ui, sans-serif',
           }}
           zIndex={71}
           overflowY="auto"
           className="custom-scrollbar"
-          rounded="lg"
+          rounded="md"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
           bg="bg.surface"
           py={1.5}
           shadow="xl"

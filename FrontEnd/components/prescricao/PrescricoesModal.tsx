@@ -153,14 +153,14 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
 
   const statusColorPalette = (statusPrescricao: StatusPrescricaoClinica): string => {
     const estilos: Record<StatusPrescricaoClinica, string> = {
-      [StatusPrescricaoClinica.RASCUNHO]: 'slate',
+      [StatusPrescricaoClinica.RASCUNHO]: 'gray',
       [StatusPrescricaoClinica.ATIVA]: 'emerald',
-      [StatusPrescricaoClinica.SUBSTITUIDA]: 'blue',
+      [StatusPrescricaoClinica.SUBSTITUIDA]: 'brand',
       [StatusPrescricaoClinica.SUSPENSA]: 'amber',
       [StatusPrescricaoClinica.CANCELADA]: 'rose',
-      [StatusPrescricaoClinica.EXPIRADA]: 'orange',
+      [StatusPrescricaoClinica.EXPIRADA]: 'amber',
     };
-    return estilos[statusPrescricao] || 'slate';
+    return estilos[statusPrescricao] || 'gray';
   };
 
   const getStatusPrescricao = () => {
@@ -168,9 +168,10 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
       return {
         label: `Internação - ${internacao.status}`,
         description: 'Não é possível prescrever para uma internação finalizada.',
-        bg: { base: 'slate.100', _dark: 'slate.800' },
-        color: { base: 'slate.600', _dark: 'slate.300' },
-        borderColor: { base: 'slate.200', _dark: 'slate.700' },
+        bg: 'bg.subtle',
+        color: 'fg.secondary',
+        borderColor: 'border.subtle',
+        accentColor: 'border.strong',
         icon: <Icon icon="lucide:ban" width={16} height={16} />,
         desabilitarNova: true
       };
@@ -180,9 +181,10 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
       return {
         label: 'Sem Prescrição Ativa',
         description: 'Não há registros de prescrição para esta internação.',
-        bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.2)' },
-        color: { base: 'amber.600', _dark: 'amber.300' },
-        borderColor: { base: 'amber.100', _dark: 'rgba(146, 64, 14, 0.5)' },
+        bg: { base: 'amber.50', _dark: 'amber.950/30' },
+        color: { base: 'amber.700', _dark: 'amber.300' },
+        borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
+        accentColor: { base: 'amber.600', _dark: 'amber.400' },
         icon: <Icon icon="lucide:alert-circle" width={16} height={16} />
       };
     }
@@ -191,9 +193,10 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
       return {
         label: 'Prescrição Válida',
         description: `Prescrição atual válida desde ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}.`,
-        bg: { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.2)' },
-        color: { base: 'emerald.600', _dark: 'emerald.300' },
-        borderColor: { base: 'emerald.100', _dark: 'rgba(6, 95, 70, 0.5)' },
+        bg: { base: 'emerald.50', _dark: 'emerald.950/30' },
+        color: { base: 'emerald.700', _dark: 'emerald.300' },
+        borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
+        accentColor: { base: 'emerald.600', _dark: 'emerald.400' },
         icon: <Icon icon="lucide:check-circle-2" width={16} height={16} />,
         desabilitarNova: true
       };
@@ -202,9 +205,10 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
     return {
       label: 'Prescrição Vencida',
       description: `A última prescrição foi realizada em ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}`,
-      bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-      color: { base: 'rose.600', _dark: 'rose.300' },
-      borderColor: { base: 'rose.100', _dark: 'rgba(159, 18, 57, 0.5)' },
+      bg: { base: 'rose.50', _dark: 'rose.950/30' },
+      color: { base: 'rose.700', _dark: 'rose.300' },
+      borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
+      accentColor: { base: 'rose.600', _dark: 'rose.400' },
       icon: <Icon icon="lucide:clock" width={16} height={16} />
     };
   };
@@ -222,20 +226,25 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
         align="center"
         justify="center"
         p={{ base: 2, sm: 4 }}
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
+          color="fg.primary"
+          rounded="md"
           w="full"
           maxW="4xl"
           h={{ base: '92vh', sm: '85vh' }}
-          shadow="2xl"
+          maxH="90vh"
+          shadow="xl"
           overflow="hidden"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
         >
           {/* Cabeçalho */}
           <Flex
@@ -247,40 +256,45 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
             align={{ base: 'flex-start', sm: 'center' }}
             justify="space-between"
             gap={4}
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.surface"
             flexShrink={0}
           >
-            <HStack gap={3} minW={0}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                flexShrink={0}
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
               >
-                <Icon icon="material-symbols-light:prescriptions" width={24} height={24} />
-              </Flex>
-              <Box minW={0}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Prescrições Médicas
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mt={0.5} truncate>
-                  Paciente:{' '}
-                  <Box as="span" fontWeight="semibold" color="fg.secondary">
-                    {internacao.paciente?.nome}
-                  </Box>
-                </Text>
-              </Box>
-            </HStack>
+                ASSISTÊNCIA CLÍNICA • PRESCRIÇÕES
+              </Text>
+              <Heading
+                as="h2"
+                fontSize={{ base: 'xl', sm: '2xl' }}
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                lineHeight={1.15}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Prescrições Médicas
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5} truncate>
+                Paciente:{' '}
+                <Box as="span" fontWeight="semibold" color="fg.secondary">
+                  {internacao.paciente?.nome}
+                </Box>
+              </Text>
+            </Box>
 
-            <HStack gap={2.5} w={{ base: 'full', sm: 'auto' }}>
+            <HStack gap={2} w={{ base: 'full', sm: 'auto' }} justify="flex-end">
               <Can permission='prescricao:criar'>
                 <Button
                   type="button"
-                  size="sm"
+                  h="36px"
                   onClick={() => {
                     if (status.desabilitarNova) {
                       toast.error(internacao.status !== StatusInternacao.ATIVA ? 'A internação não está ativa.' : 'Já existe uma prescrição válida para este paciente.');
@@ -291,16 +305,16 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                   }}
                   disabled={status.desabilitarNova}
                   px={4}
-                  py={2.5}
-                  rounded="xl"
+                  rounded="sm"
                   fontSize="xs"
                   fontWeight="semibold"
-                  colorPalette={status.desabilitarNova ? 'slate' : 'blue'}
-                  bg={status.desabilitarNova ? { base: 'slate.200', _dark: 'slate.800' } : 'blue.600'}
-                  color={status.desabilitarNova ? 'slate.400' : 'white'}
-                  _hover={status.desabilitarNova ? undefined : { bg: 'blue.700' }}
+                  bg={status.desabilitarNova ? 'bg.subtle' : { base: 'brand.600', _dark: 'brand.500' }}
+                  color={status.desabilitarNova ? 'fg.muted' : 'white'}
+                  borderWidth={status.desabilitarNova ? '1px' : '0'}
+                  borderColor="border.subtle"
+                  _hover={status.desabilitarNova ? undefined : { bg: { base: 'brand.700', _dark: 'brand.400' } }}
                 >
-                  <Icon icon="lucide:plus" width={16} height={16} />
+                  <Icon icon="lucide:plus" width={15} height={15} />
                   Nova Prescrição
                 </Button>
               </Can>
@@ -309,12 +323,14 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                 variant="ghost"
                 onClick={onClose}
                 aria-label="Fechar modal"
-                ml="auto"
-                rounded="xl"
+                h="30px"
+                w="30px"
+                minW="30px"
+                rounded="sm"
                 color="fg.muted"
-                _hover={{ color: 'fg.primary', bg: { base: 'slate.200', _dark: 'slate.800' } }}
+                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
               >
-                <Icon icon="lucide:x" width={20} height={20} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </HStack>
           </Flex>
@@ -325,6 +341,8 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
             py={2.5}
             borderBottomWidth="1px"
             borderColor={status.borderColor}
+            borderLeftWidth="3px"
+            borderLeftColor={status.accentColor}
             bg={status.bg}
             color={status.color}
             align="center"
@@ -333,9 +351,13 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
           >
             <Box flexShrink={0}>{status.icon}</Box>
             <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} gap={{ base: 0.5, sm: 2.5 }} fontSize="xs">
-              <Text fontWeight="bold">{status.label}</Text>
+              <Text fontFamily="mono" fontSize="11px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">
+                {status.label}
+              </Text>
               <Box display={{ base: 'none', sm: 'block' }} w={1} h={1} rounded="full" bg="currentColor" opacity={0.4} />
-              <Text fontWeight="medium" opacity={0.9}>{status.description}</Text>
+              <Text fontWeight="medium" opacity={0.95} fontVariantNumeric="tabular-nums">
+                {status.description}
+              </Text>
             </Flex>
           </Flex>
 
@@ -345,26 +367,36 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
             py={3.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg="bg.surface"
+            bg="bg.subtle"
             flexShrink={0}
           >
             <Flex direction={{ base: 'column', sm: 'row' }} gap={3} align="flex-end">
               <Grid flex="1" templateColumns="repeat(2, 1fr)" gap={3} w="full">
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                  <Text
+                    as="label"
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                    mb={1.5}
+                  >
                     Início
                   </Text>
                   <Box position="relative">
                     <Flex
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
                       color="fg.muted"
                       zIndex={1}
                     >
-                      <Icon icon="lucide:calendar" width={16} height={16} />
+                      <Icon icon="lucide:calendar" width={15} height={15} />
                     </Flex>
                     <Input
                       type="date"
@@ -373,32 +405,45 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                         setFiltroDataInicio(e.target.value);
                         setPagina(1);
                       }}
-                      pl={10}
-                      pr={3.5}
-                      py={2}
-                      fontSize="sm"
-                      rounded="xl"
+                      h="38px"
+                      pl={9}
+                      pr={3}
+                      fontSize="xs"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      rounded="sm"
                       borderColor="border.subtle"
-                      bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+                      bg="bg.surface"
                       color="fg.primary"
+                      _focus={{ borderColor: 'border.strong' }}
                     />
                   </Box>
                 </Box>
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                  <Text
+                    as="label"
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                    mb={1.5}
+                  >
                     Fim
                   </Text>
                   <Box position="relative">
                     <Flex
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
                       color="fg.muted"
                       zIndex={1}
                     >
-                      <Icon icon="lucide:calendar" width={16} height={16} />
+                      <Icon icon="lucide:calendar" width={15} height={15} />
                     </Flex>
                     <Input
                       type="date"
@@ -407,14 +452,17 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                         setFiltroDataFim(e.target.value);
                         setPagina(1);
                       }}
-                      pl={10}
-                      pr={3.5}
-                      py={2}
-                      fontSize="sm"
-                      rounded="xl"
+                      h="38px"
+                      pl={9}
+                      pr={3}
+                      fontSize="xs"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      rounded="sm"
                       borderColor="border.subtle"
-                      bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+                      bg="bg.surface"
                       color="fg.primary"
+                      _focus={{ borderColor: 'border.strong' }}
                     />
                   </Box>
                 </Box>
@@ -422,35 +470,37 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
 
               <IconButton
                 type="button"
-                variant="subtle"
+                variant="outline"
                 onClick={() => {
                   setFiltroDataInicio(new Date().toISOString().split('T')[0]);
                   setFiltroDataFim(new Date().toISOString().split('T')[0]);
                   setPagina(1);
                 }}
-                px={3}
-                py={2}
-                bg={{ base: 'slate.100', _dark: 'slate.800' }}
+                h="38px"
+                w="38px"
+                minW="38px"
+                bg="bg.surface"
+                borderColor="border.subtle"
                 color="fg.secondary"
-                _hover={{ bg: { base: 'slate.200', _dark: 'slate.700' } }}
-                rounded="xl"
+                _hover={{ borderColor: 'border.strong', color: 'fg.primary', bg: 'bg.surface' }}
+                rounded="sm"
                 title="Limpar Filtros"
                 aria-label="Limpar Filtros"
               >
-                <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+                <Icon icon="lucide:rotate-ccw" width={15} height={15} />
               </IconButton>
             </Flex>
           </Box>
 
           {/* Corpo Rolável: Tratamentos Antimicrobianos + Listagem de Prescrições */}
-          <Box flex="1" overflowY="auto" p={{ base: 4, sm: 6 }}>
+          <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
             <Stack gap={4}>
               <AcompanhamentoAntimicrobiano internacaoId={internacao.id} />
 
               {loading ? (
                 <VStack justify="center" h={48} gap={3}>
-                  <Spinner size="lg" color="blue.600" borderWidth="3px" />
-                  <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                  <Spinner size="lg" color={{ base: 'brand.600', _dark: 'brand.400' }} borderWidth="3px" />
+                  <Text fontSize="xs" fontFamily="mono" color="fg.muted">
                     Carregando prescrições...
                   </Text>
                 </VStack>
@@ -459,27 +509,36 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                   justify="center"
                   h={56}
                   textAlign="center"
-                  bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.2)' }}
-                  rounded="2xl"
+                  bg="bg.subtle"
+                  rounded="sm"
                   borderWidth="1px"
                   borderStyle="dashed"
                   borderColor="border.subtle"
                   p={6}
-                  gap={1}
+                  gap={1.5}
                 >
                   <Flex
-                    w={12}
-                    h={12}
-                    bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                    rounded="2xl"
+                    w={10}
+                    h={10}
+                    bg="bg.surface"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
+                    rounded="sm"
                     align="center"
                     justify="center"
-                    mb={2}
+                    mb={1.5}
                     color="fg.muted"
                   >
-                    <Icon icon="lucide:file-text" width={24} height={24} />
+                    <Icon icon="lucide:file-text" width={20} height={20} />
                   </Flex>
-                  <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.secondary">
+                  <Heading
+                    as="h3"
+                    fontSize="md"
+                    fontWeight="700"
+                    letterSpacing="-0.02em"
+                    color="fg.primary"
+                    style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                  >
                     Nenhuma prescrição encontrada
                   </Heading>
                   <Text fontSize="xs" color="fg.muted">
@@ -494,25 +553,26 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                       bg="bg.surface"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      rounded="2xl"
+                      rounded="sm"
                       p={4}
-                      shadow="xs"
-                      _hover={{ borderColor: 'border.strong' }}
+                      _hover={{ borderColor: 'border.strong', bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                       transition="all 0.15s"
                     >
                       <Flex wrap="wrap" align="center" justify="space-between" gap={3}>
-                        <HStack gap={3.5} cursor="pointer" minW={0} onClick={() => handleVerDetalhes(presc)}>
+                        <HStack gap={3} cursor="pointer" minW={0} onClick={() => handleVerDetalhes(presc)}>
                           <Flex
-                            w={10}
-                            h={10}
-                            rounded="xl"
-                            bg={{ base: 'slate.100', _dark: 'slate.800' }}
+                            w={9}
+                            h={9}
+                            rounded="sm"
+                            bg="bg.subtle"
+                            borderWidth="1px"
+                            borderColor="border.subtle"
                             align="center"
                             justify="center"
                             color="fg.muted"
                             flexShrink={0}
                           >
-                            <Icon icon="lucide:user" width={20} height={20} />
+                            <Icon icon="lucide:user" width={18} height={18} />
                           </Flex>
                           <Box minW={0}>
                             <Flex wrap="wrap" align="center" gap={2}>
@@ -520,27 +580,49 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                 {presc.profissional?.nome}
                               </Text>
                               {presc.tipo === TipoPrescricao.EXTRA ? (
-                                <Badge colorPalette="purple" variant="subtle" rounded="md" px={2} py={0.5} fontSize="xs" fontWeight="semibold">
+                                <Badge
+                                  colorPalette="amber"
+                                  variant="subtle"
+                                  rounded="sm"
+                                  px={2}
+                                  py={0.5}
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  textTransform="uppercase"
+                                >
                                   Extra
                                 </Badge>
                               ) : (
-                                <Badge colorPalette="blue" variant="subtle" rounded="md" px={2} py={0.5} fontSize="xs" fontWeight="semibold">
+                                <Badge
+                                  colorPalette="brand"
+                                  variant="subtle"
+                                  rounded="sm"
+                                  px={2}
+                                  py={0.5}
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  textTransform="uppercase"
+                                >
                                   Atual
                                 </Badge>
                               )}
                               <Badge
                                 colorPalette={statusColorPalette(presc.status)}
                                 variant="subtle"
-                                rounded="md"
+                                rounded="sm"
                                 px={2}
                                 py={0.5}
-                                fontSize="xs"
-                                fontWeight="semibold"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
                               >
                                 {presc.status}
                               </Badge>
                             </Flex>
-                            <Text fontSize="xs" color="fg.muted" fontWeight="medium" mt={0.5}>
+                            <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.muted" mt={0.5}>
                               {presc.profissional?.conselho?.sigla || 'REG'}: {presc.profissional?.registro_conselho || 'N/I'}
                             </Text>
                           </Box>
@@ -548,9 +630,16 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
 
                         <HStack gap={3} ml="auto">
                           <VStack align="flex-end" gap={1}>
-                            <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary" fontVariantNumeric="tabular-nums">
-                              <Box color="blue.500">
-                                <Icon icon="lucide:calendar" width={14} height={14} />
+                            <HStack
+                              gap={1.5}
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontWeight="600"
+                              color="fg.secondary"
+                              fontVariantNumeric="tabular-nums"
+                            >
+                              <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                                <Icon icon="lucide:calendar" width={13} height={13} />
                               </Box>
                               <Text>
                                 {new Date(presc.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
@@ -558,13 +647,13 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                             </HStack>
                             <Badge
                               variant="subtle"
-                              colorPalette="slate"
-                              fontSize="11px"
+                              colorPalette="gray"
+                              fontSize="10px"
                               fontFamily="mono"
-                              fontWeight="semibold"
+                              fontWeight="700"
                               px={2}
                               py={0.5}
-                              rounded="md"
+                              rounded="sm"
                               fontVariantNumeric="tabular-nums"
                             >
                               ID: {presc.id}
@@ -576,22 +665,29 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                               <IconButton
                                 type="button"
                                 variant="ghost"
-                                size="sm"
+                                h="30px"
+                                w="30px"
+                                minW="30px"
                                 onClick={() => handleVerDetalhes(presc)}
                                 color="fg.muted"
-                                _hover={{ color: 'blue.600', bg: { base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.2)' } }}
-                                rounded="xl"
+                                _hover={{
+                                  color: { base: 'brand.600', _dark: 'brand.400' },
+                                  bg: { base: 'brand.50', _dark: 'brand.950/35' },
+                                }}
+                                rounded="sm"
                                 title="Ver Detalhes"
                                 aria-label="Ver Detalhes"
                               >
-                                <Icon icon="lucide:eye" width={16} height={16} />
+                                <Icon icon="lucide:eye" width={15} height={15} />
                               </IconButton>
                             </Can>
                             <Can permission='prescricao:criar'>
                               <IconButton
                                 type="button"
                                 variant="ghost"
-                                size="sm"
+                                h="30px"
+                                w="30px"
+                                minW="30px"
                                 onClick={() => {
                                   if (internacao.status !== StatusInternacao.ATIVA) {
                                     toast.error('A internação não está ativa.');
@@ -600,12 +696,15 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                   handleRepetirPrescricao(presc);
                                 }}
                                 color="fg.muted"
-                                _hover={{ color: 'amber.600', bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.2)' } }}
-                                rounded="xl"
+                                _hover={{
+                                  color: { base: 'amber.600', _dark: 'amber.400' },
+                                  bg: { base: 'amber.50', _dark: 'amber.950/35' },
+                                }}
+                                rounded="sm"
                                 title={internacao.status_prescricao === StatusPrescricao.VALIDA ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
                                 aria-label={internacao.status_prescricao === StatusPrescricao.VALIDA ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
                               >
-                                <Icon icon="lucide:rotate-ccw" width={16} height={16} />
+                                <Icon icon="lucide:rotate-ccw" width={15} height={15} />
                               </IconButton>
                             </Can>
                             <Can permission='prescricao:cancelar'>
@@ -614,31 +713,41 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                   <IconButton
                                     type="button"
                                     variant="ghost"
-                                    size="sm"
+                                    h="30px"
+                                    w="30px"
+                                    minW="30px"
                                     onClick={() => setPrescricaoParaCancelarItens(presc)}
                                     color="fg.muted"
-                                    _hover={{ color: 'orange.600', bg: { base: 'orange.50', _dark: 'rgba(154, 52, 18, 0.2)' } }}
-                                    rounded="xl"
+                                    _hover={{
+                                      color: { base: 'amber.600', _dark: 'amber.400' },
+                                      bg: { base: 'amber.50', _dark: 'amber.950/35' },
+                                    }}
+                                    rounded="sm"
                                     title="Cancelar itens da prescrição"
                                     aria-label="Cancelar itens da prescrição"
                                   >
-                                    <Icon icon="lucide:list-x" width={16} height={16} />
+                                    <Icon icon="lucide:list-x" width={15} height={15} />
                                   </IconButton>
                                   <IconButton
                                     type="button"
                                     variant="ghost"
-                                    size="sm"
+                                    h="30px"
+                                    w="30px"
+                                    minW="30px"
                                     onClick={() => {
                                       setPrescricaoParaCancelar(presc);
                                       setMotivoCancelamento('');
                                     }}
                                     color="fg.muted"
-                                    _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' } }}
-                                    rounded="xl"
+                                    _hover={{
+                                      color: { base: 'rose.600', _dark: 'rose.400' },
+                                      bg: { base: 'rose.50', _dark: 'rose.950/35' },
+                                    }}
+                                    rounded="sm"
                                     title="Cancelar prescrição inteira"
                                     aria-label="Cancelar prescrição inteira"
                                   >
-                                    <Icon icon="lucide:ban" width={16} height={16} />
+                                    <Icon icon="lucide:ban" width={15} height={15} />
                                   </IconButton>
                                 </>
                               )}
@@ -655,9 +764,9 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
 
           {/* Rodapé / Paginação */}
           <Box
-            px={5}
+            px={6}
             py={3.5}
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.4)' }}
+            bg="bg.subtle"
             borderTopWidth="1px"
             borderColor="border.subtle"
             flexShrink={0}
@@ -792,77 +901,156 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
           zIndex={120}
           align="center"
           justify="center"
-          bg="rgba(15, 23, 42, 0.6)"
+          bg="blackAlpha.600"
           p={4}
-          backdropFilter="blur(4px)"
+          backdropFilter="blur(2px)"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          <Box
+          <Flex
+            direction="column"
             w="full"
             maxW="md"
-            rounded="2xl"
+            maxH="90vh"
+            rounded="md"
             borderWidth="1px"
             borderColor="border.subtle"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'rose.600', _dark: 'rose.400' }}
             bg="bg.surface"
-            p={6}
-            shadow="2xl"
+            color="fg.primary"
+            shadow="xl"
+            overflow="hidden"
           >
-            <Heading as="h3" fontSize="md" fontWeight="bold" color="fg.primary">
-              Cancelar prescrição #{prescricaoParaCancelar.id}
-            </Heading>
-            <Text mt={1.5} fontSize="xs" color="fg.muted">
-              O registro clínico será preservado e marcado como cancelado. Informe a justificativa.
-            </Text>
-            <Textarea
-              value={motivoCancelamento}
-              onChange={(event) => setMotivoCancelamento(event.target.value)}
-              rows={4}
-              maxLength={2000}
-              mt={4}
-              resize="none"
-              rounded="xl"
+            <Flex
+              px={6}
+              py={4}
+              borderBottomWidth="1px"
               borderColor="border.subtle"
-              bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
-              p={3}
-              fontSize="sm"
-              color="fg.primary"
-              placeholder="Motivo do cancelamento"
-            />
-            <HStack mt={5} justify="flex-end" gap={2.5}>
-              <Button
+              align="flex-start"
+              justify="space-between"
+              gap={3}
+            >
+              <Box>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'rose.600', _dark: 'rose.400' }}
+                  mb={0.5}
+                >
+                  AÇÃO DESTRUTIVA • CANCELAMENTO
+                </Text>
+                <Heading
+                  as="h3"
+                  fontSize="lg"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Cancelar prescrição{' '}
+                  <Box as="span" fontFamily="mono" fontVariantNumeric="tabular-nums">
+                    #{prescricaoParaCancelar.id}
+                  </Box>
+                </Heading>
+                <Text mt={1} fontSize="xs" color="fg.muted">
+                  O registro clínico será preservado e marcado como cancelado. Informe a justificativa.
+                </Text>
+              </Box>
+              <IconButton
                 type="button"
-                variant="subtle"
-                size="sm"
+                variant="ghost"
                 disabled={cancelando}
                 onClick={() => setPrescricaoParaCancelar(null)}
-                rounded="xl"
+                aria-label="Fechar modal de cancelamento"
+                h="30px"
+                w="30px"
+                minW="30px"
+                rounded="sm"
+                color="fg.muted"
+                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+              >
+                <Icon icon="lucide:x" width={16} height={16} />
+              </IconButton>
+            </Flex>
+
+            <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
+              <Text
+                as="label"
+                display="block"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                textTransform="uppercase"
+                letterSpacing="0.08em"
+                color="fg.muted"
+                mb={1.5}
+              >
+                Justificativa do cancelamento{' '}
+                <Box as="span" color={{ base: 'rose.600', _dark: 'rose.400' }}>*</Box>
+              </Text>
+              <Textarea
+                value={motivoCancelamento}
+                onChange={(event) => setMotivoCancelamento(event.target.value)}
+                rows={4}
+                maxLength={2000}
+                resize="none"
+                rounded="sm"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                p={3}
+                fontSize="sm"
+                color="fg.primary"
+                _focus={{ borderColor: 'border.strong' }}
+                placeholder="Motivo do cancelamento"
+              />
+            </Box>
+
+            <Flex
+              px={6}
+              py={3.5}
+              bg="bg.subtle"
+              borderTopWidth="1px"
+              borderColor="border.subtle"
+              justify="flex-end"
+              gap={2.5}
+            >
+              <Button
+                type="button"
+                variant="outline"
+                h="36px"
+                disabled={cancelando}
+                onClick={() => setPrescricaoParaCancelar(null)}
+                rounded="sm"
                 px={4}
-                py={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                bg={{ base: 'slate.100', _dark: 'slate.800' }}
+                borderColor="border.subtle"
+                bg="bg.surface"
                 color="fg.secondary"
-                _hover={{ bg: { base: 'slate.200', _dark: 'slate.700' } }}
+                _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
               >
                 Voltar
               </Button>
               <Button
                 type="button"
-                size="sm"
+                h="36px"
                 disabled={cancelando || motivoCancelamento.trim().length < 3}
                 onClick={handleCancelarPrescricao}
-                rounded="xl"
+                rounded="sm"
                 px={4}
-                py={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
-                bg="rose.600"
+                bg={{ base: 'rose.600', _dark: 'rose.500' }}
                 color="white"
-                _hover={{ bg: 'rose.700' }}
+                _hover={{ bg: { base: 'rose.700', _dark: 'rose.400' } }}
               >
                 {cancelando ? 'Cancelando...' : 'Confirmar cancelamento'}
               </Button>
-            </HStack>
-          </Box>
+            </Flex>
+          </Flex>
         </Flex>
       )}
     </>

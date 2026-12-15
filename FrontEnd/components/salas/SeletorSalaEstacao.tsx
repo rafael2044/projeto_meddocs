@@ -124,11 +124,10 @@ export function SeletorSalaEstacao({
             top="50%"
             transform="translateY(-50%)"
             pointerEvents="none"
-            color={fixada ? 'emerald.600' : 'fg.muted'}
-            _dark={{ color: fixada ? 'emerald.400' : 'fg.muted' }}
+            color={fixada ? { base: 'emerald.600', _dark: 'emerald.400' } : 'fg.muted'}
             zIndex={1}
           >
-            <Icon icon={fixada ? 'lucide:pin' : 'lucide:door-open'} width={15} height={15} />
+            <Icon icon={fixada ? 'lucide:pin' : 'lucide:door-open'} width={14} height={14} />
           </Box>
           {(() => {
             const _col1 = createListCollection({ items: [...(salas.length === 0 ? [{ value: '', label: "Cadastre uma sala..." }] : [{ value: '', label: String(placeholder) }, ...salas.map((sala) => ({ value: String(sala.id), label: String(sala.nome) }))])] });
@@ -136,11 +135,23 @@ export function SeletorSalaEstacao({
               <Select.Root collection={_col1} value={[String((salaSelecionadaId) ?? '')]} onValueChange={(details) => handleSelectChange((details.value[0] ?? ''))} disabled={fixada || salas.length === 0} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                 <Select.HiddenSelect />
                 <Select.Control>
-                  <Select.Trigger title={
-                fixada
-                  ? 'Sala fixada neste PC. Clique no botão de alfinete para alterar.'
-                  : 'Selecione a sala/consultório deste PC'
-              } pl={9} pr={8} h="38px" w={{ base: 'full', sm: '205px' }} rounded="xl" fontSize="xs" fontWeight="semibold" bg={fixada ? { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' } : 'bg.subtle'} color="fg.primary" borderColor={fixada ? 'emerald.500' : 'border.subtle'}>
+                  <Select.Trigger
+                    title={
+                      fixada
+                        ? 'Sala fixada neste PC. Clique no botão de alfinete para alterar.'
+                        : 'Selecione a sala/consultório deste PC'
+                    }
+                    pl={9}
+                    pr={8}
+                    h="36px"
+                    w={{ base: 'full', sm: '205px' }}
+                    rounded="sm"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    bg={fixada ? { base: 'emerald.50', _dark: 'emerald.950/35' } : 'bg.surface'}
+                    color="fg.primary"
+                    borderColor={fixada ? { base: 'emerald.400', _dark: 'emerald.700' } : 'border.subtle'}
+                  >
                     <Select.ValueText placeholder={String(placeholder)} truncate />
                   </Select.Trigger>
                   <Select.IndicatorGroup>
@@ -149,9 +160,9 @@ export function SeletorSalaEstacao({
                 </Select.Control>
                 <Portal>
                   <Select.Positioner zIndex={2000}>
-                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                       {_col1.items.map((item) => (
-                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                           <Select.ItemText>{item.label}</Select.ItemText>
                           <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                         </Select.Item>
@@ -167,16 +178,18 @@ export function SeletorSalaEstacao({
         <IconButton
           type="button"
           size="sm"
-          h="38px"
-          w="38px"
-          rounded="xl"
+          h="36px"
+          w="36px"
+          minW="36px"
+          rounded="sm"
           variant={fixada ? 'solid' : 'outline'}
-          bg={fixada ? 'emerald.600' : 'bg.subtle'}
+          bg={fixada ? { base: 'emerald.600', _dark: 'emerald.500' } : 'bg.surface'}
           color={fixada ? 'white' : 'fg.muted'}
-          borderColor={fixada ? 'emerald.600' : 'border.subtle'}
+          borderColor={fixada ? { base: 'emerald.600', _dark: 'emerald.500' } : 'border.subtle'}
           _hover={{
-            bg: fixada ? 'emerald.700' : 'bg.muted',
+            bg: fixada ? { base: 'emerald.700', _dark: 'emerald.400' } : 'bg.subtle',
             color: fixada ? 'white' : 'fg.primary',
+            borderColor: fixada ? undefined : 'border.strong',
           }}
           onClick={handleToggleFixar}
           disabled={!salaSelecionadaId}
@@ -194,14 +207,15 @@ export function SeletorSalaEstacao({
           <IconButton
             type="button"
             size="sm"
-            h="38px"
-            w="38px"
-            rounded="xl"
+            h="36px"
+            w="36px"
+            minW="36px"
+            rounded="sm"
             variant="outline"
-            bg="bg.subtle"
+            bg="bg.surface"
             color="fg.muted"
             borderColor="border.subtle"
-            _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary', borderColor: 'border.strong' }}
             onClick={() => setIsManageOpen(true)}
             aria-label="Gerenciar salas e consultórios"
             title="Cadastrar / Gerenciar Salas e Consultórios"

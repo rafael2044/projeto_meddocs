@@ -21,9 +21,9 @@ export function ThemeToggle({ isExpanded, onBrandBg = false }: ThemeToggleProps)
   if (!mounted) {
     return (
       <Skeleton
-        h={10}
-        w={isExpanded ? 'full' : 10}
-        rounded="xl"
+        h="36px"
+        w={isExpanded ? 'full' : '36px'}
+        rounded="sm"
       />
     );
   }
@@ -37,14 +37,14 @@ export function ThemeToggle({ isExpanded, onBrandBg = false }: ThemeToggleProps)
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       title={!isExpanded ? (isDark ? 'Mudar para Claro' : 'Mudar para Escuro') : undefined}
       aria-label={isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-      h={10}
-      w={isExpanded ? 'full' : 10}
-      minW={isExpanded ? undefined : 10}
-      px={isExpanded ? 4 : 0}
+      h="36px"
+      w={isExpanded ? 'full' : '36px'}
+      minW={isExpanded ? undefined : '36px'}
+      px={isExpanded ? 3 : 0}
       justifyContent={isExpanded ? 'flex-start' : 'center'}
-      rounded="xl"
+      rounded="sm"
       fontWeight="medium"
-      fontSize="sm"
+      fontSize="xs"
       color={onBrandBg ? 'whiteAlpha.900' : 'fg.secondary'}
       _hover={
         onBrandBg

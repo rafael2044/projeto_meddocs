@@ -44,17 +44,15 @@ const filterFieldStyles = {
   w: 'full',
   pl: 9,
   pr: 3,
-  py: 2,
-  h: 'auto',
-  bg: { base: 'slate.50', _dark: 'slate.800' },
+  h: '38px',
+  bg: 'bg.surface',
   borderWidth: '1px',
-  borderColor: { base: 'slate.200', _dark: 'slate.700' },
-  rounded: 'xl',
+  borderColor: 'border.subtle',
+  rounded: 'sm',
   fontSize: 'sm',
   color: 'fg.primary',
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
     outline: 'none',
   },
 } as const;
@@ -172,120 +170,140 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
         align="center"
         justify="center"
         p={{ base: 2, sm: 4 }}
-        bg="rgba(0, 0, 0, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
+          color="fg.primary"
+          rounded="md"
           w="full"
           maxW="6xl"
           h={{ base: '95vh', sm: '90vh' }}
-          shadow="2xl"
+          maxH="90vh"
+          shadow="xl"
           overflow="hidden"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           {/* Cabeçalho */}
           <Flex
-            p={{ base: 4, sm: 6 }}
+            px={6}
+            py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
             direction={{ base: 'column', sm: 'row' }}
             align={{ base: 'flex-start', sm: 'center' }}
             justify="space-between"
             gap={4}
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+            bg="bg.surface"
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                p={2}
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                rounded="lg"
-                color="blue.600"
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
               >
-                <Icon icon="lucide:clipboard-list" width={22} height={22} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize={{ base: 'lg', sm: 'xl' }} fontWeight="bold" color="fg.primary">
-                  Evoluções Clínicas
-                </Heading>
-                <Text fontSize={{ base: 'xs', sm: 'sm' }} color="fg.muted">
-                  Paciente:{' '}
-                  <Text as="span" fontWeight="semibold" color="fg.secondary">
-                    {internacao.paciente?.nome}
-                  </Text>
+                PRONTUÁRIO ASSISTENCIAL • EVOLUÇÕES
+              </Text>
+              <Heading
+                as="h2"
+                fontSize={{ base: 'xl', sm: '2xl' }}
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                mt={0.5}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Evoluções Clínicas
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Paciente:{' '}
+                <Text as="span" fontWeight="600" color="fg.secondary">
+                  {internacao.paciente?.nome}
                 </Text>
-              </Box>
-            </HStack>
+              </Text>
+            </Box>
 
-            <HStack gap={{ base: 2, sm: 3 }} w={{ base: 'full', sm: 'auto' }}>
+            <HStack gap={2.5} w={{ base: 'full', sm: 'auto' }}>
               <Can permission="evolucao:criar">
                 <Button
                   type="button"
                   flex={{ base: 1, sm: 'none' }}
                   onClick={() => setIsNovaEvolucaoOpen(true)}
-                  bg="blue.600"
+                  h="36px"
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
                   color="white"
                   px={4}
-                  py={2}
-                  rounded="lg"
-                  fontSize="sm"
-                  fontWeight="bold"
-                  shadow="md"
-                  _hover={{ bg: 'blue.700' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  fontWeight="600"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                 >
-                  <Icon icon="lucide:plus" width={16} height={16} />
+                  <Icon icon="lucide:plus" width={15} height={15} />
                   Nova Evolução
                 </Button>
               </Can>
               <IconButton
                 type="button"
                 variant="ghost"
+                size="sm"
+                h="30px"
+                w="30px"
+                minW="30px"
                 onClick={onClose}
                 aria-label="Fechar evoluções"
-                color="slate.400"
-                rounded="lg"
-                _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' } }}
+                color="fg.muted"
+                rounded="sm"
+                _hover={{
+                  color: { base: 'rose.600', _dark: 'rose.400' },
+                  bg: { base: 'rose.50', _dark: 'rose.950/30' },
+                }}
               >
-                <Icon icon="lucide:x" width={22} height={22} />
+                <Icon icon="lucide:x" width={18} height={18} />
               </IconButton>
             </HStack>
           </Flex>
 
           {/* Barra de Filtros (Responsiva) */}
           <Box
-            p={4}
+            px={6}
+            py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg="bg.surface"
+            bg="bg.subtle"
             flexShrink={0}
           >
             {/* Toggle Mobile */}
-            <Box display={{ base: 'block', lg: 'none' }} mb={4}>
+            <Box display={{ base: 'block', lg: 'none' }} mb={showMobileFilters ? 4 : 0}>
               <chakra.button
                 type="button"
                 onClick={() => setShowMobileFilters(!showMobileFilters)}
                 w="full"
+                h="38px"
                 display="flex"
                 alignItems="center"
                 justifyContent="space-between"
-                px={4}
-                py={2}
-                bg={{ base: 'slate.50', _dark: 'slate.800' }}
+                px={3.5}
+                bg="bg.surface"
                 borderWidth="1px"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
-                fontWeight="bold"
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                shadow="sm"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="700"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
                 cursor="pointer"
               >
-                <HStack as="span" gap={2} textTransform="uppercase" letterSpacing="widest" fontSize="10px">
-                  <Icon icon="lucide:filter" width={16} height={16} />
+                <HStack as="span" gap={2} fontFamily="mono" textTransform="uppercase" letterSpacing="0.12em" fontSize="10px">
+                  <Icon icon="lucide:filter" width={15} height={15} />
                   <Text as="span">Filtros de Busca</Text>
                 </HStack>
                 <Box
@@ -305,17 +323,18 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
               align={{ base: 'stretch', lg: 'flex-end' }}
               justify="space-between"
             >
-              <Flex direction={{ base: 'column', lg: 'row' }} flex={1} gap={4}>
+              <Flex direction={{ base: 'column', lg: 'row' }} flex={1} gap={3.5}>
                 <Box flex={1} minW={0}>
                   <Text
                     as="label"
                     display="block"
                     fontSize="10px"
-                    fontWeight="bold"
-                    color="slate.400"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
                     textTransform="uppercase"
-                    mb={1}
-                    ml={1}
+                    mb={1.5}
                   >
                     Conselho
                   </Text>
@@ -325,11 +344,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                       left={3}
                       top="50%"
                       transform="translateY(-50%)"
-                      color="slate.400"
+                      color="fg.muted"
                       pointerEvents="none"
                       zIndex={1}
                     >
-                      <Icon icon="lucide:search" width={16} height={16} />
+                      <Icon icon="lucide:search" width={15} height={15} />
                     </Box>
                     {(() => {
                       const _col1 = createListCollection({ items: [{ value: '', label: "Todos os Conselhos" }, ...conselhos.map((conselho) => ({ value: String(conselho.id), label: String(conselho.nome) }))] });
@@ -349,9 +368,9 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
                                     <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                   </Select.Item>
@@ -370,11 +389,12 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                     as="label"
                     display="block"
                     fontSize="10px"
-                    fontWeight="bold"
-                    color="slate.400"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
                     textTransform="uppercase"
-                    mb={1}
-                    ml={1}
+                    mb={1.5}
                   >
                     Especialidade
                   </Text>
@@ -384,11 +404,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                       left={3}
                       top="50%"
                       transform="translateY(-50%)"
-                      color="slate.400"
+                      color="fg.muted"
                       pointerEvents="none"
                       zIndex={1}
                     >
-                      <Icon icon="lucide:stethoscope" width={16} height={16} />
+                      <Icon icon="lucide:stethoscope" width={15} height={15} />
                     </Box>
                     {(() => {
                       const _col2 = createListCollection({ items: [{ value: '', label: "Todas as Especialidades" }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
@@ -408,9 +428,9 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                 {_col2.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
                                     <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                   </Select.Item>
@@ -424,17 +444,18 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                   </Box>
                 </Box>
 
-                <SimpleGrid columns={2} gap={4} w={{ lg: '350px' }}>
+                <SimpleGrid columns={2} gap={3.5} w={{ lg: '350px' }}>
                   <Box>
                     <Text
                       as="label"
                       display="block"
                       fontSize="10px"
-                      fontWeight="bold"
-                      color="slate.400"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
                       textTransform="uppercase"
-                      mb={1}
-                      ml={1}
+                      mb={1.5}
                     >
                       Início
                     </Text>
@@ -444,11 +465,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                         left={3}
                         top="50%"
                         transform="translateY(-50%)"
-                        color="slate.400"
+                        color="fg.muted"
                         pointerEvents="none"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:calendar" width={16} height={16} />
+                        <Icon icon="lucide:calendar" width={15} height={15} />
                       </Box>
                       <Input
                         type="date"
@@ -459,7 +480,9 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                         }}
                         {...filterFieldStyles}
                         pr={2}
-                        fontSize={{ base: 'xs', sm: 'sm' }}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize={{ base: 'xs', sm: 'xs' }}
                       />
                     </Box>
                   </Box>
@@ -468,11 +491,12 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                       as="label"
                       display="block"
                       fontSize="10px"
-                      fontWeight="bold"
-                      color="slate.400"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
                       textTransform="uppercase"
-                      mb={1}
-                      ml={1}
+                      mb={1.5}
                     >
                       Fim
                     </Text>
@@ -482,11 +506,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                         left={3}
                         top="50%"
                         transform="translateY(-50%)"
-                        color="slate.400"
+                        color="fg.muted"
                         pointerEvents="none"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:calendar" width={16} height={16} />
+                        <Icon icon="lucide:calendar" width={15} height={15} />
                       </Box>
                       <Input
                         type="date"
@@ -497,7 +521,9 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                         }}
                         {...filterFieldStyles}
                         pr={2}
-                        fontSize={{ base: 'xs', sm: 'sm' }}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize={{ base: 'xs', sm: 'xs' }}
                       />
                     </Box>
                   </Box>
@@ -507,6 +533,10 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                   type="button"
                   display={{ base: 'none', lg: 'flex' }}
                   alignSelf="flex-end"
+                  h="38px"
+                  w="38px"
+                  minW="38px"
+                  variant="outline"
                   onClick={() => {
                     setFiltroConselhoId('');
                     setFiltroEspecialidadeId('');
@@ -515,15 +545,18 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                     setPagina(1);
                     setShowMobileFilters(false);
                   }}
-                  p={2.5}
-                  bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                  color="slate.400"
-                  _hover={{ color: 'red.500' }}
-                  rounded="xl"
+                  bg="bg.surface"
+                  borderColor="border.subtle"
+                  color="fg.muted"
+                  _hover={{
+                    color: { base: 'rose.600', _dark: 'rose.400' },
+                    borderColor: { base: 'rose.300', _dark: 'rose.700' },
+                  }}
+                  rounded="sm"
                   title="Limpar Filtros"
                   aria-label="Limpar Filtros"
                 >
-                  <Icon icon="lucide:filter" width={20} height={20} />
+                  <Icon icon="lucide:rotate-ccw" width={16} height={16} />
                 </IconButton>
               </Flex>
 
@@ -533,18 +566,19 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                   <Button
                     type="button"
                     w={{ base: 'full', lg: 'auto' }}
+                    h="38px"
                     onClick={handleVerDetalhesSelecionadas}
-                    bg={{ base: 'slate.800', _dark: 'slate.700' }}
-                    _hover={{ bg: { base: 'slate.900', _dark: 'slate.600' } }}
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                     color="white"
-                    px={5}
-                    py={2.5}
-                    rounded="xl"
-                    fontSize="sm"
-                    fontWeight="bold"
-                    shadow="md"
+                    px={4}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="xs"
+                    fontWeight="700"
                   >
-                    <Icon icon="lucide:check-square" width={16} height={16} />
+                    <Icon icon="lucide:check-square" width={15} height={15} />
                     Ver {evolucoesSelecionadas.length} Selecionadas
                   </Button>
                 </Can>
@@ -555,38 +589,51 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
           {/* Listagem / Tabela */}
           <Box
             flex={1}
+            minH={0}
             overflowY="auto"
-            p={{ base: 4, sm: 6 }}
-            bg={{ base: 'rgba(248, 250, 252, 0.5)', _dark: 'rgba(2, 6, 23, 0.2)' }}
+            px={{ base: 4, sm: 6 }}
+            py={5}
+            bg="bg.surface"
           >
             {loading ? (
               <Flex direction="column" align="center" justify="center" h={48} gap={3}>
-                <Spinner size="md" color="blue.600" />
-                <Text fontSize="sm" color="fg.muted">Carregando evoluções...</Text>
+                <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                <Text fontSize="xs" fontFamily="mono" color="fg.muted">
+                  Carregando evoluções...
+                </Text>
               </Flex>
             ) : evolucoes.length === 0 ? (
               <Flex direction="column" align="center" justify="center" h={64} textAlign="center">
                 <Flex
-                  w={16}
-                  h={16}
-                  bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                  rounded="full"
+                  w={14}
+                  h={14}
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  rounded="sm"
                   align="center"
                   justify="center"
                   mb={4}
-                  color="slate.300"
+                  color="fg.muted"
                 >
-                  <Icon icon="lucide:clipboard-list" width={32} height={32} />
+                  <Icon icon="lucide:clipboard-list" width={28} height={28} />
                 </Flex>
-                <Heading as="h3" fontSize="md" color="fg.secondary" fontWeight="bold">
+                <Heading
+                  as="h3"
+                  fontSize="lg"
+                  color="fg.primary"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
                   Nenhuma evolução encontrada
                 </Heading>
-                <Text color="fg.muted" fontSize="sm" mt={1}>
+                <Text color="fg.muted" fontSize="xs" mt={1}>
                   Não há registros para o período selecionado.
                 </Text>
               </Flex>
             ) : (
-              <Stack gap={4}>
+              <Stack gap={3}>
                 {/* Cabeçalho apenas para desktop */}
                 <Grid
                   display={{ base: 'none', sm: 'grid' }}
@@ -594,11 +641,16 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                   gap={4}
                   px={4}
                   py={2}
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  rounded="sm"
                   fontSize="10px"
-                  fontWeight="bold"
-                  color="slate.400"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  color="fg.muted"
                   textTransform="uppercase"
-                  letterSpacing="widest"
+                  letterSpacing="0.1em"
                   alignItems="center"
                 >
                   <GridItem colSpan={1} textAlign="center">Sel.</GridItem>
@@ -606,22 +658,40 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                   <GridItem colSpan={4} textAlign="right">Data do Registro</GridItem>
                 </Grid>
 
-                <Stack gap={3}>
+                <Stack gap={2}>
                   {evolucoes.map((evo) => {
                     const selecionada = evolucoesSelecionadas.some((e) => e.id === evo.id);
                     return (
                       <Box
                         key={evo.id}
                         onClick={() => toggleSelecaoEvolucao(evo)}
-                        bg={{ base: 'white', _dark: 'slate.800' }}
+                        bg={
+                          selecionada
+                            ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                            : 'bg.surface'
+                        }
                         borderWidth="1px"
-                        borderColor={selecionada ? 'blue.500' : 'border.subtle'}
-                        boxShadow={selecionada ? '0 0 0 1px var(--chakra-colors-brand-500), 0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'sm'}
+                        borderColor={
+                          selecionada
+                            ? { base: 'brand.600', _dark: 'brand.400' }
+                            : 'border.subtle'
+                        }
+                        borderLeftWidth={selecionada ? '3px' : '1px'}
+                        borderLeftColor={
+                          selecionada
+                            ? { base: 'brand.600', _dark: 'brand.400' }
+                            : 'border.subtle'
+                        }
                         cursor="pointer"
-                        rounded="2xl"
-                        p={4}
+                        rounded="sm"
+                        px={4}
+                        py={3}
                         transition="all 0.15s"
-                        _hover={{ shadow: 'md' }}
+                        _hover={{
+                          bg: selecionada
+                            ? { base: 'brand.50/80', _dark: 'brand.950/45' }
+                            : { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                        }}
                       >
                         <Grid
                           templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }}
@@ -642,24 +712,28 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                               display={{ base: 'flex', sm: 'none' }}
                               w={8}
                               h={8}
-                              rounded="full"
-                              bg={{ base: 'slate.50', _dark: 'slate.900' }}
+                              rounded="sm"
+                              bg="bg.subtle"
+                              borderWidth="1px"
+                              borderColor="border.subtle"
                               align="center"
                               justify="center"
-                              color="slate.400"
+                              color="fg.muted"
                             >
-                              <Icon icon="lucide:user" width={16} height={16} />
+                              <Icon icon="lucide:user" width={15} height={15} />
                             </Flex>
                             <Text
                               as="span"
                               display={{ base: 'inline', sm: 'none' }}
-                              fontSize="xs"
-                              fontWeight="bold"
-                              color="slate.400"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              fontWeight="700"
+                              color="fg.muted"
                               textTransform="uppercase"
-                              letterSpacing="widest"
+                              letterSpacing="0.08em"
                             >
-                              Evolução {evo.id}
+                              Evolução #{evo.id}
                             </Text>
                           </GridItem>
 
@@ -667,22 +741,30 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                           <GridItem colSpan={{ base: 1, sm: 7 }} display="flex" alignItems="center" gap={3}>
                             <Flex
                               display={{ base: 'none', sm: 'flex' }}
-                              w={10}
-                              h={10}
-                              rounded="full"
-                              bg={{ base: 'slate.100', _dark: 'slate.900' }}
+                              w={9}
+                              h={9}
+                              rounded="sm"
+                              bg="bg.subtle"
+                              borderWidth="1px"
+                              borderColor="border.subtle"
                               align="center"
                               justify="center"
-                              color="slate.400"
+                              color="fg.muted"
                               flexShrink={0}
                             >
-                              <Icon icon="lucide:user" width={20} height={20} />
+                              <Icon icon="lucide:user" width={17} height={17} />
                             </Flex>
-                            <Box>
-                              <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                            <Box minW={0}>
+                              <Text fontSize="sm" fontWeight="600" color="fg.primary">
                                 {evo.profissional?.nome}
                               </Text>
-                              <Text fontSize="10px" color="fg.muted" fontWeight="medium" letterSpacing="wider">
+                              <Text
+                                fontSize="11px"
+                                fontFamily="mono"
+                                fontVariantNumeric="tabular-nums"
+                                color="fg.muted"
+                                fontWeight="500"
+                              >
                                 {evo.profissional?.conselho?.nome || 'REG'}: {evo.profissional?.registro_conselho || 'N/I'}
                               </Text>
                             </Box>
@@ -692,9 +774,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                           <GridItem
                             colSpan={{ base: 1, sm: 4 }}
                             w={{ base: 'full', sm: 'auto' }}
-                            fontSize={{ base: 'xs', sm: 'sm' }}
-                            color="fg.muted"
-                            fontWeight="bold"
+                            fontSize="xs"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            color="fg.secondary"
+                            fontWeight="600"
                             display="flex"
                             alignItems="center"
                             justifyContent={{ base: 'flex-start', sm: 'flex-end' }}
@@ -703,8 +787,8 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                             borderTopWidth={{ base: '1px', sm: 0 }}
                             borderColor="border.subtle"
                           >
-                            <Box color="blue.500">
-                              <Icon icon="lucide:calendar" width={16} height={16} />
+                            <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                              <Icon icon="lucide:calendar" width={15} height={15} />
                             </Box>
                             {new Date(evo.data_registro).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                           </GridItem>
@@ -719,10 +803,11 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
 
           {/* Rodapé / Paginação */}
           <Box
-            p={4}
+            px={6}
+            py={3.5}
             borderTopWidth="1px"
             borderColor="border.subtle"
-            bg="bg.surface"
+            bg="bg.subtle"
             flexShrink={0}
           >
             <Pagination paginaAtual={pagina} totalPaginas={totalPaginas} totalRegistros={total} onPageChange={setPagina} />

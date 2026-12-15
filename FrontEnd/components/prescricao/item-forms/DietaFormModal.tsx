@@ -45,21 +45,29 @@ export function DietaFormModal({
         });
       }}
       title="Indicação de Dieta"
-      icon={<Icon icon="lucide:utensils" width={20} height={20} />}
+      icon={<Icon icon="lucide:utensils" width={18} height={18} />}
       itemNome={itemNome}
       itemTipo="Dieta"
     >
       <Box
-        p={5}
-        rounded="2xl"
+        p={4}
+        rounded="sm"
         bg="bg.subtle"
         borderWidth="1px"
         borderColor="border.subtle"
       >
         <chakra.label display="block">
-          <Stack gap={1.5}>
-            <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-              Observação / Restrições Alimentares
+          <Stack gap={2}>
+            <Text
+              as="span"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
+            >
+              01 / Observação e Restrições Alimentares
             </Text>
             <Textarea
               rows={4}
@@ -68,14 +76,15 @@ export function DietaFormModal({
               value={observacao}
               onChange={(event) => setObservacao(event.target.value)}
               placeholder="Informe consistência, restrições (ex: hipossódica, para diabéticos) ou horários específicos..."
-              rounded="xl"
+              rounded="sm"
               borderColor="border.subtle"
               bg="bg.surface"
               px={3.5}
               py={2.5}
-              fontSize="sm"
+              fontSize="13px"
               color="fg.primary"
               resize="none"
+              _focus={{ borderColor: 'brand.600', outline: 'none' }}
             />
           </Stack>
         </chakra.label>

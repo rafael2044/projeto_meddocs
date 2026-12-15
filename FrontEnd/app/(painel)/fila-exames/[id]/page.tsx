@@ -100,9 +100,10 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
           justify="center"
           color="fg.muted"
           gap="3"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          <Spinner size="lg" color="brand.600" borderWidth="3px" />
-          <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
+          <Spinner size="lg" color="brand.600" borderWidth="2.5px" />
+          <Text fontFamily="mono" fontSize="11px" fontWeight="600" letterSpacing="0.12em" textTransform="uppercase" color="fg.muted">
             Carregando sala de exame...
           </Text>
         </Flex>
@@ -115,107 +116,128 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
+          rounded="md"
           p="8"
           textAlign="center"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           <Flex
             w="12"
             h="12"
-            rounded="2xl"
-            bg="rose.50"
-            _dark={{ bg: 'rose.950/40' }}
-            color="rose.500"
+            rounded="sm"
+            bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+            borderWidth="1px"
+            borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+            color={{ base: 'rose.600', _dark: 'rose.400' }}
             align="center"
             justify="center"
             mb="3"
           >
-            <Icon icon="lucide:alert-triangle" width={24} height={24} />
+            <Icon icon="lucide:alert-triangle" width={22} height={22} />
           </Flex>
-          <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+          <Text fontSize="sm" fontWeight="600" color="fg.primary">
             {erro || 'Ficha não encontrada.'}
           </Text>
         </Flex>
       ) : (
-        <Stack gap="4" pb="8" color="fg.primary">
-          {/* CABEÇALHO */}
-          <Box
-            bg="bg.surface"
-            borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="2xl"
-            p={{ base: 4, sm: 5 }}
-            shadow="xs"
+        <Stack
+          gap="4"
+          pb="8"
+          color="fg.primary"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+        >
+          {/* CABEÇALHO EDITORIAL SWISS PRECISION */}
+          <Flex
+            direction={{ base: 'column', sm: 'row' }}
+            align={{ base: 'flex-start', sm: 'center' }}
+            justify="space-between"
+            gap="3"
             flexShrink={0}
+            pb="3"
+            borderBottomWidth="1px"
+            borderColor="border.subtle"
           >
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              align={{ sm: 'center' }}
-              justify="space-between"
-              gap="4"
-            >
-              <Flex align="center" gap="3.5">
-                <IconButton
-                  type="button"
-                  aria-label="Voltar para Fila de Exames"
-                  title="Voltar para Fila de Exames"
-                  onClick={() => router.push('/fila-exames')}
-                  variant="outline"
-                  size="sm"
-                  h="38px"
-                  w="38px"
-                  bg="bg.surface"
-                  color="fg.secondary"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  cursor="pointer"
-                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-                  flexShrink={0}
+            <Flex align="center" gap="3">
+              <IconButton
+                type="button"
+                aria-label="Voltar para Fila de Exames"
+                title="Voltar para Fila de Exames"
+                onClick={() => router.push('/fila-exames')}
+                variant="outline"
+                size="sm"
+                h="36px"
+                w="36px"
+                bg="bg.surface"
+                color="fg.secondary"
+                borderColor="border.subtle"
+                rounded="sm"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
+                flexShrink={0}
+              >
+                <Icon icon="lucide:arrow-left" width={16} height={16} />
+              </IconButton>
+              <Box>
+                <Text
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  mb="0.5"
                 >
-                  <Icon icon="lucide:arrow-left" width={16} height={16} />
-                </IconButton>
-                <Box>
-                  <Flex align="center" gap="2.5" wrap="wrap">
-                    <Heading
-                      as="h1"
-                      fontSize={{ base: 'lg', sm: 'xl' }}
-                      fontWeight="bold"
-                      letterSpacing="tight"
-                      color="fg.primary"
-                    >
-                      Sala de Exame
-                    </Heading>
-                    <Badge
-                      colorPalette="brand"
-                      variant="subtle"
-                      rounded="full"
-                      px="2.5"
-                      py="0.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      fontFamily="mono"
-                    >
-                      Ficha #{ficha.num_ficha}
-                    </Badge>
-                    <Badge
-                      colorPalette={statusColorPalettes[ficha.status]}
-                      variant="subtle"
-                      rounded="full"
-                      px="2.5"
-                      py="0.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                    >
-                      {statusLabels[ficha.status]}
-                    </Badge>
-                  </Flex>
-                  <Text fontSize="xs" color="fg.muted" mt="0.5">
-                    Realização do exame diagnóstico e emissão do laudo técnico
-                  </Text>
-                </Box>
-              </Flex>
+                  DIAGNÓSTICO E EXAMES • SALA DE EXAME
+                </Text>
+                <Flex align="center" gap="2.5" wrap="wrap">
+                  <Heading
+                    as="h1"
+                    fontSize={{ base: 'xl', sm: '2xl' }}
+                    fontWeight="700"
+                    letterSpacing="-0.02em"
+                    lineHeight="1.15"
+                    color="fg.primary"
+                    style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                  >
+                    Sala de Exame
+                  </Heading>
+                  <Badge
+                    bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                    color={{ base: 'brand.700', _dark: 'brand.300' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    rounded="sm"
+                    px="2"
+                    py="0.5"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.06em"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                  >
+                    FICHA #{ficha.num_ficha}
+                  </Badge>
+                  <Badge
+                    colorPalette={statusColorPalettes[ficha.status]}
+                    variant="subtle"
+                    rounded="sm"
+                    px="2"
+                    py="0.5"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.04em"
+                    textTransform="uppercase"
+                  >
+                    {statusLabels[ficha.status]}
+                  </Badge>
+                </Flex>
+                <Text fontSize="12px" color="fg.muted" mt="0.5">
+                  Realização do exame diagnóstico e emissão do laudo técnico
+                </Text>
+              </Box>
             </Flex>
-          </Box>
+          </Flex>
 
           <Grid
             templateColumns={{ base: '1fr', lg: 'repeat(3, 1fr)' }}
@@ -228,10 +250,12 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                 {/* Card do Paciente */}
                 <Box
                   bg="bg.surface"
-                  rounded="2xl"
-                  shadow="xs"
+                  rounded="md"
+                  shadow="2xs"
                   borderWidth="1px"
                   borderColor="border.subtle"
+                  borderTopWidth="2.5px"
+                  borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
                   p="5"
                 >
                   <Flex
@@ -242,24 +266,22 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     borderBottomWidth="1px"
                     borderColor="border.subtle"
                   >
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg="brand.100"
-                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
-                      color="brand.600"
-                      align="center"
-                      justify="center"
-                      flexShrink={0}
-                    >
-                      <Icon icon="lucide:user" width={16} height={16} />
-                    </Flex>
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                      <Icon icon="lucide:user" width={15} height={15} />
+                    </Box>
                     <Box>
-                      <Text as="h2" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Identificação do Paciente
+                      <Text
+                        as="h2"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color="fg.primary"
+                      >
+                        01 / Identificação do Paciente
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
+                      <Text fontSize="11px" color="fg.muted" mt="0.5">
                         Dados cadastrais da ficha
                       </Text>
                     </Box>
@@ -269,40 +291,49 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     <Flex
                       w="11"
                       h="11"
-                      bg="brand.100"
-                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
-                      color="brand.600"
-                      rounded="xl"
+                      bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                      color={{ base: 'brand.700', _dark: 'brand.300' }}
+                      rounded="sm"
                       align="center"
                       justify="center"
-                      fontWeight="bold"
-                      fontSize="sm"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      fontSize="13px"
                       flexShrink={0}
                     >
                       {ficha.paciente?.nome.charAt(0) || '?'}
                     </Flex>
                     <Box minW="0">
-                      <Text fontWeight="bold" color="fg.primary" fontSize="sm" truncate>
+                      <Text
+                        fontWeight="700"
+                        color="fg.primary"
+                        fontSize="16px"
+                        lineHeight="1.25"
+                        truncate
+                        style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                      >
                         {ficha.paciente?.nome}
                       </Text>
-                      <Text fontSize="xs" color="fg.muted" mt="0.5">
+                      <Text fontSize="11px" color="fg.muted" mt="0.5">
                         {ficha.paciente?.sexo === 'M' ? 'Masculino' : 'Feminino'} &bull; {calcularIdade(ficha.paciente?.data_nascimento)}
                       </Text>
                     </Box>
                   </Flex>
 
-                  <Stack gap="2" fontSize="xs" pt="3" borderTopWidth="1px" borderColor="border.subtle">
-                    <InfoRow icon="lucide:hash" label="Ficha" value={`#${ficha.num_ficha}`} />
-                    <InfoRow icon="lucide:credit-card" label="CPF" value={ficha.paciente?.cpf ? maskCPF(ficha.paciente.cpf) : 'N/A'} />
-                    <InfoRow icon="lucide:calendar" label="Abertura" value={new Date(ficha.data_abertura).toLocaleDateString('pt-BR')} />
+                  <Stack gap="2" fontSize="12px" pt="3" borderTopWidth="1px" borderColor="border.subtle">
+                    <InfoRow icon="lucide:hash" label="Ficha" value={`#${ficha.num_ficha}`} mono />
+                    <InfoRow icon="lucide:credit-card" label="CPF" value={ficha.paciente?.cpf ? maskCPF(ficha.paciente.cpf) : 'N/A'} mono />
+                    <InfoRow icon="lucide:calendar" label="Abertura" value={new Date(ficha.data_abertura).toLocaleDateString('pt-BR')} mono />
                   </Stack>
                 </Box>
 
                 {/* Card do Exame */}
                 <Box
                   bg="bg.surface"
-                  rounded="2xl"
-                  shadow="xs"
+                  rounded="md"
+                  shadow="2xs"
                   borderWidth="1px"
                   borderColor="border.subtle"
                   p="5"
@@ -315,39 +346,38 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     borderBottomWidth="1px"
                     borderColor="border.subtle"
                   >
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg="brand.100"
-                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
-                      color="brand.600"
-                      align="center"
-                      justify="center"
-                      flexShrink={0}
-                    >
-                      <Icon icon="healthicons:radiology-outline" width={16} height={16} />
-                    </Flex>
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                      <Icon icon="healthicons:radiology-outline" width={15} height={15} />
+                    </Box>
                     <Box>
-                      <Text as="h2" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Dados do Exame
+                      <Text
+                        as="h2"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color="fg.primary"
+                      >
+                        02 / Dados do Exame
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
+                      <Text fontSize="11px" color="fg.muted" mt="0.5">
                         Informações técnicas e modalidade
                       </Text>
                     </Box>
                   </Flex>
 
-                  <Stack gap="2" fontSize="xs">
+                  <Stack gap="2" fontSize="12px">
                     <InfoRow icon="lucide:tag" label="Tipo" value={ficha.tipo_exame?.nome || '-'} />
                     <InfoRow icon="healthicons:radiology-outline" label="Exame" value={ficha.exame?.nome || '-'} />
                     <InfoRow icon="lucide:user-check" label="Profissional" value={ficha.profissional?.nome || '-'} />
                     <InfoRow icon="lucide:building" label="Especialidade" value={ficha.especialidade?.nome || '-'} />
-                    <InfoRow icon="lucide:credit-card" label="Modalidade" value={ficha.modalidade || 'PARTICULAR'} />
+                    <InfoRow icon="lucide:credit-card" label="Modalidade" value={ficha.modalidade || 'PARTICULAR'} mono />
                     <InfoRow
                       icon="lucide:dollar-sign"
                       label="Valor"
                       value={ficha.modalidade === ModalidadeExame.SUS ? 'Gratuito' : `R$ ${Number(ficha.valor || 0).toFixed(2).replace('.', ',')}`}
+                      mono
                     />
                   </Stack>
                 </Box>
@@ -356,8 +386,8 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                 {ficha.indicacao_clinica && (
                   <Box
                     bg="bg.surface"
-                    rounded="2xl"
-                    shadow="xs"
+                    rounded="md"
+                    shadow="2xs"
                     borderWidth="1px"
                     borderColor="border.subtle"
                     p="5"
@@ -370,24 +400,22 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       borderBottomWidth="1px"
                       borderColor="border.subtle"
                     >
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg="blue.100"
-                        _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                        color="blue.600"
-                        align="center"
-                        justify="center"
-                        flexShrink={0}
+                      <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                        <Icon icon="lucide:file-text" width={15} height={15} />
+                      </Box>
+                      <Text
+                        as="h3"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color="fg.primary"
                       >
-                        <Icon icon="lucide:file-text" width={16} height={16} />
-                      </Flex>
-                      <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Indicação Clínica
+                        03 / Indicação Clínica
                       </Text>
                     </Flex>
-                    <Text fontSize="xs" color="fg.secondary" whiteSpace="pre-wrap" lineHeight="relaxed">
+                    <Text fontSize="12px" color="fg.secondary" whiteSpace="pre-wrap" lineHeight="relaxed">
                       {ficha.indicacao_clinica}
                     </Text>
                   </Box>
@@ -397,8 +425,8 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                 {ficha.status !== 'FINALIZADA' && ficha.status !== 'CANCELADA' && (
                   <Box
                     bg="bg.surface"
-                    rounded="2xl"
-                    shadow="xs"
+                    rounded="md"
+                    shadow="2xs"
                     borderWidth="1px"
                     borderColor="border.subtle"
                     p="4"
@@ -406,19 +434,20 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                     <Button
                       type="button"
                       w="full"
-                      variant="subtle"
+                      h="36px"
+                      variant="outline"
                       colorPalette="rose"
-                      rounded="xl"
-                      py="2.5"
-                      h="auto"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      borderWidth="1px"
-                      borderColor="rose.200"
-                      _dark={{ borderColor: 'rose.900/50' }}
+                      bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+                      color={{ base: 'rose.700', _dark: 'rose.300' }}
+                      borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                      _hover={{ bg: { base: 'rose.100', _dark: 'rose.900/50' } }}
+                      rounded="sm"
+                      fontSize="12px"
+                      fontWeight="600"
+                      cursor="pointer"
                       onClick={handleCancelarFicha}
                     >
-                      <Icon icon="lucide:x-circle" width={16} height={16} />
+                      <Icon icon="lucide:x-circle" width={15} height={15} />
                       Cancelar Ficha
                     </Button>
                   </Box>
@@ -430,10 +459,12 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
             <GridItem colSpan={{ base: 1, lg: 2 }}>
               <Flex
                 bg="bg.surface"
-                rounded="2xl"
-                shadow="xs"
+                rounded="md"
+                shadow="2xs"
                 borderWidth="1px"
                 borderColor="border.subtle"
+                borderTopWidth="2.5px"
+                borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
                 overflow="hidden"
                 direction="column"
               >
@@ -442,42 +473,46 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                   py="4"
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  bg="bg.subtle"
+                  bg="bg.surface"
                   align="center"
                   justify="space-between"
                   flexShrink={0}
                 >
-                  <Flex align="center" gap="3">
-                    <Flex
-                      w="9"
-                      h="9"
-                      rounded="xl"
-                      bg="brand.100"
-                      _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
-                      color="brand.600"
-                      align="center"
-                      justify="center"
-                      flexShrink={0}
+                  <Box>
+                    <Text
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      letterSpacing="0.18em"
+                      textTransform="uppercase"
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      mb="0.5"
                     >
-                      <Icon icon="mdi:file-text-outline" width={20} height={20} />
-                    </Flex>
-                    <Box>
-                      <Text as="h2" fontSize="sm" fontWeight="bold" color="fg.primary">
-                        {laudoExistente ? 'Editar Laudo' : 'Emitir Laudo'}
-                      </Text>
-                      <Text fontSize="11px" color="fg.muted">
-                        Descreva os achados técnicos e conclusões do exame
-                      </Text>
-                    </Box>
-                  </Flex>
+                      LAUDO TÉCNICO
+                    </Text>
+                    <Heading
+                      as="h2"
+                      fontSize="18px"
+                      fontWeight="700"
+                      letterSpacing="-0.02em"
+                      lineHeight="1.2"
+                      color="fg.primary"
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                    >
+                      {laudoExistente ? 'Editar Laudo' : 'Emitir Laudo'}
+                    </Heading>
+                    <Text fontSize="12px" color="fg.muted" mt="0.5">
+                      Descreva os achados técnicos e conclusões do exame
+                    </Text>
+                  </Box>
                 </Flex>
 
-                <Stack p="6" gap="5">
+                <Stack p={{ base: 4, sm: 6 }} gap="4">
                   {/* Template de Laudo */}
                   {modelosLaudo.length > 0 && (
                     <Stack
-                      p="5"
-                      rounded="2xl"
+                      p="4"
+                      rounded="sm"
                       bg="bg.subtle"
                       borderWidth="1px"
                       borderColor="border.subtle"
@@ -486,27 +521,26 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       <Flex
                         align="center"
                         gap="2.5"
-                        pb="2"
+                        pb="2.5"
                         borderBottomWidth="1px"
                         borderColor="border.subtle"
                       >
-                        <Flex
-                          w="7"
-                          h="7"
-                          rounded="lg"
-                          bg="blue.100"
-                          _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                          color="blue.600"
-                          align="center"
-                          justify="center"
-                        >
-                          <Icon icon="lucide:file-stack" width={16} height={16} />
-                        </Flex>
+                        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                          <Icon icon="lucide:file-stack" width={15} height={15} />
+                        </Box>
                         <Box>
-                          <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                            Modelo / Template de Laudo
+                          <Text
+                            as="h3"
+                            fontFamily="mono"
+                            fontSize="11px"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color="fg.primary"
+                          >
+                            01 / Modelo de Laudo
                           </Text>
-                          <Text fontSize="11px" color="fg.muted">
+                          <Text fontSize="11px" color="fg.muted" mt="0.5">
                             Selecione um modelo pré-configurado para preenchimento rápido
                           </Text>
                         </Box>
@@ -516,7 +550,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         <Box position="relative" flex="1">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             color="fg.muted"
@@ -525,7 +559,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:file-text" width={16} height={16} />
+                            <Icon icon="lucide:file-text" width={15} height={15} />
                           </Box>
                           <Select.Root
                             collection={modelosLaudoCollection}
@@ -540,7 +574,7 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                           >
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger pl="10" pr="8" h="38px" fontSize="xs" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                              <Select.Trigger pl="9" pr="8" h="38px" fontSize="13px" rounded="sm" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
                                 <Select.ValueText placeholder="Selecione..." truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -549,9 +583,9 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                   {modelosLaudoCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
                                       <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                     </Select.Item>
@@ -571,12 +605,13 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                             bg="bg.surface"
                             color="fg.muted"
                             borderColor="border.subtle"
-                            rounded="xl"
-                            px="3.5"
-                            h="auto"
-                            _hover={{ color: 'rose.600', bg: 'rose.50', _dark: { bg: 'rose.950/30' } }}
+                            rounded="sm"
+                            w="38px"
+                            h="38px"
+                            cursor="pointer"
+                            _hover={{ color: 'rose.600', bg: 'rose.50', borderColor: 'rose.300', _dark: { bg: 'rose.950/35' } }}
                           >
-                            <Icon icon="lucide:x" width={16} height={16} />
+                            <Icon icon="lucide:x" width={15} height={15} />
                           </IconButton>
                         )}
                       </Flex>
@@ -586,37 +621,35 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                   {/* Profissional Logado */}
                   {meuPerfil?.profissional && (
                     <Flex
-                      p="4"
-                      bg="brand.50"
-                      _dark={{ bg: 'brand.950/30', borderColor: 'brand.800/50' }}
+                      p="3.5"
+                      bg={{ base: 'brand.50/70', _dark: 'brand.950/35' }}
                       borderWidth="1px"
-                      borderColor="brand.200"
-                      rounded="2xl"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                      borderLeftWidth="3px"
+                      borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
+                      rounded="sm"
                       align="center"
-                      gap="3.5"
+                      gap="3"
                     >
-                      <Flex
-                        w="10"
-                        h="10"
-                        rounded="xl"
-                        bg="brand.100"
-                        _dark={{ bg: 'brand.950/60', color: 'brand.400' }}
-                        color="brand.600"
-                        align="center"
-                        justify="center"
-                        flexShrink={0}
-                      >
-                        <Icon icon="lucide:user-check" width={20} height={20} />
-                      </Flex>
+                      <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                        <Icon icon="lucide:user-check" width={18} height={18} />
+                      </Box>
                       <Box>
-                        <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+                        <Text
+                          fontFamily="mono"
+                          fontSize="9px"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Profissional Responsável pelo Laudo
                         </Text>
-                        <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                        <Text fontSize="13px" fontWeight="700" color="fg.primary" mt="0.5">
                           Dr(a). {meuPerfil.profissional.nome}
                         </Text>
                         {meuPerfil.profissional.registro_conselho && (
-                          <Text fontSize="xs" color="fg.muted" fontFamily="mono">
+                          <Text fontSize="11px" color="fg.muted" fontFamily="mono" fontVariantNumeric="tabular-nums">
                             {meuPerfil.profissional.registro_conselho}
                           </Text>
                         )}
@@ -626,43 +659,52 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
 
                   {/* Conteúdo do Laudo */}
                   <Stack
-                    p="5"
-                    rounded="2xl"
+                    p="4"
+                    rounded="sm"
                     bg="bg.subtle"
                     borderWidth="1px"
                     borderColor="border.subtle"
-                    gap="4"
+                    gap="3.5"
                   >
                     <Flex
                       align="center"
                       gap="2.5"
-                      pb="2"
+                      pb="2.5"
                       borderBottomWidth="1px"
                       borderColor="border.subtle"
                     >
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg="blue.100"
-                        _dark={{ bg: 'blue.900/30', color: 'blue.400' }}
-                        color="blue.600"
-                        align="center"
-                        justify="center"
-                      >
-                        <Icon icon="lucide:clipboard-check" width={16} height={16} />
-                      </Flex>
+                      <Box color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
+                        <Icon icon="lucide:clipboard-check" width={15} height={15} />
+                      </Box>
                       <Box>
-                        <Text as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          Conteúdo do Laudo
+                        <Text
+                          as="h3"
+                          fontFamily="mono"
+                          fontSize="11px"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.primary"
+                        >
+                          {modelosLaudo.length > 0 ? '02' : '01'} / Conteúdo do Laudo
                         </Text>
-                        <Text fontSize="11px" color="fg.muted">
+                        <Text fontSize="11px" color="fg.muted" mt="0.5">
                           Redija o texto completo que constará na impressão do laudo
                         </Text>
                       </Box>
                     </Flex>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb="1.5">
+                      <Text
+                        as="label"
+                        display="block"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        mb="1.5"
+                      >
                         Descrição Técnica e Conclusão
                       </Text>
                       <Textarea
@@ -675,13 +717,13 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         borderColor="border.subtle"
                         color="fg.primary"
                         bg="bg.surface"
-                        rounded="xl"
-                        fontSize="sm"
+                        rounded="sm"
+                        fontSize="13px"
                         resize="vertical"
                         fontFamily="mono"
                         _focus={{
-                          borderColor: 'brand.500',
-                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 18%, transparent)',
+                          borderColor: 'brand.600',
+                          outline: 'none',
                         }}
                       />
                     </Box>
@@ -702,18 +744,19 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                       <Flex
                         mb="3"
                         p="3"
-                        bg="emerald.50"
-                        _dark={{ bg: 'emerald.950/30', borderColor: 'emerald.900/50' }}
+                        bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
                         borderWidth="1px"
-                        borderColor="emerald.200"
-                        rounded="xl"
+                        borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                        rounded="sm"
                         align="center"
                         gap="2"
                       >
-                        <Box color="emerald.600" _dark={{ color: 'emerald.400' }} flexShrink={0} display="inline-flex">
+                        <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} flexShrink={0} display="inline-flex">
                           <Icon icon="lucide:check-circle" width={16} height={16} />
                         </Box>
-                        <Text fontSize="xs" fontWeight="medium" color="emerald.700" _dark={{ color: 'emerald.300' }}>
+                        <Text fontSize="12px" fontWeight="500" color={{ base: 'emerald.700', _dark: 'emerald.300' }}>
                           Laudo emitido com sucesso. Clique em <strong>Finalizar Ficha</strong> para concluir o atendimento.
                         </Text>
                       </Flex>
@@ -726,13 +769,13 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         bg="bg.surface"
                         color="fg.secondary"
                         borderColor="border.subtle"
-                        h="38px"
+                        h="36px"
                         px="4"
-                        rounded="xl"
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        rounded="sm"
+                        fontSize="12px"
+                        fontWeight="600"
                         cursor="pointer"
-                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                        _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                         onClick={() => handleSalvarLaudo(false)}
                         disabled={salvando}
                       >
@@ -745,12 +788,11 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
                         colorPalette="brand"
                         bg="brand.600"
                         color="white"
-                        h="38px"
+                        h="36px"
                         px="5"
-                        rounded="xl"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        shadow="xs"
+                        rounded="sm"
+                        fontSize="12px"
+                        fontWeight="600"
                         cursor="pointer"
                         _hover={{ bg: 'brand.700' }}
                         onClick={() => handleSalvarLaudo(true)}
@@ -778,16 +820,26 @@ export default function SalaExamePage({ params }: { params: Promise<{ id: string
   );
 }
 
-function InfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
+function InfoRow({ icon, label, value, mono }: { icon: string; label: string; value: string; mono?: boolean }) {
   return (
     <Flex align="center" justify="space-between" gap="2" py="1">
-      <HStack gap="2" color="fg.muted" fontWeight="medium">
+      <HStack gap="2" color="fg.muted">
         <Box color="fg.muted" flexShrink={0} display="inline-flex">
-          <Icon icon={icon} width={14} height={14} />
+          <Icon icon={icon} width={13} height={13} />
         </Box>
-        <Text>{label}:</Text>
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.06em" textTransform="uppercase">
+          {label}
+        </Text>
       </HStack>
-      <Text color="fg.primary" fontWeight="semibold" truncate textAlign="right">
+      <Text
+        color="fg.primary"
+        fontWeight="600"
+        fontSize="12px"
+        fontFamily={mono ? 'mono' : undefined}
+        fontVariantNumeric={mono ? 'tabular-nums' : undefined}
+        truncate
+        textAlign="right"
+      >
         {value}
       </Text>
     </Flex>

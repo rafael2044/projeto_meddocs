@@ -34,9 +34,9 @@ interface InterConsultasInternacaoModalProps {
 
 const statusConfig: Record<StatusInterConsulta, { label: string; colorPalette: string; icon: string }> = {
   [StatusInterConsulta.PENDENTE]: { label: 'Pendente', colorPalette: 'amber', icon: 'lucide:clock' },
-  [StatusInterConsulta.EM_ANDAMENTO]: { label: 'Em Andamento', colorPalette: 'blue', icon: 'lucide:loader' },
-  [StatusInterConsulta.CONCLUIDA]: { label: 'Concluída', colorPalette: 'green', icon: 'lucide:check-circle' },
-  [StatusInterConsulta.RECUSADA]: { label: 'Recusada', colorPalette: 'red', icon: 'lucide:x-circle' },
+  [StatusInterConsulta.EM_ANDAMENTO]: { label: 'Em Andamento', colorPalette: 'brand', icon: 'lucide:loader' },
+  [StatusInterConsulta.CONCLUIDA]: { label: 'Concluída', colorPalette: 'emerald', icon: 'lucide:check-circle' },
+  [StatusInterConsulta.RECUSADA]: { label: 'Recusada', colorPalette: 'rose', icon: 'lucide:x-circle' },
 };
 
 export function InterConsultasInternacaoModal(props: InterConsultasInternacaoModalProps) {
@@ -86,84 +86,107 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
         zIndex={60}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={{ base: 2, sm: 4 }}
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          color="fg.primary"
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="3xl"
           maxH="90vh"
           overflow="hidden"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           {/* Header */}
           <Flex
             align="center"
             justify="space-between"
+            gap={4}
             px={6}
             py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.surface"
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                p={2}
-                bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                rounded="xl"
-                color="blue.600"
+            <Box minW={0}>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
               >
-                <Icon icon="lucide:user-cog" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                  Inter-Consultas
-                </Heading>
-                {pacienteNome && (
-                  <Text fontSize="xs" color="fg.muted">Paciente: {pacienteNome}</Text>
-                )}
-              </Box>
-            </HStack>
-            <IconButton
-              type="button"
-              variant="ghost"
-              aria-label="Fechar interconsultas"
-              onClick={onClose}
-              rounded="lg"
-              color="fg.muted"
-            >
-              <Icon icon="lucide:x" width={20} height={20} />
-            </IconButton>
-          </Flex>
-
-          <Can permission="inter_consulta:criar">
-            <Flex justify="flex-end" px={6} pt={4}>
-              <Button
+                SOLICITAÇÕES ESPECIALIZADAS • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Inter-Consultas
+              </Heading>
+              {pacienteNome && (
+                <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
+                  Paciente:{' '}
+                  <Text as="span" fontWeight="600" color="fg.secondary">
+                    {pacienteNome}
+                  </Text>
+                </Text>
+              )}
+            </Box>
+            <HStack gap={2} flexShrink={0}>
+              <Can permission="inter_consulta:criar">
+                <Button
+                  type="button"
+                  h="36px"
+                  onClick={() => setNovaSolicitacao(true)}
+                  aria-haspopup="dialog"
+                  rounded="sm"
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                  px={4}
+                  fontSize="xs"
+                  fontWeight="600"
+                  color="white"
+                >
+                  <Icon icon="lucide:plus" width={15} height={15} />
+                  Solicitar interconsulta
+                </Button>
+              </Can>
+              <IconButton
                 type="button"
+                variant="outline"
                 size="sm"
-                onClick={() => setNovaSolicitacao(true)}
-                aria-haspopup="dialog"
-                rounded="xl"
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                px={4}
-                py={2.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="white"
+                h="30px"
+                w="30px"
+                minW="30px"
+                aria-label="Fechar interconsultas"
+                onClick={onClose}
+                rounded="sm"
+                borderColor="border.subtle"
+                bg="bg.surface"
+                color="fg.muted"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               >
-                <Icon icon="lucide:plus" width={16} height={16} />
-                Solicitar interconsulta
-              </Button>
-            </Flex>
-          </Can>
+                <Icon icon="lucide:x" width={16} height={16} />
+              </IconButton>
+            </HStack>
+          </Flex>
 
           {/* Filtro de Status */}
           <Box
@@ -171,25 +194,27 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
             py={3}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
+            bg="bg.subtle"
             overflowX="auto"
             flexShrink={0}
           >
             <HStack gap={2}>
               <Button
                 type="button"
-                size="xs"
+                h="36px"
                 onClick={() => setFiltroStatus('')}
                 px={3}
-                py={1.5}
-                fontSize="0.625rem"
-                fontWeight="bold"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
                 textTransform="uppercase"
-                letterSpacing="widest"
-                rounded="lg"
-                bg={filtroStatus === '' ? { base: 'slate.800', _dark: 'slate.600' } : { base: 'white', _dark: 'slate.800' }}
+                letterSpacing="0.08em"
+                rounded="sm"
+                borderWidth="1px"
+                borderColor={filtroStatus === '' ? { base: 'brand.600', _dark: 'brand.500' } : 'border.subtle'}
+                bg={filtroStatus === '' ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
                 color={filtroStatus === '' ? 'white' : 'fg.secondary'}
-                _hover={filtroStatus === '' ? undefined : { bg: { base: 'slate.100', _dark: 'slate.700' } }}
+                _hover={filtroStatus === '' ? undefined : { borderColor: 'border.strong', color: 'fg.primary' }}
               >
                 Todos
               </Button>
@@ -197,18 +222,20 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
                 <Button
                   key={key}
                   type="button"
-                  size="xs"
+                  h="36px"
                   onClick={() => setFiltroStatus(key as StatusInterConsulta)}
                   px={3}
-                  py={1.5}
-                  fontSize="0.625rem"
-                  fontWeight="bold"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
                   textTransform="uppercase"
-                  letterSpacing="widest"
-                  rounded="lg"
-                  bg={filtroStatus === key ? { base: 'slate.800', _dark: 'slate.600' } : { base: 'white', _dark: 'slate.800' }}
+                  letterSpacing="0.08em"
+                  rounded="sm"
+                  borderWidth="1px"
+                  borderColor={filtroStatus === key ? { base: 'brand.600', _dark: 'brand.500' } : 'border.subtle'}
+                  bg={filtroStatus === key ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
                   color={filtroStatus === key ? 'white' : 'fg.secondary'}
-                  _hover={filtroStatus === key ? undefined : { bg: { base: 'slate.100', _dark: 'slate.700' } }}
+                  _hover={filtroStatus === key ? undefined : { borderColor: 'border.strong', color: 'fg.primary' }}
                 >
                   {config.label}
                 </Button>
@@ -217,36 +244,75 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
           </Box>
 
           {/* Content */}
-          <Box flex="1" overflowY="auto" p={6}>
+          <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
             {loading ? (
               <Flex align="center" justify="center" py={12}>
-                <Spinner size="lg" color="blue.600" />
+                <Spinner size="lg" color={{ base: 'brand.600', _dark: 'brand.400' }} />
               </Flex>
             ) : atual?.erro ? (
-              <HStack gap={3} fontSize="sm" color={{ base: 'rose.700', _dark: 'rose.300' }}>
-                <Text role="alert">{atual.erro}</Text>
-                <Button type="button" variant="plain" textDecoration="underline" size="sm" onClick={atualizar}>
-                  Tentar novamente
-                </Button>
-              </HStack>
+              <Stack gap={3}>
+                <HStack
+                  role="alert"
+                  gap={2.5}
+                  rounded="sm"
+                  borderWidth="1px"
+                  borderLeftWidth="3px"
+                  borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+                  px={4}
+                  py={3}
+                  fontSize="sm"
+                  fontWeight="500"
+                  color={{ base: 'rose.700', _dark: 'rose.400' }}
+                >
+                  <Box flexShrink={0}>
+                    <Icon icon="lucide:alert-circle" width={18} height={18} />
+                  </Box>
+                  <Text as="span">{atual.erro}</Text>
+                </HStack>
+                <Box>
+                  <Button
+                    type="button"
+                    h="36px"
+                    rounded="sm"
+                    variant="outline"
+                    borderColor="border.subtle"
+                    fontSize="xs"
+                    fontWeight="600"
+                    onClick={atualizar}
+                  >
+                    Tentar novamente
+                  </Button>
+                </Box>
+              </Stack>
             ) : interConsultas.length === 0 ? (
-              <VStack justify="center" py={12} textAlign="center" gap={1}>
+              <VStack justify="center" py={12} textAlign="center" gap={1.5}>
                 <Flex
-                  w={16}
-                  h={16}
-                  bg={{ base: 'slate.50', _dark: 'slate.800' }}
-                  rounded="2xl"
+                  w={12}
+                  h={12}
+                  bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
+                  rounded="sm"
                   align="center"
                   justify="center"
-                  mb={3}
+                  mb={2}
                   color="fg.muted"
                 >
-                  <Icon icon="lucide:file-x" width={32} height={32} />
+                  <Icon icon="lucide:file-x" width={24} height={24} />
                 </Flex>
-                <Heading as="h3" fontSize="md" fontWeight="bold" color="fg.secondary">
+                <Heading
+                  as="h3"
+                  fontSize="md"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
                   Nenhuma inter-consulta encontrada
                 </Heading>
-                <Text fontSize="sm" color="fg.muted">
+                <Text fontSize="xs" color="fg.muted">
                   {filtroStatus ? 'Não há inter-consultas com este status.' : 'Esta internação não possui inter-consultas.'}
                 </Text>
               </VStack>
@@ -259,27 +325,31 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
                       key={ic.id}
                       onClick={() => setInterConsultaSelecionada(ic.id)}
                       p={4}
-                      bg={{ base: 'slate.50', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                      rounded="xl"
+                      bg="bg.subtle"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      _hover={{ borderColor: { base: 'blue.300', _dark: 'blue.700' }, shadow: 'md' }}
+                      _hover={{
+                        borderColor: { base: 'brand.600', _dark: 'brand.400' },
+                        bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' },
+                      }}
                       cursor="pointer"
                       transition="all 0.15s"
                     >
                       <Flex align="flex-start" justify="space-between" gap={3}>
-                        <Box flex="1">
+                        <Box flex="1" minW={0}>
                           <HStack gap={2} mb={2} wrap="wrap">
                             <Badge
                               colorPalette={status.colorPalette}
                               variant="subtle"
                               px={2}
                               py={0.5}
-                              fontSize="0.625rem"
-                              fontWeight="bold"
+                              fontFamily="mono"
+                              fontSize="10px"
+                              fontWeight="700"
                               rounded="sm"
                               textTransform="uppercase"
-                              letterSpacing="widest"
+                              letterSpacing="0.08em"
                             >
                               <HStack gap={1}>
                                 <Icon icon={status.icon} width={12} height={12} />
@@ -287,20 +357,24 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
                               </HStack>
                             </Badge>
                             <Badge
-                              colorPalette="slate"
                               variant="subtle"
                               px={2}
                               py={0.5}
-                              fontSize="0.625rem"
-                              fontWeight="bold"
+                              bg="bg.surface"
+                              color="fg.secondary"
+                              borderWidth="1px"
+                              borderColor="border.subtle"
+                              fontFamily="mono"
+                              fontSize="10px"
+                              fontWeight="700"
                               rounded="sm"
                               textTransform="uppercase"
-                              letterSpacing="widest"
+                              letterSpacing="0.08em"
                             >
                               {ic.tipo_interconsulta}
                             </Badge>
                           </HStack>
-                          <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                          <Text fontSize="sm" fontWeight="700" color="fg.primary">
                             {ic.especialidade?.nome || 'Especialidade'}
                           </Text>
                           <Text fontSize="xs" color="fg.muted" mt={1} lineClamp={2}>
@@ -308,20 +382,37 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
                           </Text>
                           {ic.parecer && (
                             <Box
-                              mt={2}
-                              p={2}
-                              bg={{ base: 'green.50', _dark: 'rgba(20, 83, 45, 0.2)' }}
-                              rounded="lg"
+                              mt={2.5}
+                              p={2.5}
+                              bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
+                              rounded="sm"
                               borderWidth="1px"
-                              borderColor={{ base: 'green.200', _dark: 'green.800' }}
+                              borderLeftWidth="3px"
+                              borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
+                              borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                             >
-                              <Text fontSize="0.625rem" fontWeight="bold" color="green.600" textTransform="uppercase" letterSpacing="widest" mb={1}>
+                              <Text
+                                fontFamily="mono"
+                                fontSize="10px"
+                                fontWeight="700"
+                                color={{ base: 'emerald.700', _dark: 'emerald.400' }}
+                                textTransform="uppercase"
+                                letterSpacing="0.08em"
+                                mb={1}
+                              >
                                 Parecer
                               </Text>
                               <Text fontSize="xs" color="fg.secondary" lineClamp={2}>{ic.parecer}</Text>
                             </Box>
                           )}
-                          <HStack gap={4} mt={2} fontSize="0.625rem" color="fg.muted">
+                          <HStack
+                            gap={4}
+                            mt={2.5}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontSize="10px"
+                            color="fg.muted"
+                          >
                             <HStack gap={1}>
                               <Icon icon="lucide:user" width={12} height={12} />
                               <Text>{ic.profissional_solicitante?.nome || 'N/A'}</Text>
@@ -332,8 +423,8 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
                             </HStack>
                           </HStack>
                         </Box>
-                        <Box color="slate.300">
-                          <Icon icon="lucide:chevron-right" width={20} height={20} />
+                        <Box color="fg.muted" flexShrink={0}>
+                          <Icon icon="lucide:chevron-right" width={18} height={18} />
                         </Box>
                       </Flex>
                     </Box>
@@ -346,9 +437,9 @@ function InterConsultasInternacaoContent({ onClose, internacaoId, pacienteNome }
           {/* Paginação */}
           {!loading && totalRegistros > 0 && (
             <Box
-              px={5}
+              px={6}
               py={3.5}
-              bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.4)' }}
+              bg="bg.subtle"
               borderTopWidth="1px"
               borderColor="border.subtle"
               flexShrink={0}

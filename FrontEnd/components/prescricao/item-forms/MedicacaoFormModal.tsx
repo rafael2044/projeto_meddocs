@@ -339,21 +339,21 @@ export function MedicacaoFormModal({
     >
       {loadingDados ? (
         <VStack py={12} gap={3}>
-          <Spinner size="md" color="blue.600" />
-          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+          <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+          <Text fontFamily="mono" fontSize="11px" color="fg.muted">
             Carregando dados da medicação...
           </Text>
         </VStack>
       ) : currentStep === 1 ? (
-        <Stack gap={5}>
+        <Stack gap={4}>
           {/* 1. Dosagem e Via */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={4}>
               <Flex
                 align="center"
                 justify="space-between"
                 gap={2}
-                pb={2}
+                pb={2.5}
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
               >
@@ -361,18 +361,28 @@ export function MedicacaoFormModal({
                   <Flex
                     w={7}
                     h={7}
-                    rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    rounded="sm"
+                    bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                     flexShrink={0}
                   >
-                    <Icon icon="lucide:syringe" width={16} height={16} />
+                    <Icon icon="lucide:syringe" width={15} height={15} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      Dosagem e Via de Administração
+                    <Heading
+                      as="h3"
+                      fontFamily="mono"
+                      fontSize="11px"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color="fg.primary"
+                    >
+                      01 / Dosagem e Via de Administração
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
                       Informe a dose prescrita e a via de administração
@@ -381,13 +391,18 @@ export function MedicacaoFormModal({
                 </Flex>
                 {antiEfetivo && (
                   <Badge
-                    colorPalette="amber"
-                    variant="subtle"
-                    px={2.5}
+                    bg={{ base: 'amber.50', _dark: 'amber.950/50' }}
+                    color={{ base: 'amber.700', _dark: 'amber.300' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
+                    px={2}
                     py={0.5}
-                    rounded="full"
-                    fontSize="11px"
-                    fontWeight="semibold"
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.06em"
+                    textTransform="uppercase"
                   >
                     Etapa 1 de 2 • Posologia
                   </Badge>
@@ -398,12 +413,18 @@ export function MedicacaoFormModal({
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
-                    Dosagem (Quantidade e Unidade)
+                    Dosagem (Quantidade e Unidade){' '}
+                    <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                      *
+                    </Text>
                   </chakra.label>
                   <Flex gap={2}>
                     <Input
@@ -414,10 +435,14 @@ export function MedicacaoFormModal({
                       onChange={(e) => setDoseQuantidade(e.target.value)}
                       placeholder="Ex: 500"
                       w="40%"
+                      h="38px"
                       bg="bg.surface"
                       borderColor="border.subtle"
-                      rounded="xl"
-                      fontSize="sm"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontSize="13px"
                       color="fg.primary"
                     />
                     {(() => {
@@ -426,7 +451,7 @@ export function MedicacaoFormModal({
                         <Select.Root collection={_col1} value={[String((doseUnidade) ?? '')]} onValueChange={(details) => setDoseUnidade((details.value[0] ?? ''))} flex={1} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                            <Select.Trigger h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="13px" color="fg.primary">
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -435,9 +460,9 @@ export function MedicacaoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
                                     <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                   </Select.Item>
@@ -454,9 +479,12 @@ export function MedicacaoFormModal({
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Via de Administração
@@ -467,7 +495,7 @@ export function MedicacaoFormModal({
                       <Select.Root collection={_col2} value={[String((via) ?? '')]} onValueChange={(details) => setVia((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                          <Select.Trigger h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="13px" color="fg.primary">
                             <Select.ValueText placeholder="Selecione..." truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -476,9 +504,9 @@ export function MedicacaoFormModal({
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                               {_col2.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
                                   <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                 </Select.Item>
@@ -495,14 +523,14 @@ export function MedicacaoFormModal({
           </Box>
 
           {/* 2. Frequência com Atalhos Rápidos */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={4}>
               <Flex
                 flexWrap="wrap"
                 align="center"
                 justify="space-between"
                 gap={2}
-                pb={2}
+                pb={2.5}
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
               >
@@ -510,18 +538,28 @@ export function MedicacaoFormModal({
                   <Flex
                     w={7}
                     h={7}
-                    rounded="lg"
-                    bg={{ base: 'blue.100', _dark: 'blue.950' }}
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    rounded="sm"
+                    bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                     flexShrink={0}
                   >
-                    <Icon icon="lucide:clock" width={16} height={16} />
+                    <Icon icon="lucide:clock" width={15} height={15} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      Frequência de Administração
+                    <Heading
+                      as="h3"
+                      fontFamily="mono"
+                      fontSize="11px"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color="fg.primary"
+                    >
+                      02 / Frequência de Administração
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
                       Use um atalho rápido ou personalize o intervalo abaixo
@@ -540,17 +578,35 @@ export function MedicacaoFormModal({
                         type="button"
                         size="2xs"
                         variant={ativo ? 'solid' : 'outline'}
-                        colorPalette={ativo ? 'blue' : 'slate'}
+                        colorPalette={ativo ? 'brand' : undefined}
                         onClick={() => {
                           setFrequenciaTipo(atalho.tipo);
                           setFrequenciaValor(atalho.valor);
                         }}
+                        h="28px"
                         px={2.5}
-                        py={1}
-                        rounded="lg"
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="11px"
-                        fontWeight="semibold"
-                        bg={ativo ? undefined : 'bg.surface'}
+                        fontWeight="700"
+                        cursor="pointer"
+                        bg={
+                          ativo
+                            ? { base: 'brand.600', _dark: 'brand.500' }
+                            : 'bg.surface'
+                        }
+                        color={ativo ? 'white' : 'fg.secondary'}
+                        borderColor={
+                          ativo
+                            ? { base: 'brand.600', _dark: 'brand.500' }
+                            : 'border.subtle'
+                        }
+                        _hover={
+                          ativo
+                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                        }
                       >
                         {atalho.label}
                       </Button>
@@ -566,40 +622,58 @@ export function MedicacaoFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'DE' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'DE' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'DE'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
                       : 'border.subtle'
                   }
+                  borderLeftColor={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
+                      : 'border.subtle'
+                  }
+                  _hover={frequenciaTipo === 'DE' ? undefined : { borderColor: 'border.strong' }}
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'DE' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('DE')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                     De
                   </Text>
                   <Input
                     type="text"
-                    size="xs"
                     disabled={frequenciaTipo !== 'DE'}
                     value={frequenciaTipo === 'DE' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="8"
                     w={16}
+                    h="38px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
+                    fontWeight="600"
+                    color="fg.primary"
                     textAlign="center"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    em {frequenciaTipo === 'DE' && frequenciaValor ? frequenciaValor : '...'} hora(s)
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
+                    em{' '}
+                    <Text as="span" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.primary">
+                      {frequenciaTipo === 'DE' && frequenciaValor ? frequenciaValor : '...'}
+                    </Text>{' '}
+                    hora(s)
                   </Text>
                 </chakra.label>
 
@@ -609,40 +683,50 @@ export function MedicacaoFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'VEZES' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
                       : 'border.subtle'
                   }
+                  borderLeftColor={
+                    frequenciaTipo === 'VEZES'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
+                      : 'border.subtle'
+                  }
+                  _hover={frequenciaTipo === 'VEZES' ? undefined : { borderColor: 'border.strong' }}
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'VEZES' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('VEZES')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
                   <Input
                     type="text"
-                    size="xs"
                     disabled={frequenciaTipo !== 'VEZES'}
                     value={frequenciaTipo === 'VEZES' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="1"
                     w={16}
+                    h="38px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
+                    fontWeight="600"
+                    color="fg.primary"
                     textAlign="center"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                     vez(es) ao dia
                   </Text>
                 </chakra.label>
@@ -653,38 +737,52 @@ export function MedicacaoFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'AS' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'AS' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'AS'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
                       : 'border.subtle'
                   }
+                  borderLeftColor={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
+                      : 'border.subtle'
+                  }
+                  _hover={frequenciaTipo === 'AS' ? undefined : { borderColor: 'border.strong' }}
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'AS' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('AS')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                     Às
                   </Text>
                   <Input
                     type="text"
-                    size="xs"
                     disabled={frequenciaTipo !== 'AS'}
                     value={frequenciaTipo === 'AS' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="08, 14, 20"
                     w={28}
+                    h="38px"
                     px={2.5}
-                    py={1}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
+                    fontWeight="600"
+                    color="fg.primary"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                     hora(s)
                   </Text>
                 </chakra.label>
@@ -695,23 +793,30 @@ export function MedicacaoFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'CONTINUA' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
                       : 'border.subtle'
                   }
+                  borderLeftColor={
+                    frequenciaTipo === 'CONTINUA'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
+                      : 'border.subtle'
+                  }
+                  _hover={frequenciaTipo === 'CONTINUA' ? undefined : { borderColor: 'border.strong' }}
                 >
                   <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'CONTINUA' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('CONTINUA')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="12px" fontWeight="600" color="fg.secondary">
                     Contínua
                   </Text>
                 </chakra.label>
@@ -725,13 +830,15 @@ export function MedicacaoFormModal({
               display="flex"
               alignItems="flex-start"
               gap={3}
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
+              borderLeftWidth="3px"
               borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
-              bg={{ base: 'amber.50', _dark: 'amber.950' }}
-              p={4}
-              fontSize="xs"
-              fontWeight="semibold"
+              borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+              bg={{ base: 'amber.50', _dark: 'amber.950/40' }}
+              p={3.5}
+              fontSize="12px"
+              fontWeight="600"
               color={{ base: 'amber.900', _dark: 'amber.200' }}
               cursor="pointer"
             >
@@ -740,26 +847,66 @@ export function MedicacaoFormModal({
             </chakra.label>
           )}
           {cadastroAtual?.erro && (
-            <Text role="alert" fontSize="xs" fontWeight="medium" color={{ base: 'rose.600', _dark: 'rose.400' }}>
-              Não foi possível carregar a configuração de diluição. Feche e reabra o formulário para
-              tentar novamente.
-            </Text>
+            <Flex
+              role="alert"
+              align="center"
+              gap={2.5}
+              px={3.5}
+              py={2.5}
+              rounded="sm"
+              borderWidth="1px"
+              borderLeftWidth="3px"
+              borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+            >
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
+              <Text fontSize="12px" fontWeight="600">
+                Não foi possível carregar a configuração de diluição. Feche e reabra o formulário para
+                tentar novamente.
+              </Text>
+            </Flex>
           )}
           {erroDiluicao && (
-            <Text role="alert" fontSize="xs" fontWeight="medium" color={{ base: 'rose.600', _dark: 'rose.400' }}>
-              {erroDiluicao}
-            </Text>
+            <Flex
+              role="alert"
+              align="center"
+              gap={2.5}
+              px={3.5}
+              py={2.5}
+              rounded="sm"
+              borderWidth="1px"
+              borderLeftWidth="3px"
+              borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+            >
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
+              <Text fontSize="12px" fontWeight="600">
+                {erroDiluicao}
+              </Text>
+            </Flex>
           )}
 
           {medicamento?.permite_diluicao && (
             <chakra.fieldset
-              rounded="2xl"
+              rounded="sm"
               borderWidth="1px"
               borderColor="border.subtle"
               bg="bg.subtle"
-              p={5}
+              p={4}
             >
-              <chakra.legend px={2} fontSize="xs" fontWeight="bold" color="fg.primary">
+              <chakra.legend
+                px={2}
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+              >
                 Diluição
               </chakra.legend>
               <Stack gap={3}>
@@ -767,8 +914,8 @@ export function MedicacaoFormModal({
                   display="inline-flex"
                   alignItems="center"
                   gap={2}
-                  fontSize="xs"
-                  fontWeight="semibold"
+                  fontSize="12px"
+                  fontWeight="600"
                   color="fg.secondary"
                   cursor="pointer"
                 >
@@ -780,10 +927,21 @@ export function MedicacaoFormModal({
                 </chakra.label>
 
                 {diluicaoAtiva && (
-                  <Stack gap={3.5} pt={2} borderTopWidth="1px" borderColor="border.subtle">
+                  <Stack gap={3.5} pt={2.5} borderTopWidth="1px" borderColor="border.subtle">
                     <Box>
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Diluente *
+                      <Text
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        mb={1.5}
+                      >
+                        Diluente{' '}
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Text>
                       </Text>
                       <BuscadorAutocomplete
                         items={medicamento.diluentes
@@ -799,9 +957,10 @@ export function MedicacaoFormModal({
                       {diluente && (
                         <Text
                           mt={1.5}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color={{ base: 'blue.700', _dark: 'blue.300' }}
+                          fontFamily="mono"
+                          fontSize="11px"
+                          fontWeight="700"
+                          color={{ base: 'brand.700', _dark: 'brand.300' }}
                         >
                           {diluente.nome || diluente.produto.nome}
                         </Text>
@@ -809,8 +968,19 @@ export function MedicacaoFormModal({
                     </Box>
 
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3.5}>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                        Volume *
+                      <chakra.label
+                        display="block"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                      >
+                        Volume{' '}
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Text>
                         <Input
                           type="number"
                           min="0.0001"
@@ -820,22 +990,37 @@ export function MedicacaoFormModal({
                           value={volumeDiluente}
                           onChange={(e) => setVolumeDiluente(e.target.value)}
                           mt={1.5}
+                          h="38px"
                           bg="bg.surface"
                           borderColor="border.subtle"
-                          rounded="xl"
-                          fontSize="sm"
+                          _focus={{ borderColor: 'border.strong' }}
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="13px"
                           color="fg.primary"
                         />
                       </chakra.label>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                        Unidade de dosagem *
+                      <chakra.label
+                        display="block"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                      >
+                        Unidade de dosagem{' '}
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Text>
                         {(() => {
                           const _col3 = createListCollection({ items: [{ value: '', label: "Selecione" }, ...dosagensDiluente.map((item) => ({ value: String(item.tipo_dosagem_id), label: String(item.tipo_dosagem?.nome) }))] });
                           return (
                             <Select.Root collection={_col3} value={[String((dosagemDiluenteId) ?? '')]} onValueChange={(details) => setDosagemDiluenteId((details.value[0] ?? ''))} disabled={!diluente} mt={1.5} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                <Select.Trigger aria-required="true" h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="13px" color="fg.primary">
                                   <Select.ValueText placeholder="Selecione" truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -844,9 +1029,9 @@ export function MedicacaoFormModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col3.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
                                         <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                       </Select.Item>
@@ -860,8 +1045,19 @@ export function MedicacaoFormModal({
                       </chakra.label>
                     </SimpleGrid>
 
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      Observações *
+                    <chakra.label
+                      display="block"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      letterSpacing="0.08em"
+                      textTransform="uppercase"
+                      color="fg.muted"
+                    >
+                      Observações{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
                       <Textarea
                         required
                         rows={2}
@@ -871,8 +1067,9 @@ export function MedicacaoFormModal({
                         mt={1.5}
                         bg="bg.surface"
                         borderColor="border.subtle"
-                        rounded="xl"
-                        fontSize="sm"
+                        _focus={{ borderColor: 'border.strong' }}
+                        rounded="sm"
+                        fontSize="13px"
                         color="fg.primary"
                         resize="none"
                       />
@@ -883,20 +1080,42 @@ export function MedicacaoFormModal({
             </chakra.fieldset>
           )}
           {!medicamento?.permite_diluicao && diluicao && (
-            <Text fontSize="xs" color="fg.muted">
-              Diluição registrada: {diluicao}
-            </Text>
+            <Box
+              px={3.5}
+              py={2.5}
+              rounded="sm"
+              bg="bg.subtle"
+              borderWidth="1px"
+              borderLeftWidth="3px"
+              borderColor="border.subtle"
+              borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
+            >
+              <Text fontSize="12px" color="fg.secondary">
+                <Text as="span" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted" mr={1.5}>
+                  Diluição registrada:
+                </Text>
+                {diluicao}
+              </Text>
+            </Box>
           )}
 
           {medicamento?.exige_reconstituicao && (
             <chakra.fieldset
-              rounded="2xl"
+              rounded="sm"
               borderWidth="1px"
               borderColor="border.subtle"
               bg="bg.subtle"
-              p={5}
+              p={4}
             >
-              <chakra.legend px={2} fontSize="xs" fontWeight="bold" color="fg.primary">
+              <chakra.legend
+                px={2}
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+              >
                 Reconstituição
               </chakra.legend>
               <Stack gap={3}>
@@ -904,8 +1123,8 @@ export function MedicacaoFormModal({
                   display="inline-flex"
                   alignItems="center"
                   gap={2}
-                  fontSize="xs"
-                  fontWeight="semibold"
+                  fontSize="12px"
+                  fontWeight="600"
                   color="fg.secondary"
                   cursor="pointer"
                 >
@@ -916,7 +1135,7 @@ export function MedicacaoFormModal({
                   <SimpleGrid
                     columns={{ base: 1, sm: 3 }}
                     gap={3.5}
-                    pt={2}
+                    pt={2.5}
                     borderTopWidth="1px"
                     borderColor="border.subtle"
                   >
@@ -924,29 +1143,37 @@ export function MedicacaoFormModal({
                       [
                         'Solução de Reconstituição',
                         medicamento.solvente_reconstituicao?.produto.nome,
+                        false,
                       ],
-                      ['Volume de Reconstituição (mL)', medicamento.volume_reconstituicao],
+                      ['Volume de Reconstituição (mL)', medicamento.volume_reconstituicao, true],
                       [
                         'Concentração Resultante',
                         medicamento.concentracao_resultante_reconstituicao,
+                        true,
                       ],
-                    ].map(([rotulo, valor]) => (
+                    ].map(([rotulo, valor, isMono]) => (
                       <chakra.label
-                        key={rotulo}
+                        key={String(rotulo)}
                         display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
                       >
                         {rotulo}
                         <Input
                           readOnly
-                          value={valor || 'Não informado'}
+                          value={(valor as string | number | undefined) || 'Não informado'}
                           mt={1.5}
-                          rounded="xl"
+                          h="38px"
+                          rounded="sm"
                           borderColor="border.subtle"
                           bg="bg.muted"
-                          fontSize="sm"
+                          fontFamily={isMono ? 'mono' : undefined}
+                          fontVariantNumeric={isMono ? 'tabular-nums' : undefined}
+                          fontSize="13px"
                           color="fg.secondary"
                         />
                       </chakra.label>
@@ -958,15 +1185,51 @@ export function MedicacaoFormModal({
           )}
 
           {/* 4. Velocidade, Prioridade e Orientações */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={4}>
+              <Flex align="center" gap={2.5} pb={2.5} borderBottomWidth="1px" borderColor="border.subtle">
+                <Flex
+                  w={7}
+                  h={7}
+                  rounded="sm"
+                  bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  align="center"
+                  justify="center"
+                  flexShrink={0}
+                >
+                  <Icon icon="lucide:sliders-horizontal" width={15} height={15} />
+                </Flex>
+                <Box>
+                  <Heading
+                    as="h3"
+                    fontFamily="mono"
+                    fontSize="11px"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.primary"
+                  >
+                    03 / Velocidade, Prioridade e Orientações
+                  </Heading>
+                  <Text fontSize="11px" color="fg.muted">
+                    Configure a taxa de infusão, prioridade clínica e instruções à enfermagem
+                  </Text>
+                </Box>
+              </Flex>
+
               <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
                 <GridItem colSpan={{ base: 1, md: 4 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Velocidade de Infusão
@@ -976,10 +1239,14 @@ export function MedicacaoFormModal({
                     value={velocidade}
                     onChange={(e) => setVelocidade(e.target.value)}
                     placeholder="Ex: 20 gts/min ou 50 mL/h"
+                    h="38px"
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
                     color="fg.primary"
                   />
                 </GridItem>
@@ -987,32 +1254,54 @@ export function MedicacaoFormModal({
                 <GridItem colSpan={{ base: 1, md: 8 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Prioridade / Condição
                   </chakra.label>
                   <Flex flexWrap="wrap" gap={1.5}>
-                    {prioridades.map((p) => (
-                      <Button
-                        key={p}
-                        type="button"
-                        size="xs"
-                        variant={prioridade === p ? 'solid' : 'outline'}
-                        colorPalette={prioridade === p ? 'blue' : 'slate'}
-                        onClick={() => setPrioridade(p)}
-                        px={3}
-                        py={2}
-                        rounded="xl"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        bg={prioridade === p ? undefined : 'bg.surface'}
-                      >
-                        {p}
-                      </Button>
-                    ))}
+                    {prioridades.map((p) => {
+                      const ativo = prioridade === p;
+                      return (
+                        <Button
+                          key={p}
+                          type="button"
+                          size="xs"
+                          variant={ativo ? 'solid' : 'outline'}
+                          colorPalette={ativo ? 'brand' : undefined}
+                          onClick={() => setPrioridade(p)}
+                          h="38px"
+                          px={3}
+                          rounded="sm"
+                          fontSize="12px"
+                          fontWeight="600"
+                          cursor="pointer"
+                          bg={
+                            ativo
+                              ? { base: 'brand.600', _dark: 'brand.500' }
+                              : 'bg.surface'
+                          }
+                          color={ativo ? 'white' : 'fg.secondary'}
+                          borderColor={
+                            ativo
+                              ? { base: 'brand.600', _dark: 'brand.500' }
+                              : 'border.subtle'
+                          }
+                          _hover={
+                            ativo
+                              ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                              : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                          }
+                        >
+                          {p}
+                        </Button>
+                      );
+                    })}
                   </Flex>
                 </GridItem>
               </Grid>
@@ -1020,9 +1309,12 @@ export function MedicacaoFormModal({
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
                   mb={1.5}
                 >
                   Observações / Orientações de Enfermagem
@@ -1034,8 +1326,9 @@ export function MedicacaoFormModal({
                   placeholder="Digite orientações específicas de preparo ou administração..."
                   bg="bg.surface"
                   borderColor="border.subtle"
-                  rounded="xl"
-                  fontSize="sm"
+                  _focus={{ borderColor: 'border.strong' }}
+                  rounded="sm"
+                  fontSize="13px"
                   color="fg.primary"
                   resize="none"
                 />

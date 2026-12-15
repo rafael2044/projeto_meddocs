@@ -52,6 +52,37 @@ function obterDataHoraAtualLocal(): { data: string; hora: string } {
   return { data: `${ano}-${mes}-${dia}`, hora: `${hora}:${minuto}` };
 }
 
+function estiloClassificacaoFugulin(palette: 'emerald' | 'blue' | 'amber' | 'orange' | 'red') {
+  switch (palette) {
+    case 'emerald':
+      return {
+        bg: { base: 'emerald.50', _dark: 'emerald.950/35' },
+        color: { base: 'emerald.700', _dark: 'emerald.300' },
+        borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
+      };
+    case 'blue':
+      return {
+        bg: { base: 'brand.50', _dark: 'brand.950/35' },
+        color: { base: 'brand.700', _dark: 'brand.300' },
+        borderColor: { base: 'brand.200', _dark: 'brand.800/60' },
+      };
+    case 'amber':
+    case 'orange':
+      return {
+        bg: { base: 'amber.50', _dark: 'amber.950/35' },
+        color: { base: 'amber.700', _dark: 'amber.300' },
+        borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
+      };
+    case 'red':
+    default:
+      return {
+        bg: { base: 'rose.50', _dark: 'rose.950/35' },
+        color: { base: 'rose.700', _dark: 'rose.300' },
+        borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
+      };
+  }
+}
+
 interface PainelFugulinProps {
   valores: Partial<PontuacoesFugulin>;
   setValores: Dispatch<SetStateAction<Partial<PontuacoesFugulin>>>;
@@ -152,7 +183,7 @@ export function PainelFugulin({
               <Stack
                 gap={5}
                 p={{ base: 4, sm: 5 }}
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
                 bg="bg.subtle"
@@ -163,12 +194,18 @@ export function PainelFugulin({
                     <chakra.label
                       htmlFor="fugulin-data"
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
                       mb={1.5}
                     >
-                      Data do Registro <Text as="span" color="red.500">*</Text>
+                      Data do Registro{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
                     </chakra.label>
                     <Input
                       id="fugulin-data"
@@ -176,9 +213,13 @@ export function PainelFugulin({
                       required
                       value={dataRegistro}
                       onChange={(e) => setDataRegistro(e.target.value)}
+                      h="38px"
+                      rounded="sm"
                       bg="bg.surface"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      _focus={{ borderColor: 'border.strong', outline: 'none' }}
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       fontSize="sm"
                       color="fg.primary"
                     />
@@ -188,12 +229,18 @@ export function PainelFugulin({
                     <chakra.label
                       htmlFor="fugulin-hora"
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
                       mb={1.5}
                     >
-                      Hora do Registro <Text as="span" color="red.500">*</Text>
+                      Hora do Registro{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
                     </chakra.label>
                     <Input
                       id="fugulin-hora"
@@ -201,9 +248,13 @@ export function PainelFugulin({
                       required
                       value={horaRegistro}
                       onChange={(e) => setHoraRegistro(e.target.value)}
+                      h="38px"
+                      rounded="sm"
                       bg="bg.surface"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      _focus={{ borderColor: 'border.strong', outline: 'none' }}
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       fontSize="sm"
                       color="fg.primary"
                     />
@@ -213,40 +264,60 @@ export function PainelFugulin({
                     align="center"
                     justify="space-between"
                     gap={3}
-                    px={4}
-                    py={2.5}
-                    rounded="xl"
+                    px={3.5}
+                    py={2}
+                    minH="38px"
+                    rounded="sm"
                     bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
+                    fontFamily="mono"
                   >
                     <Box minW={0}>
-                      <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                        fontVariantNumeric="tabular-nums"
+                        color="fg.muted"
+                      >
                         Pontuação ({totalPreenchidos}/{camposFugulin.length})
                       </Text>
                       {classificacaoAtual ? (
-                        <Badge
-                          mt={1}
-                          colorPalette={classificacaoAtual.colorPalette}
-                          variant="subtle"
-                          rounded="full"
-                          px={2.5}
-                          py={0.5}
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          textTransform="none"
-                        >
-                          {classificacaoAtual.rotulo}
-                        </Badge>
+                        (() => {
+                          const estiloCls = estiloClassificacaoFugulin(classificacaoAtual.colorPalette);
+                          return (
+                            <Badge
+                              mt={1}
+                              variant="subtle"
+                              rounded="sm"
+                              borderWidth="1px"
+                              borderColor={estiloCls.borderColor}
+                              bg={estiloCls.bg}
+                              color={estiloCls.color}
+                              px={2}
+                              py={0.5}
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              textTransform="none"
+                            >
+                              {classificacaoAtual.rotulo}
+                            </Badge>
+                          );
+                        })()
                       ) : (
-                        <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                        <Text fontSize="xs" fontFamily="inherit" color="fg.muted" mt={0.5}>
                           Selecione todos os 12 itens
                         </Text>
                       )}
                     </Box>
                     <Text
                       fontSize="xl"
-                      fontWeight="bold"
+                      fontFamily="mono"
+                      fontWeight="700"
                       fontVariantNumeric="tabular-nums"
                       color={classificacaoAtual ? 'fg.primary' : 'fg.muted'}
                     >
@@ -261,11 +332,13 @@ export function PainelFugulin({
                     gap={2}
                     px={3.5}
                     py={2.5}
-                    rounded="xl"
-                    bg={{ base: 'red.50', _dark: 'red.950/30' }}
+                    rounded="sm"
+                    bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                    color={{ base: 'red.700', _dark: 'red.300' }}
+                    borderLeftWidth="3px"
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    color={{ base: 'rose.700', _dark: 'rose.300' }}
                     fontSize="xs"
                     fontWeight="semibold"
                   >
@@ -283,12 +356,12 @@ export function PainelFugulin({
                         key={campo.chave}
                         gap={2}
                         p={3.5}
-                        rounded="xl"
+                        rounded="sm"
                         bg="bg.surface"
                         borderWidth="1px"
                         borderColor={
                           selecionado !== undefined
-                            ? { base: 'blue.200', _dark: 'blue.900/70' }
+                            ? { base: 'brand.300', _dark: 'brand.800' }
                             : 'border.subtle'
                         }
                       >
@@ -298,13 +371,18 @@ export function PainelFugulin({
                           </Text>
                           {selecionado !== undefined && (
                             <Badge
-                              colorPalette="blue"
                               variant="subtle"
-                              rounded="md"
+                              rounded="sm"
+                              borderWidth="1px"
+                              borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                              bg={{ base: 'brand.50', _dark: 'brand.950/35' }}
+                              color={{ base: 'brand.700', _dark: 'brand.300' }}
                               px={1.5}
-                              py={0}
-                              fontSize="2xs"
-                              fontWeight="bold"
+                              py={0.5}
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              fontVariantNumeric="tabular-nums"
                             >
                               {selecionado} pt{selecionado > 1 ? 's' : ''}
                             </Badge>
@@ -325,34 +403,48 @@ export function PainelFugulin({
                                 textAlign="left"
                                 px={3}
                                 py={2}
-                                rounded="lg"
+                                rounded="sm"
                                 borderWidth="1px"
+                                borderLeftWidth={ativo ? '3px' : '1px'}
                                 fontSize="xs"
                                 fontWeight={ativo ? 'semibold' : 'medium'}
                                 cursor="pointer"
                                 transition="all 0.15s"
                                 bg={
                                   ativo
-                                    ? { base: 'blue.50', _dark: 'blue.950/60' }
+                                    ? { base: 'brand.50', _dark: 'brand.950/35' }
                                     : 'bg.surface'
                                 }
                                 borderColor={
                                   ativo
-                                    ? { base: 'blue.500', _dark: 'blue.500' }
+                                    ? { base: 'brand.300', _dark: 'brand.800' }
+                                    : 'border.subtle'
+                                }
+                                borderLeftColor={
+                                  ativo
+                                    ? { base: 'brand.600', _dark: 'brand.400' }
                                     : 'border.subtle'
                                 }
                                 color={
                                   ativo
-                                    ? { base: 'blue.700', _dark: 'blue.300' }
+                                    ? { base: 'brand.700', _dark: 'brand.300' }
                                     : 'fg.secondary'
                                 }
                                 _hover={{
                                   bg: ativo
-                                    ? { base: 'blue.50', _dark: 'blue.950/60' }
+                                    ? { base: 'brand.50', _dark: 'brand.950/35' }
                                     : 'bg.subtle',
                                 }}
                               >
-                                {valor} - {descricao}
+                                <Text
+                                  as="span"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  fontVariantNumeric="tabular-nums"
+                                >
+                                  {valor}
+                                </Text>{' '}
+                                - {descricao}
                               </chakra.button>
                             );
                           })}
@@ -368,8 +460,10 @@ export function PainelFugulin({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="sm"
-                      rounded="xl"
+                      h="36px"
+                      rounded="sm"
+                      fontSize="xs"
+                      fontWeight="semibold"
                       color="fg.muted"
                       disabled={salvando}
                       onClick={() => setValores({})}
@@ -381,8 +475,10 @@ export function PainelFugulin({
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
-                      rounded="xl"
+                      h="36px"
+                      rounded="sm"
+                      fontSize="xs"
+                      fontWeight="semibold"
                       borderColor="border.subtle"
                       bg="bg.surface"
                       color="fg.secondary"
@@ -394,17 +490,21 @@ export function PainelFugulin({
                   )}
                   <Button
                     type="submit"
-                    size="sm"
-                    colorPalette="blue"
-                    rounded="xl"
-                    px={5}
+                    h="36px"
+                    rounded="sm"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    color="white"
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                    px={4}
+                    fontSize="xs"
+                    fontWeight="semibold"
                     gap={2}
                     disabled={!completo || salvando}
                   >
                     <Icon
                       icon={salvando ? 'lucide:loader-2' : 'lucide:check'}
-                      width={16}
-                      height={16}
+                      width={15}
+                      height={15}
                     />
                     {salvando ? 'Salvando...' : 'Salvar Avaliação'}
                   </Button>
@@ -419,20 +519,33 @@ export function PainelFugulin({
           <Stack gap={3}>
             <Flex align="center" justify="space-between" gap={2}>
               <HStack gap={2}>
-                <Box color="fg.muted" display="inline-flex">
-                  <Icon icon="lucide:history" width={16} height={16} />
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+                  <Icon icon="lucide:history" width={15} height={15} />
                 </Box>
-                <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.secondary">
+                <Heading
+                  as="h3"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                >
                   Histórico de Avaliações (Fugulin)
                 </Heading>
                 {historico && (
                   <Badge
-                    rounded="full"
+                    rounded="sm"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
                     px={2}
                     py={0.5}
-                    fontSize="2xs"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    fontVariantNumeric="tabular-nums"
                     bg="bg.subtle"
-                    color="fg.muted"
+                    color="fg.secondary"
                   >
                     {historico.total}
                   </Badge>
@@ -444,12 +557,14 @@ export function PainelFugulin({
               <TableSkeleton rows={4} cols={4} />
             ) : erroLista ? (
               <Box
-                p={4}
-                rounded="xl"
+                p={3.5}
+                rounded="sm"
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                bg={{ base: 'red.50', _dark: 'red.950/30' }}
-                color={{ base: 'red.700', _dark: 'red.300' }}
+                borderLeftWidth="3px"
+                borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 fontSize="xs"
               >
                 {erroLista}
@@ -462,7 +577,7 @@ export function PainelFugulin({
               />
             ) : (
               <Box
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
                 bg="bg.surface"
@@ -470,18 +585,54 @@ export function PainelFugulin({
               >
                 <Box overflowX="auto">
                   <Table.Root size="sm" variant="line" fontSize="xs">
-                    <Table.Header bg="bg.subtle">
-                      <Table.Row>
-                        <Table.ColumnHeader px={4} py={3} color="fg.muted">
+                    <Table.Header bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
+                      <Table.Row bg="transparent">
+                        <Table.ColumnHeader
+                          px={4}
+                          py={2.5}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Data / Hora
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3} color="fg.muted">
+                        <Table.ColumnHeader
+                          px={4}
+                          py={2.5}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Profissional
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3} color="fg.muted">
+                        <Table.ColumnHeader
+                          px={4}
+                          py={2.5}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Pontuação
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3} color="fg.muted">
+                        <Table.ColumnHeader
+                          px={4}
+                          py={2.5}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color="fg.muted"
+                        >
                           Classificação Assistencial
                         </Table.ColumnHeader>
                       </Table.Row>
@@ -490,26 +641,51 @@ export function PainelFugulin({
                       {historico.dados.map((reg) => {
                         const score = typeof reg.score_total === 'number' ? reg.score_total : 0;
                         const cls = classificarFugulin(score);
+                        const estiloCls = estiloClassificacaoFugulin(cls.colorPalette);
                         return (
-                          <Table.Row key={reg.id}>
-                            <Table.Cell px={4} py={3} whiteSpace="nowrap" color="fg.secondary">
+                          <Table.Row
+                            key={reg.id}
+                            borderBottomWidth="1px"
+                            borderColor="border.subtle"
+                            transition="background 0.15s"
+                            _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
+                          >
+                            <Table.Cell
+                              px={4}
+                              py={3}
+                              whiteSpace="nowrap"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              color="fg.secondary"
+                            >
                               {formatadorDataHora.format(new Date(reg.data_hora_registro))}
                             </Table.Cell>
                             <Table.Cell px={4} py={3} fontWeight="medium" color="fg.primary">
                               {reg.usuario?.nome || '—'}
                             </Table.Cell>
-                            <Table.Cell px={4} py={3} fontWeight="bold" fontVariantNumeric="tabular-nums">
+                            <Table.Cell
+                              px={4}
+                              py={3}
+                              fontFamily="mono"
+                              fontWeight="700"
+                              fontVariantNumeric="tabular-nums"
+                              color="fg.primary"
+                            >
                               {score} pts
                             </Table.Cell>
                             <Table.Cell px={4} py={3}>
                               <Badge
-                                colorPalette={cls.colorPalette}
                                 variant="subtle"
-                                rounded="full"
-                                px={2.5}
+                                rounded="sm"
+                                borderWidth="1px"
+                                borderColor={estiloCls.borderColor}
+                                bg={estiloCls.bg}
+                                color={estiloCls.color}
+                                px={2}
                                 py={0.5}
-                                fontSize="xs"
-                                fontWeight="semibold"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
                                 textTransform="none"
                               >
                                 {reg.classificacao || cls.rotulo}
@@ -523,7 +699,7 @@ export function PainelFugulin({
                 </Box>
 
                 {historico.total > limite && (
-                  <Box px={4} py={3} borderTopWidth="1px" borderColor="border.subtle">
+                  <Box px={4} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle">
                     <Pagination
                       paginaAtual={pagina}
                       totalPaginas={Math.max(1, Math.ceil(historico.total / limite))}

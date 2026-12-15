@@ -15,7 +15,6 @@ import {
   Flex,
   Grid,
   GridItem,
-  Heading,
   IconButton,
   Input,
   SimpleGrid,
@@ -313,117 +312,264 @@ export function SoroFormModal({
       onClose={onClose}
       onConfirm={handleConfirmar}
       title="Detalhes da Solução"
-      icon={<Icon icon="lucide:droplet" width={20} height={20} />}
+      icon={<Icon icon="lucide:droplet" width={18} height={18} />}
       itemNome={itemNome}
       itemTipo="Solução"
     >
       {loadingDados ? (
         <VStack py={12} gap={3}>
-          <Spinner size="md" color="blue.600" />
-          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+          <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+          <Text
+            fontFamily="mono"
+            fontSize="11px"
+            fontWeight="600"
+            letterSpacing="0.08em"
+            textTransform="uppercase"
+            color="fg.muted"
+          >
             Carregando dados...
           </Text>
         </VStack>
       ) : (
-        <Stack gap={5}>
-          {/* 1. Dosagem e Via */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-              <Stack gap={1.5}>
-                <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Dosagem
-                </Text>
-                <Flex gap={2}>
-                  <Input
-                    aria-label="Quantidade da dosagem"
-                    type="number"
-                    step="any"
-                    min="0"
-                    required
-                    autoFocus
-                    value={doseQuantidade}
-                    onChange={(e) => setDoseQuantidade(e.target.value)}
-                    placeholder="Ex: 500"
-                    maxW="40%"
-                    minW={0}
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
-                    color="fg.primary"
-                  />
-                  {(() => {
-                    const _col1 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...tiposDosagem.map((tipo) => ({ value: String(tipo.nome), label: String(tipo.nome) }))] });
-                    return (
-                      <Select.Root collection={_col1} value={[String((doseUnidade) ?? '')]} onValueChange={(details) => setDoseUnidade((details.value[0] ?? ''))} flex={1} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                        <Select.HiddenSelect />
-                        <Select.Control>
-                          <Select.Trigger aria-label="Tipo da dosagem" aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
-                            <Select.ValueText placeholder="Selecione..." truncate />
-                          </Select.Trigger>
-                          <Select.IndicatorGroup>
-                            <Select.Indicator />
-                          </Select.IndicatorGroup>
-                        </Select.Control>
-                        <Portal>
-                          <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                              {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                  <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                </Select.Item>
-                              ))}
-                            </Select.Content>
-                          </Select.Positioner>
-                        </Portal>
-                      </Select.Root>
-                    );
-                  })()}
-                </Flex>
-              </Stack>
+        <Stack gap={4}>
+          {/* 01 / Dosagem e Via */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Stack gap={3.5}>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.14em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                pb={2}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                01 / Dosagem e Via de Administração
+              </Text>
 
-              <chakra.label display="block">
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
                 <Stack gap={1.5}>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Via de Administração
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
+                    Dosagem{' '}
+                    <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                      *
+                    </Text>
                   </Text>
-                  {(() => {
-                    const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...viasAdministracao.map((v) => ({ value: String(v.nome), label: String(v.nome) }))] });
-                    return (
-                      <Select.Root collection={_col2} value={[String((via) ?? '')]} onValueChange={(details) => setVia((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                        <Select.HiddenSelect />
-                        <Select.Control>
-                          <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
-                            <Select.ValueText placeholder="Selecione..." truncate />
-                          </Select.Trigger>
-                          <Select.IndicatorGroup>
-                            <Select.Indicator />
-                          </Select.IndicatorGroup>
-                        </Select.Control>
-                        <Portal>
-                          <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                              {_col2.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                  <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                </Select.Item>
-                              ))}
-                            </Select.Content>
-                          </Select.Positioner>
-                        </Portal>
-                      </Select.Root>
-                    );
-                  })()}
+                  <Flex gap={2}>
+                    <Input
+                      aria-label="Quantidade da dosagem"
+                      type="number"
+                      step="any"
+                      min="0"
+                      required
+                      autoFocus
+                      value={doseQuantidade}
+                      onChange={(e) => setDoseQuantidade(e.target.value)}
+                      placeholder="Ex: 500"
+                      maxW="40%"
+                      minW={0}
+                      h="38px"
+                      bg="bg.surface"
+                      borderColor="border.subtle"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontSize="sm"
+                      color="fg.primary"
+                    />
+                    {(() => {
+                      const _col1 = createListCollection({
+                        items: [
+                          { value: '', label: 'Selecione...' },
+                          ...tiposDosagem.map((tipo) => ({
+                            value: String(tipo.nome),
+                            label: String(tipo.nome),
+                          })),
+                        ],
+                      });
+                      return (
+                        <Select.Root
+                          collection={_col1}
+                          value={[String(doseUnidade ?? '')]}
+                          onValueChange={(details) => setDoseUnidade(details.value[0] ?? '')}
+                          flex={1}
+                          positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                        >
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger
+                              aria-label="Tipo da dosagem"
+                              aria-required="true"
+                              h="38px"
+                              bg="bg.surface"
+                              borderColor="border.subtle"
+                              _focus={{ borderColor: 'border.strong' }}
+                              rounded="sm"
+                              fontSize="sm"
+                              color="fg.primary"
+                            >
+                              <Select.ValueText placeholder="Selecione..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content
+                                bg="bg.surface"
+                                borderWidth="1px"
+                                borderColor="border.subtle"
+                                rounded="sm"
+                                shadow="lg"
+                                p={1}
+                                minW="var(--reference-width)"
+                                maxW="min(440px, calc(100vw - 24px))"
+                                maxH="260px"
+                                overflowY="auto"
+                                className="custom-scrollbar"
+                              >
+                                {_col1.items.map((item) => (
+                                  <Select.Item
+                                    key={item.value}
+                                    item={item}
+                                    rounded="sm"
+                                    px={2.5}
+                                    py={2}
+                                    fontSize="sm"
+                                    cursor="pointer"
+                                    _highlighted={{
+                                      bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                      color: { base: 'brand.700', _dark: 'brand.200' },
+                                    }}
+                                  >
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator
+                                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                    />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
+                  </Flex>
                 </Stack>
-              </chakra.label>
-            </SimpleGrid>
+
+                <chakra.label display="block">
+                  <Stack gap={1.5}>
+                    <Text
+                      as="span"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Via de Administração{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
+                    </Text>
+                    {(() => {
+                      const _col2 = createListCollection({
+                        items: [
+                          { value: '', label: 'Selecione...' },
+                          ...viasAdministracao.map((v) => ({
+                            value: String(v.nome),
+                            label: String(v.nome),
+                          })),
+                        ],
+                      });
+                      return (
+                        <Select.Root
+                          collection={_col2}
+                          value={[String(via ?? '')]}
+                          onValueChange={(details) => setVia(details.value[0] ?? '')}
+                          positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                        >
+                          <Select.HiddenSelect />
+                          <Select.Control>
+                            <Select.Trigger
+                              aria-required="true"
+                              h="38px"
+                              bg="bg.surface"
+                              borderColor="border.subtle"
+                              _focus={{ borderColor: 'border.strong' }}
+                              rounded="sm"
+                              fontSize="sm"
+                              color="fg.primary"
+                            >
+                              <Select.ValueText placeholder="Selecione..." truncate />
+                            </Select.Trigger>
+                            <Select.IndicatorGroup>
+                              <Select.Indicator />
+                            </Select.IndicatorGroup>
+                          </Select.Control>
+                          <Portal>
+                            <Select.Positioner zIndex={2000}>
+                              <Select.Content
+                                bg="bg.surface"
+                                borderWidth="1px"
+                                borderColor="border.subtle"
+                                rounded="sm"
+                                shadow="lg"
+                                p={1}
+                                minW="var(--reference-width)"
+                                maxW="min(440px, calc(100vw - 24px))"
+                                maxH="260px"
+                                overflowY="auto"
+                                className="custom-scrollbar"
+                              >
+                                {_col2.items.map((item) => (
+                                  <Select.Item
+                                    key={item.value}
+                                    item={item}
+                                    rounded="sm"
+                                    px={2.5}
+                                    py={2}
+                                    fontSize="sm"
+                                    cursor="pointer"
+                                    _highlighted={{
+                                      bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                      color: { base: 'brand.700', _dark: 'brand.200' },
+                                    }}
+                                  >
+                                    <Select.ItemText>{item.label}</Select.ItemText>
+                                    <Select.ItemIndicator
+                                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                    />
+                                  </Select.Item>
+                                ))}
+                              </Select.Content>
+                            </Select.Positioner>
+                          </Portal>
+                        </Select.Root>
+                      );
+                    })()}
+                  </Stack>
+                </chakra.label>
+              </SimpleGrid>
+            </Stack>
           </Box>
 
-          {/* 2. Frequência */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Stack gap={4}>
+          {/* 02 / Frequência */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Stack gap={3.5}>
               <Flex
                 flexWrap="wrap"
                 align="center"
@@ -433,10 +579,18 @@ export function SoroFormModal({
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
               >
-                <Text as="span" fontSize="xs" fontWeight="bold" color="fg.primary">
-                  Frequência de Infusão
+                <Text
+                  as="span"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                >
+                  02 / Frequência de Infusão
                 </Text>
-                <Flex flexWrap="wrap" align="center" gap={1}>
+                <Flex flexWrap="wrap" align="center" gap={1.5}>
                   {ATALHOS_FREQUENCIA.map((atalho) => {
                     const ativo =
                       frequenciaTipo === atalho.tipo &&
@@ -447,17 +601,28 @@ export function SoroFormModal({
                         type="button"
                         size="2xs"
                         variant={ativo ? 'solid' : 'outline'}
-                        colorPalette={ativo ? 'blue' : 'slate'}
                         onClick={() => {
                           setFrequenciaTipo(atalho.tipo);
                           setFrequenciaValor(atalho.valor);
                         }}
+                        h="26px"
                         px={2.5}
-                        py={1}
-                        rounded="lg"
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="11px"
-                        fontWeight="semibold"
-                        bg={ativo ? undefined : 'bg.surface'}
+                        fontWeight="700"
+                        cursor="pointer"
+                        bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                        color={ativo ? 'white' : 'fg.secondary'}
+                        borderColor={
+                          ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'border.subtle'
+                        }
+                        _hover={
+                          ativo
+                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                            : { borderColor: 'border.strong', color: 'fg.primary' }
+                        }
                       >
                         {atalho.label}
                       </Button>
@@ -466,46 +631,72 @@ export function SoroFormModal({
                 </Flex>
               </Flex>
 
-              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2.5}>
                 <chakra.label
                   onClick={() => setFrequenciaTipo('DE')}
                   display="flex"
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'DE' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'DE' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'DE'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.800' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'DE'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
-                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'DE' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('DE')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <RadioGroup.Root
+                    colorPalette="brand"
+                    size="sm"
+                    display="inline-flex"
+                    value={frequenciaTipo === 'DE' ? String('on') : ''}
+                    onValueChange={() => setFrequenciaTipo('DE')}
+                    name="freq"
+                  >
+                    <RadioGroup.Item value={String('on')} cursor="pointer" as="span">
+                      <RadioGroup.ItemHiddenInput />
+                      <RadioGroup.ItemIndicator />
+                    </RadioGroup.Item>
+                  </RadioGroup.Root>
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     De
                   </Text>
                   <Input
                     type="text"
                     size="xs"
+                    h="30px"
                     disabled={frequenciaTipo !== 'DE'}
                     value={frequenciaTipo === 'DE' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="8"
                     w={16}
-                    px={2.5}
-                    py={1}
+                    px={2}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="700"
                     textAlign="center"
+                    color="fg.primary"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     hora(s)
                   </Text>
                 </chakra.label>
@@ -516,40 +707,62 @@ export function SoroFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'VEZES' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'VEZES'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.800' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'VEZES'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
-                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'VEZES' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('VEZES')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
+                  <RadioGroup.Root
+                    colorPalette="brand"
+                    size="sm"
+                    display="inline-flex"
+                    value={frequenciaTipo === 'VEZES' ? String('on') : ''}
+                    onValueChange={() => setFrequenciaTipo('VEZES')}
+                    name="freq"
+                  >
+                    <RadioGroup.Item value={String('on')} cursor="pointer" as="span">
+                      <RadioGroup.ItemHiddenInput />
+                      <RadioGroup.ItemIndicator />
+                    </RadioGroup.Item>
+                  </RadioGroup.Root>
                   <Input
                     type="text"
                     size="xs"
+                    h="30px"
                     disabled={frequenciaTipo !== 'VEZES'}
                     value={frequenciaTipo === 'VEZES' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="1"
                     w={16}
-                    px={2.5}
-                    py={1}
+                    px={2}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="700"
                     textAlign="center"
+                    color="fg.primary"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     vez(es) ao dia
                   </Text>
                 </chakra.label>
@@ -560,38 +773,64 @@ export function SoroFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'AS' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
-                  bg={frequenciaTipo === 'AS' ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.surface'}
+                  bg={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                      : 'bg.surface'
+                  }
                   borderColor={
                     frequenciaTipo === 'AS'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.800' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'AS'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
-                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'AS' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('AS')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <RadioGroup.Root
+                    colorPalette="brand"
+                    size="sm"
+                    display="inline-flex"
+                    value={frequenciaTipo === 'AS' ? String('on') : ''}
+                    onValueChange={() => setFrequenciaTipo('AS')}
+                    name="freq"
+                  >
+                    <RadioGroup.Item value={String('on')} cursor="pointer" as="span">
+                      <RadioGroup.ItemHiddenInput />
+                      <RadioGroup.ItemIndicator />
+                    </RadioGroup.Item>
+                  </RadioGroup.Root>
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     Às
                   </Text>
                   <Input
                     type="text"
                     size="xs"
+                    h="30px"
                     disabled={frequenciaTipo !== 'AS'}
                     value={frequenciaTipo === 'AS' ? frequenciaValor : ''}
                     onChange={(e) => setFrequenciaValor(e.target.value)}
                     placeholder="00, 08, 16"
                     w={28}
-                    px={2.5}
-                    py={1}
+                    px={2}
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="lg"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="700"
+                    color="fg.primary"
                   />
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     hora(s)
                   </Text>
                 </chakra.label>
@@ -602,23 +841,41 @@ export function SoroFormModal({
                   alignItems="center"
                   gap={2.5}
                   p={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
+                  borderLeftWidth={frequenciaTipo === 'CONTINUA' ? '3px' : '1px'}
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.50', _dark: 'blue.950' }
+                      ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                       : 'bg.surface'
                   }
                   borderColor={
                     frequenciaTipo === 'CONTINUA'
-                      ? { base: 'blue.300', _dark: 'blue.800' }
+                      ? { base: 'brand.300', _dark: 'brand.800' }
+                      : 'border.subtle'
+                  }
+                  borderLeftColor={
+                    frequenciaTipo === 'CONTINUA'
+                      ? { base: 'brand.600', _dark: 'brand.400' }
                       : 'border.subtle'
                   }
                 >
-                  <RadioGroup.Root colorPalette="brand" size="sm" display="inline-flex" value={frequenciaTipo === 'CONTINUA' ? String('on') : ''} onValueChange={() => setFrequenciaTipo('CONTINUA')} name="freq"><RadioGroup.Item value={String('on')} cursor="pointer" as="span"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /></RadioGroup.Item></RadioGroup.Root>
-                  <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <RadioGroup.Root
+                    colorPalette="brand"
+                    size="sm"
+                    display="inline-flex"
+                    value={frequenciaTipo === 'CONTINUA' ? String('on') : ''}
+                    onValueChange={() => setFrequenciaTipo('CONTINUA')}
+                    name="freq"
+                  >
+                    <RadioGroup.Item value={String('on')} cursor="pointer" as="span">
+                      <RadioGroup.ItemHiddenInput />
+                      <RadioGroup.ItemIndicator />
+                    </RadioGroup.Item>
+                  </RadioGroup.Root>
+                  <Text as="span" fontSize="xs" fontWeight="600" color="fg.secondary">
                     Contínua
                   </Text>
                 </chakra.label>
@@ -626,23 +883,48 @@ export function SoroFormModal({
             </Stack>
           </Box>
 
-          {/* 3. Parâmetros de Infusão e Componentes */}
+          {/* 03 / Parâmetros de Infusão e Componentes */}
           <chakra.fieldset
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
-            p={5}
+            p={4}
           >
-            <chakra.legend px={2} fontSize="xs" fontWeight="bold" color="fg.primary">
-              Infusão
-            </chakra.legend>
-
             <Stack gap={4}>
+              <Text
+                as="legend"
+                w="full"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.14em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                pb={2}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                03 / Infusão e Componentes da Solução
+              </Text>
+
               <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3.5}>
-                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                <chakra.label display="block">
                   <Stack gap={1.5}>
-                    <Text as="span">Volume</Text>
+                    <Text
+                      as="span"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Volume{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
+                    </Text>
                     <Flex align="center" gap={2}>
                       <Input
                         type="number"
@@ -653,22 +935,45 @@ export function SoroFormModal({
                         onChange={(e) => setInfusaoVolume(e.target.value)}
                         placeholder="500"
                         minW={0}
+                        h="38px"
                         bg="bg.surface"
                         borderColor="border.subtle"
-                        rounded="xl"
+                        _focus={{ borderColor: 'border.strong' }}
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="sm"
                         color="fg.primary"
                       />
-                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      <Text
+                        as="span"
+                        fontFamily="mono"
+                        fontSize="11px"
+                        fontWeight="700"
+                        color="fg.muted"
+                      >
                         mL
                       </Text>
                     </Flex>
                   </Stack>
                 </chakra.label>
 
-                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                <chakra.label display="block">
                   <Stack gap={1.5}>
-                    <Text as="span">Tempo</Text>
+                    <Text
+                      as="span"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Tempo{' '}
+                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        *
+                      </Text>
+                    </Text>
                     <Flex align="center" gap={2}>
                       <Input
                         type="number"
@@ -679,33 +984,56 @@ export function SoroFormModal({
                         onChange={(e) => setInfusaoHoras(e.target.value)}
                         placeholder="8"
                         minW={0}
+                        h="38px"
                         bg="bg.surface"
                         borderColor="border.subtle"
-                        rounded="xl"
+                        _focus={{ borderColor: 'border.strong' }}
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="sm"
                         color="fg.primary"
                       />
-                      <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      <Text
+                        as="span"
+                        fontFamily="mono"
+                        fontSize="11px"
+                        fontWeight="700"
+                        color="fg.muted"
+                      >
                         Horas
                       </Text>
                     </Flex>
                   </Stack>
                 </chakra.label>
 
-                <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                <chakra.label display="block">
                   <Stack gap={1.5}>
-                    <Text as="span">Velocidade de infusão</Text>
+                    <Text
+                      as="span"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Velocidade de Infusão
+                    </Text>
                     <Input
                       readOnly
                       value={velocidade}
                       placeholder="Calculada automaticamente"
                       minW={0}
-                      rounded="xl"
+                      h="38px"
+                      rounded="sm"
                       borderColor="border.subtle"
                       bg="bg.muted"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       fontSize="sm"
-                      fontWeight="semibold"
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                      fontWeight="700"
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
                     />
                   </Stack>
                 </chakra.label>
@@ -714,25 +1042,53 @@ export function SoroFormModal({
               <chakra.label
                 display="inline-flex"
                 alignItems="center"
-                gap={2}
+                gap={2.5}
+                px={3}
+                py={2}
+                rounded="sm"
+                borderWidth="1px"
+                borderColor={
+                  bombaInfusao ? { base: 'brand.300', _dark: 'brand.800' } : 'border.subtle'
+                }
+                bg={
+                  bombaInfusao
+                    ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                    : 'bg.surface'
+                }
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 color="fg.secondary"
                 cursor="pointer"
+                w="fit-content"
               >
-                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(bombaInfusao)} onCheckedChange={(details) => setBombaInfusao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
+                <Checkbox.Root
+                  colorPalette="brand"
+                  size="sm"
+                  as="span"
+                  checked={Boolean(bombaInfusao)}
+                  onCheckedChange={(details) => setBombaInfusao(Boolean(details.checked))}
+                >
+                  <Checkbox.HiddenInput />
+                  <Checkbox.Control cursor="pointer" />
+                </Checkbox.Root>
                 Em bomba de infusão
               </chakra.label>
 
-              <Stack gap={3} borderTopWidth="1px" borderColor="border.subtle" pt={4}>
+              <Stack gap={3} borderTopWidth="1px" borderColor="border.subtle" pt={3.5}>
                 <Flex flexWrap="wrap" align="center" justify="space-between" gap={2}>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                  <Text
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.12em"
+                    textTransform="uppercase"
+                    color="fg.secondary"
+                  >
                     Componente de Solução
-                  </Heading>
+                  </Text>
                   <Button
                     type="button"
                     size="xs"
-                    colorPalette="blue"
                     disabled={loadingSolucoes || erroSolucoes}
                     onClick={() =>
                       setComponentes([
@@ -746,11 +1102,15 @@ export function SoroFormModal({
                         },
                       ])
                     }
-                    rounded="xl"
+                    h="32px"
+                    rounded="sm"
                     px={3}
-                    py={2}
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    fontSize="11px"
+                    fontWeight="600"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                    color="white"
+                    cursor="pointer"
                     gap={1.5}
                   >
                     <Icon icon="lucide:plus" width={14} height={14} />
@@ -759,9 +1119,21 @@ export function SoroFormModal({
                 </Flex>
 
                 {erroSolucoes && (
-                  <Text role="alert" fontSize="xs" fontWeight="medium" color="rose.600">
+                  <Box
+                    role="alert"
+                    p={3}
+                    rounded="sm"
+                    borderWidth="1px"
+                    borderLeftWidth="3px"
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                    fontSize="xs"
+                    fontWeight="600"
+                  >
                     Não foi possível carregar as soluções cadastradas.
-                  </Text>
+                  </Box>
                 )}
 
                 {componentes.map((componente, index) => {
@@ -778,37 +1150,67 @@ export function SoroFormModal({
                       templateColumns={{ base: '1fr', sm: '2fr 1fr 1.5fr auto' }}
                       alignItems="end"
                       gap={2.5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       bg="bg.surface"
-                      p={3.5}
+                      p={3}
                     >
-                      <chakra.label
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                      >
+                      <chakra.label display="block">
                         <Stack gap={1}>
-                          <Text as="span">Medicamento/solução</Text>
+                          <Text
+                            as="span"
+                            fontFamily="mono"
+                            fontSize="10px"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.08em"
+                            color="fg.muted"
+                          >
+                            Medicamento/solução{' '}
+                            <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                              *
+                            </Text>
+                          </Text>
                           {(() => {
-                            const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...solucoes.map((item) => ({ value: String(item.produto_id), label: String(item.nome || item.produto.nome) }))] });
+                            const _col3 = createListCollection({
+                              items: [
+                                { value: '', label: 'Selecione...' },
+                                ...solucoes.map((item) => ({
+                                  value: String(item.produto_id),
+                                  label: String(item.nome || item.produto.nome),
+                                })),
+                              ],
+                            });
                             return (
-                              <Select.Root collection={_col3} value={[String((solucao?.produto_id || '') ?? '')]} onValueChange={(details) => {
-                                const selecionada = solucoes.find(
-                                  (item) => item.produto_id === Number((details.value[0] ?? ''))
-                                );
-                                atualizarComponente(index, {
-                                  produto_id: selecionada?.produto_id || 0,
-                                  nome: selecionada?.nome || selecionada?.produto.nome || '',
-                                  tipo_dosagem_id: 0,
-                                  dose_unidade: '',
-                                });
-                              }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.Root
+                                collection={_col3}
+                                value={[String((solucao?.produto_id || '') ?? '')]}
+                                onValueChange={(details) => {
+                                  const selecionada = solucoes.find(
+                                    (item) => item.produto_id === Number(details.value[0] ?? '')
+                                  );
+                                  atualizarComponente(index, {
+                                    produto_id: selecionada?.produto_id || 0,
+                                    nome: selecionada?.nome || selecionada?.produto.nome || '',
+                                    tipo_dosagem_id: 0,
+                                    dose_unidade: '',
+                                  });
+                                }}
+                                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                              >
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                  <Select.Trigger
+                                    aria-required="true"
+                                    h="38px"
+                                    bg="bg.surface"
+                                    borderColor="border.subtle"
+                                    _focus={{ borderColor: 'border.strong' }}
+                                    rounded="sm"
+                                    fontSize="sm"
+                                    color="fg.primary"
+                                  >
                                     <Select.ValueText placeholder="Selecione..." truncate />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
@@ -817,11 +1219,37 @@ export function SoroFormModal({
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content
+                                      bg="bg.surface"
+                                      borderWidth="1px"
+                                      borderColor="border.subtle"
+                                      rounded="sm"
+                                      shadow="lg"
+                                      p={1}
+                                      minW="var(--reference-width)"
+                                      maxW="min(440px, calc(100vw - 24px))"
+                                      maxH="260px"
+                                      overflowY="auto"
+                                      className="custom-scrollbar"
+                                    >
                                       {_col3.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item
+                                          key={item.value}
+                                          item={item}
+                                          rounded="sm"
+                                          px={2.5}
+                                          py={2}
+                                          fontSize="sm"
+                                          cursor="pointer"
+                                          _highlighted={{
+                                            bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                            color: { base: 'brand.700', _dark: 'brand.200' },
+                                          }}
+                                        >
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator
+                                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                          />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -833,14 +1261,22 @@ export function SoroFormModal({
                         </Stack>
                       </chakra.label>
 
-                      <chakra.label
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                      >
+                      <chakra.label display="block">
                         <Stack gap={1}>
-                          <Text as="span">Dose</Text>
+                          <Text
+                            as="span"
+                            fontFamily="mono"
+                            fontSize="10px"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.08em"
+                            color="fg.muted"
+                          >
+                            Dose{' '}
+                            <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                              *
+                            </Text>
+                          </Text>
                           <Input
                             type="number"
                             step="any"
@@ -850,43 +1286,95 @@ export function SoroFormModal({
                             onChange={(e) =>
                               atualizarComponente(index, { dose_quantidade: e.target.value })
                             }
+                            h="38px"
                             bg="bg.surface"
                             borderColor="border.subtle"
-                            rounded="xl"
+                            _focus={{ borderColor: 'border.strong' }}
+                            rounded="sm"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                             fontSize="sm"
                             color="fg.primary"
                           />
                         </Stack>
                       </chakra.label>
 
-                      <chakra.label
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                      >
+                      <chakra.label display="block">
                         <Stack gap={1}>
-                          <Text as="span">Tipo da dosagem</Text>
+                          <Text
+                            as="span"
+                            fontFamily="mono"
+                            fontSize="10px"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.08em"
+                            color="fg.muted"
+                          >
+                            Tipo da dosagem{' '}
+                            <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                              *
+                            </Text>
+                          </Text>
                           {(() => {
-                            const _col4 = createListCollection({ items: [{ value: '', label: String(solucao && !dosagensComp.length
-                                  ? 'Sem dosagens cadastradas'
-                                  : 'Selecione...') }, ...dosagensComp.map((dose) => ({ value: String(dose.tipo_dosagem_id), label: String(dose.tipo_dosagem?.nome) }))] });
+                            const _col4 = createListCollection({
+                              items: [
+                                {
+                                  value: '',
+                                  label: String(
+                                    solucao && !dosagensComp.length
+                                      ? 'Sem dosagens cadastradas'
+                                      : 'Selecione...'
+                                  ),
+                                },
+                                ...dosagensComp.map((dose) => ({
+                                  value: String(dose.tipo_dosagem_id),
+                                  label: String(dose.tipo_dosagem?.nome),
+                                })),
+                              ],
+                            });
                             return (
-                              <Select.Root collection={_col4} value={[String(dosagensComp.some((dose) => dose.tipo_dosagem_id === componente.tipo_dosagem_id) ? componente.tipo_dosagem_id : '')]} onValueChange={(details) => {
-                                const dosagem = dosagensComp.find(
-                                  (item) => item.tipo_dosagem_id === Number((details.value[0] ?? ''))
-                                );
-                                atualizarComponente(index, {
-                                  tipo_dosagem_id: dosagem?.tipo_dosagem_id || 0,
-                                  dose_unidade: dosagem?.tipo_dosagem?.nome || '',
-                                });
-                              }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                              <Select.Root
+                                collection={_col4}
+                                value={[
+                                  String(
+                                    dosagensComp.some(
+                                      (dose) => dose.tipo_dosagem_id === componente.tipo_dosagem_id
+                                    )
+                                      ? componente.tipo_dosagem_id
+                                      : ''
+                                  ),
+                                ]}
+                                onValueChange={(details) => {
+                                  const dosagem = dosagensComp.find(
+                                    (item) => item.tipo_dosagem_id === Number(details.value[0] ?? '')
+                                  );
+                                  atualizarComponente(index, {
+                                    tipo_dosagem_id: dosagem?.tipo_dosagem_id || 0,
+                                    dose_unidade: dosagem?.tipo_dosagem?.nome || '',
+                                  });
+                                }}
+                                positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                              >
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
-                                    <Select.ValueText placeholder={String(solucao && !dosagensComp.length
-                                  ? 'Sem dosagens cadastradas'
-                                  : 'Selecione...')} truncate />
+                                  <Select.Trigger
+                                    aria-required="true"
+                                    h="38px"
+                                    bg="bg.surface"
+                                    borderColor="border.subtle"
+                                    _focus={{ borderColor: 'border.strong' }}
+                                    rounded="sm"
+                                    fontSize="sm"
+                                    color="fg.primary"
+                                  >
+                                    <Select.ValueText
+                                      placeholder={String(
+                                        solucao && !dosagensComp.length
+                                          ? 'Sem dosagens cadastradas'
+                                          : 'Selecione...'
+                                      )}
+                                      truncate
+                                    />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
                                     <Select.Indicator />
@@ -894,11 +1382,37 @@ export function SoroFormModal({
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content
+                                      bg="bg.surface"
+                                      borderWidth="1px"
+                                      borderColor="border.subtle"
+                                      rounded="sm"
+                                      shadow="lg"
+                                      p={1}
+                                      minW="var(--reference-width)"
+                                      maxW="min(440px, calc(100vw - 24px))"
+                                      maxH="260px"
+                                      overflowY="auto"
+                                      className="custom-scrollbar"
+                                    >
                                       {_col4.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item
+                                          key={item.value}
+                                          item={item}
+                                          rounded="sm"
+                                          px={2.5}
+                                          py={2}
+                                          fontSize="sm"
+                                          cursor="pointer"
+                                          _highlighted={{
+                                            bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                            color: { base: 'brand.700', _dark: 'brand.200' },
+                                          }}
+                                        >
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator
+                                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                                          />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -915,9 +1429,15 @@ export function SoroFormModal({
                         aria-label="Remover componente"
                         variant="ghost"
                         size="sm"
-                        rounded="xl"
+                        h="38px"
+                        w="38px"
+                        rounded="sm"
                         color="fg.muted"
-                        _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950' } }}
+                        cursor="pointer"
+                        _hover={{
+                          color: { base: 'rose.600', _dark: 'rose.400' },
+                          bg: { base: 'rose.50', _dark: 'rose.950/50' },
+                        }}
                         onClick={() => setComponentes(componentes.filter((_, i) => i !== index))}
                       >
                         <Icon icon="lucide:trash-2" width={16} height={16} />
@@ -927,9 +1447,19 @@ export function SoroFormModal({
                 })}
               </Stack>
 
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+              <chakra.label display="block">
                 <Stack gap={1.5}>
-                  <Text as="span">Observações</Text>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
+                    Observações
+                  </Text>
                   <Textarea
                     rows={2}
                     value={orientacao}
@@ -937,7 +1467,8 @@ export function SoroFormModal({
                     placeholder="Digite orientações específicas sobre o preparo ou infusão..."
                     bg="bg.surface"
                     borderColor="border.subtle"
-                    rounded="xl"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
                     fontSize="sm"
                     color="fg.primary"
                     resize="none"
@@ -947,80 +1478,133 @@ export function SoroFormModal({
             </Stack>
           </chakra.fieldset>
 
-          {/* 4. Horário de Início e Prioridade */}
-          <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-            <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
-              <GridItem colSpan={{ base: 1, md: 4 }}>
-                <Stack gap={1.5}>
-                  <chakra.label
-                    display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                  >
-                    Horário de Início
-                  </chakra.label>
-                  <Input
-                    type="time"
-                    value={horarioInicio}
-                    onChange={(e) => setHorarioInicio(e.target.value)}
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    fontSize="sm"
-                    color="fg.primary"
-                  />
-                </Stack>
-              </GridItem>
+          {/* 04 / Horário de Início e Prioridade */}
+          <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Stack gap={3.5}>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.14em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                pb={2}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                04 / Aprazamento e Prioridade
+              </Text>
 
-              <GridItem colSpan={{ base: 1, md: 8 }}>
-                <Stack gap={1.5}>
-                  <chakra.label
-                    display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                  >
-                    Observações / Prioridade
-                  </chakra.label>
-                  <Flex flexWrap="wrap" gap={1.5}>
-                    {prioridades.map((p) => (
+              <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
+                <GridItem colSpan={{ base: 1, md: 4 }}>
+                  <Stack gap={1.5}>
+                    <chakra.label
+                      display="block"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Horário de Início
+                    </chakra.label>
+                    <Input
+                      type="time"
+                      value={horarioInicio}
+                      onChange={(e) => setHorarioInicio(e.target.value)}
+                      h="38px"
+                      bg="bg.surface"
+                      borderColor="border.subtle"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontSize="sm"
+                      color="fg.primary"
+                    />
+                  </Stack>
+                </GridItem>
+
+                <GridItem colSpan={{ base: 1, md: 8 }}>
+                  <Stack gap={1.5}>
+                    <chakra.label
+                      display="block"
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                      color="fg.muted"
+                    >
+                      Observações / Prioridade
+                    </chakra.label>
+                    <Flex flexWrap="wrap" gap={1.5}>
+                      {prioridades.map((p) => {
+                        const ativo = prioridade === p;
+                        return (
+                          <Button
+                            key={p}
+                            type="button"
+                            size="xs"
+                            variant={ativo ? 'solid' : 'outline'}
+                            onClick={() => setPrioridade(p)}
+                            h="32px"
+                            px={3}
+                            rounded="sm"
+                            fontFamily="mono"
+                            fontSize="11px"
+                            fontWeight="700"
+                            cursor="pointer"
+                            bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                            color={ativo ? 'white' : 'fg.secondary'}
+                            borderColor={
+                              ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'border.subtle'
+                            }
+                            _hover={
+                              ativo
+                                ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                                : { borderColor: 'border.strong', color: 'fg.primary' }
+                            }
+                          >
+                            {p}
+                          </Button>
+                        );
+                      })}
                       <Button
-                        key={p}
                         type="button"
                         size="xs"
-                        variant={prioridade === p ? 'solid' : 'outline'}
-                        colorPalette={prioridade === p ? 'blue' : 'slate'}
-                        onClick={() => setPrioridade(p)}
+                        variant={somenteHoje ? 'solid' : 'outline'}
+                        onClick={() => setSomenteHoje(!somenteHoje)}
+                        h="32px"
                         px={3}
-                        py={2}
-                        rounded="xl"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        bg={prioridade === p ? undefined : 'bg.surface'}
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontSize="11px"
+                        fontWeight="700"
+                        cursor="pointer"
+                        bg={
+                          somenteHoje ? { base: 'amber.600', _dark: 'amber.500' } : 'bg.surface'
+                        }
+                        color={somenteHoje ? 'white' : 'fg.secondary'}
+                        borderColor={
+                          somenteHoje
+                            ? { base: 'amber.600', _dark: 'amber.500' }
+                            : 'border.subtle'
+                        }
+                        _hover={
+                          somenteHoje
+                            ? { bg: { base: 'amber.700', _dark: 'amber.400' } }
+                            : { borderColor: 'border.strong', color: 'fg.primary' }
+                        }
                       >
-                        {p}
+                        Somente Hoje
                       </Button>
-                    ))}
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant={somenteHoje ? 'solid' : 'outline'}
-                      colorPalette={somenteHoje ? 'amber' : 'slate'}
-                      onClick={() => setSomenteHoje(!somenteHoje)}
-                      px={3}
-                      py={2}
-                      rounded="xl"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={somenteHoje ? undefined : 'bg.surface'}
-                    >
-                      Somente Hoje
-                    </Button>
-                  </Flex>
-                </Stack>
-              </GridItem>
-            </Grid>
+                    </Flex>
+                  </Stack>
+                </GridItem>
+              </Grid>
+            </Stack>
           </Box>
         </Stack>
       )}

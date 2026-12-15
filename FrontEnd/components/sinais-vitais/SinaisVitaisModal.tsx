@@ -98,22 +98,22 @@ function avaliarDor(valor: number): NivelClinico {
 function badgeEstilo(nivel: NivelClinico) {
   if (nivel === 'alerta') {
     return {
-      bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' },
+      bg: { base: 'rose.50', _dark: 'rose.950/40' },
       color: { base: 'rose.700', _dark: 'rose.400' },
-      borderColor: { base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' },
+      borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
     };
   }
   if (nivel === 'atencao') {
     return {
-      bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.3)' },
+      bg: { base: 'amber.50', _dark: 'amber.950/40' },
       color: { base: 'amber.700', _dark: 'amber.400' },
-      borderColor: { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' },
+      borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
     };
   }
   return {
-    bg: { base: 'rgba(241, 245, 249, 0.8)', _dark: 'rgba(30, 41, 59, 0.7)' },
-    color: { base: 'slate.700', _dark: 'slate.200' },
-    borderColor: { base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.7)' },
+    bg: 'bg.subtle',
+    color: 'fg.primary',
+    borderColor: 'border.subtle',
   };
 }
 
@@ -189,9 +189,9 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
         zIndex={70}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
+        bg="blackAlpha.600"
         p={{ base: 2, sm: 4 }}
-        backdropFilter="blur(4px)"
+        backdropFilter="blur(2px)"
       >
         <chakra.section
           role="dialog"
@@ -201,15 +201,19 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
           display="flex"
           flexDirection="column"
           h="88vh"
-          maxH="92vh"
+          maxH="90vh"
           w="full"
           maxW="7xl"
           overflow="hidden"
-          rounded="2xl"
+          rounded="md"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
           bg="bg.surface"
-          shadow="2xl"
+          color="fg.primary"
+          shadow="xl"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           {/* Cabeçalho */}
           <Flex
@@ -220,96 +224,101 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
             gap={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.surface"
             px={6}
             py={4}
           >
-            <Flex align="center" gap={3.5} minW={0}>
-              <Flex
-                h={11}
-                w={11}
-                flexShrink={0}
-                align="center"
-                justify="center"
-                rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
+            <Box minW={0}>
+              <Text
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
+                mb={0.5}
               >
-                <Icon icon="lucide:heart-pulse" width={20} height={20} />
-              </Flex>
-              <Box minW={0}>
-                <Flex flexWrap="wrap" align="center" gap={2}>
-                  <Heading
-                    as="h2"
-                    id={titulo}
-                    fontSize="md"
-                    fontWeight="bold"
-                    letterSpacing="tight"
-                    color="fg.primary"
+                MONITORAMENTO CLÍNICO • MEDDOCS
+              </Text>
+              <Flex flexWrap="wrap" align="center" gap={2.5}>
+                <Heading
+                  as="h2"
+                  id={titulo}
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Sinais Vitais
+                </Heading>
+                {atual?.dados && (
+                  <Badge
+                    colorPalette="brand"
+                    variant="subtle"
+                    rounded="sm"
+                    px={2}
+                    py={0.5}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.06em"
+                    textTransform="uppercase"
                   >
-                    Sinais Vitais
-                  </Heading>
-                  {atual?.dados && (
-                    <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      textTransform="none"
-                    >
-                      <HStack gap={1.5}>
-                        <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
-                        <Text as="span">
-                          {atual.dados.total}{' '}
-                          {atual.dados.total === 1 ? 'aferição' : 'aferições'}
-                        </Text>
-                      </HStack>
-                    </Badge>
-                  )}
-                  {!ativa && (
-                    <Badge
-                      colorPalette="slate"
-                      variant="subtle"
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      textTransform="none"
-                    >
-                      Internação encerrada
-                    </Badge>
-                  )}
-                </Flex>
-                <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
-                  Paciente:{' '}
-                  <Text as="span" fontWeight="semibold" color="fg.secondary">
-                    {pacienteNome}
-                  </Text>
+                    <HStack gap={1.5}>
+                      <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
+                      <Text as="span">
+                        {atual.dados.total}{' '}
+                        {atual.dados.total === 1 ? 'aferição' : 'aferições'}
+                      </Text>
+                    </HStack>
+                  </Badge>
+                )}
+                {!ativa && (
+                  <Badge
+                    variant="subtle"
+                    rounded="sm"
+                    px={2}
+                    py={0.5}
+                    bg="bg.subtle"
+                    color="fg.muted"
+                    borderWidth="1px"
+                    borderColor="border.subtle"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.06em"
+                    textTransform="uppercase"
+                  >
+                    Internação encerrada
+                  </Badge>
+                )}
+              </Flex>
+              <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
+                Paciente:{' '}
+                <Text as="span" fontWeight="600" color="fg.secondary">
+                  {pacienteNome}
                 </Text>
-              </Box>
-            </Flex>
+              </Text>
+            </Box>
 
-            <HStack gap={2.5} flexShrink={0}>
+            <HStack gap={2} flexShrink={0}>
               {ativa && (
                 <Can permission="sinal_vital:criar">
                   <Button
                     type="button"
                     onClick={() => setNovo(true)}
-                    rounded="xl"
-                    bg="blue.600"
+                    h="36px"
+                    rounded="sm"
+                    bg={{ base: 'brand.600', _dark: 'brand.500' }}
                     px={4}
-                    py={2.5}
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
                     color="white"
-                    shadow="sm"
-                    _hover={{ bg: 'blue.700' }}
+                    _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                   >
-                    <Icon icon="lucide:plus" width={16} height={16} />
+                    <Icon icon="lucide:plus" width={15} height={15} />
                     Novo registro
                   </Button>
                 </Can>
@@ -318,9 +327,10 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                 type="button"
                 variant="outline"
                 size="sm"
-                h={9}
-                w={9}
-                rounded="xl"
+                h="30px"
+                w="30px"
+                minW="30px"
+                rounded="sm"
                 borderColor="border.subtle"
                 bg="bg.surface"
                 color="fg.muted"
@@ -339,24 +349,36 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
               flexShrink={0}
               borderBottomWidth="1px"
               borderColor="border.subtle"
-              bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(15, 23, 42, 0.6)' }}
+              bg="bg.subtle"
               px={6}
               py={3.5}
             >
               <Flex mb={2.5} flexWrap="wrap" align="center" justify="space-between" gap={2}>
-                <HStack gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary" flexWrap="wrap">
-                  <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                    <Icon icon="lucide:activity" width={16} height={16} />
+                <HStack gap={2} flexWrap="wrap">
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                    <Icon icon="lucide:activity" width={15} height={15} />
                   </Box>
-                  <Text as="span">Última aferição exibida</Text>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.secondary"
+                  >
+                    Última aferição exibida
+                  </Text>
                   <Box
                     as="span"
-                    rounded="md"
-                    bg={{ base: 'white', _dark: 'slate.800' }}
+                    rounded="sm"
+                    bg="bg.surface"
                     px={2}
                     py={0.5}
-                    fontSize="2xs"
-                    fontWeight="medium"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="10px"
+                    fontWeight="500"
                     color="fg.muted"
                     borderWidth="1px"
                     borderColor="border.subtle"
@@ -368,7 +390,7 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                 </HStack>
 
                 {/* Legenda de Referência Visual */}
-                <HStack gap={3} fontSize="2xs" fontWeight="medium" color="fg.muted">
+                <HStack gap={3} fontFamily="mono" fontSize="10px" fontWeight="500" color="fg.muted">
                   <HStack gap={1.5}>
                     <Box h={2} w={2} rounded="full" bg="emerald.500" />
                     <Text as="span">Dentro do esperado</Text>
@@ -453,25 +475,44 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                     key={card.titulo}
                     direction="column"
                     justify="space-between"
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor="border.subtle"
                     bg="bg.surface"
                     px={3}
                     py={2}
-                    shadow="xs"
                   >
                     <Flex align="center" justify="space-between" gap={1.5}>
-                      <Text truncate fontSize="2xs" fontWeight="semibold" color="fg.muted">
+                      <Text
+                        truncate
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                      >
                         {card.titulo}
                       </Text>
                       <Box h={2} w={2} flexShrink={0} rounded="full" bg={dotCor(card.nivel)} />
                     </Flex>
                     <Flex mt={1} align="baseline" gap={1.5}>
-                      <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                      <Text
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize="sm"
+                        fontWeight="700"
+                        color="fg.primary"
+                      >
                         {card.valor}
                       </Text>
-                      <Text truncate fontSize="2xs" color="fg.muted">
+                      <Text
+                        truncate
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontSize="10px"
+                        color="fg.muted"
+                      >
                         {card.unidade}
                       </Text>
                     </Flex>
@@ -494,18 +535,20 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                 <HStack
                   role="alert"
                   gap={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                  bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                   px={4}
                   py={3}
                   fontSize="sm"
-                  fontWeight="medium"
+                  fontWeight="500"
                   color={{ base: 'rose.700', _dark: 'rose.400' }}
                 >
                   <Box flexShrink={0}>
-                    <Icon icon="lucide:alert-circle" width={20} height={20} />
+                    <Icon icon="lucide:alert-circle" width={18} height={18} />
                   </Box>
                   <Text as="span">{atual.erro}</Text>
                 </HStack>
@@ -524,8 +567,7 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                   zIndex={10}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  bg={{ base: 'rgba(248, 250, 252, 0.95)', _dark: 'rgba(2, 6, 23, 0.9)' }}
-                  backdropFilter="blur(4px)"
+                  bg="bg.subtle"
                 >
                   <Table.Row bg="transparent">
                     {colunas.map((coluna) => (
@@ -533,11 +575,13 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                         key={coluna}
                         whiteSpace="nowrap"
                         px={4}
-                        py={3.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        py={3}
+                        fontFamily="mono"
+                        fontSize="10px"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
                         color="fg.muted"
-                        textTransform="none"
+                        textTransform="uppercase"
                       >
                         {coluna}
                       </Table.ColumnHeader>
@@ -591,14 +635,23 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                       <Table.Row
                         key={item.id}
                         borderBottomWidth="1px"
-                        borderColor={{ base: 'slate.100', _dark: 'rgba(30, 41, 59, 0.6)' }}
+                        borderColor="border.subtle"
                         transition="background 0.15s"
-                        _hover={{ bg: { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                        _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                       >
-                        <Table.Cell whiteSpace="nowrap" px={4} py={3.5} fontWeight="medium" color="fg.primary">
+                        <Table.Cell
+                          whiteSpace="nowrap"
+                          px={4}
+                          py={3}
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="xs"
+                          fontWeight="500"
+                          color="fg.primary"
+                        >
                           <HStack gap={1.5} display="inline-flex">
-                            <Box color="slate.400" flexShrink={0}>
-                              <Icon icon="lucide:clock" width={14} height={14} />
+                            <Box color="fg.muted" flexShrink={0}>
+                              <Icon icon="lucide:clock" width={13} height={13} />
                             </Box>
                             <Text as="span">
                               {item.data_registro.split('-').reverse().join('/')}{' '}
@@ -606,24 +659,25 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                             </Text>
                           </HStack>
                         </Table.Cell>
-                        <Table.Cell px={4} py={3.5} fontWeight="medium" color="fg.secondary">
+                        <Table.Cell px={4} py={3} fontSize="xs" fontWeight="500" color="fg.secondary">
                           {item.profissional.nome}
                         </Table.Cell>
                         {valores.map((metrica, indice) => {
                           const estilo = badgeEstilo(metrica.nivel);
                           return (
-                            <Table.Cell key={colunas[indice + 2]} px={4} py={3.5}>
+                            <Table.Cell key={colunas[indice + 2]} px={4} py={3}>
                               <Flex
                                 as="span"
                                 display="inline-flex"
                                 align="center"
                                 gap={1.5}
-                                rounded="lg"
+                                rounded="sm"
                                 borderWidth="1px"
-                                px={2.5}
-                                py={1}
+                                px={2}
+                                py={0.5}
+                                fontFamily="mono"
                                 fontSize="xs"
-                                fontWeight="semibold"
+                                fontWeight="600"
                                 fontVariantNumeric="tabular-nums"
                                 bg={estilo.bg}
                                 color={estilo.color}
@@ -641,7 +695,7 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
                           whiteSpace="pre-wrap"
                           wordBreak="break-word"
                           px={4}
-                          py={3.5}
+                          py={3}
                           fontSize="xs"
                           color="fg.muted"
                         >
@@ -658,9 +712,9 @@ function ConteudoSinaisVitais({ internacaoId, pacienteNome, ativa, onClose }: Si
           {atual?.dados && atual.dados.total > 0 && (
             <Box
               as="footer"
-              px={5}
+              px={6}
               py={3.5}
-              bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.4)' }}
+              bg="bg.subtle"
               borderTopWidth="1px"
               borderColor="border.subtle"
               flexShrink={0}

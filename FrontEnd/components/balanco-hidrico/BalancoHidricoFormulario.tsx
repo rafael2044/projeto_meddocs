@@ -33,24 +33,55 @@ import {
 
 const inputStyles = {
   w: 'full',
-  rounded: 'xl',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: { base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.8)' },
-  bg: { base: 'white', _dark: 'slate.900' },
-  pl: 10,
-  pr: 3.5,
-  py: 2.5,
-  h: 'auto',
+  borderColor: 'border.subtle',
+  bg: 'bg.surface',
+  pl: 9,
+  pr: 3,
+  h: '38px',
   fontSize: 'sm',
   fontWeight: 'normal',
+  textTransform: 'none',
+  letterSpacing: 'normal',
   color: 'fg.primary',
-  _placeholder: { color: 'slate.400' },
+  _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
     outline: 'none',
   },
   _disabled: { opacity: 0.6 },
+} as const;
+
+const numericInputStyles = {
+  ...inputStyles,
+  fontFamily: 'mono',
+  fontVariantNumeric: 'tabular-nums',
+} as const;
+
+const labelStyles = {
+  display: 'block',
+  fontSize: '10px',
+  fontFamily: 'mono',
+  fontWeight: '700',
+  textTransform: 'uppercase' as const,
+  letterSpacing: '0.08em',
+  color: 'fg.muted',
+};
+
+const accentColor = { base: 'brand.600', _dark: 'brand.400' };
+
+const tipoSelectorStyles = {
+  GANHO: {
+    bg: { base: 'brand.50', _dark: 'brand.950/40' },
+    borderColor: { base: 'brand.600', _dark: 'brand.400' },
+    color: { base: 'brand.700', _dark: 'brand.300' },
+  },
+  PERDA: {
+    bg: { base: 'rose.50', _dark: 'rose.950/40' },
+    borderColor: { base: 'rose.600', _dark: 'rose.400' },
+    color: { base: 'rose.700', _dark: 'rose.300' },
+  },
 } as const;
 
 const camposDoItem = [
@@ -241,21 +272,26 @@ export function BalancoHidricoFormulario({
   }
 
   return (
-    <>
+    <Flex
+      direction="column"
+      flex={1}
+      minH={0}
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+    >
       <Box minH={0} flex={1} overflowY="auto" px={{ base: 4, sm: 6 }} py={5}>
-        <Stack gap={5}>
+        <Stack gap={4}>
           <chakra.form
             ref={form}
             onSubmit={adicionar}
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-            p={5}
+            bg="bg.subtle"
+            p={4}
           >
             <chakra.fieldset disabled={salvando} border="none" p={0} m={0}>
               <Stack gap={4}>
-                {/* Cabeçalho da seção do formulário */}
+                {/* Cabeçalho Editorial do Formulário */}
                 <Flex
                   flexWrap="wrap"
                   align="center"
@@ -263,43 +299,43 @@ export function BalancoHidricoFormulario({
                   gap={2}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  pb={3}
+                  pb={2.5}
                 >
-                  <HStack gap={2.5}>
-                    <Flex
-                      h={7}
-                      w={7}
-                      align="center"
-                      justify="center"
-                      rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  <Box>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.12em"
+                      textTransform="uppercase"
+                      color={accentColor}
                     >
-                      <Icon icon="lucide:plus-circle" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Lançamento de Item no Lote
-                      </Heading>
-                      <Text fontSize="2xs" color="fg.muted">
-                        Adicione entradas (ganhos) ou saídas (perdas) para compor o lote de registro
-                      </Text>
-                    </Box>
-                  </HStack>
+                      01 / LANÇAMENTO DE ITEM NO LOTE
+                    </Heading>
+                    <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                      Adicione entradas (ganhos) ou saídas (perdas) para compor o lote de registro
+                    </Text>
+                  </Box>
 
                   {lote.length > 0 && (
                     <Badge
-                      colorPalette="blue"
-                      variant="subtle"
-                      rounded="full"
+                      rounded="sm"
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                      bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
+                      color={{ base: 'brand.700', _dark: 'brand.300' }}
                       px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      textTransform="none"
+                      py={1}
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontWeight="700"
+                      textTransform="uppercase"
+                      letterSpacing="0.06em"
                     >
                       <HStack gap={1.5}>
-                        <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'blue.600', _dark: 'blue.400' }} />
+                        <Box h={1.5} w={1.5} rounded="full" bg={accentColor} />
                         <Text as="span">
                           {lote.length} {lote.length === 1 ? 'item no lote' : 'itens no lote'}
                         </Text>
@@ -310,40 +346,62 @@ export function BalancoHidricoFormulario({
 
                 {/* Seletor de Tipo (Entrada / Saída) */}
                 <chakra.fieldset border="none" p={0} m={0}>
-                  <chakra.legend mb={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <chakra.legend
+                    mb={2}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
                     Tipo de registro
                   </chakra.legend>
                   <SimpleGrid columns={2} gap={3}>
                     {(['GANHO', 'PERDA'] as const).map((opcao) => {
                       const selecionado = tipo === opcao;
                       const config = tipos[opcao];
+                      const activeStyle = tipoSelectorStyles[opcao];
                       return (
                         <chakra.label key={opcao} cursor="pointer">
-                          <RadioGroup.Root srOnly value={selecionado ? String(opcao) : ''} onValueChange={() => {
+                          <RadioGroup.Root
+                            srOnly
+                            value={selecionado ? String(opcao) : ''}
+                            onValueChange={() => {
                               setTipo(opcao);
                               setRevisao((valor) => valor + 1);
                               setErro('');
-                            }} name={tipoId}><RadioGroup.Item value={String(opcao)}><RadioGroup.ItemHiddenInput /></RadioGroup.Item></RadioGroup.Root>
+                            }}
+                            name={tipoId}
+                          >
+                            <RadioGroup.Item value={String(opcao)}>
+                              <RadioGroup.ItemHiddenInput />
+                            </RadioGroup.Item>
+                          </RadioGroup.Root>
                           <Flex
                             as="span"
                             align="center"
                             justify="center"
-                            gap={2.5}
-                            rounded="xl"
+                            gap={2}
+                            h="38px"
+                            rounded="sm"
                             borderWidth="1px"
-                            p={3}
-                            fontSize="xs"
-                            fontWeight="bold"
+                            px={3}
+                            fontSize="11px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.08em"
                             transition="all 0.15s"
-                            bg={selecionado ? config.checkedBg : { base: 'white', _dark: 'slate.900' }}
-                            borderColor={selecionado ? config.checkedBorderColor : 'border.subtle'}
-                            color={selecionado ? config.checkedColor : 'fg.secondary'}
-                            shadow={selecionado ? 'xs' : 'none'}
+                            bg={selecionado ? activeStyle.bg : 'bg.surface'}
+                            borderColor={selecionado ? activeStyle.borderColor : 'border.subtle'}
+                            color={selecionado ? activeStyle.color : 'fg.secondary'}
                             _hover={{
-                              borderColor: selecionado ? config.checkedBorderColor : 'border.strong',
+                              borderColor: selecionado ? activeStyle.borderColor : 'border.strong',
+                              color: selecionado ? activeStyle.color : 'fg.primary',
                             }}
                           >
-                            <Icon icon={config.icone} width={16} height={16} />
+                            <Icon icon={config.icone} width={15} height={15} />
                             {config.rotulo}
                           </Flex>
                         </chakra.label>
@@ -354,19 +412,24 @@ export function BalancoHidricoFormulario({
 
                 {/* Linha 1: Data, Hora, Item e Via */}
                 <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3.5}>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Data
+                  <chakra.label {...labelStyles}>
+                    <Text as="span">
+                      Data{' '}
+                      <Text as="span" color={accentColor}>
+                        *
+                      </Text>
+                    </Text>
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:calendar" width={16} height={16} />
+                        <Icon icon="lucide:calendar" width={15} height={15} />
                       </Box>
                       <Input
                         required
@@ -375,24 +438,29 @@ export function BalancoHidricoFormulario({
                         onChange={(event) =>
                           setHorario({ ...horario, data: event.target.value })
                         }
-                        {...inputStyles}
+                        {...numericInputStyles}
                       />
                     </Box>
                   </chakra.label>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Hora
+                  <chakra.label {...labelStyles}>
+                    <Text as="span">
+                      Hora{' '}
+                      <Text as="span" color={accentColor}>
+                        *
+                      </Text>
+                    </Text>
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:clock" width={16} height={16} />
+                        <Icon icon="lucide:clock" width={15} height={15} />
                       </Box>
                       <Input
                         required
@@ -401,41 +469,77 @@ export function BalancoHidricoFormulario({
                         onChange={(event) =>
                           setHorario({ ...horario, hora: event.target.value })
                         }
-                        {...inputStyles}
+                        {...numericInputStyles}
                       />
                     </Box>
                   </chakra.label>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Item
+                  <chakra.label {...labelStyles}>
+                    <Text as="span">
+                      Item{' '}
+                      <Text as="span" color={accentColor}>
+                        *
+                      </Text>
+                    </Text>
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:droplet" width={16} height={16} />
+                        <Icon icon="lucide:droplet" width={15} height={15} />
                       </Box>
                       {(() => {
-                        const _col1 = createListCollection({ items: [{ value: '', label: String(!consulta
-                              ? 'Carregando itens…'
-                              : opcoes?.itens.length
-                                ? 'Selecione o item'
-                                : 'Nenhum item disponível') }, ...(opcoes?.itens.map((item) => ({ value: String(item.id), label: String(item.descricao) })) ?? [])] });
+                        const _col1 = createListCollection({
+                          items: [
+                            {
+                              value: '',
+                              label: String(
+                                !consulta
+                                  ? 'Carregando itens…'
+                                  : opcoes?.itens.length
+                                    ? 'Selecione o item'
+                                    : 'Nenhum item disponível',
+                              ),
+                            },
+                            ...(opcoes?.itens.map((item) => ({
+                              value: String(item.id),
+                              label: String(item.descricao),
+                            })) ?? []),
+                          ],
+                        });
                         return (
-                          <Select.Root collection={_col1} disabled={!opcoes?.itens.length} name="item_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.Root
+                            collection={_col1}
+                            disabled={!opcoes?.itens.length}
+                            name="item_id"
+                            positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                          >
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger key={chave} aria-required="true" {...inputStyles}>
-                                <Select.ValueText placeholder={String(!consulta
-                              ? 'Carregando itens…'
-                              : opcoes?.itens.length
-                                ? 'Selecione o item'
-                                : 'Nenhum item disponível')} truncate />
+                              <Select.Trigger
+                                key={chave}
+                                aria-required="true"
+                                {...inputStyles}
+                                pr={8}
+                                textTransform="none"
+                                letterSpacing="normal"
+                                fontFamily="inherit"
+                              >
+                                <Select.ValueText
+                                  placeholder={String(
+                                    !consulta
+                                      ? 'Carregando itens…'
+                                      : opcoes?.itens.length
+                                        ? 'Selecione o item'
+                                        : 'Nenhum item disponível',
+                                  )}
+                                  truncate
+                                />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
                                 <Select.Indicator />
@@ -443,11 +547,35 @@ export function BalancoHidricoFormulario({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content
+                                  bg="bg.surface"
+                                  borderWidth="1px"
+                                  borderColor="border.subtle"
+                                  rounded="sm"
+                                  shadow="lg"
+                                  p={1}
+                                  minW="var(--reference-width)"
+                                  maxW="min(440px, calc(100vw - 24px))"
+                                  maxH="260px"
+                                  overflowY="auto"
+                                  className="custom-scrollbar"
+                                >
                                   {_col1.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item
+                                      key={item.value}
+                                      item={item}
+                                      rounded="sm"
+                                      px={2.5}
+                                      py={2}
+                                      fontSize="sm"
+                                      cursor="pointer"
+                                      _highlighted={{
+                                        bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                        color: { base: 'brand.700', _dark: 'brand.200' },
+                                      }}
+                                    >
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={accentColor} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -459,36 +587,72 @@ export function BalancoHidricoFormulario({
                     </Box>
                   </chakra.label>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                    Via
+                  <chakra.label {...labelStyles}>
+                    <Text as="span">
+                      Via{' '}
+                      <Text as="span" color={accentColor}>
+                        *
+                      </Text>
+                    </Text>
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:git-branch" width={16} height={16} />
+                        <Icon icon="lucide:git-branch" width={15} height={15} />
                       </Box>
                       {(() => {
-                        const _col2 = createListCollection({ items: [{ value: '', label: String(!consulta
-                              ? 'Carregando vias…'
-                              : opcoes?.vias.length
-                                ? 'Selecione a via'
-                                : 'Nenhuma via disponível') }, ...(opcoes?.vias.map((via) => ({ value: String(via.id), label: String(via.nome) })) ?? [])] });
+                        const _col2 = createListCollection({
+                          items: [
+                            {
+                              value: '',
+                              label: String(
+                                !consulta
+                                  ? 'Carregando vias…'
+                                  : opcoes?.vias.length
+                                    ? 'Selecione a via'
+                                    : 'Nenhuma via disponível',
+                              ),
+                            },
+                            ...(opcoes?.vias.map((via) => ({
+                              value: String(via.id),
+                              label: String(via.nome),
+                            })) ?? []),
+                          ],
+                        });
                         return (
-                          <Select.Root collection={_col2} disabled={!opcoes?.vias.length} name="via_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.Root
+                            collection={_col2}
+                            disabled={!opcoes?.vias.length}
+                            name="via_id"
+                            positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                          >
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger key={chave} aria-required="true" {...inputStyles}>
-                                <Select.ValueText placeholder={String(!consulta
-                              ? 'Carregando vias…'
-                              : opcoes?.vias.length
-                                ? 'Selecione a via'
-                                : 'Nenhuma via disponível')} truncate />
+                              <Select.Trigger
+                                key={chave}
+                                aria-required="true"
+                                {...inputStyles}
+                                pr={8}
+                                textTransform="none"
+                                letterSpacing="normal"
+                                fontFamily="inherit"
+                              >
+                                <Select.ValueText
+                                  placeholder={String(
+                                    !consulta
+                                      ? 'Carregando vias…'
+                                      : opcoes?.vias.length
+                                        ? 'Selecione a via'
+                                        : 'Nenhuma via disponível',
+                                  )}
+                                  truncate
+                                />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
                                 <Select.Indicator />
@@ -496,11 +660,35 @@ export function BalancoHidricoFormulario({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content
+                                  bg="bg.surface"
+                                  borderWidth="1px"
+                                  borderColor="border.subtle"
+                                  rounded="sm"
+                                  shadow="lg"
+                                  p={1}
+                                  minW="var(--reference-width)"
+                                  maxW="min(440px, calc(100vw - 24px))"
+                                  maxH="260px"
+                                  overflowY="auto"
+                                  className="custom-scrollbar"
+                                >
                                   {_col2.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item
+                                      key={item.value}
+                                      item={item}
+                                      rounded="sm"
+                                      px={2.5}
+                                      py={2}
+                                      fontSize="sm"
+                                      cursor="pointer"
+                                      _highlighted={{
+                                        bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                        color: { base: 'brand.700', _dark: 'brand.200' },
+                                      }}
+                                    >
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={accentColor} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -519,18 +707,20 @@ export function BalancoHidricoFormulario({
                     align="center"
                     justify="space-between"
                     gap={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-                    bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                    borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
                     px={3.5}
                     py={2.5}
                     fontSize="xs"
                     fontWeight="medium"
-                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                    color={{ base: 'rose.700', _dark: 'rose.400' }}
                   >
                     <HStack as="p" role="alert" gap={2}>
-                      <Icon icon="lucide:alert-circle" width={16} height={16} />
+                      <Icon icon="lucide:alert-circle" width={15} height={15} />
                       <Text as="span">{consulta.erro}</Text>
                     </HStack>
                     <Button
@@ -549,19 +739,19 @@ export function BalancoHidricoFormulario({
 
                 {/* Linha 2: Quantidades (Volume, Peso, Ocorrências) */}
                 <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3.5}>
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <chakra.label {...labelStyles}>
                     Volume (mL)
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:beaker" width={16} height={16} />
+                        <Icon icon="lucide:beaker" width={15} height={15} />
                       </Box>
                       <Input
                         name="volume_ml"
@@ -571,24 +761,24 @@ export function BalancoHidricoFormulario({
                         max="9999999999.99"
                         step="0.01"
                         placeholder="Ex: 250"
-                        {...inputStyles}
+                        {...numericInputStyles}
                       />
                     </Box>
                   </chakra.label>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <chakra.label {...labelStyles}>
                     Peso (g)
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:scale" width={16} height={16} />
+                        <Icon icon="lucide:scale" width={15} height={15} />
                       </Box>
                       <Input
                         name="peso_g"
@@ -598,24 +788,24 @@ export function BalancoHidricoFormulario({
                         max="9999999999.99"
                         step="0.01"
                         placeholder="Ex: 150"
-                        {...inputStyles}
+                        {...numericInputStyles}
                       />
                     </Box>
                   </chakra.label>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <chakra.label {...labelStyles}>
                     Ocorrências
                     <Box position="relative" mt={1.5}>
                       <Box
                         position="absolute"
-                        left={3.5}
+                        left={3}
                         top="50%"
                         transform="translateY(-50%)"
                         pointerEvents="none"
-                        color="slate.400"
+                        color="fg.muted"
                         zIndex={1}
                       >
-                        <Icon icon="lucide:hash" width={16} height={16} />
+                        <Icon icon="lucide:hash" width={15} height={15} />
                       </Box>
                       <Input
                         name="ocorrencias"
@@ -625,7 +815,7 @@ export function BalancoHidricoFormulario({
                         max="2147483647"
                         step="1"
                         placeholder="Ex: 1"
-                        {...inputStyles}
+                        {...numericInputStyles}
                       />
                     </Box>
                   </chakra.label>
@@ -633,13 +823,7 @@ export function BalancoHidricoFormulario({
 
                 {/* Observações + Botão Adicionar */}
                 <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'flex-end' }} gap={3}>
-                  <chakra.label
-                    display="block"
-                    flex={1}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                  >
+                  <chakra.label {...labelStyles} flex={1}>
                     Observações
                     <Textarea
                       name="observacoes"
@@ -648,19 +832,21 @@ export function BalancoHidricoFormulario({
                       mt={1.5}
                       w="full"
                       resize="none"
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.8)' }}
-                      bg={{ base: 'white', _dark: 'slate.900' }}
-                      px={3.5}
+                      borderColor="border.subtle"
+                      bg="bg.surface"
+                      px={3}
                       py={2}
                       fontSize="sm"
+                      fontFamily="inherit"
+                      textTransform="none"
+                      letterSpacing="normal"
                       fontWeight="normal"
                       color="fg.primary"
-                      _placeholder={{ color: 'slate.400' }}
+                      _placeholder={{ color: 'fg.muted' }}
                       _focus={{
-                        borderColor: 'blue.500',
-                        boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+                        borderColor: 'border.strong',
                         outline: 'none',
                       }}
                     />
@@ -669,19 +855,19 @@ export function BalancoHidricoFormulario({
                   <Button
                     type="submit"
                     disabled={!opcoes?.itens.length || !opcoes.vias.length}
-                    rounded="xl"
+                    h="36px"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                    bg={{ base: 'blue.50', _dark: 'rgba(23, 37, 84, 0.5)' }}
-                    px={5}
-                    py={2.5}
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                    bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
+                    px={4}
                     fontSize="xs"
                     fontWeight="semibold"
-                    color={{ base: 'blue.700', _dark: 'blue.300' }}
-                    _hover={{ bg: { base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' } }}
+                    color={{ base: 'brand.700', _dark: 'brand.300' }}
+                    _hover={{ bg: { base: 'brand.100', _dark: 'brand.900/50' } }}
                     flexShrink={0}
                   >
-                    <Icon icon="lucide:plus" width={16} height={16} />
+                    <Icon icon="lucide:plus" width={15} height={15} />
                     Adicionar
                   </Button>
                 </Flex>
@@ -693,19 +879,27 @@ export function BalancoHidricoFormulario({
           <Box
             as="section"
             aria-label="Totais do lote atual"
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+            bg="bg.subtle"
             p={4}
           >
-            <Stack gap={2.5}>
-              <HStack gap={2}>
-                <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                  <Icon icon="lucide:calculator" width={16} height={16} />
+            <Stack gap={3}>
+              <HStack gap={2} borderBottomWidth="1px" borderColor="border.subtle" pb={2}>
+                <Box color={accentColor}>
+                  <Icon icon="lucide:calculator" width={14} height={14} />
                 </Box>
-                <Heading as="h3" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  Totais do lote atual
+                <Heading
+                  as="h3"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.12em"
+                  textTransform="uppercase"
+                  color={accentColor}
+                >
+                  02 / TOTAIS DO LOTE ATUAL
                 </Heading>
               </HStack>
               <BalancoTotais
@@ -721,11 +915,10 @@ export function BalancoHidricoFormulario({
             as="section"
             aria-label="Itens do lote"
             overflow="hidden"
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.surface"
-            shadow="xs"
           >
             <BalancoTabela
               registros={lote}
@@ -746,18 +939,20 @@ export function BalancoHidricoFormulario({
             as="p"
             role="alert"
             gap={2.5}
-            rounded="xl"
+            rounded="sm"
             borderWidth="1px"
-            borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-            bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+            borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+            borderLeftWidth="3px"
+            borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+            bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
             px={3.5}
             py={2.5}
-            fontSize="sm"
+            fontSize="xs"
             fontWeight="medium"
-            color={{ base: 'rose.700', _dark: 'rose.300' }}
+            color={{ base: 'rose.700', _dark: 'rose.400' }}
           >
             <Box flexShrink={0}>
-              <Icon icon="lucide:alert-circle" width={16} height={16} />
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
             </Box>
             <Text as="span">{erro}</Text>
           </HStack>
@@ -768,53 +963,62 @@ export function BalancoHidricoFormulario({
         as="footer"
         flexShrink={0}
         flexWrap="wrap"
-        justify="flex-end"
+        align="center"
+        justify="space-between"
         gap={3}
         borderTopWidth="1px"
         borderColor="border.subtle"
-        bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
+        bg="bg.subtle"
         px={{ base: 4, sm: 6 }}
-        py={4}
+        py={3.5}
       >
-        <Button
-          type="button"
-          variant="outline"
-          disabled={salvando}
-          onClick={cancelar}
-          rounded="xl"
-          borderColor="border.subtle"
-          bg={{ base: 'white', _dark: 'slate.800' }}
-          px={4}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
-          color="fg.secondary"
-          _hover={{ bg: { base: 'slate.100', _dark: 'slate.700' } }}
-        >
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          disabled={salvando || lote.length === 0}
-          onClick={() => void salvar()}
-          rounded="xl"
-          bg="blue.600"
-          px={5}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
-          color="white"
-          shadow="sm"
-          _hover={{ bg: 'blue.700' }}
-        >
-          {salvando ? (
-            <Spinner size="xs" color="white" />
-          ) : (
-            <Icon icon="lucide:save" width={16} height={16} />
-          )}
-          {salvando ? 'Salvando…' : 'Salvar Balanço Hídrico'}
-        </Button>
+        <Text fontSize="11px" color="fg.muted">
+          <Text as="span" color={accentColor} fontWeight="700">
+            *
+          </Text>{' '}
+          Campos obrigatórios por item
+        </Text>
+
+        <HStack gap={2.5}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={salvando}
+            onClick={cancelar}
+            h="36px"
+            rounded="sm"
+            borderColor="border.subtle"
+            bg="bg.surface"
+            px={4}
+            fontSize="xs"
+            fontWeight="semibold"
+            color="fg.secondary"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            disabled={salvando || lote.length === 0}
+            onClick={() => void salvar()}
+            h="36px"
+            rounded="sm"
+            bg={{ base: 'brand.600', _dark: 'brand.500' }}
+            px={5}
+            fontSize="xs"
+            fontWeight="semibold"
+            color="white"
+            _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+          >
+            {salvando ? (
+              <Spinner size="xs" color="white" />
+            ) : (
+              <Icon icon="lucide:save" width={15} height={15} />
+            )}
+            {salvando ? 'Salvando…' : 'Salvar Balanço Hídrico'}
+          </Button>
+        </HStack>
       </Flex>
-    </>
+    </Flex>
   );
 }

@@ -144,53 +144,77 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
       align="center"
       justify="center"
       p={{ base: 2, sm: 4 }}
-      bg="rgba(0, 0, 0, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
       <Flex
         direction="column"
         bg="bg.surface"
-        rounded="2xl"
+        rounded="md"
         w="full"
         maxW="5xl"
         h={{ base: '95vh', lg: '750px' }}
-        shadow="2xl"
+        shadow="xl"
         overflow="hidden"
         borderWidth="1px"
         borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
-          align="center"
+          align="flex-start"
           justify="space-between"
-          p={4}
+          px={6}
+          py={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.5)' }}
+          bg="bg.surface"
           flexShrink={0}
         >
-          <HStack gap={2}>
-            <Box color="blue.600">
-              <Icon icon="lucide:save" width={20} height={20} />
-            </Box>
-            <Heading as="h2" fontSize={{ base: 'md', sm: 'lg' }} fontWeight="bold" color="fg.primary">
+          <Box>
+            <Text
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              mb={0.5}
+            >
+              PRONTUÁRIO ASSISTENCIAL • NOVA EVOLUÇÃO
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="20px"
+              fontWeight="700"
+              letterSpacing="-0.02em"
+              color="fg.primary"
+              lineHeight="1.2"
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
               Registrar Evolução
             </Heading>
-          </HStack>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
+            size="xs"
+            w="30px"
+            h="30px"
             onClick={handleClose}
             aria-label="Fechar registro de evolução"
-            color="slate.400"
-            rounded="lg"
-            _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' } }}
+            color="fg.muted"
+            rounded="sm"
+            cursor="pointer"
+            _hover={{ color: 'rose.600', bg: { base: 'rose.50', _dark: 'rose.950/40' } }}
           >
-            <Icon icon="lucide:x" width={22} height={22} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        <Flex direction={{ base: 'column', lg: 'row' }} flex={1} overflow="hidden">
+        <Flex direction={{ base: 'column', lg: 'row' }} flex={1} minH={0} overflow="hidden">
           {/* Lado Esquerdo: Histórico e Modelos */}
           <Flex
             direction="column"
@@ -198,12 +222,13 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
             borderBottomWidth={{ base: '1px', lg: 0 }}
             borderRightWidth={{ base: 0, lg: '1px' }}
             borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.5)', _dark: 'rgba(15, 23, 42, 0.5)' }}
+            bg="bg.subtle"
             h={{ base: '33%', lg: 'full' }}
+            minH={0}
             flexShrink={0}
           >
             {/* Tabs */}
-            <Flex p={2} gap={2} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+            <Flex p={2} gap={1.5} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
               <chakra.button
                 type="button"
                 onClick={() => setTabAtiva('historico')}
@@ -211,19 +236,19 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                gap={2}
-                py={2}
+                gap={1.5}
+                h="32px"
+                fontFamily="mono"
                 fontSize="10px"
-                fontWeight="bold"
+                fontWeight="700"
                 textTransform="uppercase"
-                letterSpacing="widest"
-                rounded="lg"
+                letterSpacing="0.08em"
+                rounded="sm"
                 cursor="pointer"
                 transition="all 0.15s"
-                bg={tabAtiva === 'historico' ? 'blue.600' : 'transparent'}
+                bg={tabAtiva === 'historico' ? 'brand.600' : 'transparent'}
                 color={tabAtiva === 'historico' ? 'white' : 'fg.muted'}
-                shadow={tabAtiva === 'historico' ? 'md' : 'none'}
-                _hover={tabAtiva === 'historico' ? undefined : { bg: { base: 'slate.200', _dark: 'slate.800' } }}
+                _hover={tabAtiva === 'historico' ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
               >
                 <Icon icon="lucide:history" width={12} height={12} />
                 Histórico
@@ -235,19 +260,19 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                gap={2}
-                py={2}
+                gap={1.5}
+                h="32px"
+                fontFamily="mono"
                 fontSize="10px"
-                fontWeight="bold"
+                fontWeight="700"
                 textTransform="uppercase"
-                letterSpacing="widest"
-                rounded="lg"
+                letterSpacing="0.08em"
+                rounded="sm"
                 cursor="pointer"
                 transition="all 0.15s"
-                bg={tabAtiva === 'modelos' ? 'blue.600' : 'transparent'}
+                bg={tabAtiva === 'modelos' ? 'brand.600' : 'transparent'}
                 color={tabAtiva === 'modelos' ? 'white' : 'fg.muted'}
-                shadow={tabAtiva === 'modelos' ? 'md' : 'none'}
-                _hover={tabAtiva === 'modelos' ? undefined : { bg: { base: 'slate.200', _dark: 'slate.800' } }}
+                _hover={tabAtiva === 'modelos' ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
               >
                 <Icon icon="lucide:file-text" width={12} height={12} />
                 Modelos
@@ -257,35 +282,36 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
             {/* Listagem com Scroll Independente */}
             <Box
               flex={1}
+              minH={0}
               overflowY="auto"
               p={{ base: 3, sm: 4 }}
-              bg={{ base: 'white', _dark: 'rgba(15, 23, 42, 0.4)' }}
+              bg="bg.canvas"
             >
               {tabAtiva === 'historico' ? (
                 <>
                   <HStack gap={2} mb={3}>
-                    <Box color="slate.400">
-                      <Icon icon="lucide:history" width={14} height={14} />
+                    <Box color="fg.muted">
+                      <Icon icon="lucide:history" width={13} height={13} />
                     </Box>
-                    <Heading as="h3" fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.1em">
                       Histórico Recente
                     </Heading>
                   </HStack>
                   {loadingHistorico ? (
                     <Flex justify="center" py={8}>
-                      <Spinner size="md" color="blue.500" />
+                      <Spinner size="md" color="brand.600" />
                     </Flex>
                   ) : historico.length === 0 ? (
                     <Box
                       textAlign="center"
                       py={8}
                       px={4}
-                      borderWidth="2px"
+                      borderWidth="1px"
                       borderStyle="dashed"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      rounded="sm"
                     >
-                      <Text fontSize="10px" color="slate.400" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter">
+                      <Text fontFamily="mono" fontSize="10px" color="fg.muted" fontWeight="700" textTransform="uppercase">
                         Sem evoluções anteriores.
                       </Text>
                     </Box>
@@ -299,23 +325,22 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                           w="full"
                           textAlign="left"
                           p={3}
-                          rounded="xl"
+                          rounded="sm"
                           borderWidth="1px"
                           borderColor="border.subtle"
-                          bg={{ base: 'white', _dark: 'slate.800' }}
-                          shadow="sm"
+                          bg="bg.surface"
                           cursor="pointer"
-                          transition="all 0.15s"
-                          _hover={{ borderColor: { base: 'blue.400', _dark: 'blue.500' } }}
+                          transition="border-color 0.15s"
+                          _hover={{ borderColor: 'brand.500' }}
                         >
-                          <Text fontSize="10px" fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.400' }} mb={1}>
+                          <Text fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="10px" fontWeight="700" color={{ base: 'brand.700', _dark: 'brand.300' }} mb={1}>
                             {new Date(evo.data_registro).toLocaleString('pt-BR')}
                           </Text>
-                          <Text fontSize="10px" color="fg.muted" fontWeight="medium" truncate mb={2}>
+                          <Text fontSize="11px" color="fg.muted" fontWeight="500" truncate mb={2}>
                             Por: {evo.profissional?.nome}
                           </Text>
-                          <HStack gap={1} fontSize="9px" color="slate.400" fontWeight="bold" textTransform="uppercase">
-                            <Icon icon="lucide:copy" width={12} height={12} />
+                          <HStack gap={1} fontFamily="mono" fontSize="9px" color="fg.muted" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">
+                            <Icon icon="lucide:copy" width={11} height={11} />
                             <Text as="span">Copiar conteúdo</Text>
                           </HStack>
                         </chakra.button>
@@ -326,28 +351,28 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
               ) : (
                 <>
                   <HStack gap={2} mb={3}>
-                    <Box color="slate.400">
-                      <Icon icon="lucide:file-text" width={14} height={14} />
+                    <Box color="fg.muted">
+                      <Icon icon="lucide:file-text" width={13} height={13} />
                     </Box>
-                    <Heading as="h3" fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="widest">
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.1em">
                       Modelos Disponíveis
                     </Heading>
                   </HStack>
                   {loadingModelos ? (
                     <Flex justify="center" py={8}>
-                      <Spinner size="md" color="blue.500" />
+                      <Spinner size="md" color="brand.600" />
                     </Flex>
                   ) : modelos.length === 0 ? (
                     <Box
                       textAlign="center"
                       py={8}
                       px={4}
-                      borderWidth="2px"
+                      borderWidth="1px"
                       borderStyle="dashed"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      rounded="sm"
                     >
-                      <Text fontSize="10px" color="slate.400" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter">
+                      <Text fontFamily="mono" fontSize="10px" color="fg.muted" fontWeight="700" textTransform="uppercase">
                         Nenhum modelo para sua área.
                       </Text>
                     </Box>
@@ -361,23 +386,22 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                           w="full"
                           textAlign="left"
                           p={3}
-                          rounded="xl"
+                          rounded="sm"
                           borderWidth="1px"
                           borderColor="border.subtle"
-                          bg={{ base: 'white', _dark: 'slate.800' }}
-                          shadow="sm"
+                          bg="bg.surface"
                           cursor="pointer"
-                          transition="all 0.15s"
-                          _hover={{ borderColor: { base: 'blue.400', _dark: 'blue.500' } }}
+                          transition="border-color 0.15s"
+                          _hover={{ borderColor: 'brand.500' }}
                         >
-                          <Text fontSize="10px" fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.400' }} mb={1}>
+                          <Text fontSize="12px" fontWeight="700" color={{ base: 'brand.700', _dark: 'brand.300' }} mb={1}>
                             {modelo.titulo}
                           </Text>
-                          <Text fontSize="10px" color="fg.muted" fontWeight="medium" lineClamp={2} mb={2} fontStyle="italic">
+                          <Text fontSize="11px" color="fg.muted" fontWeight="400" lineClamp={2} mb={2} fontStyle="italic">
                             &quot;{modelo.conteudo}&quot;
                           </Text>
-                          <HStack gap={1} fontSize="9px" color="slate.400" fontWeight="bold" textTransform="uppercase">
-                            <Icon icon="lucide:copy" width={12} height={12} />
+                          <HStack gap={1} fontFamily="mono" fontSize="9px" color="fg.muted" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">
+                            <Icon icon="lucide:copy" width={11} height={11} />
                             <Text as="span">Usar modelo</Text>
                           </HStack>
                         </chakra.button>
@@ -397,41 +421,47 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
             display="flex"
             flexDirection="column"
             minW={0}
+            minH={0}
             bg="bg.surface"
           >
             {erro && (
               <HStack
                 mb={4}
                 p={3}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
+                bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.100', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                rounded="xl"
-                color={{ base: 'red.600', _dark: 'red.400' }}
-                fontSize="sm"
+                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                fontSize="12px"
+                fontWeight="600"
                 gap={2}
               >
                 <Box flexShrink={0}>
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
                 <Text as="span">{erro}</Text>
               </HStack>
             )}
 
-            <Flex direction="column" flex={1} mb={{ base: 4, sm: 6 }}>
+            <Flex direction="column" flex={1} minH={0} mb={{ base: 4, sm: 5 }}>
               <Flex justify="space-between" align="center" mb={2}>
                 <Text
                   as="label"
                   display="block"
+                  fontFamily="mono"
                   fontSize="10px"
-                  fontWeight="bold"
+                  fontWeight="700"
                   color="fg.muted"
                   textTransform="uppercase"
-                  letterSpacing="widest"
+                  letterSpacing="0.1em"
                 >
-                  Descrição da Evolução Clínica
+                  Descrição da Evolução Clínica{' '}
+                  <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
                 </Text>
-                <Text as="span" fontSize="10px" color="slate.400" fontWeight="medium" textTransform="uppercase">
+                <Text as="span" fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="10px" color="fg.muted" fontWeight="600" textTransform="uppercase">
                   {descricao.length} caracteres
                 </Text>
               </Flex>
@@ -442,16 +472,16 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                 w="full"
                 p={4}
                 borderWidth="1px"
-                borderColor={{ base: 'slate.200', _dark: 'slate.700' }}
-                rounded="xl"
-                bg={{ base: 'slate.50', _dark: 'rgba(15, 23, 42, 0.5)' }}
+                borderColor="border.subtle"
+                rounded="sm"
+                bg="bg.subtle"
                 color="fg.primary"
                 resize="none"
-                fontSize="sm"
+                fontSize="13px"
                 lineHeight="relaxed"
                 _focus={{
-                  borderColor: 'blue.500',
-                  boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+                  borderColor: 'brand.600',
+                  bg: 'bg.surface',
                   outline: 'none',
                 }}
                 placeholder="Descreva detalhadamente a evolução do paciente ou use o histórico/modelos ao lado..."
@@ -461,7 +491,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
             <Flex
               direction={{ base: 'column-reverse', sm: 'row' }}
               justify="flex-end"
-              gap={3}
+              gap={2.5}
               flexShrink={0}
               pt={4}
               borderTopWidth="1px"
@@ -469,34 +499,35 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
             >
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={handleClose}
-                px={6}
-                py={2.5}
-                fontSize="sm"
-                fontWeight="bold"
-                color="fg.muted"
-                rounded="xl"
-                _hover={{ bg: { base: 'slate.100', _dark: 'slate.800' } }}
+                h="36px"
+                px={4}
+                fontSize="12px"
+                fontWeight="600"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.secondary"
+                rounded="sm"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
                 disabled={loading || !descricao.trim()}
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                _disabled={{
-                  bg: { base: 'slate.300', _dark: 'slate.800' },
-                  color: 'slate.500',
-                }}
+                colorPalette="brand"
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
-                px={8}
-                py={2.5}
-                rounded="xl"
-                fontSize="sm"
-                fontWeight="bold"
-                shadow="lg"
+                h="36px"
+                px={5}
+                rounded="sm"
+                fontSize="12px"
+                fontWeight="600"
+                cursor="pointer"
+                gap={1.5}
               >
                 {loading ? (
                   <>
@@ -505,7 +536,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                   </>
                 ) : (
                   <>
-                    <Icon icon="lucide:save" width={16} height={16} />
+                    <Icon icon="lucide:save" width={15} height={15} />
                     Salvar Evolução
                   </>
                 )}
@@ -528,8 +559,8 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
         cancelText="Continuar editando"
         confirmButtonColor="red"
         icon={
-          <Box color="red.500">
-            <Icon icon="lucide:alert-circle" width={48} height={48} />
+          <Box color={{ base: 'rose.600', _dark: 'rose.400' }}>
+            <Icon icon="lucide:alert-circle" width={40} height={40} />
           </Box>
         }
       >
@@ -545,13 +576,13 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
         cancelText="Revisar"
         isLoading={loading}
         icon={
-          <Box color="blue.500">
-            <Icon icon="lucide:save" width={48} height={48} />
+          <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+            <Icon icon="lucide:save" width={40} height={40} />
           </Box>
         }
       >
         <Text>Deseja realmente salvar esta evolução clínica?</Text>
-        <Text mt={2} fontSize="xs" color="red.500" fontWeight="bold" textTransform="uppercase" letterSpacing="tight">
+        <Text mt={2} fontFamily="mono" fontSize="11px" color={{ base: 'rose.600', _dark: 'rose.400' }} fontWeight="700" textTransform="uppercase">
           Atenção: Após salva, a evolução não poderá ser alterada ou excluída.
         </Text>
       </InfoModal>

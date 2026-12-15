@@ -90,8 +90,8 @@ export function InterConsultaFormModal({
       onConfirm={handleConfirmar}
       title="Solicitar interconsulta"
       icon={
-        <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-          <Icon icon="lucide:users" width={20} height={20} />
+        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+          <Icon icon="lucide:users" width={18} height={18} />
         </Box>
       }
       itemNome={pacienteNome || 'Paciente internado'}
@@ -101,20 +101,43 @@ export function InterConsultaFormModal({
       <chakra.fieldset disabled={salvando} border="none" p={0} m={0}>
         <Stack gap={4}>
           {erro && (
-            <Text role="alert" fontSize="sm" color={{ base: 'rose.700', _dark: 'rose.300' }}>
+            <Box
+              role="alert"
+              p={3}
+              rounded="sm"
+              bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+              borderWidth="1px"
+              borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+              fontSize="12px"
+              fontWeight="600"
+            >
               {erro}
-            </Text>
+            </Box>
           )}
 
-          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-            Especialidade
+          <Box>
+            <chakra.label
+              display="block"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color="fg.muted"
+              mb={1.5}
+            >
+              Especialidade <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
+            </chakra.label>
             {(() => {
               const _col1 = createListCollection({ items: [{ value: '', label: String(especialidades ? 'Selecione' : 'Carregando especialidades…') }, ...(especialidades ?? []).map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
               return (
-                <Select.Root collection={_col1} value={[String((especialidadeId) ?? '')]} onValueChange={(details) => setEspecialidadeId((details.value[0] ?? ''))} disabled={!especialidades?.length} mt={1.5} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                <Select.Root collection={_col1} value={[String((especialidadeId) ?? '')]} onValueChange={(details) => setEspecialidadeId((details.value[0] ?? ''))} disabled={!especialidades?.length} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger aria-required="true" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                    <Select.Trigger aria-required="true" h="38px" bg="bg.surface" borderColor="border.subtle" rounded="sm" fontSize="13px" color="fg.primary">
                       <Select.ValueText placeholder={String(especialidades ? 'Selecione' : 'Carregando especialidades…')} truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
@@ -123,9 +146,9 @@ export function InterConsultaFormModal({
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                         {_col1.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                             <Select.ItemText>{item.label}</Select.ItemText>
                             <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                           </Select.Item>
@@ -136,7 +159,7 @@ export function InterConsultaFormModal({
                 </Select.Root>
               );
             })()}
-          </chakra.label>
+          </Box>
 
           {!especialidades && erro && (
             <Box>
@@ -145,9 +168,10 @@ export function InterConsultaFormModal({
                 variant="plain"
                 size="sm"
                 textDecoration="underline"
-                fontSize="sm"
+                fontSize="12px"
                 p={0}
                 h="auto"
+                cursor="pointer"
                 onClick={() => {
                   setErro('');
                   setTentativa((valor) => valor + 1);
@@ -159,26 +183,26 @@ export function InterConsultaFormModal({
           )}
 
           {especialidades?.length === 0 && (
-            <Text fontSize="sm" color="fg.muted">
+            <Text fontSize="12px" color="fg.muted">
               Nenhuma especialidade ativa cadastrada.
             </Text>
           )}
 
           {/* Bloco 1: Prioridade e Modalidade */}
           <Box
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
             p={4}
           >
-            <Stack gap={4}>
+            <Stack gap={3.5}>
               <Stack gap={2}>
-                <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:calendar-clock" width={16} height={16} />
+                <Flex align="center" gap={2} fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color="fg.muted">
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                    <Icon icon="lucide:calendar-clock" width={14} height={14} />
                   </Box>
-                  <Text as="span">Caráter da Solicitação</Text>
+                  <Text as="span">01 / Caráter da Solicitação</Text>
                 </Flex>
 
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2.5}>
@@ -187,27 +211,33 @@ export function InterConsultaFormModal({
                     display="flex"
                     alignItems="center"
                     justifyContent="space-between"
-                    px={4}
+                    px={3.5}
                     py={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
+                    borderLeftWidth={tipoInterconsulta === 'ELETIVA' ? '3px' : '1px'}
                     textAlign="left"
                     cursor="pointer"
                     transition="all 0.15s"
                     onClick={() => setTipoInterconsulta('ELETIVA')}
                     bg={
                       tipoInterconsulta === 'ELETIVA'
-                        ? { base: 'sky.50', _dark: 'sky.950' }
+                        ? { base: 'brand.50/80', _dark: 'brand.950/40' }
                         : 'bg.surface'
                     }
                     borderColor={
                       tipoInterconsulta === 'ELETIVA'
-                        ? { base: 'sky.400', _dark: 'sky.700' }
+                        ? { base: 'brand.300', _dark: 'brand.700' }
+                        : 'border.subtle'
+                    }
+                    borderLeftColor={
+                      tipoInterconsulta === 'ELETIVA'
+                        ? { base: 'brand.600', _dark: 'brand.400' }
                         : 'border.subtle'
                     }
                     color={
                       tipoInterconsulta === 'ELETIVA'
-                        ? { base: 'sky.900', _dark: 'sky.200' }
+                        ? { base: 'brand.800', _dark: 'brand.200' }
                         : 'fg.secondary'
                     }
                     _hover={
@@ -215,7 +245,7 @@ export function InterConsultaFormModal({
                     }
                   >
                     <Box>
-                      <Text fontSize="xs" fontWeight="bold">
+                      <Text fontSize="12px" fontWeight="700">
                         Eletiva / Rotina
                       </Text>
                       <Text fontSize="11px" color="fg.muted">
@@ -231,9 +261,9 @@ export function InterConsultaFormModal({
                       justify="center"
                       flexShrink={0}
                       borderColor={
-                        tipoInterconsulta === 'ELETIVA' ? 'sky.600' : 'border.strong'
+                        tipoInterconsulta === 'ELETIVA' ? 'brand.600' : 'border.strong'
                       }
-                      bg={tipoInterconsulta === 'ELETIVA' ? 'sky.600' : 'transparent'}
+                      bg={tipoInterconsulta === 'ELETIVA' ? 'brand.600' : 'transparent'}
                     >
                       {tipoInterconsulta === 'ELETIVA' && (
                         <Box w={1.5} h={1.5} rounded="full" bg="white" />
@@ -246,27 +276,33 @@ export function InterConsultaFormModal({
                     display="flex"
                     alignItems="center"
                     justifyContent="space-between"
-                    px={4}
+                    px={3.5}
                     py={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
+                    borderLeftWidth={tipoInterconsulta === 'EMERGENCIA' ? '3px' : '1px'}
                     textAlign="left"
                     cursor="pointer"
                     transition="all 0.15s"
                     onClick={() => setTipoInterconsulta('EMERGENCIA')}
                     bg={
                       tipoInterconsulta === 'EMERGENCIA'
-                        ? { base: 'rose.50', _dark: 'rose.950' }
+                        ? { base: 'rose.50', _dark: 'rose.950/40' }
                         : 'bg.surface'
                     }
                     borderColor={
                       tipoInterconsulta === 'EMERGENCIA'
-                        ? { base: 'rose.400', _dark: 'rose.700' }
+                        ? { base: 'rose.300', _dark: 'rose.700' }
+                        : 'border.subtle'
+                    }
+                    borderLeftColor={
+                      tipoInterconsulta === 'EMERGENCIA'
+                        ? { base: 'rose.600', _dark: 'rose.400' }
                         : 'border.subtle'
                     }
                     color={
                       tipoInterconsulta === 'EMERGENCIA'
-                        ? { base: 'rose.900', _dark: 'rose.200' }
+                        ? { base: 'rose.800', _dark: 'rose.200' }
                         : 'fg.secondary'
                     }
                     _hover={
@@ -276,9 +312,9 @@ export function InterConsultaFormModal({
                     }
                   >
                     <Box>
-                      <Flex align="center" gap={1.5} fontSize="xs" fontWeight="bold">
-                        <Box color="rose.500" display="inline-flex" flexShrink={0}>
-                          <Icon icon="lucide:alert-circle" width={16} height={16} />
+                      <Flex align="center" gap={1.5} fontSize="12px" fontWeight="700">
+                        <Box color={{ base: 'rose.600', _dark: 'rose.400' }} display="inline-flex" flexShrink={0}>
+                          <Icon icon="lucide:alert-circle" width={14} height={14} />
                         </Box>
                         <Text as="span">Emergência / Urgência</Text>
                       </Flex>
@@ -312,25 +348,25 @@ export function InterConsultaFormModal({
                   display="flex"
                   alignItems="center"
                   justifyContent="space-between"
-                  px={4}
+                  px={3.5}
                   py={3}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   cursor="pointer"
                   transition="all 0.15s"
                   bg={
                     acompanhamentoEspecializado
-                      ? { base: 'sky.50', _dark: 'sky.950' }
+                      ? { base: 'brand.50/80', _dark: 'brand.950/40' }
                       : 'bg.surface'
                   }
                   borderColor={
                     acompanhamentoEspecializado
-                      ? { base: 'sky.300', _dark: 'sky.800' }
+                      ? { base: 'brand.300', _dark: 'brand.700' }
                       : 'border.subtle'
                   }
                   color={
                     acompanhamentoEspecializado
-                      ? { base: 'sky.900', _dark: 'sky.200' }
+                      ? { base: 'brand.800', _dark: 'brand.200' }
                       : 'fg.secondary'
                   }
                   _hover={
@@ -338,11 +374,11 @@ export function InterConsultaFormModal({
                   }
                 >
                   <Flex align="center" gap={3}>
-                    <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                      <Icon icon="lucide:user-check" width={16} height={16} />
+                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                      <Icon icon="lucide:user-check" width={15} height={15} />
                     </Box>
                     <Box>
-                      <Text fontSize="xs" fontWeight="semibold">
+                      <Text fontSize="12px" fontWeight="600">
                         Solicitar Acompanhamento Conjunto da Especialidade
                       </Text>
                       <Text fontSize="11px" color="fg.muted">
@@ -358,7 +394,7 @@ export function InterConsultaFormModal({
 
           {/* Bloco 2: Justificativa Médica */}
           <Box
-            rounded="2xl"
+            rounded="sm"
             borderWidth="1px"
             borderColor="border.subtle"
             bg="bg.subtle"
@@ -370,14 +406,18 @@ export function InterConsultaFormModal({
                 display="flex"
                 alignItems="center"
                 gap={2}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color="fg.muted"
               >
-                <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                  <Icon icon="lucide:file-text" width={16} height={16} />
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                  <Icon icon="lucide:file-text" width={14} height={14} />
                 </Box>
-                Resumo Clínico e Motivo da Interconsulta
+                02 / Resumo Clínico e Motivo da Interconsulta{' '}
+                <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
               </chakra.label>
               <Textarea
                 id="interconsulta-justificativa"
@@ -391,10 +431,11 @@ export function InterConsultaFormModal({
                 py={2.5}
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
-                fontSize="sm"
+                rounded="sm"
+                fontSize="13px"
                 color="fg.primary"
                 resize="none"
+                _focus={{ borderColor: 'brand.600', outline: 'none' }}
               />
             </Stack>
           </Box>
@@ -404,7 +445,7 @@ export function InterConsultaFormModal({
       <Flex
         as="footer"
         justify="flex-end"
-        gap={3}
+        gap={2.5}
         borderTopWidth="1px"
         borderColor="border.subtle"
         pt={4}
@@ -413,27 +454,35 @@ export function InterConsultaFormModal({
           type="button"
           disabled={salvando}
           onClick={onClose}
-          variant="subtle"
-          colorPalette="slate"
+          variant="outline"
+          bg="bg.surface"
+          borderColor="border.subtle"
+          color="fg.secondary"
+          _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
           size="sm"
-          rounded="xl"
+          h="36px"
+          rounded="sm"
           px={4}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
+          fontSize="12px"
+          fontWeight="600"
+          cursor="pointer"
         >
           Cancelar
         </Button>
         <Button
           type="submit"
           disabled={salvando || !especialidades?.length}
-          colorPalette="blue"
+          colorPalette="brand"
+          bg="brand.600"
+          _hover={{ bg: 'brand.700' }}
+          color="white"
           size="sm"
-          rounded="xl"
-          px={4}
-          py={2.5}
-          fontSize="xs"
-          fontWeight="semibold"
+          h="36px"
+          rounded="sm"
+          px={5}
+          fontSize="12px"
+          fontWeight="600"
+          cursor="pointer"
         >
           {salvando ? 'Solicitando…' : 'Solicitar interconsulta'}
         </Button>

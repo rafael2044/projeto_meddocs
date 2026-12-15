@@ -85,115 +85,128 @@ export default function LoginPage() {
       minH="100vh"
       direction="column"
       bg="bg.canvas"
+      color="fg.primary"
       position="relative"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
-      {/* Linha sutil de identidade do tema no topo */}
-      <Box h="3px" w="full" bg="brand.600" flexShrink={0} />
+      {/* Linha sutil de identidade no topo */}
+      <Box h="2.5px" w="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0} />
 
-      {/* Controle discreto de tema claro/escuro */}
-      <Flex justify="flex-end" px={{ base: 4, sm: 8 }} pt={5}>
-        <Box>
-          <ThemeToggle isExpanded={false} />
-        </Box>
-      </Flex>
+      {/* Controle discreto de tema */}
+      <Box position="absolute" top={5} right={{ base: 4, sm: 8 }}>
+        <ThemeToggle isExpanded={false} />
+      </Box>
 
-      {/* Conteúdo centralizado — Single Column minimalista */}
+      {/* Conteúdo centralizado — Minimalista Swiss Precision */}
       <Flex
+        as="main"
         flex="1"
         align="center"
         justify="center"
         px={{ base: 4, sm: 6 }}
-        py={{ base: 8, sm: 12 }}
+        py={{ base: 10, sm: 14 }}
       >
-        <Stack w="full" maxW="400px" gap={7}>
-          {/* Marca limpa acima do card */}
-          <Flex direction="column" align="center" gap={2}>
+        <Stack w="full" maxW="380px" gap={7}>
+          {/* Logo limpa acima da moldura */}
+          <Flex justify="center">
             <Box
-              px={4}
-              py={2.5}
-              rounded="2xl"
+              px={{ base: 0, _dark: 3 }}
+              py={{ base: 0, _dark: 2 }}
+              rounded="sm"
               bg={{ base: 'transparent', _dark: 'whiteAlpha.900' }}
             >
               <Image
                 src={logoCompletaImg}
                 alt={appName}
-                width={220}
-                height={42}
+                width={200}
+                height={38}
                 style={{ objectFit: 'contain', height: 'auto' }}
                 priority
               />
             </Box>
           </Flex>
 
-          {/* Card minimalista */}
+          {/* Moldura única minimalista */}
           <Box
             bg="bg.surface"
-            rounded="2xl"
             borderWidth="1px"
             borderColor="border.subtle"
-            shadow="sm"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+            rounded="md"
             p={{ base: 6, sm: 8 }}
           >
             <Stack gap={6}>
-              {/* Cabeçalho tipográfico */}
-              <Stack gap={1.5}>
+              {/* Cabeçalho editorial limpo */}
+              <Stack gap={1}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                >
+                  {requiresPasswordChange ? 'PRIMEIRO ACESSO' : 'AUTENTICAÇÃO'}
+                </Text>
                 <Heading
                   as="h1"
-                  fontSize="xl"
-                  fontWeight="semibold"
-                  color="fg.primary"
+                  fontSize="2xl"
+                  fontWeight="700"
                   letterSpacing="-0.02em"
+                  lineHeight={1.15}
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                 >
                   {requiresPasswordChange ? 'Defina sua nova senha' : 'Entrar no sistema'}
                 </Heading>
-                <Text fontSize="sm" color="fg.muted" lineHeight="1.5">
+                <Text fontSize="xs" color="fg.muted" lineHeight="1.5">
                   {requiresPasswordChange
                     ? 'Sua senha atual é temporária. Escolha uma nova senha para continuar.'
                     : 'Informe suas credenciais para acessar o painel.'}
                 </Text>
               </Stack>
 
-              {/* Alertas de status */}
+              {/* Alertas Swiss */}
               {sessaoExpirada && (
                 <HStack
                   role="alert"
-                  p={3.5}
+                  p={3}
                   bg={{ base: 'amber.50', _dark: 'amber.950/40' }}
                   borderWidth="1px"
                   borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
-                  rounded="xl"
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+                  rounded="sm"
                   align="flex-start"
                   gap={2.5}
                 >
-                  <Box color={{ base: 'amber.600', _dark: 'amber.400' }} flexShrink={0} mt="2px">
-                    <Icon icon="lucide:clock-alert" width={16} height={16} />
+                  <Box color={{ base: 'amber.600', _dark: 'amber.400' }} flexShrink={0} mt="1px">
+                    <Icon icon="lucide:clock-alert" width={15} height={15} />
                   </Box>
-                  <Box>
-                    <Text fontSize="xs" fontWeight="semibold" color={{ base: 'amber.900', _dark: 'amber.200' }}>
-                      Sessão expirada
-                    </Text>
-                    <Text fontSize="xs" color={{ base: 'amber.800', _dark: 'amber.300' }} mt={0.5}>
-                      Faça login novamente para continuar.
-                    </Text>
-                  </Box>
+                  <Text fontSize="xs" color={{ base: 'amber.900', _dark: 'amber.200' }} lineHeight="1.45">
+                    Sessão expirada. Faça login novamente para continuar.
+                  </Text>
                 </HStack>
               )}
 
               {error && (
                 <HStack
                   role="alert"
-                  p={3.5}
+                  p={3}
                   bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
                   borderWidth="1px"
                   borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
-                  rounded="xl"
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   align="flex-start"
                   gap={2.5}
                 >
-                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} mt="2px">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} mt="1px">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text fontSize="xs" fontWeight="medium" color={{ base: 'rose.800', _dark: 'rose.200' }} lineHeight="1.5">
+                  <Text fontSize="xs" fontWeight="medium" color={{ base: 'rose.800', _dark: 'rose.200' }} lineHeight="1.45">
                     {error}
                   </Text>
                 </HStack>
@@ -202,16 +215,18 @@ export default function LoginPage() {
               {senhaDefinida && (
                 <HStack
                   role="status"
-                  p={3.5}
+                  p={3}
                   bg={{ base: 'emerald.50', _dark: 'emerald.950/40' }}
                   borderWidth="1px"
                   borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
-                  rounded="xl"
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                  rounded="sm"
                   align="center"
                   gap={2.5}
                 >
                   <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} flexShrink={0}>
-                    <Icon icon="lucide:check-circle-2" width={16} height={16} />
+                    <Icon icon="lucide:check-circle-2" width={15} height={15} />
                   </Box>
                   <Text fontSize="xs" fontWeight="medium" color={{ base: 'emerald.800', _dark: 'emerald.200' }}>
                     Senha definida com sucesso. Entre com sua nova senha.
@@ -228,9 +243,12 @@ export default function LoginPage() {
                         <chakra.label
                           htmlFor="login-nova-senha"
                           display="block"
-                          fontSize="xs"
-                          fontWeight="medium"
-                          color="fg.secondary"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.08em"
+                          color="fg.muted"
                           mb={1.5}
                         >
                           Nova senha
@@ -243,13 +261,14 @@ export default function LoginPage() {
                           maxLength={72}
                           type="password"
                           autoComplete="new-password"
-                          h="44px"
-                          px={3.5}
+                          h="38px"
+                          px={3}
                           fontSize="sm"
-                          rounded="xl"
-                          bg="bg.subtle"
+                          rounded="sm"
+                          bg="bg.surface"
                           borderColor="border.subtle"
                           color="fg.primary"
+                          _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                           placeholder="Mínimo de 6 caracteres"
                           value={novaSenha}
                           onChange={(e) => setNovaSenha(e.target.value)}
@@ -260,9 +279,12 @@ export default function LoginPage() {
                         <chakra.label
                           htmlFor="login-confirmar-senha"
                           display="block"
-                          fontSize="xs"
-                          fontWeight="medium"
-                          color="fg.secondary"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.08em"
+                          color="fg.muted"
                           mb={1.5}
                         >
                           Confirmar nova senha
@@ -274,13 +296,14 @@ export default function LoginPage() {
                           maxLength={72}
                           type="password"
                           autoComplete="new-password"
-                          h="44px"
-                          px={3.5}
+                          h="38px"
+                          px={3}
                           fontSize="sm"
-                          rounded="xl"
-                          bg="bg.subtle"
+                          rounded="sm"
+                          bg="bg.surface"
                           borderColor="border.subtle"
                           color="fg.primary"
+                          _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                           placeholder="Repita a nova senha"
                           value={confirmacao}
                           onChange={(e) => setConfirmacao(e.target.value)}
@@ -293,9 +316,12 @@ export default function LoginPage() {
                         <chakra.label
                           htmlFor="login-identificador"
                           display="block"
-                          fontSize="xs"
-                          fontWeight="medium"
-                          color="fg.secondary"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.08em"
+                          color="fg.muted"
                           mb={1.5}
                         >
                           CPF ou e-mail
@@ -303,14 +329,14 @@ export default function LoginPage() {
                         <Box position="relative">
                           <Flex
                             position="absolute"
-                            left={3.5}
+                            left={3}
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
                             color="fg.muted"
                             zIndex={1}
                           >
-                            <Icon icon="lucide:user" width={16} height={16} />
+                            <Icon icon="lucide:user" width={15} height={15} />
                           </Flex>
                           <Input
                             id="login-identificador"
@@ -318,14 +344,15 @@ export default function LoginPage() {
                             value={identificador}
                             onChange={(e) => setIdentificador(e.target.value)}
                             required
-                            h="44px"
-                            pl={10}
-                            pr={3.5}
+                            h="38px"
+                            pl={9}
+                            pr={3}
                             fontSize="sm"
-                            rounded="xl"
-                            bg="bg.subtle"
+                            rounded="sm"
+                            bg="bg.surface"
                             borderColor="border.subtle"
                             color="fg.primary"
+                            _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                             textTransform="lowercase"
                             placeholder="nome@clinica.com ou CPF"
                             autoComplete="username"
@@ -338,9 +365,12 @@ export default function LoginPage() {
                         <chakra.label
                           htmlFor="login-senha"
                           display="block"
-                          fontSize="xs"
-                          fontWeight="medium"
-                          color="fg.secondary"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.08em"
+                          color="fg.muted"
                           mb={1.5}
                         >
                           Senha
@@ -348,14 +378,14 @@ export default function LoginPage() {
                         <Box position="relative">
                           <Flex
                             position="absolute"
-                            left={3.5}
+                            left={3}
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
                             color="fg.muted"
                             zIndex={1}
                           >
-                            <Icon icon="lucide:lock" width={16} height={16} />
+                            <Icon icon="lucide:lock" width={15} height={15} />
                           </Flex>
                           <Input
                             id="login-senha"
@@ -363,21 +393,25 @@ export default function LoginPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
-                            h="44px"
-                            pl={10}
-                            pr={11}
+                            h="38px"
+                            pl={9}
+                            pr={10}
                             fontSize="sm"
-                            rounded="xl"
-                            bg="bg.subtle"
+                            rounded="sm"
+                            bg="bg.surface"
                             borderColor="border.subtle"
                             color="fg.primary"
+                            _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                             placeholder="Digite sua senha"
                             autoComplete="current-password"
                           />
                           <IconButton
                             type="button"
                             variant="ghost"
-                            size="sm"
+                            size="xs"
+                            h="28px"
+                            w="28px"
+                            minW="28px"
                             position="absolute"
                             right={1.5}
                             top="50%"
@@ -386,78 +420,82 @@ export default function LoginPage() {
                             aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
                             color="fg.muted"
                             cursor="pointer"
-                            rounded="lg"
-                            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+                            rounded="sm"
+                            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
                           >
-                            <Icon icon={showPassword ? 'lucide:eye-off' : 'lucide:eye'} width={16} height={16} />
+                            <Icon icon={showPassword ? 'lucide:eye-off' : 'lucide:eye'} width={15} height={15} />
                           </IconButton>
                         </Box>
                       </Box>
                     </>
                   )}
 
-                  <Button
-                    type="submit"
-                    disabled={isLoading || isRestoring}
-                    w="full"
-                    h="44px"
-                    mt={2}
-                    rounded="xl"
-                    colorPalette="brand"
-                    bg="brand.600"
-                    color="white"
-                    fontWeight="semibold"
-                    fontSize="sm"
-                    cursor="pointer"
-                    transition="background-color 0.15s ease, transform 0.1s ease"
-                    _hover={{ bg: 'brand.700' }}
-                    _active={{ transform: 'scale(0.99)' }}
-                    _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
-                  >
-                    {isLoading ? (
-                      <HStack gap={2}>
-                        <Spinner size="xs" color="white" />
-                        <Text>{requiresPasswordChange ? 'Salvando senha...' : 'Entrando...'}</Text>
-                      </HStack>
-                    ) : (
-                      <HStack gap={2}>
-                        <Text>{requiresPasswordChange ? 'Salvar nova senha' : 'Entrar'}</Text>
-                        <Icon icon="lucide:arrow-right" width={16} height={16} />
-                      </HStack>
-                    )}
-                  </Button>
-
-                  {requiresPasswordChange && (
+                  <Stack gap={2} pt={1}>
                     <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={isLoading}
-                      onClick={() => void signOut().catch(() => undefined)}
+                      type="submit"
+                      disabled={isLoading || isRestoring}
                       w="full"
-                      fontWeight="medium"
-                      color="fg.muted"
+                      h="38px"
+                      rounded="sm"
+                      bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                      color="white"
+                      fontWeight="semibold"
+                      fontSize="sm"
                       cursor="pointer"
-                      rounded="xl"
-                      _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+                      transition="background-color 0.15s ease"
+                      _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                      _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                     >
-                      Usar outra conta
+                      {isLoading ? (
+                        <HStack gap={2}>
+                          <Spinner size="xs" color="white" />
+                          <Text>{requiresPasswordChange ? 'Salvando senha...' : 'Entrando...'}</Text>
+                        </HStack>
+                      ) : (
+                        <HStack gap={2}>
+                          <Text>{requiresPasswordChange ? 'Salvar nova senha' : 'Entrar'}</Text>
+                          <Icon icon="lucide:arrow-right" width={15} height={15} />
+                        </HStack>
+                      )}
                     </Button>
-                  )}
+
+                    {requiresPasswordChange && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        h="36px"
+                        disabled={isLoading}
+                        onClick={() => void signOut().catch(() => undefined)}
+                        w="full"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        color="fg.secondary"
+                        borderColor="border.subtle"
+                        cursor="pointer"
+                        rounded="sm"
+                        _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+                      >
+                        Usar outra conta
+                      </Button>
+                    )}
+                  </Stack>
                 </Stack>
               </chakra.form>
             </Stack>
           </Box>
 
-          {/* Rodapé discreto */}
-          <HStack justify="center" gap={2} fontSize="xs" color="fg.muted">
-            <Box w={1.5} h={1.5} bg="emerald.500" rounded="full" />
-            <Text fontWeight="medium">{appName}</Text>
-            <Text aria-hidden="true">•</Text>
-            <Text>Sistema Hospitalar</Text>
-            <Text aria-hidden="true">•</Text>
-            <Text>© {new Date().getFullYear()}</Text>
-          </HStack>
+          {/* Rodapé mínimo */}
+          <Text
+            textAlign="center"
+            fontSize="10px"
+            fontFamily="mono"
+            fontVariantNumeric="tabular-nums"
+            letterSpacing="0.1em"
+            textTransform="uppercase"
+            color="fg.muted"
+          >
+            © {new Date().getFullYear()} • {appName}
+          </Text>
         </Stack>
       </Flex>
     </Flex>

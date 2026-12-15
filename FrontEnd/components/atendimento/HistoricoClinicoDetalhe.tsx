@@ -15,13 +15,22 @@ function CampoClinico({ titulo, children }: { titulo: string; children: ReactNod
   if (!children) return null;
   return (
     <Box as="section">
-      <Heading as="h4" mb={1} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+      <Heading
+        as="h4"
+        mb={1}
+        fontFamily="mono"
+        fontSize="10px"
+        fontWeight="700"
+        letterSpacing="0.08em"
+        textTransform="uppercase"
+        color="fg.muted"
+      >
         {titulo}
       </Heading>
       <Box
         whiteSpace="pre-wrap"
         wordBreak="break-word"
-        fontSize="xs"
+        fontSize="12px"
         lineHeight="relaxed"
         color="fg.primary"
       >
@@ -67,19 +76,27 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
         role="alert"
         align="start"
         gap={2}
-        fontSize="xs"
-        color={{ base: 'red.600', _dark: 'red.400' }}
+        p={3}
+        rounded="sm"
+        fontSize="12px"
+        bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+        borderWidth="1px"
+        borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+        borderLeftWidth="3px"
+        borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+        color={{ base: 'rose.700', _dark: 'rose.300' }}
       >
-        <Text>{erro}</Text>
+        <Text fontWeight="600">{erro}</Text>
         <Button
           type="button"
           variant="plain"
           size="xs"
           p={0}
           h="auto"
-          fontWeight="semibold"
+          fontWeight="600"
           textDecoration="underline"
           color="inherit"
+          cursor="pointer"
           onClick={() => setTentativa((atual) => atual + 1)}
         >
           Tentar novamente
@@ -90,7 +107,15 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
 
   if (!atendimento) {
     return (
-      <Text role="status" fontSize="xs" color="fg.muted">
+      <Text
+        role="status"
+        fontFamily="mono"
+        fontSize="11px"
+        fontWeight="600"
+        letterSpacing="0.08em"
+        textTransform="uppercase"
+        color="fg.muted"
+      >
         Carregando detalhes da ficha...
       </Text>
     );
@@ -123,27 +148,54 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
   const laudo = atendimento.laudo_aih;
 
   return (
-    <VStack align="stretch" gap={4}>
+    <VStack
+      align="stretch"
+      gap={3.5}
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+    >
       {sinais.length > 0 && (
         <Box as="section">
-          <Heading as="h4" mb={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
+          <Heading
+            as="h4"
+            mb={2}
+            fontFamily="mono"
+            fontSize="10px"
+            fontWeight="700"
+            letterSpacing="0.08em"
+            textTransform="uppercase"
+            color="fg.muted"
+          >
             Sinais vitais e dor
           </Heading>
           <SimpleGrid as="dl" columns={{ base: 2, sm: 3 }} gap={2}>
             {sinais.map(({ titulo, valor, unidade }) => (
               <Box
                 key={titulo}
-                rounded="xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
                 bg="bg.surface"
                 p={2.5}
-                textAlign="center"
+                textAlign="left"
               >
-                <chakra.dt fontSize="10px" color="fg.muted">
+                <chakra.dt
+                  fontFamily="mono"
+                  fontSize="9px"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                >
                   {titulo}
                 </chakra.dt>
-                <chakra.dd fontSize="xs" fontWeight="bold" color="fg.primary">
+                <chakra.dd
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontSize="12px"
+                  fontWeight="700"
+                  color="fg.primary"
+                  mt={0.5}
+                >
                   {valor}
                   {unidade && ` ${unidade}`}
                 </chakra.dd>
@@ -231,9 +283,17 @@ export function HistoricoClinicoDetalhe({ atendimentoId }: { atendimentoId: numb
         </CampoClinico>
       )}
       {laudo && (
-        <Box as="section" borderTopWidth="1px" borderColor="border.subtle" pt={3}>
-          <VStack align="stretch" gap={2}>
-            <Heading as="h4" fontSize="xs" fontWeight="bold" color="fg.primary">
+        <Box as="section" borderTopWidth="1px" borderColor="border.subtle" pt={3.5}>
+          <VStack align="stretch" gap={2.5}>
+            <Heading
+              as="h4"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.12em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+            >
               Laudo de internação (AIH)
             </Heading>
             <CampoClinico titulo="Sinais e sintomas">{laudo.sinais_sintomas}</CampoClinico>

@@ -160,11 +160,14 @@ export default function InternacoesPage() {
         <Badge
           colorPalette="emerald"
           variant="subtle"
-          rounded="full"
+          rounded="sm"
           px={2}
           py={0.5}
-          fontSize="11px"
-          fontWeight="semibold"
+          fontFamily="mono"
+          fontSize="10px"
+          fontWeight="700"
+          letterSpacing="0.04em"
+          textTransform="uppercase"
           display="inline-flex"
           alignItems="center"
           gap={1}
@@ -177,13 +180,16 @@ export default function InternacoesPage() {
     if (int.status_prescricao === StatusPrescricao.VENCIDA) {
       return (
         <Badge
-          colorPalette="red"
+          colorPalette="rose"
           variant="subtle"
-          rounded="full"
+          rounded="sm"
           px={2}
           py={0.5}
-          fontSize="11px"
-          fontWeight="semibold"
+          fontFamily="mono"
+          fontSize="10px"
+          fontWeight="700"
+          letterSpacing="0.04em"
+          textTransform="uppercase"
           display="inline-flex"
           alignItems="center"
           gap={1}
@@ -197,11 +203,14 @@ export default function InternacoesPage() {
       <Badge
         colorPalette="amber"
         variant="subtle"
-        rounded="full"
+        rounded="sm"
         px={2}
         py={0.5}
-        fontSize="11px"
-        fontWeight="semibold"
+        fontFamily="mono"
+        fontSize="10px"
+        fontWeight="700"
+        letterSpacing="0.04em"
+        textTransform="uppercase"
         display="inline-flex"
         alignItems="center"
         gap={1}
@@ -256,18 +265,18 @@ export default function InternacoesPage() {
   const getCorUrgenciaLeito = (int: Internacao) => {
     if (int.status !== StatusInternacao.ATIVA) {
       return {
-        bg: { base: 'slate.100', _dark: 'slate.800' },
-        color: { base: 'slate.600', _dark: 'slate.300' },
-        border: { base: 'slate.200', _dark: 'slate.700' },
-        strip: 'slate.400',
+        bg: 'bg.subtle',
+        color: 'fg.muted',
+        border: 'border.subtle',
+        strip: 'border.strong',
       };
     }
     if (int.status_prescricao === StatusPrescricao.VENCIDA) {
       return {
-        bg: { base: 'red.50', _dark: 'red.950/60' },
-        color: { base: 'red.700', _dark: 'red.300' },
-        border: { base: 'red.200', _dark: 'red.800' },
-        strip: 'red.500',
+        bg: { base: 'rose.50', _dark: 'rose.950/60' },
+        color: { base: 'rose.700', _dark: 'rose.300' },
+        border: { base: 'rose.200', _dark: 'rose.800' },
+        strip: 'rose.500',
       };
     }
     if (int.status_prescricao === StatusPrescricao.NAO_EXISTE) {
@@ -275,7 +284,7 @@ export default function InternacoesPage() {
         bg: { base: 'amber.50', _dark: 'amber.950/60' },
         color: { base: 'amber.700', _dark: 'amber.300' },
         border: { base: 'amber.200', _dark: 'amber.800' },
-        strip: 'amber.400',
+        strip: 'amber.500',
       };
     }
     return {
@@ -290,20 +299,23 @@ export default function InternacoesPage() {
 
   const renderBadgeStatus = (status: StatusInternacao) => {
     const palette: Record<string, string> = {
-      [StatusInternacao.ATIVA]: 'blue',
+      [StatusInternacao.ATIVA]: 'brand',
       [StatusInternacao.ALTA]: 'emerald',
-      [StatusInternacao.OBITO]: 'slate',
+      [StatusInternacao.OBITO]: 'gray',
     };
 
     return (
       <Badge
-        colorPalette={palette[status] || 'slate'}
+        colorPalette={palette[status] || 'gray'}
         variant="subtle"
-        rounded="full"
-        px={2.5}
+        rounded="sm"
+        px={2}
         py={0.5}
-        fontSize="xs"
-        fontWeight="semibold"
+        fontFamily="mono"
+        fontSize="10px"
+        fontWeight="700"
+        letterSpacing="0.06em"
+        textTransform="uppercase"
       >
         {status}
       </Badge>
@@ -312,17 +324,26 @@ export default function InternacoesPage() {
 
   return (
     <ProtectedRoute permission='internacao:pagina'>
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={3.5} color="fg.primary">
+      <Flex
+        direction="column"
+        h="calc(100vh - 5.5rem)"
+        minH={0}
+        gap={3.5}
+        color="fg.primary"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
+      >
 
-        {/* BARRA DE COMANDO CLÍNICO (COMPACTA + KPIS INTERATIVOS) */}
+        {/* BARRA DE COMANDO CLÍNICO EDITORIAL */}
         <Box
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
           px={{ base: 4, sm: 5 }}
           py={3.5}
-          shadow="xs"
+          shadow="2xs"
           flexShrink={0}
         >
           <Flex
@@ -332,30 +353,34 @@ export default function InternacoesPage() {
             gap={3}
           >
             {/* Identidade + KPIs Clicáveis */}
-            <Flex flexWrap="wrap" align="center" gap={3}>
-              <Flex align="center" gap={3}>
-                <Flex
-                  w={10}
-                  h={10}
-                  rounded="xl"
-                  bg={{ base: 'blue.600', _dark: 'blue.500' }}
-                  color="white"
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                  shadow="xs"
+            <Flex flexWrap="wrap" align="center" gap={4}>
+              <Box>
+                <Text
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  mb={0.5}
                 >
-                  <Icon icon="medical-icon:i-inpatient" width={20} height={20} />
-                </Flex>
-                <Box>
-                  <Heading as="h1" fontSize="lg" fontWeight="bold" letterSpacing="tight" color="fg.primary" lineHeight={1.2}>
-                    Central de Assistência — Internos
-                  </Heading>
-                  <Text fontSize="xs" color="fg.muted">
-                    Estação clínica em tempo real · {totalRegistros} {totalRegistros === 1 ? 'paciente' : 'pacientes'}
-                  </Text>
-                </Box>
-              </Flex>
+                  INTERNAÇÃO HOSPITALAR • ESTAÇÃO CLÍNICA
+                </Text>
+                <Heading
+                  as="h1"
+                  fontSize={{ base: 'lg', sm: 'xl' }}
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  lineHeight={1.15}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Central de Assistência — Internos
+                </Heading>
+                <Text fontSize="12px" color="fg.muted" mt={0.5} fontVariantNumeric="tabular-nums">
+                  Estação clínica em tempo real · {totalRegistros} {totalRegistros === 1 ? 'paciente' : 'pacientes'}
+                </Text>
+              </Box>
 
               {/* Chips KPI Interativos */}
               {!loading && (
@@ -366,14 +391,14 @@ export default function InternacoesPage() {
                       label: 'Todos',
                       valor: internacoes.length,
                       icone: 'lucide:users',
-                      palette: 'blue' as const,
+                      palette: 'brand' as const,
                     },
                     {
                       chave: 'VENCIDA' as const,
                       label: 'Presc. Vencida',
                       valor: resumoLista.vencidas,
                       icone: 'lucide:alert-circle',
-                      palette: 'red' as const,
+                      palette: 'rose' as const,
                     },
                     {
                       chave: 'SEM_PRESCRICAO' as const,
@@ -387,7 +412,7 @@ export default function InternacoesPage() {
                       label: 'Alérgicos',
                       valor: resumoLista.alergicos,
                       icone: 'lucide:shield-alert',
-                      palette: 'red' as const,
+                      palette: 'rose' as const,
                     },
                   ].map((chip) => {
                     const ativo = filtroClinicoRapido === chip.chave;
@@ -404,10 +429,12 @@ export default function InternacoesPage() {
                         gap={1.5}
                         px={2.5}
                         py={1.5}
-                        rounded="full"
+                        rounded="sm"
                         borderWidth="1px"
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        fontFamily="mono"
+                        fontSize="11px"
+                        fontWeight="700"
+                        letterSpacing="0.04em"
                         cursor="pointer"
                         transition="background-color 0.15s, border-color 0.15s"
                         bg={
@@ -421,17 +448,19 @@ export default function InternacoesPage() {
                             : 'border.subtle'
                         }
                         color={ativo ? 'white' : 'fg.secondary'}
-                        _hover={ativo ? undefined : { bg: 'bg.muted' }}
-                        _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                        _hover={ativo ? undefined : { bg: 'bg.surface', borderColor: 'border.strong', color: 'fg.primary' }}
+                        _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '2px' }}
                       >
-                        <Icon icon={chip.icone} width={13} height={13} />
+                        <Icon icon={chip.icone} width={12} height={12} />
                         <Text as="span">{chip.label}</Text>
                         <Badge
-                          rounded="full"
+                          rounded="sm"
                           px={1.5}
                           py={0}
-                          fontSize="2xs"
-                          fontWeight="bold"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="10px"
+                          fontWeight="700"
                           bg={ativo ? 'whiteAlpha.300' : 'bg.surface'}
                           color={ativo ? 'white' : 'fg.primary'}
                         >
@@ -454,15 +483,18 @@ export default function InternacoesPage() {
                     variant="subtle"
                     colorPalette="amber"
                     size="sm"
-                    rounded="xl"
+                    rounded="sm"
                     px={3}
                     h="36px"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="11px"
+                    fontWeight="700"
                     borderWidth="1px"
-                    borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
+                    borderColor={{ base: 'amber.300', _dark: 'amber.700' }}
+                    cursor="pointer"
                   >
-                    <Icon icon="lucide:bell-ring" width={15} height={15} />
+                    <Icon icon="lucide:bell-ring" width={14} height={14} />
                     {totalInterConsultasPendentes} parecer{totalInterConsultasPendentes > 1 ? 'es' : ''}
                   </Button>
                 </Can>
@@ -471,26 +503,28 @@ export default function InternacoesPage() {
               <Button
                 type="button"
                 variant={showAdvancedFilters || temFiltrosAvancados ? 'subtle' : 'outline'}
-                colorPalette={showAdvancedFilters || temFiltrosAvancados ? 'blue' : 'slate'}
+                colorPalette={showAdvancedFilters || temFiltrosAvancados ? 'brand' : 'gray'}
                 size="sm"
                 h="36px"
                 px={3}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
+                rounded="sm"
+                fontSize="12px"
+                fontWeight="600"
+                borderColor={showAdvancedFilters || temFiltrosAvancados ? { base: 'brand.300', _dark: 'brand.700' } : 'border.subtle'}
+                cursor="pointer"
                 gap={1.5}
                 onClick={() => setShowAdvancedFilters((v) => !v)}
               >
                 <Icon icon="lucide:sliders-horizontal" width={14} height={14} />
                 Filtros
                 {temFiltrosAvancados && (
-                  <Box w={2} h={2} rounded="full" bg="blue.500" />
+                  <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
                 )}
               </Button>
             </HStack>
           </Flex>
 
-          {/* GAVETA DE FILTROS AVANÇADOS (OCULTA POR PADRÃO PARA MAXIMIZAR ÁREA CLÍNICA) */}
+          {/* GAVETA DE FILTROS AVANÇADOS */}
           {showAdvancedFilters && (
             <chakra.form
               onSubmit={(e) => {
@@ -507,12 +541,22 @@ export default function InternacoesPage() {
               alignItems="end"
             >
               <GridItem colSpan={{ base: 1, lg: 4 }}>
-                <chakra.label htmlFor="filtro-cpf-internacao" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                <chakra.label
+                  htmlFor="filtro-cpf-internacao"
+                  display="block"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={1.5}
+                >
                   CPF do Paciente
                 </chakra.label>
                 <Box position="relative">
-                  <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
-                    <Icon icon="lucide:search" width={15} height={15} />
+                  <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
+                    <Icon icon="lucide:search" width={14} height={14} />
                   </Box>
                   <Input
                     id="filtro-cpf-internacao"
@@ -521,24 +565,37 @@ export default function InternacoesPage() {
                     value={filtroCpf}
                     onChange={(e) => setFiltroCpf(maskCPF(e.target.value))}
                     w="full"
-                    pl={10}
-                    pr={3.5}
-                    fontSize="sm"
-                    rounded="xl"
+                    h="38px"
+                    pl={9}
+                    pr={3}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontSize="13px"
+                    rounded="sm"
                     borderColor="border.subtle"
-                    bg="bg.subtle"
-                    _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                    bg="bg.surface"
+                    _focus={{ borderColor: 'brand.600', outline: 'none' }}
                   />
                 </Box>
               </GridItem>
 
               <GridItem colSpan={{ base: 1, lg: 3 }}>
-                <chakra.label htmlFor="filtro-enfermaria-internacao" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                <chakra.label
+                  htmlFor="filtro-enfermaria-internacao"
+                  display="block"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={1.5}
+                >
                   Enfermaria
                 </chakra.label>
                 <Box position="relative">
-                  <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
-                    <Icon icon="lucide:building-2" width={15} height={15} />
+                  <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
+                    <Icon icon="lucide:building-2" width={14} height={14} />
                   </Box>
                   {(() => {
                     const _col1 = createListCollection({ items: [{ value: '', label: "Todas Enfermarias" }, ...enfermarias.map((enf) => ({ value: String(enf.id), label: String(enf.nome) }))] });
@@ -546,7 +603,7 @@ export default function InternacoesPage() {
                       <Select.Root ids={{ trigger: 'filtro-enfermaria-internacao' }} collection={_col1} value={[String((filtroEnfermariaId) ?? '')]} onValueChange={(details) => setFiltroEnfermariaId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger w="full" pl={10} pr={8} fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle">
+                          <Select.Trigger w="full" h="38px" pl={9} pr={8} fontSize="13px" rounded="sm" borderColor="border.subtle" bg="bg.surface">
                             <Select.ValueText placeholder="Todas Enfermarias" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -555,9 +612,9 @@ export default function InternacoesPage() {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                               {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
                                   <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                 </Select.Item>
@@ -572,12 +629,22 @@ export default function InternacoesPage() {
               </GridItem>
 
               <GridItem colSpan={{ base: 1, lg: 3 }}>
-                <chakra.label htmlFor="filtro-status-internacao" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                <chakra.label
+                  htmlFor="filtro-status-internacao"
+                  display="block"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={1.5}
+                >
                   Status da Internação
                 </chakra.label>
                 <Box position="relative">
-                  <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
-                    <Icon icon="lucide:activity" width={15} height={15} />
+                  <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
+                    <Icon icon="lucide:activity" width={14} height={14} />
                   </Box>
                   {(() => {
                     const _col2 = createListCollection({ items: [{ value: '', label: "Todos Status" }, { value: String(StatusInternacao.ATIVA), label: "Ativa" }, { value: String(StatusInternacao.ALTA), label: "Alta" }, { value: String(StatusInternacao.OBITO), label: "Óbito" }] });
@@ -585,7 +652,7 @@ export default function InternacoesPage() {
                       <Select.Root ids={{ trigger: 'filtro-status-internacao' }} collection={_col2} value={[String((filtroStatus) ?? '')]} onValueChange={(details) => setFiltroStatus((details.value[0] ?? '') as StatusInternacao | '')} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger w="full" pl={10} pr={8} fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle">
+                          <Select.Trigger w="full" h="38px" pl={9} pr={8} fontSize="13px" rounded="sm" borderColor="border.subtle" bg="bg.surface">
                             <Select.ValueText placeholder="Todos Status" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -594,9 +661,9 @@ export default function InternacoesPage() {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                               {_col2.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="13px" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
                                   <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                 </Select.Item>
@@ -616,13 +683,17 @@ export default function InternacoesPage() {
                     type="submit"
                     flex={1}
                     size="sm"
-                    h="40px"
-                    colorPalette="blue"
-                    rounded="xl"
-                    fontSize="xs"
-                    fontWeight="semibold"
+                    h="38px"
+                    colorPalette="brand"
+                    bg="brand.600"
+                    _hover={{ bg: 'brand.700' }}
+                    color="white"
+                    rounded="sm"
+                    fontSize="12px"
+                    fontWeight="600"
+                    cursor="pointer"
                   >
-                    <Icon icon="lucide:check" width={15} height={15} />
+                    <Icon icon="lucide:check" width={14} height={14} />
                     Aplicar
                   </Button>
                   <IconButton
@@ -632,16 +703,20 @@ export default function InternacoesPage() {
                       setBuscaRapida('');
                       setFiltroClinicoRapido('TODOS');
                     }}
-                    variant="subtle"
-                    colorPalette="slate"
+                    variant="outline"
+                    bg="bg.surface"
+                    borderColor="border.subtle"
+                    color="fg.secondary"
+                    _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                     size="sm"
-                    h="40px"
-                    w="40px"
-                    rounded="xl"
+                    h="38px"
+                    w="38px"
+                    rounded="sm"
+                    cursor="pointer"
                     title="Limpar Filtros"
                     aria-label="Limpar Filtros"
                   >
-                    <Icon icon="lucide:rotate-ccw" width={15} height={15} />
+                    <Icon icon="lucide:rotate-ccw" width={14} height={14} />
                   </IconButton>
                 </Flex>
               </GridItem>
@@ -660,8 +735,8 @@ export default function InternacoesPage() {
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="2xl"
-            shadow="xs"
+            rounded="md"
+            shadow="2xs"
             direction="column"
             overflow="hidden"
             display={{ base: internacaoSelecionada ? 'none' : 'flex', lg: 'flex' }}
@@ -670,7 +745,7 @@ export default function InternacoesPage() {
             <Box px={3.5} py={3} bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
               <Box position="relative">
                 <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
-                  <Icon icon="lucide:search" width={15} height={15} />
+                  <Icon icon="lucide:search" width={14} height={14} />
                 </Box>
                 <Input
                   type="text"
@@ -681,11 +756,11 @@ export default function InternacoesPage() {
                   h="36px"
                   pl={9}
                   pr={buscaRapida ? 8 : 3}
-                  rounded="xl"
+                  rounded="sm"
                   bg="bg.surface"
                   borderColor="border.subtle"
-                  fontSize="xs"
-                  _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                  fontSize="12px"
+                  _focus={{ borderColor: 'brand.600', outline: 'none' }}
                 />
                 {buscaRapida && (
                   <chakra.button
@@ -707,7 +782,7 @@ export default function InternacoesPage() {
             </Box>
 
             {/* Cards de Leito / Paciente */}
-            <Box flex={1} overflowY="auto" p={2.5}>
+            <Box flex={1} minH={0} overflowY="auto" p={2.5} bg="bg.canvas">
               {loading ? (
                 <Stack gap={2.5}>
                   <CardSkeleton /><CardSkeleton /><CardSkeleton />
@@ -733,31 +808,36 @@ export default function InternacoesPage() {
                         aria-pressed={isSelected}
                         w="full"
                         p={3}
-                        rounded="xl"
+                        rounded="sm"
                         textAlign="left"
                         cursor="pointer"
                         display="flex"
                         alignItems="flex-start"
                         gap={3}
                         borderWidth="1px"
+                        borderLeftWidth={isSelected ? '3px' : '1px'}
                         borderColor={
                           isSelected
-                            ? { base: 'blue.500', _dark: 'blue.400' }
+                            ? { base: 'brand.300', _dark: 'brand.700' }
+                            : 'border.subtle'
+                        }
+                        borderLeftColor={
+                          isSelected
+                            ? { base: 'brand.600', _dark: 'brand.400' }
                             : 'border.subtle'
                         }
                         bg={
                           isSelected
-                            ? { base: 'blue.50/80', _dark: 'blue.950/40' }
+                            ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                             : 'bg.surface'
                         }
-                        shadow={isSelected ? 'sm' : 'none'}
-                        transition="background-color 0.15s, border-color 0.15s, box-shadow 0.15s"
+                        transition="background-color 0.15s, border-color 0.15s"
                         _hover={
                           isSelected
                             ? undefined
-                            : { bg: 'bg.subtle', borderColor: { base: 'blue.200', _dark: 'blue.800' } }
+                            : { bg: 'bg.subtle', borderColor: 'border.strong' }
                         }
-                        _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                        _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '1px' }}
                       >
                         {/* Bloco Visual do Leito (Leito-First) */}
                         <Flex
@@ -768,18 +848,19 @@ export default function InternacoesPage() {
                           minH={14}
                           px={1.5}
                           py={1}
-                          rounded="xl"
+                          rounded="sm"
                           flexShrink={0}
                           bg={corLeito.bg}
                           color={corLeito.color}
                           borderWidth="1px"
                           borderColor={corLeito.border}
+                          fontFamily="mono"
                           fontVariantNumeric="tabular-nums"
                         >
-                          <Text fontSize="9px" fontWeight="bold" letterSpacing="wider" textTransform="uppercase" opacity={0.8}>
+                          <Text fontSize="9px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" opacity={0.85}>
                             Leito
                           </Text>
-                          <Text fontSize="sm" fontWeight="extrabold" lineHeight={1.1} truncate maxW="full">
+                          <Text fontSize="13px" fontWeight="700" lineHeight={1.1} truncate maxW="full">
                             {int.leito?.numero || 'N/I'}
                           </Text>
                         </Flex>
@@ -787,19 +868,22 @@ export default function InternacoesPage() {
                         {/* Dados Clínicos do Card */}
                         <Box flex={1} minW={0}>
                           <Flex align="center" justify="space-between" gap={1.5}>
-                            <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                            <Heading as="h3" fontSize="13px" fontWeight="700" color="fg.primary" truncate>
                               {int.paciente?.nome}
                             </Heading>
                             {typeof int.quant_dias === 'number' && (
                               <Badge
-                                rounded="md"
+                                rounded="sm"
                                 px={1.5}
                                 py={0}
-                                fontSize="2xs"
-                                fontWeight="semibold"
+                                fontFamily="mono"
+                                fontSize="10px"
+                                fontWeight="700"
                                 fontVariantNumeric="tabular-nums"
                                 bg="bg.subtle"
-                                color="fg.muted"
+                                borderWidth="1px"
+                                borderColor="border.subtle"
+                                color="fg.secondary"
                                 flexShrink={0}
                               >
                                 {int.quant_dias}d
@@ -807,7 +891,7 @@ export default function InternacoesPage() {
                             )}
                           </Flex>
 
-                          <Text fontSize="11px" color="fg.muted" truncate mt={0.5}>
+                          <Text fontSize="11px" color="fg.muted" truncate mt={0.5} fontVariantNumeric="tabular-nums">
                             {int.setor?.nome || 'Sem setor'} · Pront. {int.paciente?.numero_prontuario || 'N/A'}
                           </Text>
 
@@ -815,13 +899,16 @@ export default function InternacoesPage() {
                             {renderBadgePrescricao(int)}
                             {int.paciente?.possui_alergias && (
                               <Badge
-                                colorPalette="red"
+                                colorPalette="rose"
                                 variant="solid"
-                                rounded="full"
+                                rounded="sm"
                                 px={2}
                                 py={0.5}
+                                fontFamily="mono"
                                 fontSize="10px"
-                                fontWeight="semibold"
+                                fontWeight="700"
+                                letterSpacing="0.04em"
+                                textTransform="uppercase"
                                 display="inline-flex"
                                 alignItems="center"
                                 gap={1}
@@ -834,11 +921,12 @@ export default function InternacoesPage() {
                               <Badge
                                 colorPalette="amber"
                                 variant="outline"
-                                rounded="full"
+                                rounded="sm"
                                 px={1.5}
                                 py={0.5}
+                                fontFamily="mono"
                                 fontSize="10px"
-                                fontWeight="semibold"
+                                fontWeight="700"
                               >
                                 AIH
                               </Badge>
@@ -847,11 +935,13 @@ export default function InternacoesPage() {
                               <Badge
                                 colorPalette="emerald"
                                 variant="outline"
-                                rounded="full"
+                                rounded="sm"
                                 px={1.5}
                                 py={0.5}
+                                fontFamily="mono"
                                 fontSize="10px"
-                                fontWeight="semibold"
+                                fontWeight="700"
+                                textTransform="uppercase"
                               >
                                 Alta Médica
                               </Badge>
@@ -893,8 +983,10 @@ export default function InternacoesPage() {
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="2xl"
-            shadow="xs"
+            borderTopWidth={internacaoSelecionada ? '2.5px' : '1px'}
+            borderTopColor={internacaoSelecionada ? { base: 'brand.600', _dark: 'brand.400' } : 'border.subtle'}
+            rounded="md"
+            shadow="2xs"
             direction="column"
             overflow="hidden"
             display={{ base: internacaoSelecionada ? 'flex' : 'none', lg: 'flex' }}
@@ -907,48 +999,69 @@ export default function InternacoesPage() {
                   py={4}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  bg="bg.subtle"
+                  bg="bg.surface"
                   flexShrink={0}
                 >
                   <Flex align="flex-start" justify="space-between" gap={3}>
                     <Flex align="center" gap={3.5} minW={0}>
                       <Flex
-                        w={12}
-                        h={12}
-                        rounded="2xl"
-                        bg={{ base: 'blue.600', _dark: 'blue.500' }}
-                        color="white"
+                        w={11}
+                        h={11}
+                        rounded="sm"
+                        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                        color={{ base: 'brand.700', _dark: 'brand.300' }}
                         align="center"
                         justify="center"
-                        fontWeight="bold"
-                        fontSize="sm"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontSize="13px"
                         flexShrink={0}
-                        shadow="xs"
                       >
                         {obterIniciais(internacaoSelecionada.paciente?.nome)}
                       </Flex>
                       <Box minW={0}>
                         <Flex flexWrap="wrap" align="center" gap={2}>
-                          <Heading as="h2" fontSize="lg" fontWeight="bold" letterSpacing="tight" color="fg.primary" truncate>
+                          <Heading
+                            as="h2"
+                            fontSize="19px"
+                            fontWeight="700"
+                            letterSpacing="-0.02em"
+                            color="fg.primary"
+                            truncate
+                            style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                          >
                             {internacaoSelecionada.paciente?.nome}
                           </Heading>
                           {renderBadgeStatus(internacaoSelecionada.status)}
                           {internacaoSelecionada.data_alta_medica && internacaoSelecionada.status === StatusInternacao.ATIVA && (
-                            <Badge colorPalette="emerald" variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="xs" fontWeight="semibold">
+                            <Badge
+                              colorPalette="emerald"
+                              variant="subtle"
+                              rounded="sm"
+                              px={2}
+                              py={0.5}
+                              fontFamily="mono"
+                              fontSize="10px"
+                              fontWeight="700"
+                              letterSpacing="0.04em"
+                              textTransform="uppercase"
+                            >
                               Alta Médica Registrada
                             </Badge>
                           )}
                         </Flex>
-                        <Flex flexWrap="wrap" align="center" gap={3} mt={1} fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
+                        <Flex flexWrap="wrap" align="center" gap={3} mt={1} fontFamily="mono" fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
                           <HStack gap={1}>
                             <Icon icon="lucide:hash" width={12} height={12} />
-                            <Text>Ficha {internacaoSelecionada.num_ficha || internacaoSelecionada.id}</Text>
+                            <Text>FICHA {internacaoSelecionada.num_ficha || internacaoSelecionada.id}</Text>
                           </HStack>
                           <HStack gap={1}>
                             <Icon icon="lucide:folder-heart" width={12} height={12} />
-                            <Text>Prontuário {internacaoSelecionada.paciente?.numero_prontuario || 'N/I'}</Text>
+                            <Text>PRONT. {internacaoSelecionada.paciente?.numero_prontuario || 'N/I'}</Text>
                           </HStack>
-                          <HStack gap={1} color={{ base: 'blue.700', _dark: 'blue.300' }} fontWeight="semibold">
+                          <HStack gap={1} color={{ base: 'brand.700', _dark: 'brand.300' }} fontWeight="700">
                             <Icon icon="lucide:bed-double" width={13} height={13} />
                             <Text>
                               {internacaoSelecionada.setor?.nome || 'Sem setor'} · Leito {internacaoSelecionada.leito?.numero || 'N/I'}
@@ -959,21 +1072,21 @@ export default function InternacoesPage() {
                     </Flex>
 
                     <HStack gap={2} flexShrink={0}>
-                      {loadingInternacao && <Spinner size="xs" color="blue.600" />}
+                      {loadingInternacao && <Spinner size="xs" color="brand.600" />}
                       <Button
                         type="button"
                         display={{ base: 'inline-flex', lg: 'none' }}
                         onClick={() => setInternacaoSelecionada(null)}
                         variant="outline"
                         size="sm"
-                        minH="40px"
+                        h="36px"
                         px={3}
-                        rounded="xl"
+                        rounded="sm"
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.secondary"
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        fontSize="12px"
+                        fontWeight="600"
                         gap={1.5}
                       >
                         <Icon icon="lucide:arrow-left" width={15} height={15} />
@@ -986,31 +1099,36 @@ export default function InternacoesPage() {
                         aria-label="Fechar estação clínica"
                         variant="outline"
                         size="sm"
-                        w={9}
-                        h={9}
-                        rounded="xl"
+                        w="32px"
+                        h="32px"
+                        rounded="sm"
                         borderColor="border.subtle"
                         bg="bg.surface"
                         color="fg.muted"
-                        _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+                        cursor="pointer"
+                        _hover={{ color: 'fg.primary', bg: 'bg.subtle', borderColor: 'border.strong' }}
                       >
-                        <Icon icon="lucide:x" width={16} height={16} />
+                        <Icon icon="lucide:x" width={15} height={15} />
                       </IconButton>
                     </HStack>
                   </Flex>
 
                   {/* Faixa de Telemetria Clínica (3 Cards) */}
                   <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap={2.5} mt={4} fontVariantNumeric="tabular-nums">
-                    <Box p={3} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Admissão</Text>
-                      <Text fontSize="sm" fontWeight="bold" color="fg.primary" mt={0.5}>
+                    <Box p={3} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontFamily="mono" fontSize="9px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">
+                        Admissão
+                      </Text>
+                      <Text fontFamily="mono" fontSize="13px" fontWeight="700" color="fg.primary" mt={1}>
                         {new Date(internacaoSelecionada.data_internacao).toLocaleDateString('pt-BR')}
                       </Text>
                     </Box>
 
-                    <Box p={3} rounded="xl" bg="bg.surface" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Tempo de Permanência</Text>
-                      <Text fontSize="sm" fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.400' }} mt={0.5}>
+                    <Box p={3} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontFamily="mono" fontSize="9px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">
+                        Tempo de Permanência
+                      </Text>
+                      <Text fontFamily="mono" fontSize="13px" fontWeight="700" color={{ base: 'brand.700', _dark: 'brand.300' }} mt={1}>
                         {internacaoSelecionada.quant_dias ?? 0} {internacaoSelecionada.quant_dias === 1 ? 'dia internado' : 'dias internado'}
                       </Text>
                     </Box>
@@ -1025,23 +1143,25 @@ export default function InternacoesPage() {
                         }
                       }}
                       p={3}
-                      rounded="xl"
-                      bg="bg.surface"
+                      rounded="sm"
+                      bg="bg.subtle"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       textAlign="left"
                       cursor="pointer"
                       transition="border-color 0.15s, background-color 0.15s"
-                      _hover={{ borderColor: { base: 'blue.400', _dark: 'blue.600' }, bg: 'bg.subtle' }}
-                      _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                      _hover={{ borderColor: 'border.strong', bg: 'bg.surface' }}
+                      _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '2px' }}
                     >
                       <Flex align="center" justify="space-between" gap={1}>
-                        <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Prescrição Atual</Text>
+                        <Text fontFamily="mono" fontSize="9px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">
+                          Prescrição Atual
+                        </Text>
                         <Icon icon="lucide:external-link" width={12} height={12} />
                       </Flex>
                       <Box mt={1}>
                         {internacaoSelecionada.status !== StatusInternacao.ATIVA ? (
-                          <Text fontSize="xs" fontWeight="semibold" color="fg.muted">Encerrada</Text>
+                          <Text fontFamily="mono" fontSize="11px" fontWeight="700" textTransform="uppercase" color="fg.muted">Encerrada</Text>
                         ) : (
                           renderBadgePrescricao(internacaoSelecionada)
                         )}
@@ -1054,31 +1174,40 @@ export default function InternacoesPage() {
                     <Flex
                       mt={3}
                       p={3}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'red.300', _dark: 'red.700' }}
-                      bg={{ base: 'red.50', _dark: 'red.950/40' }}
+                      borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+                      borderLeftWidth="3px"
+                      borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                      bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
                       align="flex-start"
                       gap={2.5}
                     >
-                      <Box color={{ base: 'red.600', _dark: 'red.400' }} mt={0.5} flexShrink={0}>
-                        <Icon icon="lucide:shield-alert" width={18} height={18} />
+                      <Box color={{ base: 'rose.600', _dark: 'rose.400' }} mt={0.5} flexShrink={0}>
+                        <Icon icon="lucide:shield-alert" width={17} height={17} />
                       </Box>
                       <Box flex={1} minW={0}>
-                        <Text fontSize="xs" fontWeight="bold" color={{ base: 'red.900', _dark: 'red.200' }}>
+                        <Text
+                          fontFamily="mono"
+                          fontSize="10px"
+                          fontWeight="700"
+                          letterSpacing="0.08em"
+                          textTransform="uppercase"
+                          color={{ base: 'rose.800', _dark: 'rose.200' }}
+                        >
                           Alerta de Alergia Ativa ({internacaoSelecionada.paciente.alergias_ativas?.length || 1})
                         </Text>
                         <Flex flexWrap="wrap" gap={1.5} mt={1}>
                           {(internacaoSelecionada.paciente.alergias_ativas || []).map((alergia) => (
                             <Badge
                               key={alergia.id}
-                              colorPalette="red"
+                              colorPalette="rose"
                               variant="subtle"
-                              rounded="md"
+                              rounded="sm"
                               px={2}
                               py={0.5}
                               fontSize="11px"
-                              fontWeight="semibold"
+                              fontWeight="600"
                             >
                               {alergia.descricao} ({alergia.gravidade})
                               {alergia.reacao ? ` — ${alergia.reacao}` : ''}
@@ -1094,18 +1223,18 @@ export default function InternacoesPage() {
                     role="tablist"
                     aria-label="Áreas clínicas da internação"
                     templateColumns="repeat(3, 1fr)"
-                    gap={1.5}
+                    gap={1}
                     mt={4}
                     p={1}
-                    rounded="xl"
-                    bg="bg.surface"
+                    rounded="sm"
+                    bg="bg.subtle"
                     borderWidth="1px"
                     borderColor="border.subtle"
                   >
                     {[
-                      { chave: 'conduta' as const, label: 'Conduta & Prescrição', icone: 'lucide:stethoscope' },
-                      { chave: 'enfermagem' as const, label: 'Enfermagem & Escalas', icone: 'lucide:heart-pulse' },
-                      { chave: 'gestao' as const, label: 'Leito & Documentos', icone: 'lucide:folder-kanban' },
+                      { chave: 'conduta' as const, num: '01', label: 'Conduta & Prescrição', icone: 'lucide:stethoscope' },
+                      { chave: 'enfermagem' as const, num: '02', label: 'Enfermagem & Escalas', icone: 'lucide:heart-pulse' },
+                      { chave: 'gestao' as const, num: '03', label: 'Leito & Documentos', icone: 'lucide:folder-kanban' },
                     ].map((tab) => {
                       const ativa = abaClinica === tab.chave;
                       return (
@@ -1115,25 +1244,28 @@ export default function InternacoesPage() {
                           role="tab"
                           aria-selected={ativa}
                           onClick={() => setAbaClinica(tab.chave)}
-                          minH="40px"
+                          minH="36px"
                           px={3}
-                          py={2}
-                          rounded="lg"
+                          py={1.5}
+                          rounded="sm"
                           display="flex"
                           alignItems="center"
                           justifyContent="center"
                           gap={2}
-                          fontSize="xs"
-                          fontWeight="bold"
+                          fontFamily="mono"
+                          fontSize="11px"
+                          fontWeight="700"
+                          letterSpacing="0.04em"
+                          textTransform="uppercase"
                           cursor="pointer"
                           transition="background-color 0.15s, color 0.15s"
-                          bg={ativa ? { base: 'blue.600', _dark: 'blue.500' } : 'transparent'}
+                          bg={ativa ? { base: 'brand.600', _dark: 'brand.500' } : 'transparent'}
                           color={ativa ? 'white' : 'fg.secondary'}
-                          _hover={ativa ? undefined : { bg: 'bg.subtle', color: 'fg.primary' }}
-                          _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                          _hover={ativa ? undefined : { bg: 'bg.surface', color: 'fg.primary' }}
+                          _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '1px' }}
                         >
-                          <Icon icon={tab.icone} width={15} height={15} />
-                          <Text as="span" truncate>{tab.label}</Text>
+                          <Icon icon={tab.icone} width={14} height={14} />
+                          <Text as="span" truncate>{tab.num} / {tab.label}</Text>
                         </chakra.button>
                       );
                     })}
@@ -1141,13 +1273,13 @@ export default function InternacoesPage() {
                 </Box>
 
                 {/* CONTEÚDO DA ABA SELECIONADA */}
-                <Box flex={1} overflowY="auto" p={{ base: 4, sm: 6 }}>
+                <Box flex={1} minH={0} overflowY="auto" p={{ base: 4, sm: 6 }} bg="bg.canvas">
                   {abaClinica === 'conduta' && (
                     <Stack gap={4}>
                       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                         <Can permission='prescricao:pagina'>
                           <ActionButton
-                            icon={<Icon icon="lucide:file-pen-line" width={20} height={20} />}
+                            icon={<Icon icon="lucide:file-pen-line" width={19} height={19} />}
                             label="Prescrições Médicas"
                             description="Visualizar vigência, criar ou renovar prescrição"
                             onClick={async () => {
@@ -1157,13 +1289,13 @@ export default function InternacoesPage() {
                                 setIsPrescricoesModalOpen(true);
                               }
                             }}
-                            color="blue"
+                            color="brand"
                           />
                         </Can>
 
                         <Can permission='evolucao:ler'>
                           <ActionButton
-                            icon={<Icon icon="lucide:clipboard-list" width={20} height={20} />}
+                            icon={<Icon icon="lucide:clipboard-list" width={19} height={19} />}
                             label="Evoluções Clínicas"
                             description="Acompanhar e registrar evoluções multiprofissionais"
                             onClick={async () => {
@@ -1173,14 +1305,14 @@ export default function InternacoesPage() {
                                 setIsEvolucoesModalOpen(true);
                               }
                             }}
-                            color="blue"
+                            color="brand"
                           />
                         </Can>
 
                         {internacaoSelecionada.status === StatusInternacao.ATIVA && (
                           <Can permissions={['prescricao:pagina', 'prescricao:criar']} matchAll>
                             <ActionButton
-                              icon={<Icon icon="lucide:plus-circle" width={20} height={20} />}
+                              icon={<Icon icon="lucide:plus-circle" width={19} height={19} />}
                               label="Prescrição Extra"
                               description="Adicionar conduta complementar à prescrição vigente"
                               disabled={!(internacaoSelecionada.status_prescricao === StatusPrescricao.VALIDA)}
@@ -1192,7 +1324,7 @@ export default function InternacoesPage() {
 
                         <Can permission='inter_consulta:listar'>
                           <ActionButton
-                            icon={<Icon icon="lucide:user-cog" width={20} height={20} />}
+                            icon={<Icon icon="lucide:user-cog" width={19} height={19} />}
                             label="Inter-Consultas"
                             description="Solicitações e pareceres de outras especialidades"
                             onClick={async () => {
@@ -1202,7 +1334,7 @@ export default function InternacoesPage() {
                                 setIsInterConsultasInternacaoOpen(true);
                               }
                             }}
-                            color="sky"
+                            color="brand"
                           />
                         </Can>
 
@@ -1210,7 +1342,7 @@ export default function InternacoesPage() {
                           <Can permission='inter_consulta:listar'>
                             <Can permission='inter_consulta:parecer'>
                               <ActionButton
-                                icon={<Icon icon="lucide:bell-ring" width={20} height={20} />}
+                                icon={<Icon icon="lucide:bell-ring" width={19} height={19} />}
                                 label="Inter-Consultas Pendentes"
                                 description={`${totalInterConsultasPendentes} solicitação(ões) aguardando seu parecer`}
                                 onClick={() => setIsInterConsultasPendentesOpen(true)}
@@ -1227,26 +1359,26 @@ export default function InternacoesPage() {
                     <Stack gap={5}>
                       <Can permissions={['sinal_vital:pagina', 'balanco_hidrico:pagina']}>
                         <Stack gap={2.5}>
-                          <Text fontSize="xs" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="wider">
-                            Monitorização Contínua
+                          <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
+                            01 / Monitorização Contínua
                           </Text>
                           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                             <Can permission="sinal_vital:pagina">
                               <ActionButton
-                                icon={<Icon icon="lucide:heart-pulse" width={20} height={20} />}
+                                icon={<Icon icon="lucide:heart-pulse" width={19} height={19} />}
                                 label="Sinais Vitais"
                                 description="PA, FC, FR, SpO₂, temperatura e dor"
                                 onClick={() => setIsSinaisVitaisOpen(true)}
-                                color="sky"
+                                color="brand"
                               />
                             </Can>
                             <Can permission="balanco_hidrico:pagina">
                               <ActionButton
-                                icon={<Icon icon="lucide:droplets" width={20} height={20} />}
+                                icon={<Icon icon="lucide:droplets" width={19} height={19} />}
                                 label="Balanço Hídrico"
                                 description="Controle de ganhos e perdas hídricas"
                                 onClick={() => setIsBalancoHidricoOpen(true)}
-                                color="sky"
+                                color="brand"
                               />
                             </Can>
                           </Grid>
@@ -1256,37 +1388,37 @@ export default function InternacoesPage() {
                       <Can permission="escala_assistencial:pagina">
                         <Stack gap={2.5}>
                           <Flex align="center" justify="space-between">
-                            <Text fontSize="xs" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="wider">
-                              Escalas Assistenciais (Acesso Direto)
+                            <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
+                              02 / Escalas Assistenciais (Acesso Direto)
                             </Text>
-                            <Badge rounded="full" px={2} py={0.5} fontSize="2xs" bg="bg.subtle" color="fg.muted">
-                              4 protocolos
+                            <Badge rounded="sm" px={2} py={0.5} fontFamily="mono" fontSize="10px" fontWeight="700" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.muted">
+                              4 PROTOCOLOS
                             </Badge>
                           </Flex>
                           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                             <ActionButton
-                              icon={<Icon icon="lucide:brain" width={20} height={20} />}
+                              icon={<Icon icon="lucide:brain" width={19} height={19} />}
                               label="Escala de Glasgow"
                               description="Avaliação neurológica (GCS-P)"
                               onClick={() => setEscalaAssistencialAberta('glasgow')}
-                              color="blue"
+                              color="brand"
                             />
                             <ActionButton
-                              icon={<Icon icon="lucide:shield-alert" width={20} height={20} />}
+                              icon={<Icon icon="lucide:shield-alert" width={19} height={19} />}
                               label="Escala de Braden"
                               description="Risco de lesão por pressão (LPP)"
                               onClick={() => setEscalaAssistencialAberta('braden')}
                               color="amber"
                             />
                             <ActionButton
-                              icon={<Icon icon="lucide:activity" width={20} height={20} />}
+                              icon={<Icon icon="lucide:activity" width={19} height={19} />}
                               label="Escala NEWS"
                               description="Escore de alerta precoce clínico"
                               onClick={() => setEscalaAssistencialAberta('news')}
                               color="purple"
                             />
                             <ActionButton
-                              icon={<Icon icon="lucide:layers" width={20} height={20} />}
+                              icon={<Icon icon="lucide:layers" width={19} height={19} />}
                               label="Escala de Fugulin"
                               description="Classificação de complexidade (SCP)"
                               onClick={() => setEscalaAssistencialAberta('fugulin')}
@@ -1301,12 +1433,12 @@ export default function InternacoesPage() {
                   {abaClinica === 'gestao' && (
                     <Stack gap={5}>
                       <Stack gap={2.5}>
-                        <Text fontSize="xs" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="wider">
-                          Documentação Hospitalar
+                        <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
+                          01 / Documentação Hospitalar
                         </Text>
                         <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                           <ActionButton
-                            icon={<Icon icon="lucide:eye" width={20} height={20} />}
+                            icon={<Icon icon="lucide:eye" width={19} height={19} />}
                             label="Informações da Internação"
                             description="Dados completos, histórico de saúde e alergias"
                             onClick={async () => {
@@ -1316,11 +1448,11 @@ export default function InternacoesPage() {
                                 setIsInternacaoViewModalOpen(true);
                               }
                             }}
-                            color="slate"
+                            color="gray"
                           />
 
                           <ActionButton
-                            icon={<Icon icon="lucide:printer" width={20} height={20} />}
+                            icon={<Icon icon="lucide:printer" width={19} height={19} />}
                             label="Ficha + Termo de Internação"
                             description="Imprimir ficha hospitalar e termo de responsabilidade"
                             onClick={async () => {
@@ -1337,8 +1469,8 @@ export default function InternacoesPage() {
                             icon={
                               <Icon
                                 icon={internacaoSelecionada.laudo_aih_id ? 'lucide:file-check-2' : 'lucide:file-text'}
-                                width={20}
-                                height={20}
+                                width={19}
+                                height={19}
                               />
                             }
                             label="Laudo AIH"
@@ -1354,27 +1486,27 @@ export default function InternacoesPage() {
                       </Stack>
 
                       <Stack gap={2.5}>
-                        <Text fontSize="xs" fontWeight="bold" color="fg.muted" textTransform="uppercase" letterSpacing="wider">
-                          Movimentação & Desfecho
+                        <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
+                          02 / Movimentação e Desfecho
                         </Text>
                         <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                           {internacaoSelecionada.status === StatusInternacao.ATIVA && (
                             <>
                               <Can permissions={['internacao:atualizar']}>
                                 <ActionButton
-                                  icon={<Icon icon="lucide:arrow-right-left" width={20} height={20} />}
+                                  icon={<Icon icon="lucide:arrow-right-left" width={19} height={19} />}
                                   label="Transferência de Leito"
                                   description="Mudar paciente de enfermaria ou leito"
                                   onClick={async () => {
                                     const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
                                     if (completa) setInternacaoParaTransferir(completa);
                                   }}
-                                  color="orange"
+                                  color="amber"
                                 />
                               </Can>
                               <Can permissions={['internacao:realizar_alta']}>
                                 <ActionButton
-                                  icon={<Icon icon={internacaoSelecionada.data_alta_medica ? 'lucide:file-check' : 'lucide:user-check'} width={20} height={20} />}
+                                  icon={<Icon icon={internacaoSelecionada.data_alta_medica ? 'lucide:file-check' : 'lucide:user-check'} width={19} height={19} />}
                                   label={internacaoSelecionada.data_alta_medica ? 'Resumo de Alta Médica (2ª Via)' : 'Alta Médica'}
                                   description={
                                     internacaoSelecionada.data_alta_medica
@@ -1394,7 +1526,7 @@ export default function InternacoesPage() {
                           {(internacaoSelecionada.status === StatusInternacao.ALTA || internacaoSelecionada.status === StatusInternacao.OBITO) && (
                             <GridItem colSpan={{ base: 1, sm: 2 }}>
                               <ActionButton
-                                icon={<Icon icon="lucide:file-check" width={20} height={20} />}
+                                icon={<Icon icon="lucide:file-check" width={19} height={19} />}
                                 label="Resumo de Alta (2ª Via)"
                                 description="Visualizar ou imprimir o documento de alta"
                                 onClick={async () => {
@@ -1424,17 +1556,22 @@ export default function InternacoesPage() {
                   flexWrap="wrap"
                   flexShrink={0}
                 >
-                  <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
-                    Atalhos rápidos:
+                  <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">
+                    Atalhos rápidos
                   </Text>
                   <HStack gap={2} flexWrap="wrap">
                     <Can permission='prescricao:pagina'>
                       <Button
                         type="button"
                         size="xs"
-                        colorPalette="blue"
+                        h="30px"
+                        colorPalette="brand"
                         variant="subtle"
-                        rounded="lg"
+                        rounded="sm"
+                        px={2.5}
+                        fontSize="11px"
+                        fontWeight="600"
+                        cursor="pointer"
                         gap={1.5}
                         onClick={async () => {
                           const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
@@ -1452,9 +1589,14 @@ export default function InternacoesPage() {
                       <Button
                         type="button"
                         size="xs"
-                        colorPalette="blue"
+                        h="30px"
+                        colorPalette="brand"
                         variant="subtle"
-                        rounded="lg"
+                        rounded="sm"
+                        px={2.5}
+                        fontSize="11px"
+                        fontWeight="600"
+                        cursor="pointer"
                         gap={1.5}
                         onClick={async () => {
                           const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
@@ -1472,9 +1614,17 @@ export default function InternacoesPage() {
                       <Button
                         type="button"
                         size="xs"
-                        colorPalette="sky"
-                        variant="subtle"
-                        rounded="lg"
+                        h="30px"
+                        variant="outline"
+                        bg="bg.surface"
+                        borderColor="border.subtle"
+                        color="fg.secondary"
+                        _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
+                        rounded="sm"
+                        px={2.5}
+                        fontSize="11px"
+                        fontWeight="600"
+                        cursor="pointer"
                         gap={1.5}
                         onClick={() => setIsSinaisVitaisOpen(true)}
                       >
@@ -1490,24 +1640,42 @@ export default function InternacoesPage() {
               <Flex h="full" direction="column" align="center" justify="center" p={{ base: 6, sm: 10 }}>
                 <Stack maxW="lg" w="full" gap={6} align="center" textAlign="center">
                   <Flex
-                    w={16}
-                    h={16}
-                    bg={{ base: 'blue.50', _dark: 'blue.950/50' }}
+                    w={14}
+                    h={14}
+                    bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                    rounded="2xl"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    rounded="sm"
                     align="center"
                     justify="center"
-                    color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                   >
-                    <Icon icon="lucide:stethoscope" width={30} height={30} />
+                    <Icon icon="lucide:stethoscope" width={26} height={26} />
                   </Flex>
 
                   <Box>
-                    <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                    <Text
+                      fontFamily="mono"
+                      fontSize="10px"
+                      fontWeight="700"
+                      letterSpacing="0.18em"
+                      textTransform="uppercase"
+                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      mb={1}
+                    >
+                      VISÃO GERAL DO PLANTÃO
+                    </Text>
+                    <Heading
+                      as="h2"
+                      fontSize="20px"
+                      fontWeight="700"
+                      letterSpacing="-0.02em"
+                      color="fg.primary"
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                    >
                       Resumo do Plantão
                     </Heading>
-                    <Text fontSize="xs" color="fg.muted" mt={1}>
+                    <Text fontSize="12px" color="fg.muted" mt={1}>
                       Selecione um leito à esquerda para abrir a estação clínica completa ou clique em um indicador abaixo para filtrar a fila.
                     </Text>
                   </Box>
@@ -1515,13 +1683,15 @@ export default function InternacoesPage() {
                   <Grid templateColumns="repeat(2, 1fr)" gap={3} w="full" fontVariantNumeric="tabular-nums">
                     {[
                       {
+                        num: '01',
                         label: 'Prescrições Vencidas',
                         valor: resumoLista.vencidas,
                         icone: 'lucide:alert-circle',
-                        color: 'red',
+                        color: 'rose',
                         filtro: 'VENCIDA' as const,
                       },
                       {
+                        num: '02',
                         label: 'Sem Prescrição',
                         valor: resumoLista.semPrescricao,
                         icone: 'lucide:clock',
@@ -1529,13 +1699,15 @@ export default function InternacoesPage() {
                         filtro: 'SEM_PRESCRICAO' as const,
                       },
                       {
+                        num: '03',
                         label: 'Pacientes Alérgicos',
                         valor: resumoLista.alergicos,
                         icone: 'lucide:shield-alert',
-                        color: 'red',
+                        color: 'rose',
                         filtro: 'ALERGICO' as const,
                       },
                       {
+                        num: '04',
                         label: 'AIH Pendentes',
                         valor: resumoLista.aihPendente,
                         icone: 'lucide:file-warning',
@@ -1548,25 +1720,28 @@ export default function InternacoesPage() {
                         type="button"
                         onClick={() => setFiltroClinicoRapido(card.filtro)}
                         p={4}
-                        rounded="2xl"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.subtle"
                         textAlign="left"
                         cursor="pointer"
                         transition="border-color 0.15s, background-color 0.15s"
-                        _hover={{ bg: 'bg.surface', borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
-                        _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                        _hover={{ bg: 'bg.surface', borderColor: 'border.strong' }}
+                        _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '2px' }}
                       >
                         <Flex align="center" justify="space-between" mb={2}>
-                          <Box color={`${card.color}.500`}>
-                            <Icon icon={card.icone} width={18} height={18} />
-                          </Box>
-                          <Text fontSize="xl" fontWeight="extrabold" color="fg.primary">
+                          <HStack gap={1.5} color={{ base: `${card.color}.600`, _dark: `${card.color}.400` }}>
+                            <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted">
+                              {card.num}
+                            </Text>
+                            <Icon icon={card.icone} width={15} height={15} />
+                          </HStack>
+                          <Text fontFamily="mono" fontSize="22px" fontWeight="700" color="fg.primary" lineHeight={1}>
                             {card.valor}
                           </Text>
                         </Flex>
-                        <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.06em" textTransform="uppercase" color="fg.secondary">
                           {card.label}
                         </Text>
                       </chakra.button>
@@ -1647,115 +1822,119 @@ export default function InternacoesPage() {
           zIndex={90}
           align="center"
           justify="center"
-          bg="rgba(15, 23, 42, 0.6)"
-          backdropFilter="blur(4px)"
+          bg="blackAlpha.600"
+          backdropFilter="blur(2px)"
           p={4}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
           <Flex
             direction="column"
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="2xl"
-            shadow="2xl"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="md"
             overflow="hidden"
           >
             <Flex
-              px={5}
+              px={6}
               py={4}
-              bg="bg.subtle"
+              bg="bg.surface"
               borderBottomWidth="1px"
               borderColor="border.subtle"
-              align="center"
+              align="flex-start"
               justify="space-between"
               gap={3}
             >
-              <HStack gap={2.5}>
-                <Flex
-                  w={9}
-                  h={9}
-                  rounded="xl"
-                  bg={
-                    internacaoSelecionada.laudo_aih_id
-                      ? { base: 'emerald.100', _dark: 'emerald.900/30' }
-                      : { base: 'amber.100', _dark: 'amber.900/30' }
-                  }
-                  color={
-                    internacaoSelecionada.laudo_aih_id
-                      ? { base: 'emerald.600', _dark: 'emerald.400' }
-                      : { base: 'amber.600', _dark: 'amber.400' }
-                  }
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
+              <Box>
+                <Text
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.16em"
+                  textTransform="uppercase"
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  mb={0.5}
                 >
-                  <Icon
-                    icon={internacaoSelecionada.laudo_aih_id ? 'lucide:file-check-2' : 'lucide:file-text'}
-                    width={18}
-                    height={18}
-                  />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
-                    Laudo AIH
-                  </Heading>
-                  <Text fontSize="xs" color="fg.muted">
-                    {internacaoSelecionada.paciente?.nome} · Ficha #{internacaoSelecionada.num_ficha || internacaoSelecionada.id}
-                  </Text>
-                </Box>
-              </HStack>
+                  INTERNAÇÃO • LAUDO AIH
+                </Text>
+                <Heading
+                  as="h3"
+                  fontSize="18px"
+                  fontWeight="700"
+                  letterSpacing="-0.02em"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Laudo AIH
+                </Heading>
+                <Text fontSize="12px" color="fg.muted" mt={0.5} fontVariantNumeric="tabular-nums">
+                  {internacaoSelecionada.paciente?.nome} · Ficha #{internacaoSelecionada.num_ficha || internacaoSelecionada.id}
+                </Text>
+              </Box>
               <IconButton
                 type="button"
                 size="xs"
+                w="30px"
+                h="30px"
+                rounded="sm"
                 variant="ghost"
                 aria-label="Fechar modal Laudo AIH"
                 color="fg.muted"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
                 onClick={() => setIsLaudoAihStatusModalOpen(false)}
               >
                 <Icon icon="lucide:x" width={16} height={16} />
               </IconButton>
             </Flex>
 
-            <Box p={5}>
+            <Box p={6}>
               {internacaoSelecionada.laudo_aih_id ? (
                 <Box
                   p={4}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800/60' }}
-                  bg={{ base: 'emerald.50', _dark: 'emerald.950/30' }}
+                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                  bg={{ base: 'emerald.50', _dark: 'emerald.950/35' }}
                 >
                   <HStack gap={2} mb={1.5}>
                     <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
-                      <Icon icon="lucide:check-circle-2" width={18} height={18} />
+                      <Icon icon="lucide:check-circle-2" width={16} height={16} />
                     </Box>
-                    <Text fontSize="sm" fontWeight="bold" color={{ base: 'emerald.900', _dark: 'emerald.200' }}>
+                    <Text fontFamily="mono" fontSize="11px" fontWeight="700" letterSpacing="0.06em" textTransform="uppercase" color={{ base: 'emerald.800', _dark: 'emerald.200' }}>
                       Laudo AIH registrado
                     </Text>
                   </HStack>
-                  <Text fontSize="xs" color={{ base: 'emerald.800', _dark: 'emerald.300' }}>
+                  <Text fontSize="12px" color={{ base: 'emerald.800', _dark: 'emerald.300' }}>
                     Esta internação já possui o Laudo AIH #{internacaoSelecionada.laudo_aih_id} preenchido e vinculado. Você pode visualizá-lo ou imprimir o documento.
                   </Text>
                 </Box>
               ) : (
                 <Box
                   p={4}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={{ base: 'amber.200', _dark: 'amber.800/60' }}
-                  bg={{ base: 'amber.50', _dark: 'amber.950/30' }}
+                  borderColor={{ base: 'amber.200', _dark: 'amber.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+                  bg={{ base: 'amber.50', _dark: 'amber.950/35' }}
                 >
                   <HStack gap={2} mb={1.5}>
                     <Box color={{ base: 'amber.600', _dark: 'amber.400' }} display="inline-flex">
-                      <Icon icon="lucide:alert-triangle" width={18} height={18} />
+                      <Icon icon="lucide:alert-triangle" width={16} height={16} />
                     </Box>
-                    <Text fontSize="sm" fontWeight="bold" color={{ base: 'amber.900', _dark: 'amber.200' }}>
+                    <Text fontFamily="mono" fontSize="11px" fontWeight="700" letterSpacing="0.06em" textTransform="uppercase" color={{ base: 'amber.800', _dark: 'amber.200' }}>
                       Laudo AIH pendente
                     </Text>
                   </HStack>
-                  <Text fontSize="xs" color={{ base: 'amber.800', _dark: 'amber.300' }}>
+                  <Text fontSize="12px" color={{ base: 'amber.800', _dark: 'amber.300' }}>
                     Ainda não há Laudo AIH registrado para esta internação. Clique abaixo para iniciar o registro e preenchimento do laudo.
                   </Text>
                 </Box>
@@ -1763,7 +1942,7 @@ export default function InternacoesPage() {
             </Box>
 
             <Flex
-              px={5}
+              px={6}
               py={3.5}
               bg="bg.subtle"
               borderTopWidth="1px"
@@ -1774,8 +1953,17 @@ export default function InternacoesPage() {
               <Button
                 type="button"
                 size="sm"
+                h="36px"
+                px={4}
                 variant="outline"
-                rounded="xl"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.secondary"
+                _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
+                rounded="sm"
+                fontSize="12px"
+                fontWeight="600"
+                cursor="pointer"
                 onClick={() => setIsLaudoAihStatusModalOpen(false)}
               >
                 Fechar
@@ -1784,8 +1972,16 @@ export default function InternacoesPage() {
                 <Button
                   type="button"
                   size="sm"
+                  h="36px"
+                  px={4}
                   colorPalette="emerald"
-                  rounded="xl"
+                  bg="emerald.600"
+                  _hover={{ bg: 'emerald.700' }}
+                  color="white"
+                  rounded="sm"
+                  fontSize="12px"
+                  fontWeight="600"
+                  cursor="pointer"
                   gap={1.5}
                   onClick={() => {
                     const laudoId = internacaoSelecionada.laudo_aih_id;
@@ -1795,15 +1991,23 @@ export default function InternacoesPage() {
                     }
                   }}
                 >
-                  <Icon icon="lucide:printer" width={15} height={15} />
+                  <Icon icon="lucide:printer" width={14} height={14} />
                   Imprimir Laudo AIH
                 </Button>
               ) : (
                 <Button
                   type="button"
                   size="sm"
+                  h="36px"
+                  px={4}
                   colorPalette="amber"
-                  rounded="xl"
+                  bg="amber.600"
+                  _hover={{ bg: 'amber.700' }}
+                  color="white"
+                  rounded="sm"
+                  fontSize="12px"
+                  fontWeight="600"
+                  cursor="pointer"
                   gap={1.5}
                   onClick={async () => {
                     const idInt = internacaoSelecionada.id;
@@ -1814,7 +2018,7 @@ export default function InternacoesPage() {
                     }
                   }}
                 >
-                  <Icon icon="lucide:file-plus-2" width={15} height={15} />
+                  <Icon icon="lucide:file-plus-2" width={14} height={14} />
                   Iniciar Preenchimento
                 </Button>
               )}
@@ -1854,7 +2058,7 @@ interface ActionSubmenuProps {
   title: string;
   subtitle: string;
   badge?: string;
-  color?: 'blue' | 'sky' | 'purple' | 'orange' | 'emerald' | 'amber' | 'slate';
+  color?: 'brand' | 'purple' | 'emerald' | 'amber' | 'gray';
   isOpen: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -1865,29 +2069,27 @@ function ActionSubmenu({
   title,
   subtitle,
   badge,
-  color = 'slate',
+  color = 'gray',
   isOpen,
   onToggle,
   children,
 }: ActionSubmenuProps) {
   const iconColors: Record<
     NonNullable<ActionSubmenuProps['color']>,
-    { bg: { base: string; _dark: string }; color: { base: string; _dark: string } }
+    { bg: { base: string; _dark: string }; color: { base: string; _dark: string }; border: { base: string; _dark: string } }
   > = {
-    blue: { bg: { base: 'blue.100', _dark: 'blue.900/30' }, color: { base: 'blue.600', _dark: 'blue.400' } },
-    sky: { bg: { base: 'sky.100', _dark: 'sky.900/30' }, color: { base: 'sky.600', _dark: 'sky.400' } },
-    purple: { bg: { base: 'violet.100', _dark: 'violet.900/30' }, color: { base: 'violet.600', _dark: 'violet.400' } },
-    orange: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
-    emerald: { bg: { base: 'emerald.100', _dark: 'emerald.900/30' }, color: { base: 'emerald.600', _dark: 'emerald.400' } },
-    amber: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
-    slate: { bg: { base: 'slate.100', _dark: 'slate.800' }, color: { base: 'slate.600', _dark: 'slate.300' } },
+    brand: { bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.300' }, border: { base: 'brand.200', _dark: 'brand.800' } },
+    purple: { bg: { base: 'purple.50', _dark: 'purple.950/50' }, color: { base: 'purple.700', _dark: 'purple.300' }, border: { base: 'purple.200', _dark: 'purple.800' } },
+    emerald: { bg: { base: 'emerald.50', _dark: 'emerald.950/50' }, color: { base: 'emerald.700', _dark: 'emerald.300' }, border: { base: 'emerald.200', _dark: 'emerald.800' } },
+    amber: { bg: { base: 'amber.50', _dark: 'amber.950/50' }, color: { base: 'amber.700', _dark: 'amber.300' }, border: { base: 'amber.200', _dark: 'amber.800' } },
+    gray: { bg: { base: 'gray.50', _dark: 'gray.900' }, color: { base: 'gray.700', _dark: 'gray.300' }, border: { base: 'gray.200', _dark: 'gray.800' } },
   };
 
   return (
     <Box
-      rounded="2xl"
+      rounded="sm"
       borderWidth="1px"
-      borderColor={isOpen ? { base: 'blue.200', _dark: 'blue.900/60' } : 'border.subtle'}
+      borderColor={isOpen ? { base: 'brand.300', _dark: 'brand.700' } : 'border.subtle'}
       bg="bg.subtle"
       overflow="hidden"
       transition="border-color 0.15s"
@@ -1908,34 +2110,37 @@ function ActionSubmenu({
         textAlign="left"
         cursor="pointer"
         _hover={{ bg: 'bg.subtle' }}
-        _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '-2px' }}
+        _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '-2px' }}
         transition="background-color 0.15s"
       >
         <Flex align="center" gap={3} minW={0} flex={1}>
           <Flex
             w={9}
             h={9}
-            rounded="xl"
+            rounded="sm"
             align="center"
             justify="center"
             flexShrink={0}
             bg={iconColors[color].bg}
             color={iconColors[color].color}
+            borderWidth="1px"
+            borderColor={iconColors[color].border}
           >
             {icon}
           </Flex>
           <Box minW={0} flex={1}>
             <HStack gap={2} align="center" flexWrap="wrap">
-              <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+              <Text fontSize="13px" fontWeight="700" color="fg.primary" truncate>
                 {title}
               </Text>
               {badge && (
                 <Badge
-                  rounded="full"
+                  rounded="sm"
                   px={2}
                   py={0.5}
-                  fontSize="2xs"
-                  fontWeight="semibold"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
                   bg="bg.subtle"
                   color="fg.muted"
                   borderWidth="1px"
@@ -1977,22 +2182,20 @@ interface ActionButtonProps {
   label: string;
   description: string;
   onClick: () => void | Promise<void>;
-  color?: 'blue' | 'sky' | 'purple' | 'orange' | 'emerald' | 'amber' | 'slate';
+  color?: 'brand' | 'purple' | 'emerald' | 'amber' | 'gray';
   disabled?: boolean;
 }
 
-function ActionButton({ icon, label, description, onClick, color = 'slate', disabled = false }: ActionButtonProps) {
+function ActionButton({ icon, label, description, onClick, color = 'gray', disabled = false }: ActionButtonProps) {
   const iconColors: Record<
     NonNullable<ActionButtonProps['color']>,
-    { bg: { base: string; _dark: string }; color: { base: string; _dark: string } }
+    { bg: { base: string; _dark: string }; color: { base: string; _dark: string }; border: { base: string; _dark: string } }
   > = {
-    blue: { bg: { base: 'blue.100', _dark: 'blue.900/30' }, color: { base: 'blue.600', _dark: 'blue.400' } },
-    sky: { bg: { base: 'sky.100', _dark: 'sky.900/30' }, color: { base: 'sky.600', _dark: 'sky.400' } },
-    purple: { bg: { base: 'violet.100', _dark: 'violet.900/30' }, color: { base: 'violet.600', _dark: 'violet.400' } },
-    orange: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
-    emerald: { bg: { base: 'emerald.100', _dark: 'emerald.900/30' }, color: { base: 'emerald.600', _dark: 'emerald.400' } },
-    amber: { bg: { base: 'amber.100', _dark: 'amber.900/30' }, color: { base: 'amber.600', _dark: 'amber.400' } },
-    slate: { bg: { base: 'slate.100', _dark: 'slate.800' }, color: { base: 'slate.600', _dark: 'slate.300' } },
+    brand: { bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.300' }, border: { base: 'brand.200', _dark: 'brand.800' } },
+    purple: { bg: { base: 'purple.50', _dark: 'purple.950/50' }, color: { base: 'purple.700', _dark: 'purple.300' }, border: { base: 'purple.200', _dark: 'purple.800' } },
+    emerald: { bg: { base: 'emerald.50', _dark: 'emerald.950/50' }, color: { base: 'emerald.700', _dark: 'emerald.300' }, border: { base: 'emerald.200', _dark: 'emerald.800' } },
+    amber: { bg: { base: 'amber.50', _dark: 'amber.950/50' }, color: { base: 'amber.700', _dark: 'amber.300' }, border: { base: 'amber.200', _dark: 'amber.800' } },
+    gray: { bg: { base: 'gray.50', _dark: 'gray.900' }, color: { base: 'gray.700', _dark: 'gray.300' }, border: { base: 'gray.200', _dark: 'gray.800' } },
   };
 
   return (
@@ -2006,11 +2209,11 @@ function ActionButton({ icon, label, description, onClick, color = 'slate', disa
       alignItems="flex-start"
       gap={3}
       p={3.5}
-      rounded="2xl"
+      rounded="sm"
       borderWidth="1px"
       borderColor="border.subtle"
       bg="bg.surface"
-      transition="background-color 0.15s, border-color 0.15s, box-shadow 0.15s"
+      transition="background-color 0.15s, border-color 0.15s"
       textAlign="left"
       opacity={disabled ? 0.5 : 1}
       cursor={disabled ? 'not-allowed' : 'pointer'}
@@ -2018,35 +2221,36 @@ function ActionButton({ icon, label, description, onClick, color = 'slate', disa
         disabled
           ? undefined
           : {
-              borderColor: { base: 'blue.300', _dark: 'blue.800' },
+              borderColor: 'border.strong',
               bg: 'bg.subtle',
-              shadow: 'xs',
             }
       }
-      _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+      _focusVisible={{ outline: '2px solid', outlineColor: 'brand.600', outlineOffset: '2px' }}
     >
       <Flex
-        w={10}
-        h={10}
-        rounded="xl"
+        w={9}
+        h={9}
+        rounded="sm"
         align="center"
         justify="center"
         flexShrink={0}
         bg={iconColors[color].bg}
         color={iconColors[color].color}
+        borderWidth="1px"
+        borderColor={iconColors[color].border}
       >
         {icon}
       </Flex>
       <Box minW={0} flex={1}>
         <Flex align="center" justify="space-between" gap={1}>
-          <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+          <Text fontSize="13px" fontWeight="700" color="fg.primary" truncate>
             {label}
           </Text>
           <Box color="fg.muted" flexShrink={0}>
             <Icon icon="lucide:chevron-right" width={14} height={14} />
           </Box>
         </Flex>
-        <Text mt={0.5} fontSize="11px" fontWeight="medium" color="fg.muted" lineClamp={2} lineHeight="snug">
+        <Text mt={0.5} fontSize="11px" fontWeight="500" color="fg.muted" lineClamp={2} lineHeight="snug">
           {description}
         </Text>
       </Box>

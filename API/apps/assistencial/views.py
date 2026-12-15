@@ -1327,12 +1327,19 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
+        criado_em = (self.request.query_params.get("criado_em") or "").strip()
         paciente_id = self.request.query_params.get("paciente_id")
         paciente_cpf = self.request.query_params.get("paciente_cpf")
         profissional_id = self.request.query_params.get("profissional_id")
         status_param = self.request.query_params.get("status")
         num_ficha = self.request.query_params.get("num_ficha")
 
+        if criado_em:
+            from django.utils.dateparse import parse_date
+
+            data_filtro = parse_date(criado_em[:10])
+            if data_filtro:
+                qs = qs.filter(criado_em__date=data_filtro)
         if paciente_id:
             qs = qs.filter(paciente_id=int(paciente_id))
         if paciente_cpf:

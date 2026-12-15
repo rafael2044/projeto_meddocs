@@ -201,8 +201,8 @@ export function InalacaoFormModal({
       onConfirm={handleConfirmar}
       title="Detalhes da Inalação"
       icon={
-        <Box color={{ base: 'blue.600', _dark: 'blue.400' }} display="inline-flex">
-          <Icon icon="lucide:wind" width={20} height={20} />
+        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+          <Icon icon="lucide:wind" width={18} height={18} />
         </Box>
       }
       itemNome={itemNome}
@@ -210,25 +210,59 @@ export function InalacaoFormModal({
     >
       {loadingDados ? (
         <VStack py={12} gap={3}>
-          <Spinner size="md" color="sky.600" />
-          <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
+          <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+          <Text
+            fontFamily="mono"
+            fontSize="11px"
+            fontWeight="600"
+            letterSpacing="0.06em"
+            textTransform="uppercase"
+            color="fg.muted"
+          >
             Carregando dados...
           </Text>
         </VStack>
       ) : (
         <Stack gap={4}>
-          {/* Bloco 1: Volume Base e Frequência */}
-          <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={4}>
-              <Flex align="center" justify="space-between" gap={2} flexWrap="wrap">
-                <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:wind" width={16} height={16} />
+          {/* 01 / Volume Base e Frequência */}
+          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
+            <Stack gap={3.5}>
+              <Flex
+                align="center"
+                justify="space-between"
+                gap={2}
+                flexWrap="wrap"
+                pb={2.5}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                <Flex align="center" gap={2}>
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                    <Icon icon="lucide:wind" width={14} height={14} />
                   </Box>
-                  <Text as="span">Volume e Frequência da Inalação</Text>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    textTransform="uppercase"
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  >
+                    01 / Volume e Frequência da Inalação
+                  </Text>
                 </Flex>
                 <Flex align="center" gap={1} flexWrap="wrap">
-                  <Text as="span" fontSize="11px" fontWeight="medium" color="fg.muted" mr={1}>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="600"
+                    letterSpacing="0.06em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                    mr={1}
+                  >
                     Atalhos:
                   </Text>
                   {FREQ_PRESETS.map((preset) => {
@@ -241,17 +275,27 @@ export function InalacaoFormModal({
                         type="button"
                         size="2xs"
                         variant={isActive ? 'solid' : 'outline'}
-                        colorPalette={isActive ? 'sky' : 'slate'}
+                        colorPalette={isActive ? 'brand' : undefined}
+                        bg={isActive ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                        color={isActive ? 'white' : 'fg.secondary'}
+                        borderColor={isActive ? 'transparent' : 'border.subtle'}
+                        _hover={
+                          isActive
+                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                        }
                         onClick={() => {
                           setFrequenciaTipo(preset.tipo);
                           setFrequenciaValor(preset.valor);
                         }}
                         px={2}
-                        py={0.5}
-                        rounded="md"
+                        h="26px"
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="11px"
-                        fontWeight="semibold"
-                        bg={isActive ? undefined : 'bg.surface'}
+                        fontWeight="600"
+                        cursor="pointer"
                       >
                         {preset.label}
                       </Button>
@@ -265,12 +309,18 @@ export function InalacaoFormModal({
                   <chakra.label
                     htmlFor="inalacao-volume"
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
-                    Volume (mL)
+                    Volume (mL){' '}
+                    <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                      *
+                    </Text>
                   </chakra.label>
                   <Box position="relative">
                     <Input
@@ -281,22 +331,27 @@ export function InalacaoFormModal({
                       placeholder="Ex: 5"
                       value={doseQuantidade}
                       onChange={(e) => setDoseQuantidade(e.target.value)}
+                      h="38px"
                       bg="bg.surface"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       fontSize="sm"
-                      fontWeight="semibold"
+                      fontWeight="600"
                       color="fg.primary"
                       pr={12}
                     />
                     <Text
                       as="span"
                       position="absolute"
-                      right={3.5}
+                      right={3}
                       top="50%"
                       transform="translateY(-50%)"
-                      fontSize="xs"
-                      fontWeight="semibold"
+                      fontFamily="mono"
+                      fontSize="11px"
+                      fontWeight="600"
                       color="fg.muted"
                       pointerEvents="none"
                     >
@@ -308,9 +363,12 @@ export function InalacaoFormModal({
                 <GridItem colSpan={{ base: 1, md: 4 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Regime de Frequência
@@ -321,7 +379,7 @@ export function InalacaoFormModal({
                       <Select.Root collection={_col1} value={String((frequenciaTipo) ?? '') !== '' ? [String(frequenciaTipo)] : []} onValueChange={(details) => setFrequenciaTipo((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger aria-label="Tipo de frequência da inalação" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                          <Select.Trigger aria-label="Tipo de frequência da inalação" h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
                             <Select.ValueText placeholder='Selecione...' truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -330,9 +388,9 @@ export function InalacaoFormModal({
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                               {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
                                   <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                 </Select.Item>
@@ -348,9 +406,12 @@ export function InalacaoFormModal({
                 <GridItem colSpan={{ base: 1, md: 4 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color="fg.muted"
                     mb={1.5}
                   >
                     Intervalo / Valor
@@ -369,11 +430,15 @@ export function InalacaoFormModal({
                       disabled={frequenciaTipo === 'CONTINUA'}
                       value={frequenciaTipo === 'CONTINUA' ? '' : frequenciaValor}
                       onChange={(e) => setFrequenciaValor(e.target.value)}
+                      h="38px"
                       bg="bg.surface"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      _focus={{ borderColor: 'border.strong' }}
+                      rounded="sm"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       fontSize="sm"
-                      fontWeight="semibold"
+                      fontWeight="600"
                       color="fg.primary"
                       pr={16}
                     />
@@ -381,11 +446,12 @@ export function InalacaoFormModal({
                       <Text
                         as="span"
                         position="absolute"
-                        right={3.5}
+                        right={3}
                         top="50%"
                         transform="translateY(-50%)"
+                        fontFamily="mono"
                         fontSize="11px"
-                        fontWeight="semibold"
+                        fontWeight="600"
                         color="fg.muted"
                         pointerEvents="none"
                       >
@@ -398,17 +464,42 @@ export function InalacaoFormModal({
             </Stack>
           </Box>
 
-          {/* Bloco 2: Drogas Complementares */}
-          <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
+          {/* 02 / Drogas Complementares */}
+          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
             <Stack gap={3}>
-              <Flex align="center" justify="space-between">
-                <Flex align="center" gap={2} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:pill" width={16} height={16} />
+              <Flex
+                align="center"
+                justify="space-between"
+                pb={2.5}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                <Flex align="center" gap={2}>
+                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                    <Icon icon="lucide:pill" width={14} height={14} />
                   </Box>
-                  <Text as="span">Drogas Complementares</Text>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    textTransform="uppercase"
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  >
+                    02 / Drogas Complementares
+                  </Text>
                 </Flex>
-                <Text as="span" fontSize="11px" fontWeight="medium" color="fg.muted">
+                <Text
+                  as="span"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontSize="10px"
+                  fontWeight="600"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                >
                   {drogasSelecionadasInalacao.length} adicionada(s)
                 </Text>
               </Flex>
@@ -433,15 +524,17 @@ export function InalacaoFormModal({
                 <Box
                   p={3.5}
                   bg="bg.surface"
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={{ base: 'sky.200', _dark: 'sky.800' }}
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
                   <Stack gap={3}>
                     <Flex justify="space-between" align="center">
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                      <Text fontSize="xs" fontWeight="600" color="fg.secondary">
                         Droga Selecionada:{' '}
-                        <Text as="span" color={{ base: 'sky.600', _dark: 'sky.400' }} fontWeight="bold">
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} fontWeight="700">
                           {drogaInalacaoSelecionada.nome}
                         </Text>
                       </Text>
@@ -456,7 +549,8 @@ export function InalacaoFormModal({
                           setTipoDosagemInalacao('');
                         }}
                         aria-label="Cancelar droga selecionada"
-                        rounded="lg"
+                        rounded="sm"
+                        cursor="pointer"
                       >
                         <Icon icon="lucide:x" width={16} height={16} />
                       </IconButton>
@@ -465,21 +559,31 @@ export function InalacaoFormModal({
                       <GridItem colSpan={{ base: 1, md: 5 }}>
                         <chakra.label
                           display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
+                          fontFamily="mono"
+                          fontSize="10px"
+                          fontWeight="700"
+                          letterSpacing="0.08em"
+                          textTransform="uppercase"
+                          color="fg.muted"
                           mb={1.5}
                         >
-                          Dosagem
+                          Dosagem{' '}
+                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                            *
+                          </Text>
                         </chakra.label>
                         <Input
                           type="text"
                           value={dosagemInalacao}
                           onChange={(e) => setDosagemInalacao(e.target.value)}
                           placeholder="Ex: 5"
+                          h="38px"
                           bg="bg.surface"
                           borderColor="border.subtle"
-                          rounded="xl"
+                          _focus={{ borderColor: 'border.strong' }}
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
                           fontSize="sm"
                           color="fg.primary"
                         />
@@ -487,12 +591,18 @@ export function InalacaoFormModal({
                       <GridItem colSpan={{ base: 1, md: 5 }}>
                         <chakra.label
                           display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
+                          fontFamily="mono"
+                          fontSize="10px"
+                          fontWeight="700"
+                          letterSpacing="0.08em"
+                          textTransform="uppercase"
+                          color="fg.muted"
                           mb={1.5}
                         >
-                          Tipo de Dosagem
+                          Tipo de Dosagem{' '}
+                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                            *
+                          </Text>
                         </chakra.label>
                         {(() => {
                           const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...(drogaInalacaoSelecionada.dosagens ?? []).map((d: any) => ({ value: String(d.tipo_dosagem.nome), label: String(d.tipo_dosagem.nome) }))] });
@@ -500,7 +610,7 @@ export function InalacaoFormModal({
                             <Select.Root collection={_col2} value={[String((tipoDosagemInalacao) ?? '')]} onValueChange={(details) => setTipoDosagemInalacao((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-label="Tipo de dosagem da droga complementar" bg="bg.surface" borderColor="border.subtle" rounded="xl" fontSize="sm" color="fg.primary">
+                                <Select.Trigger aria-label="Tipo de dosagem da droga complementar" h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -509,9 +619,9 @@ export function InalacaoFormModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col2.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
                                         <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                                       </Select.Item>
@@ -527,12 +637,17 @@ export function InalacaoFormModal({
                         <Button
                           type="button"
                           w="full"
-                          colorPalette="sky"
+                          h="36px"
+                          colorPalette="brand"
+                          bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                          _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                          color="white"
                           size="sm"
-                          rounded="xl"
+                          rounded="sm"
                           fontSize="xs"
-                          fontWeight="semibold"
+                          fontWeight="600"
                           gap={1.5}
+                          cursor="pointer"
                           disabled={!dosagemInalacao || !tipoDosagemInalacao}
                           onClick={() => {
                             if (dosagemInalacao && tipoDosagemInalacao) {
@@ -556,7 +671,7 @@ export function InalacaoFormModal({
                             }
                           }}
                         >
-                          <Icon icon="lucide:plus" width={16} height={16} />
+                          <Icon icon="lucide:plus" width={15} height={15} />
                           Adicionar
                         </Button>
                       </GridItem>
@@ -577,19 +692,24 @@ export function InalacaoFormModal({
                       bg="bg.surface"
                       borderWidth="1px"
                       borderColor="border.subtle"
-                      rounded="xl"
+                      rounded="sm"
                     >
                       <Flex align="center" gap={2} fontSize="xs">
-                        <Text as="span" fontWeight="semibold" color="fg.primary">
+                        <Text as="span" fontWeight="600" color="fg.primary">
                           {droga.nome}
                         </Text>
                         <Badge
-                          colorPalette="sky"
-                          variant="subtle"
+                          bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                          color={{ base: 'brand.700', _dark: 'brand.300' }}
+                          borderWidth="1px"
+                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                           px={2}
                           py={0.5}
-                          rounded="md"
-                          fontWeight="semibold"
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="11px"
+                          fontWeight="700"
                         >
                           {droga.dosagem} {droga.tipo_dosagem}
                         </Badge>
@@ -605,9 +725,10 @@ export function InalacaoFormModal({
                             drogasSelecionadasInalacao.filter((_, i) => i !== idx)
                           )
                         }
-                        rounded="lg"
+                        rounded="sm"
+                        cursor="pointer"
                       >
-                        <Icon icon="lucide:trash-2" width={16} height={16} />
+                        <Icon icon="lucide:trash-2" width={15} height={15} />
                       </IconButton>
                     </Flex>
                   ))}
@@ -616,80 +737,124 @@ export function InalacaoFormModal({
             </Stack>
           </Box>
 
-          {/* Bloco 3: Prioridade e Somente Hoje */}
-          <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              align={{ base: 'flex-start', sm: 'center' }}
-              justify="space-between"
-              gap={3}
-            >
-              <Stack gap={1.5}>
-                <Flex align="center" gap={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                  <Box color="amber.500" display="inline-flex" flexShrink={0}>
+          {/* 03 / Prioridade e Somente Hoje */}
+          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
+            <Stack gap={3}>
+              <Flex
+                align="center"
+                justify="space-between"
+                pb={2.5}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+              >
+                <Flex align="center" gap={1.5}>
+                  <Box color={{ base: 'amber.600', _dark: 'amber.400' }} display="inline-flex" flexShrink={0}>
                     <Icon icon="lucide:zap" width={14} height={14} />
                   </Box>
-                  <Text as="span">Prioridade / Condição</Text>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    textTransform="uppercase"
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                  >
+                    03 / Prioridade / Condição
+                  </Text>
                 </Flex>
-                <Flex flexWrap="wrap" gap={1.5}>
-                  {prioridades.map((p) => (
-                    <Button
-                      key={p}
-                      type="button"
-                      size="xs"
-                      variant={prioridade === p ? 'solid' : 'outline'}
-                      colorPalette={prioridade === p ? 'sky' : 'slate'}
-                      onClick={() => setPrioridade(p)}
-                      px={3}
-                      py={1.5}
-                      rounded="xl"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={prioridade === p ? undefined : 'bg.surface'}
-                    >
-                      {p}
-                    </Button>
-                  ))}
-                </Flex>
-              </Stack>
+              </Flex>
 
-              <Button
-                type="button"
-                size="sm"
-                variant={somenteHoje ? 'solid' : 'outline'}
-                colorPalette={somenteHoje ? 'amber' : 'slate'}
-                onClick={() => setSomenteHoje(!somenteHoje)}
-                px={3.5}
-                py={2}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                alignSelf={{ base: 'flex-start', sm: 'flex-end' }}
-                bg={somenteHoje ? undefined : 'bg.surface'}
-                gap={2}
+              <Flex
+                direction={{ base: 'column', sm: 'row' }}
+                align={{ base: 'flex-start', sm: 'center' }}
+                justify="space-between"
+                gap={3}
               >
-                <Icon icon="lucide:calendar-clock" width={16} height={16} />
-                Somente Hoje
-              </Button>
-            </Flex>
+                <Flex flexWrap="wrap" gap={1.5}>
+                  {prioridades.map((p) => {
+                    const ativo = prioridade === p;
+                    return (
+                      <Button
+                        key={p}
+                        type="button"
+                        size="xs"
+                        h="36px"
+                        variant={ativo ? 'solid' : 'outline'}
+                        colorPalette={ativo ? 'brand' : undefined}
+                        bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                        color={ativo ? 'white' : 'fg.secondary'}
+                        borderColor={ativo ? 'transparent' : 'border.subtle'}
+                        _hover={
+                          ativo
+                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
+                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                        }
+                        onClick={() => setPrioridade(p)}
+                        px={3}
+                        rounded="sm"
+                        fontSize="xs"
+                        fontWeight="600"
+                        cursor="pointer"
+                      >
+                        {p}
+                      </Button>
+                    );
+                  })}
+                </Flex>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  h="36px"
+                  variant={somenteHoje ? 'solid' : 'outline'}
+                  colorPalette={somenteHoje ? 'amber' : undefined}
+                  bg={somenteHoje ? { base: 'amber.600', _dark: 'amber.500' } : 'bg.surface'}
+                  color={somenteHoje ? 'white' : 'fg.secondary'}
+                  borderColor={somenteHoje ? 'transparent' : 'border.subtle'}
+                  _hover={
+                    somenteHoje
+                      ? { bg: { base: 'amber.700', _dark: 'amber.400' } }
+                      : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
+                  }
+                  onClick={() => setSomenteHoje(!somenteHoje)}
+                  px={3.5}
+                  rounded="sm"
+                  fontSize="xs"
+                  fontWeight="600"
+                  alignSelf={{ base: 'flex-start', sm: 'center' }}
+                  gap={2}
+                  cursor="pointer"
+                >
+                  <Icon icon="lucide:calendar-clock" width={15} height={15} />
+                  Somente Hoje
+                </Button>
+              </Flex>
+            </Stack>
           </Box>
 
-          {/* Bloco 4: Observações / Orientações */}
-          <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={2}>
+          {/* 04 / Observações / Orientações */}
+          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
+            <Stack gap={2.5}>
               <chakra.label
                 htmlFor="inalacao-orientacao"
                 display="flex"
                 alignItems="center"
                 gap={2}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
+                pb={2.5}
+                borderBottomWidth="1px"
+                borderColor="border.subtle"
+                fontFamily="mono"
+                fontSize="10px"
+                fontWeight="700"
+                letterSpacing="0.14em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
               >
-                <Box color="sky.500" display="inline-flex" flexShrink={0}>
-                  <Icon icon="lucide:file-text" width={16} height={16} />
+                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
+                  <Icon icon="lucide:file-text" width={14} height={14} />
                 </Box>
-                Observações / Orientações
+                04 / Observações / Orientações
               </chakra.label>
               <Textarea
                 id="inalacao-orientacao"
@@ -699,7 +864,8 @@ export function InalacaoFormModal({
                 placeholder="Digite orientações específicas ou condutas..."
                 bg="bg.surface"
                 borderColor="border.subtle"
-                rounded="xl"
+                _focus={{ borderColor: 'border.strong' }}
+                rounded="sm"
                 fontSize="sm"
                 color="fg.primary"
                 resize="none"

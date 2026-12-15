@@ -83,24 +83,39 @@ const medidas = [
 
 const inputStyles = {
   w: 'full',
-  pl: 10,
-  pr: 3.5,
-  py: 2.5,
-  h: 'auto',
+  pl: 9,
+  pr: 3,
+  h: '38px',
   fontSize: 'sm',
-  rounded: 'xl',
+  fontFamily: 'mono',
+  fontVariantNumeric: 'tabular-nums',
+  fontWeight: 'normal',
+  textTransform: 'none',
+  letterSpacing: 'normal',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: { base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.8)' },
-  bg: { base: 'white', _dark: 'slate.900' },
+  borderColor: 'border.subtle',
+  bg: 'bg.surface',
   color: 'fg.primary',
-  _placeholder: { color: 'slate.400' },
+  _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'blue.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
     outline: 'none',
   },
   _disabled: { opacity: 0.6 },
 } as const;
+
+const labelStyles = {
+  display: 'block',
+  fontSize: '10px',
+  fontFamily: 'mono',
+  fontWeight: '700',
+  textTransform: 'uppercase' as const,
+  letterSpacing: '0.08em',
+  color: 'fg.muted',
+};
+
+const accentColor = { base: 'brand.600', _dark: 'brand.400' };
 
 function horarioInicial() {
   const partes = new Intl.DateTimeFormat('pt-BR', {
@@ -125,32 +140,32 @@ function classificarDor(valor: string) {
   if (num === 0) {
     return {
       texto: 'Sem dor (0)',
-      bg: { base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.3)' },
+      bg: { base: 'emerald.50', _dark: 'emerald.950/40' },
       color: { base: 'emerald.700', _dark: 'emerald.400' },
-      borderColor: { base: 'emerald.200', _dark: 'rgba(6, 95, 70, 0.6)' },
+      borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
     };
   }
   if (num <= 3) {
     return {
       texto: `Dor leve (${num}/10)`,
-      bg: { base: 'sky.50', _dark: 'rgba(12, 74, 110, 0.3)' },
-      color: { base: 'sky.700', _dark: 'sky.400' },
-      borderColor: { base: 'sky.200', _dark: 'rgba(7, 89, 133, 0.6)' },
+      bg: { base: 'brand.50', _dark: 'brand.950/40' },
+      color: { base: 'brand.700', _dark: 'brand.400' },
+      borderColor: { base: 'brand.200', _dark: 'brand.800/60' },
     };
   }
   if (num <= 6) {
     return {
       texto: `Dor moderada (${num}/10)`,
-      bg: { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.3)' },
+      bg: { base: 'amber.50', _dark: 'amber.950/40' },
       color: { base: 'amber.700', _dark: 'amber.400' },
-      borderColor: { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' },
+      borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
     };
   }
   return {
     texto: `Dor intensa (${num}/10)`,
-    bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' },
+    bg: { base: 'rose.50', _dark: 'rose.950/40' },
     color: { base: 'rose.700', _dark: 'rose.400' },
-    borderColor: { base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' },
+    borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
   };
 }
 
@@ -214,9 +229,9 @@ export function SinalVitalFormModal({
       zIndex={80}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
+      bg="blackAlpha.600"
       p={{ base: 2, sm: 4 }}
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
     >
       <chakra.form
         role="dialog"
@@ -229,65 +244,68 @@ export function SinalVitalFormModal({
         w="full"
         maxW="3xl"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
         borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={accentColor}
         bg="bg.surface"
-        shadow="2xl"
+        color="fg.primary"
+        shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho do Modal */}
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
           flexShrink={0}
-          align="center"
+          align="flex-start"
           justify="space-between"
           gap={4}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.surface"
           px={6}
-          py={4}
+          py={4.5}
         >
-          <Flex align="center" gap={3.5} minW={0}>
-            <Flex
-              h={11}
-              w={11}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={accentColor}
+              mb={1}
             >
-              <Icon icon="lucide:heart-pulse" width={20} height={20} />
-            </Flex>
-            <Box minW={0}>
-              <Heading
-                as="h2"
-                id={titulo}
-                fontSize="md"
-                fontWeight="bold"
-                letterSpacing="tight"
-                color="fg.primary"
-              >
-                Registrar sinais vitais
-              </Heading>
-              <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
-                Paciente:{' '}
-                <Text as="span" fontWeight="semibold" color="fg.secondary">
-                  {pacienteNome}
-                </Text>
+              MONITORAMENTO CLÍNICO • SINAIS VITAIS
+            </Text>
+            <Heading
+              as="h2"
+              id={titulo}
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight={1.15}
+              color="fg.primary"
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Registrar sinais vitais
+            </Heading>
+            <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
+              Paciente:{' '}
+              <Text as="span" fontWeight="semibold" color="fg.secondary">
+                {pacienteNome}
               </Text>
-            </Box>
-          </Flex>
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             variant="outline"
             size="sm"
-            h={9}
-            w={9}
-            rounded="xl"
+            h="30px"
+            w="30px"
+            rounded="sm"
             borderColor="border.subtle"
             bg="bg.surface"
             color="fg.muted"
@@ -296,59 +314,59 @@ export function SinalVitalFormModal({
             onClick={onClose}
             aria-label="Fechar modal de registro"
           >
-            <Icon icon="lucide:x" width={16} height={16} />
+            <Icon icon="lucide:x" width={15} height={15} />
           </IconButton>
         </Flex>
 
         {/* Corpo com scroll */}
-        <Box overflowY="auto" p={6}>
+        <Box flex={1} minH={0} overflowY="auto" px={6} py={5}>
           <chakra.fieldset disabled={salvando} border="none" p={0} m={0}>
             <Stack gap={4}>
-              {/* Subcard 1: Data e Hora da Aferição */}
+              {/* Seção 01: Data e Hora da Aferição */}
               <Box
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                p={5}
+                bg="bg.subtle"
+                p={4}
               >
-                <Stack gap={4}>
-                  <HStack gap={2.5} borderBottomWidth="1px" borderColor="border.subtle" pb={2.5}>
-                    <Flex
-                      h={7}
-                      w={7}
-                      align="center"
-                      justify="center"
-                      rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                <Stack gap={3.5}>
+                  <Box borderBottomWidth="1px" borderColor="border.subtle" pb={2.5}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.12em"
+                      textTransform="uppercase"
+                      color={accentColor}
                     >
-                      <Icon icon="lucide:calendar-clock" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Momento da Aferição
-                      </Heading>
-                      <Text fontSize="2xs" color="fg.muted">
-                        Informe a data e o horário exato em que os parâmetros foram coletados
-                      </Text>
-                    </Box>
-                  </HStack>
+                      01 / MOMENTO DA AFERIÇÃO
+                    </Heading>
+                    <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                      Informe a data e o horário exato em que os parâmetros foram coletados
+                    </Text>
+                  </Box>
 
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      Data do registro
+                    <chakra.label {...labelStyles}>
+                      <Text as="span">
+                        Data do registro{' '}
+                        <Text as="span" color={accentColor}>
+                          *
+                        </Text>
+                      </Text>
                       <Box position="relative" mt={1.5}>
                         <Box
                           position="absolute"
-                          left={3.5}
+                          left={3}
                           top="50%"
                           transform="translateY(-50%)"
                           pointerEvents="none"
-                          color="slate.400"
+                          color="fg.muted"
                           zIndex={1}
                         >
-                          <Icon icon="lucide:calendar" width={16} height={16} />
+                          <Icon icon="lucide:calendar" width={15} height={15} />
                         </Box>
                         <Input
                           required
@@ -360,19 +378,24 @@ export function SinalVitalFormModal({
                       </Box>
                     </chakra.label>
 
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                      Hora do registro
+                    <chakra.label {...labelStyles}>
+                      <Text as="span">
+                        Hora do registro{' '}
+                        <Text as="span" color={accentColor}>
+                          *
+                        </Text>
+                      </Text>
                       <Box position="relative" mt={1.5}>
                         <Box
                           position="absolute"
-                          left={3.5}
+                          left={3}
                           top="50%"
                           transform="translateY(-50%)"
                           pointerEvents="none"
-                          color="slate.400"
+                          color="fg.muted"
                           zIndex={1}
                         >
-                          <Icon icon="lucide:clock" width={16} height={16} />
+                          <Icon icon="lucide:clock" width={15} height={15} />
                         </Box>
                         <Input
                           required
@@ -387,15 +410,15 @@ export function SinalVitalFormModal({
                 </Stack>
               </Box>
 
-              {/* Subcard 2: Parâmetros Clínicos e Hemodinâmicos */}
+              {/* Seção 02: Parâmetros Clínicos e Hemodinâmicos */}
               <Box
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                p={5}
+                bg="bg.subtle"
+                p={4}
               >
-                <Stack gap={4}>
+                <Stack gap={3.5}>
                   <Flex
                     flexWrap="wrap"
                     align="center"
@@ -405,27 +428,22 @@ export function SinalVitalFormModal({
                     borderColor="border.subtle"
                     pb={2.5}
                   >
-                    <HStack gap={2.5}>
-                      <Flex
-                        h={7}
-                        w={7}
-                        align="center"
-                        justify="center"
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
+                    <Box>
+                      <Heading
+                        as="h3"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.12em"
+                        textTransform="uppercase"
+                        color={accentColor}
                       >
-                        <Icon icon="lucide:activity" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          Parâmetros Vitais e Metabólicos
-                        </Heading>
-                        <Text fontSize="2xs" color="fg.muted">
-                          A Pressão Arterial Média (PAM) é calculada automaticamente a partir de PAS e PAD
-                        </Text>
-                      </Box>
-                    </HStack>
+                        02 / PARÂMETROS VITAIS E METABÓLICOS
+                      </Heading>
+                      <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                        A Pressão Arterial Média (PAM) é calculada automaticamente a partir de PAS e PAD
+                      </Text>
+                    </Box>
 
                     {infoDor && (
                       <Flex
@@ -433,12 +451,14 @@ export function SinalVitalFormModal({
                         display="inline-flex"
                         align="center"
                         gap={1.5}
-                        rounded="full"
+                        rounded="sm"
                         borderWidth="1px"
                         px={2.5}
-                        py={0.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        py={1}
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontWeight="700"
                         bg={infoDor.bg}
                         color={infoDor.color}
                         borderColor={infoDor.borderColor}
@@ -452,24 +472,37 @@ export function SinalVitalFormModal({
                   <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
                     {medidas.map((medida) => (
                       <Fragment key={medida.campo}>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                          <Flex as="span" align="center" justify="space-between" gap={1}>
-                            <Text as="span">{medida.rotulo}</Text>
-                            <Text as="span" fontSize="2xs" fontWeight="normal" color="fg.muted">
+                        <chakra.label {...labelStyles}>
+                          <Flex as="span" align="baseline" justify="space-between" gap={1.5} flexWrap="wrap">
+                            <Text as="span">
+                              {medida.rotulo}{' '}
+                              <Text as="span" color={accentColor}>
+                                *
+                              </Text>
+                            </Text>
+                            <Text
+                              as="span"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="500"
+                              textTransform="none"
+                              letterSpacing="normal"
+                              color="fg.muted"
+                            >
                               {medida.referencia}
                             </Text>
                           </Flex>
                           <Box position="relative" mt={1.5}>
                             <Box
                               position="absolute"
-                              left={3.5}
+                              left={3}
                               top="50%"
                               transform="translateY(-50%)"
                               pointerEvents="none"
-                              color="slate.400"
+                              color="fg.muted"
                               zIndex={1}
                             >
-                              <Icon icon={medida.icone} width={16} height={16} />
+                              <Icon icon={medida.icone} width={15} height={15} />
                             </Box>
                             <Input
                               required
@@ -494,33 +527,42 @@ export function SinalVitalFormModal({
                         </chakra.label>
 
                         {medida.campo === 'pad' && (
-                          <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                            <Flex as="span" align="center" justify="space-between" gap={1}>
+                          <chakra.label {...labelStyles}>
+                            <Flex as="span" align="baseline" justify="space-between" gap={1.5} flexWrap="wrap">
                               <Text as="span">PAM (mmHg)</Text>
-                              <Text as="span" fontSize="2xs" fontWeight="medium" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                              <Text
+                                as="span"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="600"
+                                textTransform="none"
+                                letterSpacing="normal"
+                                color={accentColor}
+                              >
                                 Cálculo automático
                               </Text>
                             </Flex>
                             <Box position="relative" mt={1.5}>
                               <Box
                                 position="absolute"
-                                left={3.5}
+                                left={3}
                                 top="50%"
                                 transform="translateY(-50%)"
                                 pointerEvents="none"
-                                color="blue.500"
+                                color={accentColor}
                                 zIndex={1}
                               >
-                                <Icon icon="lucide:gauge" width={16} height={16} />
+                                <Icon icon="lucide:gauge" width={15} height={15} />
                               </Box>
                               <Input
                                 readOnly
                                 value={pam}
                                 placeholder="Aguardando PAS/PAD"
                                 {...inputStyles}
-                                bg={{ base: 'slate.100', _dark: 'slate.800' }}
-                                fontWeight="semibold"
-                                color={{ base: 'slate.700', _dark: 'slate.200' }}
+                                bg="bg.surface"
+                                borderColor="border.subtle"
+                                fontWeight="700"
+                                color="fg.primary"
                               />
                             </Box>
                           </chakra.label>
@@ -531,38 +573,33 @@ export function SinalVitalFormModal({
                 </Stack>
               </Box>
 
-              {/* Subcard 3: Observações de Enfermagem / Médicas */}
+              {/* Seção 03: Observações de Enfermagem / Médicas */}
               <Box
-                rounded="2xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
-                p={5}
+                bg="bg.subtle"
+                p={4}
               >
                 <Stack gap={3}>
-                  <HStack gap={2.5} borderBottomWidth="1px" borderColor="border.subtle" pb={2.5}>
-                    <Flex
-                      h={7}
-                      w={7}
-                      align="center"
-                      justify="center"
-                      rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  <Box borderBottomWidth="1px" borderColor="border.subtle" pb={2.5}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.12em"
+                      textTransform="uppercase"
+                      color={accentColor}
                     >
-                      <Icon icon="lucide:file-text" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Notas e Intercorrências
-                      </Heading>
-                      <Text fontSize="2xs" color="fg.muted">
-                        Opcional — descreva suporte de O₂, posição do paciente ou sinais clínicos relevantes
-                      </Text>
-                    </Box>
-                  </HStack>
+                      03 / NOTAS E INTERCORRÊNCIAS
+                    </Heading>
+                    <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                      Opcional — descreva suporte de O₂, posição do paciente ou sinais clínicos relevantes
+                    </Text>
+                  </Box>
 
-                  <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                  <chakra.label {...labelStyles}>
                     Observações
                     <Textarea
                       name="observacoes"
@@ -572,18 +609,21 @@ export function SinalVitalFormModal({
                       display="block"
                       w="full"
                       resize="none"
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'slate.200', _dark: 'rgba(51, 65, 85, 0.8)' }}
-                      bg={{ base: 'white', _dark: 'slate.900' }}
-                      px={3.5}
+                      borderColor="border.subtle"
+                      bg="bg.surface"
+                      px={3}
                       py={2.5}
                       fontSize="sm"
+                      fontFamily="inherit"
+                      textTransform="none"
+                      letterSpacing="normal"
+                      fontWeight="normal"
                       color="fg.primary"
-                      _placeholder={{ color: 'slate.400' }}
+                      _placeholder={{ color: 'fg.muted' }}
                       _focus={{
-                        borderColor: 'blue.500',
-                        boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+                        borderColor: 'border.strong',
                         outline: 'none',
                       }}
                     />
@@ -598,13 +638,15 @@ export function SinalVitalFormModal({
               role="alert"
               mt={4}
               gap={2.5}
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
-              borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-              bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.3)' }}
+              borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
               px={4}
               py={3}
-              fontSize="sm"
+              fontSize="xs"
               fontWeight="medium"
               color={{ base: 'rose.700', _dark: 'rose.400' }}
             >
@@ -616,55 +658,65 @@ export function SinalVitalFormModal({
           )}
         </Box>
 
-        {/* Rodapé do Modal */}
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
           flexShrink={0}
-          justify="flex-end"
+          align="center"
+          justify="space-between"
+          flexWrap="wrap"
           gap={3}
           borderTopWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.subtle"
           px={6}
-          py={4}
+          py={3.5}
         >
-          <Button
-            type="button"
-            variant="outline"
-            disabled={salvando}
-            onClick={onClose}
-            rounded="xl"
-            borderColor="border.subtle"
-            bg={{ base: 'white', _dark: 'slate.800' }}
-            px={4}
-            py={2.5}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: { base: 'slate.100', _dark: 'slate.700' } }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            disabled={salvando}
-            rounded="xl"
-            bg="blue.600"
-            px={5}
-            py={2.5}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="white"
-            shadow="sm"
-            _hover={{ bg: 'blue.700' }}
-          >
-            {salvando ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {salvando ? 'Salvando...' : 'Salvar registro'}
-          </Button>
+          <Text fontSize="11px" color="fg.muted">
+            <Text as="span" color={accentColor} fontWeight="700">
+              *
+            </Text>{' '}
+            Campos obrigatórios
+          </Text>
+
+          <HStack gap={2.5}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={salvando}
+              onClick={onClose}
+              h="36px"
+              rounded="sm"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              px={4}
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.secondary"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={salvando}
+              h="36px"
+              rounded="sm"
+              bg={{ base: 'brand.600', _dark: 'brand.500' }}
+              px={5}
+              fontSize="xs"
+              fontWeight="semibold"
+              color="white"
+              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+            >
+              {salvando ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={15} height={15} />
+              )}
+              {salvando ? 'Salvando...' : 'Salvar registro'}
+            </Button>
+          </HStack>
         </Flex>
       </chakra.form>
     </Flex>

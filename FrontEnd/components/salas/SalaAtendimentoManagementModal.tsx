@@ -32,9 +32,9 @@ interface SalaAtendimentoManagementModalProps {
 }
 
 const TIPO_LABEL: Record<TipoSalaAtendimento, { label: string; colorPalette: string }> = {
-  CONSULTORIO: { label: 'Consultório', colorPalette: 'blue' },
+  CONSULTORIO: { label: 'Consultório', colorPalette: 'brand' },
   TRIAGEM: { label: 'Triagem', colorPalette: 'emerald' },
-  EXAME: { label: 'Exame', colorPalette: 'purple' },
+  EXAME: { label: 'Exame', colorPalette: 'amber' },
 };
 
 export function SalaAtendimentoManagementModal({
@@ -94,113 +94,126 @@ export function SalaAtendimentoManagementModal({
         zIndex={70}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         <Flex
           direction="column"
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="xl"
           maxH="85vh"
           overflow="hidden"
         >
-          {/* Cabeçalho */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
             py={4}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            align="center"
+            align="flex-start"
             justify="space-between"
-            bg="bg.subtle"
+            gap={3}
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                color={{ base: 'blue.600', _dark: 'blue.400' }}
-                align="center"
-                justify="center"
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={{ base: 'brand.600', _dark: 'brand.400' }}
               >
-                <Icon icon="lucide:door-open" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                  Gerenciar Salas e Consultórios
-                </Heading>
-                <Text fontSize="xs" color="fg.muted">
-                  Cadastre consultórios médicos e salas de triagem para chamada no painel
-                </Text>
-              </Box>
-            </HStack>
+                ESTAÇÃO DE CHAMADA • PAINEL
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                mt={0.5}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Gerenciar Salas e Consultórios
+              </Heading>
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Cadastre consultórios médicos e salas de triagem para chamada no painel
+              </Text>
+            </Box>
 
-            <HStack gap={2}>
+            <HStack gap={2} flexShrink={0}>
               <Button
                 type="button"
                 size="sm"
+                h="34px"
+                px={3}
+                rounded="sm"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                color="white"
+                fontSize="xs"
+                fontWeight="semibold"
                 onClick={() => {
                   setSalaEditando(null);
                   setIsFormOpen(true);
                 }}
-                bg="blue.600"
-                _hover={{ bg: 'blue.700' }}
-                color="white"
-                rounded="xl"
-                px={3.5}
-                fontSize="xs"
-                fontWeight="semibold"
-                gap={1.5}
               >
-                <Icon icon="lucide:plus" width={15} height={15} />
+                <Icon icon="lucide:plus" width={14} height={14} />
                 Nova Sala
               </Button>
               <IconButton
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="xs"
+                h="30px"
+                w="30px"
+                minW="30px"
                 aria-label="Fechar"
                 onClick={onClose}
-                rounded="xl"
+                rounded="sm"
                 color="fg.muted"
-                _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
               >
-                <Icon icon="lucide:x" width={18} height={18} />
+                <Icon icon="lucide:x" width={16} height={16} />
               </IconButton>
             </HStack>
           </Flex>
 
           {/* Lista */}
-          <Box flex={1} overflowY="auto" p={5}>
+          <Box flex={1} minH={0} overflowY="auto" px={6} py={5} className="custom-scrollbar">
             {loading ? (
-              <Stack gap={3}>
-                <Skeleton h="58px" rounded="xl" />
-                <Skeleton h="58px" rounded="xl" />
-                <Skeleton h="58px" rounded="xl" />
+              <Stack gap={2.5}>
+                <Skeleton h="54px" rounded="sm" />
+                <Skeleton h="54px" rounded="sm" />
+                <Skeleton h="54px" rounded="sm" />
               </Stack>
             ) : salas.length === 0 ? (
               <Flex direction="column" align="center" justify="center" py={12} textAlign="center">
                 <Flex
                   w={12}
                   h={12}
-                  rounded="2xl"
+                  rounded="sm"
                   bg="bg.subtle"
+                  borderWidth="1px"
+                  borderColor="border.subtle"
                   color="fg.muted"
                   align="center"
                   justify="center"
                   mb={3}
                 >
-                  <Icon icon="lucide:door-closed" width={24} height={24} />
+                  <Icon icon="lucide:door-closed" width={22} height={22} />
                 </Flex>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                <Text fontSize="xs" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.primary">
                   Nenhuma sala ou consultório cadastrado
                 </Text>
                 <Text fontSize="xs" color="fg.muted" mt={1}>
@@ -208,7 +221,7 @@ export function SalaAtendimentoManagementModal({
                 </Text>
               </Flex>
             ) : (
-              <Stack gap={2.5}>
+              <Stack gap={2}>
                 {salas.map((sala) => {
                   const tipoInfo = TIPO_LABEL[sala.tipo] || TIPO_LABEL.CONSULTORIO;
                   return (
@@ -218,21 +231,43 @@ export function SalaAtendimentoManagementModal({
                       justify="space-between"
                       gap={3}
                       p={3.5}
-                      rounded="xl"
+                      rounded="sm"
                       bg="bg.subtle"
                       borderWidth="1px"
                       borderColor="border.subtle"
+                      _hover={{ borderColor: 'border.strong' }}
+                      transition="border-color 0.15s"
                     >
                       <Box minW={0}>
                         <HStack gap={2} wrap="wrap">
-                          <Text fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
+                          <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
                             {sala.nome}
                           </Text>
-                          <Badge colorPalette={tipoInfo.colorPalette} variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px">
+                          <Badge
+                            colorPalette={tipoInfo.colorPalette}
+                            variant="subtle"
+                            rounded="sm"
+                            fontFamily="mono"
+                            px={1.5}
+                            py={0}
+                            fontSize="10px"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                          >
                             {tipoInfo.label}
                           </Badge>
                           {!sala.ativo && (
-                            <Badge colorPalette="red" variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px">
+                            <Badge
+                              colorPalette="rose"
+                              variant="subtle"
+                              rounded="sm"
+                              fontFamily="mono"
+                              px={1.5}
+                              py={0}
+                              fontSize="10px"
+                              fontWeight="700"
+                              textTransform="uppercase"
+                            >
                               Inativa
                             </Badge>
                           )}
@@ -244,35 +279,41 @@ export function SalaAtendimentoManagementModal({
                         )}
                       </Box>
 
-                      <HStack gap={1.5} flexShrink={0}>
+                      <HStack gap={1} flexShrink={0}>
                         <IconButton
                           type="button"
                           variant="ghost"
-                          size="sm"
+                          size="xs"
+                          h="30px"
+                          w="30px"
+                          minW="30px"
                           aria-label={`Editar ${sala.nome}`}
                           title="Editar"
                           onClick={() => {
                             setSalaEditando(sala);
                             setIsFormOpen(true);
                           }}
-                          rounded="lg"
+                          rounded="sm"
                           color="fg.muted"
-                          _hover={{ color: 'blue.600', bg: 'bg.surface' }}
+                          _hover={{ color: { base: 'brand.600', _dark: 'brand.400' }, bg: 'bg.surface' }}
                         >
-                          <Icon icon="lucide:pencil" width={15} height={15} />
+                          <Icon icon="lucide:pencil" width={14} height={14} />
                         </IconButton>
                         <IconButton
                           type="button"
                           variant="ghost"
-                          size="sm"
+                          size="xs"
+                          h="30px"
+                          w="30px"
+                          minW="30px"
                           aria-label={`Excluir ${sala.nome}`}
                           title="Excluir"
                           onClick={() => setSalaParaExcluir(sala)}
-                          rounded="lg"
+                          rounded="sm"
                           color="fg.muted"
-                          _hover={{ color: 'red.600', bg: 'bg.surface' }}
+                          _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: 'bg.surface' }}
                         >
-                          <Icon icon="lucide:trash-2" width={15} height={15} />
+                          <Icon icon="lucide:trash-2" width={14} height={14} />
                         </IconButton>
                       </HStack>
                     </Flex>
@@ -281,6 +322,39 @@ export function SalaAtendimentoManagementModal({
               </Stack>
             )}
           </Box>
+
+          {/* Rodapé Editorial */}
+          <Flex
+            px={6}
+            py={3.5}
+            bg="bg.subtle"
+            borderTopWidth="1px"
+            borderColor="border.subtle"
+            justify="space-between"
+            align="center"
+            flexShrink={0}
+          >
+            <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.muted">
+              {salas.length} {salas.length === 1 ? 'LOCAL CADASTRADO' : 'LOCAIS CADASTRADOS'}
+            </Text>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              h="36px"
+              px={4}
+              rounded="sm"
+              borderColor="border.subtle"
+              bg="bg.surface"
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.secondary"
+              _hover={{ color: 'fg.primary', borderColor: 'border.strong' }}
+              onClick={onClose}
+            >
+              Fechar
+            </Button>
+          </Flex>
         </Flex>
       </Flex>
 
