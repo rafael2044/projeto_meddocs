@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
   Badge,
@@ -21,7 +21,11 @@ import { filaSenhaService } from '@/services/filaSenhaService';
 import { Agendamento, StatusAgendamento } from '@/types/assistencial/agendamento';
 import { FilaSenha, TipoSenha } from '@/types/assistencial/filaSenha';
 import { AberturaFichaModal } from '@/components/abertura-ficha/AberturaFichaModal';
+import { CancelarFichaModal } from '@/components/abertura-ficha/CancelarFichaModal';
 import { FichaExameAberturaModal } from '@/components/ficha-exame/FichaExameAberturaModal';
+import { AtendimentoViewModal } from '@/components/atendimento/AtendimentoViewModal';
+import { FichaExameViewModal } from '@/components/ficha-exame/FichaExameViewModal';
+import { Atendimento } from '@/types/assistencial/atendimento';
 import { SenhaSelectionModal } from '@/components/fila-senhas/SenhaSelectionModal';
 import { GerarSenhaModal } from '@/components/fila-senhas/GerarSenhaModal';
 import { Can } from '@/components/Can';
@@ -31,40 +35,58 @@ import toast from 'react-hot-toast';
 
 type FiltroTipo = 'TODOS' | 'CONSULTA' | 'EXAME';
 
+function obterDataLocal() {
+  const agora = new Date();
+  return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+}
+
 export default function RecepcaoPage() {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCancelarFichaOpen, setIsCancelarFichaOpen] = useState(false);
   const [agendamentoSelecionado, setAgendamentoSelecionado] = useState<Agendamento | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filtroNome, setFiltroNome] = useState('');
+  const [filtroData, setFiltroData] = useState(obterDataLocal);
+  const sequenciaBusca = useRef(0);
   const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>('TODOS');
   const { ordering, toggleSort } = useTableSort();
   const [isExameModalOpen, setIsExameModalOpen] = useState(false);
+  const [atendimentoParaImpressao, setAtendimentoParaImpressao] = useState<Atendimento | null>(null);
+  const [fichaExameParaImpressaoId, setFichaExameParaImpressaoId] = useState<number | null>(null);
 
   const [isSenhaModalOpen, setIsSenhaModalOpen] = useState(false);
   const [isGerarSenhaModalOpen, setIsGerarSenhaModalOpen] = useState(false);
   const [senhaSelecionada, setSenhaSelecionada] = useState<FilaSenha | null>(null);
   const [senhasAguardando, setSenhasAguardando] = useState<FilaSenha[]>([]);
 
-  async function carregarAgendamentos() {
+  const carregarAgendamentos = useCallback(async () => {
+    const sequencia = ++sequenciaBusca.current;
     setLoading(true);
     try {
-      const hoje = new Date().toISOString().split('T')[0];
-      const res = await agendamentoService.listar(0, 100, hoje, StatusAgendamento.EM_ANDAMENTO);
+      const res = await agendamentoService.listar(0, 100, filtroData, StatusAgendamento.EM_ANDAMENTO);
+      if (sequencia !== sequenciaBusca.current) return;
       setAgendamentos(res.dados);
     } catch {
+      if (sequencia !== sequenciaBusca.current) return;
+      setAgendamentos([]);
       toast.error('Erro ao carregar fila da recepção.');
     } finally {
-      setLoading(false);
+      if (sequencia === sequenciaBusca.current) setLoading(false);
     }
-  }
+  }, [filtroData]);
 
-  async function carregarSenhasAguardando() {
+  useEffect(() => {
+    void carregarAgendamentos();
+    return () => { sequenciaBusca.current += 1; };
+  }, [carregarAgendamentos]);
+
+  async function carregarSenhasAguardando(abrirSeHouver = true) {
     try {
       const senhas = await filaSenhaService.listar();
       setSenhasAguardando(senhas);
-      if (senhas.length > 0) {
+      if (abrirSeHouver && senhas.length > 0) {
         setIsSenhaModalOpen(true);
       }
     } catch {
@@ -74,7 +96,6 @@ export default function RecepcaoPage() {
 
   useEffect(() => {
     Promise.resolve().then(() => {
-      carregarAgendamentos();
       carregarSenhasAguardando();
     });
   }, []);
@@ -116,7 +137,7 @@ export default function RecepcaoPage() {
 
   const agendamentosFiltrados = useMemo(() => {
     const filtrados = agendamentos.filter((a) => {
-      const matchNome = (a.paciente?.nome || '').toLowerCase().includes(filtroNome.toLowerCase());
+      const matchNome = (a.paciente?.nome || a.nome_paciente || '').toLowerCase().includes(filtroNome.toLowerCase());
       const matchTipo =
         filtroTipo === 'TODOS' ||
         (filtroTipo === 'EXAME' ? a.tipo === 'EXAME' : a.tipo !== 'EXAME');
@@ -201,6 +222,11 @@ export default function RecepcaoPage() {
         </Box>
 
         <HStack gap={2} flexWrap="wrap" justify={{ base: 'flex-start', lg: 'flex-end' }}>
+          <Can permissions={['atendimento:criar', 'ficha_exame:criar']}>
+            <Button type="button" h="36px" rounded="sm" variant="outline" color={{ base: 'rose.600', _dark: 'rose.400' }} onClick={() => setIsCancelarFichaOpen(true)}>
+              <Icon icon="lucide:circle-x" width={16} height={16} />Cancelar Ficha
+            </Button>
+          </Can>
           <Can permission="fila:criar">
             <Button
               type="button"
@@ -299,7 +325,7 @@ export default function RecepcaoPage() {
           {
             id: 'TODOS' as const,
             codigo: '01 / AGUARDANDO FICHA',
-            nota: 'Total em recepção hoje',
+            nota: 'Total na data selecionada',
             valor: agendamentos.length,
             ativo: filtroTipo === 'TODOS',
             onClick: () => setFiltroTipo('TODOS'),
@@ -400,7 +426,29 @@ export default function RecepcaoPage() {
         justify="space-between"
         gap={3}
         flexShrink={0}
+        flexWrap="wrap"
       >
+        <HStack gap={2} flexShrink={0}>
+          <chakra.label htmlFor="abertura-ficha-data" fontSize="10px" fontFamily="mono" fontWeight="700" color="fg.muted" letterSpacing="0.08em">DATA</chakra.label>
+          <Input
+            id="abertura-ficha-data"
+            type="date"
+            value={filtroData}
+            onChange={(event) => { if (event.target.value) setFiltroData(event.target.value); }}
+            h="36px"
+            w="165px"
+            px={3}
+            rounded="sm"
+            bg="bg.surface"
+            borderColor="border.subtle"
+            color="fg.primary"
+            fontSize="xs"
+            fontFamily="mono"
+            fontVariantNumeric="tabular-nums"
+            _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
+          />
+          <Button type="button" variant="outline" h="36px" rounded="sm" fontSize="xs" onClick={() => setFiltroData(obterDataLocal())}>Hoje</Button>
+        </HStack>
         <Box position="relative" flex={1} maxW="md">
           <Box
             position="absolute"
@@ -525,7 +573,7 @@ export default function RecepcaoPage() {
               description={
                 filtroNome
                   ? 'Verifique os termos da pesquisa e tente novamente.'
-                  : 'Aguardando check-in de pacientes para abertura de ficha.'
+                  : 'Nenhum agendamento com check-in na data selecionada.'
               }
               icon={<Icon icon="lucide:clock" width={28} height={28} />}
             />
@@ -619,11 +667,12 @@ export default function RecepcaoPage() {
                         fontSize="xs"
                         flexShrink={0}
                       >
-                        {obterIniciais(agendamento.paciente?.nome)}
+                        {obterIniciais(agendamento.paciente?.nome || agendamento.nome_paciente)}
                       </Flex>
                       <Box minW={0}>
                         <Text fontSize="sm" fontWeight="semibold" color="fg.primary" lineClamp={1}>
-                          {agendamento.paciente?.nome || 'Paciente Desconhecido'}
+                          {agendamento.paciente?.nome || agendamento.nome_paciente}
+                          {!agendamento.paciente_id && <Text as="span" display="block" fontSize="10px" fontFamily="mono" color={{ base: 'amber.700', _dark: 'amber.400' }}>SEM CADASTRO VINCULADO</Text>}
                         </Text>
                         <Text fontSize="xs" color="fg.secondary" mt={0.5} lineClamp={1}>
                           Dr(a). {agendamento.profissional?.nome || 'Não atribuído'}
@@ -727,11 +776,11 @@ export default function RecepcaoPage() {
                           fontSize="xs"
                           flexShrink={0}
                         >
-                          {obterIniciais(agendamento.paciente?.nome)}
+                          {obterIniciais(agendamento.paciente?.nome || agendamento.nome_paciente)}
                         </Flex>
                         <Box>
                           <Text fontWeight="semibold" color="fg.primary" fontSize="sm">
-                            {agendamento.paciente?.nome}
+                            {agendamento.paciente?.nome || agendamento.nome_paciente}
                           </Text>
                           <Badge
                             mt={0.5}
@@ -843,38 +892,51 @@ export default function RecepcaoPage() {
         onClose={() => setIsSenhaModalOpen(false)}
         onSenhaCalled={handleSenhaCalled}
       />
+      {isCancelarFichaOpen && <CancelarFichaModal onClose={() => setIsCancelarFichaOpen(false)} onSuccess={() => { carregarAgendamentos(); }} />}
       <AberturaFichaModal
+        onAgendamentoVinculado={(atualizado) => setAgendamentos((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item))}
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
           setSenhaSelecionada(null);
-          carregarSenhasAguardando();
+          carregarSenhasAguardando(false);
         }}
-        onSuccess={() => {
+        onSuccess={(atendimento) => {
+          setAtendimentoParaImpressao(atendimento);
           carregarAgendamentos();
-          setIsModalOpen(false);
-          setSenhaSelecionada(null);
-          carregarSenhasAguardando();
         }}
         agendamentoBase={agendamentoSelecionado}
         senhaId={senhaSelecionada?.id}
       />
       <FichaExameAberturaModal
+        onAgendamentoVinculado={(atualizado) => setAgendamentos((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item))}
         isOpen={isExameModalOpen}
         onClose={() => {
           setIsExameModalOpen(false);
           setSenhaSelecionada(null);
-          carregarSenhasAguardando();
+          carregarSenhasAguardando(false);
         }}
-        onSuccess={() => {
+        onSuccess={(ficha) => {
+          setFichaExameParaImpressaoId(ficha.id);
           carregarAgendamentos();
-          setIsExameModalOpen(false);
-          setSenhaSelecionada(null);
-          carregarSenhasAguardando();
         }}
         agendamentoBase={agendamentoSelecionado}
         senhaId={senhaSelecionada?.id}
       />
+      {atendimentoParaImpressao && (
+        <AtendimentoViewModal
+          isOpen
+          atendimento={atendimentoParaImpressao}
+          onClose={() => setAtendimentoParaImpressao(null)}
+        />
+      )}
+      {fichaExameParaImpressaoId !== null && (
+        <FichaExameViewModal
+          isOpen
+          fichaId={fichaExameParaImpressaoId}
+          onClose={() => setFichaExameParaImpressaoId(null)}
+        />
+      )}
     </Flex>
   );
 }

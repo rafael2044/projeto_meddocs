@@ -5,6 +5,7 @@ import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
 import { Badge, Box, Button, Flex, Heading, HStack, IconButton, Stack, Text } from '@chakra-ui/react';
 import { maskCartaoSUS, maskCPF, maskTelefone } from '@/utils/masks';
+import { formatarEndereco } from '@/utils/endereco';
 import { Icon } from '@iconify/react';
 
 interface FichaInternacaoModalProps {
@@ -384,7 +385,7 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
 
                     <Flex borderBottomWidth="1px" borderColor="black">
                       <Box w="full" p={1.5}>
-                        Endereço: <Text as="b" textTransform="uppercase">{paciente.endereco || '—'}</Text>
+                        Endereço: <Text as="b" textTransform="uppercase">{formatarEndereco(paciente) || '—'}</Text>
                       </Box>
                     </Flex>
 
@@ -632,7 +633,7 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
                     {/* Linha 5: Endereço e Localização */}
                     <Flex borderBottomWidth="1px" borderColor="black" flexShrink={0}>
                       <Box w="55%" p={1.5} borderRightWidth="1px" borderColor="black">
-                        Endereço: <Text as="b" textTransform="uppercase">{paciente.endereco || 'N/A'}</Text>
+                        Endereço: <Text as="b" textTransform="uppercase">{formatarEndereco(paciente) || 'N/A'}</Text>
                       </Box>
                       <Box w="30%" p={1.5} borderRightWidth="1px" borderColor="black">
                         Setor/Enfermaria: <Text as="b" textTransform="uppercase">{dadosInternacao.setor?.nome}</Text>

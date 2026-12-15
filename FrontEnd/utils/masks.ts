@@ -38,3 +38,5 @@ export const maskCartaoSUS = (value: string) => {
 export const removerMascara = (value: string) => {
   return value.replace(/\D/g, '');
 };
+
+export const maskCEP = (value: string) => value.replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');

@@ -7,6 +7,10 @@ import {
 } from "@/types/assistencial/atendimento";
 
 export const atendimentoService = {
+  cancelar: async (id: number): Promise<Atendimento> => {
+    const response = await api.patch(`/api/v1/atendimentos/${id}/cancelar/`);
+    return response.data;
+  },
   listar: async (
     skip: number,
     limit: number,

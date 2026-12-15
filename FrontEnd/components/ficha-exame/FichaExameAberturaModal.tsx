@@ -31,19 +31,20 @@ import { fichaExameService } from '@/services/fichaExameService';
 
 import { Paciente } from '@/types/assistencial/paciente';
 import { Especialidade, Profissional } from '@/types/accounts/profissional';
-import { TipoExame, FichaExameFormData, ModalidadeExame } from '@/types/assistencial/fichaExame';
+import { TipoExame, FichaExame, FichaExameFormData, ModalidadeExame } from '@/types/assistencial/fichaExame';
 import { Exame } from '@/types/assistencial/clinico';
 import { Agendamento } from '@/types/assistencial/agendamento';
 import { maskCPF, removerMascara } from '@/utils/masks';
-import { FichaExameViewModal } from './FichaExameViewModal';
 import { PacienteFormModal } from '@/components/paciente/PacienteFormModal';
+import { useVinculoPaciente } from '@/components/agendamento/useVinculoPaciente';
 
 interface FichaExameAberturaModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (ficha: FichaExame) => void;
   agendamentoBase?: Agendamento | null;
   senhaId?: number;
+  onAgendamentoVinculado?: (agendamento: Agendamento) => void;
 }
 
 type AbaFichaExame = 'paciente' | 'exame' | 'modalidade';
@@ -61,6 +62,7 @@ export function FichaExameAberturaModal({
   onSuccess,
   agendamentoBase,
   senhaId,
+  onAgendamentoVinculado,
 }: FichaExameAberturaModalProps) {
   const [abaAtiva, setAbaAtiva] = useState<AbaFichaExame>('paciente');
   const [loading, setLoading] = useState(false);
@@ -85,11 +87,10 @@ export function FichaExameAberturaModal({
   const [observacoes, setObservacoes] = useState('');
   const [indicacaoClinica, setIndicacaoClinica] = useState('');
 
-  const [fichaCriadaId, setFichaCriadaId] = useState<number | null>(null);
-
   const [modalidade, setModalidade] = useState<ModalidadeExame>(ModalidadeExame.PARTICULAR);
   const [valor, setValor] = useState<number>(0);
   const [isNovoPacienteOpen, setIsNovoPacienteOpen] = useState(false);
+  const { selecionarPaciente, criarPaciente, vinculando, erroVinculo, dadosIniciais } = useVinculoPaciente(agendamentoBase, setPacienteEncontrado, onAgendamentoVinculado);
 
   const tipoBuscaCollection = useMemo(() => createListCollection({ items: TIPOS_BUSCA_ITEMS }), []);
 
@@ -147,7 +148,6 @@ export function FichaExameAberturaModal({
     setObservacoes('');
     setIndicacaoClinica('');
     setErro('');
-    setFichaCriadaId(null);
     setModalidade(ModalidadeExame.PARTICULAR);
     setValor(0);
     setAbaAtiva('paciente');
@@ -181,7 +181,7 @@ export function FichaExameAberturaModal({
         if (agendamentoBase.exame_id) {
           setExameId(agendamentoBase.exame_id);
         }
-        setAbaAtiva(agendamentoBase.tipo_exame_id && agendamentoBase.exame_id ? 'modalidade' : 'exame');
+        setAbaAtiva(!agendamentoBase.paciente_id ? 'paciente' : agendamentoBase.tipo_exame_id && agendamentoBase.exame_id ? 'modalidade' : 'exame');
       } else {
         resetForm();
       }
@@ -196,7 +196,7 @@ export function FichaExameAberturaModal({
           setExames(res.dados);
         })
         .catch(console.error);
-      setExameId(0);
+      if (agendamentoBase?.tipo_exame_id !== tipoExameId || !agendamentoBase?.exame_id) setExameId(0);
     } else {
       setExames([]);
       setExameId(0);
@@ -248,7 +248,7 @@ export function FichaExameAberturaModal({
         params.data_nascimento,
       );
       if (res.dados.length === 0) setErro('Paciente não encontrado.');
-      else if (res.dados.length === 1) setPacienteEncontrado(res.dados[0]);
+      else if (res.dados.length === 1) await selecionarPaciente(res.dados[0]);
       else setResultadosBusca(res.dados);
     } catch {
       setErro('Erro ao buscar paciente.');
@@ -259,6 +259,7 @@ export function FichaExameAberturaModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (vinculando) return;
     if (!pacienteEncontrado) {
       setAbaAtiva('paciente');
       return setErro('Selecione ou cadastre o paciente antes de abrir a ficha de exame.');
@@ -288,7 +289,8 @@ export function FichaExameAberturaModal({
 
       const fichaCriada = await fichaExameService.criar(payload);
       toast.success('Ficha de exame aberta com sucesso!');
-      setFichaCriadaId(fichaCriada.id);
+      onSuccess(fichaCriada);
+      onClose();
     } catch (error: unknown) {
       const message =
         (error as { response?: { data?: { detail?: string } } }).response?.data?.detail ||
@@ -297,12 +299,6 @@ export function FichaExameAberturaModal({
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleViewModalClose = () => {
-    setFichaCriadaId(null);
-    onSuccess();
-    onClose();
   };
 
   if (!isOpen) return null;
@@ -489,7 +485,7 @@ export function FichaExameAberturaModal({
         {/* Corpo do Formulário */}
         <Box px={6} py={5} overflowY="auto" flex={1} minH={0} className="custom-scrollbar">
           <Stack gap={4}>
-            {erro && (
+            {(erro || erroVinculo) && (
               <HStack
                 role="alert"
                 p={3.5}
@@ -507,7 +503,7 @@ export function FichaExameAberturaModal({
                 <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
                   <Icon icon="lucide:alert-circle" width={16} height={16} />
                 </Box>
-                <Text as="span">{erro}</Text>
+                <Text as="span">{erro || erroVinculo}</Text>
               </HStack>
             )}
 
@@ -515,6 +511,12 @@ export function FichaExameAberturaModal({
               {/* ETAPA 1: PACIENTE */}
               {abaAtiva === 'paciente' && (
                 <Stack gap={4}>
+                  {agendamentoBase && !agendamentoBase.paciente_id && !pacienteEncontrado && (
+                    <Box role="status" p={3.5} bg="bg.subtle" borderWidth="1px" borderLeftWidth="3px" borderColor={{ base: 'amber.600', _dark: 'amber.400' }} rounded="sm" fontSize="sm">
+                      Este agendamento de {agendamentoBase.nome_paciente} ainda não possui paciente vinculado. Cadastre um novo paciente ou localize um cadastro existente para continuar.
+                    </Box>
+                  )}
+                  {vinculando && <Text role="status" fontSize="xs" color="fg.muted">Vinculando paciente ao agendamento...</Text>}
                   <Flex align="center" justify="space-between" gap={2} flexWrap="wrap">
                     <Box>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
@@ -602,7 +604,7 @@ export function FichaExameAberturaModal({
                         <Button
                           type="button"
                           onClick={buscarPaciente}
-                          disabled={buscandoPaciente}
+                          disabled={buscandoPaciente || vinculando}
                           h="38px"
                           px={4}
                           rounded="sm"
@@ -685,9 +687,9 @@ export function FichaExameAberturaModal({
                         <chakra.button
                           type="button"
                           key={p.id}
-                          onClick={() => {
-                            setPacienteEncontrado(p);
-                            setResultadosBusca([]);
+                          disabled={vinculando}
+                          onClick={async () => {
+                            if (await selecionarPaciente(p)) setResultadosBusca([]);
                           }}
                           w="full"
                           px={4}
@@ -1103,20 +1105,16 @@ export function FichaExameAberturaModal({
         </Flex>
       </Flex>
 
-      {/* Modal de Visualização/Impressão da Ficha após criação */}
-      <FichaExameViewModal
-        isOpen={!!fichaCriadaId}
-        onClose={handleViewModalClose}
-        fichaId={fichaCriadaId}
-      />
-
       {/* Modal de Cadastro de Paciente */}
       <PacienteFormModal
         isOpen={isNovoPacienteOpen}
+        dadosIniciais={dadosIniciais}
+        criarPaciente={criarPaciente}
         onClose={() => setIsNovoPacienteOpen(false)}
         onSuccess={() => setIsNovoPacienteOpen(false)}
         onPacienteCreated={(novoPaciente) => {
           setPacienteEncontrado(novoPaciente);
+          setAbaAtiva('paciente');
           setResultadosBusca([]);
           setTermoBusca('');
         }}

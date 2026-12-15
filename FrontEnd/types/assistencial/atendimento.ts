@@ -1,7 +1,9 @@
 import { CID, Exame } from "@/types/assistencial/clinico";
 import { FilaSenha } from "@/types/assistencial/filaSenha";
+import type { EnderecoPaciente } from './paciente';
 
 export enum StatusAtendimento {
+  CANCELADA = 'CANCELADA',
   AGUARDANDO = 'AGUARDANDO',
   AGUARDANDO_TRIAGEM = 'AGUARDANDO_TRIAGEM',
   EM_TRIAGEM = 'EM_TRIAGEM',
@@ -20,6 +22,17 @@ export enum ModalidadeAtendimento {
   SUS = 'SUS',
   PACOTE = 'PACOTE',
 }
+
+export const PROCEDENCIAS_ATENDIMENTO = [
+  { value: 'CORPO_BOMBEIRO', label: 'Corpo de Bombeiro' },
+  { value: 'DEFESA_CIVIL', label: 'Defesa Civil' },
+  { value: 'MEIOS_PROPRIOS', label: 'Meios próprios' },
+  { value: 'POLICIA', label: 'Polícia' },
+  { value: 'RESGATE', label: 'Resgate' },
+  { value: 'RESIDENCIA', label: 'Residência' },
+] as const;
+
+export type ProcedenciaAtendimento = typeof PROCEDENCIAS_ATENDIMENTO[number]['value'];
 
 import type { LaudoAih } from '@/types/internacao/laudoAih';
 
@@ -62,6 +75,7 @@ export type PrioridadeLegal =
   | 'GESTANTE_LACTANTE';
 
 export interface Atendimento {
+  procedencia: ProcedenciaAtendimento | null;
   id: number;
   num_ficha: number;
   agendamento_id: number;
@@ -123,7 +137,7 @@ export interface Atendimento {
     criado_em: string;
   };
 
-  paciente?: {
+  paciente?: EnderecoPaciente & {
     id: number;
     numero_prontuario?: string;
     nome: string;
@@ -137,7 +151,6 @@ export interface Atendimento {
     email?: string;
     telefone?: string;
     cartao_sus?: string;
-    endereco?: string;
     criado_em: string;
     possui_alergias?: boolean;
     alergias_ativas?: {
@@ -202,6 +215,7 @@ export interface Atendimento {
 }
 
 export interface AtendimentoCreate {
+  procedencia: ProcedenciaAtendimento;
   agendamento_id?: number;
   paciente_id: number;
   profissional_id: number;

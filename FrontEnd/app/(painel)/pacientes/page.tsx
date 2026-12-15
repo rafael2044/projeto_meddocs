@@ -10,10 +10,13 @@ import {
   HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
   Table,
   Text,
   chakra,
+  createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -30,7 +33,7 @@ import { LaudoAihModal } from '@/components/atendimento/LaudoAihModal';
 import { SortableColumnHeader } from '@/components/SortableColumnHeader';
 import { TableSkeleton, EmptyState } from '@/components/Skeleton';
 import { maskCPF, maskTelefone, maskCartaoSUS } from '@/utils/masks';
-import { usePacientes } from './usePacientes';
+import { usePacientes, TipoBuscaPaciente } from './usePacientes';
 import type { Paciente } from '@/types/assistencial/paciente';
 
 type FiltroRapido = 'TODOS' | 'INTERNADOS' | 'COM_SUS' | 'PENDENTES';
@@ -43,6 +46,9 @@ export default function PacientesPage() {
     erro,
     buscaInput,
     setBuscaInput,
+    tipoBusca,
+    alterarTipoBusca,
+    limparFiltroBusca,
     paginaAtual,
     setPaginaAtual,
     totalPaginas,
@@ -105,11 +111,16 @@ export default function PacientesPage() {
   };
 
   const limparBusca = () => {
-    setBuscaInput('');
+    limparFiltroBusca();
     setFiltroRapido('TODOS');
-    setPaginaAtual(1);
-    carregarPacientes('', 1);
   };
+
+  const tiposBuscaCollection = useMemo(() => createListCollection({ items: [
+    { value: 'nome', label: 'Nome' },
+    { value: 'cpf', label: 'CPF' },
+    { value: 'prontuario', label: 'Prontuário' },
+  ] }), []);
+  const placeholderBusca = tipoBusca === 'cpf' ? 'Digite o CPF...' : tipoBusca === 'prontuario' ? 'Digite o prontuário...' : 'Digite o nome do paciente...';
 
   const resumoPagina = useMemo(() => {
     const internados = pacientes.filter((p) => p.esta_internado).length;
@@ -340,8 +351,28 @@ export default function PacientesPage() {
           flexWrap="wrap"
           flexShrink={0}
         >
-          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="520px">
-            <Box position="relative" flex={1}>
+          <chakra.form onSubmit={handleBusca} display="flex" alignItems="center" gap={2} flex={1} maxW="760px" flexWrap="wrap">
+            <Select.Root ids={{ trigger: 'pacientes-tipo-busca' }} collection={tiposBuscaCollection} value={[tipoBusca]} onValueChange={(details) => alterarTipoBusca((details.value[0] || 'nome') as TipoBuscaPaciente)} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }} w="150px" flexShrink={0}>
+              <Select.HiddenSelect />
+              <Select.Control>
+                <Select.Trigger aria-label="Tipo de busca de pacientes" h="36px" px={3} rounded="sm" bg={swissSurface} borderColor={swissBorder} color={swissFgPrimary} fontSize="xs">
+                  <Select.ValueText />
+                </Select.Trigger>
+                <Select.IndicatorGroup><Select.Indicator /></Select.IndicatorGroup>
+              </Select.Control>
+              <Portal>
+                <Select.Positioner zIndex={2000}>
+                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" shadow="lg" p={1}>
+                    {tiposBuscaCollection.items.map((item) => (
+                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' } }}>
+                        <Select.ItemText>{item.label}</Select.ItemText><Select.ItemIndicator />
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Positioner>
+              </Portal>
+            </Select.Root>
+            <Box position="relative" flex={1} minW="180px">
               <Box
                 position="absolute"
                 left={3}
@@ -355,8 +386,11 @@ export default function PacientesPage() {
               </Box>
               <Input
                 value={buscaInput}
-                onChange={(e) => setBuscaInput(e.target.value)}
-                placeholder="Filtrar por nome, CPF ou prontuário..."
+                onChange={(e) => setBuscaInput(tipoBusca === 'cpf' ? maskCPF(e.target.value) : tipoBusca === 'prontuario' ? e.target.value.replace(/\D/g, '') : e.target.value)}
+                placeholder={placeholderBusca}
+                aria-label={placeholderBusca}
+                inputMode={tipoBusca === 'nome' ? 'text' : 'numeric'}
+                maxLength={tipoBusca === 'cpf' ? 14 : tipoBusca === 'prontuario' ? 20 : undefined}
                 h="36px"
                 pl={9}
                 pr={8}
@@ -419,7 +453,7 @@ export default function PacientesPage() {
               disabled={loading}
               cursor="pointer"
               _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
-              onClick={() => carregarPacientes(buscaInput, paginaAtual)}
+              onClick={() => carregarPacientes()}
             >
               <Box display="inline-flex" animation={loading ? 'spin 1s linear infinite' : undefined}>
                 <Icon icon="lucide:refresh-cw" width={14} height={14} />
@@ -571,7 +605,7 @@ export default function PacientesPage() {
                 rounded="sm"
                 bg={swissInk}
                 color={swissInkInverse}
-                onClick={() => carregarPacientes(buscaInput, paginaAtual)}
+                onClick={() => carregarPacientes()}
               >
                 Tentar novamente
               </Button>
@@ -755,7 +789,7 @@ export default function PacientesPage() {
           setIsModalOpen(false);
           setPacienteEditando(null);
         }}
-        onSuccess={() => carregarPacientes(buscaInput, paginaAtual)}
+        onSuccess={() => carregarPacientes()}
         pacienteParaEditar={pacienteEditando}
       />
 
@@ -771,7 +805,7 @@ export default function PacientesPage() {
       <VendaPacoteModal
         isOpen={isVendaPacoteModal}
         onClose={() => setIsVendaPacoteModal(false)}
-        onSuccess={() => carregarPacientes(buscaInput, paginaAtual)}
+        onSuccess={() => carregarPacientes()}
       />
 
       <PacotePacienteModal

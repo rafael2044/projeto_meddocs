@@ -1,4 +1,5 @@
 import { FilaSenha } from "@/types/assistencial/filaSenha";
+import type { EnderecoPaciente } from './paciente';
 
 export interface TipoExame {
   id: number;
@@ -74,7 +75,7 @@ export interface FichaExame {
   data_finalizacao?: string;
   criado_em: string;
   atualizado_em?: string;
-  paciente?: {
+  paciente?: EnderecoPaciente & {
     id: number;
     nome: string;
     cpf: string;
@@ -85,7 +86,6 @@ export interface FichaExame {
     nome_pai?: string;
     raca_cor?: string;
     religiao?: string;
-    endereco?: string;
     telefone?: string;
     cartao_sus?: string;
   };

@@ -44,7 +44,7 @@ export function useAtendimentos() {
         undefined,
         removerMascara(cpf) || undefined,
         undefined,
-        `${StatusAtendimento.ATENDIMENTO_FINALIZADO},${StatusAtendimento.FATURAMENTO_PENDENTE},${StatusAtendimento.FATURAMENTO_FINALIZADO}`,
+        `${StatusAtendimento.ATENDIMENTO_FINALIZADO},${StatusAtendimento.FATURAMENTO_PENDENTE},${StatusAtendimento.FATURAMENTO_FINALIZADO},${StatusAtendimento.CANCELADA}`,
         numFicha ? Number(numFicha) : undefined,
         ordenacao
       );

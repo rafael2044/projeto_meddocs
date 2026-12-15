@@ -126,7 +126,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
               type="button"
               aria-label="Voltar para a fila"
               title="Voltar para a fila"
-              onClick={() => router.push('/fila_atendimento')}
+              onClick={() => router.push('/fila-atendimento')}
               size="sm"
               w="36px"
               h="36px"
@@ -1177,7 +1177,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
       {isAtestadoModalOpen && <AtestadoModal isOpen atendimento={atendimento} onClose={() => { setIsAtestadoModalOpen(false); setIsFichaModalOpen(true); }} />}
 
       {/* 5. IMPRESSÃO DA FICHA DE ATENDIMENTO */}
-      {isFichaModalOpen && <AtendimentoViewModal isOpen onClose={() => { setIsFichaModalOpen(false); router.push('/fila_atendimento'); }} atendimento={atendimento} />}
+      {isFichaModalOpen && <AtendimentoViewModal isOpen onClose={() => { setIsFichaModalOpen(false); router.push('/fila-atendimento'); }} atendimento={atendimento} />}
 
       {/* ========================================================================= */}
       {/* OUTROS MODAIS DA TELA */}
@@ -2732,7 +2732,7 @@ export default function SalaConsultaPage({ params }: { params: Promise<{ id: str
       )}
 
       {/* COMPONENTES EXTERNOS (AIH e Receita Fixa mantidos) */}
-      {isAihModalOpen && <LaudoAihModal isOpen atendimento={atendimento} onClose={() => { setIsAihModalOpen(false); router.push(`/fila_atendimento`); }} />}
+      {isAihModalOpen && <LaudoAihModal isOpen atendimento={atendimento} onClose={() => { setIsAihModalOpen(false); router.push(`/fila-atendimento`); }} />}
       {isReceitaOpen && <ReceituarioModal isOpen onClose={() => setIsReceitaOpen(false)} dados={dadosReceita} />}
       {isExamesOpen && <ExamesModal isOpen onClose={() => setIsExamesOpen(false)} dados={dadosExames} />}
 

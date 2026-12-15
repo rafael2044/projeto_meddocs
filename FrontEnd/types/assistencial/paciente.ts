@@ -15,7 +15,21 @@ export interface PacienteInternacaoAtivaResumo {
   data_internacao?: string | null;
 }
 
-export interface Paciente {
+export const UFS_BRASIL = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
+  'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+] as const;
+
+export interface EnderecoPaciente {
+  endereco?: string | null;
+  numero?: string | null;
+  bairro?: string | null;
+  cidade?: string | null;
+  uf?: string | null;
+  cep?: string | null;
+}
+
+export interface Paciente extends EnderecoPaciente {
   id: number;
   numero_prontuario: string;
   nome: string;
@@ -29,7 +43,6 @@ export interface Paciente {
   telefone?: string;
   email?: string;
   cartao_sus?: string;
-  endereco?: string;
   nega_alergias?: boolean;
   possui_alergias?: boolean;
   alergias_ativas?: PacienteAlergiaResumo[];

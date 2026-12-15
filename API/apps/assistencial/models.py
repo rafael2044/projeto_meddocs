@@ -133,6 +133,11 @@ class Paciente(models.Model):
     email = models.CharField(max_length=100, null=True, blank=True)
     cartao_sus = models.CharField(max_length=15, unique=True, db_index=True, null=True, blank=True)
     endereco = models.CharField(max_length=255, null=True, blank=True)
+    numero = models.CharField(max_length=20, null=True, blank=True)
+    bairro = models.CharField(max_length=100, null=True, blank=True)
+    cidade = models.CharField(max_length=100, null=True, blank=True)
+    uf = models.CharField(max_length=2, null=True, blank=True)
+    cep = models.CharField(max_length=8, null=True, blank=True)
     nega_alergias = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
@@ -300,9 +305,14 @@ class TipoAgendamento(models.TextChoices):
 
 
 class Agendamento(models.Model):
+    nome_paciente = models.CharField(max_length=100, blank=True, default="")
+    telefone_paciente = models.CharField(max_length=20, blank=True, default="")
+    cpf_paciente = models.CharField(max_length=11, blank=True, default="")
     paciente = models.ForeignKey(
         Paciente,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         db_column="paciente_id",
         related_name="agendamentos",
     )
@@ -355,6 +365,7 @@ class Agendamento(models.Model):
 
 
 class StatusAtendimento(models.TextChoices):
+    CANCELADA = "CANCELADA", "CANCELADA"
     AGUARDANDO = "AGUARDANDO", "AGUARDANDO"
     AGUARDANDO_TRIAGEM = "AGUARDANDO_TRIAGEM", "AGUARDANDO_TRIAGEM"
     EM_TRIAGEM = "EM_TRIAGEM", "EM_TRIAGEM"
@@ -375,6 +386,15 @@ class ModalidadeAtendimento(models.TextChoices):
     PACOTE = "PACOTE", "PACOTE"
 
 
+class ProcedenciaAtendimento(models.TextChoices):
+    CORPO_BOMBEIRO = "CORPO_BOMBEIRO", "Corpo de Bombeiro"
+    DEFESA_CIVIL = "DEFESA_CIVIL", "Defesa Civil"
+    MEIOS_PROPRIOS = "MEIOS_PROPRIOS", "Meios próprios"
+    POLICIA = "POLICIA", "Polícia"
+    RESGATE = "RESGATE", "Resgate"
+    RESIDENCIA = "RESIDENCIA", "Residência"
+
+
 class DesfechoAtendimento(models.TextChoices):
     ALTA_MELHORADA = "ALTA_MELHORADA", "ALTA_MELHORADA"
     REAVALIACAO = "REAVALIACAO", "REAVALIACAO"
@@ -382,6 +402,8 @@ class DesfechoAtendimento(models.TextChoices):
 
 
 class Atendimento(models.Model):
+    # Registros anteriores à inclusão do campo permanecem sem procedência informada.
+    procedencia = models.CharField(max_length=20, choices=ProcedenciaAtendimento.choices, null=True)
     num_ficha = models.IntegerField(unique=True, db_index=True)
     agendamento = models.OneToOneField(
         Agendamento,
@@ -749,6 +771,8 @@ class Notificacao(models.Model):
     paciente = models.ForeignKey(
         Paciente,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         db_column="paciente_id",
         related_name="notificacoes",
     )

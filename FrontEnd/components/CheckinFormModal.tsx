@@ -199,7 +199,7 @@ export function CheckinFormModal({
                   Paciente agendado
                 </Text>
                 <Text fontSize="md" fontWeight="600" color={swissFgPrimary}>
-                  {agendamento.paciente?.nome}
+                  {agendamento.paciente?.nome || agendamento.nome_paciente}
                 </Text>
                 <Text fontSize="xs" color={swissFgMuted} mt={2}>
                   O agendamento será movido automaticamente para a fila de abertura de ficha.

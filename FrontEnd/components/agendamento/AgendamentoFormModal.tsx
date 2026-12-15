@@ -41,7 +41,7 @@ import { tipoExameService } from '@/services/tipoExameService';
 import { exameService } from '@/services/exameService';
 import { TipoExame } from '@/types/assistencial/fichaExame';
 import { Exame } from '@/types/assistencial/clinico';
-import { maskCPF, removerMascara } from '@/utils/masks';
+import { maskCPF, maskTelefone, removerMascara } from '@/utils/masks';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 
@@ -89,6 +89,10 @@ export function AgendamentoFormModal({
   const [pacienteEncontrado, setPacienteEncontrado] = useState<Paciente | null>(null);
   const [resultadosBusca, setResultadosBusca] = useState<Paciente[]>([]);
   const [buscandoPaciente, setBuscandoPaciente] = useState(false);
+  const [semCadastro, setSemCadastro] = useState(false);
+  const [nomePaciente, setNomePaciente] = useState('');
+  const [telefonePaciente, setTelefonePaciente] = useState('');
+  const [cpfPaciente, setCpfPaciente] = useState('');
 
   const [especialidades, setEspecialidades] = useState<Especialidade[]>([]);
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
@@ -164,6 +168,11 @@ export function AgendamentoFormModal({
         .catch(console.error);
 
       if (agendamentoParaEditar) {
+        setPacienteEncontrado(agendamentoParaEditar.paciente);
+        setSemCadastro(!agendamentoParaEditar.paciente_id);
+        setNomePaciente(agendamentoParaEditar.nome_paciente || '');
+        setTelefonePaciente(maskTelefone(agendamentoParaEditar.telefone_paciente || ''));
+        setCpfPaciente(maskCPF(agendamentoParaEditar.cpf_paciente || ''));
         setEspecialidadeSelecionada(agendamentoParaEditar.especialidade_id);
         setProfissionalSelecionado(agendamentoParaEditar.profissional_id);
         setDataHora(agendamentoParaEditar.criado_em.substring(0, 16));
@@ -209,6 +218,10 @@ export function AgendamentoFormModal({
       return agora.toISOString().slice(0, 16);
     });
     setPacienteEncontrado(null);
+    setSemCadastro(false);
+    setNomePaciente('');
+    setTelefonePaciente('');
+    setCpfPaciente('');
     setStatus(StatusAgendamento.AGENDADO);
     setTermoBusca('');
     setTipoBusca('cpf');
@@ -277,9 +290,17 @@ export function AgendamentoFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pacienteEncontrado) {
+    if (!agendamentoParaEditar && !semCadastro && !pacienteEncontrado) {
       setAbaAtiva('paciente');
       return setErro('Selecione o paciente para o agendamento.');
+    }
+    if (!agendamentoParaEditar && semCadastro && nomePaciente.trim().length < 3) {
+      setAbaAtiva('paciente');
+      return setErro('Informe o nome do paciente (mínimo 3 caracteres).');
+    }
+    if (!agendamentoParaEditar && semCadastro && cpfPaciente && removerMascara(cpfPaciente).length !== 11) {
+      setAbaAtiva('paciente');
+      return setErro('O CPF deve conter 11 dígitos, ou pode ficar em branco.');
     }
     if (especialidadeSelecionada === 0 || profissionalSelecionado === 0) {
       setAbaAtiva('atendimento');
@@ -304,7 +325,10 @@ export function AgendamentoFormModal({
         toast.success('Agendamento atualizado com sucesso!');
       } else {
         const dadosParaEnvio: AgendamentoFormData = {
-          paciente_id: pacienteEncontrado.id,
+          paciente_id: semCadastro ? null : pacienteEncontrado!.id,
+          nome_paciente: semCadastro ? nomePaciente.trim() : undefined,
+          telefone_paciente: semCadastro ? removerMascara(telefonePaciente) : undefined,
+          cpf_paciente: semCadastro ? removerMascara(cpfPaciente) : undefined,
           profissional_id: profissionalSelecionado,
           especialidade_id: especialidadeSelecionada,
           data_hora: dataHora,
@@ -320,7 +344,8 @@ export function AgendamentoFormModal({
       onClose();
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      setErro(axiosError.response?.data?.detail || 'Erro ao registrar agendamento.');
+      const dadosErro = axiosError.response?.data;
+      setErro(dadosErro?.detail || (dadosErro ? Object.values(dadosErro).flat().join(' ') : 'Erro ao registrar agendamento.'));
     } finally {
       setLoading(false);
     }
@@ -328,7 +353,7 @@ export function AgendamentoFormModal({
 
   if (!isOpen) return null;
 
-  const pacienteCompleto = Boolean(pacienteEncontrado);
+  const pacienteCompleto = semCadastro ? nomePaciente.trim().length >= 3 : Boolean(pacienteEncontrado);
   const atendimentoCompleto =
     especialidadeSelecionada > 0 &&
     profissionalSelecionado > 0 &&
@@ -572,10 +597,24 @@ export function AgendamentoFormModal({
                         Identificação do Paciente
                       </Text>
                       <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
-                        Localize o paciente por CPF, nome, Cartão SUS ou data de nascimento
+                        Selecione um paciente cadastrado ou reserve o horário para uma pessoa sem cadastro
                       </Text>
                     </Box>
 
+                    <HStack gap={2} flexWrap="wrap">
+                      <Button type="button" variant="outline" h="36px" rounded="sm" fontSize="xs" aria-pressed={!semCadastro} bg={!semCadastro ? swissSubtle : swissSurface} disabled={!!agendamentoParaEditar} onClick={() => { setSemCadastro(false); setErro(''); }}>Paciente cadastrado</Button>
+                      <Button type="button" variant="outline" h="36px" rounded="sm" fontSize="xs" aria-pressed={semCadastro} bg={semCadastro ? swissSubtle : swissSurface} disabled={!!agendamentoParaEditar} onClick={() => { setSemCadastro(true); setPacienteEncontrado(null); setResultadosBusca([]); setErro(''); }}>Paciente sem cadastro</Button>
+                    </HStack>
+                    {semCadastro ? (
+                      <Stack gap={4}>
+                        <Box p={3} bg={swissSubtle} rounded="sm" borderWidth="1px" borderLeftWidth="3px" borderColor={swissBorder} fontSize="xs" color={swissFgSecondary}>O cadastro completo será realizado na abertura da ficha. Este agendamento ainda não terá prontuário vinculado.</Box>
+                        <Box><chakra.label htmlFor="agendamento-nome-paciente" {...labelStyles}>Nome do paciente <Text as="span" color={swissAccent}>*</Text></chakra.label><Input id="agendamento-nome-paciente" value={nomePaciente} onChange={(e) => setNomePaciente(e.target.value)} maxLength={100} aria-required="true" disabled={!!agendamentoParaEditar} {...inputStyles} pl={3.5} /></Box>
+                        <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                          <Box><chakra.label htmlFor="agendamento-telefone-paciente" {...labelStyles}>Telefone (opcional)</chakra.label><Input id="agendamento-telefone-paciente" value={telefonePaciente} onChange={(e) => setTelefonePaciente(maskTelefone(e.target.value))} disabled={!!agendamentoParaEditar} {...inputStyles} pl={3.5} /></Box>
+                          <Box><chakra.label htmlFor="agendamento-cpf-paciente" {...labelStyles}>CPF (opcional)</chakra.label><Input id="agendamento-cpf-paciente" value={cpfPaciente} onChange={(e) => setCpfPaciente(maskCPF(e.target.value))} disabled={!!agendamentoParaEditar} {...inputStyles} pl={3.5} /></Box>
+                        </SimpleGrid>
+                      </Stack>
+                    ) : <>
                     {!pacienteEncontrado ? (
                       <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5}>
                         <Box w={{ base: 'full', sm: 44 }} flexShrink={0}>
@@ -758,6 +797,7 @@ export function AgendamentoFormModal({
                         ))}
                       </Box>
                     )}
+                    </>}
                   </Stack>
                 )}
 
@@ -1143,7 +1183,7 @@ export function AgendamentoFormModal({
               <Button
                 type="submit"
                 form="agendamento-form"
-                disabled={loading || !pacienteEncontrado}
+                disabled={loading || (!agendamentoParaEditar && !pacienteCompleto)}
                 h="36px"
                 px={5}
                 rounded="sm"

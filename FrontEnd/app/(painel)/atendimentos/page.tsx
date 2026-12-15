@@ -590,6 +590,7 @@ export default function ProntuariosPage() {
                   const selecionado = selecionadoId === atendimento.id;
                   const isFaturamentoPendente =
                     atendimento.status === StatusAtendimento.FATURAMENTO_PENDENTE;
+                  const isCancelada = atendimento.status === StatusAtendimento.CANCELADA;
                   const possuiLaudo = Boolean(atendimento.laudo_aih?.id);
 
                   return (
@@ -617,10 +618,10 @@ export default function ProntuariosPage() {
                             w={2}
                             h={2}
                             rounded="full"
-                            bg={isFaturamentoPendente ? '#F59E0B' : '#10B981'}
+                            bg={isCancelada ? 'rose.500' : isFaturamentoPendente ? 'amber.500' : 'emerald.500'}
                             flexShrink={0}
                             title={
-                              isFaturamentoPendente
+                              isCancelada ? 'Ficha cancelada' : isFaturamentoPendente
                                 ? 'Faturamento pendente'
                                 : 'Atendimento finalizado'
                             }
@@ -635,6 +636,7 @@ export default function ProntuariosPage() {
                             >
                               {atendimento.num_ficha || '—'}
                             </Text>
+                            {isCancelada && <Text fontSize="10px" fontFamily="mono" fontWeight="700" color={{ base: 'rose.600', _dark: 'rose.400' }}>CANCELADA</Text>}
                             {possuiLaudo && (
                               <Text
                                 fontSize="10px"

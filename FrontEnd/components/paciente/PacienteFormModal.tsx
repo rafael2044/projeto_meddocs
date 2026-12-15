@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, FormEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, FormEvent } from 'react';
 import {
   Badge,
   Box,
@@ -26,8 +26,9 @@ import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 
 import { pacienteService } from '@/services/pacienteService';
-import { PacienteFormData, Paciente } from '@/types/assistencial/paciente';
-import { maskCPF, maskTelefone, maskCartaoSUS, removerMascara } from '@/utils/masks';
+import { cepService } from '@/services/cepService';
+import { PacienteFormData, Paciente, UFS_BRASIL } from '@/types/assistencial/paciente';
+import { maskCPF, maskTelefone, maskCartaoSUS, maskCEP, removerMascara } from '@/utils/masks';
 import { ErrorResponse } from '@/types/core/error';
 
 interface PacienteFormModalProps {
@@ -36,6 +37,8 @@ interface PacienteFormModalProps {
   onSuccess: () => void;
   pacienteParaEditar?: Paciente | null;
   onPacienteCreated?: (paciente: Paciente) => void;
+  dadosIniciais?: Partial<PacienteFormData>;
+  criarPaciente?: (dados: PacienteFormData) => Promise<Paciente>;
 }
 
 export function PacienteFormModal(props: PacienteFormModalProps) {
@@ -84,6 +87,8 @@ function PacienteFormDialog({
   onSuccess,
   pacienteParaEditar,
   onPacienteCreated,
+  dadosIniciais,
+  criarPaciente = pacienteService.criar,
 }: PacienteFormModalProps) {
   const estadoInicial: PacienteFormData = {
     nome: '',
@@ -93,6 +98,11 @@ function PacienteFormDialog({
     email: '',
     cartao_sus: '',
     endereco: '',
+    numero: '',
+    bairro: '',
+    cidade: '',
+    uf: '',
+    cep: '',
     raca_cor: '',
     religiao: '',
     sexo: '',
@@ -104,6 +114,46 @@ function PacienteFormDialog({
   const [abaAtiva, setAbaAtiva] = useState<AbaFormulario>('identificacao');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
+  const [situacaoCep, setSituacaoCep] = useState<'consultando' | 'encontrado' | 'nao_encontrado' | 'indisponivel' | null>(null);
+  const consultaCepRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => consultaCepRef.current?.abort(), []);
+
+  async function handleCepChange(value: string) {
+    consultaCepRef.current?.abort();
+    const cepFormatado = maskCEP(value);
+    const cep = removerMascara(cepFormatado);
+    const enderecoAntesDaConsulta = formData;
+    setFormData((prev) => ({ ...prev, cep: cepFormatado }));
+    setSituacaoCep(null);
+    if (cep.length !== 8) return;
+
+    const controller = new AbortController();
+    consultaCepRef.current = controller;
+    setSituacaoCep('consultando');
+    try {
+      const endereco = await cepService.consultar(cep, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!endereco) {
+        setSituacaoCep('nao_encontrado');
+        return;
+      }
+      setFormData((prev) => {
+        if (removerMascara(prev.cep || '') !== cep) return prev;
+        const atualizado = { ...prev };
+        for (const campo of ['endereco', 'bairro', 'cidade', 'uf'] as const) {
+          // Preserva alterações manuais feitas enquanto a consulta estava em andamento.
+          if (prev[campo] === enderecoAntesDaConsulta[campo] && endereco[campo]) {
+            atualizado[campo] = endereco[campo];
+          }
+        }
+        return atualizado;
+      });
+      setSituacaoCep('encontrado');
+    } catch {
+      if (!controller.signal.aborted) setSituacaoCep('indisponivel');
+    }
+  }
 
   const racaCollection = useMemo(
     () => createListCollection({ items: OPCOES_RACA.map((c) => ({ value: c, label: c })) }),
@@ -112,6 +162,11 @@ function PacienteFormDialog({
 
   const religiaoCollection = useMemo(
     () => createListCollection({ items: OPCOES_RELIGIAO.map((r) => ({ value: r, label: r })) }),
+    [],
+  );
+
+  const ufCollection = useMemo(
+    () => createListCollection({ items: UFS_BRASIL.map((uf) => ({ value: uf, label: uf })) }),
     [],
   );
 
@@ -129,6 +184,11 @@ function PacienteFormDialog({
         email: pacienteParaEditar.email || '',
         cartao_sus: maskCartaoSUS(pacienteParaEditar.cartao_sus || ''),
         endereco: pacienteParaEditar.endereco || '',
+        numero: pacienteParaEditar.numero || '',
+        bairro: pacienteParaEditar.bairro || '',
+        cidade: pacienteParaEditar.cidade || '',
+        uf: pacienteParaEditar.uf || '',
+        cep: maskCEP(pacienteParaEditar.cep || ''),
         raca_cor: pacienteParaEditar.raca_cor || '',
         religiao: pacienteParaEditar.religiao || '',
         sexo: pacienteParaEditar.sexo || '',
@@ -136,7 +196,7 @@ function PacienteFormDialog({
         nome_pai: pacienteParaEditar?.nome_pai || '',
       });
     } else {
-      setFormData(estadoInicial);
+      setFormData({ ...estadoInicial, ...dadosIniciais });
     }
   }, [pacienteParaEditar]);
 
@@ -154,7 +214,7 @@ function PacienteFormDialog({
     Boolean(formData.religiao) &&
     formData.nome_mae.trim().length >= 2;
 
-  const contatoPreenchido = Boolean(formData.telefone || formData.email || formData.endereco);
+  const contatoPreenchido = Boolean(formData.telefone || formData.email || formData.endereco || formData.numero || formData.bairro || formData.cidade || formData.uf || formData.cep);
 
   const abas: { id: AbaFormulario; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
     { id: 'identificacao', numero: '01', titulo: 'IDENTIFICAÇÃO', completo: identificacaoCompleta },
@@ -198,7 +258,13 @@ function PacienteFormDialog({
       setAbaAtiva('perfil');
       return setErro('Informe o nome completo da mãe.');
     }
+    if (formData.cep && removerMascara(formData.cep).length !== 8) {
+      setAbaAtiva('contato');
+      return setErro('O CEP deve conter 8 dígitos.');
+    }
 
+    consultaCepRef.current?.abort();
+    setSituacaoCep(null);
     setLoading(true);
     setErro('');
 
@@ -210,7 +276,12 @@ function PacienteFormDialog({
         telefone: removerMascara(formData.telefone || '') || undefined,
         email: formData.email || undefined,
         nome_pai: formData.nome_pai || undefined,
-        endereco: formData.endereco || undefined,
+        endereco: formData.endereco?.trim() || '',
+        numero: formData.numero?.trim() || '',
+        bairro: formData.bairro?.trim() || '',
+        cidade: formData.cidade?.trim() || '',
+        uf: formData.uf || '',
+        cep: removerMascara(formData.cep || ''),
       };
 
       if (pacienteParaEditar) {
@@ -219,7 +290,7 @@ function PacienteFormDialog({
         onSuccess();
         onClose();
       } else {
-        const novoPaciente = await pacienteService.criar(payload);
+        const novoPaciente = await criarPaciente(payload);
         toast.success('Paciente cadastrado!');
         onSuccess();
         if (onPacienteCreated && novoPaciente) {
@@ -230,7 +301,8 @@ function PacienteFormDialog({
       }
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      setErro(axiosError.response?.data?.detail || 'Erro ao salvar paciente.');
+      const dadosErro = axiosError.response?.data;
+      setErro(dadosErro?.detail || (dadosErro ? Object.values(dadosErro).flat().join(' ') : 'Erro ao salvar paciente.'));
     } finally {
       setLoading(false);
     }
@@ -738,8 +810,23 @@ function PacienteFormDialog({
                   </Box>
 
                   <Box gridColumn={{ sm: 'span 2' }}>
+                    <chakra.label htmlFor="pac-cep" {...labelStyles}>CEP</chakra.label>
+                    <Input id="pac-cep" name="cep" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength={9} value={formData.cep || ''} onChange={(event) => { void handleCepChange(event.target.value); }} aria-describedby={situacaoCep ? 'pac-cep-situacao' : undefined} aria-busy={situacaoCep === 'consultando'} {...inputStyles} pl={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" />
+                    {situacaoCep && (
+                      <HStack id="pac-cep-situacao" role="status" aria-live="polite" gap={1.5} mt={2} align="flex-start" color={situacaoCep === 'encontrado' ? { base: 'emerald.600', _dark: 'emerald.400' } : situacaoCep === 'consultando' ? 'fg.muted' : { base: 'amber.700', _dark: 'amber.400' }}>
+                        {situacaoCep === 'consultando' && <Spinner size="xs" flexShrink={0} />}
+                        <Text fontSize="xs">
+                          {situacaoCep === 'consultando' && 'Consultando CEP no ViaCEP...'}
+                          {situacaoCep === 'encontrado' && 'CEP encontrado. Confira os dados do endereço e informe o número.'}
+                          {situacaoCep === 'nao_encontrado' && 'CEP não encontrado no ViaCEP. Você pode preencher o endereço manualmente e salvar com o CEP informado.'}
+                          {situacaoCep === 'indisponivel' && 'Não foi possível consultar o ViaCEP. Você pode preencher o endereço manualmente e salvar com o CEP informado.'}
+                        </Text>
+                      </HStack>
+                    )}
+                  </Box>
+                  <Box gridColumn={{ sm: 'span 2' }}>
                     <chakra.label htmlFor="pac-endereco" {...labelStyles}>
-                      Endereço completo
+                      Endereço
                     </chakra.label>
                     <Box position="relative">
                       <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
@@ -749,12 +836,56 @@ function PacienteFormDialog({
                         id="pac-endereco"
                         type="text"
                         name="endereco"
-                        placeholder="Rua, Número, Bairro, Cidade - UF, CEP"
-                        value={formData.endereco}
+                        placeholder="Rua, avenida, travessa..."
+                        maxLength={255}
+                        value={formData.endereco || ''}
                         onChange={handleChange}
                         {...inputStyles}
                       />
                     </Box>
+                  </Box>
+                  {([
+                    { name: 'numero', label: 'Número', placeholder: 'Número ou S/N', maxLength: 20 },
+                    { name: 'bairro', label: 'Bairro', placeholder: 'Bairro', maxLength: 100 },
+                    { name: 'cidade', label: 'Cidade', placeholder: 'Cidade', maxLength: 100 },
+                  ] as const).map((campo) => (
+                    <Box key={campo.name}>
+                      <chakra.label htmlFor={`pac-${campo.name}`} {...labelStyles}>{campo.label}</chakra.label>
+                      <Input id={`pac-${campo.name}`} name={campo.name} placeholder={campo.placeholder} maxLength={campo.maxLength} value={formData[campo.name] || ''} onChange={handleChange} {...inputStyles} pl={3.5} />
+                    </Box>
+                  ))}
+                  <Box>
+                    <chakra.label htmlFor="pac-uf" {...labelStyles}>UF</chakra.label>
+                    <Select.Root
+                      ids={{ trigger: 'pac-uf' }}
+                      collection={ufCollection}
+                      value={formData.uf ? [formData.uf] : []}
+                      onValueChange={(details) => setFormData((prev) => ({ ...prev, uf: details.value[0] ?? '' }))}
+                      positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                    >
+                      <Select.HiddenSelect name="uf" />
+                      <Select.Control>
+                        <Select.Trigger h="38px" px={3.5} rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
+                          <Select.ValueText placeholder="Selecione a UF" truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.ClearTrigger aria-label="Limpar UF" />
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                            {ufCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
                   </Box>
                 </SimpleGrid>
               )}

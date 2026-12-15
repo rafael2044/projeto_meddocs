@@ -18,6 +18,7 @@ import { Icon } from '@iconify/react';
 import { fichaExameService } from '@/services/fichaExameService';
 import { FichaExame, StatusFichaExame, ModalidadeExame } from '@/types/assistencial/fichaExame';
 import { maskCPF, maskCartaoSUS, maskTelefone } from '@/utils/masks';
+import { formatarEndereco } from '@/utils/endereco';
 
 interface FichaExameViewModalProps {
   isOpen: boolean;
@@ -326,7 +327,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                       </Flex>
                       <Flex borderBottomWidth="1px" borderColor="black">
                         <Box w="full" p="1">
-                          Endereco: <Box as="b" textTransform="uppercase">{ficha.paciente?.endereco || 'N/A'}</Box>
+                          Endereço: <Box as="b" textTransform="uppercase">{formatarEndereco(ficha.paciente) || 'N/A'}</Box>
                         </Box>
                       </Flex>
                       <Flex>

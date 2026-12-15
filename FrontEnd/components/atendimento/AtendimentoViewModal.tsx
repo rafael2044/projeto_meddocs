@@ -21,6 +21,7 @@ import { ReceituarioModal } from '@/components/atendimento/ReceituarioModal';
 import { ExamesModal } from '@/components/atendimento/ExamesModal';
 import { Atendimento } from '@/types/assistencial/atendimento';
 import { maskCartaoSUS, maskCPF, maskTelefone } from '@/utils/masks';
+import { formatarEndereco } from '@/utils/endereco';
 import { Icon } from '@iconify/react';
 
 interface AtendimentoViewModalProps {
@@ -200,7 +201,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                 </Box>
               </Flex>
               <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
-                Visualização completa da ficha clínica para impressão ou PDF
+                Visualização completa da ficha de atendimento para impressão ou PDF
               </Text>
             </Box>
             <IconButton
@@ -274,7 +275,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                       <SimpleGrid w="50%" p={2} columns={2} gap={1} fontSize="11px">
                         <Box>
                           Nº do Prontuário:{' '}
-                          <chakra.b>{atendimento.paciente?.numero_prontuario || atendimento.paciente?.id || 'N/A'}</chakra.b>
+                          <chakra.b>{atendimento.paciente?.numero_prontuario || atendimento.paciente?.id || ''}</chakra.b>
                         </Box>
                         <Box>
                           Nº da Ficha: <chakra.b>{atendimento.num_ficha || atendimento.id}</chakra.b>
@@ -283,7 +284,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                           Data: <chakra.b>{new Date(atendimento.criado_em).toLocaleDateString('pt-BR')}</chakra.b>
                         </Box>
                         <Box>
-                          Especialidade: <chakra.b>{atendimento.especialidade?.nome || 'N/A'}</chakra.b>
+                          Especialidade: <chakra.b>{atendimento.especialidade?.nome}</chakra.b>
                         </Box>
                       </SimpleGrid>
                     </Flex>
@@ -304,38 +305,38 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         </Box>
                         <Box w="33.333%" p={1}>
                           Telefone:{' '}
-                          <chakra.b>{maskTelefone(atendimento.paciente?.telefone || '') || 'N/A'}</chakra.b>
+                          <chakra.b>{maskTelefone(atendimento.paciente?.telefone || '')}</chakra.b>
                         </Box>
                       </Flex>
                       <Flex borderBottom="1px solid black">
                         <Box w="20%" p={1} borderRight="1px solid black">
-                          CPF: <chakra.b>{maskCPF(atendimento.paciente?.cpf || '') || 'Não informado'}</chakra.b>
+                          CPF: <chakra.b>{maskCPF(atendimento.paciente?.cpf || '')}</chakra.b>
                         </Box>
                         <Box w="25%" p={1} borderRight="1px solid black">
                           Cartão SUS:{' '}
-                          <chakra.b>{maskCartaoSUS(atendimento.paciente?.cartao_sus || '') || 'N/A'}</chakra.b>
+                          <chakra.b>{maskCartaoSUS(atendimento.paciente?.cartao_sus || '')}</chakra.b>
                         </Box>
                         <Box w="20%" p={1} borderRight="1px solid black">
-                          Religião: <chakra.b>{atendimento.paciente?.religiao || 'N/A'}</chakra.b>
+                          Religião: <chakra.b>{atendimento.paciente?.religiao}</chakra.b>
                         </Box>
                         <Box w="20%" p={1} borderRight="1px solid black">
-                          Raça/Cor: <chakra.b>{atendimento.paciente?.raca_cor || 'N/A'}</chakra.b>
+                          Raça/Cor: <chakra.b>{atendimento.paciente?.raca_cor}</chakra.b>
                         </Box>
                         <Box w="20%" p={1}>
-                          Sexo: <chakra.b>{atendimento.paciente?.sexo || 'N/A'}</chakra.b>
+                          Sexo: <chakra.b>{atendimento.paciente?.sexo}</chakra.b>
                         </Box>
                       </Flex>
                       <Flex borderBottom="1px solid black">
                         <Box w="50%" p={1} borderRight="1px solid black">
                           Nome da Mãe:{' '}
                           <chakra.b textTransform="uppercase">
-                            {atendimento.paciente?.nome_mae || 'N/A'}
+                            {atendimento.paciente?.nome_mae}
                           </chakra.b>
                         </Box>
                         <Box w="50%" p={1}>
                           Nome do Pai:{' '}
                           <chakra.b textTransform="uppercase">
-                            {atendimento.paciente?.nome_pai || 'N/A'}
+                            {atendimento.paciente?.nome_pai}
                           </chakra.b>
                         </Box>
                       </Flex>
@@ -343,7 +344,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         <Box w="full" p={1}>
                           Endereço:{' '}
                           <chakra.b textTransform="uppercase">
-                            {atendimento.paciente?.endereco || 'N/A'}
+                            {formatarEndereco(atendimento.paciente)}
                           </chakra.b>
                         </Box>
                       </Flex>
@@ -359,16 +360,16 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                     >
                       <Flex textAlign="center">
                         <Box flex={1} p={1}>
-                          Dt. Triagem: <chakra.b>{formatarDataHora(atendimento.data_inicio_triagem) || '--'}</chakra.b>
+                          Dt. Triagem: <chakra.b>{formatarDataHora(atendimento.data_inicio_triagem)}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          Fim Triagem: <chakra.b>{formatarDataHora(atendimento.data_termino_triagem) || '--'}</chakra.b>
+                          Fim Triagem: <chakra.b>{formatarDataHora(atendimento.data_termino_triagem)}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          Dt. Atendimento: <chakra.b>{formatarDataHora(atendimento.data_inicio) || '--'}</chakra.b>
+                          Dt. Atendimento: <chakra.b>{formatarDataHora(atendimento.data_inicio)}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          Fim Atend.: <chakra.b>{formatarDataHora(atendimento.data_termino) || '--'}</chakra.b>
+                          Fim Atend.: <chakra.b>{formatarDataHora(atendimento.data_termino)}</chakra.b>
                         </Box>
                       </Flex>
                     </Flex>
@@ -389,22 +390,22 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                       </Box>
                       <Flex borderBottom="1px solid black" textAlign="center">
                         <Box flex={1} p={1}>
-                          P.A.: <chakra.b>{atendimento.pressao_arterial || '___x___'}</chakra.b>
+                          P.A: <chakra.b>{atendimento.pressao_arterial}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          F.C.: <chakra.b>{atendimento.frequencia_card || '___'} bpm</chakra.b>
+                          F.C: <chakra.b>{atendimento.frequencia_card != null ? `${atendimento.frequencia_card} bpm` : ''}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          F.R.: <chakra.b>{atendimento.frequencia_respiratoria || '___'} irpm</chakra.b>
+                          F.R: <chakra.b>{atendimento.frequencia_respiratoria != null ? `${atendimento.frequencia_respiratoria} irpm` : ''}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          SpO2: <chakra.b>{atendimento.saturacao_oxigenio || '___'} %</chakra.b>
+                          SpO2: <chakra.b>{atendimento.saturacao_oxigenio != null ? `${atendimento.saturacao_oxigenio} %` : ''}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          Temp.: <chakra.b>{atendimento.temperatura || '___'} °C</chakra.b>
+                          Temp: <chakra.b>{atendimento.temperatura != null ? `${atendimento.temperatura} °C` : ''}</chakra.b>
                         </Box>
                         <Box flex={1} p={1} borderLeft="1px solid black">
-                          Dor: <chakra.b>{atendimento.escala_de_dor ?? '___'}</chakra.b>
+                          Dor: <chakra.b>{atendimento.escala_de_dor ?? ''}</chakra.b>
                         </Box>
                       </Flex>
                     </Flex>
@@ -424,11 +425,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         Queixa Principal
                       </Box>
                       <Box p={2} textAlign="justify" whiteSpace="pre-wrap" flex={1}>
-                        {atendimento.queixa_principal || (
-                          <chakra.span color="gray.400" fontStyle="italic">
-                            Nenhum registro preenchido...
-                          </chakra.span>
-                        )}
+                        {atendimento.queixa_principal}
                       </Box>
                     </Flex>
 
@@ -445,14 +442,10 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         letterSpacing="widest"
                         flexShrink={0}
                       >
-                        Anamnese / Exame Físico
+                        Anamnese
                       </Box>
                       <Box p={2} textAlign="justify" whiteSpace="pre-wrap" flex={1}>
-                        {atendimento.anamnese || (
-                          <chakra.span color="gray.400" fontStyle="italic">
-                            Nenhum registro clínico preenchido...
-                          </chakra.span>
-                        )}
+                        {atendimento.anamnese}
                       </Box>
                     </Flex>
 
@@ -487,11 +480,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                                 </chakra.li>
                               ))}
                             </chakra.ul>
-                          ) : (
-                            <Text color="gray.500" fontStyle="italic" fontSize="10px">
-                              Nenhum exame solicitado.
-                            </Text>
-                          )}
+                          ) : null}
                         </Box>
                         <Box>
                           <Text fontWeight="bold" textDecoration="underline" mb={1} fontSize="10px">
@@ -510,11 +499,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                                 </chakra.li>
                               ))}
                             </chakra.ul>
-                          ) : (
-                            <Text color="gray.500" fontStyle="italic" fontSize="10px">
-                              Nenhum procedimento realizado.
-                            </Text>
-                          )}
+                          ) : null}
                         </Box>
                         <GridItem colSpan={{ base: 1, sm: 2 }} mt={2}>
                           <Text fontWeight="bold" textDecoration="underline" mb={1} fontSize="10px">
@@ -533,11 +518,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                                 </Box>
                               ))}
                             </SimpleGrid>
-                          ) : (
-                            <Text color="gray.500" fontStyle="italic" fontSize="10px">
-                              Nenhum medicamento prescrito.
-                            </Text>
-                          )}
+                          ) : null}
                         </GridItem>
                       </SimpleGrid>
                     </Flex>
@@ -564,11 +545,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         )}
                       </Flex>
                       <Box p={2} textAlign="justify" whiteSpace="pre-wrap" flex={1}>
-                        {atendimento.conduta || (
-                          <chakra.span color="gray.400" fontStyle="italic">
-                            Sem registro de conduta...
-                          </chakra.span>
-                        )}
+                        {atendimento.conduta}
                       </Box>
                     </Flex>
 
@@ -728,7 +705,7 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                 cursor="pointer"
               >
                 <Icon icon="lucide:printer" width={14} height={14} />
-                Imprimir Prontuário
+                Imprimir Ficha
               </Button>
             </HStack>
           </Flex>

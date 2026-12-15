@@ -17,7 +17,10 @@ export enum TipoAgendamento {
 
 export interface Agendamento {
   id: number;
-  paciente_id: number;
+  paciente_id: number | null;
+  nome_paciente: string;
+  telefone_paciente: string;
+  cpf_paciente: string;
   profissional_id: number;
   especialidade_id: number;
   data_hora: number;
@@ -25,7 +28,7 @@ export interface Agendamento {
   tipo: TipoAgendamento;
   tipo_exame_id?: number;
   exame_id?: number;
-  paciente: Paciente;
+  paciente: Paciente | null;
   profissional: Profissional;
   especialidade: Especialidade;
   tipo_exame?: TipoExame;
@@ -34,7 +37,10 @@ export interface Agendamento {
 }
 
 export interface AgendamentoFormData {
-  paciente_id: number;
+  paciente_id?: number | null;
+  nome_paciente?: string;
+  telefone_paciente?: string;
+  cpf_paciente?: string;
   profissional_id: number;
   especialidade_id: number;
   data_hora: string;

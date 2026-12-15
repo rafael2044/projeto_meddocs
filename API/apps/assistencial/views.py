@@ -4,7 +4,7 @@ from django.db.models import Case, IntegerField, Prefetch, Q, When
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -342,6 +342,7 @@ class PacienteViewSet(viewsets.ModelViewSet):
         )
         nome = self.request.query_params.get("nome")
         cpf = self.request.query_params.get("cpf")
+        numero_prontuario = self.request.query_params.get("numero_prontuario")
         cartao_sus = self.request.query_params.get("cartao_sus")
         data_nascimento = self.request.query_params.get("data_nascimento")
         if nome:
@@ -349,6 +350,8 @@ class PacienteViewSet(viewsets.ModelViewSet):
         if cpf:
             digits = "".join(filter(str.isdigit, cpf))
             qs = qs.filter(cpf__icontains=digits or cpf)
+        if numero_prontuario:
+            qs = qs.filter(numero_prontuario__icontains=numero_prontuario.strip())
         if cartao_sus:
             qs = qs.filter(cartao_sus__icontains=cartao_sus)
         if data_nascimento:
@@ -1216,6 +1219,10 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
         return AgendamentoSerializer
 
     def get_permissions(self):
+        if self.action == "cadastrar_paciente":
+            return [require_permission("agendamento:atualizar")(), require_permission("paciente:criar")()]
+        if self.action == "vincular_paciente":
+            return [require_permission("agendamento:atualizar")(), require_permission("paciente:ler")()]
         action_map = {
             "list": "agendamento:ler",
             "retrieve": "agendamento:ler",
@@ -1242,15 +1249,52 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
             qs = qs.filter(especialidade_id=int(especialidade_id))
         if paciente_cpf:
             digits = "".join(filter(str.isdigit, paciente_cpf))
-            qs = qs.filter(paciente__cpf=digits or paciente_cpf)
+            qs = qs.filter(Q(paciente__cpf=digits or paciente_cpf) | Q(paciente__isnull=True, cpf_paciente=digits or paciente_cpf))
         if profissional_id:
             qs = qs.filter(profissional_id=int(profissional_id))
+        if self.request.method == "PATCH":
+            qs = qs.select_for_update(of=("self",))
         return qs
 
     def perform_create(self, serializer):
         agendamento = serializer.save()
         NotificacaoAgendamentoService.enviar_confirmacao(agendamento)
 
+    def _agendamento_para_vinculo(self):
+        agendamento = get_object_or_404(self.get_queryset().select_for_update(of=("self",)), pk=self.kwargs["pk"])
+        self.check_object_permissions(self.request, agendamento)
+        if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
+            raise ConflictError("Não é possível vincular paciente a um agendamento encerrado ou cancelado.")
+        if Atendimento.objects.filter(agendamento=agendamento).exists() or FichaExame.objects.filter(agendamento=agendamento).exists():
+            raise ConflictError("Este agendamento já possui uma ficha aberta.")
+        return agendamento
+
+    @action(detail=True, methods=["post"], url_path="vincular-paciente")
+    @transaction.atomic
+    def vincular_paciente(self, request, pk=None):
+        agendamento = self._agendamento_para_vinculo()
+        campo = serializers.IntegerField(min_value=1)
+        paciente_id = campo.run_validation(request.data.get("paciente_id"))
+        paciente = get_object_or_404(Paciente, pk=paciente_id)
+        if agendamento.paciente_id and agendamento.paciente_id != paciente.id:
+            raise ConflictError("Este agendamento já está vinculado a outro paciente. Atualize a página.")
+        agendamento.paciente = paciente
+        agendamento.save(update_fields=["paciente", "atualizado_em"])
+        return Response(AgendamentoSerializer(agendamento).data)
+
+    @action(detail=True, methods=["post"], url_path="cadastrar-paciente")
+    @transaction.atomic
+    def cadastrar_paciente(self, request, pk=None):
+        agendamento = self._agendamento_para_vinculo()
+        if agendamento.paciente_id:
+            raise ConflictError("Este agendamento já possui paciente vinculado. Atualize a página.")
+        cadastro = PacienteSerializer(data=request.data)
+        cadastro.is_valid(raise_exception=True)
+        agendamento.paciente = cadastro.save()
+        agendamento.save(update_fields=["paciente", "atualizado_em"])
+        return Response(AgendamentoSerializer(agendamento).data, status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)
@@ -1259,6 +1303,7 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
         return Response(AgendamentoSerializer(instance).data)
 
     @action(detail=True, methods=["patch"], url_path="status")
+    @transaction.atomic
     def atualizar_status(self, request, pk=None):
         agendamento = self.get_object()
         novo_status = request.query_params.get("status") or request.data.get("status")
@@ -1321,6 +1366,7 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
             "retrieve": "atendimento:ler",
             "por_agendamento": "atendimento:ler",
             "create": "atendimento:criar",
+            "cancelar": "atendimento:criar",
             "atualizar_status": "atendimento:atualizar_status",
         }
         return [require_permission(action_map.get(self.action, "atendimento:ler"))()]
@@ -1365,6 +1411,8 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
                 ).order_by("risco_ordem", "criado_em", "id")
         if num_ficha:
             qs = qs.filter(num_ficha=int(num_ficha))
+        if self.request.method == "PATCH":
+            qs = qs.select_for_update(of=("self",))
         return qs
 
     @transaction.atomic
@@ -1397,7 +1445,11 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         agendamento = None
 
         if data.get("agendamento_id"):
-            agendamento = get_object_or_404(Agendamento, pk=data["agendamento_id"])
+            agendamento = get_object_or_404(Agendamento.objects.select_for_update(), pk=data["agendamento_id"])
+            if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
+                raise ConflictError("Este agendamento já foi encerrado ou cancelado.")
+            if agendamento.tipo != "CONSULTA":
+                raise ValidationError({"detail": "O agendamento selecionado não é de consulta."})
             if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
                 raise ValidationError(
                     {"detail": "Os dados de paciente ou profissional não correspondem ao agendamento original."}
@@ -1444,6 +1496,7 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
 
         atendimento = Atendimento.objects.create(
             num_ficha=gerar_num_ficha_unico(Atendimento),
+            procedencia=data["procedencia"],
             agendamento=agendamento,
             paciente=paciente,
             profissional=profissional,
@@ -1463,6 +1516,10 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         return Response(AtendimentoResponseSerializer(atendimento).data, status=status.HTTP_201_CREATED)
 
     def _aplicar_update(self, atendimento: Atendimento, data: dict):
+        if atendimento.status == StatusAtendimento.CANCELADA:
+            raise ConflictError("Não é possível alterar uma ficha cancelada.")
+        if data.get("status") == StatusAtendimento.CANCELADA:
+            raise ValidationError({"detail": "Utilize a ação Cancelar Ficha para cancelar o atendimento."})
         status_encerrados = {
             StatusAtendimento.ATENDIMENTO_FINALIZADO,
             StatusAtendimento.FATURAMENTO_PENDENTE,
@@ -1618,6 +1675,21 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         atendimento = self._aplicar_update(atendimento, dict(serializer.validated_data))
         return Response(AtendimentoResponseSerializer(atendimento).data)
 
+    @action(detail=True, methods=["patch"], url_path="cancelar")
+    @transaction.atomic
+    def cancelar(self, request, pk=None):
+        atendimento = self.get_object()
+        if atendimento.status in {
+            StatusAtendimento.ATENDIMENTO_FINALIZADO,
+            StatusAtendimento.FATURAMENTO_PENDENTE,
+            StatusAtendimento.FATURAMENTO_FINALIZADO,
+            StatusAtendimento.CANCELADA,
+        }:
+            raise ConflictError("Esta ficha já foi cancelada, finalizada ou encaminhada ao faturamento.")
+        atendimento.status = StatusAtendimento.CANCELADA
+        atendimento.save(update_fields=["status", "atualizado_em"])
+        return Response(AtendimentoResponseSerializer(atendimento).data)
+
     @action(detail=False, methods=["get"], url_path=r"agendamento/(?P<agendamento_id>\d+)")
     def por_agendamento(self, request, agendamento_id=None):
         atendimento = self.get_queryset().filter(agendamento_id=agendamento_id).first()
@@ -1668,6 +1740,7 @@ class FichaExameViewSet(viewsets.ModelViewSet):
             "retrieve": "ficha_exame:ler",
             "por_agendamento": "ficha_exame:ler",
             "create": "ficha_exame:criar",
+            "cancelar": "ficha_exame:criar",
             "partial_update": "ficha_exame:atualizar",
             "atualizar_status": "ficha_exame:status",
             "laudos": "laudo:criar" if self.request.method == "POST" else "laudo:ler",
@@ -1692,6 +1765,8 @@ class FichaExameViewSet(viewsets.ModelViewSet):
             qs = qs.filter(tipo_exame_id=int(tipo_exame_id))
         if num_ficha:
             qs = qs.filter(num_ficha=int(num_ficha))
+        if self.request.method == "PATCH" or (self.action == "laudos" and self.request.method == "POST"):
+            qs = qs.select_for_update(of=("self",))
         return qs
 
     @transaction.atomic
@@ -1707,7 +1782,11 @@ class FichaExameViewSet(viewsets.ModelViewSet):
         agendamento = None
 
         if data.get("agendamento_id"):
-            agendamento = get_object_or_404(Agendamento, pk=data["agendamento_id"])
+            agendamento = get_object_or_404(Agendamento.objects.select_for_update(), pk=data["agendamento_id"])
+            if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
+                raise ConflictError("Este agendamento já foi encerrado ou cancelado.")
+            if agendamento.tipo != "EXAME":
+                raise ValidationError({"detail": "O agendamento selecionado não é de exame."})
             if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
                 raise ValidationError({"detail": "Dados de paciente ou profissional não correspondem ao agendamento."})
             if FichaExame.objects.filter(agendamento=agendamento).exists():
@@ -1751,9 +1830,14 @@ class FichaExameViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def partial_update(self, request, *args, **kwargs):
         ficha = self.get_object()
+        if ficha.status == StatusFichaExame.CANCELADA:
+            raise ConflictError("Não é possível alterar uma ficha cancelada.")
         serializer = FichaExameUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
+
+        if data.get("status") == StatusFichaExame.CANCELADA:
+            raise ValidationError({"detail": "Utilize a ação Cancelar Ficha para cancelar o exame."})
 
         if "tipo_exame_id" in data:
             ficha.tipo_exame = get_object_or_404(TipoExame, pk=data.pop("tipo_exame_id"))
@@ -1768,6 +1852,8 @@ class FichaExameViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def atualizar_status(self, request, pk=None):
         ficha = self.get_object()
+        if ficha.status == StatusFichaExame.CANCELADA:
+            raise ConflictError("Não é possível alterar uma ficha cancelada.")
         serializer = FichaExameUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         novo_status = serializer.validated_data.get("status")
@@ -1778,13 +1864,25 @@ class FichaExameViewSet(viewsets.ModelViewSet):
         elif novo_status == StatusFichaExame.FINALIZADA:
             ficha.data_finalizacao = agora
         elif novo_status == StatusFichaExame.CANCELADA:
-            pass
+            return self._cancelar_ficha(ficha)
         else:
             raise ValidationError({"status": "Status inválido para transição."})
 
         ficha.status = novo_status
         ficha.save()
         return Response(FichaExameResponseSerializer(ficha).data)
+
+    def _cancelar_ficha(self, ficha):
+        if ficha.status in {StatusFichaExame.FINALIZADA, StatusFichaExame.CANCELADA}:
+            raise ConflictError("Esta ficha de exame já foi finalizada ou cancelada.")
+        ficha.status = StatusFichaExame.CANCELADA
+        ficha.save(update_fields=["status", "atualizado_em"])
+        return Response(FichaExameResponseSerializer(ficha).data)
+
+    @action(detail=True, methods=["patch"], url_path="cancelar")
+    @transaction.atomic
+    def cancelar(self, request, pk=None):
+        return self._cancelar_ficha(self.get_object())
 
     @action(detail=False, methods=["get"], url_path=r"agendamento/(?P<agendamento_id>\d+)")
     def por_agendamento(self, request, agendamento_id=None):

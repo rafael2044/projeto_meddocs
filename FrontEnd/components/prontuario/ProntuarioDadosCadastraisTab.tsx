@@ -17,6 +17,7 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { maskCPF, maskCartaoSUS, maskTelefone } from '@/utils/masks';
+import { formatarEndereco } from '@/utils/endereco';
 import type {
   PacienteProntuario,
   ProntuarioAbaResumo,
@@ -384,7 +385,7 @@ export function ProntuarioDadosCadastraisTab({
                         Logradouro / Endereço Completo
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5} wordBreak="break-word">
-                        {paciente.endereco || 'Endereço não cadastrado'}
+                        {formatarEndereco(paciente) || 'Endereço não cadastrado'}
                       </Text>
                     </Box>
                   </Flex>

@@ -37,8 +37,8 @@ export const navigationGroups: NavigationGroup[] = [
     items: [
       { name: 'Agendamentos', icon: 'healthicons:calendar', path: '/agendamentos', requiredPermission: 'agendamento:pagina' },
       { name: 'Abertura de ficha', icon: 'material-symbols:clinical-notes-sharp', path: '/abertura-ficha', requiredPermission: 'atendimento:pagina' },
-      { name: 'Fila de triagem', icon: 'mdi:clipboard-vitals', path: '/fila_triagem', requiredPermission: 'atendimento:triagem:pagina' },
-      { name: 'Fila de atendimento', icon: 'healthicons:stethoscope', path: '/fila_atendimento', requiredPermission: 'atendimento:fila:pagina' },
+      { name: 'Fila de triagem', icon: 'mdi:clipboard-vitals', path: '/fila-triagem', requiredPermission: 'atendimento:triagem:pagina' },
+      { name: 'Fila de atendimento', icon: 'healthicons:stethoscope', path: '/fila-atendimento', requiredPermission: 'atendimento:fila:pagina' },
       { name: 'Fila de exames', icon: 'ic:baseline-queue-play-next', path: '/fila-exames', requiredPermission: 'ficha_exame:pagina' },
       { name: 'Histórico de atendimentos', icon: 'uil:books', path: '/atendimentos', requiredPermission: 'atendimento:pagina' },
       { name: '2ª via de fichas e laudos', icon: 'lucide:printer', path: '/fichas-exames', requiredPermission: 'ficha_exame:pagina' },

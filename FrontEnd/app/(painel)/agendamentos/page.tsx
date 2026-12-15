@@ -804,11 +804,12 @@ export default function AgendamentosPage() {
                           <Box w={2} h={2} rounded="full" bg={statusMeta.dot} flexShrink={0} />
                           <Box minW={0}>
                             <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate maxW="230px">
-                              {ag.paciente?.nome || 'Paciente'}
+                              {ag.paciente?.nome || ag.nome_paciente || 'Paciente'}
+                              {!ag.paciente_id && <Text as="span" display="block" fontSize="10px" fontFamily="mono" color={{ base: 'amber.700', _dark: 'amber.400' }}>SEM CADASTRO VINCULADO</Text>}
                             </Text>
-                            {ag.paciente?.cpf && (
+                            {(ag.paciente?.cpf || ag.cpf_paciente) && (
                               <Text fontFamily="mono" fontSize="11px" color={swissFgMuted}>
-                                {maskCPF(ag.paciente.cpf)}
+                                {maskCPF(ag.paciente?.cpf || ag.cpf_paciente)}
                               </Text>
                             )}
                           </Box>
@@ -1054,7 +1055,7 @@ export default function AgendamentosPage() {
               <Text color={swissFgMuted} fontSize="xs">
                 Deseja cancelar o agendamento de{' '}
                 <Text as="strong" color={swissFgPrimary}>
-                  {agendamentoParaCancelar.paciente?.nome || 'Paciente'}
+                  {agendamentoParaCancelar.paciente?.nome || agendamentoParaCancelar.nome_paciente || 'Paciente'}
                 </Text>{' '}
                 com{' '}
                 <Text as="strong" color={swissFgPrimary}>

@@ -1,8 +1,18 @@
 import { api } from './api';
 import { Agendamento, AgendamentoFormData } from '@/types/assistencial/agendamento';
 import { PaginatedResponse } from '@/types/core/paginacao';
+import { PacienteFormData } from '@/types/assistencial/paciente';
 
 export const agendamentoService = {
+  vincularPaciente: async (id: number, pacienteId: number): Promise<Agendamento> => {
+    const { data } = await api.post<Agendamento>(`/api/v1/agendamentos/${id}/vincular-paciente/`, { paciente_id: pacienteId });
+    return data;
+  },
+  cadastrarPaciente: async (id: number, dados: PacienteFormData): Promise<Agendamento> => {
+    const { data } = await api.post<Agendamento>(`/api/v1/agendamentos/${id}/cadastrar-paciente/`, dados);
+    if (!data.paciente) throw new Error('O paciente não foi vinculado ao agendamento.');
+    return data;
+  },
   listar: async (
     skip = 0, limit = 10,
     data?: string, status?: string, especialidade_id?: number, paciente_cpf?: string, profissional_id?: number, ordering?: string

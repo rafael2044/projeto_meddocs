@@ -2,6 +2,10 @@ import { api } from '@/services/api';
 import { FichaExame, FichaExameFormData, LaudoExame, LaudoExameFormData, StatusFichaExame } from '@/types/assistencial/fichaExame';
 
 export const fichaExameService = {
+  cancelar: async (id: number): Promise<FichaExame> => {
+    const response = await api.patch(`/api/v1/fichas-exames/${id}/cancelar/`);
+    return response.data;
+  },
   listar: async (
     skip: number = 0,
     limit: number = 10,

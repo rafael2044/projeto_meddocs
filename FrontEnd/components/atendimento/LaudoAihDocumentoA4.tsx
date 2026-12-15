@@ -1,10 +1,11 @@
 'use client';
 
 import { Box, Flex, chakra } from '@chakra-ui/react';
-import { maskCPF, maskTelefone } from '@/utils/masks';
+import { maskCPF, maskTelefone, maskCEP } from '@/utils/masks';
+import type { EnderecoPaciente } from '@/types/assistencial/paciente';
 
 export interface LaudoAihDocumentoProps {
-  paciente?: {
+  paciente?: EnderecoPaciente & {
     id?: number;
     nome?: string;
     numero_prontuario?: string | number | null;
@@ -15,7 +16,6 @@ export interface LaudoAihDocumentoProps {
     raca_cor?: string | null;
     nome_mae?: string | null;
     telefone?: string | null;
-    endereco?: string | null;
   } | null;
   medico?: {
     nome?: string;
@@ -220,7 +220,7 @@ export function LaudoAihDocumentoA4({
           <Box w="full" p={1}>
             15 - ENDEREÇO (RUA, Nº, BAIRRO)
             <br />
-            <chakra.b>{paciente?.endereco || ''}</chakra.b>
+            <chakra.b>{[paciente?.endereco, paciente?.numero, paciente?.bairro].filter(Boolean).join(', ')}</chakra.b>
           </Box>
         </Flex>
 
@@ -228,7 +228,7 @@ export function LaudoAihDocumentoA4({
           <Box w="60%" p={1}>
             16 - MUNICÍPIO DE RESIDÊNCIA
             <br />
-            <br />
+            <chakra.b>{paciente?.cidade}</chakra.b>
           </Box>
           <Box w="20%" p={1} textAlign="center" borderLeft="1px solid black">
             17 - CÓD. IBGE MUNICÍPIO
@@ -238,12 +238,12 @@ export function LaudoAihDocumentoA4({
           <Box w="10%" p={1} textAlign="center" borderLeft="1px solid black">
             18 - UF
             <br />
-            <br />
+            <chakra.b>{paciente?.uf}</chakra.b>
           </Box>
           <Box w="10%" p={1} textAlign="center" borderLeft="1px solid black">
             19 - CEP
             <br />
-            <br />
+            <chakra.b>{maskCEP(paciente?.cep || '')}</chakra.b>
           </Box>
         </Flex>
       </Box>

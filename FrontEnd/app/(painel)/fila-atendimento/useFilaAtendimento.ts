@@ -97,7 +97,7 @@ export function useFilaAtendimento() {
           data_inicio: new Date().toISOString(),
         });
       }
-      router.push(`/fila_atendimento/${atendimento.id}`);
+      router.push(`/fila-atendimento/${atendimento.id}`);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(

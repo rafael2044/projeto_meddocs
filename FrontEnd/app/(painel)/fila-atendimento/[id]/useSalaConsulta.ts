@@ -384,7 +384,7 @@ export function useSalaConsulta(atendimentoId: number) {
         setIsAihModalOpen(true);
       } else if (desfecho === 'REAVALIACAO') {
         toast.success("Atendimento pausado. Aguardando reavaliação.");
-        router.push('/fila_atendimento');
+        router.push('/fila-atendimento');
       } else {
         toast.success("Atendimento clínico finalizado e disponível para faturamento.");
         const atendimentoAtualizado = await atendimentoService.get_by_id(atendimentoId);

@@ -346,7 +346,7 @@ def test_pedidos_de_estoque_e_geracao_automatica_no_atendimento(admin_client):
 
     resp_at = admin_client.post(
         "/api/v1/atendimentos/",
-        {"paciente_id": pac.id, "profissional_id": prof.id, "especialidade_id": esp.id},
+        {"paciente_id": pac.id, "profissional_id": prof.id, "especialidade_id": esp.id, "procedencia": "RESIDENCIA"},
         format="json",
     )
     atendimento_id = resp_at.data["id"]

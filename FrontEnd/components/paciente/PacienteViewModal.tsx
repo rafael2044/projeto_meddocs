@@ -17,6 +17,7 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { maskCPF, maskTelefone, maskCartaoSUS } from '@/utils/masks';
+import { formatarEndereco } from '@/utils/endereco';
 import { useCan } from '@/components/Can';
 import { HistoricoSaudeCards } from '@/components/atendimento/historico-saude/HistoricoSaudeCards';
 
@@ -338,7 +339,7 @@ function PacienteViewDialog({ onClose, paciente }: PacienteViewModalProps) {
                   />
                   <DataTile label="E-mail" value={paciente.email || 'Não informado'} />
                 </SimpleGrid>
-                <DataTile label="Endereço Completo" value={paciente.endereco || 'Endereço não cadastrado'} />
+                <DataTile label="Endereço Completo" value={formatarEndereco(paciente) || 'Endereço não cadastrado'} />
               </Stack>
             </Stack>
           ) : (

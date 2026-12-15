@@ -182,7 +182,7 @@ export default function DashboardPage() {
                   label="Aguardando Atendimento"
                   value={estatisticas.aguardando_atendimento_medico}
                   tone="amber"
-                  href="/fila_atendimento"
+                  href="/fila-atendimento"
                 />
                 <KpiCard
                   icon="lucide:check-circle-2"
@@ -294,7 +294,7 @@ export default function DashboardPage() {
                     icon="lucide:heart-pulse"
                     label="Aguardando Triagem"
                     count={estatisticas.aguardando_triagem}
-                    link="/fila_triagem"
+                    link="/fila-triagem"
                     linkText="Ir para triagem"
                     tone="rose"
                   />
@@ -304,7 +304,7 @@ export default function DashboardPage() {
                     icon="lucide:user-check"
                     label="Meus Atendimentos Hoje"
                     count={estatisticas.consultas_profissional_hoje}
-                    link="/fila_atendimento"
+                    link="/fila-atendimento"
                     linkText="Ver atendimentos"
                     tone="emerald"
                   />

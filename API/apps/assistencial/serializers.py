@@ -1,3 +1,4 @@
+import re
 import secrets
 from datetime import datetime
 from decimal import Decimal
@@ -36,6 +37,7 @@ from apps.assistencial.models import (
     PacotePaciente,
     PrioridadeLegal,
     Procedimento,
+    ProcedenciaAtendimento,
     SalaAtendimento,
     StatusAgendamento,
     StatusAtendimento,
@@ -232,6 +234,7 @@ def _serializar_internacao_ativa(intn):
 
 
 class PacienteSerializer(serializers.ModelSerializer):
+    cep = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=9)
     numero_prontuario = serializers.CharField(read_only=True)
     nome = serializers.CharField(min_length=3, max_length=100)
     cpf = serializers.CharField()
@@ -258,6 +261,11 @@ class PacienteSerializer(serializers.ModelSerializer):
             "email",
             "cartao_sus",
             "endereco",
+            "numero",
+            "bairro",
+            "cidade",
+            "uf",
+            "cep",
             "nega_alergias",
             "possui_alergias",
             "alergias_ativas",
@@ -308,6 +316,24 @@ class PacienteSerializer(serializers.ModelSerializer):
             }
             for a in self._alergias_ativas(obj)
         ]
+
+    def validate_uf(self, value):
+        if not value:
+            return value
+        value = value.upper()
+        if value not in {
+            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
+            "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+        }:
+            raise serializers.ValidationError("Informe uma UF válida.")
+        return value
+
+    def validate_cep(self, value):
+        if not value:
+            return value
+        if not re.fullmatch(r"[0-9]{5}-?[0-9]{3}", value):
+            raise serializers.ValidationError("O CEP deve conter 8 dígitos.")
+        return value.replace("-", "")
 
     def validate_cpf(self, value):
         try:
@@ -588,9 +614,12 @@ class ExameSimplesSerializer(serializers.ModelSerializer):
 
 
 class AgendamentoSerializer(serializers.ModelSerializer):
+    cpf_paciente = serializers.CharField(required=False, allow_blank=True, max_length=14)
     paciente_id = serializers.PrimaryKeyRelatedField(
         queryset=Paciente.objects.all(),
         source="paciente",
+        required=False,
+        allow_null=True,
         error_messages={"does_not_exist": "Paciente não encontrado."},
     )
     profissional_id = serializers.PrimaryKeyRelatedField(
@@ -627,6 +656,9 @@ class AgendamentoSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "paciente_id",
+            "nome_paciente",
+            "telefone_paciente",
+            "cpf_paciente",
             "profissional_id",
             "especialidade_id",
             "data_hora",
@@ -656,6 +688,8 @@ class AgendamentoSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
+        if not attrs.get("paciente") and len((attrs.get("nome_paciente") or "").strip()) < 3:
+            raise serializers.ValidationError({"nome_paciente": "Informe o nome do paciente sem cadastro (mínimo 3 caracteres)."})
         tipo = attrs.get("tipo", TipoAgendamento.CONSULTA)
         if tipo == TipoAgendamento.EXAME:
             if not attrs.get("tipo_exame") or not attrs.get("exame"):
@@ -686,6 +720,14 @@ class AgendamentoSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("O Profissional já possui um agendamento neste horário.")
 
         return attrs
+
+    def validate_cpf_paciente(self, value):
+        if not value:
+            return ""
+        try:
+            return normalize_cpf(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
 
 class AgendamentoUpdateSerializer(serializers.ModelSerializer):
@@ -786,6 +828,7 @@ class AtendimentoResponseSerializer(serializers.ModelSerializer):
             "cid_id",
             "pacote_paciente_id",
             "modalidade",
+            "procedencia",
             "data_inicio",
             "data_termino",
             "anamnese",
@@ -834,6 +877,7 @@ class AtendimentoResponseSerializer(serializers.ModelSerializer):
 
 
 class AtendimentoCreateSerializer(serializers.Serializer):
+    procedencia = serializers.ChoiceField(choices=ProcedenciaAtendimento.choices)
     agendamento_id = serializers.IntegerField(required=False, allow_null=True)
     paciente_id = serializers.IntegerField()
     profissional_id = serializers.IntegerField()

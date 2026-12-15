@@ -31,17 +31,19 @@ import { configuracaoService } from '@/services/configuracaoService';
 import { Paciente } from '@/types/assistencial/paciente';
 import { Especialidade, Profissional } from '@/types/accounts/profissional';
 import { Agendamento } from '@/types/assistencial/agendamento';
-import { ModalidadeAtendimento, AtendimentoCreate } from '@/types/assistencial/atendimento';
+import { ModalidadeAtendimento, Atendimento, AtendimentoCreate, PROCEDENCIAS_ATENDIMENTO, ProcedenciaAtendimento } from '@/types/assistencial/atendimento';
 import { PacientePacote } from '@/types/assistencial/pacientePacote';
 import { maskCPF, removerMascara } from '@/utils/masks';
 import { PacienteFormModal } from '@/components/paciente/PacienteFormModal';
+import { useVinculoPaciente } from '@/components/agendamento/useVinculoPaciente';
 
 interface AberturaFichaModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (atendimento: Atendimento) => void;
   agendamentoBase?: Agendamento | null;
   senhaId?: number;
+  onAgendamentoVinculado?: (agendamento: Agendamento) => void;
 }
 
 type AbaFicha = 'paciente' | 'atendimento' | 'modalidade';
@@ -59,6 +61,7 @@ export function AberturaFichaModal({
   onSuccess,
   agendamentoBase,
   senhaId,
+  onAgendamentoVinculado,
 }: AberturaFichaModalProps) {
   const [abaAtiva, setAbaAtiva] = useState<AbaFicha>('paciente');
   const [loading, setLoading] = useState(false);
@@ -78,12 +81,19 @@ export function AberturaFichaModal({
 
   const [modalidade, setModalidade] = useState<ModalidadeAtendimento>(ModalidadeAtendimento.PARTICULAR);
   const [valor, setValor] = useState<number>(0);
+  const [procedencia, setProcedencia] = useState<ProcedenciaAtendimento | ''>('');
   const [pacotesAtivos, setPacotesAtivos] = useState<PacientePacote[]>([]);
   const [pacotePacienteId, setPacotePacienteId] = useState<number | string>('');
   const [isNovoPacienteOpen, setIsNovoPacienteOpen] = useState(false);
+  const { selecionarPaciente, criarPaciente, vinculando, erroVinculo, dadosIniciais } = useVinculoPaciente(agendamentoBase, setPacienteEncontrado, onAgendamentoVinculado);
 
   const tipoBuscaCollection = useMemo(
     () => createListCollection({ items: TIPOS_BUSCA_ITEMS }),
+    [],
+  );
+
+  const procedenciasCollection = useMemo(
+    () => createListCollection({ items: [...PROCEDENCIAS_ATENDIMENTO] }),
     [],
   );
 
@@ -130,6 +140,7 @@ export function AberturaFichaModal({
     setProfissionalId(0);
     setModalidade(ModalidadeAtendimento.PARTICULAR);
     setValor(0);
+    setProcedencia('');
     setPacotePacienteId('');
     setErro('');
     setAbaAtiva('paciente');
@@ -150,6 +161,7 @@ export function AberturaFichaModal({
 
   useEffect(() => {
     if (isOpen) {
+      setProcedencia('');
       Promise.resolve().then(() => carregarDadosIniciais());
       configuracaoService
         .obterPorChave('triagem_obrigatoria')
@@ -160,7 +172,7 @@ export function AberturaFichaModal({
           setPacienteEncontrado(agendamentoBase.paciente);
           setEspecialidadeId(agendamentoBase.especialidade_id);
           setProfissionalId(agendamentoBase.profissional_id);
-          setAbaAtiva('modalidade');
+          setAbaAtiva(agendamentoBase.paciente_id ? 'modalidade' : 'paciente');
         });
       } else {
         Promise.resolve().then(() => resetForm());
@@ -219,7 +231,7 @@ export function AberturaFichaModal({
         params.data_nascimento,
       );
       if (res.dados.length === 0) setErro('Paciente não encontrado.');
-      else if (res.dados.length === 1) setPacienteEncontrado(res.dados[0]);
+      else if (res.dados.length === 1) await selecionarPaciente(res.dados[0]);
       else setResultadosBusca(res.dados);
     } catch {
       setErro('Erro ao buscar paciente.');
@@ -230,6 +242,7 @@ export function AberturaFichaModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (vinculando) return;
     if (!pacienteEncontrado) {
       setAbaAtiva('paciente');
       return setErro('Selecione ou cadastre o paciente antes de abrir a ficha.');
@@ -237,6 +250,10 @@ export function AberturaFichaModal({
     if (!especialidadeId || !profissionalId) {
       setAbaAtiva('atendimento');
       return setErro('Selecione a especialidade e o profissional de destino.');
+    }
+    if (!procedencia) {
+      setAbaAtiva('modalidade');
+      return setErro('Selecione a procedência do paciente.');
     }
     if (modalidade === ModalidadeAtendimento.PACOTE && !pacotePacienteId) {
       setAbaAtiva('modalidade');
@@ -252,6 +269,7 @@ export function AberturaFichaModal({
         profissional_id: profissionalId,
         especialidade_id: especialidadeId,
         modalidade,
+        procedencia,
         agendamento_id: agendamentoBase?.id,
         valor: modalidade === ModalidadeAtendimento.PARTICULAR ? valor : 0,
         pacote_paciente_id:
@@ -259,9 +277,9 @@ export function AberturaFichaModal({
         senha_id: senhaId,
       };
 
-      await atendimentoService.create(payload);
+      const atendimentoCriado = await atendimentoService.create(payload);
       toast.success('Ficha de Atendimento aberta com sucesso!');
-      onSuccess();
+      onSuccess(atendimentoCriado);
       onClose();
     } catch (error: unknown) {
       const message =
@@ -278,7 +296,7 @@ export function AberturaFichaModal({
   const pacienteCompleto = Boolean(pacienteEncontrado);
   const atendimentoCompleto = especialidadeId > 0 && profissionalId > 0;
   const modalidadeCompleta =
-    modalidade !== ModalidadeAtendimento.PACOTE || Boolean(pacotePacienteId);
+    Boolean(procedencia) && (modalidade !== ModalidadeAtendimento.PACOTE || Boolean(pacotePacienteId));
 
   const abas: { id: AbaFicha; numero: string; titulo: string; completo: boolean }[] = [
     { id: 'paciente', numero: '01', titulo: 'PACIENTE', completo: pacienteCompleto },
@@ -457,7 +475,7 @@ export function AberturaFichaModal({
         {/* Corpo do Formulário */}
         <Box px={6} py={5} overflowY="auto" flex={1} minH={0} className="custom-scrollbar">
           <Stack gap={4}>
-            {erro && (
+            {(erro || erroVinculo) && (
               <HStack
                 role="alert"
                 p={3.5}
@@ -475,7 +493,7 @@ export function AberturaFichaModal({
                 <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
                   <Icon icon="lucide:alert-circle" width={16} height={16} />
                 </Box>
-                <Text as="span">{erro}</Text>
+                <Text as="span">{erro || erroVinculo}</Text>
               </HStack>
             )}
 
@@ -504,6 +522,12 @@ export function AberturaFichaModal({
               {/* ETAPA 1: PACIENTE */}
               {abaAtiva === 'paciente' && (
                 <Stack gap={4}>
+                  {agendamentoBase && !agendamentoBase.paciente_id && !pacienteEncontrado && (
+                    <Box role="status" p={3.5} bg="bg.subtle" borderWidth="1px" borderLeftWidth="3px" borderColor={{ base: 'amber.600', _dark: 'amber.400' }} rounded="sm" fontSize="sm">
+                      Este agendamento de {agendamentoBase.nome_paciente} ainda não possui paciente vinculado. Cadastre um novo paciente ou localize um cadastro existente para continuar.
+                    </Box>
+                  )}
+                  {vinculando && <Text role="status" fontSize="xs" color="fg.muted">Vinculando paciente ao agendamento...</Text>}
                   <Flex align="center" justify="space-between" gap={2} flexWrap="wrap">
                     <Box>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
@@ -591,7 +615,7 @@ export function AberturaFichaModal({
                         <Button
                           type="button"
                           onClick={buscarPaciente}
-                          disabled={buscandoPaciente}
+                          disabled={buscandoPaciente || vinculando}
                           h="38px"
                           px={4}
                           rounded="sm"
@@ -674,9 +698,9 @@ export function AberturaFichaModal({
                         <chakra.button
                           key={p.id}
                           type="button"
-                          onClick={() => {
-                            setPacienteEncontrado(p);
-                            setResultadosBusca([]);
+                          disabled={vinculando}
+                          onClick={async () => {
+                            if (await selecionarPaciente(p)) setResultadosBusca([]);
                           }}
                           w="full"
                           px={4}
@@ -793,6 +817,40 @@ export function AberturaFichaModal({
               {/* ETAPA 3: MODALIDADE */}
               {abaAtiva === 'modalidade' && (
                 <Stack gap={4}>
+                  <Box>
+                    <chakra.label htmlFor="ficha-procedencia" {...labelStyles}>
+                      Procedência <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
+                    </chakra.label>
+                    <Select.Root
+                      collection={procedenciasCollection}
+                      value={procedencia ? [procedencia] : []}
+                      onValueChange={(details) => setProcedencia((details.value[0] ?? '') as ProcedenciaAtendimento | '')}
+                      positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                      required
+                    >
+                      <Select.HiddenSelect id="ficha-procedencia" />
+                      <Select.Control>
+                        <Select.Trigger aria-required="true" h="38px" px={3} rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" fontSize="sm" cursor="pointer">
+                          <Select.ValueText placeholder="Selecione a procedência..." />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1}>
+                            {procedenciasCollection.items.map((item) => (
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={1.5} fontSize="sm" cursor="pointer" _highlighted={{ bg: 'bg.subtle' }}>
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                  </Box>
                   <Box>
                     <Text {...labelStyles}>
                       Modalidade financeira <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
@@ -1025,10 +1083,13 @@ export function AberturaFichaModal({
       {/* Modal de Cadastro de Paciente */}
       <PacienteFormModal
         isOpen={isNovoPacienteOpen}
+        dadosIniciais={dadosIniciais}
+        criarPaciente={criarPaciente}
         onClose={() => setIsNovoPacienteOpen(false)}
         onSuccess={() => setIsNovoPacienteOpen(false)}
         onPacienteCreated={(novoPaciente) => {
           setPacienteEncontrado(novoPaciente);
+          setAbaAtiva('paciente');
           setResultadosBusca([]);
           setTermoBusca('');
         }}
