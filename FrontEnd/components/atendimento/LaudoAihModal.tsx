@@ -10,6 +10,7 @@ import {
   IconButton,
   Input,
   SimpleGrid,
+  Spinner,
   Stack,
   Text,
   Textarea,
@@ -387,48 +388,61 @@ export function LaudoAihModal({
   const pacienteAtual = atendimento?.paciente || internacao?.paciente || paciente || null;
   const pacienteNome = pacienteAtual?.nome || '';
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const labelStyles = {
     display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'semibold',
-    color: 'fg.secondary',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase' as const,
+    color: swissFgMuted,
     mb: 1.5,
   };
 
   const textareaStyles = {
     w: 'full',
-    px: 3.5,
-    py: 2.5,
-    bg: 'bg.surface',
+    px: 3,
+    py: 2,
+    bg: swissSurface,
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    color: 'fg.primary',
-    rounded: 'xl',
+    borderColor: swissBorder,
+    color: swissFgPrimary,
+    rounded: 'sm',
     fontSize: 'sm',
     resize: 'none' as const,
-    _placeholder: { color: 'fg.muted' },
+    _placeholder: { color: swissFgMuted },
     _focus: {
-      borderColor: 'brand.500',
-      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+      borderColor: swissBorderStrong,
+      boxShadow: 'none',
     },
   };
 
   const inputWithIconStyles = {
     w: 'full',
-    pl: 10,
-    pr: 3.5,
-    py: 2.5,
-    h: 'auto',
-    bg: 'bg.surface',
+    pl: 9,
+    pr: 3,
+    h: '38px',
+    bg: swissSurface,
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    color: 'fg.primary',
-    rounded: 'xl',
+    borderColor: swissBorder,
+    color: swissFgPrimary,
+    rounded: 'sm',
     fontSize: 'sm',
-    _placeholder: { color: 'fg.muted' },
+    _placeholder: { color: swissFgMuted },
     _focus: {
-      borderColor: 'brand.500',
-      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+      borderColor: swissBorderStrong,
+      boxShadow: 'none',
     },
   };
 
@@ -439,116 +453,124 @@ export function LaudoAihModal({
       zIndex={100}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      color="fg.primary"
+      color={swissFgPrimary}
       overflow="hidden"
     >
       <Flex
         as="form"
         onSubmit={handleSubmit}
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        boxShadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         maxH="92vh"
         direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:activity" width={24} height={24} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {isModoInternacao
-                  ? 'Preencher Laudo AIH da Internação'
-                  : 'Solicitação de Internação (Laudo AIH)'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                {pacienteNome ? `Paciente: ${pacienteNome}` : 'Solicitação de Autorização de Internação Hospitalar'}
-              </Text>
-            </Box>
-          </HStack>
+              INTERNAÇÃO HOSPITALAR • LAUDO AIH
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {isModoInternacao
+                ? 'Preencher Laudo AIH da Internação'
+                : 'Solicitação de Internação (Laudo AIH)'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {pacienteNome ? `Paciente: ${pacienteNome}` : 'Solicitação de Autorização de Internação Hospitalar'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             disabled={isSaving}
             variant="ghost"
-            size="sm"
-            rounded="lg"
-            color="fg.muted"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             aria-label="Fechar"
             title="Fechar"
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Formulário com scroll seguro */}
         <Box flex={1} overflowY="auto" p={6}>
-          <Stack gap={5}>
+          <Stack gap={4}>
             {/* Cabeçalho de Identificação do Paciente */}
             {pacienteAtual && <PacienteCabecalhoResumo paciente={pacienteAtual} />}
 
             {/* Seção 1: Revisão Clínica */}
             <VStack
-              p={5}
-              rounded="2xl"
-              bg="bg.subtle"
+              p={4}
+              rounded="sm"
+              bg={swissSubtle}
               borderWidth="1px"
-              borderColor="border.subtle"
+              borderColor={swissBorder}
               gap={4}
               align="stretch"
             >
-              <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                <Flex
-                  w={7}
-                  h={7}
-                  rounded="lg"
-                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  align="center"
-                  justify="center"
+              <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={swissAccent}
                 >
-                  <Icon icon="lucide:clipboard-list" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                    Revisão Clínica
-                  </Heading>
-                  <Text fontSize="11px" color="fg.muted">
-                    Justificativa médica para a internação
-                  </Text>
-                </Box>
-              </HStack>
+                  01 / REVISÃO CLÍNICA
+                </Text>
+                <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                  Justificativa médica para a internação
+                </Text>
+              </Box>
 
               <Box>
-                <chakra.label {...labelStyles}>Principais Sinais e Sintomas *</chakra.label>
+                <chakra.label {...labelStyles}>
+                  Principais Sinais e Sintomas <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
                 <Textarea
                   rows={3}
                   value={sinaisSintomas}
@@ -559,7 +581,9 @@ export function LaudoAihModal({
               </Box>
 
               <Box>
-                <chakra.label {...labelStyles}>Condições que Justificam a Internação *</chakra.label>
+                <chakra.label {...labelStyles}>
+                  Condições que Justificam a Internação <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
                 <Textarea
                   rows={3}
                   value={condicoesJustificam}
@@ -583,35 +607,29 @@ export function LaudoAihModal({
 
             {/* Seção 2: Parâmetros da Internação */}
             <VStack
-              p={5}
-              rounded="2xl"
-              bg="bg.subtle"
+              p={4}
+              rounded="sm"
+              bg={swissSubtle}
               borderWidth="1px"
-              borderColor="border.subtle"
+              borderColor={swissBorder}
               gap={4}
               align="stretch"
             >
-              <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                <Flex
-                  w={7}
-                  h={7}
-                  rounded="lg"
-                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  align="center"
-                  justify="center"
+              <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={swissAccent}
                 >
-                  <Icon icon="lucide:settings" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                    Parâmetros da Internação
-                  </Heading>
-                  <Text fontSize="11px" color="fg.muted">
-                    CID, procedimento, clínica, caráter e setor sugerido
-                  </Text>
-                </Box>
-              </HStack>
+                  02 / PARÂMETROS DA INTERNAÇÃO
+                </Text>
+                <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                  CID, procedimento, clínica, caráter e setor sugerido
+                </Text>
+              </Box>
 
               <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                 {/* CID Principal */}
@@ -651,11 +669,11 @@ export function LaudoAihModal({
                       mt={1}
                       maxH="44"
                       overflowY="auto"
-                      bg="bg.surface"
+                      bg={swissSurface}
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      boxShadow="lg"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="lg"
                     >
                       {opcoesCidPrincipal.map((cid) => (
                         <chakra.button
@@ -719,11 +737,11 @@ export function LaudoAihModal({
                       mt={1}
                       maxH="44"
                       overflowY="auto"
-                      bg="bg.surface"
+                      bg={swissSurface}
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      boxShadow="lg"
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      shadow="lg"
                     >
                       {opcoesCidSecundario.map((cid) => (
                         <chakra.button
@@ -788,11 +806,11 @@ export function LaudoAihModal({
                     mt={1}
                     maxH="44"
                     overflowY="auto"
-                    bg="bg.surface"
+                    bg={swissSurface}
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    boxShadow="lg"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="lg"
                   >
                     {opcoesCidCausas.map((cid) => (
                       <chakra.button
@@ -856,11 +874,11 @@ export function LaudoAihModal({
                     mt={1}
                     maxH="44"
                     overflowY="auto"
-                    bg="bg.surface"
+                    bg={swissSurface}
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    rounded="xl"
-                    boxShadow="lg"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    shadow="lg"
                   >
                     {opcoesProc.map((proc) => (
                       <chakra.button
@@ -909,7 +927,7 @@ export function LaudoAihModal({
                         <Select.Root collection={_col1} value={[String((clinicaId) ?? '')]} onValueChange={(details) => setClinicaId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                            <Select.Trigger pl={9} pr={8} h="38px" bg={swissSurface} borderWidth="1px" borderColor={swissBorder} color={swissFgPrimary} rounded="sm" fontSize="sm">
                               <Select.ValueText placeholder="-- Selecione --" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -918,11 +936,11 @@ export function LaudoAihModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -954,7 +972,7 @@ export function LaudoAihModal({
                         <Select.Root collection={_col2} value={[String((caraterId) ?? '')]} onValueChange={(details) => setCaraterId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                            <Select.Trigger pl={9} pr={8} h="38px" bg={swissSurface} borderWidth="1px" borderColor={swissBorder} color={swissFgPrimary} rounded="sm" fontSize="sm">
                               <Select.ValueText placeholder="-- Selecione --" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -963,11 +981,11 @@ export function LaudoAihModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col2.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -1000,7 +1018,7 @@ export function LaudoAihModal({
                       <Select.Root collection={_col3} value={[String((setorSugeridoId) ?? '')]} onValueChange={(details) => setSetorSugeridoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger pl={10} pr={8} py={2.5} h="auto" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.primary" rounded="xl" fontSize="sm">
+                          <Select.Trigger pl={9} pr={8} h="38px" bg={swissSurface} borderWidth="1px" borderColor={swissBorder} color={swissFgPrimary} rounded="sm" fontSize="sm">
                             <Select.ValueText placeholder="-- Selecione --" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -1009,11 +1027,11 @@ export function LaudoAihModal({
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                               {_col3.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -1051,53 +1069,67 @@ export function LaudoAihModal({
           </Stack>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
-          justify="flex-end"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            rounded="xl"
-            px={4}
-            py={2.5}
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            disabled={isSaving}
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            colorPalette="brand"
-            size="sm"
-            rounded="xl"
-            px={5}
-            py={2.5}
-            h="auto"
-            fontSize="xs"
-            fontWeight="semibold"
-            boxShadow="xs"
-            gap={2}
-            disabled={isSaving}
-          >
-            <Icon icon="lucide:check-circle-2" width={16} height={16} />
-            {isSaving
-              ? 'Salvando...'
-              : isModoInternacao
-                ? 'Finalizar e Gerar Laudo AIH'
-                : 'Finalizar Solicitação de Internação'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              disabled={isSaving}
+              onClick={onClose}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={14} height={14} />
+              )}
+              {isSaving
+                ? 'Salvando...'
+                : isModoInternacao
+                  ? 'Finalizar e Gerar Laudo AIH'
+                  : 'Finalizar Solicitação de Internação'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

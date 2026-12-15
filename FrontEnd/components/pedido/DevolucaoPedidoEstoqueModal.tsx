@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
 import {
-  Badge,
   Box,
   Button,
+  chakra,
   Flex,
   Heading,
   HStack,
@@ -156,6 +156,17 @@ export function DevolucaoPedidoEstoqueModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -163,111 +174,131 @@ export function DevolucaoPedidoEstoqueModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         maxH={{ base: '95vh', sm: '90vh' }}
         overflow="hidden"
         borderWidth="1px"
-        borderColor="border.subtle"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO */}
+        {/* CABEÇALHO EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
+          bg={swissSurface}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.35)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'amber.700', _dark: 'amber.300' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:undo-2" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap={2} wrap="wrap">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                  {entreEstoques
-                    ? 'Devolução de Pedido entre Estoques'
-                    : 'Devolução de Pedido ao Estoque'}
-                </Heading>
-                <Badge
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  fontFamily="mono"
-                  bg="bg.subtle"
-                  color="fg.secondary"
-                >
-                  {codigoPedido}
-                </Badge>
-              </HStack>
-              {subtitulo && (
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  {subtitulo}
-                </Text>
-              )}
-            </Box>
-          </HStack>
+              {entreEstoques ? 'ESTORNO ENTRE ESTOQUES • MEDDOCS' : 'DEVOLUÇÃO AO ESTOQUE • MEDDOCS'}
+            </Text>
+            <HStack gap={2.5} wrap="wrap" align="center">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                {entreEstoques
+                  ? 'Devolução de Pedido entre Estoques'
+                  : 'Devolução de Pedido ao Estoque'}
+              </Heading>
+              <Box
+                as="span"
+                px={2}
+                py={0.5}
+                rounded="sm"
+                borderWidth="1px"
+                borderColor={swissBorder}
+                fontSize="11px"
+                fontWeight="700"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                bg={swissSubtle}
+                color={swissFgSecondary}
+              >
+                {codigoPedido}
+              </Box>
+            </HStack>
+            {subtitulo && (
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                {subtitulo}
+              </Text>
+            )}
+          </Box>
 
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
             disabled={salvando}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* CORPO */}
         <Box flex="1" overflowY="auto" p={{ base: 4, sm: 6 }}>
           {carregando ? (
-            <Flex py={12} align="center" justify="center" gap={3} color="fg.muted">
-              <Spinner size="sm" />
+            <Flex py={12} align="center" justify="center" gap={3} color={swissFgMuted}>
+              <Spinner size="sm" color="brand.600" />
               <Text fontSize="sm">Carregando itens atendidos...</Text>
             </Flex>
           ) : erro ? (
-            <Box
-              p={4}
-              rounded="xl"
-              bg={{ base: '#fff1f2', _dark: 'rgba(136, 19, 55, 0.2)' }}
+            <HStack
+              px={3.5}
+              py={2.5}
+              rounded="sm"
+              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
               borderWidth="1px"
-              borderColor={{ base: '#fecdd3', _dark: 'rgba(159, 18, 57, 0.5)' }}
-              color={{ base: '#e11d48', _dark: '#fb7185' }}
-              fontSize="sm"
-              fontWeight="medium"
+              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+              fontSize="xs"
+              gap={2.5}
             >
-              {erro}
-            </Box>
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
+              <Text fontWeight="medium">{erro}</Text>
+            </HStack>
           ) : !dados || dados.itens.length === 0 ? (
-            <Box p={8} textAlign="center" color="fg.muted" fontSize="sm">
+            <Box p={8} textAlign="center" color={swissFgMuted} fontSize="sm">
               Nenhum item liberado encontrado para este pedido.
             </Box>
           ) : (
@@ -278,15 +309,18 @@ export function DevolucaoPedidoEstoqueModal({
                 align={{ sm: 'center' }}
                 justify="space-between"
                 gap={3}
-                p={3.5}
-                rounded="xl"
-                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                px={3.5}
+                py={3}
+                rounded="sm"
+                bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.18)' }}
                 borderWidth="1px"
                 borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                borderLeftWidth="3px"
+                borderLeftColor={swissAccent}
               >
-                <HStack gap={2} fontSize="xs" color={{ base: 'brand.700', _dark: 'brand.300' }}>
-                  <Box flexShrink={0}>
-                    <Icon icon="lucide:info" width={16} height={16} />
+                <HStack gap={2} fontSize="xs" color={{ base: 'brand.800', _dark: 'brand.200' }}>
+                  <Box flexShrink={0} color={swissAccent}>
+                    <Icon icon="lucide:info" width={15} height={15} />
                   </Box>
                   <Text>
                     {entreEstoques ? (
@@ -306,8 +340,16 @@ export function DevolucaoPedidoEstoqueModal({
                     <Button
                       type="button"
                       size="xs"
+                      h="28px"
+                      px={3}
                       variant="outline"
-                      rounded="lg"
+                      rounded="sm"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      color={swissFgPrimary}
+                      fontWeight="600"
+                      cursor="pointer"
+                      _hover={{ borderColor: swissBorderStrong }}
                       onClick={handleDevolverTudo}
                     >
                       Devolver tudo
@@ -315,8 +357,14 @@ export function DevolucaoPedidoEstoqueModal({
                     <Button
                       type="button"
                       size="xs"
+                      h="28px"
+                      px={2.5}
                       variant="ghost"
-                      rounded="lg"
+                      rounded="sm"
+                      color={swissFgSecondary}
+                      fontWeight="600"
+                      cursor="pointer"
+                      _hover={{ bg: swissSubtle, color: swissFgPrimary }}
                       onClick={handleZerar}
                     >
                       Zerar
@@ -326,41 +374,46 @@ export function DevolucaoPedidoEstoqueModal({
               </Flex>
 
               {itensDisponiveis.length === 0 && (
-                <Box
-                  p={3.5}
-                  rounded="xl"
-                  bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' }}
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  rounded="sm"
+                  bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
-                  color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                  borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                  color={{ base: 'emerald.800', _dark: 'emerald.300' }}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
+                  gap={2}
                 >
-                  Todos os itens liberados neste pedido já foram totalmente devolvidos.
-                </Box>
+                  <Icon icon="lucide:check-circle-2" width={15} height={15} />
+                  <Text>Todos os itens liberados neste pedido já foram totalmente devolvidos.</Text>
+                </HStack>
               )}
 
               {/* Tabela de Itens */}
-              <Box borderWidth="1px" borderColor="border.subtle" rounded="xl" overflowX="auto">
+              <Box borderWidth="1px" borderColor={swissBorder} rounded="sm" overflowX="auto">
                 <Table.Root size="sm">
-                  <Table.Header bg="bg.subtle">
-                    <Table.Row>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted">
+                  <Table.Header bg={swissSubtle}>
+                    <Table.Row borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted}>
                         Produto / Material
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted">
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted}>
                         {entreEstoques ? 'Retorno / Lote' : 'Estoque / Lote'}
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                         Atendido
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                         Já Devolvido
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                         Disponível
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right" w="160px">
+                      <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right" w="160px">
                         Qtd. a Devolver
                       </Table.ColumnHeader>
                     </Table.Row>
@@ -374,29 +427,29 @@ export function DevolucaoPedidoEstoqueModal({
                       const esgotado = item.quantidade_disponivel <= 0;
 
                       return (
-                        <Table.Row key={item.movimentacao_origem_id} opacity={esgotado ? 0.6 : 1}>
+                        <Table.Row key={item.movimentacao_origem_id} opacity={esgotado ? 0.6 : 1} borderBottomWidth="1px" borderColor={swissBorder}>
                           <Table.Cell px={4} py={3}>
-                            <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                            <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                               {item.produto_nome}
                             </Text>
-                            <Text fontSize="11px" color="fg.muted">
+                            <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgMuted}>
                               Liberado em {formatarDataHora(item.data_dispensacao)}
                             </Text>
                           </Table.Cell>
                           <Table.Cell px={4} py={3}>
-                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                            <Text fontSize="xs" fontWeight="medium" color={swissFgSecondary}>
                               {entreEstoques && item.estoque_solicitante_nome
                                 ? `${item.estoque_solicitante_nome} → ${item.estoque_nome || '—'}`
                                 : item.estoque_nome || '—'}
                             </Text>
-                            <Text fontSize="11px" color="fg.muted" fontFamily="mono">
-                              Lote: {item.numero_lote || 'S/N'}
+                            <Text fontSize="11px" color={swissFgMuted} fontFamily="mono" fontVariantNumeric="tabular-nums">
+                              LOTE: {item.numero_lote || 'S/N'}
                             </Text>
                           </Table.Cell>
-                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontWeight="semibold">
+                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="600" color={swissFgPrimary}>
                             {formatarNumero(item.quantidade_dispensada)} {item.unidade_sigla}
                           </Table.Cell>
-                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" color="fg.muted">
+                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgMuted}>
                             {formatarNumero(item.quantidade_devolvida)} {item.unidade_sigla}
                           </Table.Cell>
                           <Table.Cell
@@ -404,8 +457,10 @@ export function DevolucaoPedidoEstoqueModal({
                             py={3}
                             textAlign="right"
                             fontSize="xs"
-                            fontWeight="bold"
-                            color={esgotado ? 'fg.muted' : { base: 'brand.600', _dark: 'brand.400' }}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontWeight="700"
+                            color={esgotado ? swissFgMuted : swissAccent}
                           >
                             {formatarNumero(item.quantidade_disponivel)} {item.unidade_sigla}
                           </Table.Cell>
@@ -427,13 +482,16 @@ export function DevolucaoPedidoEstoqueModal({
                               }
                               placeholder="0"
                               textAlign="right"
-                              rounded="lg"
-                              borderColor={excedeu ? 'red.500' : 'border.subtle'}
-                              bg="bg.surface"
-                              color="fg.primary"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              rounded="sm"
+                              borderColor={excedeu ? { base: 'rose.500', _dark: 'rose.400' } : swissBorder}
+                              bg={esgotado ? swissSubtle : swissSurface}
+                              color={swissFgPrimary}
+                              _focus={{ borderColor: excedeu ? 'rose.600' : swissBorderStrong, boxShadow: 'none' }}
                             />
                             {excedeu && (
-                              <Text fontSize="10px" color="red.500" mt={0.5} fontWeight="semibold">
+                              <Text fontSize="10px" fontFamily="mono" color={{ base: 'rose.600', _dark: 'rose.400' }} mt={0.5} fontWeight="700">
                                 Máx: {formatarNumero(item.quantidade_disponivel)}
                               </Text>
                             )}
@@ -448,58 +506,77 @@ export function DevolucaoPedidoEstoqueModal({
               {/* Motivo / Observação */}
               {itensDisponiveis.length > 0 && (
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                  <chakra.label
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                    mb={1.5}
+                  >
                     Motivo / Observação da Devolução (opcional)
-                  </Text>
+                  </chakra.label>
                   <Textarea
                     value={observacao}
                     onChange={(e) => setObservacao(e.target.value)}
                     rows={2}
                     fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
                     placeholder="Ex: Excedente no setor, solicitação incorreta, ajuste de estoque..."
                     disabled={salvando}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   />
                 </Box>
               )}
 
               {/* Histórico de devoluções anteriores */}
               {dados.devolucoes.length > 0 && (
-                <Stack gap={2} pt={2} borderTopWidth="1px" borderColor="border.subtle">
-                  <Text fontSize="xs" fontWeight="bold" color="fg.secondary">
+                <Stack gap={2.5} pt={3} borderTopWidth="1px" borderColor={swissBorder}>
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                  >
                     Devoluções registradas anteriormente ({dados.devolucoes.length})
                   </Text>
                   {dados.devolucoes.map((dev) => (
                     <Box
                       key={dev.id}
-                      p={3}
-                      rounded="xl"
-                      bg="bg.subtle"
+                      p={3.5}
+                      rounded="sm"
+                      bg={swissSubtle}
                       borderWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                       fontSize="xs"
                     >
                       <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
                         <HStack gap={2}>
-                          <Text fontFamily="mono" fontWeight="bold" color="fg.primary">
+                          <Text fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="700" color={swissFgPrimary}>
                             {dev.codigo_pedido}
                           </Text>
-                          <Text color="fg.muted">• {formatarDataHora(dev.data_movimentacao)}</Text>
+                          <Text fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="11px" color={swissFgMuted}>
+                            • {formatarDataHora(dev.data_movimentacao)}
+                          </Text>
                         </HStack>
                         {dev.usuario_nome && (
-                          <Text color="fg.muted">Por: {dev.usuario_nome}</Text>
+                          <Text fontSize="11px" color={swissFgMuted}>Por: {dev.usuario_nome}</Text>
                         )}
                       </Flex>
-                      <Text color="fg.secondary" mt={1}>
+                      <Text color={swissFgSecondary} mt={1.5}>
                         {dev.itens
                           .map((i) => `${i.produto_nome} (${formatarNumero(i.quantidade)})`)
                           .join(' • ')}
                       </Text>
                       {dev.observacao && (
-                        <Text color="fg.muted" mt={1} fontStyle="italic">
+                        <Text color={swissFgMuted} mt={1} fontStyle="italic">
                           Motivo: {dev.observacao}
                         </Text>
                       )}
@@ -511,29 +588,37 @@ export function DevolucaoPedidoEstoqueModal({
           )}
         </Box>
 
-        {/* RODAPÉ */}
+        {/* RODAPÉ EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
+          bg={swissSubtle}
           justify="space-between"
           align="center"
           gap={3}
           flexShrink={0}
         >
-          <Text fontSize="xs" color="fg.muted">
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} fontVariantNumeric="tabular-nums">
             {itensSelecionados.length > 0
               ? `${itensSelecionados.length} ${itensSelecionados.length === 1 ? 'item selecionado' : 'itens selecionados'} para devolução`
               : 'Informe a quantidade dos itens que retornarão ao estoque'}
           </Text>
-          <HStack gap={2.5}>
+          <HStack gap={2}>
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              rounded="xl"
+              variant="outline"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               onClick={onClose}
               disabled={salvando}
             >
@@ -541,16 +626,21 @@ export function DevolucaoPedidoEstoqueModal({
             </Button>
             <Button
               type="button"
-              size="sm"
-              rounded="xl"
+              h="36px"
               px={5}
-              bg="amber.600"
+              rounded="sm"
+              bg={swissInk}
               color="white"
-              _hover={{ bg: 'amber.700' }}
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
               disabled={salvando || carregando || itensSelecionados.length === 0 || algumExcedido}
               onClick={handleConfirmar}
             >
-              <Icon icon="lucide:undo-2" width={16} height={16} />
+              {salvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:undo-2" width={14} height={14} />}
               {salvando ? 'Registrando...' : 'Confirmar Devolução'}
             </Button>
           </HStack>

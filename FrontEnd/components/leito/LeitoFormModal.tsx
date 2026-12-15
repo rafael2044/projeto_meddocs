@@ -119,6 +119,17 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -126,90 +137,103 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="lg"
         maxH="90vh"
         overflow="hidden"
         direction="column"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:bed" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {leitoParaEditar ? 'Editar Leito' : 'Novo Leito'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                {leitoParaEditar
-                  ? 'Atualize os dados e a situação do leito'
-                  : 'Preencha os dados para cadastrar um novo leito'}
-              </Text>
-            </Box>
-          </HStack>
+              GESTÃO DE LEITOS • INTERNAÇÃO
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {leitoParaEditar ? 'Editar Leito' : 'Novo Leito'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {leitoParaEditar
+                ? 'Atualize os dados e a situação do leito'
+                : 'Preencha os dados para cadastrar um novo leito'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar modal"
             onClick={onClose}
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Body */}
-        <Box p={6} overflowY="auto">
-          <Stack gap={5}>
+        <Box flex={1} minH={0} p={6} overflowY="auto">
+          <Stack gap={4}>
             {erro && (
               <HStack
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'red.950' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="semibold"
                 gap={2.5}
               >
                 <Box flexShrink={0} display="flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text>{erro}</Text>
+                <Text fontWeight="medium">{erro}</Text>
               </HStack>
             )}
 
@@ -218,28 +242,31 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Identificação / Número{' '}
-                    <Text as="span" color="red.500">
+                    <Box as="span" color={swissAccent}>
                       *
-                    </Text>
+                    </Box>
                   </chakra.label>
                   <Box position="relative">
                     <Box
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       pointerEvents="none"
                       zIndex={1}
                       display="flex"
                     >
-                      <Icon icon="lucide:hash" width={16} height={16} />
+                      <Icon icon="lucide:hash" width={15} height={15} />
                     </Box>
                     <Input
                       type="text"
@@ -247,15 +274,17 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                       onChange={(e) => setNumero(e.target.value.toUpperCase())}
                       required
                       placeholder="Ex: 101-A"
-                      pl={10}
+                      pl={9}
                       pr={3.5}
-                      h={10}
+                      h="38px"
                       fontSize="sm"
                       fontFamily="mono"
-                      rounded="xl"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      _focus={{ borderColor: 'brand.500' }}
+                      fontVariantNumeric="tabular-nums"
+                      rounded="sm"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      color={swissFgPrimary}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
                 </Box>
@@ -263,28 +292,31 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Setor{' '}
-                    <Text as="span" color="red.500">
+                    <Box as="span" color={swissAccent}>
                       *
-                    </Text>
+                    </Box>
                   </chakra.label>
                   <Box position="relative">
                     <Box
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       pointerEvents="none"
                       zIndex={1}
                       display="flex"
                     >
-                      <Icon icon="lucide:building-2" width={16} height={16} />
+                      <Icon icon="lucide:building-2" width={15} height={15} />
                     </Box>
                     {(() => {
                       const _col1 = createListCollection({ items: [{ value: '', label: "Selecione um setor..." }, ...setores.map((setor) => ({ value: String(setor.id), label: String(setor.nome) }))] });
@@ -295,7 +327,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" pl={10} pr={8} h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.Trigger aria-required="true" pl={9} pr={8} h="38px" fontSize="sm" rounded="sm" bg={swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                               <Select.ValueText placeholder="Selecione um setor..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -304,11 +336,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -324,15 +356,18 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                   <Box>
                     <chakra.label
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
                       mb={1.5}
                     >
                       Tipo de Leito{' '}
-                      <Text as="span" color="red.500">
+                      <Box as="span" color={swissAccent}>
                         *
-                      </Text>
+                      </Box>
                     </chakra.label>
                     {(() => {
                       const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...(catalogos?.tipos
@@ -341,7 +376,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         <Select.Root collection={_col2} value={[String((tipo) ?? '')]} onValueChange={(details) => setTipo((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.Trigger aria-required="true" h="38px" fontSize="sm" rounded="sm" bg={swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -350,11 +385,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col2.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -368,15 +403,18 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                   <Box>
                     <chakra.label
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
                       mb={1.5}
                     >
                       Status Atual{' '}
-                      <Text as="span" color="red.500">
+                      <Box as="span" color={swissAccent}>
                         *
-                      </Text>
+                      </Box>
                     </chakra.label>
                     {(() => {
                       const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...(catalogos?.status
@@ -385,7 +423,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         <Select.Root collection={_col3} value={[String((status) ?? '')]} onValueChange={(details) => setStatus((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.Trigger aria-required="true" h="38px" fontSize="sm" rounded="sm" bg={swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -394,11 +432,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col3.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -414,9 +452,12 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                   <Box>
                     <chakra.label
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
                       mb={1.5}
                     >
                       Quarto
@@ -427,7 +468,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         <Select.Root collection={_col4} value={[String((quartoId) ?? '')]} onValueChange={(details) => setQuartoId((details.value[0] ?? ''))} disabled={!quartos?.length} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.Trigger h="38px" fontSize="sm" rounded="sm" bg={!quartos?.length ? swissSubtle : swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                               <Select.ValueText placeholder="Sem quarto" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -436,11 +477,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col4.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -454,9 +495,12 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                   <Box>
                     <chakra.label
                       display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
                       mb={1.5}
                     >
                       Atributo do leito
@@ -468,7 +512,7 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                         <Select.Root collection={_col5} value={[String((atributoId) ?? '')]} onValueChange={(details) => setAtributoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                            <Select.Trigger h="38px" fontSize="sm" rounded="sm" bg={swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                               <Select.ValueText placeholder="Sem atributo" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -477,11 +521,11 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col5.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -497,48 +541,59 @@ function ConteudoLeitoForm({ onClose, onSuccess, leitoParaEditar }: LeitoFormMod
           </Stack>
         </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            rounded="xl"
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="leito-form"
-            disabled={loading || !catalogos}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            px={5}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-          >
-            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-            {leitoParaEditar ? 'Salvar Alterações' : 'Cadastrar Leito'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              rounded="sm"
+              px={4}
+              h="36px"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="leito-form"
+              disabled={loading || !catalogos}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              px={5}
+              h="36px"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {leitoParaEditar ? 'Salvar Alterações' : 'Cadastrar Leito'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -98,6 +98,17 @@ export function PrincipioAtivoFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -105,64 +116,77 @@ export function PrincipioAtivoFormModal({
       zIndex={80}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="lg"
         maxH="90vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:atom" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {principioParaEditar ? 'Editar Princípio Ativo' : 'Novo Princípio Ativo'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Informe os dados do princípio ativo farmacológico
-              </Text>
-            </Box>
-          </HStack>
+              FARMÁCIA & ESTOQUE • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {principioParaEditar ? 'Editar Princípio Ativo' : 'Novo Princípio Ativo'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Informe os dados do princípio ativo farmacológico
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
-            color="fg.muted"
-            rounded="xl"
+            color={swissFgMuted}
+            rounded="sm"
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -171,33 +195,37 @@ export function PrincipioAtivoFormModal({
           <chakra.form id="principio-ativo-form" onSubmit={handleSubmit}>
             <Stack gap={4}>
               {erro && (
-                <Flex
-                  p={3}
-                  rounded="xl"
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                  bg={{ base: 'red.50', _dark: 'red.950/30' }}
-                  color={{ base: 'red.700', _dark: 'red.300' }}
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  align="center"
-                  gap={2}
+                  gap={2.5}
                 >
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
-                  <Text>{erro}</Text>
-                </Flex>
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
               )}
 
               <Box>
                 <chakra.label
                   htmlFor="pa-nome"
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
-                  Nome *
+                  Nome <Box as="span" color={swissAccent}>*</Box>
                 </chakra.label>
                 <Input
                   id="pa-nome"
@@ -206,11 +234,13 @@ export function PrincipioAtivoFormModal({
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex.: Dipirona Sódica, Amoxicilina..."
-                  rounded="xl"
-                  borderColor="border.input"
-                  bg="bg.surface"
-                  color="fg.primary"
+                  h="38px"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
                   fontSize="sm"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
@@ -218,9 +248,12 @@ export function PrincipioAtivoFormModal({
                 <chakra.label
                   htmlFor="pa-classe"
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Classe Terapêutica
@@ -231,11 +264,13 @@ export function PrincipioAtivoFormModal({
                   value={classeTerapeutica}
                   onChange={(e) => setClasseTerapeutica(e.target.value)}
                   placeholder="Ex.: Analgésico e Antitérmico, Antibiótico Beta-lactâmico..."
-                  rounded="xl"
-                  borderColor="border.input"
-                  bg="bg.surface"
-                  color="fg.primary"
+                  h="38px"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
                   fontSize="sm"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
@@ -243,9 +278,12 @@ export function PrincipioAtivoFormModal({
                 <chakra.label
                   htmlFor="pa-descricao"
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Descrição
@@ -256,12 +294,13 @@ export function PrincipioAtivoFormModal({
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
                   placeholder="Observações clínicas, mecanismo de ação ou informações complementares..."
-                  rounded="xl"
-                  borderColor="border.input"
-                  bg="bg.surface"
-                  color="fg.primary"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
                   fontSize="sm"
                   resize="none"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
@@ -269,9 +308,12 @@ export function PrincipioAtivoFormModal({
                 <chakra.label
                   htmlFor="pa-status"
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Status
@@ -279,11 +321,11 @@ export function PrincipioAtivoFormModal({
                 {(() => {
                   const _col1 = createListCollection({ items: [{ value: "true", label: "Ativo" }, { value: "false", label: "Inativo" }] });
                   return (
-                    <Select.Root ids={{ trigger: 'pa-status' }} collection={_col1} value={[statusAtivo ? 'true' : 'false']} onValueChange={(details) => setStatusAtivo((details.value[0] ?? '') === 'true')} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    <Select.Root ids={{ trigger: 'pa-status' }} collection={_col1} value={[statusAtivo ? 'true' : 'false']} onValueChange={(details) => setStatusAtivo((details.value[0] ?? '') === 'true')} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger rounded="xl" borderColor="border.input" bg="bg.surface" color="fg.primary" fontSize="sm">
-                          <Select.ValueText placeholder='Selecione...' truncate />
+                        <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
+                          <Select.ValueText placeholder="Selecione..." truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
                           <Select.Indicator />
@@ -291,11 +333,11 @@ export function PrincipioAtivoFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                             {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -309,40 +351,60 @@ export function PrincipioAtivoFormModal({
           </chakra.form>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
-          justify="flex-end"
-          gap={2.5}
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            rounded="xl"
-            onClick={onClose}
-            disabled={salvando}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="principio-ativo-form"
-            colorPalette="brand"
-            size="sm"
-            rounded="xl"
-            px={5}
-            disabled={salvando}
-            gap={1.5}
-          >
-            {salvando ? <Spinner size="xs" /> : <Icon icon="lucide:save" width={15} height={15} />}
-            {principioParaEditar ? 'Salvar Alterações' : 'Cadastrar'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campo obrigatório
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={salvando}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="principio-ativo-form"
+              disabled={salvando}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {salvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {principioParaEditar ? 'Salvar alterações' : 'Cadastrar'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

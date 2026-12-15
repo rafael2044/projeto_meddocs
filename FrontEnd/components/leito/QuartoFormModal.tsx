@@ -98,6 +98,17 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
     }
   }
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -105,9 +116,9 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
-      p={{ base: 2, sm: 4 }}
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
+      p={4}
     >
       <chakra.form
         role="dialog"
@@ -120,53 +131,69 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
         w="full"
         maxW="md"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        bg={swissSurface}
+        shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         <Flex
           as="header"
           flexShrink={0}
-          align="center"
+          align="flex-start"
           justify="space-between"
-          gap={3}
+          gap={4}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           px={6}
-          py={4}
+          py={4.5}
         >
-          <HStack gap={3}>
-            <Flex
-              h={11}
-              w={11}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:door-open" width={20} height={20} />
-            </Flex>
-            <Heading as="h2" id={tituloId} fontSize="lg" fontWeight="bold" color="fg.primary">
+              CATÁLOGO DE LEITOS • QUARTOS
+            </Text>
+            <Heading
+              as="h2"
+              id={tituloId}
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
               {quartoParaEditar ? 'Editar Quarto / Enfermaria' : 'Novo Quarto / Enfermaria'}
             </Heading>
-          </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Identificação física, setor vinculado e regime de isolamento
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar formulário"
             onClick={onClose}
             disabled={ocupado}
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -176,35 +203,40 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
               {erro && (
                 <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  gap={2}
+                  gap={2.5}
                 >
                   <Box flexShrink={0} display="flex">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text>{erro}</Text>
+                  <Text fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Nome{' '}
-                  <Text as="span" color="red.500">
+                  <Box as="span" color={swissAccent}>
                     *
-                  </Text>
+                  </Box>
                 </chakra.label>
                 <Input
                   name="nome"
@@ -214,27 +246,31 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex: Quarto 101"
-                  h={10}
+                  h="38px"
                   fontSize="sm"
-                  rounded="xl"
-                  bg="bg.surface"
-                  borderColor="border.subtle"
-                  _focus={{ borderColor: 'brand.500' }}
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Setor{' '}
-                  <Text as="span" color="red.500">
+                  <Box as="span" color={swissAccent}>
                     *
-                  </Text>
+                  </Box>
                 </chakra.label>
                 {(() => {
                   const _col1 = createListCollection({ items: [{ value: '', label: String(!setores
@@ -246,7 +282,7 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                     <Select.Root collection={_col1} value={[String((setorId) ?? '')]} onValueChange={(details) => setSetorId((details.value[0] ?? ''))} disabled={!setores?.length} name="setor_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger aria-required="true" h={10} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary">
+                        <Select.Trigger aria-required="true" h="38px" fontSize="sm" rounded="sm" bg={!setores?.length ? swissSubtle : swissSurface} borderColor={swissBorder} color={swissFgPrimary}>
                           <Select.ValueText placeholder={String(!setores
                         ? 'Carregando setores…'
                         : setores.length
@@ -259,11 +295,11 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                             {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -274,18 +310,43 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
                 })()}
               </Box>
 
-              <chakra.label
-                display="flex"
-                alignItems="center"
-                gap={2}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                cursor="pointer"
+              <Flex
+                p={3.5}
+                rounded="sm"
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                align="center"
+                justify="space-between"
+                gap={3}
               >
-                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isIsolamento)} name="is_isolamento" onCheckedChange={(details) => setIsIsolamento(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                Quarto de isolamento
-              </chakra.label>
+                <Box>
+                  <chakra.label
+                    htmlFor={`${tituloId}-isolamento`}
+                    fontSize="sm"
+                    fontWeight="600"
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                    display="block"
+                  >
+                    Quarto de isolamento
+                  </chakra.label>
+                  <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                    Sinaliza precaução de isolamento para alocação de leitos
+                  </Text>
+                </Box>
+                <Checkbox.Root
+                  ids={{ hiddenInput: `${tituloId}-isolamento` }}
+                  colorPalette="brand"
+                  size="sm"
+                  checked={Boolean(isIsolamento)}
+                  name="is_isolamento"
+                  onCheckedChange={(details) => setIsIsolamento(Boolean(details.checked))}
+                >
+                  <Checkbox.HiddenInput />
+                  <Checkbox.Control cursor="pointer" />
+                </Checkbox.Root>
+              </Flex>
             </Stack>
           </chakra.fieldset>
         </Box>
@@ -293,50 +354,65 @@ function ConteudoQuartoForm({ onClose, onSuccess, quartoParaEditar }: QuartoForm
         <Flex
           as="footer"
           flexShrink={0}
-          justify="flex-end"
+          align="center"
+          justify="space-between"
           gap={3}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
+          bg={swissSubtle}
           px={6}
-          py={4}
+          py={3.5}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={ocupado}
-            rounded="xl"
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            disabled={ocupado || !setores?.length}
-            rounded="xl"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="white"
-          >
-            {ocupado ? (
-              <>
-                <Spinner size="xs" color="white" />
-                Salvando…
-              </>
-            ) : (
-              'Salvar'
-            )}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={ocupado}
+              rounded="sm"
+              px={4}
+              h="36px"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={ocupado || !setores?.length}
+              rounded="sm"
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              px={5}
+              h="36px"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              color="white"
+              cursor="pointer"
+            >
+              {ocupado ? (
+                <>
+                  <Spinner size="xs" color="white" />
+                  Salvando…
+                </>
+              ) : (
+                <>
+                  <Icon icon="lucide:check" width={14} height={14} />
+                  Salvar
+                </>
+              )}
+            </Button>
+          </HStack>
         </Flex>
       </chakra.form>
     </Flex>

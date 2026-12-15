@@ -39,23 +39,43 @@ interface SolicitacoesInternacaoAbaProps {
 
 const STATUS_BADGE: Record<
   StatusLaudoAih,
-  { label: string; colorPalette: 'amber' | 'emerald' | 'red'; icone: string }
+  {
+    label: string;
+    colorPalette: 'amber' | 'emerald' | 'rose';
+    accentColor: { base: string; _dark: string };
+    icone: string;
+  }
 > = {
-  SOLICITADA: { label: 'Aguardando Internação', colorPalette: 'amber', icone: 'lucide:clock' },
-  INTERNADA: { label: 'Internada', colorPalette: 'emerald', icone: 'lucide:check-circle-2' },
-  CANCELADA: { label: 'Cancelada', colorPalette: 'red', icone: 'lucide:x-circle' },
+  SOLICITADA: {
+    label: 'Aguardando Internação',
+    colorPalette: 'amber',
+    accentColor: { base: 'amber.500', _dark: 'amber.400' },
+    icone: 'lucide:clock',
+  },
+  INTERNADA: {
+    label: 'Internada',
+    colorPalette: 'emerald',
+    accentColor: { base: 'emerald.500', _dark: 'emerald.400' },
+    icone: 'lucide:check-circle-2',
+  },
+  CANCELADA: {
+    label: 'Cancelada',
+    colorPalette: 'rose',
+    accentColor: { base: 'rose.500', _dark: 'rose.400' },
+    icone: 'lucide:x-circle',
+  },
 };
 
 const CHIPS_STATUS: {
   valor: StatusLaudoAih | '';
   label: string;
   icone: string;
-  palette: 'amber' | 'emerald' | 'red' | 'blue';
+  palette: 'amber' | 'emerald' | 'rose' | 'brand';
 }[] = [
   { valor: 'SOLICITADA', label: 'Aguardando', icone: 'lucide:clock', palette: 'amber' },
   { valor: 'INTERNADA', label: 'Internadas', icone: 'lucide:check-circle-2', palette: 'emerald' },
-  { valor: 'CANCELADA', label: 'Canceladas', icone: 'lucide:x-circle', palette: 'red' },
-  { valor: '', label: 'Todas', icone: 'lucide:layers', palette: 'blue' },
+  { valor: 'CANCELADA', label: 'Canceladas', icone: 'lucide:x-circle', palette: 'rose' },
+  { valor: '', label: 'Todas', icone: 'lucide:layers', palette: 'brand' },
 ];
 
 function formatarDataHora(iso?: string) {
@@ -150,16 +170,12 @@ export function SolicitacoesInternacaoAba({
       direction="column"
       flex={1}
       minH={0}
-      rounded="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
       bg="bg.surface"
-      shadow="xs"
       overflow="hidden"
     >
       {/* Barra de Comando: Chips de Status + Busca Rápida */}
       <Flex
-        px={{ base: 4, sm: 5 }}
+        px={{ base: 5, md: 7 }}
         py={3.5}
         gap={3}
         direction={{ base: 'column', lg: 'row' }}
@@ -184,12 +200,15 @@ export function SolicitacoesInternacaoAba({
                 gap={1.5}
                 px={3}
                 py={1.5}
-                rounded="full"
+                rounded="sm"
                 borderWidth="1px"
-                fontSize="xs"
-                fontWeight="semibold"
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                textTransform="uppercase"
+                letterSpacing="0.06em"
                 cursor="pointer"
-                transition="background-color 0.15s, border-color 0.15s"
+                transition="background-color 0.15s, border-color 0.15s, color 0.15s"
                 bg={
                   ativo
                     ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` }
@@ -201,8 +220,12 @@ export function SolicitacoesInternacaoAba({
                     : 'border.subtle'
                 }
                 color={ativo ? 'white' : 'fg.secondary'}
-                _hover={ativo ? undefined : { bg: 'bg.muted' }}
-                _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                _hover={
+                  ativo
+                    ? undefined
+                    : { bg: 'bg.muted', borderColor: 'border.strong', color: 'fg.primary' }
+                }
+                _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '2px' }}
               >
                 <Icon icon={chip.icone} width={13} height={13} />
                 <Text as="span">{chip.label}</Text>
@@ -229,14 +252,15 @@ export function SolicitacoesInternacaoAba({
               h="36px"
               pl={9}
               pr={busca ? 8 : 3}
-              rounded="xl"
+              rounded="sm"
               bg="bg.surface"
               borderColor="border.subtle"
+              color="fg.primary"
               fontSize="xs"
               placeholder="Buscar paciente, CPF, prontuário ou médico..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+              _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
             />
             {busca && (
               <chakra.button
@@ -257,12 +281,14 @@ export function SolicitacoesInternacaoAba({
           </Box>
 
           <Badge
-            rounded="full"
+            rounded="sm"
             px={2.5}
             py={1}
-            fontSize="xs"
-            fontWeight="semibold"
+            fontSize="11px"
+            fontFamily="mono"
+            fontWeight="700"
             fontVariantNumeric="tabular-nums"
+            letterSpacing="0.04em"
             bg="bg.surface"
             color="fg.secondary"
             borderWidth="1px"
@@ -275,26 +301,31 @@ export function SolicitacoesInternacaoAba({
       </Flex>
 
       {/* Lista de Cards Clínicos de Solicitação */}
-      <Box flex={1} overflowY="auto" minH={0} bg="bg.canvas" p={{ base: 4, sm: 5 }}>
+      <Box flex={1} overflowY="auto" minH={0} bg="bg.canvas" px={{ base: 5, md: 7 }} py={5}>
         {carregando ? (
           <Flex align="center" justify="center" py={16} gap={3}>
-            <Spinner size="sm" color="blue.500" />
-            <Text fontSize="sm" color="fg.muted">
+            <Spinner size="sm" color={{ base: 'brand.600', _dark: 'brand.400' }} />
+            <Text fontSize="xs" fontFamily="mono" color="fg.muted">
               Carregando solicitações...
             </Text>
           </Flex>
         ) : erro ? (
-          <Box
-            p={4}
-            rounded="xl"
+          <HStack
+            px={3.5}
+            py={2.5}
+            bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+            color={{ base: 'rose.700', _dark: 'rose.300' }}
             borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'red.800' }}
-            bg={{ base: 'red.50', _dark: 'red.950/30' }}
+            borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+            borderLeftWidth="3px"
+            borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+            rounded="sm"
+            fontSize="xs"
+            gap={2.5}
           >
-            <Text fontSize="sm" fontWeight="semibold" color={{ base: 'red.700', _dark: 'red.300' }}>
-              {erro}
-            </Text>
-          </Box>
+            <Icon icon="lucide:alert-circle" width={15} height={15} />
+            <Text fontWeight="medium">{erro}</Text>
+          </HStack>
         ) : itens.length === 0 ? (
           <Flex h="full" align="center" justify="center" py={10}>
             <EmptyState
@@ -313,6 +344,7 @@ export function SolicitacoesInternacaoAba({
               const badge = STATUS_BADGE[item.status] || {
                 label: item.status,
                 colorPalette: 'amber' as const,
+                accentColor: { base: 'amber.500', _dark: 'amber.400' },
                 icone: 'lucide:info',
               };
               const isAguardando = item.status === 'SOLICITADA';
@@ -320,22 +352,17 @@ export function SolicitacoesInternacaoAba({
               return (
                 <Box
                   key={item.id}
-                  rounded="2xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor={
-                    isAguardando
-                      ? { base: 'amber.200', _dark: 'amber.900/70' }
-                      : 'border.subtle'
-                  }
+                  borderColor="border.subtle"
+                  borderLeftWidth="3px"
+                  borderLeftColor={badge.accentColor}
                   bg="bg.surface"
                   p={{ base: 4, sm: 4.5 }}
-                  shadow="xs"
-                  transition="border-color 0.15s, box-shadow 0.15s"
+                  transition="border-color 0.15s"
                   _hover={{
-                    borderColor: isAguardando
-                      ? { base: 'amber.400', _dark: 'amber.700' }
-                      : { base: 'blue.300', _dark: 'blue.700' },
-                    shadow: 'sm',
+                    borderColor: 'border.strong',
+                    borderLeftColor: badge.accentColor,
                   }}
                 >
                   {/* Cabeçalho do Card */}
@@ -349,20 +376,15 @@ export function SolicitacoesInternacaoAba({
                       <Flex
                         w={10}
                         h={10}
-                        rounded="xl"
-                        bg={
-                          isAguardando
-                            ? { base: 'amber.100', _dark: 'amber.950/60' }
-                            : { base: 'blue.100', _dark: 'blue.950/60' }
-                        }
-                        color={
-                          isAguardando
-                            ? { base: 'amber.700', _dark: 'amber.300' }
-                            : { base: 'blue.700', _dark: 'blue.300' }
-                        }
+                        rounded="sm"
+                        bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                        color={{ base: 'brand.700', _dark: 'brand.300' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
                         align="center"
                         justify="center"
-                        fontWeight="bold"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontSize="xs"
                         flexShrink={0}
                       >
@@ -370,17 +392,20 @@ export function SolicitacoesInternacaoAba({
                       </Flex>
                       <Box minW={0}>
                         <Flex flexWrap="wrap" align="center" gap={2}>
-                          <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary" truncate>
+                          <Heading as="h3" fontSize="sm" fontWeight="700" color="fg.primary" truncate>
                             {item.paciente?.nome || '—'}
                           </Heading>
                           <Badge
                             colorPalette={badge.colorPalette}
                             variant="subtle"
-                            rounded="full"
-                            px={2.5}
+                            rounded="sm"
+                            px={2}
                             py={0.5}
-                            fontSize="11px"
-                            fontWeight="semibold"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            textTransform="uppercase"
+                            letterSpacing="0.06em"
                             display="inline-flex"
                             alignItems="center"
                             gap={1}
@@ -389,10 +414,20 @@ export function SolicitacoesInternacaoAba({
                             {badge.label}
                           </Badge>
                         </Flex>
-                        <Flex flexWrap="wrap" align="center" gap={2.5} mt={0.5} fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+                        <Flex
+                          flexWrap="wrap"
+                          align="center"
+                          gap={2.5}
+                          mt={1}
+                          fontSize="11px"
+                          fontFamily="mono"
+                          color="fg.muted"
+                          fontVariantNumeric="tabular-nums"
+                        >
+                          <Text>LAUDO #{item.id}</Text>
                           {item.paciente?.cpf && <Text>CPF: {maskCPF(item.paciente.cpf)}</Text>}
                           {item.paciente?.numero_prontuario && (
-                            <Text>Pront. {item.paciente.numero_prontuario}</Text>
+                            <Text>PRONT. {item.paciente.numero_prontuario}</Text>
                           )}
                           <HStack gap={1}>
                             <Icon icon="lucide:calendar-clock" width={12} height={12} />
@@ -408,20 +443,21 @@ export function SolicitacoesInternacaoAba({
                         type="button"
                         size="xs"
                         variant="outline"
-                        rounded="xl"
-                        h="34px"
+                        rounded="sm"
+                        h="32px"
                         px={3}
                         bg="bg.surface"
                         borderColor="border.subtle"
                         color="fg.secondary"
                         fontSize="xs"
-                        fontWeight="semibold"
+                        fontWeight="600"
                         gap={1.5}
-                        _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                        cursor="pointer"
+                        _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
                         onClick={() => setLaudoVisualizando(item)}
                       >
                         <Icon icon="lucide:file-text" width={14} height={14} />
-                        Laudo AIH
+                        Visualizar Laudo
                       </Button>
 
                       {isAguardando && (
@@ -430,13 +466,17 @@ export function SolicitacoesInternacaoAba({
                             <Button
                               type="button"
                               size="xs"
-                              colorPalette="blue"
-                              rounded="xl"
-                              h="34px"
+                              rounded="sm"
+                              h="32px"
                               px={3.5}
+                              bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                              color="white"
                               fontSize="xs"
-                              fontWeight="semibold"
+                              fontWeight="600"
+                              letterSpacing="0.02em"
                               gap={1.5}
+                              cursor="pointer"
                               onClick={() => onConcluirInternacao(item)}
                             >
                               <Icon icon="lucide:bed-double" width={14} height={14} />
@@ -444,23 +484,34 @@ export function SolicitacoesInternacaoAba({
                             </Button>
                           </Can>
                           <Can permissions={['internacao:criar', 'internacao:atualizar']}>
-                            <IconButton
+                            <Button
                               type="button"
                               size="xs"
-                              h="34px"
-                              w="34px"
-                              variant="subtle"
-                              colorPalette="red"
-                              rounded="xl"
+                              h="32px"
+                              px={3}
+                              variant="outline"
+                              rounded="sm"
+                              bg="bg.surface"
+                              borderColor={{ base: 'rose.200', _dark: 'rose.800/70' }}
+                              color={{ base: 'rose.700', _dark: 'rose.300' }}
+                              fontSize="xs"
+                              fontWeight="600"
+                              gap={1.5}
+                              cursor="pointer"
                               aria-label="Cancelar solicitação"
                               title="Cancelar solicitação"
+                              _hover={{
+                                bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
+                                borderColor: { base: 'rose.400', _dark: 'rose.600' },
+                              }}
                               onClick={() => {
                                 setLaudoCancelando(item);
                                 setMotivoCancelamento('');
                               }}
                             >
-                              <Icon icon="lucide:x-circle" width={15} height={15} />
-                            </IconButton>
+                              <Icon icon="lucide:x-circle" width={14} height={14} />
+                              Cancelar
+                            </Button>
                           </Can>
                         </>
                       )}
@@ -471,64 +522,106 @@ export function SolicitacoesInternacaoAba({
                   <Grid
                     templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' }}
                     gap={2.5}
-                    mt={3}
-                    pt={3}
+                    mt={3.5}
+                    pt={3.5}
                     borderTopWidth="1px"
                     borderColor="border.subtle"
                   >
-                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
-                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                    <Box px={3} py={2.5} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                      >
                         Médico Solicitante
                       </Text>
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
+                      <Text fontSize="xs" fontWeight="600" color="fg.primary" truncate mt={1}>
                         {item.medico_solicitante?.nome || '—'}
                       </Text>
                       {item.especialidade?.nome && (
-                        <Text fontSize="11px" color="fg.muted" truncate>
+                        <Text fontSize="11px" color="fg.muted" truncate mt={0.5}>
                           {item.especialidade.nome}
                         </Text>
                       )}
                     </Box>
 
-                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
-                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                    <Box px={3} py={2.5} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                      >
                         CID / Procedimento
                       </Text>
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
-                        {item.cid_principal
-                          ? `${item.cid_principal.codigo} - ${item.cid_principal.descricao}`
-                          : 'CID não informado'}
+                      <Text fontSize="xs" fontWeight="600" color="fg.primary" truncate mt={1}>
+                        {item.cid_principal ? (
+                          <>
+                            <chakra.span fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="700">
+                              {item.cid_principal.codigo}
+                            </chakra.span>
+                            {' — '}
+                            {item.cid_principal.descricao}
+                          </>
+                        ) : (
+                          'CID não informado'
+                        )}
                       </Text>
                       {item.procedimento?.nome && (
-                        <Text fontSize="11px" color="fg.muted" truncate>
+                        <Text fontSize="11px" color="fg.muted" truncate mt={0.5}>
                           {item.procedimento.nome}
                         </Text>
                       )}
                     </Box>
 
-                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
-                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                    <Box px={3} py={2.5} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                      >
                         Clínica / Caráter
                       </Text>
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
+                      <Text fontSize="xs" fontWeight="600" color="fg.primary" truncate mt={1}>
                         {item.clinica?.nome || '—'}
                       </Text>
                       {item.carater?.nome && (
-                        <Text fontSize="11px" color="fg.muted" truncate>
+                        <Text fontSize="11px" color="fg.muted" truncate mt={0.5}>
                           {item.carater.nome}
                         </Text>
                       )}
                     </Box>
 
-                    <Box px={3} py={2} rounded="xl" bg="bg.subtle">
-                      <Text fontSize="10px" fontWeight="bold" color="fg.muted" textTransform="uppercase">
+                    <Box px={3} py={2.5} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        color="fg.muted"
+                        textTransform="uppercase"
+                      >
                         Setor Sugerido
                       </Text>
-                      <Text fontSize="xs" fontWeight="semibold" color="fg.primary" truncate mt={0.5}>
+                      <Text fontSize="xs" fontWeight="600" color="fg.primary" truncate mt={1}>
                         {item.setor_sugerido?.nome || 'Não definido'}
                       </Text>
                       {item.status === 'CANCELADA' && item.motivo_cancelamento && (
-                        <Text fontSize="11px" color={{ base: 'red.600', _dark: 'red.400' }} truncate title={item.motivo_cancelamento}>
+                        <Text
+                          fontSize="11px"
+                          color={{ base: 'rose.700', _dark: 'rose.300' }}
+                          truncate
+                          mt={0.5}
+                          title={item.motivo_cancelamento}
+                        >
                           Motivo: {item.motivo_cancelamento}
                         </Text>
                       )}
@@ -555,71 +648,177 @@ export function SolicitacoesInternacaoAba({
         <Flex
           position="fixed"
           inset={0}
-          zIndex={90}
+          zIndex={180}
           align="center"
           justify="center"
-          bg="rgba(15, 23, 42, 0.6)"
-          backdropFilter="blur(4px)"
+          bg="blackAlpha.600"
+          backdropFilter="blur(2px)"
           p={4}
         >
-          <Box
+          <Flex
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.subtle"
-            rounded="2xl"
-            boxShadow="2xl"
+            borderTopWidth="2.5px"
+            borderTopColor={{ base: 'rose.600', _dark: 'rose.400' }}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="md"
-            p={5}
+            direction="column"
+            overflow="hidden"
+            style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           >
-            <Stack gap={4}>
-              <Box>
-                <Text fontSize="md" fontWeight="bold" color="fg.primary">
-                  Cancelar solicitação de internação
+            {/* Cabeçalho Editorial */}
+            <Flex
+              px={6}
+              py={4.5}
+              borderBottomWidth="1px"
+              borderColor="border.subtle"
+              justify="space-between"
+              align="flex-start"
+              gap={4}
+              flexShrink={0}
+            >
+              <Box minW={0}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={{ base: 'rose.600', _dark: 'rose.400' }}
+                  mb={1}
+                >
+                  SOLICITAÇÃO DE INTERNAÇÃO • CANCELAMENTO
                 </Text>
-                <Text fontSize="xs" color="fg.muted" mt={1}>
-                  Paciente: <chakra.span fontWeight="semibold">{laudoCancelando.paciente?.nome}</chakra.span>
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Cancelar Solicitação
+                </Heading>
+                <Text fontSize="xs" color="fg.muted" mt={0.5} truncate>
+                  Paciente:{' '}
+                  <chakra.span fontWeight="600" color="fg.secondary">
+                    {laudoCancelando.paciente?.nome || '—'}
+                  </chakra.span>
                 </Text>
               </Box>
-              <Box>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                  Motivo do cancelamento *
-                </Text>
-                <Textarea
-                  rows={3}
-                  rounded="xl"
-                  bg="bg.surface"
-                  borderColor="border.subtle"
-                  fontSize="sm"
-                  placeholder="Ex.: Paciente evadiu, recusou internação ou foi transferido..."
-                  value={motivoCancelamento}
-                  onChange={(e) => setMotivoCancelamento(e.target.value)}
-                />
-              </Box>
-              <HStack justify="flex-end" gap={2}>
+              <IconButton
+                type="button"
+                onClick={() => setLaudoCancelando(null)}
+                disabled={salvandoCancelamento}
+                aria-label="Fechar"
+                variant="ghost"
+                size="xs"
+                h="30px"
+                w="30px"
+                rounded="sm"
+                color="fg.muted"
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              >
+                <Icon icon="lucide:x" width={16} height={16} />
+              </IconButton>
+            </Flex>
+
+            {/* Corpo */}
+            <Box p={6}>
+              <chakra.label
+                display="block"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color="fg.muted"
+                mb={1.5}
+              >
+                Motivo do cancelamento{' '}
+                <Box as="span" color={{ base: 'rose.600', _dark: 'rose.400' }}>
+                  *
+                </Box>
+              </chakra.label>
+              <Textarea
+                rows={3}
+                rounded="sm"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.primary"
+                fontSize="sm"
+                placeholder="Ex.: Paciente evadiu, recusou internação ou foi transferido..."
+                value={motivoCancelamento}
+                onChange={(e) => setMotivoCancelamento(e.target.value)}
+                _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
+              />
+            </Box>
+
+            {/* Rodapé Editorial */}
+            <Flex
+              px={6}
+              py={3.5}
+              bg="bg.subtle"
+              borderTopWidth="1px"
+              borderColor="border.subtle"
+              align="center"
+              justify="space-between"
+              gap={3}
+              flexShrink={0}
+            >
+              <Text fontSize="11px" fontFamily="mono" color="fg.muted">
+                * Campo obrigatório
+              </Text>
+              <HStack gap={2}>
                 <Button
                   type="button"
-                  size="sm"
-                  variant="ghost"
-                  rounded="xl"
+                  variant="outline"
+                  h="36px"
+                  px={4}
+                  rounded="sm"
+                  bg="bg.surface"
+                  borderColor="border.subtle"
+                  fontSize="xs"
+                  fontWeight="600"
+                  color="fg.secondary"
+                  cursor="pointer"
                   disabled={salvandoCancelamento}
+                  _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
                   onClick={() => setLaudoCancelando(null)}
                 >
                   Voltar
                 </Button>
                 <Button
                   type="button"
-                  size="sm"
-                  colorPalette="red"
-                  rounded="xl"
+                  h="36px"
+                  px={5}
+                  rounded="sm"
+                  bg={{ base: 'rose.600', _dark: 'rose.500' }}
+                  _hover={{ bg: { base: 'rose.700', _dark: 'rose.400' } }}
+                  color="white"
+                  fontSize="xs"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
+                  gap={1.5}
+                  cursor="pointer"
                   disabled={salvandoCancelamento}
                   onClick={confirmarCancelamento}
                 >
+                  {salvandoCancelamento ? (
+                    <Spinner size="xs" color="white" />
+                  ) : (
+                    <Icon icon="lucide:x-circle" width={14} height={14} />
+                  )}
                   {salvandoCancelamento ? 'Cancelando...' : 'Confirmar cancelamento'}
                 </Button>
               </HStack>
-            </Stack>
-          </Box>
+            </Flex>
+          </Flex>
         </Flex>
       )}
     </Flex>

@@ -159,82 +159,104 @@ export function DevolucaoDispensacaoModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
         bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         maxH={{ base: '95vh', sm: '90vh' }}
         overflow="hidden"
         borderWidth="1px"
         borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO */}
+        {/* CABEÇALHO EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.surface"
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.35)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'amber.700', _dark: 'amber.300' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              mb={1}
             >
-              <Icon icon="lucide:undo-2" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap={2} wrap="wrap">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                  Devolução de Medicamentos ao Estoque
-                </Heading>
-                <Badge
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  fontFamily="mono"
-                  bg="bg.subtle"
-                  color="fg.secondary"
-                >
-                  {codigoPedido}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Paciente: <Box as="strong" color="fg.secondary">{pacienteNome}</Box> • Prescrição #{prescricaoId}
-              </Text>
-            </Box>
-          </HStack>
+              FARMÁCIA • ESTORNO DE ESTOQUE
+            </Text>
+            <HStack gap={2.5} wrap="wrap" align="center">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Devolução de Medicamentos ao Estoque
+              </Heading>
+              <Badge
+                px={2}
+                py={0.5}
+                rounded="sm"
+                fontSize="10px"
+                fontWeight="700"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                bg="bg.subtle"
+                color="fg.secondary"
+                borderWidth="1px"
+                borderColor="border.subtle"
+              >
+                {codigoPedido}
+              </Badge>
+            </HStack>
+            <Text fontSize="xs" color="fg.muted" mt={1}>
+              Paciente:{' '}
+              <Box as="strong" color="fg.secondary">
+                {pacienteNome}
+              </Box>{' '}
+              • Prescrição{' '}
+              <Box as="span" fontFamily="mono" fontVariantNumeric="tabular-nums">
+                #{prescricaoId}
+              </Box>
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             onClick={onClose}
             disabled={salvando}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -246,18 +268,23 @@ export function DevolucaoDispensacaoModal({
               <Text fontSize="sm">Carregando itens dispensados...</Text>
             </Flex>
           ) : erro ? (
-            <Box
-              p={4}
-              rounded="xl"
-              bg={{ base: '#fff1f2', _dark: 'rgba(136, 19, 55, 0.2)' }}
+            <HStack
+              px={3.5}
+              py={2.5}
+              rounded="sm"
+              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
               borderWidth="1px"
-              borderColor={{ base: '#fecdd3', _dark: 'rgba(159, 18, 57, 0.5)' }}
-              color={{ base: '#e11d48', _dark: '#fb7185' }}
-              fontSize="sm"
-              fontWeight="medium"
+              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+              fontSize="xs"
+              fontWeight="500"
+              gap={2.5}
             >
-              {erro}
-            </Box>
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
+              <Text>{erro}</Text>
+            </HStack>
           ) : !dados || dados.itens.length === 0 ? (
             <Box p={8} textAlign="center" color="fg.muted" fontSize="sm">
               Nenhum item de saída encontrado para este pedido.
@@ -270,15 +297,18 @@ export function DevolucaoDispensacaoModal({
                 align={{ sm: 'center' }}
                 justify="space-between"
                 gap={3}
-                p={3.5}
-                rounded="xl"
+                px={3.5}
+                py={2.5}
+                rounded="sm"
                 bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
               >
-                <HStack gap={2} fontSize="xs" color={{ base: 'brand.700', _dark: 'brand.300' }}>
+                <HStack gap={2} fontSize="xs" color={{ base: 'brand.800', _dark: 'brand.200' }}>
                   <Box flexShrink={0}>
-                    <Icon icon="lucide:info" width={16} height={16} />
+                    <Icon icon="lucide:info" width={15} height={15} />
                   </Box>
                   <Text>
                     Cada medicação será devolvida automaticamente ao <strong>mesmo estoque e lote</strong> de onde foi dispensada.
@@ -289,8 +319,17 @@ export function DevolucaoDispensacaoModal({
                     <Button
                       type="button"
                       size="xs"
+                      h="28px"
+                      px={3}
                       variant="outline"
-                      rounded="lg"
+                      rounded="sm"
+                      bg="bg.surface"
+                      borderColor="border.subtle"
+                      color="fg.primary"
+                      fontSize="xs"
+                      fontWeight="600"
+                      cursor="pointer"
+                      _hover={{ borderColor: 'border.strong' }}
                       onClick={handleDevolverTudo}
                     >
                       Devolver tudo
@@ -298,8 +337,14 @@ export function DevolucaoDispensacaoModal({
                     <Button
                       type="button"
                       size="xs"
+                      h="28px"
+                      px={2.5}
                       variant="ghost"
-                      rounded="lg"
+                      rounded="sm"
+                      fontSize="xs"
+                      fontWeight="600"
+                      color="fg.secondary"
+                      cursor="pointer"
                       onClick={handleZerar}
                     >
                       Zerar
@@ -309,46 +354,112 @@ export function DevolucaoDispensacaoModal({
               </Flex>
 
               {itensDisponiveis.length === 0 && (
-                <Box
-                  p={3.5}
-                  rounded="xl"
-                  bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.25)' }}
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  rounded="sm"
+                  bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                  borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                   color={{ base: 'emerald.700', _dark: 'emerald.300' }}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
+                  gap={2}
                 >
-                  Todos os itens dispensados neste pedido já foram totalmente devolvidos ao estoque.
-                </Box>
+                  <Icon icon="lucide:check-circle-2" width={15} height={15} />
+                  <Text>
+                    Todos os itens dispensados neste pedido já foram totalmente devolvidos ao estoque.
+                  </Text>
+                </HStack>
               )}
 
               {/* Tabela de Itens */}
               <Box
                 borderWidth="1px"
                 borderColor="border.subtle"
-                rounded="xl"
+                rounded="sm"
                 overflowX="auto"
               >
                 <Table.Root size="sm">
                   <Table.Header bg="bg.subtle">
                     <Table.Row>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                      >
                         Medicação
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                      >
                         Estoque / Lote
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        textAlign="right"
+                      >
                         Dispensado
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        textAlign="right"
+                      >
                         Já Devolvido
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        textAlign="right"
+                      >
                         Disponível
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={3} fontSize="xs" color="fg.muted" textAlign="right" w="160px">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={3}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.08em"
+                        textTransform="uppercase"
+                        color="fg.muted"
+                        textAlign="right"
+                        w="160px"
+                      >
                         Qtd. a Devolver
                       </Table.ColumnHeader>
                     </Table.Row>
@@ -364,35 +475,69 @@ export function DevolucaoDispensacaoModal({
                       return (
                         <Table.Row key={item.movimentacao_origem_id} opacity={esgotado ? 0.6 : 1}>
                           <Table.Cell px={4} py={3}>
-                            <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                            <Text fontSize="sm" fontWeight="600" color="fg.primary">
                               {item.produto_nome}
                             </Text>
-                            <Text fontSize="11px" color="fg.muted">
+                            <Text
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              color="fg.muted"
+                            >
                               Dispensado em {formatarDataHora(item.data_dispensacao)}
                             </Text>
                           </Table.Cell>
                           <Table.Cell px={4} py={3}>
-                            <Text fontSize="xs" fontWeight="medium" color="fg.secondary">
+                            <Text fontSize="xs" fontWeight="500" color="fg.secondary">
                               {item.estoque_nome || '—'}
                             </Text>
-                            <Text fontSize="11px" color="fg.muted" fontFamily="mono">
+                            <Text
+                              fontSize="11px"
+                              color="fg.muted"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                            >
                               Lote: {item.numero_lote || 'S/N'}
                             </Text>
                           </Table.Cell>
-                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontWeight="semibold">
+                          <Table.Cell
+                            px={4}
+                            py={3}
+                            textAlign="right"
+                            fontSize="xs"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontWeight="600"
+                          >
                             {formatarNumero(item.quantidade_dispensada)} {item.unidade_sigla}
                           </Table.Cell>
-                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" color="fg.muted">
+                          <Table.Cell
+                            px={4}
+                            py={3}
+                            textAlign="right"
+                            fontSize="xs"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            color="fg.muted"
+                          >
                             {formatarNumero(item.quantidade_devolvida)} {item.unidade_sigla}
                           </Table.Cell>
-                          <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontWeight="bold" color={esgotado ? 'fg.muted' : { base: 'brand.600', _dark: 'brand.400' }}>
+                          <Table.Cell
+                            px={4}
+                            py={3}
+                            textAlign="right"
+                            fontSize="xs"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontWeight="700"
+                            color={esgotado ? 'fg.muted' : { base: 'brand.600', _dark: 'brand.400' }}
+                          >
                             {formatarNumero(item.quantidade_disponivel)} {item.unidade_sigla}
                           </Table.Cell>
                           <Table.Cell px={4} py={3} textAlign="right">
                             <Input
                               type="number"
-                              size="sm"
-                              h="36px"
+                              h="38px"
                               min={0}
                               max={item.quantidade_disponivel}
                               step="any"
@@ -406,13 +551,28 @@ export function DevolucaoDispensacaoModal({
                               }
                               placeholder="0"
                               textAlign="right"
-                              rounded="lg"
-                              borderColor={excedeu ? 'red.500' : 'border.subtle'}
-                              bg="bg.surface"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              fontWeight="700"
+                              fontSize="sm"
+                              rounded="sm"
+                              borderColor={excedeu ? 'rose.500' : 'border.subtle'}
+                              bg={esgotado ? 'bg.subtle' : 'bg.surface'}
                               color="fg.primary"
+                              _focus={{
+                                borderColor: excedeu ? 'rose.600' : 'border.strong',
+                                boxShadow: 'none',
+                              }}
                             />
                             {excedeu && (
-                              <Text fontSize="10px" color="red.500" mt={0.5} fontWeight="semibold">
+                              <Text
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontVariantNumeric="tabular-nums"
+                                color={{ base: 'rose.600', _dark: 'rose.400' }}
+                                mt={0.5}
+                                fontWeight="600"
+                              >
                                 Máx: {formatarNumero(item.quantidade_disponivel)}
                               </Text>
                             )}
@@ -427,7 +587,17 @@ export function DevolucaoDispensacaoModal({
               {/* Motivo / Observação */}
               {itensDisponiveis.length > 0 && (
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                  <Text
+                    as="label"
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                    mb={1.5}
+                  >
                     Motivo / Observação da Devolução (opcional)
                   </Text>
                   <Textarea
@@ -435,27 +605,35 @@ export function DevolucaoDispensacaoModal({
                     onChange={(e) => setObservacao(e.target.value)}
                     rows={2}
                     fontSize="sm"
-                    rounded="xl"
+                    rounded="sm"
                     borderColor="border.subtle"
                     bg="bg.surface"
                     color="fg.primary"
                     placeholder="Ex: Suspensão médica, alta hospitalar, recusa do paciente..."
                     disabled={salvando}
+                    _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                   />
                 </Box>
               )}
 
               {/* Histórico de devoluções anteriores */}
               {dados.devolucoes.length > 0 && (
-                <Stack gap={2} pt={2} borderTopWidth="1px" borderColor="border.subtle">
-                  <Text fontSize="xs" fontWeight="bold" color="fg.secondary">
+                <Stack gap={2.5} pt={3} borderTopWidth="1px" borderColor="border.subtle">
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                  >
                     Devoluções registradas anteriormente ({dados.devolucoes.length})
                   </Text>
                   {dados.devolucoes.map((dev) => (
                     <Box
                       key={dev.id}
                       p={3}
-                      rounded="xl"
+                      rounded="sm"
                       bg="bg.subtle"
                       borderWidth="1px"
                       borderColor="border.subtle"
@@ -463,10 +641,22 @@ export function DevolucaoDispensacaoModal({
                     >
                       <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
                         <HStack gap={2}>
-                          <Text fontFamily="mono" fontWeight="bold" color="fg.primary">
+                          <Text
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontWeight="700"
+                            color="fg.primary"
+                          >
                             {dev.codigo_pedido}
                           </Text>
-                          <Text color="fg.muted">• {formatarDataHora(dev.data_movimentacao)}</Text>
+                          <Text
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            fontSize="11px"
+                            color="fg.muted"
+                          >
+                            • {formatarDataHora(dev.data_movimentacao)}
+                          </Text>
                         </HStack>
                         {dev.usuario_nome && (
                           <Text color="fg.muted">Por: {dev.usuario_nome}</Text>
@@ -490,29 +680,42 @@ export function DevolucaoDispensacaoModal({
           )}
         </Box>
 
-        {/* RODAPÉ */}
+        {/* RODAPÉ EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.subtle"
           justify="space-between"
           align="center"
           gap={3}
           flexShrink={0}
         >
-          <Text fontSize="xs" color="fg.muted">
+          <Text
+            fontSize="11px"
+            fontFamily="mono"
+            fontVariantNumeric="tabular-nums"
+            color="fg.muted"
+          >
             {itensSelecionados.length > 0
               ? `${itensSelecionados.length} ${itensSelecionados.length === 1 ? 'item selecionado' : 'itens selecionados'} para devolução`
               : 'Informe a quantidade dos itens que retornarão ao estoque'}
           </Text>
-          <HStack gap={2.5}>
+          <HStack gap={2}>
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              rounded="xl"
+              variant="outline"
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg="bg.surface"
+              borderColor="border.subtle"
+              fontSize="xs"
+              fontWeight="600"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
               onClick={onClose}
               disabled={salvando}
             >
@@ -520,16 +723,21 @@ export function DevolucaoDispensacaoModal({
             </Button>
             <Button
               type="button"
-              size="sm"
-              rounded="xl"
+              h="36px"
               px={5}
-              bg="amber.600"
+              rounded="sm"
+              bg={{ base: 'brand.600', _dark: 'brand.500' }}
               color="white"
-              _hover={{ bg: 'amber.700' }}
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
               disabled={salvando || carregando || itensSelecionados.length === 0 || algumExcedido}
               onClick={handleConfirmar}
             >
-              <Icon icon="lucide:undo-2" width={16} height={16} />
+              <Icon icon="lucide:undo-2" width={15} height={15} />
               {salvando ? 'Registrando...' : 'Confirmar Devolução'}
             </Button>
           </HStack>

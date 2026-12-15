@@ -4,7 +4,6 @@ import { useState, FormEvent, useEffect, useMemo } from 'react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import {
-  Badge,
   Box,
   Flex,
   Heading,
@@ -337,10 +336,21 @@ export function AgendamentoFormModal({
   const horarioCompleto = Boolean(dataHora);
 
   const abas: { id: AbaAgendamento; numero: string; titulo: string; completo: boolean }[] = [
-    { id: 'paciente', numero: '1', titulo: 'Paciente', completo: pacienteCompleto },
-    { id: 'atendimento', numero: '2', titulo: 'Tipo & Profissional', completo: atendimentoCompleto },
-    { id: 'horario', numero: '3', titulo: 'Horário & Status', completo: horarioCompleto },
+    { id: 'paciente', numero: '01', titulo: 'PACIENTE', completo: pacienteCompleto },
+    { id: 'atendimento', numero: '02', titulo: 'TIPO E PROFISSIONAL', completo: atendimentoCompleto },
+    { id: 'horario', numero: '03', titulo: 'HORÁRIO E STATUS', completo: horarioCompleto },
   ];
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
 
   const avancarAba = () => {
     setErro('');
@@ -355,23 +365,27 @@ export function AgendamentoFormModal({
   };
 
   const inputStyles = {
-    h: '42px',
+    h: '38px',
     w: 'full',
     pl: 10,
     pr: 3.5,
     fontSize: 'sm',
-    rounded: 'xl',
+    rounded: 'sm',
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.subtle',
-    color: 'fg.primary',
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
   } as const;
 
   const labelStyles = {
     display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'fg.secondary',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: swissFgMuted,
     mb: 1.5,
   } as const;
 
@@ -388,174 +402,176 @@ export function AgendamentoFormModal({
         align="center"
         justify="center"
         bg="blackAlpha.600"
-        backdropFilter="blur(4px)"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
-          bg="bg.surface"
+          role="dialog"
+          aria-modal="true"
+          bg={swissSurface}
           borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="2xl"
           overflow="hidden"
           direction="column"
           maxH="90vh"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* CABEÇALHO MINIMALISTA */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
-            pt={5}
-            pb={4}
+            py={4.5}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
             justify="space-between"
             align="flex-start"
+            gap={4}
             flexShrink={0}
           >
-            <HStack gap={3} align="center">
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                borderWidth="1px"
-                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="healthicons:calendar" width={20} height={20} />
-              </Flex>
-              <Box>
-                <HStack gap={2} align="center" flexWrap="wrap">
-                  <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                    {agendamentoParaEditar ? 'Editar Agendamento' : 'Novo Agendamento'}
-                  </Heading>
-                  <Badge
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    variant="subtle"
-                    colorPalette="brand"
-                    textTransform="none"
-                  >
-                    {agendamentoParaEditar ? 'Atualização de Status' : 'Agenda Clínica'}
-                  </Badge>
-                </HStack>
-                <Text fontSize="xs" color="fg.muted">
-                  {agendamentoParaEditar
-                    ? 'Revise os dados e atualize o status ou observações'
-                    : 'Preencha as etapas abaixo para agendar consulta ou exame'}
-                </Text>
-              </Box>
-            </HStack>
+                {agendamentoParaEditar ? 'AGENDA CLÍNICA • ATUALIZAÇÃO' : 'AGENDA CLÍNICA • MEDDOCS'}
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                {agendamentoParaEditar ? 'Editar Agendamento' : 'Novo Agendamento'}
+              </Heading>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                {agendamentoParaEditar
+                  ? 'Revise os dados e atualize o status ou observações'
+                  : 'Preencha as etapas abaixo para agendar consulta ou exame'}
+              </Text>
+            </Box>
 
             <IconButton
               type="button"
               onClick={onClose}
               aria-label="Fechar modal"
               variant="ghost"
-              size="sm"
-              rounded="xl"
-              color="fg.muted"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
               cursor="pointer"
-              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+              _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
-          {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-          <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-            <SimpleGrid columns={3} gap={2}>
-              {abas.map((aba) => {
-                const ativa = abaAtiva === aba.id;
-                return (
-                  <chakra.button
-                    key={aba.id}
-                    type="button"
-                    onClick={() => {
-                      setErro('');
-                      setAbaAtiva(aba.id);
-                    }}
-                    display="flex"
-                    alignItems="center"
-                    gap={2}
-                    px={3}
-                    py={2.5}
-                    rounded="xl"
-                    borderWidth="1px"
-                    borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                    bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                    cursor="pointer"
-                    transition="all 0.15s ease"
-                    _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
-                  >
-                    <Flex
-                      w={5}
-                      h={5}
-                      rounded="full"
-                      align="center"
-                      justify="center"
-                      fontSize="2xs"
-                      fontWeight="bold"
-                      flexShrink={0}
-                      bg={aba.completo ? 'emerald.500' : ativa ? 'brand.600' : 'bg.muted'}
-                      color={aba.completo || ativa ? 'white' : 'fg.muted'}
-                    >
-                      {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
-                    </Flex>
-                    <Box textAlign="left" minW={0}>
-                      <Text
-                        fontSize="xs"
-                        fontWeight={ativa ? 'semibold' : 'medium'}
-                        color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                        truncate
-                      >
-                        {aba.titulo}
-                      </Text>
-                    </Box>
-                  </chakra.button>
-                );
-              })}
-            </SimpleGrid>
-          </Box>
-
-          {/* CORPO DO FORMULÁRIO */}
-          <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
-            <Stack gap={4}>
-              {erro && (
-                <HStack
-                  role="alert"
-                  p={3.5}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
-                  color={{ base: 'rose.700', _dark: 'rose.300' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight="medium"
-                  gap={2.5}
+          {/* Abas Editoriais */}
+          <HStack
+            gap={5}
+            px={6}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+            overflowX="auto"
+          >
+            {abas.map((aba) => {
+              const ativa = abaAtiva === aba.id;
+              return (
+                <chakra.button
+                  key={aba.id}
+                  type="button"
+                  onClick={() => {
+                    setErro('');
+                    setAbaAtiva(aba.id);
+                  }}
+                  py={2.5}
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  whiteSpace="nowrap"
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1.5}
+                  color={ativa ? swissAccent : swissFgMuted}
+                  borderBottomWidth="2px"
+                  borderColor={ativa ? swissAccent : 'transparent'}
+                  mb="-1px"
+                  bg="transparent"
+                  cursor="pointer"
+                  transition="color 0.15s ease"
+                  _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
                 >
-                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
-                  </Box>
-                  <Text as="span">{erro}</Text>
-                </HStack>
-              )}
+                  {`${aba.numero} / ${aba.titulo}`}
+                  {aba.completo && (
+                    <Box as="span" color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
+                      <Icon icon="lucide:check" width={12} height={12} />
+                    </Box>
+                  )}
+                </chakra.button>
+              );
+            })}
+          </HStack>
 
-              <chakra.form id="agendamento-form" onSubmit={handleSubmit} noValidate>
+          {/* Corpo rolável */}
+          <Box flex={1} overflowY="auto" p={6} className="custom-scrollbar">
+            <chakra.form id="agendamento-form" onSubmit={handleSubmit} noValidate>
+              <Stack gap={4}>
+                {erro && (
+                  <HStack
+                    role="alert"
+                    px={3.5}
+                    py={2.5}
+                    bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    rounded="sm"
+                    fontSize="xs"
+                    fontWeight="medium"
+                    gap={2.5}
+                  >
+                    <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                      <Icon icon="lucide:alert-circle" width={15} height={15} />
+                    </Box>
+                    <Text as="span">{erro}</Text>
+                  </HStack>
+                )}
+
                 {/* ETAPA 1: PACIENTE */}
                 {abaAtiva === 'paciente' && (
                   <Stack gap={4}>
                     <Box>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                      >
                         Identificação do Paciente
                       </Text>
-                      <Text fontSize="xs" color="fg.muted">
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         Localize o paciente por CPF, nome, Cartão SUS ou data de nascimento
                       </Text>
                     </Box>
@@ -578,7 +594,7 @@ export function AgendamentoFormModal({
                           >
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                              <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                                 <Select.ValueText placeholder="Tipo..." truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -587,11 +603,11 @@ export function AgendamentoFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} className="custom-scrollbar">
                                   {tipoBuscaCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -602,7 +618,7 @@ export function AgendamentoFormModal({
 
                         <Flex flex={1} gap={2}>
                           <Box position="relative" flex={1}>
-                            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1} display="inline-flex">
+                            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1} display="inline-flex">
                               <Icon icon="lucide:search" width={15} height={15} />
                             </Box>
                             <Input
@@ -620,17 +636,18 @@ export function AgendamentoFormModal({
                             type="button"
                             onClick={buscarPaciente}
                             disabled={buscandoPaciente || !termoBusca || !!agendamentoParaEditar}
-                            h="42px"
+                            h="38px"
                             px={4}
-                            rounded="xl"
+                            rounded="sm"
                             fontSize="xs"
-                            fontWeight="semibold"
-                            variant="subtle"
-                            colorPalette="brand"
+                            fontWeight="600"
+                            bg={swissInk}
+                            _hover={{ bg: swissInkHover }}
+                            color="white"
                             cursor="pointer"
                             flexShrink={0}
                           >
-                            {buscandoPaciente ? <Spinner size="xs" /> : <Icon icon="lucide:search" width={15} height={15} />}
+                            {buscandoPaciente ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:search" width={14} height={14} />}
                             Buscar
                           </Button>
                         </Flex>
@@ -639,33 +656,38 @@ export function AgendamentoFormModal({
                       <Flex
                         align="center"
                         justify="space-between"
-                        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                        px={3.5}
+                        py={3}
+                        bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                        p={4}
-                        rounded="2xl"
+                        borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                        rounded="sm"
+                        gap={3}
                       >
-                        <HStack gap={3.5}>
+                        <HStack gap={3} minW={0}>
                           <Flex
-                            w={10}
-                            h={10}
-                            bg="brand.600"
-                            rounded="xl"
+                            w={9}
+                            h={9}
+                            bg={swissInk}
+                            rounded="sm"
                             align="center"
                             justify="center"
                             color="white"
-                            fontWeight="bold"
+                            fontFamily="mono"
+                            fontWeight="700"
                             fontSize="sm"
                             flexShrink={0}
                           >
                             {pacienteEncontrado.nome.charAt(0)}
                           </Flex>
-                          <Box>
-                            <Text fontWeight="bold" fontSize="sm" color="fg.primary" lineHeight="tight">
+                          <Box minW={0}>
+                            <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
                               {pacienteEncontrado.nome}
                             </Text>
-                            <Text fontSize="xs" color="fg.muted" mt={0.5} fontFamily="mono">
-                              CPF: {pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : 'N/A'} • Nasc:{' '}
+                            <Text fontSize="11px" color={swissFgMuted} mt={0.5} fontFamily="mono">
+                              CPF: {pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : 'N/A'} • NASC:{' '}
                               {new Date(pacienteEncontrado.data_nascimento).toLocaleDateString('pt-BR')}
                             </Text>
                           </Box>
@@ -673,18 +695,21 @@ export function AgendamentoFormModal({
                         {!agendamentoParaEditar && (
                           <Button
                             type="button"
-                            variant="ghost"
+                            variant="outline"
                             size="xs"
+                            h="28px"
                             onClick={() => {
                               setPacienteEncontrado(null);
                               setTermoBusca('');
                             }}
                             px={3}
-                            rounded="xl"
-                            fontWeight="semibold"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            rounded="sm"
+                            bg={swissSurface}
+                            borderColor={swissBorder}
+                            fontWeight="600"
+                            color={swissFgPrimary}
                             cursor="pointer"
-                            _hover={{ bg: { base: 'brand.100', _dark: 'brand.900' } }}
+                            _hover={{ borderColor: swissBorderStrong }}
                           >
                             Trocar
                           </Button>
@@ -693,9 +718,9 @@ export function AgendamentoFormModal({
                     )}
 
                     {resultadosBusca.length > 0 && !pacienteEncontrado && (
-                      <Box borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden" bg="bg.surface" maxH="220px" overflowY="auto" className="custom-scrollbar">
-                        <Box px={3.5} py={2} bg="bg.subtle" fontSize="11px" fontWeight="semibold" color="fg.muted" borderBottomWidth="1px" borderColor="border.subtle">
-                          Selecione o paciente:
+                      <Box borderWidth="1px" borderColor={swissBorder} rounded="sm" overflow="hidden" bg={swissSurface} maxH="220px" overflowY="auto" className="custom-scrollbar">
+                        <Box px={3.5} py={2} bg={swissSubtle} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} borderBottomWidth="1px" borderColor={swissBorder}>
+                          Selecione o paciente
                         </Box>
                         {resultadosBusca.map((p, idx) => (
                           <chakra.button
@@ -706,28 +731,28 @@ export function AgendamentoFormModal({
                               setResultadosBusca([]);
                             }}
                             w="full"
-                            px={4}
-                            py={3}
+                            px={3.5}
+                            py={2.5}
                             textAlign="left"
                             bg="transparent"
-                            _hover={{ bg: { base: 'brand.50', _dark: 'brand.950/40' } }}
+                            _hover={{ bg: swissSubtle }}
                             borderBottomWidth={idx === resultadosBusca.length - 1 ? '0px' : '1px'}
-                            borderColor="border.subtle"
+                            borderColor={swissBorder}
                             display="flex"
                             justifyContent="space-between"
                             alignItems="center"
                             cursor="pointer"
                           >
                             <Box>
-                              <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                              <Text fontWeight="600" fontSize="sm" color={swissFgPrimary}>
                                 {p.nome}
                               </Text>
-                              <Text fontSize="xs" color="fg.muted" mt={0.5} fontFamily="mono">
+                              <Text fontSize="11px" color={swissFgMuted} mt={0.5} fontFamily="mono">
                                 CPF: {p.cpf ? maskCPF(p.cpf) : 'N/A'}
                               </Text>
                             </Box>
-                            <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
-                              <Icon icon="lucide:user-check" width={16} height={16} />
+                            <Box color={swissAccent} display="inline-flex">
+                              <Icon icon="lucide:user-check" width={15} height={15} />
                             </Box>
                           </chakra.button>
                         ))}
@@ -741,7 +766,7 @@ export function AgendamentoFormModal({
                   <Stack gap={4}>
                     <Box>
                       <Text {...labelStyles}>
-                        Tipo de agendamento <Text as="span" color="rose.500">*</Text>
+                        Tipo de agendamento <Box as="span" color={swissAccent}>*</Box>
                       </Text>
                       <SimpleGrid columns={2} gap={2.5}>
                         {[
@@ -767,18 +792,19 @@ export function AgendamentoFormModal({
                               alignItems="center"
                               justifyContent="center"
                               gap={2}
-                              h="42px"
+                              h="38px"
                               px={3}
-                              rounded="xl"
+                              rounded="sm"
                               borderWidth="1px"
-                              borderColor={selecionado ? 'brand.500' : 'border.subtle'}
-                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                              borderColor={selecionado ? 'brand.500' : swissBorder}
+                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
+                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : swissFgSecondary}
                               fontSize="xs"
-                              fontWeight={selecionado ? 'semibold' : 'medium'}
+                              fontWeight={selecionado ? '600' : '500'}
                               cursor={agendamentoParaEditar ? 'not-allowed' : 'pointer'}
                               opacity={agendamentoParaEditar ? 0.65 : 1}
                               transition="all 0.15s ease"
+                              _hover={{ borderColor: selecionado ? 'brand.500' : swissBorderStrong }}
                             >
                               <Icon icon={op.icon} width={15} height={15} />
                               {op.label}
@@ -792,7 +818,7 @@ export function AgendamentoFormModal({
                       <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                         <Box>
                           <chakra.label htmlFor="agend-tipo-exame" {...labelStyles}>
-                            Tipo de Exame <Text as="span" color="rose.500">*</Text>
+                            Tipo de Exame <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Select.Root
                             collection={tiposExameCollection}
@@ -803,7 +829,7 @@ export function AgendamentoFormModal({
                           >
                             <Select.HiddenSelect id="agend-tipo-exame" />
                             <Select.Control>
-                              <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                              <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                                 <Select.ValueText placeholder="Selecione o tipo..." truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -812,11 +838,11 @@ export function AgendamentoFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                   {tiposExameCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -827,7 +853,7 @@ export function AgendamentoFormModal({
 
                         <Box>
                           <chakra.label htmlFor="agend-exame" {...labelStyles}>
-                            Exame <Text as="span" color="rose.500">*</Text>
+                            Exame <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Select.Root
                             collection={examesCollection}
@@ -838,7 +864,7 @@ export function AgendamentoFormModal({
                           >
                             <Select.HiddenSelect id="agend-exame" />
                             <Select.Control>
-                              <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                              <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                                 <Select.ValueText
                                   placeholder={tipoExameId === 0 ? 'Escolha o tipo antes' : 'Selecione o exame...'}
                                   truncate
@@ -850,11 +876,11 @@ export function AgendamentoFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                   {examesCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -868,7 +894,7 @@ export function AgendamentoFormModal({
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                       <Box>
                         <chakra.label htmlFor="agend-especialidade" {...labelStyles}>
-                          Especialidade <Text as="span" color="rose.500">*</Text>
+                          Especialidade <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={especialidadesCollection}
@@ -882,7 +908,7 @@ export function AgendamentoFormModal({
                         >
                           <Select.HiddenSelect id="agend-especialidade" />
                           <Select.Control>
-                            <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                            <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                               <Select.ValueText placeholder="Selecione a especialidade..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -891,11 +917,11 @@ export function AgendamentoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {especialidadesCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -906,7 +932,7 @@ export function AgendamentoFormModal({
 
                       <Box>
                         <chakra.label htmlFor="agend-profissional" {...labelStyles}>
-                          Profissional <Text as="span" color="rose.500">*</Text>
+                          Profissional <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={profissionaisCollection}
@@ -917,7 +943,7 @@ export function AgendamentoFormModal({
                         >
                           <Select.HiddenSelect id="agend-profissional" />
                           <Select.Control>
-                            <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                            <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                               <Select.ValueText
                                 placeholder={especialidadeSelecionada === 0 ? 'Escolha a especialidade antes' : 'Selecione o profissional...'}
                                 truncate
@@ -929,11 +955,11 @@ export function AgendamentoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {profissionaisCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -950,10 +976,10 @@ export function AgendamentoFormModal({
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box gridColumn={agendamentoParaEditar ? undefined : { base: 'span 1', sm: 'span 2' }}>
                       <chakra.label htmlFor="agend-data-hora" {...labelStyles}>
-                        Data e Hora <Text as="span" color="rose.500">*</Text>
+                        Data e Hora <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1} display="inline-flex">
+                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1} display="inline-flex">
                           <Icon icon="lucide:calendar-clock" width={15} height={15} />
                         </Box>
                         <Input
@@ -963,6 +989,7 @@ export function AgendamentoFormModal({
                           onChange={(e) => setDataHora(e.target.value)}
                           disabled={!!agendamentoParaEditar}
                           {...inputStyles}
+                          bg={agendamentoParaEditar ? swissSubtle : swissSurface}
                         />
                       </Box>
                     </Box>
@@ -981,7 +1008,7 @@ export function AgendamentoFormModal({
                           >
                             <Select.HiddenSelect id="agend-status" />
                             <Select.Control>
-                              <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                              <Select.Trigger h="38px" px={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                                 <Select.ValueText placeholder="Selecione..." truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -990,11 +1017,11 @@ export function AgendamentoFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} className="custom-scrollbar">
                                   {statusCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -1014,51 +1041,56 @@ export function AgendamentoFormModal({
                             placeholder="Alguma observação importante para este atendimento?"
                             rows={3}
                             w="full"
-                            p={3.5}
+                            p={3}
                             fontSize="sm"
-                            rounded="xl"
+                            rounded="sm"
                             borderWidth="1px"
-                            borderColor="border.subtle"
-                            bg="bg.subtle"
-                            color="fg.primary"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
                             resize="vertical"
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                           />
                         </Box>
                       </>
                     )}
                   </SimpleGrid>
                 )}
-              </chakra.form>
-            </Stack>
+              </Stack>
+            </chakra.form>
           </Box>
 
-          {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
-            bg="bg.subtle"
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
+            borderColor={swissBorder}
             align="center"
             justify="space-between"
             gap={3}
             flexShrink={0}
+            flexWrap="wrap"
           >
-            <HStack gap={2}>
+            <HStack gap={3}>
+              <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} display={{ base: 'none', sm: 'block' }}>
+                * Campos obrigatórios
+              </Text>
               {abaAtiva !== 'paciente' ? (
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  h="38px"
+                  h="36px"
                   px={3.5}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  color="fg.secondary"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgSecondary}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                   onClick={voltarAba}
                 >
                   <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -1067,15 +1099,17 @@ export function AgendamentoFormModal({
               ) : (
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  h="38px"
-                  px={3.5}
-                  rounded="xl"
-                  color="fg.muted"
+                  variant="outline"
+                  h="36px"
+                  px={4}
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgSecondary}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                   disabled={loading}
                   onClick={onClose}
                 >
@@ -1088,15 +1122,17 @@ export function AgendamentoFormModal({
               {abaAtiva !== 'horario' && (
                 <Button
                   type="button"
-                  variant="subtle"
-                  colorPalette="brand"
-                  size="sm"
-                  h="38px"
+                  variant="outline"
+                  h="36px"
                   px={4}
-                  rounded="xl"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgSecondary}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                   onClick={avancarAba}
                 >
                   Próximo
@@ -1108,20 +1144,19 @@ export function AgendamentoFormModal({
                 type="submit"
                 form="agendamento-form"
                 disabled={loading || !pacienteEncontrado}
-                size="sm"
-                h="38px"
+                h="36px"
                 px={5}
-                rounded="xl"
-                colorPalette="brand"
-                bg="brand.600"
+                rounded="sm"
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
                 color="white"
-                fontWeight="semibold"
+                fontWeight="600"
+                letterSpacing="0.02em"
                 fontSize="xs"
-                shadow="xs"
+                gap={1.5}
                 cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
               >
-                {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
+                {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
                 {agendamentoParaEditar ? 'Salvar Alterações' : 'Confirmar Agendamento'}
               </Button>
             </HStack>

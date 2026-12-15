@@ -16,6 +16,7 @@ import {
   Textarea,
   Select,
   Portal,
+  chakra,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -31,6 +32,14 @@ import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { TableSkeleton, EmptyState } from '../Skeleton';
 import { ExamesTipoExameModal } from './ExamesTipoExameModal';
+
+const filtroAtivoCollection = createListCollection({
+  items: [
+    { value: 'true', label: 'Status: Ativos' },
+    { value: 'false', label: 'Status: Inativos' },
+    { value: 'all', label: 'Status: Todos' },
+  ],
+});
 
 interface TipoExameFormModalProps {
   isOpen: boolean;
@@ -261,101 +270,123 @@ export function TipoExameFormModal({
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const content = (
     <Flex
       position="fixed"
       inset="0"
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
       zIndex={zIndex}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW={simpleMode ? 'md' : '5xl'}
         h={simpleMode ? 'auto' : '85vh'}
-        maxH={simpleMode ? undefined : '860px'}
+        maxH={simpleMode ? '90vh' : '860px'}
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="material-symbols:radiology-outline" width={24} height={24} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5} flexWrap="wrap">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {simpleMode
-                    ? tipoEditando
-                      ? 'Editar Tipo de Exame'
-                      : 'Novo Tipo de Exame'
-                    : 'Gestão de Tipos de Exame'}
-                </Heading>
-                {!simpleMode && (
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    textTransform="none"
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
-                  </Badge>
-                )}
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                {simpleMode
-                  ? 'Preencha os dados para cadastrar ou atualizar o tipo de exame'
-                  : 'Cadastro e organização de categorias de exames laboratoriais e clínicos'}
+          <Box>
+            <HStack gap={2.5} mb={1} flexWrap="wrap">
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+              >
+                CATÁLOGO ASSISTENCIAL • MEDDOCS
               </Text>
-            </Box>
-          </HStack>
+              {!simpleMode && (
+                <Badge
+                  px={2}
+                  py={0.5}
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  fontVariantNumeric="tabular-nums"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  bg={{ base: 'brand.50', _dark: 'brand.900/40' }}
+                  color={swissAccent}
+                  borderWidth="1px"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'tipo' : 'tipos'}
+                </Badge>
+              )}
+            </HStack>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {simpleMode
+                ? tipoEditando
+                  ? 'Editar Tipo de Exame'
+                  : 'Novo Tipo de Exame'
+                : 'Gestão de Tipos de Exame'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {simpleMode
+                ? 'Preencha os dados para cadastrar ou atualizar o tipo de exame'
+                : 'Cadastro e organização de categorias de exames laboratoriais e clínicos'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             title="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -368,52 +399,42 @@ export function TipoExameFormModal({
         >
           {/* Formulário */}
           <Box
+            flex={simpleMode ? 1 : undefined}
             w={simpleMode ? 'full' : { base: 'full', md: '41.666667%' }}
             p={6}
             borderBottomWidth={simpleMode ? 0 : { base: '1px', md: 0 }}
             borderRightWidth={simpleMode ? 0 : { base: 0, md: '1px' }}
-            borderColor="border.subtle"
-            bg="bg.surface"
-            overflowY={simpleMode ? 'visible' : 'auto'}
+            borderColor={swissBorder}
+            bg={swissSurface}
+            overflowY="auto"
           >
             <Box>
               {!simpleMode && (
                 <Flex align="center" justify="space-between" mb={5}>
-                  <HStack gap={2}>
-                    <Flex
-                      w={6}
-                      h={6}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      fontSize="xs"
-                      fontWeight="bold"
-                      align="center"
-                      justify="center"
-                    >
-                      1
-                    </Flex>
-                    <Heading
-                      as="h3"
-                      fontSize="xs"
-                      fontWeight="bold"
-                      textTransform="uppercase"
-                      letterSpacing="wider"
-                      color="fg.muted"
-                    >
-                      {tipoEditando ? 'Editar Tipo de Exame' : 'Novo Tipo de Exame'}
-                    </Heading>
-                  </HStack>
+                  <Heading
+                    as="h3"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.14em"
+                    color={swissAccent}
+                  >
+                    {tipoEditando ? '01 / EDITAR TIPO DE EXAME' : '01 / NOVO TIPO DE EXAME'}
+                  </Heading>
                   {tipoEditando && (
                     <Badge
-                      fontSize="xs"
+                      fontSize="10px"
                       fontFamily="mono"
-                      fontWeight="semibold"
+                      fontVariantNumeric="tabular-nums"
+                      fontWeight="700"
                       px={2}
                       py={0.5}
-                      rounded="md"
-                      bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      rounded="sm"
+                      bg={{ base: 'brand.50', _dark: 'brand.900/40' }}
+                      color={swissAccent}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                     >
                       #{tipoEditando.id}
                     </Badge>
@@ -423,166 +444,153 @@ export function TipoExameFormModal({
 
               {erro && (
                 <HStack
-                  mb={5}
-                  p={3.5}
-                  bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.3)' }}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  mb={4}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="medium"
                   gap={2.5}
                 >
-                  <Box flexShrink={0}>
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Box flexShrink={0} display="inline-flex">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text>{erro}</Text>
+                  <Text fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
-              <form id="tipo-exame-form" onSubmit={handleSubmit}>
+              <chakra.form id="tipo-exame-form" onSubmit={handleSubmit}>
                 <Stack gap={4}>
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Nome do Tipo de Exame{' '}
-                      <Text as="span" color="red.500">
-                        *
-                      </Text>
-                    </Text>
-                    <Box position="relative">
-                      <Flex
-                        position="absolute"
-                        left={3.5}
-                        top="50%"
-                        transform="translateY(-50%)"
-                        pointerEvents="none"
-                        color="fg.muted"
-                        zIndex={1}
-                      >
-                        <Icon icon="material-symbols:radiology-outline" width={16} height={16} />
-                      </Flex>
-                      <Input
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        autoFocus={simpleMode}
-                        required
-                        placeholder="Ex: Hematologia, Bioquímica..."
-                        w="full"
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg={{ base: 'white', _dark: 'slate.800' }}
-                        color="fg.primary"
-                        _placeholder={{ color: 'fg.muted' }}
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                      />
-                    </Box>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Nome do tipo de exame <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      autoFocus={simpleMode}
+                      required
+                      placeholder="Ex: Hematologia, Bioquímica..."
+                      w="full"
+                      h="38px"
+                      px={3}
+                      fontSize="sm"
+                      rounded="sm"
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                    />
                   </Box>
 
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Descrição{' '}
-                      <Text as="span" color="fg.muted" fontWeight="normal">
-                        (Opcional)
-                      </Text>
-                    </Text>
-                    <Box position="relative">
-                      <Flex
-                        position="absolute"
-                        left={3.5}
-                        top={3}
-                        pointerEvents="none"
-                        color="fg.muted"
-                        zIndex={1}
-                      >
-                        <Icon icon="lucide:file-text" width={16} height={16} />
-                      </Flex>
-                      <Textarea
-                        value={descricao}
-                        onChange={(e) => setDescricao(e.target.value)}
-                        rows={simpleMode ? 3 : 4}
-                        placeholder="Detalhes sobre o tipo de exame..."
-                        w="full"
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg={{ base: 'white', _dark: 'slate.800' }}
-                        color="fg.primary"
-                        resize="none"
-                        _placeholder={{ color: 'fg.muted' }}
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                      />
-                    </Box>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Descrição <Box as="span" fontWeight="500" opacity={0.75}>(opcional)</Box>
+                    </chakra.label>
+                    <Textarea
+                      value={descricao}
+                      onChange={(e) => setDescricao(e.target.value)}
+                      rows={simpleMode ? 3 : 4}
+                      placeholder="Detalhes sobre o tipo de exame..."
+                      w="full"
+                      px={3}
+                      py={2.5}
+                      fontSize="sm"
+                      rounded="sm"
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      resize="none"
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                    />
                   </Box>
 
                   {!simpleMode && (
-                    <Stack pt={3} gap={2.5}>
+                    <Stack pt={2} gap={2}>
                       {tipoEditando && (
                         <Button
                           type="button"
                           onClick={resetarFormulario}
                           disabled={loadingForm}
+                          variant="outline"
                           w="full"
-                          py={2.5}
+                          h="36px"
                           px={4}
-                          h="auto"
                           fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          bg="bg.subtle"
-                          _hover={{ bg: 'bg.muted' }}
-                          rounded="xl"
+                          fontWeight="600"
+                          color={swissFgSecondary}
+                          bg={swissSurface}
+                          borderColor={swissBorder}
+                          cursor="pointer"
+                          _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                          rounded="sm"
                         >
-                          Cancelar Edição
+                          Cancelar edição
                         </Button>
                       )}
                       <Button
                         type="submit"
                         disabled={loadingForm || !nome.trim()}
                         w="full"
-                        py={2.5}
+                        h="36px"
                         px={4}
-                        h="auto"
-                        rounded="xl"
-                        fontWeight="semibold"
-                        fontSize="sm"
-                        bg="brand.600"
+                        rounded="sm"
+                        fontWeight="600"
+                        letterSpacing="0.02em"
+                        fontSize="xs"
+                        bg={swissInk}
                         color="white"
-                        shadow="md"
-                        _hover={{ bg: 'brand.700' }}
+                        gap={1.5}
+                        cursor="pointer"
+                        _hover={{ bg: swissInkHover }}
                         _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                       >
-                        <HStack gap={2}>
-                          {loadingForm ? (
-                            <Spinner size="xs" color="white" />
-                          ) : tipoEditando ? (
-                            <>
-                              <Icon icon="lucide:check" width={16} height={16} />
-                              <Text>Salvar Alterações</Text>
-                            </>
-                          ) : (
-                            <>
-                              <Icon icon="lucide:plus" width={16} height={16} />
-                              <Text>Cadastrar Tipo</Text>
-                            </>
-                          )}
-                        </HStack>
+                        {loadingForm ? (
+                          <Spinner size="xs" color="white" />
+                        ) : tipoEditando ? (
+                          <>
+                            <Icon icon="lucide:check" width={14} height={14} />
+                            Salvar alterações
+                          </>
+                        ) : (
+                          <>
+                            <Icon icon="lucide:plus" width={14} height={14} />
+                            Cadastrar tipo
+                          </>
+                        )}
                       </Button>
                     </Stack>
                   )}
                 </Stack>
-              </form>
+              </chakra.form>
             </Box>
           </Box>
 
@@ -591,52 +599,45 @@ export function TipoExameFormModal({
             <Flex
               w={{ base: 'full', md: '58.333333%' }}
               p={6}
-              bg="bg.subtle"
+              bg={swissSubtle}
               direction="column"
               minH={0}
               flex="1"
             >
               <Flex align="center" justify="space-between" mb={4} flexShrink={0}>
-                <HStack gap={2}>
-                  <Flex
-                    w={6}
-                    h={6}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="bold"
-                    align="center"
-                    justify="center"
-                  >
-                    2
-                  </Flex>
-                  <Heading
-                    as="h3"
-                    fontSize="xs"
-                    fontWeight="bold"
-                    textTransform="uppercase"
-                    letterSpacing="wider"
-                    color="fg.muted"
-                  >
-                    Tipos de Exame Cadastrados
-                  </Heading>
-                </HStack>
+                <Heading
+                  as="h3"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.14em"
+                  color={swissAccent}
+                >
+                  02 / TIPOS DE EXAME CADASTRADOS
+                </Heading>
               </Flex>
 
-              <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5} mb={4} flexShrink={0}>
-                <Box as="form" onSubmit={handleBusca} position="relative" flex="1" display="flex" alignItems="center" gap={2}>
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={2} mb={4} flexShrink={0}>
+                <chakra.form
+                  onSubmit={handleBusca}
+                  position="relative"
+                  flex="1"
+                  display="flex"
+                  alignItems="center"
+                  gap={2}
+                >
                   <Box position="relative" flex="1">
                     <Flex
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       zIndex={1}
                     >
-                      <Icon icon="lucide:search" width={16} height={16} />
+                      <Icon icon="lucide:search" width={14} height={14} />
                     </Flex>
                     <Input
                       type="text"
@@ -644,18 +645,17 @@ export function TipoExameFormModal({
                       value={buscaInput}
                       onChange={(e) => setBuscaInput(e.target.value)}
                       w="full"
-                      pl={9}
+                      pl={8.5}
                       pr={8}
-                      py={2}
-                      h="auto"
+                      h="36px"
                       fontSize="sm"
-                      bg="bg.surface"
+                      bg={swissSurface}
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -663,77 +663,116 @@ export function TipoExameFormModal({
                         aria-label="Limpar busca"
                         onClick={limparBusca}
                         position="absolute"
-                        right={2}
+                        right={1.5}
                         top="50%"
                         transform="translateY(-50%)"
                         size="xs"
+                        h="24px"
+                        w="24px"
                         variant="ghost"
-                        rounded="lg"
-                        color="fg.muted"
-                        _hover={{ color: 'fg.primary' }}
+                        rounded="sm"
+                        color={swissFgMuted}
+                        cursor="pointer"
+                        _hover={{ color: swissFgPrimary }}
                       >
-                        <Icon icon="lucide:x" width={14} height={14} />
+                        <Icon icon="lucide:x" width={13} height={13} />
                       </IconButton>
                     )}
                   </Box>
-                  <Button
+                  <IconButton
                     type="submit"
-                    px={3}
-                    py={2}
-                    h="auto"
-                    bg={{ base: 'slate.900', _dark: 'slate.800' }}
-                    _hover={{ bg: { base: 'slate.800', _dark: 'slate.700' } }}
+                    aria-label="Buscar tipos de exame"
+                    h="36px"
+                    w="36px"
+                    bg={swissInk}
+                    _hover={{ bg: swissInkHover }}
                     color="white"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    rounded="xl"
+                    rounded="sm"
+                    cursor="pointer"
                     flexShrink={0}
                   >
                     <Icon icon="lucide:search" width={14} height={14} />
-                  </Button>
-                </Box>
+                  </IconButton>
+                </chakra.form>
 
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: "true", label: "Status: Ativos" }, { value: "false", label: "Status: Inativos" }, { value: "all", label: "Status: Todos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
-                      setFiltroAtivo((details.value[0] ?? ''));
-                      setPaginaAtual(1);
-                    }} size="sm" w={{ base: 'full', sm: 'auto' }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger px={3} pr={8} py={2} h="auto" fontSize="xs" fontWeight="semibold" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" rounded="xl" color="fg.secondary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
-                          <Select.ValueText placeholder='Selecione...' truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator color="fg.muted" />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+                <Select.Root
+                  collection={filtroAtivoCollection}
+                  value={String(filtroAtivo ?? '') !== '' ? [String(filtroAtivo)] : []}
+                  onValueChange={(details) => {
+                    setFiltroAtivo(details.value[0] ?? '');
+                    setPaginaAtual(1);
+                  }}
+                  size="sm"
+                  w={{ base: 'full', sm: 'auto' }}
+                  positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                >
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger
+                      px={3}
+                      pr={8}
+                      h="36px"
+                      fontSize="xs"
+                      fontWeight="600"
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      rounded="sm"
+                      color={swissFgSecondary}
+                      cursor="pointer"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                    >
+                      <Select.ValueText placeholder="Selecione..." truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator color={swissFgMuted} />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        rounded="md"
+                        shadow="lg"
+                        p={1}
+                        minW="var(--reference-width)"
+                        maxW="min(440px, calc(100vw - 24px))"
+                        maxH="260px"
+                        overflowY="auto"
+                      >
+                        {filtroAtivoCollection.items.map((item) => (
+                          <Select.Item
+                            key={item.value}
+                            item={item}
+                            rounded="sm"
+                            px={2.5}
+                            py={2}
+                            fontSize="sm"
+                            cursor="pointer"
+                            _highlighted={{
+                              bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                              color: { base: 'brand.700', _dark: 'brand.200' },
+                            }}
+                          >
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={swissAccent} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
               </Flex>
 
               <Box
                 flex="1"
                 overflowY="auto"
-                bg="bg.surface"
+                bg={swissSurface}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                shadow="xs"
+                borderColor={swissBorder}
+                rounded="sm"
               >
                 {loadingList ? (
                   <TableSkeleton rows={4} cols={2} />
@@ -744,81 +783,80 @@ export function TipoExameFormModal({
                     icon="material-symbols:radiology-outline"
                   />
                 ) : tiposExameFiltrados.length === 0 ? (
-                  <Flex p={8} textAlign="center" fontSize="xs" color="fg.muted" h="full" align="center" justify="center">
+                  <Flex
+                    p={8}
+                    textAlign="center"
+                    fontSize="11px"
+                    fontFamily="mono"
+                    textTransform="uppercase"
+                    letterSpacing="0.1em"
+                    color={swissFgMuted}
+                    h="full"
+                    align="center"
+                    justify="center"
+                  >
                     Nenhum resultado encontrado para os filtros atuais.
                   </Flex>
                 ) : (
-                  <Stack gap={0} divideY="1px" divideColor="border.subtle">
+                  <Stack gap={0} divideY="1px" divideColor={swissBorder}>
                     {tiposExameFiltrados.map((tipo) => (
                       <Flex
                         key={tipo.id}
                         w="full"
                         px={4}
-                        py={3.5}
+                        py={3}
                         textAlign="left"
                         justify="space-between"
                         align="center"
                         gap={3}
                         bg={
                           tipoEditando?.id === tipo.id
-                            ? { base: 'rgba(239, 246, 255, 0.6)', _dark: 'rgba(30, 58, 138, 0.2)' }
+                            ? { base: 'brand.50', _dark: 'brand.900/30' }
                             : 'transparent'
                         }
                         opacity={!tipo.ativo ? 0.6 : 1}
-                        _hover={{ bg: { base: 'rgba(239, 246, 255, 0.4)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
-                        transition="background 0.15s"
+                        _hover={{ bg: swissSubtle }}
+                        transition="background 0.15s ease"
                       >
-                        <HStack gap={3} minW={0} flex="1">
-                          <Flex
-                            w={8}
-                            h={8}
-                            rounded="lg"
-                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="material-symbols:radiology-outline" width={16} height={16} />
-                          </Flex>
-                          <Box minW={0} flex="1">
-                            <HStack gap={2}>
-                              <Text fontWeight="semibold" fontSize="sm" color="fg.primary" truncate>
-                                {tipo.nome}
-                              </Text>
-                              {!tipo.ativo && (
-                                <Badge
-                                  fontSize="10px"
-                                  bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }}
-                                  color={{ base: 'red.600', _dark: 'red.400' }}
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                                  px={1.5}
-                                  py={0.5}
-                                  rounded="full"
-                                  fontWeight="semibold"
-                                  flexShrink={0}
-                                  textTransform="none"
-                                >
-                                  Inativo
-                                </Badge>
-                              )}
-                            </HStack>
-                            {tipo.descricao && (
-                              <Text fontSize="xs" color="fg.muted" mt={0.5} lineClamp={1}>
-                                {tipo.descricao}
-                              </Text>
+                        <Box minW={0} flex="1">
+                          <HStack gap={2}>
+                            <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
+                              {tipo.nome}
+                            </Text>
+                            {!tipo.ativo && (
+                              <Badge
+                                fontSize="9px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                letterSpacing="0.06em"
+                                textTransform="uppercase"
+                                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.15)' }}
+                                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                flexShrink={0}
+                              >
+                                Inativo
+                              </Badge>
                             )}
-                          </Box>
-                        </HStack>
+                          </HStack>
+                          {tipo.descricao && (
+                            <Text fontSize="xs" color={swissFgMuted} mt={0.5} lineClamp={1}>
+                              {tipo.descricao}
+                            </Text>
+                          )}
+                        </Box>
 
                         <HStack
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
+                          gap={0.5}
+                          bg={swissSubtle}
+                          p={0.5}
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                           flexShrink={0}
                         >
                           <IconButton
@@ -826,13 +864,16 @@ export function TipoExameFormModal({
                             aria-label="Gerenciar Exames"
                             title="Gerenciar Exames"
                             size="xs"
+                            h="28px"
+                            w="28px"
                             variant="ghost"
-                            rounded="lg"
-                            color="fg.muted"
-                            _hover={{ color: { base: 'brand.600', _dark: 'brand.400' }, bg: 'bg.surface' }}
+                            rounded="sm"
+                            color={swissFgMuted}
+                            cursor="pointer"
+                            _hover={{ color: swissAccent, bg: swissSurface }}
                             onClick={() => setTipoParaExames(tipo)}
                           >
-                            <Icon icon="lucide:list" width={16} height={16} />
+                            <Icon icon="lucide:list" width={14} height={14} />
                           </IconButton>
                           <Can permission="tipo_exame:atualizar">
                             <IconButton
@@ -840,31 +881,37 @@ export function TipoExameFormModal({
                               aria-label="Editar"
                               title="Editar"
                               size="xs"
+                              h="28px"
+                              w="28px"
                               variant="ghost"
-                              rounded="lg"
-                              color="fg.muted"
-                              _hover={{ color: { base: 'brand.600', _dark: 'brand.400' }, bg: 'bg.surface' }}
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
+                              _hover={{ color: swissAccent, bg: swissSurface }}
                               onClick={() => handleEditarClick(tipo)}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={14} height={14} />
                             </IconButton>
                             <IconButton
                               type="button"
                               aria-label={tipo.ativo ? 'Desativar' : 'Ativar'}
                               title={tipo.ativo ? 'Desativar' : 'Ativar'}
                               size="xs"
+                              h="28px"
+                              w="28px"
                               variant="ghost"
-                              rounded="lg"
-                              color="fg.muted"
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
                                 color: tipo.ativo
                                   ? { base: 'amber.600', _dark: 'amber.400' }
                                   : { base: 'emerald.600', _dark: 'emerald.400' },
-                                bg: 'bg.surface',
+                                bg: swissSurface,
                               }}
                               onClick={() => setTipoParaAlternarStatus(tipo)}
                             >
-                              <Icon icon={tipo.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'} width={16} height={16} />
+                              <Icon icon={tipo.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'} width={14} height={14} />
                             </IconButton>
                           </Can>
                           <Can permission="tipo_exame:excluir">
@@ -873,13 +920,16 @@ export function TipoExameFormModal({
                               aria-label="Excluir"
                               title="Excluir"
                               size="xs"
+                              h="28px"
+                              w="28px"
                               variant="ghost"
-                              rounded="lg"
-                              color="fg.muted"
-                              _hover={{ color: { base: 'red.600', _dark: 'red.400' }, bg: 'bg.surface' }}
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
+                              _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: swissSurface }}
                               onClick={() => setTipoParaExcluir(tipo)}
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={14} height={14} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -903,54 +953,62 @@ export function TipoExameFormModal({
           )}
         </Flex>
 
-        {/* Footer para simpleMode */}
+        {/* Rodapé Editorial para simpleMode */}
         {simpleMode && (
           <Flex
             px={6}
-            py={4}
-            bg="bg.subtle"
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            justify="flex-end"
+            borderColor={swissBorder}
+            justify="space-between"
             align="center"
-            gap={2.5}
+            gap={3}
+            flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              px={4}
-              py={2}
-              h="auto"
-              fontSize="sm"
-              fontWeight="medium"
-              color="fg.secondary"
-              rounded="xl"
-              _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="tipo-exame-form"
-              disabled={loadingForm || !nome.trim()}
-              px={5}
-              py={2.5}
-              h="auto"
-              bg="brand.600"
-              color="white"
-              rounded="xl"
-              fontWeight="semibold"
-              fontSize="sm"
-              shadow="md"
-              _hover={{ bg: 'brand.700' }}
-              _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
-            >
-              <HStack gap={2}>
-                {loadingForm ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-                <Text>{tipoEditando ? 'Salvar Alterações' : 'Cadastrar Tipo'}</Text>
-              </HStack>
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={loadingForm}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="tipo-exame-form"
+                disabled={loadingForm || !nome.trim()}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
+              >
+                {loadingForm ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+                {tipoEditando ? 'Salvar alterações' : 'Cadastrar tipo'}
+              </Button>
+            </HStack>
           </Flex>
         )}
       </Flex>

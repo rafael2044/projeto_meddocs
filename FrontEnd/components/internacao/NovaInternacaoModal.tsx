@@ -272,10 +272,10 @@ export function NovaInternacaoModal({
   const localCompleto = Boolean(enfermariaId) && Boolean(leitoId);
   const desabilitado = salvando || !pacienteSelecionado || !enfermariaId || !leitoId;
 
-  const abas: { id: AbaInternacao; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
-    { id: 'paciente', numero: '1', titulo: 'Paciente', completo: pacienteCompleto },
-    { id: 'local', numero: '2', titulo: 'Setor & Leito', completo: localCompleto },
-    { id: 'admissao', numero: '3', titulo: 'Admissão', completo: false, opcional: true },
+  const abas: { id: AbaInternacao; codigo: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
+    { id: 'paciente', codigo: '01', titulo: 'PACIENTE', completo: pacienteCompleto },
+    { id: 'local', codigo: '02', titulo: 'SETOR E LEITO', completo: localCompleto },
+    { id: 'admissao', codigo: '03', titulo: 'ADMISSÃO', completo: false, opcional: true },
   ];
 
   const avancarAba = () => {
@@ -290,24 +290,39 @@ export function NovaInternacaoModal({
     else if (abaAtiva === 'local') setAbaAtiva('paciente');
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const inputStyles = {
-    h: '42px',
+    h: '38px',
     w: 'full',
-    pl: 10,
-    pr: 3.5,
+    pl: 9,
+    pr: 3,
     fontSize: 'sm',
-    rounded: 'xl',
+    rounded: 'sm',
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.subtle',
-    color: 'fg.primary',
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
   } as const;
 
   const labelStyles = {
     display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'fg.secondary',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: swissFgMuted,
     mb: 1.5,
   } as const;
 
@@ -319,163 +334,169 @@ export function NovaInternacaoModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       {step === 'FORM' && (
         <Flex
-          bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          bg={swissSurface}
+          borderWidth="1px"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="2xl"
           direction="column"
           overflow="hidden"
           maxH="90vh"
-          borderWidth="1px"
-          borderColor="border.subtle"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* CABEÇALHO MINIMALISTA */}
+          {/* CABEÇALHO EDITORIAL */}
           <Flex
             px={6}
-            pt={5}
-            pb={4}
+            py={4.5}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
             justify="space-between"
             align="flex-start"
+            gap={4}
             flexShrink={0}
           >
-            <HStack gap={3} align="center">
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                borderWidth="1px"
-                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
-              >
-                <Icon icon="lucide:bed-double" width={20} height={20} />
-              </Flex>
-              <Box>
-                <HStack gap={2} align="center" flexWrap="wrap">
-                  <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                    Registrar Internação
-                  </Heading>
-                  {solicitacaoAih && (
-                    <Badge
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      variant="subtle"
-                      colorPalette="brand"
-                      textTransform="none"
-                    >
-                      Via AIH
-                    </Badge>
-                  )}
-                </HStack>
-                <Text fontSize="xs" color="fg.muted">
-                  Preencha as etapas abaixo para admitir o paciente em leito
+            <Box>
+              <HStack gap={2} mb={1} flexWrap="wrap">
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={swissAccent}
+                >
+                  ADMISSÃO HOSPITALAR • MEDDOCS
                 </Text>
-              </Box>
-            </HStack>
+                {solicitacaoAih && (
+                  <Badge
+                    rounded="sm"
+                    px={2}
+                    py={0.5}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    variant="subtle"
+                    colorPalette="brand"
+                    textTransform="uppercase"
+                  >
+                    VIA AIH
+                  </Badge>
+                )}
+              </HStack>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Registrar Internação
+              </Heading>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Preencha as etapas abaixo para admitir o paciente em leito
+              </Text>
+            </Box>
 
             <IconButton
               type="button"
               onClick={onClose}
               aria-label="Fechar modal"
               variant="ghost"
-              size="sm"
-              color="fg.muted"
-              rounded="xl"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
               cursor="pointer"
-              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+              _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
-          {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-          <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-            <SimpleGrid columns={3} gap={2}>
-              {abas.map((aba) => {
-                const ativa = abaAtiva === aba.id;
-                return (
-                  <chakra.button
-                    key={aba.id}
-                    type="button"
-                    onClick={() => {
-                      setErro('');
-                      setAbaAtiva(aba.id);
-                    }}
-                    display="flex"
-                    alignItems="center"
-                    gap={2}
-                    px={3}
-                    py={2.5}
-                    rounded="xl"
-                    borderWidth="1px"
-                    borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                    bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                    cursor="pointer"
-                    transition="all 0.15s ease"
-                    _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
-                  >
-                    <Flex
-                      w={5}
-                      h={5}
-                      rounded="full"
-                      align="center"
-                      justify="center"
-                      fontSize="2xs"
-                      fontWeight="bold"
-                      flexShrink={0}
-                      bg={aba.completo ? 'emerald.500' : ativa ? 'brand.600' : 'bg.muted'}
-                      color={aba.completo || ativa ? 'white' : 'fg.muted'}
-                    >
-                      {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
-                    </Flex>
-                    <Box textAlign="left" minW={0}>
-                      <Text
-                        fontSize="xs"
-                        fontWeight={ativa ? 'semibold' : 'medium'}
-                        color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                        truncate
-                      >
-                        {aba.titulo}
-                      </Text>
+          {/* ABAS EDITORIAIS */}
+          <HStack
+            gap={5}
+            px={6}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            flexShrink={0}
+            overflowX="auto"
+          >
+            {abas.map((aba) => {
+              const ativa = abaAtiva === aba.id;
+              return (
+                <chakra.button
+                  key={aba.id}
+                  type="button"
+                  onClick={() => {
+                    setErro('');
+                    setAbaAtiva(aba.id);
+                  }}
+                  display="inline-flex"
+                  alignItems="center"
+                  gap={1.5}
+                  py={2.5}
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  color={ativa ? swissAccent : swissFgMuted}
+                  borderBottomWidth="2px"
+                  borderColor={ativa ? swissAccent : 'transparent'}
+                  mb="-1px"
+                  bg="transparent"
+                  cursor="pointer"
+                  whiteSpace="nowrap"
+                  transition="color 0.15s ease"
+                  _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
+                >
+                  <span>{`${aba.codigo} / ${aba.titulo}`}</span>
+                  {aba.completo && (
+                    <Box as="span" color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
+                      <Icon icon="lucide:check" width={12} height={12} />
                     </Box>
-                  </chakra.button>
-                );
-              })}
-            </SimpleGrid>
-          </Box>
+                  )}
+                </chakra.button>
+              );
+            })}
+          </HStack>
 
           {/* CORPO DO MODAL */}
-          <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
+          <Box p={6} overflowY="auto" flex={1} className="custom-scrollbar">
             <Stack gap={4}>
               {erro && (
                 <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                   color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="medium"
                   gap={2.5}
                 >
                   <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text as="span">{erro}</Text>
+                  <Text as="span" fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
@@ -484,10 +505,10 @@ export function NovaInternacaoModal({
                 <Box display={abaAtiva === 'paciente' ? 'block' : 'none'}>
                   <Stack gap={4}>
                     <Box>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                         Identificação do Paciente
                       </Text>
-                      <Text fontSize="xs" color="fg.muted">
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         Busque e selecione o paciente a ser internado
                       </Text>
                     </Box>
@@ -509,7 +530,16 @@ export function NovaInternacaoModal({
                             >
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                                <Select.Trigger
+                                  h="38px"
+                                  px={3}
+                                  rounded="sm"
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  bg={swissSurface}
+                                  fontSize="sm"
+                                  cursor="pointer"
+                                >
                                   <Select.ValueText placeholder="Tipo..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -518,11 +548,31 @@ export function NovaInternacaoModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} className="custom-scrollbar">
+                                  <Select.Content
+                                    bg={swissSurface}
+                                    borderWidth="1px"
+                                    borderColor={swissBorder}
+                                    rounded="md"
+                                    shadow="lg"
+                                    p={1}
+                                    className="custom-scrollbar"
+                                  >
                                     {tipoBuscaCollection.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item
+                                        key={item.value}
+                                        item={item}
+                                        rounded="sm"
+                                        px={2.5}
+                                        py={2}
+                                        fontSize="sm"
+                                        cursor="pointer"
+                                        _highlighted={{
+                                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                          color: { base: 'brand.700', _dark: 'brand.200' },
+                                        }}
+                                      >
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -533,8 +583,17 @@ export function NovaInternacaoModal({
 
                           <Flex flex={1} gap={2}>
                             <Box position="relative" flex={1}>
-                              <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                                <Icon icon="lucide:search" width={15} height={15} />
+                              <Box
+                                position="absolute"
+                                left={3}
+                                top="50%"
+                                transform="translateY(-50%)"
+                                pointerEvents="none"
+                                color={swissFgMuted}
+                                zIndex={1}
+                                display="inline-flex"
+                              >
+                                <Icon icon="lucide:search" width={14} height={14} />
                               </Box>
                               <Input
                                 type="text"
@@ -544,6 +603,8 @@ export function NovaInternacaoModal({
                                 placeholder={`Buscar por ${tipoBusca === 'data_nascimento' ? 'DD/MM/YYYY' : tipoBusca.toUpperCase()}...`}
                                 disabled={buscandoPaciente}
                                 autoFocus
+                                fontFamily={tipoBusca !== 'nome' ? 'mono' : undefined}
+                                fontVariantNumeric={tipoBusca !== 'nome' ? 'tabular-nums' : undefined}
                                 {...inputStyles}
                               />
                             </Box>
@@ -551,27 +612,52 @@ export function NovaInternacaoModal({
                               type="button"
                               onClick={buscarPaciente}
                               disabled={buscandoPaciente || !termoBusca}
-                              h="42px"
+                              h="38px"
                               px={4}
-                              rounded="xl"
+                              rounded="sm"
                               fontSize="xs"
-                              fontWeight="semibold"
-                              variant="subtle"
-                              colorPalette="brand"
+                              fontWeight="600"
+                              bg={swissInk}
+                              color="white"
                               cursor="pointer"
                               flexShrink={0}
+                              gap={1.5}
+                              _hover={{ bg: swissInkHover }}
                             >
-                              {buscandoPaciente ? <Spinner size="xs" /> : <Icon icon="lucide:search" width={15} height={15} />}
+                              {buscandoPaciente ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:search" width={14} height={14} />}
                               Buscar
                             </Button>
                           </Flex>
                         </Flex>
 
                         {resultadosBusca.length > 0 && (
-                          <Box borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden" bg="bg.surface" maxH="220px" overflowY="auto" className="custom-scrollbar">
-                            <Flex px={3.5} py={2} bg="bg.subtle" fontSize="11px" fontWeight="semibold" color="fg.muted" borderBottomWidth="1px" borderColor="border.subtle" align="center" gap={2}>
-                              <Icon icon="lucide:list" width={13} height={13} />
-                              Selecione o paciente ({resultadosBusca.length} encontrados):
+                          <Box
+                            borderWidth="1px"
+                            borderColor={swissBorder}
+                            rounded="sm"
+                            overflow="hidden"
+                            bg={swissSurface}
+                            maxH="220px"
+                            overflowY="auto"
+                            className="custom-scrollbar"
+                          >
+                            <Flex
+                              px={3.5}
+                              py={2}
+                              bg={swissSubtle}
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
+                              borderBottomWidth="1px"
+                              borderColor={swissBorder}
+                              align="center"
+                              gap={2}
+                            >
+                              <Icon icon="lucide:list" width={12} height={12} />
+                              Selecione o paciente ({resultadosBusca.length} encontrados)
                             </Flex>
                             {resultadosBusca.map((p: any, idx: number) => (
                               <chakra.button
@@ -582,29 +668,35 @@ export function NovaInternacaoModal({
                                   setResultadosBusca([]);
                                 }}
                                 w="full"
-                                px={4}
-                                py={3}
+                                px={3.5}
+                                py={2.5}
                                 textAlign="left"
                                 bg="transparent"
-                                _hover={{ bg: { base: 'brand.50', _dark: 'brand.950/40' } }}
+                                _hover={{ bg: swissSubtle }}
                                 borderBottomWidth={idx === resultadosBusca.length - 1 ? '0px' : '1px'}
-                                borderColor="border.subtle"
+                                borderColor={swissBorder}
                                 display="flex"
                                 justifyContent="space-between"
                                 alignItems="center"
                                 cursor="pointer"
                               >
                                 <Box>
-                                  <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                                  <Text fontWeight="600" fontSize="sm" color={swissFgPrimary}>
                                     {p.nome}
                                   </Text>
-                                  <Text fontSize="xs" color="fg.muted" mt={0.5} fontFamily="mono">
-                                    CPF: {p.cpf ? maskCPF(p.cpf) : 'N/A'} • Nasc:{' '}
+                                  <Text
+                                    fontSize="11px"
+                                    color={swissFgMuted}
+                                    mt={0.5}
+                                    fontFamily="mono"
+                                    fontVariantNumeric="tabular-nums"
+                                  >
+                                    CPF: {p.cpf ? maskCPF(p.cpf) : 'N/A'} • NASC:{' '}
                                     {p.data_nascimento ? new Date(p.data_nascimento).toLocaleDateString('pt-BR') : 'N/A'}
                                   </Text>
                                 </Box>
-                                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
-                                  <Icon icon="lucide:user-check" width={16} height={16} />
+                                <Box color={swissAccent} display="inline-flex">
+                                  <Icon icon="lucide:user-check" width={15} height={15} />
                                 </Box>
                               </chakra.button>
                             ))}
@@ -615,55 +707,51 @@ export function NovaInternacaoModal({
                       <Flex
                         align="center"
                         justify="space-between"
-                        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+                        gap={3}
+                        px={3.5}
+                        py={3}
+                        bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                         borderWidth="1px"
-                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                        p={4}
-                        rounded="2xl"
+                        borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                        rounded="sm"
                       >
-                        <HStack gap={3.5}>
-                          <Flex
-                            w={10}
-                            h={10}
-                            bg="brand.600"
-                            rounded="xl"
-                            align="center"
-                            justify="center"
-                            color="white"
-                            fontWeight="bold"
-                            fontSize="sm"
-                            flexShrink={0}
+                        <Box minW={0}>
+                          <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
+                            {pacienteSelecionado.nome}
+                          </Text>
+                          <Text
+                            fontSize="11px"
+                            color={swissFgMuted}
+                            mt={0.5}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                           >
-                            {pacienteSelecionado.nome.charAt(0)}
-                          </Flex>
-                          <Box>
-                            <Text fontWeight="bold" fontSize="sm" color="fg.primary" lineHeight="tight">
-                              {pacienteSelecionado.nome}
-                            </Text>
-                            <Text fontSize="xs" color="fg.muted" mt={0.5} fontFamily="mono">
-                              CPF: {maskCPF(pacienteSelecionado.cpf || '')}
-                            </Text>
-                          </Box>
-                        </HStack>
+                            CPF: {maskCPF(pacienteSelecionado.cpf || '')}
+                          </Text>
+                        </Box>
 
                         {!pacienteIdPrevio && (
                           <Button
                             type="button"
-                            variant="ghost"
+                            variant="outline"
                             size="xs"
-                            rounded="xl"
+                            h="28px"
                             px={3}
-                            fontWeight="semibold"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            rounded="sm"
+                            bg={swissSurface}
+                            borderColor={swissBorder}
+                            color={swissFgPrimary}
+                            fontWeight="600"
                             cursor="pointer"
-                            _hover={{ bg: { base: 'brand.100', _dark: 'brand.900' } }}
+                            _hover={{ borderColor: swissBorderStrong }}
                             onClick={() => {
                               setPacienteSelecionado(null);
                               setTermoBusca('');
                               setResultadosBusca([]);
                             }}
                           >
-                            <Icon icon="lucide:repeat" width={14} height={14} />
                             Trocar
                           </Button>
                         )}
@@ -676,10 +764,10 @@ export function NovaInternacaoModal({
                 <Box display={abaAtiva === 'local' ? 'block' : 'none'}>
                   <Stack gap={4}>
                     <Box>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                         Local da Internação
                       </Text>
-                      <Text fontSize="xs" color="fg.muted">
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         Selecione a enfermaria/setor e o leito disponível para alocação
                       </Text>
                     </Box>
@@ -687,7 +775,7 @@ export function NovaInternacaoModal({
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                       <Box>
                         <chakra.label htmlFor="int-enfermaria" {...labelStyles}>
-                          Enfermaria / Setor <Text as="span" color="rose.500">*</Text>
+                          Enfermaria / Setor <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={enfermariasCollection}
@@ -700,7 +788,17 @@ export function NovaInternacaoModal({
                         >
                           <Select.HiddenSelect id="int-enfermaria" />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                            <Select.Trigger
+                              aria-required="true"
+                              h="38px"
+                              px={3}
+                              rounded="sm"
+                              borderWidth="1px"
+                              borderColor={swissBorder}
+                              bg={swissSurface}
+                              fontSize="sm"
+                              cursor="pointer"
+                            >
                               <Select.ValueText placeholder="Selecione o setor..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -709,11 +807,33 @@ export function NovaInternacaoModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content
+                                bg={swissSurface}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                rounded="md"
+                                shadow="lg"
+                                p={1}
+                                maxH="260px"
+                                overflowY="auto"
+                                className="custom-scrollbar"
+                              >
                                 {enfermariasCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item
+                                    key={item.value}
+                                    item={item}
+                                    rounded="sm"
+                                    px={2.5}
+                                    py={2}
+                                    fontSize="sm"
+                                    cursor="pointer"
+                                    _highlighted={{
+                                      bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                      color: { base: 'brand.700', _dark: 'brand.200' },
+                                    }}
+                                  >
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -724,7 +844,7 @@ export function NovaInternacaoModal({
 
                       <Box>
                         <chakra.label htmlFor="int-leito" {...labelStyles}>
-                          Leito (Livres) <Text as="span" color="rose.500">*</Text>
+                          Leito (Livres) <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={leitosCollection}
@@ -735,7 +855,17 @@ export function NovaInternacaoModal({
                         >
                           <Select.HiddenSelect id="int-leito" />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                            <Select.Trigger
+                              aria-required="true"
+                              h="38px"
+                              px={3}
+                              rounded="sm"
+                              borderWidth="1px"
+                              borderColor={swissBorder}
+                              bg={!enfermariaId || leitos.length === 0 ? swissSubtle : swissSurface}
+                              fontSize="sm"
+                              cursor="pointer"
+                            >
                               <Select.ValueText
                                 placeholder={
                                   !enfermariaId
@@ -753,11 +883,33 @@ export function NovaInternacaoModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content
+                                bg={swissSurface}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                rounded="md"
+                                shadow="lg"
+                                p={1}
+                                maxH="260px"
+                                overflowY="auto"
+                                className="custom-scrollbar"
+                              >
                                 {leitosCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item
+                                    key={item.value}
+                                    item={item}
+                                    rounded="sm"
+                                    px={2.5}
+                                    py={2}
+                                    fontSize="sm"
+                                    cursor="pointer"
+                                    _highlighted={{
+                                      bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                      color: { base: 'brand.700', _dark: 'brand.200' },
+                                    }}
+                                  >
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -777,13 +929,13 @@ export function NovaInternacaoModal({
             </Stack>
           </Box>
 
-          {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+          {/* RODAPÉ EDITORIAL */}
           <Flex
             px={6}
-            py={4}
-            bg="bg.subtle"
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
+            borderColor={swissBorder}
             align="center"
             justify="space-between"
             gap={3}
@@ -794,16 +946,17 @@ export function NovaInternacaoModal({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  h="38px"
-                  px={3.5}
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  color="fg.secondary"
+                  h="36px"
+                  px={4}
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgSecondary}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
+                  gap={1.5}
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                   onClick={voltarAba}
                 >
                   <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -812,16 +965,18 @@ export function NovaInternacaoModal({
               ) : (
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  h="38px"
-                  px={3.5}
-                  rounded="xl"
-                  color="fg.muted"
+                  variant="outline"
+                  h="36px"
+                  px={4}
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgSecondary}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
                   disabled={salvando}
+                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                   onClick={onClose}
                 >
                   Cancelar
@@ -833,15 +988,18 @@ export function NovaInternacaoModal({
               {abaAtiva !== 'admissao' && (
                 <Button
                   type="button"
-                  variant="subtle"
-                  colorPalette="brand"
-                  size="sm"
-                  h="38px"
+                  variant="outline"
+                  h="36px"
                   px={4}
-                  rounded="xl"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissAccent}
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
+                  gap={1.5}
+                  _hover={{ borderColor: swissBorderStrong, bg: swissSurface }}
                   onClick={avancarAba}
                 >
                   Próximo
@@ -853,23 +1011,22 @@ export function NovaInternacaoModal({
                 type="submit"
                 form="internacao-form"
                 disabled={desabilitado}
-                size="sm"
-                h="38px"
+                h="36px"
                 px={5}
-                rounded="xl"
-                colorPalette="brand"
-                bg="brand.600"
+                rounded="sm"
+                bg={swissInk}
                 color="white"
-                fontWeight="semibold"
+                fontWeight="600"
+                letterSpacing="0.02em"
                 fontSize="xs"
-                shadow="xs"
+                gap={1.5}
                 cursor="pointer"
-                _hover={{ bg: 'brand.700' }}
+                _hover={{ bg: swissInkHover }}
               >
                 {salvando ? (
                   <Spinner size="xs" color="white" />
                 ) : (
-                  <Icon icon="lucide:check" width={15} height={15} />
+                  <Icon icon="lucide:check" width={14} height={14} />
                 )}
                 Registrar Internação
               </Button>

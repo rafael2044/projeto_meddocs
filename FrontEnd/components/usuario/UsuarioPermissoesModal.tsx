@@ -157,6 +157,17 @@ export function UsuarioPermissoesModal({
   const todasExpandidas =
     entidadesOrdenadas.length > 0 && entidadesOrdenadas.every((e) => openFolders[e]);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -164,92 +175,179 @@ export function UsuarioPermissoesModal({
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
         maxW="4xl"
         maxH="90vh"
         direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} minW={0}>
-            <Flex
-              w={9}
-              h={9}
-              rounded="lg"
-              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:shield-plus" width={18} height={18} />
-            </Flex>
-            <Box minW={0}>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" truncate>
-                Permissões de Exceção
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" truncate>
-                {usuario.nome} • Cargo: {usuario.role?.nome || 'Base'}
-              </Text>
-            </Box>
-          </HStack>
-          <IconButton type="button" onClick={onClose} aria-label="Fechar" variant="ghost" size="sm" color="fg.muted">
-            <Icon icon="lucide:x" width={18} height={18} />
+              CONTROLE GRANULAR • ALLOW / DENY
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              truncate
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Permissões de Exceção
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5} truncate>
+              {usuario.nome} • Cargo: {usuario.role?.nome || 'Base'}
+            </Text>
+          </Box>
+          <IconButton
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Corpo */}
+        {/* Corpo rolável */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={4}>
-            <SimpleGrid columns={{ base: 2, sm: 4 }} gap={3}>
-              <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+            {/* Faixa de KPIs contínua 1px */}
+            <SimpleGrid
+              columns={{ base: 2, sm: 4 }}
+              gap="1px"
+              bg={swissBorder}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              rounded="sm"
+              overflow="hidden"
+            >
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Herdadas do cargo
                 </Text>
-                <Text fontSize="lg" fontWeight="bold" color="emerald.600" fontVariantNumeric="tabular-nums">
+                <Text
+                  fontSize="xl"
+                  fontWeight="700"
+                  color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                  fontVariantNumeric="tabular-nums"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
                   {permissoesRoleIds.length}
                 </Text>
               </Box>
-              <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Concessões diretas
                 </Text>
-                <Text fontSize="lg" fontWeight="bold" color={{ base: 'brand.600', _dark: 'brand.400' }} fontVariantNumeric="tabular-nums">
+                <Text
+                  fontSize="xl"
+                  fontWeight="700"
+                  color={swissAccent}
+                  fontVariantNumeric="tabular-nums"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
                   {permissoesDiretasIds.length}
                 </Text>
               </Box>
-              <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Revogadas (DENY)
                 </Text>
-                <Text fontSize="lg" fontWeight="bold" color={{ base: 'rose.600', _dark: 'rose.400' }} fontVariantNumeric="tabular-nums">
+                <Text
+                  fontSize="xl"
+                  fontWeight="700"
+                  color={{ base: 'rose.600', _dark: 'rose.400' }}
+                  fontVariantNumeric="tabular-nums"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
                   {permissoesNegadasIds.length}
                 </Text>
               </Box>
-              <Box p={3} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Total efetivo
                 </Text>
-                <Text fontSize="lg" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
+                <Text
+                  fontSize="xl"
+                  fontWeight="700"
+                  color={swissFgPrimary}
+                  fontVariantNumeric="tabular-nums"
+                  mt={0.5}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                >
                   {totalEfetivas}
                 </Text>
               </Box>
@@ -257,8 +355,8 @@ export function UsuarioPermissoesModal({
 
             {isLoading ? (
               <Flex direction="column" align="center" justify="center" py={12} gap={2}>
-                <Spinner size="md" color="brand.600" />
-                <Text fontSize="xs" color="fg.muted">
+                <Spinner size="md" color={swissAccent} />
+                <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
                   Carregando permissões...
                 </Text>
               </Flex>
@@ -266,7 +364,15 @@ export function UsuarioPermissoesModal({
               <Stack gap={3}>
                 <Flex direction={{ base: 'column', sm: 'row' }} gap={2} align={{ sm: 'center' }} justify="space-between">
                   <Box position="relative" flex={1}>
-                    <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" display="inline-flex">
+                    <Box
+                      position="absolute"
+                      left={3}
+                      top="50%"
+                      transform="translateY(-50%)"
+                      color={swissFgMuted}
+                      pointerEvents="none"
+                      display="inline-flex"
+                    >
                       <Icon icon="lucide:search" width={14} height={14} />
                     </Box>
                     <Input
@@ -276,20 +382,32 @@ export function UsuarioPermissoesModal({
                       placeholder="Buscar módulo ou permissão..."
                       h="36px"
                       pl={8}
-                      rounded="lg"
-                      bg="bg.subtle"
-                      borderColor="border.input"
+                      rounded="sm"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      color={swissFgPrimary}
                       fontSize="xs"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <HStack gap={2} flexWrap="wrap">
-                    <HStack p={1} rounded="lg" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" gap={0.5}>
+                    <HStack
+                      p={0.5}
+                      rounded="sm"
+                      bg={swissSubtle}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      gap={0.5}
+                    >
                       {(
                         [
                           { id: 'TODAS', label: 'Todas' },
                           { id: 'DIRETAS', label: `Diretas (${permissoesDiretasIds.length})` },
-                          { id: 'HERDADAS', label: `Herdadas (${permissoesRoleIds.length - permissoesNegadasIds.filter((id) => permissoesRoleIds.includes(id)).length})` },
+                          {
+                            id: 'HERDADAS',
+                            label: `Herdadas (${permissoesRoleIds.length - permissoesNegadasIds.filter((id) => permissoesRoleIds.includes(id)).length})`,
+                          },
                           { id: 'REVOGADAS', label: `Revogadas (${permissoesNegadasIds.length})` },
                         ] as const
                       ).map((opt) => (
@@ -299,12 +417,17 @@ export function UsuarioPermissoesModal({
                           onClick={() => setFiltroOrigem(opt.id)}
                           px={2.5}
                           py={1}
-                          rounded="md"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          bg={filtroOrigem === opt.id ? 'bg.surface' : 'transparent'}
-                          color={filtroOrigem === opt.id ? 'fg.primary' : 'fg.muted'}
+                          rounded="xs"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.06em"
+                          textTransform="uppercase"
+                          bg={filtroOrigem === opt.id ? swissInk : 'transparent'}
+                          color={filtroOrigem === opt.id ? 'white' : swissFgMuted}
                           cursor="pointer"
+                          transition="all 0.15s ease"
+                          _hover={filtroOrigem === opt.id ? undefined : { color: swissFgPrimary }}
                         >
                           {opt.label}
                         </chakra.button>
@@ -312,7 +435,23 @@ export function UsuarioPermissoesModal({
                     </HStack>
 
                     {entidadesOrdenadas.length > 0 && (
-                      <Button type="button" variant="outline" size="xs" h="34px" onClick={expandirTodas} borderColor="border.input">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        h="34px"
+                        px={3}
+                        rounded="sm"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                        onClick={expandirTodas}
+                      >
                         {todasExpandidas ? 'Recolher' : 'Expandir'}
                       </Button>
                     )}
@@ -320,8 +459,15 @@ export function UsuarioPermissoesModal({
                 </Flex>
 
                 {entidadesOrdenadas.length === 0 ? (
-                  <Box py={10} textAlign="center" bg="bg.subtle" rounded="xl">
-                    <Text fontSize="xs" color="fg.muted">
+                  <Box
+                    py={10}
+                    textAlign="center"
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                  >
+                    <Text fontSize="xs" color={swissFgMuted}>
                       Nenhuma permissão encontrada.
                     </Text>
                   </Box>
@@ -337,7 +483,13 @@ export function UsuarioPermissoesModal({
                       ).length;
 
                       return (
-                        <Box key={entidade} borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden">
+                        <Box
+                          key={entidade}
+                          borderWidth="1px"
+                          borderColor={swissBorder}
+                          rounded="sm"
+                          overflow="hidden"
+                        >
                           <Button
                             type="button"
                             variant="ghost"
@@ -348,25 +500,53 @@ export function UsuarioPermissoesModal({
                             h="auto"
                             rounded="none"
                             justifyContent="space-between"
-                            bg={isExpanded ? 'bg.subtle' : 'bg.surface'}
-                            _hover={{ bg: 'bg.subtle' }}
+                            bg={isExpanded ? swissSubtle : swissSurface}
+                            _hover={{ bg: swissSubtle }}
+                            cursor="pointer"
                           >
-                            <HStack gap={2}>
-                              <Icon icon="lucide:folder-key" width={15} height={15} />
-                              <Text fontSize="xs" fontWeight="semibold" color="fg.primary" textTransform="uppercase">
+                            <HStack gap={2.5}>
+                              <Box color={swissAccent} display="inline-flex">
+                                <Icon icon="lucide:folder-key" width={15} height={15} />
+                              </Box>
+                              <Text
+                                fontSize="11px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                letterSpacing="0.08em"
+                                color={swissFgPrimary}
+                                textTransform="uppercase"
+                              >
                                 {entidade}
                               </Text>
                             </HStack>
                             <HStack gap={2}>
-                              <Badge px={2} py={0.5} rounded="full" fontSize="xs" bg="bg.muted" color="fg.secondary">
+                              <Badge
+                                px={2}
+                                py={0.5}
+                                rounded="sm"
+                                fontSize="11px"
+                                fontWeight="700"
+                                fontVariantNumeric="tabular-nums"
+                                bg={swissSurface}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                color={swissFgSecondary}
+                                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                              >
                                 {ativasNaPasta}/{permissoesDestaEntidade.length}
                               </Badge>
-                              <Icon icon={isExpanded ? 'lucide:chevron-up' : 'lucide:chevron-down'} width={15} height={15} />
+                              <Box color={swissFgMuted} display="inline-flex">
+                                <Icon
+                                  icon={isExpanded ? 'lucide:chevron-up' : 'lucide:chevron-down'}
+                                  width={15}
+                                  height={15}
+                                />
+                              </Box>
                             </HStack>
                           </Button>
 
                           {isExpanded && (
-                            <Box p={3} borderTopWidth="1px" borderColor="border.subtle">
+                            <Box p={3} borderTopWidth="1px" borderColor={swissBorder} bg={swissSurface}>
                               <SimpleGrid columns={{ base: 1, md: 2 }} gap={2}>
                                 {permissoesDestaEntidade.map((perm: any) => {
                                   const isInherited = permissoesRoleIds.includes(perm.id);
@@ -385,7 +565,7 @@ export function UsuarioPermissoesModal({
                                       justifyContent="space-between"
                                       gap={2.5}
                                       p={2.5}
-                                      rounded="lg"
+                                      rounded="sm"
                                       borderWidth="1px"
                                       borderColor={
                                         isDenied
@@ -394,7 +574,7 @@ export function UsuarioPermissoesModal({
                                             ? { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }
                                             : isDirect
                                               ? { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.35)' }
-                                              : 'border.subtle'
+                                              : swissBorder
                                       }
                                       bg={
                                         isDenied
@@ -403,7 +583,7 @@ export function UsuarioPermissoesModal({
                                             ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.1)' }
                                             : isDirect
                                               ? { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.1)' }
-                                              : 'bg.surface'
+                                              : swissSurface
                                       }
                                       cursor="pointer"
                                       title={
@@ -430,37 +610,81 @@ export function UsuarioPermissoesModal({
                                           <HStack gap={1.5} align="center">
                                             <Text
                                               fontSize="xs"
-                                              fontWeight="semibold"
+                                              fontWeight="600"
                                               fontFamily="mono"
-                                              color={isDenied ? 'fg.muted' : 'fg.primary'}
+                                              color={isDenied ? swissFgMuted : swissFgPrimary}
                                               textDecoration={isDenied ? 'line-through' : 'none'}
                                               truncate
                                             >
                                               {nomeExibicao}
                                             </Text>
                                             {perm.ativo === false && (
-                                              <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="rose.100" color="rose.700" flexShrink={0}>
+                                              <Badge
+                                                px={1.5}
+                                                py={0.5}
+                                                rounded="sm"
+                                                fontSize="9px"
+                                                fontFamily="mono"
+                                                fontWeight="700"
+                                                textTransform="uppercase"
+                                                bg={{ base: 'rose.100', _dark: 'rgba(244, 63, 94, 0.2)' }}
+                                                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                                                flexShrink={0}
+                                              >
                                                 Inativa
                                               </Badge>
                                             )}
                                           </HStack>
-                                          <Text fontSize="11px" color="fg.muted" truncate>
+                                          <Text fontSize="11px" color={swissFgMuted} truncate>
                                             {perm.descricao || perm.nome}
                                           </Text>
                                         </Box>
                                       </Flex>
                                       {isDenied && (
-                                        <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="rose.100" color="rose.800" flexShrink={0}>
+                                        <Badge
+                                          px={1.5}
+                                          py={0.5}
+                                          rounded="sm"
+                                          fontSize="9px"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                          textTransform="uppercase"
+                                          bg={{ base: 'rose.100', _dark: 'rgba(244, 63, 94, 0.2)' }}
+                                          color={{ base: 'rose.800', _dark: 'rose.300' }}
+                                          flexShrink={0}
+                                        >
                                           Revogada
                                         </Badge>
                                       )}
                                       {isInherited && !isDenied && (
-                                        <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="emerald.100" color="emerald.800" flexShrink={0}>
+                                        <Badge
+                                          px={1.5}
+                                          py={0.5}
+                                          rounded="sm"
+                                          fontSize="9px"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                          textTransform="uppercase"
+                                          bg={{ base: 'emerald.100', _dark: 'rgba(16, 185, 129, 0.2)' }}
+                                          color={{ base: 'emerald.800', _dark: 'emerald.300' }}
+                                          flexShrink={0}
+                                        >
                                           Herdada
                                         </Badge>
                                       )}
                                       {isDirect && !isInherited && !isDenied && (
-                                        <Badge px={1.5} py={0.5} rounded="md" fontSize="2xs" bg="brand.100" color="brand.800" flexShrink={0}>
+                                        <Badge
+                                          px={1.5}
+                                          py={0.5}
+                                          rounded="sm"
+                                          fontSize="9px"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                          textTransform="uppercase"
+                                          bg={{ base: 'brand.100', _dark: 'rgba(59, 130, 246, 0.2)' }}
+                                          color={{ base: 'brand.800', _dark: 'brand.300' }}
+                                          flexShrink={0}
+                                        >
                                           Direta
                                         </Badge>
                                       )}
@@ -480,38 +704,60 @@ export function UsuarioPermissoesModal({
           </Stack>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
           py={3.5}
-          bg="bg.subtle"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
-          gap={2.5}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSalvar}
-            disabled={isLoading || isSaving}
-            h="38px"
-            px={5}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="lg"
-            fontWeight="semibold"
-            fontSize="xs"
-            gap={1.5}
-          >
-            {isSaving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:save" width={15} height={15} />}
-            {isSaving ? 'Salvando...' : 'Aplicar alterações'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            Clique em herdadas para revogar (DENY)
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={isSaving}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              onClick={handleSalvar}
+              disabled={isLoading || isSaving}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {isSaving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:save" width={14} height={14} />}
+              {isSaving ? 'Salvando...' : 'Aplicar alterações'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -14,6 +14,7 @@ import {
   Stack,
   Text,
   VStack,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -173,6 +174,17 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
 
   if (!isOpen || !tipoExame) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -180,95 +192,115 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
-        maxH="85vh"
+        maxH="88vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="material-symbols:radiology-outline" width={24} height={24} />
-            </Flex>
-            <Box>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Exames do Tipo
-                </Heading>
-                <Badge
-                  display="inline-flex"
-                  alignItems="center"
-                  gap={1.5}
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  textTransform="none"
-                >
-                  <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
-                  {examesAssociados.length} {examesAssociados.length === 1 ? 'exame' : 'exames'}
-                </Badge>
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5} fontWeight="medium">
-                {tipoExame.nome}
+          <Box minW={0}>
+            <HStack gap={2.5} mb={1} flexWrap="wrap">
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+              >
+                VÍNCULO DE EXAMES • MEDDOCS
               </Text>
-            </Box>
-          </HStack>
+              <Badge
+                px={2}
+                py={0.5}
+                rounded="sm"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                fontVariantNumeric="tabular-nums"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                bg={{ base: 'brand.50', _dark: 'brand.900/40' }}
+                color={swissAccent}
+                borderWidth="1px"
+                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              >
+                {examesAssociados.length} {examesAssociados.length === 1 ? 'exame' : 'exames'}
+              </Badge>
+            </HStack>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Exames do Tipo
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5} truncate>
+              {tipoExame.nome}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             title="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Área de Associação e Criação */}
-        <Box px={6} pt={5} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-          <Stack gap={3.5}>
+        <Box px={6} py={4} bg={swissSubtle} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+          <Stack gap={3}>
             <Box>
-              <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Associar Exame Existente
-              </Text>
+              <chakra.label
+                display="block"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color={swissFgMuted}
+                mb={1.5}
+              >
+                Associar exame existente
+              </chakra.label>
               <BuscadorAutocomplete
                 items={examesDisponiveis}
                 placeholder={
@@ -280,11 +312,11 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                 renderItem={(item: Exame) => item.nome}
                 renderOption={(item: Exame) => (
                   <Box>
-                    <Text fontWeight="semibold" fontSize="sm" color="fg.primary">
+                    <Text fontWeight="600" fontSize="sm" color={swissFgPrimary}>
                       {item.nome}
                     </Text>
                     {item.descricao && (
-                      <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         {item.descricao}
                       </Text>
                     )}
@@ -293,88 +325,75 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
               />
             </Box>
 
-            <Box pt={1}>
-              <Button
+            <Box>
+              <chakra.button
                 type="button"
-                variant="plain"
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                bg="transparent"
                 p={0}
-                h="auto"
-                fontSize="xs"
-                fontWeight="semibold"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                _hover={{ color: { base: 'brand.700', _dark: 'brand.300' } }}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                color={swissAccent}
+                cursor="pointer"
+                _hover={{ color: swissInkHover }}
                 onClick={() => setMostrarFormCriar(!mostrarFormCriar)}
               >
-                <HStack gap={1.5}>
-                  <Icon icon={mostrarFormCriar ? 'lucide:chevron-up' : 'lucide:plus-circle'} width={16} height={16} />
-                  <Text>Criar novo exame e associar a este tipo</Text>
-                </HStack>
-              </Button>
+                <Icon icon={mostrarFormCriar ? 'lucide:chevron-up' : 'lucide:plus-circle'} width={14} height={14} />
+                <span>Criar novo exame e associar a este tipo</span>
+              </chakra.button>
 
               {mostrarFormCriar && (
-                <HStack mt={3} gap={2}>
-                  <Box position="relative" flex="1">
-                    <Flex
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:flask-conical" width={16} height={16} />
-                    </Flex>
-                    <Input
-                      type="text"
-                      value={novoExameNome}
-                      onChange={(e) => setNovoExameNome(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleCriarEAssociar();
-                        }
-                      }}
-                      placeholder="Nome do novo exame..."
-                      disabled={isSalvando}
-                      autoFocus
-                      w="full"
-                      pl={10}
-                      pr={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'slate.800' }}
-                      rounded="xl"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _disabled={{ opacity: 0.5 }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                    />
-                  </Box>
+                <HStack mt={2.5} gap={2}>
+                  <Input
+                    type="text"
+                    value={novoExameNome}
+                    onChange={(e) => setNovoExameNome(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleCriarEAssociar();
+                      }
+                    }}
+                    placeholder="Nome do novo exame..."
+                    disabled={isSalvando}
+                    autoFocus
+                    flex={1}
+                    h="36px"
+                    px={3}
+                    fontSize="sm"
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    rounded="sm"
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _disabled={{ opacity: 0.5 }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  />
                   <Button
                     type="button"
                     onClick={handleCriarEAssociar}
                     disabled={isSalvando || novoExameNome.trim().length < 2}
+                    h="36px"
                     px={4}
-                    py={2.5}
-                    h="auto"
-                    bg="brand.600"
-                    _hover={{ bg: 'brand.700' }}
+                    bg={swissInk}
+                    _hover={{ bg: swissInkHover }}
                     _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                     color="white"
-                    rounded="xl"
-                    fontWeight="semibold"
-                    fontSize="sm"
-                    shadow="md"
+                    rounded="sm"
+                    fontWeight="600"
+                    fontSize="xs"
+                    gap={1.5}
+                    cursor="pointer"
                     flexShrink={0}
                   >
-                    <HStack gap={2}>
-                      {isSalvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:plus" width={16} height={16} />}
-                      <Text>Criar</Text>
-                    </HStack>
+                    {isSalvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:plus" width={14} height={14} />}
+                    Criar
                   </Button>
                 </HStack>
               )}
@@ -384,22 +403,29 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
 
         {/* Lista de Exames Associados */}
         <Box flex="1" overflowY="auto" px={6} py={4}>
-          <Flex align="center" justify="space-between" mb={3}>
-            <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-              Exames Associados
+          <Flex align="center" justify="space-between" gap={3} mb={3}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              textTransform="uppercase"
+              letterSpacing="0.14em"
+              color={swissFgMuted}
+            >
+              Exames associados
             </Text>
             {examesAssociados.length > 3 && (
               <Box position="relative">
                 <Flex
                   position="absolute"
-                  left={3}
+                  left={2.5}
                   top="50%"
                   transform="translateY(-50%)"
                   pointerEvents="none"
-                  color="fg.muted"
+                  color={swissFgMuted}
                   zIndex={1}
                 >
-                  <Icon icon="lucide:search" width={14} height={14} />
+                  <Icon icon="lucide:search" width={13} height={13} />
                 </Flex>
                 <Input
                   type="text"
@@ -411,17 +437,16 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                   placeholder="Filtrar associados..."
                   pl={8}
                   pr={3}
-                  py={1.5}
-                  h="auto"
+                  h="32px"
                   fontSize="xs"
                   borderWidth="1px"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  rounded="xl"
-                  w={44}
-                  color="fg.secondary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  rounded="sm"
+                  w={48}
+                  color={swissFgPrimary}
+                  _placeholder={{ color: swissFgMuted }}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
             )}
@@ -429,27 +454,37 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
 
           {loading ? (
             <VStack justify="center" py={12} gap={2.5}>
-              <Spinner size="md" color="brand.600" />
-              <Text fontSize="xs" color="fg.muted">
+              <Spinner size="md" color={swissAccent} />
+              <Text fontSize="11px" fontFamily="mono" textTransform="uppercase" letterSpacing="0.1em" color={swissFgMuted}>
                 Carregando exames...
               </Text>
             </VStack>
           ) : examesAssociados.length === 0 ? (
-            <VStack textAlign="center" py={12} gap={2} color="fg.muted">
-              <Flex w={12} h={12} rounded="2xl" bg="bg.subtle" align="center" justify="center" mb={1}>
-                <Icon icon="lucide:inbox" width={24} height={24} />
+            <VStack textAlign="center" py={12} gap={2} color={swissFgMuted}>
+              <Flex
+                w={10}
+                h={10}
+                rounded="sm"
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                align="center"
+                justify="center"
+                mb={1}
+              >
+                <Icon icon="lucide:inbox" width={20} height={20} />
               </Flex>
-              <Text fontSize="sm" fontWeight="semibold" color="fg.secondary">
+              <Text fontSize="sm" fontWeight="600" color={swissFgSecondary}>
                 Nenhum exame associado a este tipo
               </Text>
-              <Text fontSize="xs" color="fg.muted">
+              <Text fontSize="xs" color={swissFgMuted}>
                 Use o buscador acima para adicionar exames existentes ou crie um novo.
               </Text>
             </VStack>
           ) : examesFiltrados.length === 0 ? (
-            <VStack textAlign="center" py={8} gap={2} color="fg.muted">
+            <VStack textAlign="center" py={8} gap={2} color={swissFgMuted}>
               <Box opacity={0.5}>
-                <Icon icon="lucide:search-x" width={32} height={32} />
+                <Icon icon="lucide:search-x" width={28} height={28} />
               </Box>
               <Text fontSize="xs" fontWeight="medium">
                 Nenhum exame encontrado com esse filtro.
@@ -463,60 +498,46 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
                   align="center"
                   justify="space-between"
                   gap={3}
-                  bg="bg.subtle"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  px={4}
-                  py={3}
-                  _hover={{
-                    bg: { base: 'rgba(239, 246, 255, 0.4)', _dark: 'rgba(30, 41, 59, 0.7)' },
-                    borderColor: { base: 'brand.200', _dark: 'slate.700' },
-                  }}
-                  transition="all 0.15s"
+                  borderColor={swissBorder}
+                  rounded="sm"
+                  px={3.5}
+                  py={2.5}
+                  _hover={{ borderColor: swissBorderStrong }}
+                  transition="border-color 0.15s ease"
                 >
-                  <HStack gap={3} minW={0}>
-                    <Flex
-                      w={8}
-                      h={8}
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      rounded="lg"
-                      align="center"
-                      justify="center"
-                      flexShrink={0}
-                    >
-                      <Icon icon="healthicons:clinical-a" width={16} height={16} />
-                    </Flex>
-                    <Box minW={0}>
-                      <Text fontWeight="semibold" fontSize="sm" color="fg.primary" truncate>
-                        {exame.nome}
+                  <Box minW={0} flex={1}>
+                    <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
+                      {exame.nome}
+                    </Text>
+                    {exame.descricao && (
+                      <Text fontSize="xs" color={swissFgMuted} truncate mt={0.5}>
+                        {exame.descricao}
                       </Text>
-                      {exame.descricao && (
-                        <Text fontSize="xs" color="fg.muted" truncate mt={0.5}>
-                          {exame.descricao}
-                        </Text>
-                      )}
-                    </Box>
-                  </HStack>
+                    )}
+                  </Box>
                   <IconButton
                     type="button"
                     aria-label="Remover associação"
                     title="Remover associação"
                     size="xs"
+                    h="28px"
+                    w="28px"
                     variant="ghost"
-                    rounded="lg"
-                    color="fg.muted"
+                    rounded="sm"
+                    color={swissFgMuted}
                     disabled={processando === exame.id}
                     flexShrink={0}
-                    _hover={{ color: { base: 'red.600', _dark: 'red.400' }, bg: 'bg.surface' }}
+                    cursor="pointer"
+                    _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: swissSurface }}
                     _disabled={{ opacity: 0.5 }}
                     onClick={() => handleRemoverExame(exame.id)}
                   >
                     {processando === exame.id ? (
-                      <Spinner size="xs" color="red.500" />
+                      <Spinner size="xs" color="rose.500" />
                     ) : (
-                      <Icon icon="lucide:unlink" width={16} height={16} />
+                      <Icon icon="lucide:unlink" width={15} height={15} />
                     )}
                   </IconButton>
                 </Flex>
@@ -525,17 +546,45 @@ export function ExamesTipoExameModal({ isOpen, onClose, tipoExame }: ExamesTipoE
           )}
         </Box>
 
-        {/* Paginação */}
-        {!loading && examesFiltrados.length > 0 && (
-          <Box px={5} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}>
+        {/* Rodapé Editorial */}
+        <Flex
+          px={6}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify={!loading && examesFiltrados.length > 0 ? 'space-between' : 'flex-end'}
+          gap={3}
+          flexShrink={0}
+          flexWrap="wrap"
+        >
+          {!loading && examesFiltrados.length > 0 && (
             <Pagination
               paginaAtual={paginaAssociados}
               totalPaginas={totalPaginas}
               totalRegistros={examesFiltrados.length}
               onPageChange={setPaginaAssociados}
             />
-          </Box>
-        )}
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            h="36px"
+            px={4}
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            fontSize="xs"
+            fontWeight="600"
+            color={swissFgSecondary}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+          >
+            Fechar
+          </Button>
+        </Flex>
       </Flex>
     </Flex>
   );

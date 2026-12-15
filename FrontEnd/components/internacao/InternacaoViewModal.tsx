@@ -47,30 +47,83 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
         switch (status) {
             case StatusInternacao.ATIVA:
                 return (
-                    <Badge colorPalette="blue" variant="subtle" px={3} py={1} fontSize="xs" rounded="full" fontWeight="bold" textTransform="uppercase" letterSpacing="wider">
+                    <Badge
+                        colorPalette="brand"
+                        variant="subtle"
+                        px={2.5}
+                        py={1}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        rounded="sm"
+                        fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                    >
                         Internação Ativa
                     </Badge>
                 );
             case StatusInternacao.ALTA:
                 return (
-                    <Badge colorPalette="emerald" variant="subtle" px={3} py={1} fontSize="xs" rounded="full" fontWeight="bold" textTransform="uppercase" letterSpacing="wider">
+                    <Badge
+                        colorPalette="emerald"
+                        variant="subtle"
+                        px={2.5}
+                        py={1}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        rounded="sm"
+                        fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                    >
                         Alta Concedida
                     </Badge>
                 );
             case StatusInternacao.OBITO:
                 return (
-                    <Badge colorPalette="slate" variant="subtle" px={3} py={1} fontSize="xs" rounded="full" fontWeight="bold" textTransform="uppercase" letterSpacing="wider">
+                    <Badge
+                        colorPalette="slate"
+                        variant="subtle"
+                        px={2.5}
+                        py={1}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        rounded="sm"
+                        fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                    >
                         Óbito
                     </Badge>
                 );
             default:
                 return (
-                    <Badge colorPalette="slate" variant="subtle" px={3} py={1} fontSize="xs" rounded="full" fontWeight="bold" textTransform="uppercase" letterSpacing="wider">
+                    <Badge
+                        colorPalette="slate"
+                        variant="subtle"
+                        px={2.5}
+                        py={1}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        rounded="sm"
+                        fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                    >
                         {status}
                     </Badge>
                 );
         }
     };
+
+    const swissBorder = 'border.subtle';
+    const swissBorderStrong = 'border.strong';
+    const swissSurface = 'bg.surface';
+    const swissSubtle = 'bg.subtle';
+    const swissFgPrimary = 'fg.primary';
+    const swissFgSecondary = 'fg.secondary';
+    const swissFgMuted = 'fg.muted';
+    const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
 
     return (
         <Flex
@@ -79,125 +132,171 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
             zIndex={90}
             align="center"
             justify="center"
-            bg="rgba(15, 23, 42, 0.6)"
-            backdropFilter="blur(4px)"
+            bg="blackAlpha.600"
+            backdropFilter="blur(2px)"
             p={4}
         >
             <Flex
-                bg="bg.surface"
-                rounded="2xl"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                borderTopWidth="2.5px"
+                borderTopColor={swissAccent}
+                rounded="md"
                 shadow="xl"
                 w="full"
                 maxW="4xl"
                 maxH="90vh"
                 direction="column"
                 overflow="hidden"
+                style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
             >
-                {/* Cabeçalho */}
+                {/* Cabeçalho Editorial */}
                 <Flex
                     px={6}
-                    py={4}
+                    py={4.5}
                     borderBottomWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
                     justify="space-between"
-                    align="center"
+                    align="flex-start"
+                    gap={4}
                     flexShrink={0}
                 >
-                    <Heading as="h2" fontSize="xl" fontWeight="bold" color="fg.primary" display="flex" alignItems="center" gap={2}>
-                        <Box color="blue.600" display="inline-flex">
-                            <Icon icon="lucide:activity" width={20} height={20} />
-                        </Box>
-                        Detalhes da Internação
-                    </Heading>
+                    <Box>
+                        <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.18em"
+                            textTransform="uppercase"
+                            color={swissAccent}
+                            mb={1}
+                        >
+                            PRONTUÁRIO DE INTERNAÇÃO • MEDDOCS
+                        </Text>
+                        <Heading
+                            as="h2"
+                            fontSize="xl"
+                            fontWeight="700"
+                            letterSpacing="-0.025em"
+                            lineHeight="1.15"
+                            color={swissFgPrimary}
+                            style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                        >
+                            Detalhes da Internação
+                        </Heading>
+                        <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                            Resumo cadastral, alocação em leito, dados de admissão e movimentações
+                        </Text>
+                    </Box>
                     <IconButton
                         type="button"
                         onClick={onClose}
                         aria-label="Fechar"
                         variant="ghost"
-                        size="sm"
-                        color="fg.muted"
-                        _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'red.950/30' } }}
-                        rounded="lg"
+                        size="xs"
+                        h="30px"
+                        w="30px"
+                        rounded="sm"
+                        color={swissFgMuted}
+                        cursor="pointer"
+                        _hover={{ bg: swissSubtle, color: swissFgPrimary }}
                     >
-                        <Icon icon="lucide:x" width={20} height={20} />
+                        <Icon icon="lucide:x" width={16} height={16} />
                     </IconButton>
                 </Flex>
 
                 {/* Corpo do Modal */}
-                <Box p={{ base: 6, sm: 8 }} overflowY="auto" bg="bg.surface" flex={1}>
-                    <Stack gap={8}>
-                        {/* Header Rápido */}
+                <Box flex={1} overflowY="auto" p={6} bg={swissSurface} className="custom-scrollbar">
+                    <Stack gap={6}>
+                        {/* Header Rápido do Paciente */}
                         <Flex
                             direction={{ base: 'column', sm: 'row' }}
                             justify="space-between"
                             align={{ base: 'flex-start', sm: 'center' }}
                             gap={4}
-                            pb={6}
-                            borderBottomWidth="1px"
-                            borderColor="border.subtle"
+                            p={4}
+                            rounded="sm"
+                            bg={swissSubtle}
+                            borderWidth="1px"
+                            borderColor={swissBorder}
                         >
-                            <Flex align="center" gap={4}>
-                                <Flex
-                                    w={16}
-                                    h={16}
-                                    bg={{ base: 'blue.50', _dark: 'blue.900/30' }}
-                                    color="blue.600"
-                                    rounded="xl"
-                                    align="center"
-                                    justify="center"
-                                    flexShrink={0}
-                                    borderWidth="1px"
-                                    borderColor={{ base: 'blue.100', _dark: 'blue.800' }}
+                            <Box minW={0}>
+                                <Text
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    letterSpacing="0.12em"
+                                    textTransform="uppercase"
+                                    color={swissFgMuted}
+                                    mb={0.5}
                                 >
-                                    <Icon icon="lucide:user" width={32} height={32} />
+                                    PACIENTE
+                                </Text>
+                                <Heading
+                                    as="h3"
+                                    fontSize="lg"
+                                    fontWeight="700"
+                                    color={swissFgPrimary}
+                                    textTransform="uppercase"
+                                    lineHeight="tight"
+                                    lineClamp={1}
+                                    title={internacao.paciente?.nome}
+                                >
+                                    {internacao.paciente?.nome}
+                                </Heading>
+                                <Flex
+                                    flexWrap="wrap"
+                                    align="center"
+                                    gap={2.5}
+                                    fontSize="11px"
+                                    fontFamily="mono"
+                                    fontVariantNumeric="tabular-nums"
+                                    color={swissFgMuted}
+                                    mt={1.5}
+                                >
+                                    <Text as="span">
+                                        FICHA:{' '}
+                                        <Text as="strong" color={swissFgPrimary}>
+                                            {internacao.num_ficha || internacao.id}
+                                        </Text>
+                                    </Text>
+                                    <Text as="span" display={{ base: 'none', sm: 'inline' }}>•</Text>
+                                    <Text as="span">
+                                        PRONTUÁRIO:{' '}
+                                        <Text as="strong" color={swissFgPrimary}>
+                                            {internacao.paciente?.numero_prontuario || '—'}
+                                        </Text>
+                                    </Text>
+                                    <Text as="span" display={{ base: 'none', sm: 'inline' }}>•</Text>
+                                    <Text as="span">
+                                        CPF:{' '}
+                                        <Text as="strong" color={swissFgPrimary}>
+                                            {maskCPF(internacao.paciente?.cpf || '')}
+                                        </Text>
+                                    </Text>
                                 </Flex>
-                                <Box>
-                                    <Heading
-                                        as="h3"
-                                        fontSize="2xl"
-                                        fontWeight="bold"
-                                        color="fg.primary"
-                                        textTransform="uppercase"
-                                        lineHeight="tight"
-                                        lineClamp={1}
-                                        title={internacao.paciente?.nome}
-                                    >
-                                        {internacao.paciente?.nome}
-                                    </Heading>
-                                    <Flex flexWrap="wrap" align="center" gap={3} fontSize="sm" fontWeight="medium" color="fg.muted" mt={1}>
-                                        <Text as="span">
-                                            Num. Ficha: <Text as="strong" color="fg.secondary">{internacao.num_ficha || internacao.id}</Text>
-                                        </Text>
-                                        <Text as="span" display={{ base: 'none', sm: 'inline' }}>•</Text>
-                                        <Text as="span">
-                                            Prontuário: <Text as="strong" color="fg.secondary">{internacao.paciente?.numero_prontuario}</Text>
-                                        </Text>
-                                        <Text as="span" display={{ base: 'none', sm: 'inline' }}>•</Text>
-                                        <Text as="span">
-                                            CPF: <Text as="strong" color="fg.secondary">{maskCPF(internacao.paciente?.cpf || '')}</Text>
-                                        </Text>
-                                    </Flex>
-                                </Box>
-                            </Flex>
-                            <HStack gap={2} flexWrap="wrap">
+                            </Box>
+                            <HStack gap={2} flexWrap="wrap" flexShrink={0}>
                                 {internacao.paciente?.possui_alergias && (
                                     <Badge
-                                        colorPalette="red"
+                                        colorPalette="rose"
                                         variant="solid"
-                                        px={3}
+                                        px={2.5}
                                         py={1}
-                                        fontSize="xs"
-                                        rounded="full"
-                                        fontWeight="bold"
+                                        fontSize="10px"
+                                        fontFamily="mono"
+                                        rounded="sm"
+                                        fontWeight="700"
                                         textTransform="uppercase"
-                                        letterSpacing="wider"
+                                        letterSpacing="0.08em"
                                         display="inline-flex"
                                         alignItems="center"
                                         gap={1.5}
                                         title={(internacao.paciente.alergias_ativas || []).map((a) => a.descricao).join(', ')}
                                     >
-                                        <Icon icon="lucide:shield-alert" width={13} height={13} />
+                                        <Icon icon="lucide:shield-alert" width={12} height={12} />
                                         Alérgico ({internacao.paciente.alergias_ativas?.length || 1})
                                     </Badge>
                                 )}
@@ -205,119 +304,236 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                             </HStack>
                         </Flex>
 
-                        <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
+                        <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
                             {/* Bloco 1: Dados da Internação */}
-                            <Stack gap={4} bg="bg.subtle" p={5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
+                            <Stack gap={3.5} bg={swissSubtle} p={4} rounded="sm" borderWidth="1px" borderColor={swissBorder}>
                                 <Heading
                                     as="h4"
-                                    fontSize="xs"
-                                    fontWeight="bold"
-                                    color="fg.muted"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color={swissAccent}
                                     textTransform="uppercase"
-                                    letterSpacing="wider"
+                                    letterSpacing="0.14em"
                                     display="flex"
                                     alignItems="center"
                                     gap={1.5}
                                 >
-                                    <Icon icon="lucide:calendar" width={16} height={16} />
+                                    <Icon icon="lucide:calendar" width={13} height={13} />
                                     Período
                                 </Heading>
-                                <Grid templateColumns="repeat(2, 1fr)" gap={5}>
+                                <Grid templateColumns="repeat(2, 1fr)" gap={4}>
                                     <Box>
-                                        <Text fontSize="xs" color="fg.muted" mb={0.5}>Data da Internação</Text>
-                                        <Text fontWeight="medium" color="fg.primary">{formatarDataHora(internacao.data_internacao)}</Text>
+                                        <Text
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            letterSpacing="0.1em"
+                                            textTransform="uppercase"
+                                            color={swissFgMuted}
+                                            mb={1}
+                                        >
+                                            Data da Internação
+                                        </Text>
+                                        <Text
+                                            fontSize="sm"
+                                            fontFamily="mono"
+                                            fontVariantNumeric="tabular-nums"
+                                            fontWeight="600"
+                                            color={swissFgPrimary}
+                                        >
+                                            {formatarDataHora(internacao.data_internacao)}
+                                        </Text>
                                     </Box>
                                     <Box>
-                                        <Text fontSize="xs" color="fg.muted" mb={0.5}>Tempo Total</Text>
-                                        <Text fontWeight="medium" color={{ base: 'blue.600', _dark: 'blue.400' }}>
+                                        <Text
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            letterSpacing="0.1em"
+                                            textTransform="uppercase"
+                                            color={swissFgMuted}
+                                            mb={1}
+                                        >
+                                            Tempo Total
+                                        </Text>
+                                        <Text
+                                            fontSize="sm"
+                                            fontFamily="mono"
+                                            fontVariantNumeric="tabular-nums"
+                                            fontWeight="700"
+                                            color={swissAccent}
+                                        >
                                             {internacao.quant_dias} dia(s)
                                         </Text>
                                     </Box>
                                     {internacao.data_alta && (
-                                        <GridItem colSpan={2} pt={3} borderTopWidth="1px" borderColor="border.subtle">
-                                            <Text fontSize="xs" color="fg.muted" mb={0.5}>Data da Alta / Óbito</Text>
-                                            <Text fontWeight="medium" color="fg.primary">{formatarDataHora(internacao.data_alta)}</Text>
+                                        <GridItem colSpan={2} pt={3} borderTopWidth="1px" borderColor={swissBorder}>
+                                            <Text
+                                                fontSize="10px"
+                                                fontFamily="mono"
+                                                fontWeight="700"
+                                                letterSpacing="0.1em"
+                                                textTransform="uppercase"
+                                                color={swissFgMuted}
+                                                mb={1}
+                                            >
+                                                Data da Alta / Óbito
+                                            </Text>
+                                            <Text
+                                                fontSize="sm"
+                                                fontFamily="mono"
+                                                fontVariantNumeric="tabular-nums"
+                                                fontWeight="600"
+                                                color={swissFgPrimary}
+                                            >
+                                                {formatarDataHora(internacao.data_alta)}
+                                            </Text>
                                         </GridItem>
                                     )}
                                 </Grid>
                             </Stack>
 
                             {/* Bloco 2: Localização Atual */}
-                            <Stack gap={4} bg="bg.subtle" p={5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
+                            <Stack gap={3.5} bg={swissSubtle} p={4} rounded="sm" borderWidth="1px" borderColor={swissBorder}>
                                 <Heading
                                     as="h4"
-                                    fontSize="xs"
-                                    fontWeight="bold"
-                                    color="fg.muted"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color={swissAccent}
                                     textTransform="uppercase"
-                                    letterSpacing="wider"
+                                    letterSpacing="0.14em"
                                     display="flex"
                                     alignItems="center"
                                     gap={1.5}
                                 >
-                                    <Icon icon="lucide:map-pin" width={16} height={16} />
+                                    <Icon icon="lucide:map-pin" width={13} height={13} />
                                     Localização Atual
                                 </Heading>
-                                <Stack gap={4}>
+                                <Grid templateColumns="repeat(2, 1fr)" gap={4}>
                                     <Box>
-                                        <Text fontSize="xs" color="fg.muted" mb={0.5}>Enfermaria / Setor</Text>
-                                        <Text fontWeight="medium" color="fg.primary" textTransform="uppercase">{internacao.setor?.nome || '-'}</Text>
+                                        <Text
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            letterSpacing="0.1em"
+                                            textTransform="uppercase"
+                                            color={swissFgMuted}
+                                            mb={1}
+                                        >
+                                            Enfermaria / Setor
+                                        </Text>
+                                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} textTransform="uppercase">
+                                            {internacao.setor?.nome || '-'}
+                                        </Text>
                                     </Box>
                                     <Box>
-                                        <HStack fontSize="xs" color="fg.muted" mb={0.5} gap={1}>
-                                            <Icon icon="lucide:bed-double" width={12} height={12} />
-                                            <Text as="span">Leito</Text>
-                                        </HStack>
-                                        <Text fontWeight="medium" color="fg.primary">Nº {internacao.leito?.numero || '-'}</Text>
+                                        <Text
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            letterSpacing="0.1em"
+                                            textTransform="uppercase"
+                                            color={swissFgMuted}
+                                            mb={1}
+                                        >
+                                            Leito
+                                        </Text>
+                                        <Text
+                                            fontSize="sm"
+                                            fontFamily="mono"
+                                            fontVariantNumeric="tabular-nums"
+                                            fontWeight="600"
+                                            color={swissFgPrimary}
+                                        >
+                                            Nº {internacao.leito?.numero || '-'}
+                                        </Text>
                                     </Box>
-                                </Stack>
+                                </Grid>
                             </Stack>
                         </Grid>
 
                         {/* Dados da admissão */}
-                        <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>
-                            <Flex justify="space-between" align="center" gap={2} flexWrap="wrap">
-                                <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
-                                    Dados da admissão
+                        <Stack as="section" gap={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} p={4}>
+                            <Flex justify="space-between" align="center" gap={2} flexWrap="wrap" pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                                <Heading
+                                    as="h4"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    letterSpacing="0.14em"
+                                    textTransform="uppercase"
+                                    color={swissAccent}
+                                >
+                                    Dados da Admissão
                                 </Heading>
                                 {internacao.laudo_aih_id && (
                                     <Button
                                         type="button"
                                         size="xs"
-                                        colorPalette="blue"
-                                        variant="subtle"
-                                        rounded="lg"
+                                        h="28px"
+                                        px={3}
+                                        variant="outline"
+                                        borderColor={swissBorder}
+                                        bg={swissSubtle}
+                                        color={swissAccent}
+                                        rounded="sm"
+                                        fontSize="11px"
+                                        fontWeight="600"
                                         gap={1.5}
+                                        cursor="pointer"
+                                        _hover={{ borderColor: swissBorderStrong }}
                                         onClick={() => setIsAihOpen(true)}
                                     >
-                                        <Icon icon="lucide:file-text" width={14} height={14} />
+                                        <Icon icon="lucide:file-text" width={13} height={13} />
                                         Visualizar / Imprimir Laudo AIH
                                     </Button>
                                 )}
                             </Flex>
                             <chakra.dl
                                 display="grid"
-                                gap={3}
+                                gap={3.5}
                                 fontSize="sm"
                                 gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
                                 m={0}
                             >
                                 {[
-                                    ['Laudo AIH', internacao.laudo_aih_id ? `Registrado (#${internacao.laudo_aih_id})` : 'Pendente'],
-                                    ['Procedimento', internacao.procedimento?.nome],
-                                    ['Procedência', internacao.procedencia?.nome],
-                                    ['Diagnóstico principal (CID)', internacao.cid_principal && `${internacao.cid_principal.codigo} - ${internacao.cid_principal.descricao}`],
-                                    ['Caráter da internação', internacao.carater?.nome],
-                                    ['Setor de origem', internacao.setor_origem],
-                                    ['Estabelecimento solicitante', internacao.estabelecimento_solicitante],
-                                    ['Motivo da internação', internacao.motivo_internacao],
-                                    ['Médico da internação', internacao.medico?.nome],
-                                    ['Clínica de atendimento', internacao.clinica?.nome],
-                                    ['Especialidade', internacao.especialidade?.nome],
-                                ].map(([rotulo, valor]) => (
-                                    <Box key={rotulo}>
-                                        <chakra.dt fontWeight="semibold" color="fg.muted">{rotulo}</chakra.dt>
-                                        <chakra.dd m={0} whiteSpace="pre-wrap" wordBreak="break-word">{valor || '—'}</chakra.dd>
+                                    ['Laudo AIH', internacao.laudo_aih_id ? `Registrado (#${internacao.laudo_aih_id})` : 'Pendente', true],
+                                    ['Procedimento', internacao.procedimento?.nome, false],
+                                    ['Procedência', internacao.procedencia?.nome, false],
+                                    ['Diagnóstico principal (CID)', internacao.cid_principal && `${internacao.cid_principal.codigo} - ${internacao.cid_principal.descricao}`, true],
+                                    ['Caráter da internação', internacao.carater?.nome, false],
+                                    ['Setor de origem', internacao.setor_origem, false],
+                                    ['Estabelecimento solicitante', internacao.estabelecimento_solicitante, false],
+                                    ['Motivo da internação', internacao.motivo_internacao, false],
+                                    ['Médico da internação', internacao.medico?.nome, false],
+                                    ['Clínica de atendimento', internacao.clinica?.nome, false],
+                                    ['Especialidade', internacao.especialidade?.nome, false],
+                                ].map(([rotulo, valor, isMono]) => (
+                                    <Box key={String(rotulo)}>
+                                        <chakra.dt
+                                            fontSize="10px"
+                                            fontFamily="mono"
+                                            fontWeight="700"
+                                            letterSpacing="0.1em"
+                                            textTransform="uppercase"
+                                            color={swissFgMuted}
+                                            mb={0.5}
+                                        >
+                                            {rotulo as string}
+                                        </chakra.dt>
+                                        <chakra.dd
+                                            m={0}
+                                            fontSize="sm"
+                                            color={swissFgPrimary}
+                                            fontFamily={isMono ? 'mono' : undefined}
+                                            fontVariantNumeric={isMono ? 'tabular-nums' : undefined}
+                                            whiteSpace="pre-wrap"
+                                            wordBreak="break-word"
+                                        >
+                                            {(valor as string) || '—'}
+                                        </chakra.dd>
                                     </Box>
                                 ))}
                             </chakra.dl>
@@ -325,12 +541,20 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
 
                         {/* Histórico de Saúde Persistente */}
                         {internacao.paciente_id && (
-                            <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>
-                                <Flex align="center" gap={2}>
-                                    <Box color="blue.600" display="inline-flex">
-                                        <Icon icon="lucide:heart-pulse" width={16} height={16} />
+                            <Stack as="section" gap={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} p={4}>
+                                <Flex align="center" gap={1.5} pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                                    <Box color={swissAccent} display="inline-flex">
+                                        <Icon icon="lucide:heart-pulse" width={13} height={13} />
                                     </Box>
-                                    <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
+                                    <Heading
+                                        as="h4"
+                                        fontSize="10px"
+                                        fontFamily="mono"
+                                        fontWeight="700"
+                                        letterSpacing="0.14em"
+                                        textTransform="uppercase"
+                                        color={swissAccent}
+                                    >
                                         Histórico de Saúde do Paciente
                                     </Heading>
                                 </Flex>
@@ -343,86 +567,117 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                         )}
 
                         {internacao.acompanhante && (
-                            <Stack as="section" gap={3} rounded="xl" borderWidth="1px" borderColor="border.subtle" p={4}>
-                                <Heading as="h4" fontSize="sm" fontWeight="bold" color="fg.primary">
+                            <Stack as="section" gap={3.5} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSubtle} p={4}>
+                                <Heading
+                                    as="h4"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    letterSpacing="0.14em"
+                                    textTransform="uppercase"
+                                    color={swissAccent}
+                                >
                                     Acompanhante
                                 </Heading>
                                 <chakra.dl
                                     display="grid"
-                                    gap={3}
+                                    gap={3.5}
                                     fontSize="sm"
                                     gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
                                     m={0}
                                 >
-                                    <Box><chakra.dt fontWeight="semibold" color="fg.muted">Nome</chakra.dt><chakra.dd m={0}>{internacao.acompanhante.nome}</chakra.dd></Box>
-                                    <Box><chakra.dt fontWeight="semibold" color="fg.muted">CPF</chakra.dt><chakra.dd m={0}>{maskCPF(internacao.acompanhante.cpf)}</chakra.dd></Box>
-                                    <Box><chakra.dt fontWeight="semibold" color="fg.muted">Vínculo</chakra.dt><chakra.dd m={0}>{internacao.acompanhante.vinculo.nome}</chakra.dd></Box>
-                                    <Box><chakra.dt fontWeight="semibold" color="fg.muted">Telefone</chakra.dt><chakra.dd m={0}>{internacao.acompanhante.telefone}</chakra.dd></Box>
+                                    <Box>
+                                        <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>Nome</chakra.dt>
+                                        <chakra.dd m={0} color={swissFgPrimary}>{internacao.acompanhante.nome}</chakra.dd>
+                                    </Box>
+                                    <Box>
+                                        <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>CPF</chakra.dt>
+                                        <chakra.dd m={0} fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgPrimary}>{maskCPF(internacao.acompanhante.cpf)}</chakra.dd>
+                                    </Box>
+                                    <Box>
+                                        <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>Vínculo</chakra.dt>
+                                        <chakra.dd m={0} color={swissFgPrimary}>{internacao.acompanhante.vinculo.nome}</chakra.dd>
+                                    </Box>
+                                    <Box>
+                                        <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>Telefone</chakra.dt>
+                                        <chakra.dd m={0} fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgPrimary}>{internacao.acompanhante.telefone}</chakra.dd>
+                                    </Box>
                                 </chakra.dl>
                             </Stack>
                         )}
 
                         {(internacao.status === StatusInternacao.ALTA || internacao.status === StatusInternacao.OBITO) && (
                             <Box
-                                bg={{ base: 'emerald.50', _dark: 'emerald.950/20' }}
-                                p={5}
-                                rounded="xl"
+                                bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
+                                p={4}
+                                rounded="sm"
                                 borderWidth="1px"
-                                borderColor={{ base: 'emerald.100', _dark: 'emerald.800' }}
+                                borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                                borderLeftWidth="3px"
+                                borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                             >
                                 <Heading
                                     as="h4"
-                                    fontSize="xs"
-                                    fontWeight="bold"
-                                    color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color={{ base: 'emerald.700', _dark: 'emerald.300' }}
                                     textTransform="uppercase"
-                                    letterSpacing="wider"
+                                    letterSpacing="0.14em"
                                     display="flex"
                                     alignItems="center"
                                     gap={1.5}
-                                    mb={4}
+                                    mb={3.5}
                                 >
-                                    <Icon icon="lucide:file-text" width={16} height={16} />
+                                    <Icon icon="lucide:file-text" width={13} height={13} />
                                     Resumo Clínico de Desfecho
                                 </Heading>
-                                <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
+                                <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
                                     <Box>
-                                        <Text fontSize="xs" color="fg.muted" mb={1}>Diagnóstico Final</Text>
-                                        <Text fontWeight="medium" color="fg.primary" textTransform="uppercase" whiteSpace="pre-wrap">
+                                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={1}>
+                                            Diagnóstico Final
+                                        </Text>
+                                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} textTransform="uppercase" whiteSpace="pre-wrap">
                                             {internacao.diagnostico_alta || '-'}
                                         </Text>
                                     </Box>
                                     <Box>
-                                        <Text fontSize="xs" color="fg.muted" mb={1}>Condição na Saída</Text>
-                                        <Text fontWeight="medium" color="fg.primary" textTransform="uppercase">
+                                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={1}>
+                                            Condição na Saída
+                                        </Text>
+                                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} textTransform="uppercase">
                                             {internacao.condicao_alta || '-'}
                                         </Text>
                                     </Box>
                                     <GridItem colSpan={{ base: 1, md: 2 }}>
-                                        <Text fontSize="xs" color="fg.muted" mb={1}>Resumo da Evolução</Text>
+                                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={1}>
+                                            Resumo da Evolução
+                                        </Text>
                                         <Text
                                             fontSize="sm"
-                                            color="fg.secondary"
+                                            color={swissFgSecondary}
                                             p={3}
-                                            bg="bg.surface"
-                                            rounded="lg"
+                                            bg={swissSurface}
+                                            rounded="sm"
                                             borderWidth="1px"
-                                            borderColor="border.subtle"
+                                            borderColor={swissBorder}
                                             whiteSpace="pre-wrap"
                                         >
                                             {internacao.resumo_alta || '-'}
                                         </Text>
                                     </GridItem>
                                     <GridItem colSpan={{ base: 1, md: 2 }}>
-                                        <Text fontSize="xs" color="fg.muted" mb={1}>Orientações de Alta</Text>
+                                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={1}>
+                                            Orientações de Alta
+                                        </Text>
                                         <Text
                                             fontSize="sm"
-                                            color="fg.secondary"
+                                            color={swissFgSecondary}
                                             p={3}
-                                            bg="bg.surface"
-                                            rounded="lg"
+                                            bg={swissSurface}
+                                            rounded="sm"
                                             borderWidth="1px"
-                                            borderColor="border.subtle"
+                                            borderColor={swissBorder}
                                             whiteSpace="pre-wrap"
                                         >
                                             {internacao.orientacoes_alta || '-'}
@@ -433,78 +688,103 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                         )}
 
                         {/* HISTÓRICO DE TRANSFERÊNCIAS (Timeline) */}
-                        <Box pt={4} borderTopWidth="1px" borderColor="border.subtle">
-                            <Heading as="h3" fontSize="lg" fontWeight="bold" color="fg.primary" display="flex" alignItems="center" gap={2} mb={6}>
-                                <Box color="indigo.500" display="inline-flex">
-                                    <Icon icon="lucide:arrow-right-left" width={20} height={20} />
-                                </Box>
+                        <Box pt={4} borderTopWidth="1px" borderColor={swissBorder}>
+                            <Heading
+                                as="h3"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                letterSpacing="0.14em"
+                                textTransform="uppercase"
+                                color={swissAccent}
+                                display="flex"
+                                alignItems="center"
+                                gap={1.5}
+                                mb={4}
+                            >
+                                <Icon icon="lucide:arrow-right-left" width={13} height={13} />
                                 Histórico de Movimentações
                             </Heading>
 
                             {(!internacao.transferencias || internacao.transferencias.length === 0) ? (
-                                <Text fontSize="sm" color="fg.muted" fontStyle="italic" p={4} bg="bg.subtle" rounded="lg" textAlign="center">
+                                <Text
+                                    fontSize="xs"
+                                    color={swissFgMuted}
+                                    p={4}
+                                    bg={swissSubtle}
+                                    borderWidth="1px"
+                                    borderColor={swissBorder}
+                                    rounded="sm"
+                                    textAlign="center"
+                                >
                                     O paciente permanece no leito de admissão original. Nenhuma transferência registrada.
                                 </Text>
                             ) : (
-                                <Stack position="relative" borderLeftWidth="2px" borderColor="border.subtle" ml={4} gap={8} pb={4}>
+                                <Stack position="relative" borderLeftWidth="2px" borderColor={swissBorder} ml={3} gap={5} pb={2}>
                                     {internacao.transferencias.map((transf: any, index: number) => (
-                                        <Box key={transf.id || index} position="relative" pl={6}>
-                                            {/* Bolinha da timeline */}
+                                        <Box key={transf.id || index} position="relative" pl={5}>
+                                            {/* Marcador da timeline */}
                                             <Box
                                                 position="absolute"
-                                                left="-9px"
-                                                top={1}
-                                                w={4}
-                                                h={4}
+                                                left="-7px"
+                                                top={1.5}
+                                                w={3}
+                                                h={3}
                                                 rounded="full"
-                                                bg="bg.surface"
+                                                bg={swissSurface}
                                                 borderWidth="2px"
-                                                borderColor="indigo.500"
+                                                borderColor={swissAccent}
                                             />
 
-                                            <Box bg="bg.subtle" rounded="xl" p={4} borderWidth="1px" borderColor="border.subtle">
-                                                <Flex direction={{ base: 'column', sm: 'row' }} justify="space-between" align="flex-start" mb={2} gap={2}>
-                                                    <HStack fontSize="sm" fontWeight="bold" color="fg.primary" gap={1.5}>
-                                                        <Box color="fg.muted" display="inline-flex">
-                                                            <Icon icon="lucide:clock" width={14} height={14} />
-                                                        </Box>
-                                                        <Text as="span">{formatarDataHora(transf.data_transferencia)}</Text>
-                                                    </HStack>
-                                                </Flex>
+                                            <Box bg={swissSubtle} rounded="sm" p={3.5} borderWidth="1px" borderColor={swissBorder}>
+                                                <HStack
+                                                    fontSize="11px"
+                                                    fontFamily="mono"
+                                                    fontVariantNumeric="tabular-nums"
+                                                    fontWeight="700"
+                                                    color={swissFgPrimary}
+                                                    gap={1.5}
+                                                    mb={3}
+                                                >
+                                                    <Box color={swissFgMuted} display="inline-flex">
+                                                        <Icon icon="lucide:clock" width={12} height={12} />
+                                                    </Box>
+                                                    <Text as="span">{formatarDataHora(transf.data_transferencia)}</Text>
+                                                </HStack>
 
-                                                <Flex align="center" gap={3} fontSize="sm" mt={3}>
-                                                    <Box flex={1} p={2.5} bg="bg.surface" rounded="lg" borderWidth="1px" borderColor="border.subtle" textAlign="center">
-                                                        <Text fontSize="0.625rem" textTransform="uppercase" color="fg.muted" fontWeight="bold" mb={1}>
+                                                <Flex align="center" gap={3} fontSize="sm">
+                                                    <Box flex={1} p={2.5} bg={swissSurface} rounded="sm" borderWidth="1px" borderColor={swissBorder} textAlign="center">
+                                                        <Text fontSize="10px" fontFamily="mono" textTransform="uppercase" letterSpacing="0.1em" color={swissFgMuted} fontWeight="700" mb={1}>
                                                             Origem
                                                         </Text>
-                                                        <Text fontWeight="semibold" color="fg.secondary" lineHeight="tight" textTransform="uppercase">
+                                                        <Text fontSize="xs" fontWeight="600" color={swissFgSecondary} lineHeight="tight" textTransform="uppercase">
                                                             {transf.setor_origem?.nome || 'Setor Desconhecido'}
                                                         </Text>
-                                                        <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                                                        <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgMuted} mt={0.5}>
                                                             Leito {transf.leito_origem?.numero || '-'}
                                                         </Text>
                                                     </Box>
 
-                                                    <Box color="fg.muted" flexShrink={0}>
-                                                        <Icon icon="lucide:arrow-right-left" width={20} height={20} />
+                                                    <Box color={swissFgMuted} flexShrink={0}>
+                                                        <Icon icon="lucide:arrow-right" width={16} height={16} />
                                                     </Box>
 
                                                     <Box
                                                         flex={1}
                                                         p={2.5}
-                                                        bg={{ base: 'indigo.50', _dark: 'indigo.950/30' }}
-                                                        rounded="lg"
+                                                        bg={{ base: 'brand.50', _dark: 'brand.950/35' }}
+                                                        rounded="sm"
                                                         borderWidth="1px"
-                                                        borderColor={{ base: 'indigo.100', _dark: 'indigo.800' }}
+                                                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                                         textAlign="center"
                                                     >
-                                                        <Text fontSize="0.625rem" textTransform="uppercase" color="indigo.400" fontWeight="bold" mb={1}>
+                                                        <Text fontSize="10px" fontFamily="mono" textTransform="uppercase" letterSpacing="0.1em" color={swissAccent} fontWeight="700" mb={1}>
                                                             Destino
                                                         </Text>
-                                                        <Text fontWeight="semibold" color={{ base: 'indigo.700', _dark: 'indigo.300' }} lineHeight="tight" textTransform="uppercase">
+                                                        <Text fontSize="xs" fontWeight="600" color={{ base: 'brand.700', _dark: 'brand.200' }} lineHeight="tight" textTransform="uppercase">
                                                             {transf.setor_destino?.nome || 'Setor Desconhecido'}
                                                         </Text>
-                                                        <Text fontSize="xs" color="indigo.500" mt={0.5}>
+                                                        <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissAccent} mt={0.5}>
                                                             Leito {transf.leito_destino?.numero || '-'}
                                                         </Text>
                                                     </Box>
@@ -514,21 +794,28 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                                     ))}
 
                                     {/* Registro Inicial (Admissão) no final da timeline */}
-                                    <Box position="relative" pl={6}>
+                                    <Box position="relative" pl={5}>
                                         <Box
                                             position="absolute"
-                                            left="-9px"
+                                            left="-7px"
                                             top={1}
-                                            w={4}
-                                            h={4}
+                                            w={3}
+                                            h={3}
                                             rounded="full"
-                                            bg="bg.muted"
+                                            bg={swissSubtle}
                                             borderWidth="2px"
-                                            borderColor="border.strong"
+                                            borderColor={swissBorderStrong}
                                         />
-                                        <HStack fontSize="sm" fontWeight="medium" color="fg.muted" gap={1.5}>
-                                            <Icon icon="lucide:clock" width={14} height={14} />
-                                            <Text as="span">{formatarDataHora(internacao.data_internacao)} - Admissão Inicial</Text>
+                                        <HStack
+                                            fontSize="11px"
+                                            fontFamily="mono"
+                                            fontVariantNumeric="tabular-nums"
+                                            fontWeight="600"
+                                            color={swissFgMuted}
+                                            gap={1.5}
+                                        >
+                                            <Icon icon="lucide:clock" width={12} height={12} />
+                                            <Text as="span">{formatarDataHora(internacao.data_internacao)} • Admissão Inicial</Text>
                                         </HStack>
                                     </Box>
                                 </Stack>
@@ -537,13 +824,13 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                     </Stack>
                 </Box>
 
-                {/* Rodapé */}
+                {/* Rodapé Editorial */}
                 <Flex
                     px={6}
-                    py={4}
+                    py={3.5}
                     borderTopWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
                     justify="flex-end"
                     align="center"
                     flexShrink={0}
@@ -552,17 +839,16 @@ export function InternacaoViewModal({ isOpen, onClose, internacao }: InternacaoV
                         type="button"
                         onClick={onClose}
                         variant="outline"
-                        bg="bg.surface"
-                        borderColor="border.strong"
-                        color="fg.secondary"
-                        px={6}
-                        py={2.5}
-                        h="auto"
-                        fontWeight="bold"
-                        rounded="lg"
-                        fontSize="sm"
-                        shadow="sm"
-                        _hover={{ bg: 'bg.subtle' }}
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
+                        h="36px"
+                        px={5}
+                        fontWeight="600"
+                        rounded="sm"
+                        fontSize="xs"
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                     >
                         Fechar Resumo
                     </Button>

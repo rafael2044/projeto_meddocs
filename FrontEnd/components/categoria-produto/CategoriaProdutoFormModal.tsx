@@ -182,6 +182,17 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -189,90 +200,102 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         maxH="90vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:tags" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {paraEditar ? 'Editar Categoria' : 'Nova Categoria'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Configure os parâmetros e regras de controle da categoria
-              </Text>
-            </Box>
-          </HStack>
+              CATÁLOGO DE ESTOQUE • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {paraEditar ? 'Editar Categoria' : 'Nova Categoria'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Configure os parâmetros e regras de controle da categoria
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Box p={6} overflowY="auto">
-          <Stack gap={5}>
+        {/* Corpo rolável */}
+        <Box flex={1} p={6} overflowY="auto">
+          <Stack gap={4}>
             {erro && (
-              <Flex
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+              <HStack
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="semibold"
-                align="center"
                 gap={2.5}
               >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                <Box flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text as="span">{erro}</Text>
-              </Flex>
+                <Text fontWeight="medium">{erro}</Text>
+              </HStack>
             )}
 
             <chakra.form
@@ -280,67 +303,58 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
               onSubmit={handleSubmit}
               display="flex"
               flexDirection="column"
-              gap={5}
+              gap={4}
             >
               <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap={4}>
                 <GridItem colSpan={{ base: 1, sm: 2 }}>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Nome da Categoria{' '}
-                    <Text as="span" color="red.500">
+                    <Box as="span" color={swissAccent}>
                       *
-                    </Text>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      color="fg.muted"
-                      pointerEvents="none"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:tag" width={16} height={16} />
                     </Box>
-                    <Input
-                      type="text"
-                      value={nome}
-                      onChange={(e) => setNome(e.target.value)}
-                      required
-                      placeholder="Ex: Medicamentos, Dietas..."
-                      pl={10}
-                      pr={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                    />
-                  </Box>
+                  </chakra.label>
+                  <Input
+                    type="text"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    required
+                    placeholder="Ex: Medicamentos, Dietas..."
+                    h="38px"
+                    px={3}
+                    fontSize="sm"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  />
                 </GridItem>
 
                 <GridItem>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Sigla{' '}
-                    <Text as="span" color="red.500">
+                    <Box as="span" color={swissAccent}>
                       *
-                    </Text>
+                    </Box>
                   </chakra.label>
                   <Input
                     type="text"
@@ -348,17 +362,17 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     onChange={(e) => setSigla(e.target.value.toUpperCase())}
                     required
                     placeholder="Ex: MED"
-                    px={3.5}
-                    py={2.5}
-                    h="auto"
+                    h="38px"
+                    px={3}
                     fontSize="sm"
                     fontFamily="mono"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                    fontVariantNumeric="tabular-nums"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   />
                 </GridItem>
               </Grid>
@@ -366,30 +380,30 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
-                  Descrição{' '}
-                  <Text as="span" color="fg.muted" fontWeight="normal">
-                    (Opcional)
-                  </Text>
+                  Descrição (Opcional)
                 </chakra.label>
                 <Textarea
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
                   rows={2}
                   placeholder="Detalhes sobre a categoria..."
-                  px={3.5}
-                  py={2.5}
+                  px={3}
+                  py={2}
                   fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  _placeholder={{ color: swissFgMuted }}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   resize="none"
                 />
               </Box>
@@ -398,9 +412,12 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Categoria Pai
@@ -408,10 +425,10 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                   {(() => {
                     const _col1 = createListCollection({ items: [{ value: '', label: "Nenhuma (categoria raiz)" }, ...categoriasDisponiveis.map((categoria) => ({ value: String(categoria.id), label: String(categoria.nome) }))] });
                     return (
-                      <Select.Root collection={_col1} value={[String((categoriaPaiId) ?? '')]} onValueChange={(details) => setCategoriaPaiId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.Root collection={_col1} value={[String((categoriaPaiId) ?? '')]} onValueChange={(details) => setCategoriaPaiId((details.value[0] ?? ''))} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }} color="fg.primary">
+                          <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                             <Select.ValueText placeholder="Nenhuma (categoria raiz)" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -420,11 +437,11 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                               {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -438,9 +455,12 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                 <Box>
                   <chakra.label
                     display="block"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
                   >
                     Almoxarifado Padrão
@@ -448,10 +468,10 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                   {(() => {
                     const _col2 = createListCollection({ items: [{ value: '', label: "Nenhum" }, ...estoques.map((estoque) => ({ value: String(estoque.id), label: String(estoque.nome) }))] });
                     return (
-                      <Select.Root collection={_col2} value={[String((almoxarifadoPadraoId) ?? '')]} onValueChange={(details) => setAlmoxarifadoPadraoId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                      <Select.Root collection={_col2} value={[String((almoxarifadoPadraoId) ?? '')]} onValueChange={(details) => setAlmoxarifadoPadraoId((details.value[0] ?? ''))} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }} color="fg.primary">
+                          <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                             <Select.ValueText placeholder="Nenhum" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -460,11 +480,11 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                               {_col2.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -476,9 +496,17 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                 </Box>
               </SimpleGrid>
 
-              {/* Regras de Controle em Cards Interativos */}
+              {/* Regras de Controle em Sub-cards */}
               <Box pt={1}>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2.5}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={2}
+                >
                   Parâmetros e Controles Especiais
                 </Text>
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2.5}>
@@ -487,16 +515,16 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     alignItems="center"
                     gap={3}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
+                    _hover={{ borderColor: swissBorderStrong }}
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(rastreiaLoteValidade)} onCheckedChange={(details) => setRastreiaLoteValidade(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                    <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                    <Text as="span" fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                       Rastreia lote e validade
                     </Text>
                   </chakra.label>
@@ -506,16 +534,16 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     alignItems="center"
                     gap={3}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
+                    _hover={{ borderColor: swissBorderStrong }}
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isAntimicrobiano)} onCheckedChange={(details) => setIsAntimicrobiano(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                    <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                    <Text as="span" fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                       Controle Restrito (Antimicrobiano)
                     </Text>
                   </chakra.label>
@@ -525,16 +553,16 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     alignItems="center"
                     gap={3}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
+                    _hover={{ borderColor: swissBorderStrong }}
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(isPsicotropico)} onCheckedChange={(details) => setIsPsicotropico(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                    <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                    <Text as="span" fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                       Controle Restrito (Psicotrópico)
                     </Text>
                   </chakra.label>
@@ -544,16 +572,16 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                     alignItems="center"
                     gap={3}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
+                    _hover={{ borderColor: swissBorderStrong }}
                     transition="border-color 0.15s"
                     cursor="pointer"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(exigeCadastroCompleto)} onCheckedChange={(details) => setExigeCadastroCompleto(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                    <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                    <Text as="span" fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                       Exige cadastro completo (pendente)
                     </Text>
                   </chakra.label>
@@ -565,16 +593,16 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
                       alignItems="center"
                       gap={3}
                       p={3}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(30, 41, 59, 0.4)' }}
-                      _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                      borderColor={swissBorder}
+                      bg={swissSubtle}
+                      _hover={{ borderColor: swissBorderStrong }}
                       transition="border-color 0.15s"
                       cursor="pointer"
                     >
                       <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                      <Text as="span" fontSize="xs" fontWeight="medium" color="fg.secondary">
+                      <Text as="span" fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                         Categoria ativa no sistema
                       </Text>
                     </chakra.label>
@@ -585,52 +613,62 @@ export function CategoriaProdutoFormModal({ isOpen, onClose, onSuccess, paraEdit
           </Stack>
         </Box>
 
-        {/* Footer */}
-        <HStack
+        {/* Rodapé Editorial */}
+        <Flex
           px={6}
-          py={4}
-          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.6)' }}
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          justify="flex-end"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="categoria-produto-form"
-            disabled={loading || !nome.trim() || !sigla.trim()}
-            px={5}
-            py={2.5}
-            h="auto"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="md"
-            _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
-          >
-            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-            {paraEditar ? 'Salvar Alterações' : 'Cadastrar Categoria'}
-          </Button>
-        </HStack>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="categoria-produto-form"
+              disabled={loading || !nome.trim() || !sigla.trim()}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {paraEditar ? 'Salvar alterações' : 'Cadastrar categoria'}
+            </Button>
+          </HStack>
+        </Flex>
       </Flex>
     </Flex>
   );

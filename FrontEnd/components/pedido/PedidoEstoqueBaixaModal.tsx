@@ -5,11 +5,13 @@ import toast from 'react-hot-toast';
 import {
   Box,
   Button,
+  chakra,
   Flex,
   Heading,
   HStack,
   IconButton,
   Input,
+  Spinner,
   Stack,
   Text,
   Select,
@@ -255,6 +257,17 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
 
   if (!isOpen || !pedido) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -262,66 +275,96 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         maxH="95vh"
         overflow="hidden"
         borderWidth="1px"
-        borderColor="border.subtle"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO */}
+        {/* CABEÇALHO EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
+          bg={swissSurface}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: '#d1fae5', _dark: 'rgba(6, 78, 59, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: '#059669', _dark: '#34d399' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:check-circle-2" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                {dispensacao ? 'Dispensar Medicamentos' : 'Finalizar Pedido'}: {pedido.codigo_pedido}
+              {dispensacao ? 'DISPENSAÇÃO CLÍNICA • MEDDOCS' : 'BAIXA DE ESTOQUE • MEDDOCS'}
+            </Text>
+            <HStack gap={2.5} wrap="wrap" align="center">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                {dispensacao ? 'Dispensar Medicamentos' : 'Finalizar Pedido'}
               </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Confirmação de quantidades atendidas e seleção de lotes
-              </Text>
-            </Box>
-          </HStack>
+              <Box
+                as="span"
+                px={2}
+                py={0.5}
+                rounded="sm"
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                fontSize="11px"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontWeight="700"
+                color={swissFgSecondary}
+              >
+                {pedido.codigo_pedido}
+              </Box>
+            </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Confirmação de quantidades atendidas e seleção de lotes
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -331,41 +374,44 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
             <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align={{ base: 'stretch', md: 'center' }} gap={4}>
               <Flex
                 flex="1"
-                bg={{ base: 'rgba(255, 251, 235, 0.8)', _dark: 'rgba(120, 53, 15, 0.2)' }}
+                bg={{ base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.12)' }}
                 borderWidth="1px"
-                borderColor={{ base: 'rgba(253, 230, 138, 0.7)', _dark: 'rgba(146, 64, 14, 0.6)' }}
-                rounded="2xl"
-                p={4}
+                borderColor={{ base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+                rounded="sm"
+                px={4}
+                py={3}
                 align="flex-start"
-                gap={3}
+                gap={2.5}
               >
-                <Box color={{ base: '#d97706', _dark: '#fbbf24' }} flexShrink={0} mt={0.5}>
-                  <Icon icon="lucide:info" width={20} height={20} />
+                <Box color={{ base: 'amber.600', _dark: 'amber.400' }} flexShrink={0} mt={0.5}>
+                  <Icon icon="lucide:info" width={16} height={16} />
                 </Box>
-                <Text fontSize="xs" color={{ base: '#92400e', _dark: '#fcd34d' }} lineHeight="relaxed">
+                <Text fontSize="xs" color={{ base: 'amber.900', _dark: 'amber.200' }} lineHeight="relaxed">
                   Confirme as quantidades realmente entregues e selecione os lotes correspondentes. Esta ação irá <strong>atualizar o saldo físico do estoque</strong>.
                 </Text>
               </Flex>
               <Box
-                bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.5)' }}
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="2xl"
-                px={5}
-                py={3.5}
+                borderColor={swissBorder}
+                rounded="sm"
+                px={4}
+                py={3}
                 textAlign="right"
                 minW="210px"
               >
-                <Text fontSize="xs" fontWeight="semibold" color="fg.muted" mb={0.5}>
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>
                   Valor Total da Baixa
                 </Text>
-                <Text fontSize="xl" fontWeight="bold" color={{ base: '#059669', _dark: '#34d399' }}>
+                <Text fontSize="xl" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
                   {formatarMoeda(valorTotalBaixa)}
                 </Text>
               </Box>
             </Flex>
 
-            <Stack gap={3.5}>
+            <Stack gap={3}>
               {itensBaixa.map((item, index) => {
                 const diferenca = Number(item.quantidade_atendida) !== item.quantidade_solicitada;
                 const semEstoqueFixo = !(pedido.estoque_origem_id || pedido.estoque_origem?.id);
@@ -389,37 +435,40 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                 return (
                   <Box
                     key={item.item_id}
-                    p={5}
-                    rounded="2xl"
+                    p={4}
+                    rounded="sm"
                     borderWidth="1px"
                     transition="all 0.15s"
                     bg={
                       diferenca
-                        ? { base: 'rgba(255, 251, 235, 0.5)', _dark: 'rgba(120, 53, 15, 0.1)' }
-                        : { base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.3)' }
+                        ? { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.08)' }
+                        : swissSubtle
                     }
                     borderColor={
                       diferenca
-                        ? { base: '#fde68a', _dark: 'rgba(146, 64, 14, 0.7)' }
-                        : 'border.subtle'
+                        ? { base: 'amber.300', _dark: 'rgba(245, 158, 11, 0.45)' }
+                        : swissBorder
                     }
                   >
                     <Flex direction={{ base: 'column', lg: 'row' }} gap={4} align={{ base: 'flex-start', lg: 'center' }}>
                       <Box flex="1" minW={0}>
-                        <Text fontSize="11px" fontWeight="semibold" color="fg.muted" mb={0.5}>
+                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={0.5}>
                           Produto
                         </Text>
-                        <Flex align="center" gap={2} wrap="wrap" fontWeight="bold" color="fg.primary" fontSize="sm">
+                        <Flex align="center" gap={2} wrap="wrap" fontWeight="600" color={swissFgPrimary} fontSize="sm">
                           <Text truncate>{item.produto_nome}</Text>
                           {item.diluente_de_nome && (
                             <Box
                               as="span"
-                              rounded="md"
-                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              rounded="sm"
+                              bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              borderWidth="1px"
+                              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               px={2}
                               py={0.5}
-                              fontSize="xs"
-                              fontWeight="semibold"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
                               color={{ base: 'brand.700', _dark: 'brand.300' }}
                             >
                               Diluente de {item.diluente_de_nome}
@@ -431,11 +480,12 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                               as="span"
                               px={2}
                               py={0.5}
-                              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                              bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
                               color={{ base: 'brand.700', _dark: 'brand.300' }}
                               fontSize="10px"
-                              fontWeight="semibold"
-                              rounded="md"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              rounded="sm"
                               borderWidth="1px"
                               borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               flexShrink={0}
@@ -447,30 +497,32 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                           {item.dose_solicitada && item.tipo_dosagem_nome && (
                             <Box
                               as="span"
-                              fontSize="11px"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
                               bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
                               color={{ base: 'brand.700', _dark: 'brand.300' }}
                               borderWidth="1px"
                               borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                               px={2}
                               py={0.5}
-                              rounded="md"
-                              fontWeight="semibold"
+                              rounded="sm"
+                              fontWeight="700"
                             >
                               {formatarQuantidade(item.dose_solicitada)} {item.tipo_dosagem_nome}
                             </Box>
                           )}
                         </Flex>
-                        <HStack gap={4} fontSize="xs" color="fg.muted" mt={1}>
+                        <HStack gap={4} fontSize="xs" color={swissFgMuted} mt={1}>
                           <Text>
                             Solicitado:{' '}
-                            <Box as="strong" color="fg.primary">
+                            <Box as="strong" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgPrimary}>
                               {formatarQuantidade(item.quantidade_solicitada)} {item.produto_unidade}
                             </Box>
                           </Text>
                           <Text>
                             V. Unit:{' '}
-                            <Box as="strong" color="fg.primary">
+                            <Box as="strong" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgPrimary}>
                               {formatarMoeda(item.valor_unitario)}
                             </Box>
                           </Text>
@@ -478,12 +530,21 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                       </Box>
 
                       <Box w={{ base: 'full', sm: 36 }}>
-                        <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
                           Qtd. Atendida
-                        </Text>
+                        </chakra.label>
                         <Box position="relative">
-                          <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                            <Icon icon="lucide:hash" width={16} height={16} />
+                          <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                            <Icon icon="lucide:hash" width={14} height={14} />
                           </Flex>
                           <Input
                             type="number"
@@ -493,25 +554,37 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                             disabled={item.bloqueado}
                             value={item.quantidade_atendida}
                             onChange={(e) => atualizarItemBaixa(index, { quantidade_atendida: e.target.value === '' ? '' : Number(e.target.value) })}
-                            pl={9}
+                            pl={8}
                             pr={3}
                             fontSize="sm"
-                            rounded="xl"
-                            bg="bg.surface"
-                            color="fg.primary"
-                            borderColor={diferenca ? '#fbbf24' : 'border.subtle'}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            rounded="sm"
+                            bg={item.bloqueado ? swissSubtle : swissSurface}
+                            color={swissFgPrimary}
+                            borderColor={diferenca ? { base: 'amber.400', _dark: 'amber.500' } : swissBorder}
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                           />
                         </Box>
                       </Box>
 
                       <Box w={{ base: 'full', sm: 80 }}>
-                        <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
                           {semEstoqueFixo ? 'Estoque / Lote de Origem' : 'Lote de Origem'}{' '}
-                          {(itemExigeLote(item) || semEstoqueFixo) && <Box as="span" color="red.500">*</Box>}
-                        </Text>
+                          {(itemExigeLote(item) || semEstoqueFixo) && <Box as="span" color={swissAccent}>*</Box>}
+                        </chakra.label>
                         <Box position="relative">
-                          <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color="fg.muted">
-                            <Icon icon="lucide:layers" width={16} height={16} />
+                          <Flex position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" zIndex={1} color={swissFgMuted}>
+                            <Icon icon="lucide:layers" width={14} height={14} />
                           </Flex>
                           {(() => {
                             const _col1 = createListCollection({ items: [{ value: '', label: String(item.loading_lotes
@@ -543,7 +616,7 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                               }} disabled={item.loading_lotes || item.bloqueado} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.Trigger pl={8} pr={8} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={item.bloqueado ? swissSubtle : swissSurface} color={swissFgPrimary}>
                                     <Select.ValueText placeholder={String(item.loading_lotes
                                   ? 'Carregando...'
                                   : semEstoqueFixo
@@ -556,11 +629,11 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                       {_col1.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator color={swissAccent} />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -573,27 +646,55 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                       </Box>
 
                       <Box w={{ base: 'full', sm: 32 }} textAlign="right">
-                        <Text fontSize="xs" fontWeight="semibold" color="fg.muted" mb={1}>
+                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} mb={1}>
                           Subtotal
                         </Text>
-                        <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                        <Text fontSize="sm" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color={swissFgPrimary}>
                           {formatarMoeda(subtotal)}
                         </Text>
                       </Box>
                     </Flex>
 
                     {item.bloqueado && item.motivo_bloqueio && (
-                      <HStack mt={2.5} gap={2} fontSize="xs" fontWeight="semibold" color={{ base: 'red.600', _dark: 'red.400' }}>
+                      <HStack
+                        mt={3}
+                        px={3}
+                        py={2}
+                        rounded="sm"
+                        bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                        gap={2}
+                        fontSize="xs"
+                        fontWeight="600"
+                        color={{ base: 'rose.700', _dark: 'rose.300' }}
+                      >
                         <Box flexShrink={0}>
-                          <Icon icon="lucide:lock" width={16} height={16} />
+                          <Icon icon="lucide:lock" width={14} height={14} />
                         </Box>
                         <Text>Dispensação bloqueada: {item.motivo_bloqueio}</Text>
                       </HStack>
                     )}
                     {saldoInsuficiente && (
-                      <HStack mt={2.5} gap={2} fontSize="xs" fontWeight="semibold" color={{ base: 'red.600', _dark: 'red.400' }}>
+                      <HStack
+                        mt={3}
+                        px={3}
+                        py={2}
+                        rounded="sm"
+                        bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                        gap={2}
+                        fontSize="xs"
+                        fontWeight="600"
+                        color={{ base: 'rose.700', _dark: 'rose.300' }}
+                      >
                         <Box flexShrink={0}>
-                          <Icon icon="lucide:alert-triangle" width={16} height={16} />
+                          <Icon icon="lucide:alert-triangle" width={14} height={14} />
                         </Box>
                         <Text>
                           Qtd atendida ({formatarQuantidade(item.quantidade_atendida)} {item.produto_unidade}) é maior que o saldo do lote
@@ -602,8 +703,22 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
                       </HStack>
                     )}
                     {diferenca && !saldoInsuficiente && (
-                      <HStack mt={2.5} gap={2} fontSize="xs" fontWeight="semibold" color={{ base: '#d97706', _dark: '#fbbf24' }}>
-                        <Icon icon="lucide:info" width={16} height={16} />
+                      <HStack
+                        mt={3}
+                        px={3}
+                        py={2}
+                        rounded="sm"
+                        bg={{ base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' }}
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: 'amber.600', _dark: 'amber.400' }}
+                        gap={2}
+                        fontSize="xs"
+                        fontWeight="600"
+                        color={{ base: 'amber.800', _dark: 'amber.300' }}
+                      >
+                        <Icon icon="lucide:info" width={14} height={14} />
                         <Text>Quantidade atendida diferente da solicitada.</Text>
                       </HStack>
                     )}
@@ -614,53 +729,68 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
           </Stack>
         </Box>
 
-        {/* RODAPÉ */}
+        {/* RODAPÉ EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          justify="flex-end"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          justify="space-between"
+          align="center"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            rounded="xl"
-            px={4}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: { base: 'gray.200', _dark: 'gray.800' } }}
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            rounded="xl"
-            px={5}
-            fontSize="xs"
-            fontWeight="semibold"
-            bg="#059669"
-            color="white"
-            _hover={{ bg: '#047857' }}
-            disabled={loadingForm}
-            onClick={handleSubmit}
-          >
-            {loadingForm ? (
-              'Processando...'
-            ) : (
-              <>
-                <Icon icon="lucide:check" width={16} height={16} />
-                Efetivar Baixa
-              </>
-            )}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              h="36px"
+              rounded="sm"
+              px={4}
+              fontSize="xs"
+              fontWeight="600"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={onClose}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              h="36px"
+              rounded="sm"
+              px={5}
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              bg={swissInk}
+              color="white"
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              disabled={loadingForm}
+              onClick={handleSubmit}
+            >
+              {loadingForm ? (
+                <>
+                  <Spinner size="xs" color="white" />
+                  Processando...
+                </>
+              ) : (
+                <>
+                  <Icon icon="lucide:check" width={14} height={14} />
+                  Efetivar Baixa
+                </>
+              )}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
 
@@ -675,11 +805,13 @@ export function PedidoEstoqueBaixaModal({ isOpen, onClose, onSuccess, pedido, di
         confirmButtonColor="emerald"
       >
         <Text>Tem certeza que deseja finalizar a baixa deste pedido?</Text>
-        <Text fontSize="sm" fontWeight="bold" color="fg.primary" mt={2}>
+        <Text fontSize="sm" fontWeight="bold" color={swissFgPrimary} mt={2}>
           Valor Total:{' '}
-          <Box as="span" color="#059669">{formatarMoeda(valorTotalBaixa)}</Box>
+          <Box as="span" fontFamily="mono" fontVariantNumeric="tabular-nums" color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
+            {formatarMoeda(valorTotalBaixa)}
+          </Box>
         </Text>
-        <Text fontSize="xs" color="fg.muted" mt={2}>
+        <Text fontSize="xs" color={swissFgMuted} mt={2}>
           Esta ação irá atualizar o saldo físico dos lotes selecionados e marcar o pedido como Atendido.
         </Text>
       </InfoModal>

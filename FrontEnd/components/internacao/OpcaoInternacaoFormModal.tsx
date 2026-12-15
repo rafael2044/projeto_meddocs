@@ -87,6 +87,17 @@ export function OpcaoInternacaoFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -94,184 +105,199 @@ export function OpcaoInternacaoFormModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="md"
+        maxH="90vh"
         overflow="hidden"
         direction="column"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:list-checks" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {paraEditar ? 'Editar Opção' : 'Nova Opção'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Categoria:{' '}
-                <Text as="span" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                  {cadastrosInternacao[tipo]}
-                </Text>
+              INTERNAÇÃO • CADASTROS AUXILIARES
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {paraEditar ? 'Editar Opção' : 'Nova Opção'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Categoria:{' '}
+              <Text as="span" fontWeight="600" color={swissFgSecondary}>
+                {cadastrosInternacao[tipo]}
               </Text>
-            </Box>
-          </HStack>
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar modal"
             onClick={onClose}
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Stack p={6} gap={5}>
-          {erro && (
-            <HStack
-              p={3.5}
-              bg={{ base: 'red.50', _dark: 'red.950' }}
-              color={{ base: 'red.600', _dark: 'red.400' }}
-              borderWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'red.800' }}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={2.5}
-            >
-              <Box flexShrink={0} display="flex">
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-              </Box>
-              <Text>{erro}</Text>
-            </HStack>
-          )}
-
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
           <chakra.form id="opcao-internacao-form" onSubmit={handleSubmit}>
             <Stack gap={4}>
+              {erro && (
+                <HStack
+                  role="alert"
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                >
+                  <Box flexShrink={0} display="flex">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  </Box>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
+
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Nome da Opção{' '}
-                  <Text as="span" color="red.500">
+                  <Box as="span" color={swissAccent}>
                     *
-                  </Text>
-                </chakra.label>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left={3.5}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="fg.muted"
-                    pointerEvents="none"
-                    zIndex={1}
-                    display="flex"
-                  >
-                    <Icon icon="lucide:tag" width={16} height={16} />
                   </Box>
-                  <Input
-                    type="text"
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    required
-                    maxLength={150}
-                    placeholder="Digite o nome da opção..."
-                    pl={10}
-                    pr={3.5}
-                    h={10}
-                    fontSize="sm"
-                    rounded="xl"
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    _focus={{ borderColor: 'brand.500' }}
-                  />
-                </Box>
+                </chakra.label>
+                <Input
+                  type="text"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  required
+                  maxLength={150}
+                  placeholder="Digite o nome da opção..."
+                  h="38px"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  fontSize="sm"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                />
               </Box>
             </Stack>
           </chakra.form>
-        </Stack>
+        </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            rounded="xl"
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="opcao-internacao-form"
-            disabled={loading || !nome.trim()}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            px={5}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-          >
-            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-            {paraEditar ? 'Salvar Alterações' : 'Cadastrar Opção'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="opcao-internacao-form"
+              disabled={loading || !nome.trim()}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {paraEditar ? 'Salvar alterações' : 'Cadastrar opção'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -174,119 +174,136 @@ export function DispensarPrescricaoModal({
         zIndex={90}
         align="center"
         justify="center"
-        bg="rgba(2, 6, 23, 0.65)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
           bg="bg.surface"
           borderWidth="1px"
           borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="4xl"
           maxH="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* Cabeçalho */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg="bg.subtle"
+            bg="bg.surface"
             justify="space-between"
-            align="center"
-            gap={3}
+            align="flex-start"
+            gap={4}
             flexShrink={0}
           >
-            <HStack gap={3} minW={0}>
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.35)' }}
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
                 color={{ base: 'brand.600', _dark: 'brand.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
+                mb={1}
               >
-                <Icon icon="lucide:clipboard-check" width={20} height={20} />
-              </Flex>
-              <Box minW={0}>
-                <HStack gap={2} wrap="wrap">
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                    {isReadOnly ? 'Detalhes da Triagem Farmacêutica' : 'Triar Prescrição'}
-                  </Heading>
+                TRIAGEM FARMACÊUTICA • {isAmbulatorial ? 'AMBULATÓRIO' : 'INTERNAÇÃO'}
+              </Text>
+              <HStack gap={2.5} wrap="wrap" align="center">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color="fg.primary"
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  {isReadOnly ? 'Detalhes da Triagem Farmacêutica' : 'Triar Prescrição'}
+                </Heading>
+                <Badge
+                  px={2}
+                  py={0.5}
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  bg={
+                    isAmbulatorial
+                      ? { base: 'teal.50', _dark: 'teal.950/60' }
+                      : { base: 'brand.50', _dark: 'brand.950/60' }
+                  }
+                  color={
+                    isAmbulatorial
+                      ? { base: 'teal.700', _dark: 'teal.300' }
+                      : { base: 'brand.700', _dark: 'brand.300' }
+                  }
+                >
+                  {detalhe.tipo}
+                </Badge>
+                {detalhe.pedido_gerado && (
                   <Badge
                     px={2}
                     py={0.5}
-                    rounded="md"
-                    fontSize="2xs"
-                    fontWeight="bold"
-                    bg={
-                      isAmbulatorial
-                        ? { base: 'teal.50', _dark: 'teal.950/60' }
-                        : { base: 'brand.50', _dark: 'brand.950/60' }
-                    }
-                    color={
-                      isAmbulatorial
-                        ? { base: 'teal.700', _dark: 'teal.300' }
-                        : { base: 'brand.700', _dark: 'brand.300' }
-                    }
+                    rounded="sm"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontWeight="700"
+                    bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }}
+                    color={{ base: 'emerald.700', _dark: 'emerald.300' }}
                   >
-                    {detalhe.tipo}
+                    Pedido: {detalhe.pedido_gerado.codigo_pedido}
                   </Badge>
-                  {detalhe.pedido_gerado && (
-                    <Badge
-                      px={2}
-                      py={0.5}
-                      rounded="md"
-                      fontSize="2xs"
-                      fontFamily="mono"
-                      fontWeight="bold"
-                      bg={{ base: 'emerald.50', _dark: 'emerald.950/50' }}
-                      color={{ base: 'emerald.700', _dark: 'emerald.300' }}
-                    >
-                      Pedido: {detalhe.pedido_gerado.codigo_pedido}
-                    </Badge>
-                  )}
-                </HStack>
-                <HStack gap={2} mt={0.5} fontSize="xs" color="fg.muted" wrap="wrap">
-                  <Text fontWeight="semibold" color="fg.secondary">
-                    {detalhe.paciente}
-                  </Text>
-                  {localInternacao && (
-                    <>
-                      <Text>•</Text>
-                      <Text>{localInternacao}</Text>
-                    </>
-                  )}
-                  <Text>•</Text>
-                  <Text>Médico: {detalhe.profissional || '—'}</Text>
-                  {detalhe.vigencia_inicio && (
-                    <>
-                      <Text>•</Text>
-                      <Text>Vigência: {formatarDataHora(detalhe.vigencia_inicio)}</Text>
-                    </>
-                  )}
-                </HStack>
-              </Box>
-            </HStack>
+                )}
+              </HStack>
+              <HStack gap={2} mt={1} fontSize="xs" color="fg.muted" wrap="wrap">
+                <Text fontWeight="600" color="fg.secondary">
+                  {detalhe.paciente}
+                </Text>
+                {localInternacao && (
+                  <>
+                    <Text>•</Text>
+                    <Text>{localInternacao}</Text>
+                  </>
+                )}
+                <Text>•</Text>
+                <Text>Médico: {detalhe.profissional || '—'}</Text>
+                {detalhe.vigencia_inicio && (
+                  <>
+                    <Text>•</Text>
+                    <Text fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="11px">
+                      Vigência: {formatarDataHora(detalhe.vigencia_inicio)}
+                    </Text>
+                  </>
+                )}
+              </HStack>
+            </Box>
 
             <IconButton
               type="button"
               aria-label="Fechar modal"
               variant="ghost"
-              size="sm"
+              size="xs"
+              h="30px"
+              w="30px"
               onClick={onClose}
               color="fg.muted"
-              rounded="xl"
-              _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+              rounded="sm"
+              cursor="pointer"
+              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
@@ -296,13 +313,21 @@ export function DispensarPrescricaoModal({
               {detalhe.orientacoes_gerais && (
                 <Box
                   p={3.5}
-                  rounded="xl"
+                  rounded="sm"
                   bg="bg.subtle"
                   borderWidth="1px"
                   borderColor="border.subtle"
                   fontSize="xs"
                 >
-                  <Text fontWeight="bold" color="fg.secondary" mb={1}>
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color="fg.muted"
+                    mb={1.5}
+                  >
                     Orientações Gerais da Prescrição
                   </Text>
                   <Text color="fg.primary" whiteSpace="pre-wrap">
@@ -315,16 +340,19 @@ export function DispensarPrescricaoModal({
                 <Flex
                   align="center"
                   gap={2.5}
-                  p={3.5}
-                  rounded="xl"
+                  px={3.5}
+                  py={2.5}
+                  rounded="sm"
                   bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
                   borderWidth="1px"
                   borderColor={{ base: 'brand.200', _dark: 'brand.800/60' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
                   fontSize="xs"
                   color={{ base: 'brand.800', _dark: 'brand.200' }}
                 >
                   <Box flexShrink={0} display="inline-flex">
-                    <Icon icon="lucide:info" width={16} height={16} />
+                    <Icon icon="lucide:info" width={15} height={15} />
                   </Box>
                   <Text>
                     Informe a quantidade a ser liberada de cada medicamento, solução e diluente. Itens com{' '}
@@ -346,12 +374,16 @@ export function DispensarPrescricaoModal({
                   <Box
                     key={item.chave}
                     p={4}
-                    rounded="2xl"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor={
-                      bloqueado ? { base: 'red.200', _dark: 'red.800/60' } : 'border.subtle'
+                      bloqueado ? { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' } : 'border.subtle'
                     }
-                    bg={bloqueado ? { base: 'red.50/50', _dark: 'red.950/20' } : 'bg.subtle'}
+                    borderLeftWidth={bloqueado ? '3px' : '1px'}
+                    borderLeftColor={
+                      bloqueado ? { base: 'rose.600', _dark: 'rose.400' } : 'border.subtle'
+                    }
+                    bg={bloqueado ? { base: 'rose.50/60', _dark: 'rgba(244, 63, 94, 0.08)' } : 'bg.subtle'}
                   >
                     <Flex
                       direction={{ base: 'column', md: 'row' }}
@@ -364,9 +396,12 @@ export function DispensarPrescricaoModal({
                           <Badge
                             px={2}
                             py={0.5}
-                            rounded="md"
-                            fontSize="2xs"
-                            fontWeight="semibold"
+                            rounded="sm"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.06em"
+                            textTransform="uppercase"
                             bg="bg.surface"
                             color="fg.secondary"
                             borderWidth="1px"
@@ -374,7 +409,7 @@ export function DispensarPrescricaoModal({
                           >
                             {CATEGORIA_LABEL[item.categoria_item]}
                           </Badge>
-                          <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+                          <Text fontSize="sm" fontWeight="600" color="fg.primary">
                             {item.produto_nome}
                           </Text>
                           <IndicadoresMedicamento
@@ -385,9 +420,11 @@ export function DispensarPrescricaoModal({
                             <Badge
                               px={2}
                               py={0.5}
-                              rounded="full"
-                              fontSize="2xs"
-                              fontWeight="bold"
+                              rounded="sm"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              fontWeight="700"
                               bg={{ base: 'amber.100', _dark: 'amber.900/40' }}
                               color={{ base: 'amber.800', _dark: 'amber.300' }}
                             >
@@ -399,14 +436,18 @@ export function DispensarPrescricaoModal({
                               type="button"
                               size="2xs"
                               variant="outline"
-                              rounded="lg"
+                              rounded="sm"
                               px={2}
                               py={1}
                               h="auto"
-                              fontSize="2xs"
-                              fontWeight="semibold"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.04em"
+                              bg="bg.surface"
                               borderColor={{ base: 'brand.300', _dark: 'brand.700' }}
                               color={{ base: 'brand.700', _dark: 'brand.300' }}
+                              cursor="pointer"
                               disabled={abrindoCartaId !== null}
                               onClick={() => abrirCarta(item.tratamento_id!)}
                             >
@@ -427,8 +468,8 @@ export function DispensarPrescricaoModal({
                             gap={1.5}
                             mt={2}
                             fontSize="xs"
-                            fontWeight="semibold"
-                            color={{ base: 'red.600', _dark: 'red.400' }}
+                            fontWeight="600"
+                            color={{ base: 'rose.700', _dark: 'rose.300' }}
                           >
                             <Icon icon="lucide:ban" width={14} height={14} />
                             <Text>{motivoBloqueio}</Text>
@@ -440,23 +481,38 @@ export function DispensarPrescricaoModal({
                           mt={2.5}
                           px={3}
                           py={2}
-                          rounded="xl"
+                          rounded="sm"
                           bg="bg.surface"
                           borderWidth="1px"
                           borderColor="border.subtle"
                           fontSize="xs"
                         >
                           <Flex wrap="wrap" align="center" gap={2}>
-                            <Text fontWeight="semibold" color="fg.primary">
+                            <Text
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.08em"
+                              textTransform="uppercase"
+                              color="fg.muted"
+                            >
                               Posologia:
                             </Text>
                             {item.posologia.dosagem && (
-                              <Text color="fg.secondary">
+                              <Text color="fg.secondary" fontFamily="mono" fontVariantNumeric="tabular-nums">
                                 {item.posologia.dosagem} {item.posologia.tipo_dosagem || ''}
                               </Text>
                             )}
                             {item.posologia.via && (
-                              <Badge px={1.5} py={0} rounded="md" fontSize="2xs" bg="bg.subtle" color="fg.secondary">
+                              <Badge
+                                px={1.5}
+                                py={0}
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                bg="bg.subtle"
+                                color="fg.secondary"
+                              >
                                 Via {item.posologia.via}
                               </Badge>
                             )}
@@ -467,9 +523,10 @@ export function DispensarPrescricaoModal({
                               <Badge
                                 px={2}
                                 py={0}
-                                rounded="full"
-                                fontSize="2xs"
-                                fontWeight="bold"
+                                rounded="sm"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
                                 bg={{ base: 'purple.100', _dark: 'purple.900/40' }}
                                 color={{ base: 'purple.700', _dark: 'purple.300' }}
                               >
@@ -490,35 +547,54 @@ export function DispensarPrescricaoModal({
                         w={{ base: 'full', md: '48' }}
                         flexShrink={0}
                         p={3}
-                        rounded="xl"
+                        rounded="sm"
                         bg="bg.surface"
                         borderWidth="1px"
                         borderColor="border.subtle"
                       >
                         <Flex justify="space-between" align="center" mb={1.5}>
-                          <Text fontSize="2xs" fontWeight="semibold" color="fg.muted" textTransform="uppercase">
+                          <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.08em"
+                            color="fg.muted"
+                            textTransform="uppercase"
+                          >
                             Qtd. ({item.unidade})
                           </Text>
-                          <Text fontSize="2xs" color="fg.muted">
-                            Sug.: <strong>{item.quantidade_sugerida.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}</strong>
+                          <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            color="fg.muted"
+                          >
+                            Sug.:{' '}
+                            <strong>
+                              {item.quantidade_sugerida.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}
+                            </strong>
                           </Text>
                         </Flex>
                         <Input
                           type="number"
                           min={0}
                           step="any"
-                          size="sm"
+                          h="38px"
                           disabled={isReadOnly || bloqueado || salvando}
                           value={quantidades[item.chave] ?? '0'}
                           onChange={(e) =>
                             setQuantidades((prev) => ({ ...prev, [item.chave]: e.target.value }))
                           }
-                          rounded="lg"
+                          rounded="sm"
                           fontFamily="mono"
-                          fontWeight="bold"
+                          fontVariantNumeric="tabular-nums"
+                          fontWeight="700"
+                          fontSize="sm"
                           textAlign="right"
                           bg={isReadOnly || bloqueado ? 'bg.subtle' : 'bg.surface'}
                           borderColor="border.subtle"
+                          color="fg.primary"
+                          _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                         />
                       </Box>
                     </Flex>
@@ -527,7 +603,15 @@ export function DispensarPrescricaoModal({
               })}
 
               <Box>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color="fg.muted"
+                  mb={1.5}
+                >
                   Observação Farmacêutica (opcional)
                 </Text>
                 <Textarea
@@ -536,19 +620,21 @@ export function DispensarPrescricaoModal({
                   disabled={isReadOnly || salvando}
                   placeholder="Observações sobre ajustes de quantidade, diluição ou orientações para separação..."
                   rows={2}
-                  rounded="xl"
+                  rounded="sm"
                   fontSize="sm"
-                  bg="bg.subtle"
+                  bg={isReadOnly ? 'bg.subtle' : 'bg.surface'}
                   borderColor="border.subtle"
+                  color="fg.primary"
+                  _focus={{ borderColor: 'border.strong', boxShadow: 'none' }}
                 />
               </Box>
             </Stack>
           </Box>
 
-          {/* Rodapé */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             bg="bg.subtle"
             borderTopWidth="1px"
             borderColor="border.subtle"
@@ -557,7 +643,12 @@ export function DispensarPrescricaoModal({
             gap={3}
             flexShrink={0}
           >
-            <Text fontSize="xs" color="fg.muted">
+            <Text
+              fontSize="11px"
+              fontFamily="mono"
+              fontVariantNumeric="tabular-nums"
+              color="fg.muted"
+            >
               {isReadOnly ? (
                 <>
                   Triada por{' '}
@@ -576,12 +667,20 @@ export function DispensarPrescricaoModal({
               )}
             </Text>
 
-            <HStack gap={2.5}>
+            <HStack gap={2}>
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                rounded="xl"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                fontSize="xs"
+                fontWeight="600"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
                 onClick={onClose}
                 disabled={salvando}
               >
@@ -590,14 +689,19 @@ export function DispensarPrescricaoModal({
               {!isReadOnly && (
                 <Button
                   type="button"
-                  size="sm"
-                  rounded="xl"
-                  bg="brand.600"
+                  h="36px"
+                  px={5}
+                  rounded="sm"
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
                   color="white"
-                  _hover={{ bg: 'brand.700' }}
+                  fontSize="xs"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                   disabled={salvando}
                   onClick={handleConfirmar}
                   gap={1.5}
+                  cursor="pointer"
                 >
                   <Icon icon="lucide:check-circle-2" width={15} height={15} />
                   {salvando

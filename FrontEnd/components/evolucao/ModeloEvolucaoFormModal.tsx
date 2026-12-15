@@ -83,6 +83,17 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
 
   const desabilitado = loading || !titulo.trim() || !conteudo.trim() || !conselhoId;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -90,226 +101,257 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
       zIndex={50}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         direction="column"
         overflow="hidden"
-        maxH="95vh"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="fluent:document-text-link-24-regular" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                {modeloParaEditar ? 'Editar Modelo' : 'Novo Modelo'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Modelos de Evolução
-              </Text>
-            </Box>
-          </HStack>
+              PRONTUÁRIO CLÍNICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {modeloParaEditar ? 'Editar Modelo de Evolução' : 'Novo Modelo de Evolução'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Texto estruturado por conselho profissional para evoluções clínicas
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{
-              color: 'rose.500',
-              bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-            }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Form Body */}
+        {/* Corpo rolável */}
         <Box flex="1" minH={0} overflowY="auto" p={6}>
           <chakra.form id="modelo-evolucao-form" onSubmit={handleSubmit}>
-            <Stack gap={5}>
+            <Stack gap={4}>
+              {/* 01 / Identificação */}
               <Box
-                p={5}
-                rounded="2xl"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
               >
                 <Stack gap={4}>
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:info" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Identificação
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Título e conselho do modelo
-                      </Text>
-                    </Box>
-                  </HStack>
+                      01 / IDENTIFICAÇÃO
+                    </Text>
+                    <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                      Título e conselho profissional do modelo
+                    </Text>
+                  </Box>
 
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Título do Modelo <Text as="span" color="rose.500">*</Text>
-                      </Text>
-                      <Box position="relative">
-                        <Flex
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:type" width={16} height={16} />
-                        </Flex>
-                        <Input
-                          type="text"
-                          required
-                          value={titulo}
-                          onChange={(e) => setTitulo(e.target.value)}
-                          placeholder="Ex: Evolução Padrão UTI"
-                          pl={10}
-                          pr={3.5}
-                          size="md"
-                          fontSize="sm"
-                          rounded="xl"
-                          bg="bg.surface"
-                          borderColor="border.subtle"
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                        />
-                      </Box>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Título do Modelo <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
+                      <Input
+                        type="text"
+                        required
+                        value={titulo}
+                        onChange={(e) => setTitulo(e.target.value)}
+                        placeholder="Ex: Evolução Padrão UTI"
+                        h="38px"
+                        fontSize="sm"
+                        rounded="sm"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgPrimary}
+                        _placeholder={{ color: swissFgMuted }}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                      />
                     </Box>
 
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Conselho (Filtro) <Text as="span" color="rose.500">*</Text>
-                      </Text>
-                      <Box position="relative">
-                        <Flex
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:badge-check" width={16} height={16} />
-                        </Flex>
-                        {(() => {
-                          const _col1 = createListCollection({ items: [...conselhos.map((c) => ({ value: String(c.id), label: String(c.nome) }))] });
-                          return (
-                            <Select.Root collection={_col1} value={String((conselhoId) ?? '') !== '' ? [String(conselhoId)] : []} onValueChange={(details) => setConselhoId((details.value[0] ?? ''))} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger aria-required="true" pl={10} pr={8} fontSize="sm" rounded="xl" bg="bg.surface" borderColor="border.subtle" color="fg.primary" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
-                                  <Select.ValueText placeholder="Selecione o conselho..." truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-                      </Box>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Conselho (Filtro) <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
+                      {(() => {
+                        const _col1 = createListCollection({ items: [...conselhos.map((c) => ({ value: String(c.id), label: String(c.nome) }))] });
+                        return (
+                          <Select.Root
+                            collection={_col1}
+                            value={String((conselhoId) ?? '') !== '' ? [String(conselhoId)] : []}
+                            onValueChange={(details) => setConselhoId((details.value[0] ?? ''))}
+                            positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                          >
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger
+                                aria-required="true"
+                                h="38px"
+                                fontSize="sm"
+                                rounded="sm"
+                                bg={swissSurface}
+                                borderColor={swissBorder}
+                                color={swissFgPrimary}
+                                cursor="pointer"
+                                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                              >
+                                <Select.ValueText placeholder="Selecione o conselho..." truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator color={swissFgMuted} />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content
+                                  bg={swissSurface}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  rounded="md"
+                                  shadow="lg"
+                                  p={1}
+                                  maxH="240px"
+                                  overflowY="auto"
+                                >
+                                  {_col1.items.map((item) => (
+                                    <Select.Item
+                                      key={item.value}
+                                      item={item}
+                                      rounded="sm"
+                                      px={2.5}
+                                      py={2}
+                                      fontSize="sm"
+                                      cursor="pointer"
+                                      _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                                    >
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={swissAccent} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </SimpleGrid>
                 </Stack>
               </Box>
 
+              {/* 02 / Conteúdo */}
               <Box
-                p={5}
-                rounded="2xl"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
               >
-                <Stack gap={4}>
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                <Stack gap={3.5}>
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:file-pen-line" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Conteúdo do Modelo
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Texto base para as evoluções
-                      </Text>
-                    </Box>
-                  </HStack>
+                      02 / CONTEÚDO DO MODELO
+                    </Text>
+                    <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                      Texto base utilizado nas evoluções clínicas
+                    </Text>
+                  </Box>
 
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Conteúdo <Text as="span" color="rose.500">*</Text>
-                    </Text>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Conteúdo <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
                     <Textarea
                       required
                       rows={12}
@@ -320,12 +362,13 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
                       py={2.5}
                       fontSize="sm"
                       fontFamily="mono"
-                      resize="none"
-                      rounded="xl"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      color="fg.primary"
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      resize="vertical"
+                      rounded="sm"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
                 </Stack>
@@ -334,50 +377,65 @@ export function ModeloEvolucaoFormModal({ isOpen, onClose, onSuccess, modeloPara
           </chakra.form>
         </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          justify="flex-end"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: { base: 'slate.200', _dark: 'slate.800' } }}
-            onClick={onClose}
-            disabled={loading}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="modelo-evolucao-form"
-            colorPalette="brand"
-            size="sm"
-            px={5}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            shadow="sm"
-            disabled={desabilitado}
-          >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {modeloParaEditar ? 'Atualizar Modelo' : 'Salvar Modelo'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="modelo-evolucao-form"
+              disabled={desabilitado}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={14} height={14} />
+              )}
+              {modeloParaEditar ? 'Atualizar modelo' : 'Salvar modelo'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

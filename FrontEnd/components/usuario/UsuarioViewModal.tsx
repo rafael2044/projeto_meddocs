@@ -69,6 +69,17 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
     setOpenFolders((prev) => ({ ...prev, [entidade]: !prev[entidade] }));
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -76,72 +87,109 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
         maxW="3xl"
         maxH="90vh"
         direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} minW={0}>
+          <HStack gap={3.5} minW={0} align="flex-start">
             <Flex
               w={10}
               h={10}
-              rounded="xl"
-              bg="brand.600"
+              rounded="sm"
+              bg={swissInk}
               color="white"
               align="center"
               justify="center"
-              fontWeight="bold"
-              fontSize="sm"
+              fontFamily="mono"
+              fontWeight="700"
+              fontSize="xs"
+              letterSpacing="0.06em"
               flexShrink={0}
+              mt={0.5}
             >
               {obterIniciais(usuario.nome)}
             </Flex>
             <Box minW={0}>
-              <HStack gap={2} flexWrap="wrap">
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" truncate>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
+              >
+                PERFIL DE ACESSO • MEDDOCS
+              </Text>
+              <HStack gap={2.5} flexWrap="wrap" align="center">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  truncate
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
                   {usuario.nome}
                 </Heading>
                 <Badge
                   px={2}
                   py={0.5}
-                  rounded="full"
-                  fontSize="xs"
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  borderWidth="1px"
+                  borderColor={
+                    usuario.ativo
+                      ? { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.35)' }
+                      : { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.35)' }
+                  }
                   bg={
                     usuario.ativo
-                      ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' }
-                      : { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.16)' }
+                      ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }
+                      : { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }
                   }
                   color={
                     usuario.ativo
-                      ? { base: 'emerald.700', _dark: 'emerald.400' }
-                      : { base: 'red.700', _dark: 'red.400' }
+                      ? { base: 'emerald.700', _dark: 'emerald.300' }
+                      : { base: 'rose.700', _dark: 'rose.300' }
                   }
                 >
                   {usuario.ativo ? 'Ativo' : 'Inativo'}
                 </Badge>
               </HStack>
-              <Text fontSize="xs" color="fg.muted" truncate>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5} truncate>
                 {roleName}
                 {usuario.email ? ` • ${usuario.email}` : ''}
                 {usuario.cpf ? ` • CPF ${maskCPF(usuario.cpf)}` : ''}
@@ -153,39 +201,94 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
             onClick={onClose}
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            color="fg.muted"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Corpo rolável */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={5}>
-            {/* Resumo */}
-            <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3}>
-              <Box p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+            {/* Faixa de KPIs contínua 1px */}
+            <SimpleGrid
+              columns={{ base: 1, sm: 3 }}
+              gap="1px"
+              bg={swissBorder}
+              borderWidth="1px"
+              borderColor={swissBorder}
+              rounded="sm"
+              overflow="hidden"
+            >
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Cargo
                 </Text>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
+                <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} mt={1} truncate>
                   {roleName}
                 </Text>
               </Box>
-              <Box p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Permissões efetivas
                 </Text>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
-                  {permissoes.length} ações em {entidadesOrdenadas.length} módulos
-                </Text>
+                <HStack gap={1.5} align="baseline" mt={1}>
+                  <Text
+                    fontSize="md"
+                    fontWeight="700"
+                    color={swissAccent}
+                    fontVariantNumeric="tabular-nums"
+                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                  >
+                    {permissoes.length}
+                  </Text>
+                  <Text fontSize="xs" color={swissFgMuted}>
+                    ações em{' '}
+                    <Box
+                      as="span"
+                      fontWeight="700"
+                      color={swissFgPrimary}
+                      fontVariantNumeric="tabular-nums"
+                      style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                    >
+                      {entidadesOrdenadas.length}
+                    </Box>{' '}
+                    módulos
+                  </Text>
+                </HStack>
               </Box>
-              <Box p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted">
+              <Box px={4} py={3} bg={swissSurface}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Vínculo clínico
                 </Text>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
+                <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} mt={1} truncate>
                   {usuario.profissional_id ? 'Profissional vinculado' : 'Apenas administrativo'}
                 </Text>
               </Box>
@@ -199,16 +302,24 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
                 justify="space-between"
                 gap={2}
               >
-                <Heading as="h3" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                <Heading
+                  as="h3"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                >
                   Matriz de permissões por módulo
                 </Heading>
-                <Box position="relative" w={{ base: 'full', sm: '240px' }}>
+                <Box position="relative" w={{ base: 'full', sm: '250px' }}>
                   <Box
                     position="absolute"
                     left={3}
                     top="50%"
                     transform="translateY(-50%)"
-                    color="fg.muted"
+                    color={swissFgMuted}
                     pointerEvents="none"
                     display="inline-flex"
                   >
@@ -221,9 +332,11 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
                     pl={8}
                     h="34px"
                     fontSize="xs"
-                    rounded="lg"
-                    bg="bg.subtle"
-                    borderColor="border.input"
+                    rounded="sm"
+                    bg={swissSurface}
+                    borderColor={swissBorder}
+                    color={swissFgPrimary}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   />
                 </Box>
               </Flex>
@@ -232,12 +345,12 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
                 <Box
                   py={10}
                   textAlign="center"
-                  bg="bg.subtle"
-                  rounded="xl"
+                  bg={swissSubtle}
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                 >
-                  <Text fontSize="xs" color="fg.muted">
+                  <Text fontSize="xs" color={swissFgMuted}>
                     Nenhuma permissão encontrada.
                   </Text>
                 </Box>
@@ -250,8 +363,8 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
                       <Box
                         key={entidade}
                         borderWidth="1px"
-                        borderColor="border.subtle"
-                        rounded="xl"
+                        borderColor={swissBorder}
+                        rounded="sm"
                         overflow="hidden"
                       >
                         <Button
@@ -264,44 +377,70 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
                           h="auto"
                           rounded="none"
                           justifyContent="space-between"
-                          bg={isExpanded ? 'bg.subtle' : 'bg.surface'}
-                          _hover={{ bg: 'bg.subtle' }}
+                          bg={isExpanded ? swissSubtle : swissSurface}
+                          _hover={{ bg: swissSubtle }}
+                          cursor="pointer"
                         >
-                          <HStack gap={2}>
-                            <Icon icon="lucide:folder-key" width={15} height={15} />
-                            <Text fontSize="xs" fontWeight="semibold" color="fg.primary" textTransform="uppercase">
+                          <HStack gap={2.5}>
+                            <Box color={swissAccent} display="inline-flex">
+                              <Icon icon="lucide:folder-key" width={15} height={15} />
+                            </Box>
+                            <Text
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.08em"
+                              color={swissFgPrimary}
+                              textTransform="uppercase"
+                            >
                               {entidade}
                             </Text>
                           </HStack>
                           <HStack gap={2}>
-                            <Badge px={2} py={0.5} rounded="full" fontSize="xs" bg="bg.muted" color="fg.secondary">
+                            <Badge
+                              px={2}
+                              py={0.5}
+                              rounded="sm"
+                              fontSize="11px"
+                              fontWeight="700"
+                              fontVariantNumeric="tabular-nums"
+                              bg={swissSurface}
+                              borderWidth="1px"
+                              borderColor={swissBorder}
+                              color={swissFgSecondary}
+                              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                            >
                               {itens.length}
                             </Badge>
-                            <Icon
-                              icon={isExpanded ? 'lucide:chevron-up' : 'lucide:chevron-down'}
-                              width={15}
-                              height={15}
-                            />
+                            <Box color={swissFgMuted} display="inline-flex">
+                              <Icon
+                                icon={isExpanded ? 'lucide:chevron-up' : 'lucide:chevron-down'}
+                                width={15}
+                                height={15}
+                              />
+                            </Box>
                           </HStack>
                         </Button>
                         {isExpanded && (
-                          <Box p={3} borderTopWidth="1px" borderColor="border.subtle">
+                          <Box p={3} borderTopWidth="1px" borderColor={swissBorder} bg={swissSurface}>
                             <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2}>
-                              {itens.sort().map((acao, idx) => (
+                              {[...itens].sort().map((acao, idx) => (
                                 <HStack
                                   key={idx}
                                   gap={2}
                                   px={2.5}
                                   py={1.5}
-                                  rounded="lg"
-                                  bg="bg.subtle"
+                                  rounded="sm"
+                                  bg={swissSubtle}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
                                   fontSize="xs"
-                                  color="fg.secondary"
+                                  color={swissFgSecondary}
                                 >
-                                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
+                                  <Box color={swissAccent} display="inline-flex" flexShrink={0}>
                                     <Icon icon="lucide:check" width={13} height={13} />
                                   </Box>
-                                  <Text fontFamily="mono" truncate>
+                                  <Text fontFamily="mono" fontSize="11px" truncate>
                                     {acao}
                                   </Text>
                                 </HStack>
@@ -318,20 +457,20 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
           </Stack>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
           py={3.5}
-          bg="bg.subtle"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
           align="center"
           gap={3}
           flexWrap="wrap"
           flexShrink={0}
         >
-          <Text fontSize="xs" color="fg.muted">
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
             Criado em {formatarDataHora(usuario.criado_em)}
           </Text>
           <Button
@@ -339,12 +478,14 @@ export function UsuarioViewModal({ isOpen, onClose, usuario }: UsuarioViewModalP
             onClick={onClose}
             h="36px"
             px={5}
-            rounded="lg"
-            bg="brand.600"
+            rounded="sm"
+            bg={swissInk}
             color="white"
             fontSize="xs"
-            fontWeight="semibold"
-            _hover={{ bg: 'brand.700' }}
+            fontWeight="600"
+            letterSpacing="0.02em"
+            cursor="pointer"
+            _hover={{ bg: swissInkHover }}
           >
             Fechar
           </Button>

@@ -143,30 +143,30 @@ interface MedicamentoFormModalProps {
 }
 
 const inputBaseProps = {
-  h: '42px',
+  h: '38px',
   w: 'full',
-  pl: '10',
-  pr: '3.5',
+  pl: '9',
+  pr: '3',
   fontSize: 'sm',
-  rounded: 'xl',
+  rounded: 'sm',
   borderWidth: '1px',
   borderColor: 'border.subtle',
   bg: 'bg.surface',
   color: 'fg.primary',
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
+    boxShadow: 'none',
     outline: 'none',
   },
 } as const;
 
 const textareaBaseProps = {
   w: 'full',
-  px: '3.5',
-  py: '2.5',
+  px: '3',
+  py: '2',
   fontSize: 'sm',
-  rounded: 'xl',
+  rounded: 'sm',
   borderWidth: '1px',
   borderColor: 'border.subtle',
   bg: 'bg.surface',
@@ -174,11 +174,22 @@ const textareaBaseProps = {
   resize: 'vertical' as const,
   _placeholder: { color: 'fg.muted' },
   _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: 'border.strong',
+    boxShadow: 'none',
     outline: 'none',
   },
 };
+
+const labelBaseProps = {
+  display: 'block',
+  fontSize: '10px',
+  fontFamily: 'mono',
+  fontWeight: '700',
+  letterSpacing: '0.1em',
+  textTransform: 'uppercase',
+  color: 'fg.muted',
+  mb: '1.5',
+} as const;
 
 export function MedicamentoFormModal({
   isOpen,
@@ -619,6 +630,17 @@ export function MedicamentoFormModal({
     clinico: Boolean(avisosClinicos.trim() || doseMaximaMgKg.trim()),
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -627,89 +649,86 @@ export function MedicamentoFormModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p="4"
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="4xl"
         overflow="hidden"
         direction="column"
         maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px="6"
-          pt="5"
-          pb="4"
+          py="4.5"
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           justify="space-between"
           align="flex-start"
+          gap="4"
           flexShrink={0}
         >
-          <HStack gap="3" align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb="1"
             >
-              <Icon icon="lucide:pill" width={20} height={20} />
-            </Flex>
-            <Box>
-              <HStack gap="2" align="center" flexWrap="wrap">
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                  {medicamentoExistente ? 'Editar Medicamento' : 'Novo Medicamento'}
-                </Heading>
-                <Badge
-                  rounded="full"
-                  px="2.5"
-                  py="0.5"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette="brand"
-                  textTransform="none"
-                >
-                  {medicamentoExistente ? 'Cadastro Farmacêutico' : 'Novo Registro'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted">
-                {produtoAtivo ? produtoAtivo.nome : 'Selecione o material do estoque (Farmácia) para cadastrar'}
-              </Text>
-            </Box>
-          </HStack>
+              FARMÁCIA • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {medicamentoExistente ? 'Editar Medicamento' : 'Novo Medicamento'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt="0.5" truncate>
+              {produtoAtivo ? produtoAtivo.nome : 'Selecione o material do estoque (Farmácia) para cadastrar'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            color="fg.muted"
-            rounded="xl"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-        <Box px="6" pb="4" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-          <Flex wrap="wrap" gap="2">
+        {/* Abas Editoriais */}
+        <Box borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0} overflowX="auto">
+          <HStack gap="5" px="6" w="max-content" minW="full">
             {ABAS.map((opcao, idx) => {
               const ativo = aba === opcao.valor;
               const completo = abaCompleta[opcao.valor];
+              const numero = String(idx + 1).padStart(2, '0');
               return (
                 <chakra.button
                   key={opcao.valor}
@@ -720,69 +739,61 @@ export function MedicamentoFormModal({
                   }}
                   display="inline-flex"
                   alignItems="center"
-                  gap="2"
-                  px="3"
-                  py="2"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor={ativo ? 'brand.500' : 'border.subtle'}
-                  bg={ativo ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                  gap="1.5"
+                  py="2.5"
+                  whiteSpace="nowrap"
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  color={ativo ? swissAccent : swissFgMuted}
+                  borderBottomWidth="2px"
+                  borderColor={ativo ? swissAccent : 'transparent'}
+                  mb="-1px"
+                  bg="transparent"
                   cursor="pointer"
-                  transition="all 0.15s ease"
-                  _hover={{ borderColor: ativo ? 'brand.500' : 'border.strong' }}
+                  transition="color 0.15s ease"
+                  _hover={{ color: ativo ? swissAccent : swissFgPrimary }}
                 >
-                  <Flex
-                    w="5"
-                    h="5"
-                    rounded="full"
-                    align="center"
-                    justify="center"
-                    fontSize="2xs"
-                    fontWeight="bold"
-                    flexShrink={0}
-                    bg={completo ? 'emerald.500' : ativo ? 'brand.600' : 'bg.muted'}
-                    color={completo || ativo ? 'white' : 'fg.muted'}
-                  >
-                    {completo ? <Icon icon="lucide:check" width={11} height={11} /> : idx + 1}
-                  </Flex>
-                  <HStack gap="1.5">
-                    <Box color={ativo ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'} display="inline-flex">
-                      <Icon icon={opcao.icone} width={13} height={13} />
-                    </Box>
-                    <Text
-                      fontSize="xs"
-                      fontWeight={ativo ? 'semibold' : 'medium'}
-                      color={ativo ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                    >
-                      {opcao.rotulo}
-                    </Text>
-                  </HStack>
+                  {numero} / {opcao.rotulo.toUpperCase()}
+                  {completo && (
+                    <Box
+                      as="span"
+                      w="1.5"
+                      h="1.5"
+                      rounded="full"
+                      bg={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                      display="inline-block"
+                    />
+                  )}
                 </chakra.button>
               );
             })}
-          </Flex>
+          </HStack>
         </Box>
 
-        {/* CORPO DO FORMULÁRIO */}
-        <Box px="6" py="5" overflowY="auto" flex="1" className="custom-scrollbar">
+        {/* Corpo rolável */}
+        <Box flex="1" overflowY="auto" p="6" className="custom-scrollbar">
           <VStack gap="5" align="stretch">
             {erro && (
               <HStack
                 role="alert"
-                p="3.5"
-                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                px="3.5"
+                py="2.5"
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                 color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="medium"
                 gap="2.5"
               >
-                <Box as="span" color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                <Box as="span" flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text as="span">{erro}</Text>
+                <Text as="span" fontWeight="medium">{erro}</Text>
               </HStack>
             )}
 
@@ -791,75 +802,64 @@ export function MedicamentoFormModal({
               onSubmit={handleSubmit}
               display="flex"
               flexDirection="column"
-              gap="6"
+              gap="5"
             >
               {aba === 'basico' ? (
                 <>
                   {/* SEÇÃO 1: IDENTIFICAÇÃO DO MEDICAMENTO */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
-                    <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
-                        align="center"
-                        justify="center"
+                    <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Heading
+                        as="h3"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissAccent}
                       >
-                        <Icon icon="lucide:pill" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          1. Identificação e Rastreabilidade
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Dados comerciais, código de barras e vínculo com o item de estoque
-                        </Text>
-                      </Box>
-                    </HStack>
+                        01 / IDENTIFICAÇÃO E RASTREABILIDADE
+                      </Heading>
+                      <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                        Dados comerciais, código de barras e vínculo com o item de estoque
+                      </Text>
+                    </Box>
 
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
-                          Material (Estoque) {!produto && <Text as="span" color="red.500">*</Text>}
+                        <chakra.label {...labelBaseProps}>
+                          Material (Estoque) {!produto && <Box as="span" color={swissAccent}>*</Box>}
                         </chakra.label>
                         {produto ? (
                           <Box position="relative">
                             <Box
                               position="absolute"
-                              left="3.5"
+                              left="3"
                               top="50%"
                               transform="translateY(-50%)"
                               pointerEvents="none"
-                              color="fg.muted"
+                              color={swissFgMuted}
                               zIndex={1}
                               display="flex"
                               alignItems="center"
                             >
-                              <Icon icon="lucide:package" width={16} height={16} />
+                              <Icon icon="lucide:package" width={15} height={15} />
                             </Box>
                             <Input
                               type="text"
                               value={`${produto.id} - ${produto.nome}`}
                               readOnly
                               {...inputBaseProps}
-                              bg="bg.muted"
-                              color="fg.muted"
+                              bg={swissSubtle}
+                              color={swissFgMuted}
                               cursor="not-allowed"
                             />
                           </Box>
@@ -868,18 +868,20 @@ export function MedicamentoFormModal({
                             align="center"
                             justify="space-between"
                             gap="2"
-                            px="3.5"
-                            py="2.5"
-                            rounded="xl"
+                            px="3"
+                            h="38px"
+                            rounded="sm"
+                            bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                             borderWidth="1px"
-                            borderColor="brand.400"
-                            bg={{ base: 'brand.50/70', _dark: 'brand.950/30' }}
+                            borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                            borderLeftWidth="3px"
+                            borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                           >
                             <HStack gap="2" minW="0">
-                              <Box color="brand.600" display="inline-flex" flexShrink={0}>
-                                <Icon icon="lucide:package" width={16} height={16} />
+                              <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex" flexShrink={0}>
+                                <Icon icon="lucide:package" width={15} height={15} />
                               </Box>
-                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                                 {produtoSelecionadoLocal.id} - {produtoSelecionadoLocal.nome}
                               </Text>
                             </HStack>
@@ -889,11 +891,14 @@ export function MedicamentoFormModal({
                               title="Trocar material"
                               variant="ghost"
                               size="xs"
-                              rounded="lg"
-                              color="fg.muted"
+                              h="24px"
+                              w="24px"
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               onClick={() => setProdutoSelecionadoLocal(null)}
                             >
-                              <Icon icon="lucide:x" width={14} height={14} />
+                              <Icon icon="lucide:x" width={13} height={13} />
                             </IconButton>
                           </Flex>
                         ) : (
@@ -922,28 +927,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Sigla
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:tag" width={16} height={16} />
+                            <Icon icon="lucide:tag" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -956,28 +955,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Código de Barras
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:barcode" width={16} height={16} />
+                            <Icon icon="lucide:barcode" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -987,34 +980,29 @@ export function MedicamentoFormModal({
                             }
                             placeholder="EAN / Código de barras..."
                             fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                             {...inputBaseProps}
                           />
                         </Box>
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Material (Referência)
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:bookmark" width={16} height={16} />
+                            <Icon icon="lucide:bookmark" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1029,28 +1017,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Descrição Etiqueta
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:file-text" width={16} height={16} />
+                            <Icon icon="lucide:file-text" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1065,28 +1047,22 @@ export function MedicamentoFormModal({
                       </GridItem>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Nome Comercial / Farmacêutico
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:briefcase-medical" width={16} height={16} />
+                            <Icon icon="lucide:briefcase-medical" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1099,28 +1075,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Fabricante / Laboratório
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:factory" width={16} height={16} />
+                            <Icon icon="lucide:factory" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1138,52 +1108,52 @@ export function MedicamentoFormModal({
 
                   {/* SEÇÃO 2: PRINCÍPIOS ATIVOS */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
                     <Flex
                       align="center"
                       justify="space-between"
-                      pb="2"
+                      pb="2.5"
                       borderBottomWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                     >
-                      <HStack gap="2.5">
-                        <Flex
-                          w="7"
-                          h="7"
-                          rounded="lg"
-                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                          color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          align="center"
-                          justify="center"
+                      <Box>
+                        <Heading
+                          as="h3"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.14em"
+                          textTransform="uppercase"
+                          color={swissAccent}
                         >
-                          <Icon icon="lucide:atom" width={16} height={16} />
-                        </Flex>
-                        <Box>
-                          <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                            2. Princípios Ativos
-                          </Heading>
-                          <Text fontSize="11px" color="fg.muted">
-                            Selecione os princípios ativos presentes na composição
-                          </Text>
-                        </Box>
-                      </HStack>
+                          02 / PRINCÍPIOS ATIVOS
+                        </Heading>
+                        <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                          Selecione os princípios ativos presentes na composição
+                        </Text>
+                      </Box>
                       <Badge
                         display="inline-flex"
                         alignItems="center"
                         px="2"
                         py="0.5"
-                        rounded="md"
-                        fontSize="11px"
-                        fontWeight="semibold"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                        rounded="xs"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontVariantNumeric="tabular-nums"
+                        bg={swissSurface}
+                        color={swissAccent}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        textTransform="uppercase"
                       >
                         {principiosIds.length} selecionado(s)
                       </Badge>
@@ -1203,7 +1173,7 @@ export function MedicamentoFormModal({
                         }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                            <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                               <Select.ValueText placeholder={String(principios.length === 0
                             ? 'Nenhum princípio ativo ativo cadastrado'
                             : 'Selecione um princípio ativo para vincular...')} truncate />
@@ -1214,11 +1184,11 @@ export function MedicamentoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -1240,11 +1210,12 @@ export function MedicamentoFormModal({
                               key={id}
                               colorPalette="brand"
                               variant="solid"
-                              rounded="xl"
-                              px="3"
-                              py="1.5"
-                              fontSize="xs"
-                              fontWeight="semibold"
+                              rounded="xs"
+                              px="2.5"
+                              py="1"
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontWeight="600"
                               display="inline-flex"
                               alignItems="center"
                               gap="1.5"
@@ -1261,7 +1232,7 @@ export function MedicamentoFormModal({
                                 opacity={0.85}
                                 _hover={{ opacity: 1 }}
                               >
-                                <Icon icon="lucide:x" width={13} height={13} />
+                                <Icon icon="lucide:x" width={12} height={12} />
                               </chakra.button>
                             </Badge>
                           );
@@ -1272,60 +1243,49 @@ export function MedicamentoFormModal({
 
                   {/* SEÇÃO 3: APRESENTAÇÃO E ROTULAGEM */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
-                    <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
-                        align="center"
-                        justify="center"
+                    <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Heading
+                        as="h3"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissAccent}
                       >
-                        <Icon icon="lucide:layers" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          3. Classificação Terapêutica e Apresentação
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Grupo farmacológico, concentração e etiquetas de dispensação
-                        </Text>
-                      </Box>
-                    </HStack>
+                        03 / CLASSIFICAÇÃO TERAPÊUTICA E APRESENTAÇÃO
+                      </Heading>
+                      <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                        Grupo farmacológico, concentração e etiquetas de dispensação
+                      </Text>
+                    </Box>
 
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Grupo Terapêutico
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:folder-tree" width={16} height={16} />
+                            <Icon icon="lucide:folder-tree" width={15} height={15} />
                           </Box>
                           {(() => {
                             const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...grupos.map((grupo) => ({ value: String(grupo.id), label: String(grupo.nome) }))] });
@@ -1336,7 +1296,7 @@ export function MedicamentoFormModal({
                                 })} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.Trigger pl="9" pr="8" h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                     <Select.ValueText placeholder="Selecione..." truncate />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
@@ -1345,11 +1305,11 @@ export function MedicamentoFormModal({
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                       {_col2.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator color={swissAccent} />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -1362,28 +1322,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Tipo de Apresentação
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:box" width={16} height={16} />
+                            <Icon icon="lucide:box" width={15} height={15} />
                           </Box>
                           {(() => {
                             const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...TIPOS_APRESENTACAO.map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
@@ -1391,7 +1345,7 @@ export function MedicamentoFormModal({
                               <Select.Root collection={_col3} value={[String((formData.tipo_apresentacao) ?? '')]} onValueChange={(details) => setFormData({ ...formData, tipo_apresentacao: (details.value[0] ?? '') })} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.Trigger pl="9" pr="8" h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                     <Select.ValueText placeholder="Selecione..." truncate />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
@@ -1400,11 +1354,11 @@ export function MedicamentoFormModal({
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                       {_col3.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator color={swissAccent} />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -1417,28 +1371,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Apresentação
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:package-check" width={16} height={16} />
+                            <Icon icon="lucide:package-check" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1453,28 +1401,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Concentração
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:droplets" width={16} height={16} />
+                            <Icon icon="lucide:droplets" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1489,28 +1431,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Etiqueta Frasco
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:sticky-note" width={16} height={16} />
+                            <Icon icon="lucide:sticky-note" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1525,28 +1461,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Etiqueta Seringa
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:syringe" width={16} height={16} />
+                            <Icon icon="lucide:syringe" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1563,63 +1493,52 @@ export function MedicamentoFormModal({
                   </VStack>
                 </>
               ) : aba === 'formulacao' ? (
-                <VStack gap="6" align="stretch">
+                <VStack gap="5" align="stretch">
                   {/* SEÇÃO 1: CARACTERÍSTICAS FARMACOTÉCNICAS */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
-                    <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
-                        align="center"
-                        justify="center"
+                    <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Heading
+                        as="h3"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissAccent}
                       >
-                        <Icon icon="lucide:flask-conical" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          1. Formulação e Composição
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Forma farmacêutica, potência e descrição detalhada da fórmula
-                        </Text>
-                      </Box>
-                    </HStack>
+                        01 / FORMULAÇÃO E COMPOSIÇÃO
+                      </Heading>
+                      <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                        Forma farmacêutica, potência e descrição detalhada da fórmula
+                      </Text>
+                    </Box>
 
                     <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Forma Farmacêutica
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:tablets" width={16} height={16} />
+                            <Icon icon="lucide:tablets" width={15} height={15} />
                           </Box>
                           {(() => {
                             const _col4 = createListCollection({ items: [{ value: '', label: "Selecione" }, ...formas
@@ -1644,7 +1563,7 @@ export function MedicamentoFormModal({
                               }} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger pl="10" pr="8" h="10" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.Trigger pl="9" pr="8" h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                     <Select.ValueText placeholder="Selecione" truncate />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
@@ -1653,11 +1572,11 @@ export function MedicamentoFormModal({
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                       {_col4.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator color={swissAccent} />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -1670,28 +1589,22 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <Box>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Potência
                         </chakra.label>
                         <Box position="relative">
                           <Box
                             position="absolute"
-                            left="3.5"
+                            left="3"
                             top="50%"
                             transform="translateY(-50%)"
                             pointerEvents="none"
-                            color="fg.muted"
+                            color={swissFgMuted}
                             zIndex={1}
                             display="flex"
                             alignItems="center"
                           >
-                            <Icon icon="lucide:gauge" width={16} height={16} />
+                            <Icon icon="lucide:gauge" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
@@ -1706,13 +1619,7 @@ export function MedicamentoFormModal({
                       </Box>
 
                       <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Composição
                         </chakra.label>
                         <Textarea
@@ -1727,13 +1634,7 @@ export function MedicamentoFormModal({
                       </GridItem>
 
                       <GridItem colSpan={{ base: 1, sm: 2 }}>
-                        <chakra.label
-                          display="block"
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.secondary"
-                          mb="1.5"
-                        >
+                        <chakra.label {...labelBaseProps}>
                           Descrição
                         </chakra.label>
                         <Textarea
@@ -1751,52 +1652,52 @@ export function MedicamentoFormModal({
 
                   {/* SEÇÃO 2: UNIDADES DE DOSAGEM E CONVERSÃO */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
                     <Flex
                       align="center"
                       justify="space-between"
-                      pb="2"
+                      pb="2.5"
                       borderBottomWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                     >
-                      <HStack gap="2.5">
-                        <Flex
-                          w="7"
-                          h="7"
-                          rounded="lg"
-                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                          color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          align="center"
-                          justify="center"
+                      <Box>
+                        <Heading
+                          as="h3"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.14em"
+                          textTransform="uppercase"
+                          color={swissAccent}
                         >
-                          <Icon icon="lucide:pipette" width={16} height={16} />
-                        </Flex>
-                        <Box>
-                          <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                            2. Unidades de Dosagem e Conversão
-                          </Heading>
-                          <Text fontSize="11px" color="fg.muted">
-                            Fatores de equivalência para prescrição e fracionamento
-                          </Text>
-                        </Box>
-                      </HStack>
+                          02 / UNIDADES DE DOSAGEM E CONVERSÃO
+                        </Heading>
+                        <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                          Fatores de equivalência para prescrição e fracionamento
+                        </Text>
+                      </Box>
                       <Badge
                         display="inline-flex"
                         alignItems="center"
                         px="2"
                         py="0.5"
-                        rounded="md"
-                        fontSize="11px"
-                        fontWeight="semibold"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                        rounded="xs"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontVariantNumeric="tabular-nums"
+                        bg={swissSurface}
+                        color={swissAccent}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        textTransform="uppercase"
                       >
                         {dosagensSelecionadas.length} selecionada(s)
                       </Badge>
@@ -1814,7 +1715,7 @@ export function MedicamentoFormModal({
                         }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                            <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                               <Select.ValueText placeholder={String(tiposDosagem.length === 0
                             ? 'Nenhum tipo de dosagem cadastrado'
                             : 'Selecione um tipo de dosagem para vincular...')} truncate />
@@ -1825,11 +1726,11 @@ export function MedicamentoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col5.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -1854,11 +1755,12 @@ export function MedicamentoFormModal({
                               key={dosagem.tipo_dosagem_id}
                               colorPalette="brand"
                               variant="solid"
-                              rounded="xl"
-                              px="3"
-                              py="1.5"
-                              fontSize="xs"
-                              fontWeight="semibold"
+                              rounded="xs"
+                              px="2.5"
+                              py="1"
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontWeight="600"
                               display="inline-flex"
                               alignItems="center"
                               gap="1.5"
@@ -1875,7 +1777,7 @@ export function MedicamentoFormModal({
                                 opacity={0.85}
                                 _hover={{ opacity: 1 }}
                               >
-                                <Icon icon="lucide:x" width={13} height={13} />
+                                <Icon icon="lucide:x" width={12} height={12} />
                               </chakra.button>
                             </Badge>
                           );
@@ -1884,13 +1786,7 @@ export function MedicamentoFormModal({
                     )}
 
                     <Box>
-                      <chakra.label
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                        mb="1.5"
-                      >
+                      <chakra.label {...labelBaseProps}>
                         Observações da Formulação
                       </chakra.label>
                       <Textarea
@@ -1904,55 +1800,55 @@ export function MedicamentoFormModal({
                   </VStack>
                 </VStack>
               ) : aba === 'referenciais' ? (
-                <VStack gap="6" align="stretch">
+                <VStack gap="5" align="stretch">
                   {/* SEÇÃO 1: VIAS DE ADMINISTRAÇÃO */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
                     <Flex
                       align="center"
                       justify="space-between"
-                      pb="2"
+                      pb="2.5"
                       borderBottomWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                     >
-                      <HStack gap="2.5">
-                        <Flex
-                          w="7"
-                          h="7"
-                          rounded="lg"
-                          bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                          color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          align="center"
-                          justify="center"
+                      <Box>
+                        <Heading
+                          as="h3"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.14em"
+                          textTransform="uppercase"
+                          color={swissAccent}
                         >
-                          <Icon icon="lucide:route" width={16} height={16} />
-                        </Flex>
-                        <Box>
-                          <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                            1. Vias de Administração
-                          </Heading>
-                          <Text fontSize="11px" color="fg.muted">
-                            Vias permitidas para aplicação clínica do medicamento
-                          </Text>
-                        </Box>
-                      </HStack>
+                          01 / VIAS DE ADMINISTRAÇÃO
+                        </Heading>
+                        <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                          Vias permitidas para aplicação clínica do medicamento
+                        </Text>
+                      </Box>
                       <Badge
                         display="inline-flex"
                         alignItems="center"
                         px="2"
                         py="0.5"
-                        rounded="md"
-                        fontSize="11px"
-                        fontWeight="semibold"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
+                        rounded="xs"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontVariantNumeric="tabular-nums"
+                        bg={swissSurface}
+                        color={swissAccent}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        textTransform="uppercase"
                       >
                         {viasSelecionadas.length} selecionada(s)
                       </Badge>
@@ -1970,7 +1866,7 @@ export function MedicamentoFormModal({
                         }} size="md" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary" fontSize="sm">
+                            <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                               <Select.ValueText placeholder={String(viasAdministracao.length === 0
                             ? 'Nenhuma via de administração cadastrada'
                             : 'Selecione uma via de administração para vincular...')} truncate />
@@ -1981,11 +1877,11 @@ export function MedicamentoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {_col6.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -2010,11 +1906,12 @@ export function MedicamentoFormModal({
                               key={via.via_administracao_id}
                               colorPalette="brand"
                               variant="solid"
-                              rounded="xl"
-                              px="3"
-                              py="1.5"
-                              fontSize="xs"
-                              fontWeight="semibold"
+                              rounded="xs"
+                              px="2.5"
+                              py="1"
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontWeight="600"
                               display="inline-flex"
                               alignItems="center"
                               gap="1.5"
@@ -2031,7 +1928,7 @@ export function MedicamentoFormModal({
                                 opacity={0.85}
                                 _hover={{ opacity: 1 }}
                               >
-                                <Icon icon="lucide:x" width={13} height={13} />
+                                <Icon icon="lucide:x" width={12} height={12} />
                               </chakra.button>
                             </Badge>
                           );
@@ -2040,13 +1937,7 @@ export function MedicamentoFormModal({
                     )}
 
                     <Box>
-                      <chakra.label
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                        mb="1.5"
-                      >
+                      <chakra.label {...labelBaseProps}>
                         Observações sobre Referenciais
                       </chakra.label>
                       <Textarea
@@ -2066,19 +1957,19 @@ export function MedicamentoFormModal({
                       as="section"
                       gap="4"
                       align="stretch"
-                      rounded="2xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg="bg.subtle"
-                      p="5"
+                      borderColor={swissBorder}
+                      bg={swissSubtle}
+                      p="4"
                     >
                       <chakra.label
                         display="flex"
                         alignItems="center"
                         gap="3"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.primary"
+                        fontSize="sm"
+                        fontWeight="600"
+                        color={swissFgPrimary}
                         cursor="pointer"
                       >
                         <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(exigeReconstituicao)} onCheckedChange={(details) => setExigeReconstituicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -2086,11 +1977,18 @@ export function MedicamentoFormModal({
                       </chakra.label>
                       {exigeReconstituicao && (
                         <>
-                          <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                          <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color={swissFgMuted}
+                          >
                             Solução de Reconstituição
                           </Text>
                           {erroSolventes && (
-                            <Text role="alert" fontSize="xs" color="red.600">
+                            <Text role="alert" fontSize="xs" color={{ base: 'rose.600', _dark: 'rose.400' }}>
                               Não foi possível carregar os medicamentos.
                             </Text>
                           )}
@@ -2103,21 +2001,25 @@ export function MedicamentoFormModal({
                             }
                           />
                           {solvente && (
-                            <Text
-                              fontSize="sm"
-                              fontWeight="semibold"
-                              color={{ base: 'brand.700', _dark: 'brand.400' }}
+                            <Box
+                              px="3"
+                              py="2"
+                              rounded="sm"
+                              bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
+                              borderWidth="1px"
+                              borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                              borderLeftWidth="3px"
+                              borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                             >
-                              {solvente.nome}
-                            </Text>
+                              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                                {solvente.nome}
+                              </Text>
+                            </Box>
                           )}
-                          <chakra.label
-                            display="block"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
-                          >
-                            Volume de Reconstituição (mL)
+                          <Box>
+                            <chakra.label {...labelBaseProps}>
+                              Volume de Reconstituição (mL)
+                            </chakra.label>
                             <Input
                               type="number"
                               min="0.0001"
@@ -2126,40 +2028,39 @@ export function MedicamentoFormModal({
                               required
                               value={volumeReconstituicao}
                               onChange={(e) => setVolumeReconstituicao(e.target.value)}
-                              mt="1"
                               w="full"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
+                              h="38px"
                               px="3"
-                              py="2"
-                              h="auto"
-                              color="fg.primary"
+                              fontSize="sm"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              rounded="sm"
+                              borderColor={swissBorder}
+                              bg={swissSurface}
+                              color={swissFgPrimary}
+                              _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                             />
-                          </chakra.label>
-                          <chakra.label
-                            display="block"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
-                          >
-                            Concentração Resultante da Reconstituição
+                          </Box>
+                          <Box>
+                            <chakra.label {...labelBaseProps}>
+                              Concentração Resultante da Reconstituição
+                            </chakra.label>
                             <Input
                               type="text"
                               maxLength={100}
                               value={concentracaoReconstituicao}
                               onChange={(e) => setConcentracaoReconstituicao(e.target.value)}
-                              mt="1"
                               w="full"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
+                              h="38px"
                               px="3"
-                              py="2"
-                              h="auto"
-                              color="fg.primary"
+                              fontSize="sm"
+                              rounded="sm"
+                              borderColor={swissBorder}
+                              bg={swissSurface}
+                              color={swissFgPrimary}
+                              _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                             />
-                          </chakra.label>
+                          </Box>
                         </>
                       )}
                     </VStack>
@@ -2170,19 +2071,19 @@ export function MedicamentoFormModal({
                       as="section"
                       gap="4"
                       align="stretch"
-                      rounded="2xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg="bg.subtle"
-                      p="5"
+                      borderColor={swissBorder}
+                      bg={swissSubtle}
+                      p="4"
                     >
                       <chakra.label
                         display="flex"
                         alignItems="center"
                         gap="3"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
+                        fontSize="sm"
+                        fontWeight="600"
+                        color={swissFgPrimary}
                         cursor="pointer"
                       >
                         <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(permiteDiluicao)} onCheckedChange={(details) => setPermiteDiluicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -2191,7 +2092,7 @@ export function MedicamentoFormModal({
                       {permiteDiluicao && (
                         <>
                           {erroSolucoes && (
-                            <Text role="alert" fontSize="sm" color="red.600">
+                            <Text role="alert" fontSize="xs" color={{ base: 'rose.600', _dark: 'rose.400' }}>
                               Não foi possível carregar os diluentes.
                             </Text>
                           )}
@@ -2220,8 +2121,14 @@ export function MedicamentoFormModal({
                                 alignItems="center"
                                 justifyContent="space-between"
                                 gap="3"
+                                px="3"
+                                py="2"
+                                rounded="sm"
+                                bg={swissSurface}
+                                borderWidth="1px"
+                                borderColor={swissBorder}
                                 fontSize="sm"
-                                color="fg.primary"
+                                color={swissFgPrimary}
                               >
                                 {item.nome}
                                 <IconButton
@@ -2231,12 +2138,15 @@ export function MedicamentoFormModal({
                                   }
                                   aria-label={`Remover ${item.nome}`}
                                   variant="ghost"
-                                  size="sm"
-                                  rounded="lg"
-                                  color="red.600"
-                                  _hover={{ bg: { base: 'red.50', _dark: 'red.950' } }}
+                                  size="xs"
+                                  h="26px"
+                                  w="26px"
+                                  rounded="sm"
+                                  cursor="pointer"
+                                  color={{ base: 'rose.600', _dark: 'rose.400' }}
+                                  _hover={{ bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' } }}
                                 >
-                                  <Icon icon="lucide:trash-2" width={16} height={16} />
+                                  <Icon icon="lucide:trash-2" width={14} height={14} />
                                 </IconButton>
                               </chakra.li>
                             ))}
@@ -2248,45 +2158,33 @@ export function MedicamentoFormModal({
 
                   {/* SEÇÃO 2: DOSE MÁXIMA (MG/KG) */}
                   <VStack
-                    p="5"
-                    rounded="2xl"
-                    bg="bg.subtle"
+                    p="4"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     gap="4"
                     align="stretch"
                   >
-                    <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                      <Flex
-                        w="7"
-                        h="7"
-                        rounded="lg"
-                        bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
-                        align="center"
-                        justify="center"
+                    <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Heading
+                        as="h3"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissAccent}
                       >
-                        <Icon icon="lucide:scale" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          Referência Posológica
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Parâmetro de segurança para alertas de dose máxima
-                        </Text>
-                      </Box>
-                    </HStack>
+                        02 / REFERÊNCIA POSOLÓGICA
+                      </Heading>
+                      <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                        Parâmetro de segurança para alertas de dose máxima
+                      </Text>
+                    </Box>
 
                     <Box maxW="sm">
-                      <chakra.label
-                        htmlFor="med-dose-maxima"
-                        display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                        mb="1.5"
-                      >
+                      <chakra.label htmlFor="med-dose-maxima" {...labelBaseProps}>
                         Dose Máxima (mg/kg)
                       </chakra.label>
                       <Input
@@ -2297,49 +2195,46 @@ export function MedicamentoFormModal({
                         value={doseMaximaMgKg}
                         onChange={(e) => setDoseMaximaMgKg(e.target.value)}
                         placeholder="Ex.: 15.00"
-                        px="3.5"
-                        py="2.5"
-                        h="auto"
+                        px="3"
+                        h="38px"
                         fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        rounded="sm"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                       />
                     </Box>
                   </VStack>
                 </VStack>
               ) : aba === 'indicadores' ? (
                 <VStack
-                  rounded="2xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  p="5"
+                  borderColor={swissBorder}
+                  bg={swissSubtle}
+                  p="4"
                   gap="4"
                   align="stretch"
                 >
-                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:shield-check" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Indicadores de Segurança, Dispensação e Prescrição
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Defina os alertas clínicos, regras de farmácia e disponibilidade ambulatorial
-                      </Text>
-                    </Box>
-                  </HStack>
+                      INDICADORES DE SEGURANÇA, DISPENSAÇÃO E PRESCRIÇÃO
+                    </Heading>
+                    <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                      Defina os alertas clínicos, regras de farmácia e disponibilidade ambulatorial
+                    </Text>
+                  </Box>
 
                   <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap="3">
                     {[
@@ -2410,19 +2305,19 @@ export function MedicamentoFormModal({
                         alignItems="flex-start"
                         gap="3"
                         p="3"
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
-                        borderColor={ind.checked ? 'brand.400' : 'border.subtle'}
-                        bg={ind.checked ? { base: 'brand.50/70', _dark: 'brand.950/30' } : 'bg.surface'}
+                        borderColor={ind.checked ? swissAccent : swissBorder}
+                        bg={ind.checked ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
                         cursor="pointer"
                         transition="all 0.15s"
                       >
                         <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ind.checked)} onCheckedChange={(details) => ind.onChange(Boolean(details.checked))} mt="0.5" flexShrink={0}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
                         <Box>
-                          <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                          <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
                             {ind.label}
                           </Text>
-                          <Text fontSize="11px" color="fg.muted">
+                          <Text fontSize="11px" color={swissFgMuted}>
                             {ind.desc}
                           </Text>
                         </Box>
@@ -2432,45 +2327,33 @@ export function MedicamentoFormModal({
                 </VStack>
               ) : aba === 'armazenamento' ? (
                 <VStack
-                  p="5"
-                  rounded="2xl"
-                  bg="bg.subtle"
+                  p="4"
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   gap="4"
                   align="stretch"
                 >
-                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:package" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Armazenamento e Estabilidade
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Parâmetros de validade pós-abertura/reconstituição e conservação
-                      </Text>
-                    </Box>
-                  </HStack>
+                      ARMAZENAMENTO E ESTABILIDADE
+                    </Heading>
+                    <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                      Parâmetros de validade pós-abertura/reconstituição e conservação
+                    </Text>
+                  </Box>
 
                   <Box maxW="sm">
-                    <chakra.label
-                      htmlFor="med-validade-dias"
-                      display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
-                      mb="1.5"
-                    >
+                    <chakra.label htmlFor="med-validade-dias" {...labelBaseProps}>
                       Validade (Dias)
                     </chakra.label>
                     <Input
@@ -2481,26 +2364,21 @@ export function MedicamentoFormModal({
                       value={validadeDias}
                       onChange={(e) => setValidadeDias(e.target.value)}
                       placeholder="Ex.: 30"
-                      px="3.5"
-                      py="2.5"
-                      h="auto"
+                      px="3"
+                      h="38px"
                       fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <Box>
-                    <chakra.label
-                      htmlFor="med-condicoes-armazenamento"
-                      display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
-                      mb="1.5"
-                    >
+                    <chakra.label htmlFor="med-condicoes-armazenamento" {...labelBaseProps}>
                       Condições de Armazenamento
                     </chakra.label>
                     <Textarea
@@ -2515,45 +2393,33 @@ export function MedicamentoFormModal({
                 </VStack>
               ) : aba === 'clinico' ? (
                 <VStack
-                  p="5"
-                  rounded="2xl"
-                  bg="bg.subtle"
+                  p="4"
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   gap="4"
                   align="stretch"
                 >
-                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:stethoscope" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Avisos Clínicos
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Alertas importantes para exibição durante a prescrição médica
-                      </Text>
-                    </Box>
-                  </HStack>
+                      AVISOS CLÍNICOS
+                    </Heading>
+                    <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                      Alertas importantes para exibição durante a prescrição médica
+                    </Text>
+                  </Box>
 
                   <Box>
-                    <chakra.label
-                      htmlFor="med-avisos-clinicos"
-                      display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
-                      mb="1.5"
-                    >
+                    <chakra.label htmlFor="med-avisos-clinicos" {...labelBaseProps}>
                       Avisos
                     </chakra.label>
                     <Textarea
@@ -2568,48 +2434,33 @@ export function MedicamentoFormModal({
                 </VStack>
               ) : (
                 <VStack
-                  p="5"
-                  rounded="2xl"
-                  bg="bg.subtle"
+                  p="4"
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   gap="4"
                   align="stretch"
                 >
-                  <HStack gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w="7"
-                      h="7"
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb="2.5" borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Heading
+                      as="h3"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon
-                        icon={ABAS.find((a) => a.valor === aba)?.icone || 'lucide:file-text'}
-                        width={16}
-                        height={16}
-                      />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Observações — {ABAS.find((a) => a.valor === aba)?.rotulo}
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Anotações técnicas e parâmetros complementares desta seção
-                      </Text>
-                    </Box>
-                  </HStack>
+                      OBSERVAÇÕES — {ABAS.find((a) => a.valor === aba)?.rotulo}
+                    </Heading>
+                    <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+                      Anotações técnicas e parâmetros complementares desta seção
+                    </Text>
+                  </Box>
 
                   <Box>
-                    <chakra.label
-                      display="block"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.secondary"
-                      mb="1.5"
-                    >
+                    <chakra.label {...labelBaseProps}>
                       Observações
                     </chakra.label>
                     <Textarea
@@ -2619,7 +2470,7 @@ export function MedicamentoFormModal({
                       placeholder="Observações desta seção..."
                       {...textareaBaseProps}
                     />
-                    <Text mt="2" fontSize="xs" color="fg.muted">
+                    <Text mt="2" fontSize="11px" color={swissFgMuted}>
                       Campos detalhados adicionais serão incrementados futuramente.
                     </Text>
                   </Box>
@@ -2629,13 +2480,13 @@ export function MedicamentoFormModal({
           </VStack>
         </Box>
 
-        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+        {/* Rodapé Editorial */}
         <Flex
           px="6"
-          py="4"
-          bg="bg.subtle"
+          py="3.5"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
           justify="space-between"
           gap="3"
@@ -2646,16 +2497,17 @@ export function MedicamentoFormModal({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                h="38px"
-                px="3.5"
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
+                h="36px"
+                px="4"
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
+                color={swissFgSecondary}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
+                gap="1.5"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                 onClick={voltarAba}
               >
                 <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -2665,15 +2517,17 @@ export function MedicamentoFormModal({
               <Button
                 type="button"
                 onClick={onClose}
-                variant="ghost"
-                size="sm"
-                h="38px"
-                px="3.5"
-                rounded="xl"
+                variant="outline"
+                h="36px"
+                px="4"
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
                 fontSize="xs"
-                fontWeight="semibold"
-                color="fg.muted"
+                fontWeight="600"
+                color={swissFgSecondary}
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               >
                 Cancelar
               </Button>
@@ -2684,15 +2538,18 @@ export function MedicamentoFormModal({
             {indiceAba < ABAS.length - 1 && (
               <Button
                 type="button"
-                variant="subtle"
-                colorPalette="brand"
-                size="sm"
-                h="38px"
+                variant="outline"
+                h="36px"
                 px="4"
-                rounded="xl"
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
+                color={swissFgPrimary}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
+                gap="1.5"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong }}
                 onClick={avancarAba}
               >
                 Próximo
@@ -2704,25 +2561,24 @@ export function MedicamentoFormModal({
               type="submit"
               form="medicamento-form"
               disabled={loading}
-              size="sm"
-              h="38px"
+              h="36px"
               px="5"
-              colorPalette="brand"
-              bg="brand.600"
+              bg={swissInk}
               color="white"
-              _hover={{ bg: 'brand.700' }}
-              rounded="xl"
-              fontWeight="semibold"
+              _hover={{ bg: swissInkHover }}
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
               fontSize="xs"
-              shadow="xs"
+              gap="1.5"
               cursor="pointer"
             >
               {loading ? (
                 <Spinner size="xs" color="white" />
               ) : (
-                <Icon icon="lucide:check" width={15} height={15} />
+                <Icon icon="lucide:check" width={14} height={14} />
               )}
-              {medicamentoExistente ? 'Salvar Alterações' : 'Criar Medicamento'}
+              {medicamentoExistente ? 'Salvar alterações' : 'Criar medicamento'}
             </Button>
           </HStack>
         </Flex>

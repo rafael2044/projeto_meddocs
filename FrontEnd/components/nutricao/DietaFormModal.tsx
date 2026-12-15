@@ -72,6 +72,17 @@ function ConteudoDietaForm({
     }
   }
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -79,8 +90,8 @@ function ConteudoDietaForm({
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <chakra.form
@@ -94,88 +105,111 @@ function ConteudoDietaForm({
         w="full"
         maxW="md"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        bg={swissSurface}
+        shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
           flexShrink={0}
-          align="center"
+          align="flex-start"
           justify="space-between"
-          gap={3}
+          gap={4}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           px={6}
-          py={4}
+          py={4.5}
         >
-          <HStack gap={3}>
-            <Flex
-              h={10}
-              w={10}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:utensils" width={18} height={18} />
-            </Flex>
-            <Box minW={0}>
-              <Heading as="h2" id={tituloId} fontSize="md" fontWeight="bold" color="fg.primary">
-                {produto.dieta ? 'Editar Ficha da Dieta' : 'Completar Cadastro da Dieta'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" truncate>
-                {produto.nome}
-                {produto.unidade ? ` · ${produto.unidade}` : ''}
-              </Text>
-            </Box>
-          </HStack>
+              NUTRIÇÃO CLÍNICA • DIETAS
+            </Text>
+            <Heading
+              as="h2"
+              id={tituloId}
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {produto.dieta ? 'Editar Ficha da Dieta' : 'Completar Cadastro da Dieta'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5} truncate>
+              {produto.nome}
+              {produto.unidade ? ` · ${produto.unidade}` : ''}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar formulário"
             onClick={onClose}
             disabled={salvando}
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
+        {/* Corpo rolável */}
         <Box flex="1" minH={0} overflowY="auto" p={6}>
           <chakra.fieldset disabled={salvando} border="none" m={0} p={0}>
             <Stack gap={4}>
               {erro && (
                 <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
-                  color={{ base: 'rose.600', _dark: 'rose.400' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.900/50' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  gap={2}
+                  gap={2.5}
                 >
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
-                  <Text>{erro}</Text>
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
               <Box>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                  Tipo de dieta *
-                </Text>
+                <chakra.label
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
+                  Tipo de dieta <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
                 <Select.Root
                   collection={tipoDietaCollection}
                   value={String(ficha.tipo ?? '') !== '' ? [String(ficha.tipo)] : []}
@@ -183,19 +217,17 @@ function ConteudoDietaForm({
                     setFicha({ ...ficha, tipo: (details.value[0] ?? 'ORAL') as DietaCadastro['tipo'] })
                   }
                   disabled={salvando}
-                  size="sm"
-                  positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                  positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
                 >
                   <Select.HiddenSelect />
                   <Select.Control>
                     <Select.Trigger
-                      h="40px"
-                      px={3.5}
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.subtle"
-                      color="fg.primary"
-                      fontSize="xs"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      fontSize="sm"
                       cursor="pointer"
                     >
                       <Select.ValueText placeholder="Selecione..." truncate />
@@ -207,22 +239,23 @@ function ConteudoDietaForm({
                   <Portal>
                     <Select.Positioner zIndex={2000}>
                       <Select.Content
-                        bg="bg.surface"
+                        bg={swissSurface}
                         borderWidth="1px"
-                        borderColor="border.subtle"
-                        rounded="xl"
+                        borderColor={swissBorder}
+                        rounded="md"
                         shadow="lg"
-                        p={1.5}
-                        minW="var(--reference-width)"
+                        p={1}
+                        maxH="240px"
+                        overflowY="auto"
                       >
                         {tipoDietaCollection.items.map((item) => (
                           <Select.Item
                             key={item.value}
                             item={item}
-                            rounded="lg"
+                            rounded="sm"
                             px={2.5}
                             py={2}
-                            fontSize="xs"
+                            fontSize="sm"
                             cursor="pointer"
                             _highlighted={{
                               bg: { base: 'brand.50', _dark: 'brand.900/45' },
@@ -230,7 +263,7 @@ function ConteudoDietaForm({
                             }}
                           >
                             <Select.ItemText>{item.label}</Select.ItemText>
-                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                            <Select.ItemIndicator color={swissAccent} />
                           </Select.Item>
                         ))}
                       </Select.Content>
@@ -242,55 +275,60 @@ function ConteudoDietaForm({
           </chakra.fieldset>
         </Box>
 
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
           flexShrink={0}
           align="center"
-          justify="flex-end"
-          gap={2}
+          justify="space-between"
+          gap={3}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
+          bg={swissSubtle}
           px={6}
-          py={4}
+          py={3.5}
         >
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            h="38px"
-            px={4}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.secondary"
-            cursor="pointer"
-            _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
-            onClick={onClose}
-            disabled={salvando}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            size="sm"
-            colorPalette="brand"
-            bg="brand.600"
-            color="white"
-            h="38px"
-            px={4}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            cursor="pointer"
-            _hover={{ bg: 'brand.700' }}
-            disabled={salvando}
-          >
-            {salvando ? <Spinner size="xs" /> : <Icon icon="lucide:check" width={15} height={15} />}
-            {salvando ? 'Salvando...' : 'Salvar'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              h="36px"
+              px={4}
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="600"
+              borderColor={swissBorder}
+              bg={swissSurface}
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              onClick={onClose}
+              disabled={salvando}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              bg={swissInk}
+              color="white"
+              h="36px"
+              px={5}
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              disabled={salvando}
+            >
+              {salvando ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {salvando ? 'Salvando...' : 'Salvar'}
+            </Button>
+          </HStack>
         </Flex>
       </chakra.form>
     </Flex>

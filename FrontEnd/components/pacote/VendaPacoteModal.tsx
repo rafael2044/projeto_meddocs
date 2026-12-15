@@ -156,6 +156,17 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -164,326 +175,363 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         role="dialog"
         aria-modal="true"
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="xl"
         maxH="90vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'emerald.50', _dark: 'emerald.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:badge-dollar-sign" width={19} height={19} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                Vender Pacote
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Vincule um pacote de sessões a um paciente
-              </Text>
-            </Box>
-          </HStack>
+              VENDA DE PACOTE • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Vender Pacote
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Vincule um pacote de sessões a um paciente
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <Box p={6} overflowY="auto" flex="1" className="custom-scrollbar">
-          <Stack gap={6}>
-            {/* ETAPA 1: PACIENTE */}
-            <Stack gap={3}>
-              <Flex align="center" justify="space-between" gap={2}>
-                <HStack gap={2}>
-                  <Flex
-                    w={5}
-                    h={5}
-                    rounded="full"
-                    align="center"
-                    justify="center"
-                    fontSize="2xs"
-                    fontWeight="bold"
-                    bg={pacienteEncontrado ? 'emerald.500' : 'brand.600'}
-                    color="white"
-                  >
-                    {pacienteEncontrado ? <Icon icon="lucide:check" width={12} height={12} /> : '1'}
-                  </Flex>
-                  <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                    Paciente
-                  </Text>
-                </HStack>
-
-                {!pacienteEncontrado && (
-                  <HStack gap={1} p={0.5} bg="bg.subtle" rounded="lg" borderWidth="1px" borderColor="border.subtle">
-                    {(['cpf', 'nome'] as const).map((tipo) => (
-                      <chakra.button
-                        key={tipo}
-                        type="button"
-                        onClick={() => {
-                          setTipoBusca(tipo);
-                          setTermoBusca('');
-                          setResultadosBusca([]);
-                          setErroBusca('');
-                        }}
-                        px={2.5}
-                        py={1}
-                        rounded="md"
-                        fontSize="2xs"
-                        fontWeight="semibold"
-                        cursor="pointer"
-                        bg={tipoBusca === tipo ? 'bg.surface' : 'transparent'}
-                        color={tipoBusca === tipo ? 'brand.600' : 'fg.muted'}
-                        shadow={tipoBusca === tipo ? 'xs' : 'none'}
-                      >
-                        {tipo === 'cpf' ? 'CPF' : 'Nome'}
-                      </chakra.button>
-                    ))}
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6} className="custom-scrollbar">
+          <Stack gap={5}>
+            {/* Etapa 1: Paciente */}
+            <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
+              <Stack gap={3}>
+                <Flex align="center" justify="space-between" gap={2}>
+                  <HStack gap={2}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.12em"
+                      textTransform="uppercase"
+                      color={pacienteEncontrado ? { base: 'emerald.600', _dark: 'emerald.400' } : swissAccent}
+                    >
+                      01 / PACIENTE
+                    </Text>
+                    {pacienteEncontrado && (
+                      <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
+                        <Icon icon="lucide:check" width={13} height={13} />
+                      </Box>
+                    )}
                   </HStack>
-                )}
-              </Flex>
 
-              {!pacienteEncontrado ? (
-                <HStack gap={2}>
-                  <Box position="relative" flex="1">
-                    <Flex position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1}>
-                      <Icon icon="lucide:search" width={15} height={15} />
-                    </Flex>
-                    <Input
-                      type="text"
-                      value={termoBusca}
-                      onChange={(e) => handleTermoBuscaChange(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarPaciente())}
-                      placeholder={tipoBusca === 'cpf' ? '000.000.000-00' : 'Digite o nome do paciente...'}
-                      disabled={buscandoPaciente}
-                      h="42px"
-                      pl={10}
-                      pr={3.5}
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.subtle"
-                      color="fg.primary"
-                    />
-                  </Box>
-                  <Button
-                    type="button"
-                    onClick={buscarPaciente}
-                    disabled={buscandoPaciente || !termoBusca.trim()}
-                    h="42px"
-                    px={4}
-                    rounded="xl"
-                    colorPalette="brand"
-                    variant="subtle"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    cursor="pointer"
-                    flexShrink={0}
-                  >
-                    {buscandoPaciente ? <Spinner size="xs" /> : 'Buscar'}
-                  </Button>
-                </HStack>
-              ) : (
-                <Flex
-                  align="center"
-                  justify="space-between"
-                  p={3.5}
-                  rounded="xl"
-                  bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                >
-                  <HStack gap={3} minW={0}>
-                    <Flex
-                      w={10}
-                      h={10}
-                      rounded="xl"
-                      bg="brand.600"
+                  {!pacienteEncontrado && (
+                    <HStack gap={1} p={0.5} bg={swissSurface} rounded="sm" borderWidth="1px" borderColor={swissBorder}>
+                      {(['cpf', 'nome'] as const).map((tipo) => (
+                        <chakra.button
+                          key={tipo}
+                          type="button"
+                          onClick={() => {
+                            setTipoBusca(tipo);
+                            setTermoBusca('');
+                            setResultadosBusca([]);
+                            setErroBusca('');
+                          }}
+                          px={3}
+                          py={1}
+                          rounded="xs"
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.06em"
+                          cursor="pointer"
+                          bg={tipoBusca === tipo ? swissInk : 'transparent'}
+                          color={tipoBusca === tipo ? 'white' : swissFgMuted}
+                        >
+                          {tipo === 'cpf' ? 'Por CPF' : 'Por Nome'}
+                        </chakra.button>
+                      ))}
+                    </HStack>
+                  )}
+                </Flex>
+
+                {!pacienteEncontrado ? (
+                  <HStack gap={2}>
+                    <Box position="relative" flex="1">
+                      <Flex
+                        position="absolute"
+                        left={3}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        pointerEvents="none"
+                        color={swissFgMuted}
+                        zIndex={1}
+                      >
+                        <Icon icon="lucide:search" width={14} height={14} />
+                      </Flex>
+                      <Input
+                        type="text"
+                        value={termoBusca}
+                        onChange={(e) => handleTermoBuscaChange(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarPaciente())}
+                        placeholder={tipoBusca === 'cpf' ? '000.000.000-00' : 'Digite o nome do paciente...'}
+                        disabled={buscandoPaciente}
+                        h="38px"
+                        pl={9}
+                        pr={3.5}
+                        fontSize="sm"
+                        fontFamily={tipoBusca === 'cpf' ? 'mono' : undefined}
+                        rounded="sm"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                      />
+                    </Box>
+                    <Button
+                      type="button"
+                      onClick={buscarPaciente}
+                      disabled={buscandoPaciente || !termoBusca.trim()}
+                      h="38px"
+                      px={4}
+                      rounded="sm"
+                      bg={swissInk}
                       color="white"
-                      align="center"
-                      justify="center"
-                      fontWeight="bold"
-                      fontSize="sm"
+                      fontSize="xs"
+                      fontWeight="600"
+                      cursor="pointer"
+                      _hover={{ bg: swissInkHover }}
+                      _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
                       flexShrink={0}
                     >
-                      {pacienteEncontrado.nome.charAt(0).toUpperCase()}
-                    </Flex>
-                    <Box minW={0}>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
-                        {pacienteEncontrado.nome}
-                      </Text>
-                      <Text fontSize="xs" color="fg.muted" fontFamily="mono">
-                        CPF: {pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : '—'}
-                      </Text>
-                    </Box>
+                      {buscandoPaciente ? <Spinner size="xs" color="white" /> : 'Buscar'}
+                    </Button>
                   </HStack>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    rounded="lg"
-                    color="brand.600"
-                    cursor="pointer"
-                    onClick={() => {
-                      setPacienteEncontrado(null);
-                      setTermoBusca('');
-                      setResultadosBusca([]);
-                    }}
+                ) : (
+                  <Flex
+                    align="center"
+                    justify="space-between"
+                    gap={3}
+                    px={3.5}
+                    py={3}
+                    rounded="sm"
+                    bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
                   >
-                    Trocar
-                  </Button>
-                </Flex>
-              )}
-
-              {resultadosBusca.length > 0 && !pacienteEncontrado && (
-                <Box
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                  rounded="xl"
-                  bg="bg.surface"
-                  maxH={44}
-                  overflowY="auto"
-                  className="custom-scrollbar"
-                >
-                  <Stack gap={0} divideY="1px" divideColor="border.subtle">
-                    {resultadosBusca.map((p) => (
-                      <chakra.button
-                        key={p.id}
-                        type="button"
-                        onClick={() => {
-                          setPacienteEncontrado(p);
-                          setResultadosBusca([]);
-                        }}
-                        display="flex"
-                        w="full"
-                        px={3.5}
-                        py={2.5}
-                        textAlign="left"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        cursor="pointer"
-                        _hover={{ bg: 'bg.subtle' }}
+                    <HStack gap={3} minW={0}>
+                      <Flex
+                        w={9}
+                        h={9}
+                        rounded="sm"
+                        bg={{ base: 'emerald.600', _dark: 'emerald.500' }}
+                        color="white"
+                        align="center"
+                        justify="center"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontSize="xs"
+                        flexShrink={0}
                       >
-                        <Box minW={0}>
-                          <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
-                            {p.nome}
-                          </Text>
-                          <Text fontSize="xs" color="fg.muted" fontFamily="mono">
-                            {p.cpf ? maskCPF(p.cpf) : '—'}
-                          </Text>
-                        </Box>
-                        <Box color="fg.muted">
-                          <Icon icon="lucide:chevron-right" width={15} height={15} />
-                        </Box>
-                      </chakra.button>
-                    ))}
-                  </Stack>
-                </Box>
-              )}
+                        {pacienteEncontrado.nome.charAt(0).toUpperCase()}
+                      </Flex>
+                      <Box minW={0}>
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
+                          {pacienteEncontrado.nome}
+                        </Text>
+                        <Text fontSize="11px" color={swissFgMuted} fontFamily="mono" fontVariantNumeric="tabular-nums">
+                          CPF: {pacienteEncontrado.cpf ? maskCPF(pacienteEncontrado.cpf) : '—'}
+                        </Text>
+                      </Box>
+                    </HStack>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      h="28px"
+                      px={3}
+                      rounded="sm"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      color={swissFgPrimary}
+                      fontWeight="600"
+                      cursor="pointer"
+                      _hover={{ borderColor: swissBorderStrong }}
+                      onClick={() => {
+                        setPacienteEncontrado(null);
+                        setTermoBusca('');
+                        setResultadosBusca([]);
+                      }}
+                    >
+                      Trocar
+                    </Button>
+                  </Flex>
+                )}
 
-              {erroBusca && (
-                <HStack
-                  role="alert"
-                  p={3}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
-                  color={{ base: 'rose.700', _dark: 'rose.300' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                  rounded="xl"
-                  fontSize="xs"
-                  gap={2}
-                >
-                  <Icon icon="lucide:alert-circle" width={15} height={15} />
-                  <Text>{erroBusca}</Text>
-                </HStack>
-              )}
-            </Stack>
+                {resultadosBusca.length > 0 && !pacienteEncontrado && (
+                  <Box
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    rounded="sm"
+                    bg={swissSurface}
+                    maxH={44}
+                    overflowY="auto"
+                    className="custom-scrollbar"
+                  >
+                    <Stack gap={0} divideY="1px" divideColor={swissBorder}>
+                      {resultadosBusca.map((p) => (
+                        <chakra.button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            setPacienteEncontrado(p);
+                            setResultadosBusca([]);
+                          }}
+                          display="flex"
+                          w="full"
+                          px={3.5}
+                          py={2.5}
+                          textAlign="left"
+                          justifyContent="space-between"
+                          alignItems="center"
+                          cursor="pointer"
+                          _hover={{ bg: swissSubtle }}
+                        >
+                          <Box minW={0}>
+                            <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
+                              {p.nome}
+                            </Text>
+                            <Text fontSize="11px" color={swissFgMuted} fontFamily="mono" fontVariantNumeric="tabular-nums">
+                              {p.cpf ? maskCPF(p.cpf) : '—'}
+                            </Text>
+                          </Box>
+                          <Box color={swissFgMuted}>
+                            <Icon icon="lucide:chevron-right" width={15} height={15} />
+                          </Box>
+                        </chakra.button>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
 
-            {/* ETAPA 2: PACOTE E VALORES */}
+                {erroBusca && (
+                  <HStack
+                    role="alert"
+                    px={3.5}
+                    py={2.5}
+                    bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    rounded="sm"
+                    fontSize="xs"
+                    gap={2.5}
+                  >
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                    <Text fontWeight="medium">{erroBusca}</Text>
+                  </HStack>
+                )}
+              </Stack>
+            </Box>
+
+            {/* Etapa 2: Pacote e Valores */}
             <Stack
               gap={4}
-              pt={4}
-              borderTopWidth="1px"
-              borderColor="border.subtle"
               opacity={pacienteEncontrado ? 1 : 0.45}
               pointerEvents={pacienteEncontrado ? 'auto' : 'none'}
               transition="opacity 0.2s ease"
             >
               <HStack gap={2}>
-                <Flex
-                  w={5}
-                  h={5}
-                  rounded="full"
-                  align="center"
-                  justify="center"
-                  fontSize="2xs"
-                  fontWeight="bold"
-                  bg={pacoteSelecionado ? 'emerald.500' : 'brand.600'}
-                  color="white"
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.12em"
+                  textTransform="uppercase"
+                  color={pacoteSelecionado ? { base: 'emerald.600', _dark: 'emerald.400' } : swissAccent}
                 >
-                  {pacoteSelecionado ? <Icon icon="lucide:check" width={12} height={12} /> : '2'}
-                </Flex>
-                <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                  Pacote e condições
+                  02 / PACOTE E CONDIÇÕES
                 </Text>
+                {pacoteSelecionado && (
+                  <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
+                    <Icon icon="lucide:check" width={13} height={13} />
+                  </Box>
+                )}
               </HStack>
 
               {erroVenda && (
                 <HStack
                   role="alert"
-                  p={3}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                   color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  gap={2}
+                  gap={2.5}
                 >
                   <Icon icon="lucide:alert-circle" width={15} height={15} />
-                  <Text>{erroVenda}</Text>
+                  <Text fontWeight="medium">{erroVenda}</Text>
                 </HStack>
               )}
 
@@ -491,9 +539,18 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                 <Stack gap={4}>
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
-                      <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
-                        Pacote <Text as="span" color="rose.500">*</Text>
-                      </Text>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Pacote <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
                       <Select.Root
                         collection={pacotesCollection}
                         value={pacoteId ? [String(pacoteId)] : []}
@@ -506,7 +563,17 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                       >
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger h="42px" px={3.5} fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary">
+                          <Select.Trigger
+                            h="38px"
+                            px={3.5}
+                            fontSize="sm"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
+                            cursor="pointer"
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                          >
                             <Select.ValueText placeholder="Escolha no catálogo..." truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -515,11 +582,32 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(420px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content
+                              bg={swissSurface}
+                              borderWidth="1px"
+                              borderColor={swissBorder}
+                              rounded="md"
+                              shadow="lg"
+                              p={1}
+                              minW="var(--reference-width)"
+                              maxW="min(420px, calc(100vw - 24px))"
+                              maxH="240px"
+                              overflowY="auto"
+                              className="custom-scrollbar"
+                            >
                               {pacotesCollection.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item
+                                  key={item.value}
+                                  item={item}
+                                  rounded="sm"
+                                  px={2.5}
+                                  py={2}
+                                  fontSize="sm"
+                                  cursor="pointer"
+                                  _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                                >
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -529,8 +617,18 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                     </Box>
 
                     <Box opacity={pacoteId ? 1 : 0.5} pointerEvents={pacoteId ? 'auto' : 'none'}>
-                      <chakra.label htmlFor="venda-desconto" display="block" fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
-                        Desconto (R$) <Text as="span" color="fg.muted" fontWeight="normal">(opcional)</Text>
+                      <chakra.label
+                        htmlFor="venda-desconto"
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Desconto (R$) <Text as="span" fontWeight="normal">(opcional)</Text>
                       </chakra.label>
                       <Input
                         id="venda-desconto"
@@ -541,41 +639,80 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
                         value={desconto}
                         onChange={(e) => setDesconto(e.target.value === '' ? '' : Number(e.target.value))}
                         placeholder="0,00"
-                        h="42px"
+                        h="38px"
                         px={3.5}
                         fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.subtle"
-                        color="fg.primary"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        rounded="sm"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                       />
                     </Box>
                   </SimpleGrid>
 
                   {pacoteSelecionado && (
-                    <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                    <Box
+                      p={4}
+                      rounded="sm"
+                      bg={swissSubtle}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      borderLeftWidth="3px"
+                      borderLeftColor={swissAccent}
+                    >
                       <Flex align="center" justify="space-between" mb={3}>
-                        <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                        <Text
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.12em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                        >
                           Resumo financeiro
                         </Text>
-                        <Badge colorPalette="brand" variant="subtle" rounded="full" fontSize="2xs">
+                        <Badge
+                          colorPalette="brand"
+                          variant="subtle"
+                          rounded="xs"
+                          px={2}
+                          py={0.5}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.06em"
+                        >
                           {pacoteSelecionado.quant_sessoes} sessões
                         </Badge>
                       </Flex>
                       <Stack gap={1.5} fontSize="xs">
-                        <Flex justify="space-between" color="fg.secondary">
+                        <Flex justify="space-between" color={swissFgSecondary}>
                           <Text>Valor base</Text>
-                          <Text fontFamily="mono">R$ {valorBase.toFixed(2).replace('.', ',')}</Text>
+                          <Text fontFamily="mono" fontVariantNumeric="tabular-nums">
+                            R$ {valorBase.toFixed(2).replace('.', ',')}
+                          </Text>
                         </Flex>
                         {valorDesconto > 0 && (
                           <Flex justify="space-between" color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
                             <Text>Desconto</Text>
-                            <Text fontFamily="mono">- R$ {valorDesconto.toFixed(2).replace('.', ',')}</Text>
+                            <Text fontFamily="mono" fontVariantNumeric="tabular-nums">
+                              - R$ {valorDesconto.toFixed(2).replace('.', ',')}
+                            </Text>
                           </Flex>
                         )}
-                        <Flex justify="space-between" align="baseline" pt={2.5} mt={1} borderTopWidth="1px" borderColor="border.subtle">
-                          <Text fontWeight="bold" color="fg.primary">Total a pagar</Text>
-                          <Text fontSize="lg" fontWeight="bold" fontFamily="mono" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                        <Flex justify="space-between" align="baseline" pt={2.5} mt={1} borderTopWidth="1px" borderColor={swissBorder}>
+                          <Text fontWeight="600" color={swissFgPrimary}>Total a pagar</Text>
+                          <Text
+                            fontSize="lg"
+                            fontWeight="700"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            color={swissAccent}
+                          >
                             R$ {valorFinal.toFixed(2).replace('.', ',')}
                           </Text>
                         </Flex>
@@ -588,57 +725,61 @@ export function VendaPacoteModal({ isOpen, onClose, onSuccess }: VendaPacoteModa
           </Stack>
         </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
-          gap={2.5}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            h="38px"
-            px={4}
-            rounded="xl"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.secondary"
-            fontSize="xs"
-            fontWeight="semibold"
-            cursor="pointer"
-            onClick={onClose}
-            disabled={loadingVenda}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="venda-pacote-form"
-            disabled={loadingVenda || !pacoteId || !pacienteEncontrado}
-            size="sm"
-            h="38px"
-            px={5}
-            rounded="xl"
-            colorPalette="brand"
-            bg="brand.600"
-            color="white"
-            fontWeight="semibold"
-            fontSize="xs"
-            cursor="pointer"
-            _hover={{ bg: 'brand.700' }}
-          >
-            <HStack gap={2}>
-              {loadingVenda ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
-              <Text>Finalizar Venda</Text>
-            </HStack>
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              h="36px"
+              px={4}
+              rounded="sm"
+              borderColor={swissBorder}
+              bg={swissSurface}
+              color={swissFgSecondary}
+              fontSize="xs"
+              fontWeight="600"
+              cursor="pointer"
+              onClick={onClose}
+              disabled={loadingVenda}
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="venda-pacote-form"
+              disabled={loadingVenda || !pacoteId || !pacienteEncontrado}
+              h="36px"
+              px={5}
+              rounded="sm"
+              bg={swissInk}
+              color="white"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+              _hover={{ bg: swissInkHover }}
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+            >
+              {loadingVenda ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              Finalizar Venda
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

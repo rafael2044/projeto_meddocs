@@ -93,67 +93,85 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
         zIndex={100}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
           direction="column"
           bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="4xl"
           maxH="95vh"
           overflow="hidden"
           borderWidth="1px"
           borderColor="border.subtle"
+          borderTopWidth="2.5px"
+          borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* Cabeçalho do Modal (Oculto na Impressão) */}
+          {/* Cabeçalho Editorial (Oculto na Impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            bg="bg.surface"
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             css={{ '@media print': { display: 'none' } }}
           >
-            <HStack gap={3}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                align="center"
-                justify="center"
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
                 color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+                mb={1}
               >
-                <Icon icon="lucide:file-text" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                  Imprimir Pedido
-                </Heading>
-                <Text fontSize="xs" fontFamily="mono" color="fg.muted">
-                  {pedido.codigo_pedido}
-                </Text>
-              </Box>
-            </HStack>
+                ESPELHO DE REQUISIÇÃO • ESTOQUE
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Imprimir Pedido
+              </Heading>
+              <Text
+                fontSize="xs"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                color="fg.muted"
+                mt={0.5}
+              >
+                {pedido.codigo_pedido}
+              </Text>
+            </Box>
             <IconButton
               type="button"
               aria-label="Fechar"
               variant="ghost"
-              size="sm"
-              rounded="xl"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
               color="fg.muted"
-              _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
               onClick={onClose}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
@@ -162,7 +180,7 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
             flex="1"
             overflowY="auto"
             p={8}
-            bg={{ base: 'bg.subtle', _dark: '#020617' }}
+            bg="bg.subtle"
             css={{ '@media print': { padding: 0, background: 'white' } }}
           >
             <Flex justify="center" align="flex-start">
@@ -437,47 +455,64 @@ export function EspelhoPedidoEstoqueModal({ isOpen, onClose, pedido }: EspelhoPe
             </Flex>
           </Box>
 
-          {/* Botões de Ação do Modal (Ocultos na Impressão) */}
+          {/* Rodapé Editorial (Oculto na Impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
             borderColor="border.subtle"
-            bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
-            justify="flex-end"
+            bg="bg.subtle"
+            justify="space-between"
+            align="center"
             gap={3}
             flexShrink={0}
             css={{ '@media print': { display: 'none' } }}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              rounded="xl"
-              px={4}
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
-              _hover={{ bg: { base: 'gray.200', _dark: 'gray.800' } }}
-              onClick={onClose}
+            <Text
+              fontSize="11px"
+              fontFamily="mono"
+              fontVariantNumeric="tabular-nums"
+              color="fg.muted"
             >
-              Fechar
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              rounded="xl"
-              px={5}
-              bg="brand.600"
-              color="white"
-              fontSize="xs"
-              fontWeight="semibold"
-              _hover={{ bg: 'brand.700' }}
-              onClick={() => handlePrint()}
-            >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Imprimir Pedido
-            </Button>
+              {pedido.itens.length} {pedido.itens.length === 1 ? 'item' : 'itens'} • Formato A4
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                fontSize="xs"
+                fontWeight="600"
+                color="fg.secondary"
+                cursor="pointer"
+                _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
+                onClick={onClose}
+              >
+                Fechar
+              </Button>
+              <Button
+                type="button"
+                h="36px"
+                px={5}
+                rounded="sm"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+                color="white"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                gap={1.5}
+                cursor="pointer"
+                onClick={() => handlePrint()}
+              >
+                <Icon icon="lucide:printer" width={15} height={15} />
+                Imprimir Pedido
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
       </Flex>

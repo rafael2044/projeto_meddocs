@@ -16,6 +16,7 @@ import {
   Textarea,
   Select,
   Portal,
+  chakra,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -103,6 +104,17 @@ export function ModeloLaudoFormModal({ isOpen, onClose, onSuccess, modeloParaEdi
 
   const desabilitado = loading || nome.trim().length < 2;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -110,276 +122,286 @@ export function ModeloLaudoFormModal({ isOpen, onClose, onSuccess, modeloParaEdi
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         maxH="90vh"
         overflow="hidden"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:file-stack" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary">
-                {isEdicao ? 'Editar Template' : 'Novo Template'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Modelo pré-preenchido para laudos de exame
-              </Text>
-            </Box>
-          </HStack>
+              LAUDOS E DIAGNÓSTICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {isEdicao ? 'Editar Template de Laudo' : 'Novo Template de Laudo'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Modelo pré-preenchido para emissão de laudos de exame
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{
-              color: 'rose.500',
-              bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-            }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <Box p={6} overflowY="auto">
-          {erro && (
-            <HStack
-              mb={4}
-              p={3.5}
-              bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' }}
-              color={{ base: 'rose.600', _dark: 'rose.400' }}
-              borderWidth="1px"
-              borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.5)' }}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={2}
-            >
-              <Box flexShrink={0}>
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-              </Box>
-              <Text>{erro}</Text>
-            </HStack>
-          )}
+        {/* Corpo rolável */}
+        <Box flex={1} minH={0} overflowY="auto" p={6}>
+          <chakra.form id="modelo-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                >
+                  <Box flexShrink={0}>
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  </Box>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
 
-          <form id="modelo-form" onSubmit={handleSubmit}>
-            <Stack gap={5}>
-              {/* Identificação */}
-              <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+              {/* 01 / Identificação */}
+              <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
                 <Stack gap={4}>
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:info" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Identificação
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Nome, tipo de exame e descrição
-                      </Text>
-                    </Box>
-                  </HStack>
+                      01 / IDENTIFICAÇÃO
+                    </Text>
+                    <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                      Nome, tipo de exame e descrição do template
+                    </Text>
+                  </Box>
 
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Nome{' '}
-                        <Text as="span" color="rose.500">
-                          *
-                        </Text>
-                      </Text>
-                      <Box position="relative">
-                        <Flex
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:file-text" width={16} height={16} />
-                        </Flex>
-                        <Input
-                          type="text"
-                          value={nome}
-                          onChange={(e) => setNome(e.target.value)}
-                          required
-                          placeholder="Ex: US Abdominal, Endoscopia..."
-                          w="full"
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderWidth="1px"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                        />
-                      </Box>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Nome <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
+                      <Input
+                        type="text"
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
+                        required
+                        placeholder="Ex: US Abdominal, Endoscopia..."
+                        w="full"
+                        h="38px"
+                        fontSize="sm"
+                        rounded="sm"
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        _placeholder={{ color: swissFgMuted }}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                      />
                     </Box>
 
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
                         Tipo de Exame
-                      </Text>
-                      <Box position="relative">
-                        <Flex
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:flask-conical" width={16} height={16} />
-                        </Flex>
-                        {(() => {
-                          const _col1 = createListCollection({ items: [{ value: String(0), label: "Todos (geral)" }, ...tiposExame.map((t) => ({ value: String(t.id), label: String(t.nome) }))] });
-                          return (
-                            <Select.Root collection={_col1} value={String((tipoExameId) ?? '') !== '' ? [String(tipoExameId)] : []} onValueChange={(details) => setTipoExameId(Number((details.value[0] ?? '')))} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
-                                  <Select.ValueText placeholder='Selecione...' truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator color="fg.muted" />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-                      </Box>
+                      </chakra.label>
+                      {(() => {
+                        const _col1 = createListCollection({ items: [{ value: String(0), label: "Todos (geral)" }, ...tiposExame.map((t) => ({ value: String(t.id), label: String(t.nome) }))] });
+                        return (
+                          <Select.Root
+                            collection={_col1}
+                            value={String((tipoExameId) ?? '') !== '' ? [String(tipoExameId)] : []}
+                            onValueChange={(details) => setTipoExameId(Number((details.value[0] ?? '')))}
+                            w="full"
+                            positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                          >
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger
+                                h="38px"
+                                fontSize="sm"
+                                rounded="sm"
+                                borderWidth="1px"
+                                borderColor={swissBorder}
+                                bg={swissSurface}
+                                color={swissFgPrimary}
+                                cursor="pointer"
+                                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                              >
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator color={swissFgMuted} />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content
+                                  bg={swissSurface}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  rounded="md"
+                                  shadow="lg"
+                                  p={1}
+                                  maxH="240px"
+                                  overflowY="auto"
+                                >
+                                  {_col1.items.map((item) => (
+                                    <Select.Item
+                                      key={item.value}
+                                      item={item}
+                                      rounded="sm"
+                                      px={2.5}
+                                      py={2}
+                                      fontSize="sm"
+                                      cursor="pointer"
+                                      _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                                    >
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={swissAccent} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </SimpleGrid>
 
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
                       Descrição
-                    </Text>
-                    <Box position="relative">
-                      <Flex
-                        position="absolute"
-                        left={3.5}
-                        top="50%"
-                        transform="translateY(-50%)"
-                        pointerEvents="none"
-                        color="fg.muted"
-                        zIndex={1}
-                      >
-                        <Icon icon="lucide:align-left" width={16} height={16} />
-                      </Flex>
-                      <Input
-                        type="text"
-                        value={descricao}
-                        onChange={(e) => setDescricao(e.target.value)}
-                        placeholder="Descrição curta do template..."
-                        w="full"
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _placeholder={{ color: 'fg.muted' }}
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                      />
-                    </Box>
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      value={descricao}
+                      onChange={(e) => setDescricao(e.target.value)}
+                      placeholder="Descrição curta do template..."
+                      w="full"
+                      h="38px"
+                      fontSize="sm"
+                      rounded="sm"
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                    />
                   </Box>
                 </Stack>
               </Box>
 
-              {/* Conteúdo */}
-              <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                <Stack gap={4}>
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+              {/* 02 / Conteúdo */}
+              <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
+                <Stack gap={3.5}>
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissAccent}
                     >
-                      <Icon icon="lucide:file-pen-line" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Conteúdo do Laudo
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Texto base do modelo
-                      </Text>
-                    </Box>
-                  </HStack>
+                      02 / CONTEÚDO DO LAUDO
+                    </Text>
+                    <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                      Texto base do modelo com quebras de linha preservadas
+                    </Text>
+                  </Box>
 
                   <Box>
                     <Textarea
@@ -392,72 +414,80 @@ export function ModeloLaudoFormModal({ isOpen, onClose, onSuccess, modeloParaEdi
                       py={2.5}
                       fontSize="sm"
                       fontFamily="mono"
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
                       resize="vertical"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
-                    <Text fontSize="11px" color="fg.muted" mt={1.5}>
+                    <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} mt={1.5}>
                       Use quebras de linhas para estruturar o modelo do laudo.
                     </Text>
                   </Box>
                 </Stack>
               </Box>
             </Stack>
-          </form>
+          </chakra.form>
         </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
-          justify="flex-end"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="modelo-form"
-            disabled={desabilitado}
-            px={5}
-            py={2.5}
-            h="auto"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
-            color="white"
-            fontWeight="semibold"
-            fontSize="xs"
-            rounded="xl"
-            shadow="sm"
-          >
-            <HStack gap={2}>
-              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-              <Text>{isEdicao ? 'Atualizar' : 'Criar'}</Text>
-            </HStack>
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              fontWeight="600"
+              fontSize="xs"
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="modelo-form"
+              disabled={desabilitado}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+              color="white"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              rounded="sm"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {isEdicao ? 'Atualizar template' : 'Criar template'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

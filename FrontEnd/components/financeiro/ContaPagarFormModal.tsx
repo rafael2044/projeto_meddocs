@@ -7,9 +7,11 @@ import {
   Flex,
   Grid,
   Heading,
+  HStack,
   IconButton,
   Input,
   SimpleGrid,
+  Spinner,
   Stack,
   Text,
   Textarea,
@@ -52,20 +54,73 @@ interface RateioForm {
   percentual: string;
 }
 
+const swissBorder = 'border.subtle';
+const swissBorderStrong = 'border.strong';
+const swissSurface = 'bg.surface';
+const swissSubtle = 'bg.subtle';
+const swissFgPrimary = 'fg.primary';
+const swissFgSecondary = 'fg.secondary';
+const swissFgMuted = 'fg.muted';
+const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
 const fieldStyles = {
   w: 'full',
-  rounded: 'xl',
+  h: '38px',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: 'border.input',
-  bg: 'bg.surface',
-  color: 'fg.primary',
+  borderColor: swissBorder,
+  bg: swissSurface,
+  color: swissFgPrimary,
+  px: 3,
+  fontSize: 'sm',
+  outline: 'none',
+  _focus: {
+    borderColor: swissBorderStrong,
+    boxShadow: 'none',
+  },
+} as const;
+
+const textareaStyles = {
+  w: 'full',
+  rounded: 'sm',
+  borderWidth: '1px',
+  borderColor: swissBorder,
+  bg: swissSurface,
+  color: swissFgPrimary,
   px: 3,
   py: 2.5,
   fontSize: 'sm',
   outline: 'none',
   _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)',
+    borderColor: swissBorderStrong,
+    boxShadow: 'none',
+  },
+} as const;
+
+const selectContentStyles = {
+  bg: swissSurface,
+  borderWidth: '1px',
+  borderColor: swissBorder,
+  rounded: 'md',
+  shadow: 'lg',
+  p: 1,
+  minW: 'var(--reference-width)',
+  maxW: 'min(440px, calc(100vw - 24px))',
+  maxH: '260px',
+  overflowY: 'auto',
+} as const;
+
+const selectItemStyles = {
+  rounded: 'sm',
+  px: 2.5,
+  py: 2,
+  fontSize: 'sm',
+  cursor: 'pointer',
+  _highlighted: {
+    bg: { base: 'brand.50', _dark: 'brand.900/45' },
+    color: { base: 'brand.700', _dark: 'brand.200' },
   },
 } as const;
 
@@ -240,84 +295,113 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
   return (
     <>
-      <Box
+      <Flex
         position="fixed"
         inset={0}
         zIndex={200}
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
+        align="center"
+        justify="center"
         bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
-        backdropFilter="blur(4px)"
       >
         <Flex
           direction="column"
-          maxH="94vh"
+          maxH="92vh"
           w="full"
           maxW="4xl"
           overflow="hidden"
-          rounded="2xl"
-          bg="bg.surface"
-          shadow="2xl"
+          rounded="md"
+          bg={swissSurface}
+          shadow="xl"
           borderWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
+          {/* Cabeçalho Editorial */}
           <Flex
             as="header"
-            align="center"
-            justify="space-between"
-            borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
             px={6}
-            py={5}
+            py={4.5}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            justify="space-between"
+            align="flex-start"
+            gap={4}
+            flexShrink={0}
           >
             <Box>
-              <Heading as="h2" size="lg" fontWeight="bold" color="fg.primary">
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
+              >
+                CONTAS A PAGAR • FINANCEIRO
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
                 {conta ? 'Editar conta a pagar' : 'Nova conta a pagar'}
               </Heading>
-              <Text
-                fontSize="xs"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                color="fg.muted"
-              >
-                {conta ? 'Atualize os dados da obrigação' : 'Despesa única ou parcelada'}
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                {conta ? 'Atualize os dados da obrigação financeira' : 'Lançamento de despesa única ou parcelada'}
               </Text>
             </Box>
             <IconButton
               type="button"
               variant="ghost"
-              size="sm"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
               onClick={onClose}
               aria-label="Fechar"
-              color="fg.muted"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
-          <Box overflowY="auto" p={6}>
+          {/* Corpo rolável */}
+          <Box flex={1} overflowY="auto" p={6}>
             <chakra.form key={conta?.id || 'nova'} id="conta-form" onSubmit={submit}>
               <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                <Field label="Descrição *">
+                <Field label="Descrição" required>
                   <Input required name="descricao" defaultValue={conta?.descricao} {...fieldStyles} />
                 </Field>
 
                 <Field label="Número do documento (opcional)">
-                  <Input name="numero_documento" defaultValue={conta?.numero_documento} {...fieldStyles} />
+                  <Input
+                    name="numero_documento"
+                    defaultValue={conta?.numero_documento}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    {...fieldStyles}
+                  />
                 </Field>
 
-                <Field label="Tipo de beneficiário *">
+                <Field label="Tipo de beneficiário" required>
                   {(() => {
                     const _col1 = createListCollection({ items: [...tipos.map((item) => ({ value: String(item.value), label: String(item.label) }))] });
                     return (
                       <Select.Root collection={_col1} value={String((tipo) ?? '') !== '' ? [String(tipo)] : []} onValueChange={(details) => setTipo((details.value[0] ?? '') as TipoBeneficiario)} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                          <Select.Trigger aria-required="true" {...fieldStyles}>
                             <Select.ValueText placeholder='Selecione...' truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -326,11 +410,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content {...selectContentStyles} className="custom-scrollbar">
                               {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -342,14 +426,14 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                 </Field>
 
                 {tipo === 'FORNECEDOR' && (
-                  <Field label="Fornecedor *">
+                  <Field label="Fornecedor" required>
                     {(() => {
                       const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...fornecedores.map((x) => ({ value: String(x.id), label: String(x.razao_social) }))] });
                       return (
                         <Select.Root collection={_col2} name="fornecedor_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                            <Select.Trigger aria-required="true" {...fieldStyles}>
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -358,11 +442,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content {...selectContentStyles} className="custom-scrollbar">
                                 {_col2.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -375,14 +459,14 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                 )}
 
                 {tipo === 'PROFISSIONAL' && (
-                  <Field label="Profissional *">
+                  <Field label="Profissional" required>
                     {(() => {
-                      const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...profissionais.map((x) => ({ value: String(x.id), label: `${x.nome}— ${x.cpf}` }))] });
+                      const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...profissionais.map((x) => ({ value: String(x.id), label: `${x.nome} — ${x.cpf}` }))] });
                       return (
                         <Select.Root collection={_col3} name="profissional_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                            <Select.Trigger aria-required="true" {...fieldStyles}>
                               <Select.ValueText placeholder="Selecione..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -391,11 +475,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content {...selectContentStyles} className="custom-scrollbar">
                                 {_col3.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -409,8 +493,9 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 {['FUNCIONARIO', 'ORGAO_PUBLICO', 'OUTRO'].includes(tipo) && (
                   <>
-                    <Field label="Beneficiário cadastrado (opcional)">
-                      <Flex mb={1} justify="flex-end">
+                    <Field
+                      label="Beneficiário cadastrado (opcional)"
+                      action={
                         <Can permission="beneficiario_financeiro:criar">
                           <chakra.button
                             type="button"
@@ -418,27 +503,31 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             display="inline-flex"
                             alignItems="center"
                             gap={1}
-                            fontSize="8px"
-                            fontWeight="black"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.06em"
                             textTransform="uppercase"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            color={swissAccent}
                             cursor="pointer"
                             bg="transparent"
                             border="none"
                             p={0}
+                            _hover={{ textDecoration: 'underline' }}
                           >
                             <Icon icon="lucide:plus" width={12} height={12} />
                             Novo
                           </chakra.button>
                         </Can>
-                      </Flex>
+                      }
+                    >
                       {(() => {
                         const _col4 = createListCollection({ items: [{ value: '', label: "Lançamento avulso" }, ...beneficiariosDoTipo.map((item) => ({ value: String(item.id), label: `${item.nome}${item.documento ? ` — ${item.documento}` : ''}` }))] });
                         return (
                           <Select.Root collection={_col4} value={[String((beneficiarioId) ?? '')]} onValueChange={(details) => setBeneficiarioId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger h="42px" {...fieldStyles}>
+                              <Select.Trigger {...fieldStyles}>
                                 <Select.ValueText placeholder="Lançamento avulso" truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -447,11 +536,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content {...selectContentStyles} className="custom-scrollbar">
                                   {_col4.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -462,7 +551,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                       })()}
                     </Field>
                     <Box display={{ base: 'none', sm: 'block' }} />
-                    <Field label="Nome do beneficiário *">
+                    <Field label="Nome do beneficiário" required>
                       <Input
                         key={`nome-${beneficiarioId}`}
                         required
@@ -476,40 +565,48 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         key={`doc-${beneficiarioId}`}
                         name="beneficiario_documento"
                         defaultValue={beneficiarioSelecionado?.documento || conta?.beneficiario_documento}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         {...fieldStyles}
                       />
                     </Field>
                   </>
                 )}
 
-                <Field label="Categoria *">
-                  <Flex mb={1} justify="flex-end">
+                <Field
+                  label="Categoria"
+                  required
+                  action={
                     <chakra.button
                       type="button"
                       onClick={() => setNovaCategoria(true)}
                       display="inline-flex"
                       alignItems="center"
                       gap={1}
-                      fontSize="8px"
-                      fontWeight="black"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.06em"
                       textTransform="uppercase"
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      color={swissAccent}
                       cursor="pointer"
                       bg="transparent"
                       border="none"
                       p={0}
+                      _hover={{ textDecoration: 'underline' }}
                     >
                       <Icon icon="lucide:plus" width={12} height={12} />
                       Novo
                     </chakra.button>
-                  </Flex>
+                  }
+                >
                   {(() => {
                     const _col5 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.categorias.map((x) => ({ value: String(x.id), label: String(x.nome) }))] });
                     return (
                       <Select.Root collection={_col5} value={[String((categoriaId) ?? '')]} onValueChange={(details) => setCategoriaId((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                          <Select.Trigger aria-required="true" {...fieldStyles}>
                             <Select.ValueText placeholder="Selecione..." truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -518,11 +615,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content {...selectContentStyles} className="custom-scrollbar">
                               {_col5.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -535,19 +632,33 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 <Box
                   gridColumn={{ sm: 'span 2' }}
-                  rounded="2xl"
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   p={4}
                 >
                   <Flex mb={3} align="center" justify="space-between" gap={2} flexWrap="wrap">
                     <Box>
-                      <Text fontSize="xs" fontWeight="black" textTransform="uppercase" color="fg.primary">
-                        Rateio por centro de custo
-                      </Text>
                       <Text
                         fontSize="10px"
-                        fontWeight="bold"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgPrimary}
+                      >
+                        Rateio por centro de custo{' '}
+                        <Box as="span" color={swissAccent}>
+                          *
+                        </Box>
+                      </Text>
+                      <Text
+                        mt={0.5}
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontWeight="700"
                         color={
                           Math.abs(totalRateio - 100) < 0.0001
                             ? { base: 'emerald.600', _dark: 'emerald.400' }
@@ -557,20 +668,25 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         Total: {totalRateio.toLocaleString('pt-BR')}%
                       </Text>
                     </Box>
-                    <Flex gap={2}>
+                    <HStack gap={2}>
                       <Button
                         type="button"
                         size="xs"
                         variant="outline"
                         onClick={() => setNovoCentro(true)}
-                        rounded="lg"
-                        px={3}
-                        py={2}
-                        fontSize="9px"
-                        fontWeight="black"
+                        h="28px"
+                        rounded="sm"
+                        px={2.5}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
                         textTransform="uppercase"
-                        borderColor="border.subtle"
-                        color="fg.secondary"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                       >
                         <Icon icon="lucide:plus" width={12} height={12} />
                         Centro
@@ -578,22 +694,28 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                       <Button
                         type="button"
                         size="xs"
-                        variant="subtle"
-                        colorPalette="brand"
+                        variant="outline"
                         onClick={() =>
                           setRateios((atual) => [...atual, { centro_custo_id: '', percentual: '0' }])
                         }
-                        rounded="lg"
-                        px={3}
-                        py={2}
-                        fontSize="9px"
-                        fontWeight="black"
+                        h="28px"
+                        rounded="sm"
+                        px={2.5}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.06em"
                         textTransform="uppercase"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissAccent}
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong }}
                       >
                         <Icon icon="lucide:split" width={12} height={12} />
                         Ratear
                       </Button>
-                    </Flex>
+                    </HStack>
                   </Flex>
 
                   <Stack gap={2}>
@@ -605,7 +727,7 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             <Select.Root collection={_col6} value={[String((item.centro_custo_id) ?? '')]} onValueChange={(details) => atualizarRateio(index, 'centro_custo_id', (details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                <Select.Trigger aria-required="true" {...fieldStyles}>
                                   <Select.ValueText placeholder="Centro de custo..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -614,11 +736,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content {...selectContentStyles} className="custom-scrollbar">
                                     {_col6.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -637,6 +759,8 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             step="0.0001"
                             value={item.percentual}
                             onChange={(e) => atualizarRateio(index, 'percentual', e.target.value)}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                             {...fieldStyles}
                             pr={7}
                           />
@@ -646,8 +770,9 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                             right={3}
                             top="50%"
                             transform="translateY(-50%)"
-                            fontSize="sm"
-                            color="fg.muted"
+                            fontSize="xs"
+                            fontFamily="mono"
+                            color={swissFgMuted}
                             pointerEvents="none"
                           >
                             %
@@ -657,13 +782,17 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         <IconButton
                           type="button"
                           variant="ghost"
-                          size="sm"
+                          size="xs"
+                          h="32px"
+                          w="32px"
+                          rounded="sm"
                           colorPalette="red"
                           disabled={rateios.length === 1}
                           onClick={() => setRateios((atual) => atual.filter((_, i) => i !== index))}
                           aria-label="Remover rateio"
+                          cursor="pointer"
                         >
-                          <Icon icon="lucide:trash-2" width={16} height={16} />
+                          <Icon icon="lucide:trash-2" width={15} height={15} />
                         </IconButton>
                       </Grid>
                     ))}
@@ -672,12 +801,12 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 <Field label="Nota fiscal (opcional)">
                   {(() => {
-                    const _col7 = createListCollection({ items: [{ value: '', label: "Sem nota fiscal" }, ...notas.map((x) => ({ value: String(x.id), label: `NF ${x.numero}${x.serie ? ` · Série ${x.serie}` : ''}— ${x.emitente_nome}` }))] });
+                    const _col7 = createListCollection({ items: [{ value: '', label: "Sem nota fiscal" }, ...notas.map((x) => ({ value: String(x.id), label: `NF ${x.numero}${x.serie ? ` · Série ${x.serie}` : ''} — ${x.emitente_nome}` }))] });
                     return (
                       <Select.Root collection={_col7} name="nota_fiscal_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger h="42px" {...fieldStyles}>
+                          <Select.Trigger {...fieldStyles}>
                             <Select.ValueText placeholder="Sem nota fiscal" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -686,11 +815,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content {...selectContentStyles} className="custom-scrollbar">
                               {_col7.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -703,12 +832,12 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 <Field label={parcelas > 1 ? 'Boleto (indisponível para várias parcelas)' : 'Boleto (opcional)'}>
                   {(() => {
-                    const _col8 = createListCollection({ items: [{ value: '', label: "Sem boleto" }, ...boletos.map((x) => ({ value: String(x.id), label: `${x.numero_documento}— ${x.beneficiario_nome}` }))] });
+                    const _col8 = createListCollection({ items: [{ value: '', label: "Sem boleto" }, ...boletos.map((x) => ({ value: String(x.id), label: `${x.numero_documento} — ${x.beneficiario_nome}` }))] });
                     return (
                       <Select.Root collection={_col8} disabled={parcelas > 1 || Boolean(conta?.pagamentos.some((p) => !p.estornado))} name="boleto_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                         <Select.HiddenSelect />
                         <Select.Control>
-                          <Select.Trigger h="42px" {...fieldStyles}>
+                          <Select.Trigger {...fieldStyles}>
                             <Select.ValueText placeholder="Sem boleto" truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -717,11 +846,11 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content {...selectContentStyles} className="custom-scrollbar">
                               {_col8.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} {...selectItemStyles}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -732,27 +861,44 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                   })()}
                 </Field>
 
-                <Field label={parcelas > 1 ? 'Competência da primeira parcela *' : 'Competência *'}>
+                <Field label={parcelas > 1 ? 'Competência da primeira parcela' : 'Competência'} required>
                   <Input
                     required
                     name="competencia"
                     type="month"
                     defaultValue={conta?.competencia?.slice(0, 7)}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
                     {...fieldStyles}
                   />
                 </Field>
 
                 <Field label="Emissão (opcional)">
-                  <Input name="data_emissao" type="date" defaultValue={conta?.data_emissao} {...fieldStyles} />
+                  <Input
+                    name="data_emissao"
+                    type="date"
+                    defaultValue={conta?.data_emissao}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    {...fieldStyles}
+                  />
                 </Field>
 
-                <Field label="Primeiro vencimento *">
-                  <Input required name="data_vencimento" type="date" defaultValue={conta?.data_vencimento} {...fieldStyles} />
+                <Field label="Primeiro vencimento" required>
+                  <Input
+                    required
+                    name="data_vencimento"
+                    type="date"
+                    defaultValue={conta?.data_vencimento}
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    {...fieldStyles}
+                  />
                 </Field>
 
                 {!conta && (
                   <>
-                    <Field label="Quantidade de parcelas *">
+                    <Field label="Quantidade de parcelas" required>
                       <Input
                         required
                         value={parcelas}
@@ -760,10 +906,12 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         type="number"
                         min="1"
                         max="120"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         {...fieldStyles}
                       />
                     </Field>
-                    <Field label="Intervalo entre parcelas (meses) *">
+                    <Field label="Intervalo entre parcelas (meses)" required>
                       <Input
                         required
                         name="intervalo_meses"
@@ -771,6 +919,8 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                         min="1"
                         max="24"
                         defaultValue="1"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         {...fieldStyles}
                       />
                     </Field>
@@ -779,15 +929,15 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 {(
                   [
-                    ['valor_original', 'Valor total *'],
-                    ['desconto', 'Desconto total'],
-                    ['juros', 'Juros totais'],
-                    ['multa', 'Acréscimos/multa totais'],
+                    ['valor_original', 'Valor total', true],
+                    ['desconto', 'Desconto total', false],
+                    ['juros', 'Juros totais', false],
+                    ['multa', 'Acréscimos/multa totais', false],
                   ] as const
-                ).map(([name, labelText]) => (
-                  <Field key={name} label={labelText}>
+                ).map(([name, labelText, isRequired]) => (
+                  <Field key={name} label={labelText} required={isRequired}>
                     <Input
-                      required={name === 'valor_original'}
+                      required={isRequired}
                       defaultValue={
                         conta
                           ? conta[name as keyof Pick<ContaPagar, 'valor_original' | 'desconto' | 'juros' | 'multa'>]
@@ -799,6 +949,8 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
                       type="number"
                       min="0"
                       step="0.01"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       {...fieldStyles}
                     />
                   </Field>
@@ -806,54 +958,71 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
 
                 <Box gridColumn={{ sm: 'span 2' }}>
                   <Field label="Observações (opcional)">
-                    <Textarea name="observacoes" rows={3} defaultValue={conta?.observacoes} {...fieldStyles} />
+                    <Textarea name="observacoes" rows={3} defaultValue={conta?.observacoes} {...textareaStyles} />
                   </Field>
                 </Box>
               </SimpleGrid>
             </chakra.form>
           </Box>
 
+          {/* Rodapé Editorial */}
           <Flex
             as="footer"
-            justify="flex-end"
-            align="center"
-            gap={3}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
             px={6}
-            py={5}
+            py={3.5}
+            bg={swissSubtle}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            align="center"
+            justify="space-between"
+            gap={3}
+            flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              px={5}
-              fontSize="10px"
-              fontWeight="black"
-              textTransform="uppercase"
-              color="fg.secondary"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="conta-form"
-              colorPalette="brand"
-              disabled={saving}
-              rounded="xl"
-              px={6}
-              py={2.5}
-              fontSize="10px"
-              fontWeight="black"
-              textTransform="uppercase"
-              letterSpacing="widest"
-            >
-              {saving ? 'Salvando...' : conta ? 'Salvar alterações' : 'Cadastrar conta'}
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={saving}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="conta-form"
+                disabled={saving}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+              >
+                {saving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+                {saving ? 'Salvando...' : conta ? 'Salvar alterações' : 'Cadastrar conta'}
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
-      </Box>
+      </Flex>
 
       <CadastroAuxiliarModal
         open={novaCategoria}
@@ -901,22 +1070,42 @@ export function ContaPagarFormModal({ open, conta, onClose, onSaved }: Props) {
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  required = false,
+  action,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <Box as="label" display="block">
-      <Text
-        as="span"
-        mb={1.5}
-        ml={1}
-        display="block"
-        fontSize="10px"
-        fontWeight="black"
-        textTransform="uppercase"
-        letterSpacing="wider"
-        color="fg.muted"
-      >
-        {label}
-      </Text>
+    <Box>
+      <Flex mb={1.5} align="center" justify="space-between" gap={2}>
+        <Text
+          as="span"
+          display="block"
+          fontSize="10px"
+          fontFamily="mono"
+          fontWeight="700"
+          textTransform="uppercase"
+          letterSpacing="0.1em"
+          color={swissFgMuted}
+        >
+          {label}
+          {required && (
+            <>
+              {' '}
+              <Box as="span" color={swissAccent}>
+                *
+              </Box>
+            </>
+          )}
+        </Text>
+        {action}
+      </Flex>
       {children}
     </Box>
   );

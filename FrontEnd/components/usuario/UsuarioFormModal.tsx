@@ -259,6 +259,17 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -266,63 +277,85 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
         maxW="2xl"
         direction="column"
         overflow="hidden"
         maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={9}
-              h={9}
-              rounded="lg"
-              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:user-cog" width={18} height={18} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                {usuarioParaEditar ? 'Editar Usuário' : 'Novo Usuário'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Credenciais de login, cargo e vínculo profissional
-              </Text>
-            </Box>
-          </HStack>
-          <IconButton type="button" onClick={onClose} aria-label="Fechar" variant="ghost" size="sm" color="fg.muted">
-            <Icon icon="lucide:x" width={18} height={18} />
+              GESTÃO DE ACESSOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {usuarioParaEditar ? 'Editar Usuário' : 'Novo Usuário'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Credenciais de login, nível de acesso e vínculo profissional
+            </Text>
+          </Box>
+          <IconButton
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Abas */}
-        <HStack gap={1} px={6} borderBottomWidth="1px" borderColor="border.subtle" bg="bg.subtle" flexShrink={0}>
+        {/* Abas Editoriais */}
+        <HStack gap={5} px={6} borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0}>
           {[
-            { id: 'acesso' as const, label: '1. Acesso e Cargo' },
-            { id: 'vinculo' as const, label: '2. Vínculo e Status' },
+            { id: 'acesso' as const, label: '01 / ACESSO E CARGO' },
+            { id: 'vinculo' as const, label: '02 / VÍNCULO E STATUS' },
           ].map((aba) => {
             const ativa = abaAtiva === aba.id;
             return (
@@ -330,15 +363,19 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                 key={aba.id}
                 type="button"
                 onClick={() => setAbaAtiva(aba.id)}
-                px={3}
                 py={2.5}
-                fontSize="xs"
-                fontWeight={ativa ? 'semibold' : 'medium'}
-                color={ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                color={ativa ? swissAccent : swissFgMuted}
                 borderBottomWidth="2px"
-                borderColor={ativa ? 'brand.600' : 'transparent'}
+                borderColor={ativa ? swissAccent : 'transparent'}
+                mb="-1px"
                 bg="transparent"
                 cursor="pointer"
+                transition="color 0.15s ease"
+                _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
               >
                 {aba.label}
               </chakra.button>
@@ -352,25 +389,37 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
             <Stack gap={4}>
               {erro && (
                 <HStack
-                  p={3}
-                  bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
-                  color={{ base: 'red.700', _dark: 'red.300' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
-                  rounded="lg"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  gap={2}
+                  gap={2.5}
                 >
                   <Icon icon="lucide:alert-circle" width={15} height={15} />
-                  <Text>{erro}</Text>
+                  <Text fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
               {abaAtiva === 'acesso' && (
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Nome completo *
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Nome completo <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Input
                       type="text"
@@ -378,17 +427,30 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                       required
                       placeholder="Nome do colaborador"
-                      h="40px"
-                      rounded="lg"
-                      borderColor="border.input"
-                      bg="bg.surface"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
                       fontSize="sm"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      {usuarioParaEditar ? 'Senha (altere em Minha conta)' : 'Senha temporária *'}
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      {usuarioParaEditar ? 'Senha (altere em Minha conta)' : (
+                        <>Senha temporária <Box as="span" color={swissAccent}>*</Box></>
+                      )}
                     </chakra.label>
                     <Input
                       type="password"
@@ -397,17 +459,28 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       required={!usuarioParaEditar}
                       placeholder={usuarioParaEditar ? '••••••••' : 'Mínimo 6 caracteres'}
-                      h="40px"
-                      rounded="lg"
-                      borderColor="border.input"
-                      bg="bg.surface"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={usuarioParaEditar ? swissSubtle : swissSurface}
+                      color={swissFgPrimary}
                       fontSize="sm"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      CPF *
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      CPF <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Input
                       type="text"
@@ -418,17 +491,28 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       maxLength={14}
                       placeholder="000.000.000-00"
                       fontFamily="mono"
-                      h="40px"
-                      rounded="lg"
-                      borderColor="border.input"
-                      bg="bg.surface"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={!!usuarioParaEditar && !isAdmin ? swissSubtle : swissSurface}
+                      color={swissFgPrimary}
                       fontSize="sm"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      E-mail *
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      E-mail <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Input
                       type="email"
@@ -438,17 +522,28 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       disabled={!!usuarioParaEditar && !isAdmin}
                       placeholder="usuario@clinica.com.br"
                       textTransform="lowercase"
-                      h="40px"
-                      rounded="lg"
-                      borderColor="border.input"
-                      bg="bg.surface"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={!!usuarioParaEditar && !isAdmin ? swissSubtle : swissSurface}
+                      color={swissFgPrimary}
                       fontSize="sm"
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </Box>
 
                   <Box gridColumn={{ sm: 'span 2' }}>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Nível de acesso (Cargo) *
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Nível de acesso (Cargo) <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Select.Root
                       collection={rolesCollection}
@@ -461,7 +556,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                     >
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger h="40px" rounded="lg" borderColor="border.input" bg="bg.surface" fontSize="sm">
+                        <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} fontSize="sm">
                           <Select.ValueText
                             placeholder={carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...'}
                             truncate
@@ -473,11 +568,20 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                             {rolesCollection.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item
+                                key={item.value}
+                                item={item}
+                                rounded="sm"
+                                px={2.5}
+                                py={2}
+                                fontSize="sm"
+                                cursor="pointer"
+                                _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}
+                              >
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -491,13 +595,13 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
               {abaAtiva === 'vinculo' && (
                 <Stack gap={4}>
                   {/* Vínculo Profissional */}
-                  <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                  <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
                     <Flex align="center" justify="space-between" gap={3}>
                       <Box>
-                        <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                           Vínculo com profissional clínico
                         </Text>
-                        <Text fontSize="xs" color="fg.muted">
+                        <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                           Ative caso este usuário realize triagem, atendimento ou prescrição
                         </Text>
                       </Box>
@@ -513,17 +617,17 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                           <Checkbox.HiddenInput />
                           <Checkbox.Control cursor="pointer" />
                         </Checkbox.Root>
-                        <Text as="span" fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        <Text as="span" fontSize="11px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" color={swissFgSecondary}>
                           Vincular
                         </Text>
                       </chakra.label>
                     </Flex>
 
                     {vincularProfissional && (
-                      <Stack gap={3} mt={4} pt={4} borderTopWidth="1px" borderColor="border.subtle">
+                      <Stack gap={3} mt={4} pt={4} borderTopWidth="1px" borderColor={swissBorder}>
                         {!profissionalEncontrado ? (
                           <>
-                            <HStack gap={1} p={1} bg="bg.surface" rounded="lg" borderWidth="1px" borderColor="border.subtle" w="fit-content">
+                            <HStack gap={1} p={0.5} bg={swissSurface} rounded="sm" borderWidth="1px" borderColor={swissBorder} w="fit-content">
                               {(['cpf', 'nome'] as const).map((modo) => (
                                 <chakra.button
                                   key={modo}
@@ -535,11 +639,14 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                                   }}
                                   px={3}
                                   py={1}
-                                  rounded="md"
-                                  fontSize="xs"
-                                  fontWeight="semibold"
-                                  bg={tipoBusca === modo ? 'brand.600' : 'transparent'}
-                                  color={tipoBusca === modo ? 'white' : 'fg.muted'}
+                                  rounded="xs"
+                                  fontSize="11px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  textTransform="uppercase"
+                                  letterSpacing="0.06em"
+                                  bg={tipoBusca === modo ? swissInk : 'transparent'}
+                                  color={tipoBusca === modo ? 'white' : swissFgMuted}
                                   cursor="pointer"
                                 >
                                   {modo === 'cpf' ? 'Por CPF' : 'Por Nome'}
@@ -554,31 +661,33 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                                 onChange={(e) => handleTermoBuscaChange(e.target.value)}
                                 placeholder={`Digite o ${tipoBusca.toUpperCase()} do profissional...`}
                                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarMedico())}
-                                h="38px"
-                                rounded="lg"
-                                bg="bg.surface"
-                                borderColor="border.input"
-                                fontSize="sm"
+                                h="36px"
+                                rounded="sm"
+                                bg={swissSurface}
+                                borderColor={swissBorder}
+                                fontSize="xs"
+                                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                               />
                               <Button
                                 type="button"
                                 onClick={buscarMedico}
                                 disabled={buscandoProfissional || !cpfBusca}
-                                h="38px"
+                                h="36px"
                                 px={4}
-                                rounded="lg"
-                                bg="brand.600"
+                                rounded="sm"
+                                bg={swissInk}
                                 color="white"
                                 fontSize="xs"
-                                fontWeight="semibold"
-                                _hover={{ bg: 'brand.700' }}
+                                fontWeight="600"
+                                cursor="pointer"
+                                _hover={{ bg: swissInkHover }}
                               >
                                 {buscandoProfissional ? <Spinner size="xs" color="white" /> : 'Buscar'}
                               </Button>
                             </HStack>
 
                             {resultadosBusca.length > 0 && (
-                              <Box borderWidth="1px" borderColor="border.subtle" rounded="lg" bg="bg.surface" maxH="180px" overflowY="auto">
+                              <Box borderWidth="1px" borderColor={swissBorder} rounded="sm" bg={swissSurface} maxH="180px" overflowY="auto">
                                 {resultadosBusca.map((p, idx) => (
                                   <Box
                                     key={p.id}
@@ -590,15 +699,15 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                                     px={3.5}
                                     py={2.5}
                                     borderTopWidth={idx > 0 ? '1px' : 0}
-                                    borderColor="border.subtle"
+                                    borderColor={swissBorder}
                                     cursor="pointer"
-                                    _hover={{ bg: 'bg.subtle' }}
+                                    _hover={{ bg: swissSubtle }}
                                   >
-                                    <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                                    <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                                       {p.nome}
                                     </Text>
-                                    <Text fontSize="xs" color="fg.muted">
-                                      CPF: {maskCPF(p.cpf)} • Registro: {p.registro_conselho || 'N/A'}
+                                    <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+                                      CPF: {maskCPF(p.cpf)} • REGISTRO: {p.registro_conselho || 'N/A'}
                                     </Text>
                                   </Box>
                                 ))}
@@ -607,27 +716,37 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                           </>
                         ) : (
                           <Flex
-                            p={3}
-                            bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }}
+                            px={3.5}
+                            py={3}
+                            bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
                             borderWidth="1px"
                             borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
-                            rounded="lg"
+                            borderLeftWidth="3px"
+                            borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                            rounded="sm"
                             align="center"
                             justify="space-between"
                             gap={3}
                           >
                             <Box minW={0}>
-                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                                 {profissionalEncontrado.nome}
                               </Text>
-                              <Text fontSize="xs" color="fg.muted">
-                                Registro: {profissionalEncontrado.registro_conselho || 'N/A'}
+                              <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+                                REGISTRO: {profissionalEncontrado.registro_conselho || 'N/A'}
                               </Text>
                             </Box>
                             <Button
                               type="button"
                               variant="outline"
                               size="xs"
+                              h="28px"
+                              px={3}
+                              rounded="sm"
+                              bg={swissSurface}
+                              borderColor={swissBorder}
+                              color={swissFgPrimary}
+                              cursor="pointer"
                               onClick={() => {
                                 setProfissionalEncontrado(null);
                                 setFormData((prev) => ({ ...prev, profissional_id: null }));
@@ -645,10 +764,10 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                   {/* Status da Conta */}
                   <Flex
                     p={4}
-                    rounded="xl"
-                    bg="bg.subtle"
+                    rounded="sm"
+                    bg={swissSubtle}
                     borderWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                     align="center"
                     justify="space-between"
                     gap={4}
@@ -657,14 +776,14 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       <chakra.label
                         htmlFor="ativo-checkbox"
                         fontSize="sm"
-                        fontWeight="semibold"
-                        color="fg.primary"
+                        fontWeight="600"
+                        color={swissFgPrimary}
                         cursor="pointer"
                         display="block"
                       >
                         Usuário ativo
                       </chakra.label>
-                      <Text fontSize="xs" color="fg.muted">
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         Desative para bloquear temporariamente o acesso desta conta
                       </Text>
                     </Box>
@@ -687,38 +806,60 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
           </chakra.form>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
           py={3.5}
-          bg="bg.subtle"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
-          gap={2.5}
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Button type="button" variant="outline" onClick={onClose} disabled={loading} h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="usuario-form"
-            disabled={loading}
-            h="38px"
-            px={5}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="lg"
-            fontWeight="semibold"
-            fontSize="xs"
-            gap={1.5}
-          >
-            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
-            {usuarioParaEditar ? 'Salvar alterações' : 'Cadastrar usuário'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="usuario-form"
+              disabled={loading}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {usuarioParaEditar ? 'Salvar alterações' : 'Cadastrar usuário'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -10,6 +10,7 @@ import {
   IconButton,
   Stack,
   Text,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { useCan } from '@/components/Can';
@@ -22,16 +23,29 @@ interface PacienteHistoricoSaudeModalProps {
   paciente: any | null;
 }
 
-export function PacienteHistoricoSaudeModal({
-  isOpen,
-  onClose,
-  paciente,
-}: PacienteHistoricoSaudeModalProps) {
+export function PacienteHistoricoSaudeModal(props: PacienteHistoricoSaudeModalProps) {
+  if (!props.isOpen || !props.paciente) return null;
+  return (
+    <PacienteHistoricoSaudeDialog
+      key={props.paciente.id}
+      {...props}
+    />
+  );
+}
+
+function PacienteHistoricoSaudeDialog({ onClose, paciente }: PacienteHistoricoSaudeModalProps) {
   const podeEditar = useCan({
     permissions: ['paciente:atualizar', 'atendimento:atualizar', 'atendimento:triagem:pagina'],
   });
 
-  if (!isOpen || !paciente) return null;
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
 
   return (
     <Flex
@@ -41,88 +55,119 @@ export function PacienteHistoricoSaudeModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         role="dialog"
         aria-modal="true"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         maxH="92vh"
         direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'rose.50', _dark: 'rose.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'rose.600', _dark: 'rose.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:heart-pulse" width={18} height={18} />
-            </Flex>
-            <Box>
-              <HStack gap={2}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                  Histórico de Saúde
-                </Heading>
-                <Badge
-                  rounded="full"
-                  px={2}
-                  py={0.5}
-                  fontSize="2xs"
-                  fontWeight="semibold"
-                  variant="subtle"
-                  colorPalette={podeEditar ? 'brand' : 'slate'}
-                >
-                  {podeEditar ? 'Editável' : 'Somente leitura'}
-                </Badge>
-              </HStack>
-              <Text fontSize="xs" color="fg.muted">
-                Alergias, condições pré-existentes, medicações em uso, antecedentes, vulnerabilidades e vacinas
-              </Text>
-            </Box>
-          </HStack>
-
+              PRONTUÁRIO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Histórico de Saúde
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Alergias, condições pré-existentes, medicações em uso, antecedentes, vulnerabilidades e vacinas
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar histórico de saúde"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
-            color="fg.muted"
-            rounded="xl"
+            color={swissFgMuted}
+            rounded="sm"
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <Box p={6} overflowY="auto" flex={1} className="custom-scrollbar">
+        {/* Abas Editoriais (indicador de modo) */}
+        <HStack gap={5} px={6} borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0} overflowX="auto">
+          <chakra.button
+            type="button"
+            py={2.5}
+            fontSize="11px"
+            fontFamily="mono"
+            fontWeight="700"
+            letterSpacing="0.08em"
+            textTransform="uppercase"
+            whiteSpace="nowrap"
+            display="inline-flex"
+            alignItems="center"
+            gap={1.5}
+            color={swissAccent}
+            borderBottomWidth="2px"
+            borderColor={swissAccent}
+            mb="-1px"
+            bg="transparent"
+            cursor="default"
+          >
+            01 / HISTÓRICO DE SAÚDE
+            <Badge
+              size="xs"
+              rounded="sm"
+              variant="subtle"
+              colorPalette={podeEditar ? 'brand' : 'slate'}
+              fontSize="2xs"
+              fontWeight="semibold"
+              ml={2}
+            >
+              {podeEditar ? 'Editável' : 'Somente leitura'}
+            </Badge>
+          </chakra.button>
+        </HStack>
+
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6} className="custom-scrollbar">
           <Stack gap={5}>
             <PacienteCabecalhoResumo paciente={paciente} />
             <HistoricoSaudeCards
@@ -133,31 +178,30 @@ export function PacienteHistoricoSaudeModal({
           </Stack>
         </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
           py={3.5}
-          bg="bg.subtle"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           justify="flex-end"
           flexShrink={0}
         >
           <Button
             type="button"
-            size="sm"
+            variant="outline"
+            onClick={onClose}
             h="36px"
             px={5}
-            rounded="xl"
-            variant="outline"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.primary"
-            fontWeight="semibold"
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            color={swissFgSecondary}
             fontSize="xs"
+            fontWeight="600"
             cursor="pointer"
-            onClick={onClose}
-            _hover={{ bg: 'bg.muted' }}
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
           >
             Fechar
           </Button>

@@ -2,6 +2,7 @@
 
 import { useState, FormEvent, useEffect } from 'react';
 import {
+  Badge,
   Box,
   Button,
   chakra,
@@ -11,6 +12,7 @@ import {
   IconButton,
   Input,
   SimpleGrid,
+  Spinner,
   Stack,
   Text,
   Textarea,
@@ -156,6 +158,17 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -163,66 +176,77 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         overflow="hidden"
         direction="column"
         maxH="90vh"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:clipboard-list" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                Novo Pedido de Sangue
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Solicitação de hemocomponentes para paciente internado
-              </Text>
-            </Box>
-          </Flex>
+              BANCO DE SANGUE • SOLICITAÇÃO
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Novo Pedido de Sangue
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Solicitação de hemocomponentes para paciente internado
+            </Text>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'slate.100', _dark: 'slate.800' } }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -238,72 +262,64 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
           <Box flex={1} overflowY="auto" p={6}>
             <Stack gap={5}>
               {erro && (
-                <Flex
-                  p={4}
-                  bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                  rounded="xl"
-                  align="center"
-                  gap={3}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
                 >
                   <Box flexShrink={0}>
-                    <Icon icon="lucide:alert-circle" width={20} height={20} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text fontSize="xs" fontWeight="semibold">
-                    {erro}
-                  </Text>
-                </Flex>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
               )}
 
               {/* Seção 1: Paciente */}
               <Box
-                p={5}
-                rounded="2xl"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
               >
                 <Stack gap={4}>
-                  <Flex
-                    align="center"
-                    gap={2.5}
-                    pb={2}
-                    borderBottomWidth="1px"
-                    borderColor="border.subtle"
-                  >
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'blue.600', _dark: 'blue.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.14em"
+                      textTransform="uppercase"
+                      color={swissFgPrimary}
                     >
-                      <Icon icon="lucide:user" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Identificação do Paciente
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Selecione o paciente internado e confirme o tipo sanguíneo
-                      </Text>
-                    </Box>
-                  </Flex>
+                      01 / Identificação do Paciente
+                    </Text>
+                    <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
+                      Selecione o paciente internado e confirme a tipagem sanguínea
+                    </Text>
+                  </Box>
 
                   <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
                     <Box>
                       <chakra.label
                         display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
                         mb={1.5}
                       >
-                        Paciente Internado
+                        Paciente Internado <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <BuscadorAutocomplete
                         items={internacoes}
@@ -316,117 +332,134 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                     <Box>
                       <chakra.label
                         display="block"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
                         mb={1.5}
                       >
-                        Tipo Sanguíneo do Paciente
+                        Tipo Sanguíneo do Paciente <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
-                      <Box position="relative">
-                        <Box
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:droplet" width={16} height={16} />
-                        </Box>
-                        {(() => {
-                          const _col1 = createListCollection({ items: [...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
-                          return (
-                            <Select.Root collection={_col1} value={String((formData.tipo_sanguineo_paciente) ?? '') !== '' ? [String(formData.tipo_sanguineo_paciente)] : []} onValueChange={(details) => setFormData({ ...formData, tipo_sanguineo_paciente: (details.value[0] ?? '') as TipoSanguineo })} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
-                                  <Select.ValueText placeholder='Selecione...' truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-                      </Box>
+                      {(() => {
+                        const _col1 = createListCollection({ items: [...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((tipo) => ({ value: String(tipo), label: String(tipo) }))] });
+                        return (
+                          <Select.Root collection={_col1} value={String((formData.tipo_sanguineo_paciente) ?? '') !== '' ? [String(formData.tipo_sanguineo_paciente)] : []} onValueChange={(details) => setFormData({ ...formData, tipo_sanguineo_paciente: (details.value[0] ?? '') as TipoSanguineo })} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.HiddenSelect />
+                            <Select.Control>
+                              <Select.Trigger h="38px" px={3} fontSize="sm" fontFamily="mono" fontWeight="600" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
+                                <Select.ValueText placeholder='Selecione...' truncate />
+                              </Select.Trigger>
+                              <Select.IndicatorGroup>
+                                <Select.Indicator />
+                              </Select.IndicatorGroup>
+                            </Select.Control>
+                            <Portal>
+                              <Select.Positioner zIndex={2000}>
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
+                                  {_col1.items.map((item) => (
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" fontFamily="mono" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.ItemText>{item.label}</Select.ItemText>
+                                      <Select.ItemIndicator color={swissAccent} />
+                                    </Select.Item>
+                                  ))}
+                                </Select.Content>
+                              </Select.Positioner>
+                            </Portal>
+                          </Select.Root>
+                        );
+                      })()}
                     </Box>
                   </SimpleGrid>
 
                   {internacaoSelecionada && (
-                    <Box
-                      p={3.5}
-                      bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(23, 37, 84, 0.3)' }}
-                      rounded="xl"
+                    <Flex
+                      px={3.5}
+                      py={3}
+                      bg={{ base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.12)' }}
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'blue.200', _dark: 'rgba(30, 58, 138, 0.5)' }}
+                      borderColor={{ base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }}
+                      borderLeftWidth="3px"
+                      borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                      align="center"
+                      justify="space-between"
+                      gap={3}
                     >
-                      <Text fontSize="sm" fontWeight="bold" color="fg.primary">
-                        {internacaoSelecionada.paciente?.nome}
-                      </Text>
-                      <Text fontSize="xs" color="fg.secondary" mt={0.5}>
-                        Localização: {internacaoSelecionada.setor?.nome} · Leito {internacaoSelecionada.leito?.numero}
-                      </Text>
-                    </Box>
+                      <Box minW={0}>
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
+                          {internacaoSelecionada.paciente?.nome}
+                        </Text>
+                        <Text
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          color={swissFgMuted}
+                          mt={0.5}
+                        >
+                          SETOR: {internacaoSelecionada.setor?.nome || 'N/I'} • LEITO {internacaoSelecionada.leito?.numero || 'N/I'}
+                        </Text>
+                      </Box>
+                      <Badge
+                        px={2}
+                        py={0.5}
+                        rounded="xs"
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        fontVariantNumeric="tabular-nums"
+                        bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }}
+                        color={{ base: 'rose.700', _dark: 'rose.300' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                        flexShrink={0}
+                      >
+                        {formData.tipo_sanguineo_paciente}
+                      </Badge>
+                    </Flex>
                   )}
                 </Stack>
               </Box>
 
               {/* Seção 2: Hemocomponentes */}
               <Box
-                p={5}
-                rounded="2xl"
-                bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
               >
                 <Stack gap={4}>
                   <Flex
                     align="center"
                     justify="space-between"
-                    pb={2}
+                    pb={2.5}
                     borderBottomWidth="1px"
-                    borderColor="border.subtle"
+                    borderColor={swissBorder}
                   >
-                    <Flex align="center" gap={2.5}>
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'blue.600', _dark: 'blue.400' }}
-                        align="center"
-                        justify="center"
+                    <Box>
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissFgPrimary}
                       >
-                        <Icon icon="lucide:droplet" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          Hemocomponentes Solicitados
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Adicione os itens e informe a quantidade de bolsas
-                        </Text>
-                      </Box>
-                    </Flex>
-                    {loadingHemo && (
-                      <Text fontSize="xs" color={{ base: 'blue.600', _dark: 'blue.400' }} fontWeight="semibold">
-                        Carregando...
+                        02 / Hemocomponentes Solicitados <Box as="span" color={swissAccent}>*</Box>
                       </Text>
+                      <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
+                        Adicione os itens e informe a quantidade de bolsas
+                      </Text>
+                    </Box>
+                    {loadingHemo && (
+                      <HStack gap={1.5} color={swissAccent}>
+                        <Spinner size="xs" />
+                        <Text fontSize="11px" fontFamily="mono" fontWeight="700">
+                          CARREGANDO
+                        </Text>
+                      </HStack>
                     )}
                   </Flex>
 
@@ -438,24 +471,33 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                   />
 
                   <Stack gap={2.5}>
-                    <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                    <Text
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      fontVariantNumeric="tabular-nums"
+                      color={swissFgMuted}
+                    >
                       Itens do Pedido ({itensSelecionados.length})
                     </Text>
 
                     {itensSelecionados.length === 0 ? (
                       <Flex
                         p={6}
-                        borderWidth="2px"
+                        borderWidth="1px"
                         borderStyle="dashed"
-                        borderColor="border.subtle"
-                        rounded="2xl"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        rounded="sm"
                         direction="column"
                         align="center"
                         justify="center"
-                        color="fg.muted"
+                        color={swissFgMuted}
                       >
-                        <Box mb={2} opacity={0.4}>
-                          <Icon icon="lucide:droplet" width={28} height={28} />
+                        <Box mb={2} opacity={0.5}>
+                          <Icon icon="lucide:droplet" width={22} height={22} />
                         </Box>
                         <Text fontSize="xs" fontWeight="medium">
                           Nenhum componente selecionado
@@ -468,35 +510,49 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                             key={item.hemocomponente.id}
                             align="center"
                             justify="space-between"
-                            p={3.5}
-                            bg="bg.surface"
-                            rounded="xl"
+                            px={3.5}
+                            py={3}
+                            bg={swissSurface}
+                            rounded="sm"
                             borderWidth="1px"
-                            borderColor="border.subtle"
+                            borderColor={swissBorder}
                           >
-                            <Flex align="center" gap={3} flex={1} minW={0}>
-                              <Flex
-                                p={2}
-                                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                                rounded="xl"
-                                color={{ base: 'red.600', _dark: 'red.400' }}
-                                flexShrink={0}
-                              >
-                                <Icon icon="lucide:droplet" width={16} height={16} />
-                              </Flex>
-                              <Box flex={1} minW={0}>
-                                <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                            <Box flex={1} minW={0}>
+                              <HStack gap={2}>
+                                <Badge
+                                  px={1.5}
+                                  py={0.5}
+                                  rounded="xs"
+                                  bg={swissSubtle}
+                                  color={swissFgSecondary}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                >
+                                  {item.hemocomponente.codigo}
+                                </Badge>
+                                <Text fontSize="xs" fontWeight="600" color={swissFgPrimary} truncate>
                                   {item.hemocomponente.descricao}
                                 </Text>
-                                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                                  Código: {item.hemocomponente.codigo} · {item.hemocomponente.tipo_hemocomponente.replace(/_/g, ' ')}
-                                </Text>
-                              </Box>
-                            </Flex>
+                              </HStack>
+                              <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} mt={1}>
+                                {item.hemocomponente.tipo_hemocomponente.replace(/_/g, ' ')}
+                              </Text>
+                            </Box>
 
                             <HStack gap={3} flexShrink={0} ml={3}>
                               <Flex direction="column" align="flex-end">
-                                <chakra.label fontSize="11px" fontWeight="medium" color="fg.muted" mb={0.5}>
+                                <chakra.label
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  letterSpacing="0.08em"
+                                  textTransform="uppercase"
+                                  color={swissFgMuted}
+                                  mb={1}
+                                >
                                   Qtd. Bolsas
                                 </chakra.label>
                                 <Input
@@ -504,17 +560,19 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                                   min={1}
                                   value={item.quantidade}
                                   onChange={(e) => atualizarQuantidade(item.hemocomponente.id, Number(e.target.value))}
-                                  w={16}
+                                  w="68px"
+                                  h="34px"
                                   px={2}
-                                  py={1}
-                                  h="auto"
-                                  bg="bg.subtle"
-                                  borderColor="border.subtle"
-                                  color="fg.primary"
-                                  rounded="lg"
+                                  bg={swissSubtle}
+                                  borderColor={swissBorder}
+                                  color={swissFgPrimary}
+                                  rounded="sm"
                                   fontSize="xs"
-                                  fontWeight="bold"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  fontVariantNumeric="tabular-nums"
                                   textAlign="center"
+                                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                                 />
                               </Flex>
                               <IconButton
@@ -522,12 +580,15 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                                 onClick={() => removerItem(item.hemocomponente.id)}
                                 aria-label="Remover item"
                                 variant="ghost"
-                                size="sm"
-                                rounded="xl"
-                                color="fg.muted"
-                                _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+                                size="xs"
+                                h="30px"
+                                w="30px"
+                                rounded="sm"
+                                color={swissFgMuted}
+                                cursor="pointer"
+                                _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' } }}
                               >
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
+                                <Icon icon="lucide:trash-2" width={15} height={15} />
                               </IconButton>
                             </HStack>
                           </Flex>
@@ -541,9 +602,12 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Observações / Justificativa
@@ -554,65 +618,73 @@ export function NovoPedidoModal({ isOpen, onClose, onSuccess }: NovoPedidoModalP
                   px={3.5}
                   py={2.5}
                   fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  color="fg.primary"
-                  minH="80px"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  minH="84px"
                   resize="none"
                   placeholder="Ex: Paciente com hemoglobina baixa, necessidade cirúrgica..."
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
             </Stack>
           </Box>
 
-          {/* Rodapé */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-            justify="flex-end"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            align="center"
+            justify="space-between"
             gap={3}
             flexShrink={0}
           >
-            <Button
-              type="button"
-              onClick={onClose}
-              variant="ghost"
-              size="sm"
-              px={4}
-              py={2.5}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
-              _hover={{ bg: { base: 'rgba(226, 232, 240, 0.7)', _dark: 'slate.800' } }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              colorPalette="blue"
-              size="sm"
-              px={5}
-              py={2.5}
-              h="auto"
-              bg="blue.600"
-              color="white"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="sm"
-              _hover={{ bg: 'blue.700' }}
-              _disabled={{ bg: 'slate.400', cursor: 'not-allowed' }}
-              gap={2}
-            >
-              {loading ? 'Processando...' : 'Solicitar Pedido'}
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                onClick={onClose}
+                disabled={loading}
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                color="white"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+                gap={1.5}
+              >
+                {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+                {loading ? 'Processando...' : 'Solicitar Pedido'}
+              </Button>
+            </HStack>
           </Flex>
         </chakra.form>
       </Flex>

@@ -73,7 +73,7 @@ const tiposLeito: Record<string, string> = {
 type AbaListagem = 'transferencias' | 'altas' | 'leitos';
 export type SituacaoLeito = {
   nome: string;
-  palette: 'emerald' | 'blue' | 'amber';
+  palette: 'emerald' | 'brand' | 'amber' | 'blue';
   pontoBg: string;
   icone: string;
   cardBorderColor: { base: string; _dark: string };
@@ -97,22 +97,26 @@ function Paciente({ paciente, num_ficha }: InternacaoQuadro) {
       <Flex
         w={8}
         h={8}
-        rounded="lg"
-        bg={{ base: 'blue.100', _dark: 'blue.950/60' }}
-        color={{ base: 'blue.700', _dark: 'blue.300' }}
+        rounded="sm"
+        bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+        color={{ base: 'brand.700', _dark: 'brand.300' }}
+        borderWidth="1px"
+        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
         align="center"
         justify="center"
-        fontSize="2xs"
-        fontWeight="bold"
+        fontFamily="mono"
+        fontSize="10px"
+        fontWeight="700"
+        letterSpacing="0.04em"
         flexShrink={0}
       >
         {obterIniciais(paciente.nome)}
       </Flex>
       <Box minW={0}>
-        <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+        <Text fontSize="xs" fontWeight="600" color="fg.primary" truncate>
           {paciente.nome}
         </Text>
-        <Text fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+        <Text fontSize="11px" fontFamily="mono" color="fg.muted" fontVariantNumeric="tabular-nums">
           Ficha #{num_ficha}
         </Text>
       </Box>
@@ -131,17 +135,19 @@ function Local({
 }) {
   return (
     <Box>
-      <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+      <Text fontSize="xs" fontWeight="600" color="fg.primary">
         {enfermaria ?? '—'}
       </Text>
       <Flex flexWrap="wrap" align="center" gap={1.5} mt={0.5}>
         {leito && (
           <Badge
-            rounded="md"
+            rounded="sm"
             px={1.5}
-            py={0}
+            py={0.5}
+            fontFamily="mono"
             fontSize="10px"
-            fontWeight="semibold"
+            fontWeight="700"
+            letterSpacing="0.04em"
             fontVariantNumeric="tabular-nums"
             bg="bg.subtle"
             color="fg.secondary"
@@ -173,20 +179,21 @@ function BotaoInternacao({
       type="button"
       variant="outline"
       size="xs"
-      rounded="xl"
+      rounded="sm"
       h="30px"
       px={2.5}
       bg="bg.surface"
       borderColor="border.subtle"
       color="fg.secondary"
       fontSize="xs"
-      fontWeight="semibold"
+      fontWeight="600"
       whiteSpace="nowrap"
       gap={1.5}
-      _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+      cursor="pointer"
+      _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
       onClick={() => abrir(registro.id)}
     >
-      <Icon icon="lucide:eye" width={14} height={14} aria-hidden="true" />
+      <Icon icon="lucide:eye" width={13} height={13} aria-hidden="true" />
       Detalhes
     </Button>
   );
@@ -250,16 +257,12 @@ function QuadroTabela<T extends { id: number }>({
       minH={0}
       flex={1}
       overflow="hidden"
-      rounded="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
       bg="bg.surface"
-      shadow="xs"
     >
       {/* Cabeçalho da Listagem */}
       <Flex
-        px={{ base: 4, sm: 5 }}
-        py={3}
+        px={{ base: 5, md: 7 }}
+        py={3.5}
         bg="bg.subtle"
         borderBottomWidth="1px"
         borderColor="border.subtle"
@@ -268,24 +271,35 @@ function QuadroTabela<T extends { id: number }>({
         gap={3}
         flexShrink={0}
       >
-        <Flex align="center" gap={2.5} minW={0}>
+        <Flex align="center" gap={3} minW={0}>
           <Flex
             w={8}
             h={8}
-            rounded="lg"
-            bg={{ base: 'blue.100', _dark: 'blue.950/60' }}
-            color={{ base: 'blue.600', _dark: 'blue.400' }}
+            rounded="sm"
+            bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
+            color={{ base: 'brand.600', _dark: 'brand.400' }}
+            borderWidth="1px"
+            borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
             align="center"
             justify="center"
             flexShrink={0}
           >
-            <Icon icon={icone} width={16} height={16} />
+            <Icon icon={icone} width={15} height={15} />
           </Flex>
           <Box minW={0}>
-            <Heading as="h2" fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+            <Heading
+              as="h2"
+              fontSize="md"
+              fontWeight="700"
+              letterSpacing="-0.02em"
+              lineHeight="1.2"
+              color="fg.primary"
+              truncate
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
               {titulo}
             </Heading>
-            <Text fontSize="11px" color="fg.muted" truncate>
+            <Text fontSize="11px" color="fg.muted" mt={0.5} truncate>
               {subtitulo}
             </Text>
           </Box>
@@ -293,11 +307,13 @@ function QuadroTabela<T extends { id: number }>({
 
         {atual?.dados && (
           <Badge
-            rounded="full"
+            rounded="sm"
             px={2.5}
-            py={0.5}
-            fontSize="xs"
-            fontWeight="semibold"
+            py={1}
+            fontFamily="mono"
+            fontSize="11px"
+            fontWeight="700"
+            letterSpacing="0.04em"
             fontVariantNumeric="tabular-nums"
             bg="bg.surface"
             color="fg.secondary"
@@ -310,32 +326,49 @@ function QuadroTabela<T extends { id: number }>({
         )}
       </Flex>
 
-      <Box minH={0} flex={1} overflow="auto">
+      <Box minH={0} flex={1} overflowX="auto" overflowY="auto" w="full">
         {!atual ? (
-          <Box p={4}>
+          <Box p={{ base: 5, md: 7 }}>
             <TableSkeleton rows={8} cols={colunas.length} />
           </Box>
         ) : atual.erro ? (
-          <Stack gap={3} p={5} align="flex-start">
-            <Text role="alert" fontSize="sm" fontWeight="semibold" color={{ base: 'rose.700', _dark: 'rose.300' }}>
-              {atual.erro}
-            </Text>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              rounded="xl"
-              px={3}
-              h="32px"
-              fontSize="xs"
-              fontWeight="semibold"
-              gap={1.5}
-              onClick={() => setTentativa((valor) => valor + 1)}
+          <Box p={{ base: 5, md: 7 }}>
+            <Stack
+              gap={3}
+              p={4}
+              rounded="sm"
+              bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+              borderWidth="1px"
+              borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              align="flex-start"
             >
-              <Icon icon="lucide:rotate-ccw" width={14} height={14} />
-              Tentar novamente
-            </Button>
-          </Stack>
+              <Text role="alert" fontSize="xs" fontWeight="600" color={{ base: 'rose.700', _dark: 'rose.300' }}>
+                {atual.erro}
+              </Text>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                rounded="sm"
+                px={3}
+                h="30px"
+                bg="bg.surface"
+                borderColor="border.subtle"
+                color="fg.primary"
+                fontSize="xs"
+                fontWeight="600"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ bg: 'bg.subtle', borderColor: 'border.strong' }}
+                onClick={() => setTentativa((valor) => valor + 1)}
+              >
+                <Icon icon="lucide:rotate-ccw" width={13} height={13} />
+                Tentar novamente
+              </Button>
+            </Stack>
+          </Box>
         ) : atual.dados?.dados.length ? (
           <Table.Root size="sm" interactive w="full">
             <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
@@ -346,10 +379,11 @@ function QuadroTabela<T extends { id: number }>({
                     whiteSpace="nowrap"
                     px={5}
                     py={3}
-                    fontSize="11px"
-                    fontWeight="bold"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
                     textTransform="uppercase"
-                    letterSpacing="wider"
+                    letterSpacing="0.1em"
                     color="fg.muted"
                   >
                     {coluna}
@@ -363,7 +397,8 @@ function QuadroTabela<T extends { id: number }>({
                   key={linha.id}
                   borderBottomWidth="1px"
                   borderColor="border.subtle"
-                  _hover={{ bg: 'bg.subtle' }}
+                  transition="background-color 0.12s ease"
+                  _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                 >
                   {renderLinha(linha).map((celula, indice) => (
                     <Table.Cell key={colunas[indice]} px={5} py={3.5} verticalAlign="middle" fontSize="xs">
@@ -383,8 +418,8 @@ function QuadroTabela<T extends { id: number }>({
 
       {atual?.dados && atual.dados.total > 0 && (
         <chakra.footer
-          px={5}
-          py={3}
+          px={{ base: 5, md: 7 }}
+          py={2.5}
           bg="bg.subtle"
           borderTopWidth="1px"
           borderColor="border.subtle"
@@ -457,23 +492,21 @@ function LeitosQuadro({
   );
 
   return (
-    <Flex direction="column" flex={1} minH={0} gap={3.5}>
+    <Flex direction="column" flex={1} minH={0} bg="bg.surface">
       <Box
         flexShrink={0}
-        rounded="2xl"
-        borderWidth="1px"
+        borderBottomWidth="1px"
         borderColor="border.subtle"
-        bg="bg.surface"
-        px={{ base: 4, sm: 5 }}
+        bg="bg.subtle"
+        px={{ base: 5, md: 7 }}
         py={3.5}
-        shadow="xs"
       >
         <Flex direction={{ base: 'column', lg: 'row' }} align={{ lg: 'center' }} justify="space-between" gap={3}>
           {/* Chips de Status de Leito */}
           <Flex flexWrap="wrap" align="center" gap={1.5}>
             {[
-              { valor: '' as const, label: 'Todos', palette: 'blue' as const, icone: 'lucide:layers' },
-              { valor: StatusLeito.OCUPADO, label: 'Ocupados', palette: 'blue' as const, icone: 'lucide:bed-double' },
+              { valor: '' as const, label: 'Todos', palette: 'brand' as const, icone: 'lucide:layers' },
+              { valor: StatusLeito.OCUPADO, label: 'Ocupados', palette: 'brand' as const, icone: 'lucide:bed-double' },
               { valor: StatusLeito.LIVRE, label: 'Desocupados', palette: 'emerald' as const, icone: 'lucide:bed' },
               { valor: StatusLeito.EM_MANUTENCAO, label: 'Indisponíveis', palette: 'amber' as const, icone: 'lucide:wrench' },
             ].map((chip) => {
@@ -487,19 +520,19 @@ function LeitosQuadro({
                   display="inline-flex"
                   alignItems="center"
                   gap={1.5}
+                  h="36px"
                   px={3}
-                  py={1.5}
-                  rounded="full"
+                  rounded="sm"
                   borderWidth="1px"
                   fontSize="xs"
-                  fontWeight="semibold"
+                  fontWeight="600"
                   cursor="pointer"
-                  transition="background-color 0.15s, border-color 0.15s"
-                  bg={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'bg.subtle'}
+                  transition="background-color 0.15s, border-color 0.15s, color 0.15s"
+                  bg={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'bg.surface'}
                   borderColor={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'border.subtle'}
                   color={ativo ? 'white' : 'fg.secondary'}
-                  _hover={ativo ? undefined : { bg: 'bg.muted' }}
-                  _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                  _hover={ativo ? undefined : { borderColor: 'border.strong', color: 'fg.primary' }}
+                  _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '2px' }}
                 >
                   <Icon icon={chip.icone} width={13} height={13} />
                   <Text as="span">{chip.label}</Text>
@@ -519,7 +552,7 @@ function LeitosQuadro({
                 }} disabled={!opcoes} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger aria-label="Filtrar por enfermaria" rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="xs" h="36px">
+                    <Select.Trigger aria-label="Filtrar por enfermaria" rounded="sm" borderColor="border.subtle" bg="bg.surface" fontSize="xs" h="36px" _hover={{ borderColor: 'border.strong' }}>
                       <Select.ValueText placeholder="Todas as enfermarias" truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
@@ -528,9 +561,9 @@ function LeitosQuadro({
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="md" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                         {_col1.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                             <Select.ItemText>{item.label}</Select.ItemText>
                             <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                           </Select.Item>
@@ -550,7 +583,7 @@ function LeitosQuadro({
                 <Select.Root collection={_col2} value={[String((quartoId) ?? '')]} onValueChange={(details) => setQuartoId((details.value[0] ?? ''))} disabled={!quartos.length} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                   <Select.HiddenSelect />
                   <Select.Control>
-                    <Select.Trigger aria-label="Filtrar por quarto" rounded="xl" borderColor="border.subtle" bg="bg.subtle" fontSize="xs" h="36px">
+                    <Select.Trigger aria-label="Filtrar por quarto" rounded="sm" borderColor="border.subtle" bg="bg.surface" fontSize="xs" h="36px" _hover={{ borderColor: 'border.strong' }}>
                       <Select.ValueText placeholder="Todos os quartos" truncate />
                     </Select.Trigger>
                     <Select.IndicatorGroup>
@@ -559,9 +592,9 @@ function LeitosQuadro({
                   </Select.Control>
                   <Portal>
                     <Select.Positioner zIndex={2000}>
-                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="md" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                         {_col2.items.map((item) => (
-                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                             <Select.ItemText>{item.label}</Select.ItemText>
                             <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                           </Select.Item>
@@ -575,15 +608,19 @@ function LeitosQuadro({
 
             <Button
               type="button"
-              variant="subtle"
-              colorPalette="slate"
+              variant="outline"
               size="sm"
               h="36px"
-              rounded="xl"
+              rounded="sm"
               px={3}
+              bg="bg.surface"
+              borderColor="border.subtle"
+              color="fg.secondary"
               fontSize="xs"
-              fontWeight="semibold"
+              fontWeight="600"
               gap={1.5}
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
               disabled={!temFiltro}
               onClick={() => {
                 setEnfermariaId('');
@@ -591,16 +628,29 @@ function LeitosQuadro({
                 setStatusFiltro('');
               }}
             >
-              <Icon icon="lucide:rotate-ccw" width={14} height={14} />
+              <Icon icon="lucide:rotate-ccw" width={13} height={13} />
               Limpar
             </Button>
           </Grid>
         </Flex>
 
         {erro && (
-          <Text role="alert" mt={2} fontSize="xs" color={{ base: 'rose.700', _dark: 'rose.300' }}>
-            {erro}
-          </Text>
+          <Box
+            role="alert"
+            mt={3}
+            px={3.5}
+            py={2.5}
+            rounded="sm"
+            bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+            borderWidth="1px"
+            borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+            borderLeftWidth="3px"
+            borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+          >
+            <Text fontSize="xs" fontWeight="600" color={{ base: 'rose.700', _dark: 'rose.300' }}>
+              {erro}
+            </Text>
+          </Box>
         )}
       </Box>
 
@@ -625,12 +675,13 @@ function LeitosQuadro({
               gap={2}
               px={2.5}
               py={1}
-              rounded="xl"
+              rounded="sm"
               bg={{ base: `${situacao.palette}.50`, _dark: `${situacao.palette}.950/60` }}
               color={{ base: `${situacao.palette}.700`, _dark: `${situacao.palette}.300` }}
               borderWidth="1px"
               borderColor={{ base: `${situacao.palette}.200`, _dark: `${situacao.palette}.800` }}
-              fontWeight="bold"
+              fontFamily="mono"
+              fontWeight="700"
               fontSize="xs"
               fontVariantNumeric="tabular-nums"
             >
@@ -645,11 +696,14 @@ function LeitosQuadro({
               key="status"
               colorPalette={situacao.palette}
               variant="subtle"
-              rounded="full"
-              px={2.5}
+              rounded="sm"
+              px={2}
               py={0.5}
-              fontSize="11px"
-              fontWeight="semibold"
+              fontFamily="mono"
+              fontSize="10px"
+              fontWeight="700"
+              letterSpacing="0.04em"
+              textTransform="uppercase"
               whiteSpace="nowrap"
               display="inline-flex"
               alignItems="center"
@@ -663,17 +717,18 @@ function LeitosQuadro({
               type="button"
               variant="outline"
               size="xs"
-              rounded="xl"
+              rounded="sm"
               h="30px"
               px={2.5}
               bg="bg.surface"
               borderColor="border.subtle"
               color="fg.secondary"
               fontSize="xs"
-              fontWeight="semibold"
+              fontWeight="600"
               whiteSpace="nowrap"
               gap={1.5}
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              cursor="pointer"
+              _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
               onClick={() => verEnfermaria(leito.setor_id)}
             >
               <Icon icon="lucide:map-pin" width={13} height={13} aria-hidden="true" />
@@ -723,28 +778,49 @@ function DetalhesInternacao({ id, fechar }: { id: number; fechar: () => void }) 
         aria-label="Detalhes da internação"
         w="full"
         maxW="sm"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
         borderColor="border.subtle"
         bg="bg.surface"
         p={5}
-        shadow="2xl"
+        shadow="xl"
       >
-        <Text role={erro ? 'alert' : 'status'} fontSize="sm" color="fg.secondary">
-          {erro || 'Carregando detalhes da internação…'}
-        </Text>
+        {erro ? (
+          <Box
+            role="alert"
+            px={3.5}
+            py={2.5}
+            rounded="sm"
+            bg={{ base: 'rose.50', _dark: 'rose.950/35' }}
+            borderWidth="1px"
+            borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+            borderLeftWidth="3px"
+            borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+          >
+            <Text fontSize="xs" fontWeight="600" color={{ base: 'rose.700', _dark: 'rose.300' }}>
+              {erro}
+            </Text>
+          </Box>
+        ) : (
+          <Text role="status" fontSize="sm" color="fg.secondary">
+            Carregando detalhes da internação…
+          </Text>
+        )}
         <Button
           type="button"
-          variant="ghost"
-          colorPalette="blue"
+          variant="outline"
           size="xs"
-          mt={3}
-          rounded="lg"
-          px={2.5}
-          py={1.5}
-          h="auto"
+          mt={4}
+          rounded="sm"
+          px={3}
+          h="30px"
+          bg="bg.surface"
+          borderColor="border.subtle"
+          color="fg.secondary"
           fontSize="xs"
-          fontWeight="semibold"
+          fontWeight="600"
+          cursor="pointer"
+          _hover={{ bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }}
           onClick={fechar}
         >
           Fechar
@@ -783,7 +859,7 @@ export function QuadroListagens({
           tituloVazio="Nenhuma transferência registrada"
           icone="lucide:arrow-left-right"
           renderLinha={(registro) => [
-            <Text key="data" as="span" whiteSpace="nowrap" color="fg.secondary" fontVariantNumeric="tabular-nums">
+            <Text key="data" as="span" whiteSpace="nowrap" fontFamily="mono" fontSize="xs" color="fg.secondary" fontVariantNumeric="tabular-nums">
               {formatarData(registro.data_transferencia)}
             </Text>,
             <Paciente key="paciente" {...registro.internacao} />,
@@ -827,15 +903,17 @@ export function QuadroListagens({
               (registro.condicao_alta ? condicoesAlta[registro.condicao_alta] || registro.condicao_alta : '—');
 
             return [
-              <Text key="alta-medica" as="span" whiteSpace="nowrap" color="fg.secondary" fontVariantNumeric="tabular-nums">
+              <Text key="alta-medica" as="span" whiteSpace="nowrap" fontFamily="mono" fontSize="xs" color="fg.secondary" fontVariantNumeric="tabular-nums">
                 {formatarData(registro.data_alta_medica)}
               </Text>,
               <Text
                 key="alta-hospitalar"
                 as="span"
                 whiteSpace="nowrap"
+                fontFamily="mono"
+                fontSize="xs"
                 fontVariantNumeric="tabular-nums"
-                fontWeight={aguardandoHospitalar ? 'semibold' : 'normal'}
+                fontWeight={aguardandoHospitalar ? '700' : 'normal'}
                 color={aguardandoHospitalar ? { base: 'amber.600', _dark: 'amber.400' } : 'fg.primary'}
               >
                 {registro.data_alta ? formatarData(registro.data_alta) : 'Pendente'}
@@ -851,11 +929,14 @@ export function QuadroListagens({
                   key="situacao"
                   colorPalette="amber"
                   variant="subtle"
-                  rounded="full"
-                  px={2.5}
+                  rounded="sm"
+                  px={2}
                   py={0.5}
-                  fontSize="11px"
-                  fontWeight="semibold"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.04em"
+                  textTransform="uppercase"
                   display="inline-flex"
                   alignItems="center"
                   gap={1}
@@ -868,11 +949,14 @@ export function QuadroListagens({
                   key="situacao"
                   colorPalette="slate"
                   variant="subtle"
-                  rounded="full"
-                  px={2.5}
+                  rounded="sm"
+                  px={2}
                   py={0.5}
-                  fontSize="11px"
-                  fontWeight="semibold"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.04em"
+                  textTransform="uppercase"
                   display="inline-flex"
                   alignItems="center"
                   gap={1}
@@ -885,11 +969,14 @@ export function QuadroListagens({
                   key="situacao"
                   colorPalette="emerald"
                   variant="subtle"
-                  rounded="full"
-                  px={2.5}
+                  rounded="sm"
+                  px={2}
                   py={0.5}
-                  fontSize="11px"
-                  fontWeight="semibold"
+                  fontFamily="mono"
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.04em"
+                  textTransform="uppercase"
                   display="inline-flex"
                   alignItems="center"
                   gap={1}
@@ -909,13 +996,14 @@ export function QuadroListagens({
                       colorPalette="emerald"
                       variant="solid"
                       size="xs"
-                      rounded="xl"
+                      rounded="sm"
                       h="30px"
                       px={3}
                       fontSize="xs"
-                      fontWeight="semibold"
+                      fontWeight="600"
                       whiteSpace="nowrap"
                       gap={1.5}
+                      cursor="pointer"
                       onClick={() => setAltaHospitalarRegistro(registro)}
                     >
                       <Icon icon="lucide:log-out" width={13} height={13} aria-hidden="true" />
@@ -926,16 +1014,23 @@ export function QuadroListagens({
                   <Can permissions={['internacao:realizar_alta', 'internacao:atualizar']}>
                     <Button
                       type="button"
-                      colorPalette="red"
-                      variant="subtle"
+                      variant="outline"
                       size="xs"
-                      rounded="xl"
+                      rounded="sm"
                       h="30px"
                       px={2.5}
+                      bg="transparent"
+                      borderColor={{ base: 'rose.200', _dark: 'rose.800/70' }}
+                      color={{ base: 'rose.600', _dark: 'rose.400' }}
                       fontSize="xs"
-                      fontWeight="semibold"
+                      fontWeight="600"
                       whiteSpace="nowrap"
                       gap={1.5}
+                      cursor="pointer"
+                      _hover={{
+                        bg: { base: 'rose.50', _dark: 'rose.950/40' },
+                        borderColor: { base: 'rose.300', _dark: 'rose.700' },
+                      }}
                       onClick={() => setCancelarAltaRegistro(registro)}
                     >
                       <Icon icon="lucide:undo-2" width={13} height={13} aria-hidden="true" />

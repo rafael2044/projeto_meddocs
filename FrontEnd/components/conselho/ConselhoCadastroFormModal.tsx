@@ -13,6 +13,7 @@ import {
   Spinner,
   Stack,
   Text,
+  chakra,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -97,6 +98,17 @@ export function ConselhoCadastroFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -104,134 +116,146 @@ export function ConselhoCadastroFormModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="lg"
+        maxH="90vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
         >
-          <Flex align="center" gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="clarity:employee-group-line" width={24} height={24} />
-            </Flex>
-            <Box>
-              <HStack gap={2}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {paraEditar ? 'Editar Conselho' : 'Novo Conselho'}
-                </Heading>
-                {paraEditar && (
-                  <Badge
-                    px={2}
-                    py={0.5}
-                    rounded="md"
-                    fontSize="11px"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    textTransform="none"
-                  >
-                    ID #{paraEditar.id}
-                  </Badge>
-                )}
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Cadastro de órgãos e conselhos de classe profissional
+          <Box>
+            <HStack gap={2} mb={1}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+              >
+                CONSELHOS DE CLASSE • MEDDOCS
               </Text>
-            </Box>
-          </Flex>
+              {paraEditar && (
+                <Badge
+                  px={1.5}
+                  py={0.5}
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  fontVariantNumeric="tabular-nums"
+                  variant="subtle"
+                  colorPalette="brand"
+                >
+                  ID #{paraEditar.id}
+                </Badge>
+              )}
+            </HStack>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {paraEditar ? 'Editar Conselho' : 'Novo Conselho'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Cadastro de órgãos e conselhos de classe profissional
+            </Text>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            p={2}
-            minW="auto"
-            h="auto"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-            rounded="xl"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* CORPO */}
-        <Stack p={6} gap={5}>
-          {erro && (
-            <Flex
-              p={3.5}
-              bg={{ base: 'red.50', _dark: 'rgba(76, 5, 25, 0.4)' }}
-              color={{ base: 'red.700', _dark: 'red.300' }}
-              borderWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'rgba(159, 18, 57, 0.6)' }}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              align="center"
-              gap={2.5}
-            >
-              <Box color={{ base: 'red.600', _dark: 'red.400' }} flexShrink={0}>
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-              </Box>
-              <Text as="span">{erro}</Text>
-            </Flex>
-          )}
-
-          <form id="conselho-form" onSubmit={handleSubmit}>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="conselho-form" onSubmit={handleSubmit}>
             <Stack gap={4}>
-              <Box>
-                <Text
-                  as="label"
-                  display="block"
+              {erro && (
+                <HStack
+                  role="alert"
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  gap={2.5}
+                >
+                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  </Box>
+                  <Text as="span" fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
+
+              <Box>
+                <chakra.label
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
-                  Nome do Conselho{' '}
-                  <Text as="span" color="red.500">
-                    *
-                  </Text>
-                </Text>
+                  Nome do Conselho <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
                 <Box position="relative">
                   <Flex
                     position="absolute"
-                    left={3.5}
+                    left={3}
                     top="50%"
                     transform="translateY(-50%)"
-                    color="fg.muted"
+                    color={swissFgMuted}
                     pointerEvents="none"
                     zIndex={1}
                   >
-                    <Icon icon="lucide:building-2" width={16} height={16} />
+                    <Icon icon="lucide:building-2" width={14} height={14} />
                   </Flex>
                   <Input
                     type="text"
@@ -240,51 +264,45 @@ export function ConselhoCadastroFormModal({
                     required
                     placeholder="Ex.: Conselho Regional de Medicina..."
                     w="full"
-                    pl={10}
-                    pr={3.5}
-                    py={2.5}
-                    h="auto"
+                    pl={9}
+                    pr={3}
+                    h="38px"
                     fontSize="sm"
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
-                    outline="none"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   />
                 </Box>
               </Box>
 
               <Box>
-                <Text
-                  as="label"
+                <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
-                  Sigla Oficial{' '}
-                  <Text as="span" color="red.500">
-                    *
-                  </Text>
-                </Text>
+                  Sigla Oficial <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
                 <Box position="relative">
                   <Flex
                     position="absolute"
-                    left={3.5}
+                    left={3}
                     top="50%"
                     transform="translateY(-50%)"
-                    color="fg.muted"
+                    color={swissFgMuted}
                     pointerEvents="none"
                     zIndex={1}
                   >
-                    <Icon icon="lucide:badge-check" width={16} height={16} />
+                    <Icon icon="lucide:badge-check" width={14} height={14} />
                   </Flex>
                   <Input
                     type="text"
@@ -293,81 +311,85 @@ export function ConselhoCadastroFormModal({
                     required
                     placeholder="Ex.: CRM, COREN, CRF, CRO..."
                     w="full"
-                    pl={10}
-                    pr={3.5}
-                    py={2.5}
-                    h="auto"
+                    pl={9}
+                    pr={3}
+                    h="38px"
                     fontSize="sm"
                     textTransform="uppercase"
                     fontFamily="mono"
-                    rounded="xl"
+                    fontVariantNumeric="tabular-nums"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
-                    outline="none"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                   />
                 </Box>
               </Box>
             </Stack>
-          </form>
-        </Stack>
+          </chakra.form>
+        </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
+          flexShrink={0}
         >
-          <Button
-            type="button"
-            onClick={onClose}
-            variant="ghost"
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="conselho-form"
-            disabled={loading || !nome.trim() || sigla.trim().length < 2}
-            colorPalette="brand"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            px={6}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="lg"
-            gap={2}
-          >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
-            {paraEditar ? 'Salvar Alterações' : 'Cadastrar Conselho'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="conselho-form"
+              disabled={loading || !nome.trim() || sigla.trim().length < 2}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              h="36px"
+              px={5}
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={14} height={14} />
+              )}
+              {paraEditar ? 'Salvar alterações' : 'Cadastrar conselho'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

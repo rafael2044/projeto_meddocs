@@ -6,7 +6,6 @@ import {
   Button,
   Flex,
   Heading,
-  HStack,
   IconButton,
   SimpleGrid,
   Stack,
@@ -31,31 +30,53 @@ function formatarValor(valor: unknown): string {
 function renderBadgeAcao(acao: string) {
   const map: Record<
     string,
-    { label: string; bg: { base: string; _dark: string }; color: { base: string; _dark: string } }
+    {
+      label: string;
+      bg: { base: string; _dark: string };
+      color: { base: string; _dark: string };
+      borderColor: { base: string; _dark: string };
+    }
   > = {
     CREATE: {
       label: 'Criação',
-      bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.16)' },
+      bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' },
       color: { base: 'emerald.700', _dark: 'emerald.400' },
+      borderColor: { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' },
     },
     UPDATE: {
       label: 'Atualização',
-      bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.16)' },
+      bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' },
       color: { base: 'amber.700', _dark: 'amber.400' },
+      borderColor: { base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' },
     },
     DELETE: {
       label: 'Exclusão',
-      bg: { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.16)' },
-      color: { base: 'red.700', _dark: 'red.400' },
+      bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
+      color: { base: 'rose.700', _dark: 'rose.400' },
+      borderColor: { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' },
     },
   };
   const item = map[acao] || {
     label: acao,
-    bg: { base: 'bg.subtle', _dark: 'bg.subtle' },
+    bg: { base: 'bg.surface', _dark: 'bg.surface' },
     color: { base: 'fg.secondary', _dark: 'fg.secondary' },
+    borderColor: { base: 'border.subtle', _dark: 'border.subtle' },
   };
   return (
-    <Badge px={2.5} py={0.5} rounded="full" fontSize="xs" fontWeight="semibold" bg={item.bg} color={item.color} textTransform="none">
+    <Badge
+      px={2}
+      py={0.5}
+      rounded="sm"
+      borderWidth="1px"
+      borderColor={item.borderColor}
+      fontSize="10px"
+      fontFamily="mono"
+      fontWeight="700"
+      letterSpacing="0.06em"
+      textTransform="uppercase"
+      bg={item.bg}
+      color={item.color}
+    >
       {item.label}
     </Badge>
   );
@@ -69,6 +90,15 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
   const camposAlterados = log.campos_alterados || [];
   const todosCampos = [...new Set([...Object.keys(dadosAntes), ...Object.keys(dadosDepois)])];
 
+  const swissBorder = 'border.subtle';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -76,79 +106,145 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
+        role="dialog"
+        aria-modal="true"
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
         maxW="3xl"
         maxH="88vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        <Flex px={6} py={4} borderBottomWidth="1px" borderColor="border.subtle" align="center" justify="space-between" flexShrink={0}>
-          <HStack gap={3}>
-            <Flex
-              w={9}
-              h={9}
-              rounded="lg"
-              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={6}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          align="flex-start"
+          justify="space-between"
+          gap={4}
+          flexShrink={0}
+        >
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:file-search" width={18} height={18} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                Detalhes da Auditoria
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Entidade: {log.entidade} • Registro #{log.entidade_id}
-              </Text>
-            </Box>
-          </HStack>
-          <IconButton type="button" variant="ghost" size="sm" aria-label="Fechar" onClick={onClose} color="fg.muted">
-            <Icon icon="lucide:x" width={18} height={18} />
+              REGISTRO DE AUDITORIA • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Detalhes da Auditoria
+            </Heading>
+            <Text fontSize="xs" fontFamily="mono" color={swissFgMuted} mt={0.5}>
+              Entidade: {log.entidade} • Registro #{log.entidade_id}
+            </Text>
+          </Box>
+          <IconButton
+            type="button"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            aria-label="Fechar"
+            onClick={onClose}
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
+        {/* Corpo rolável */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={5}>
             <SimpleGrid columns={{ base: 2, sm: 4 }} gap={3}>
-              <Box bg="bg.subtle" rounded="xl" p={3} borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted" mb={1}>
+              <Box bg={swissSubtle} rounded="sm" p={3} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
                   Ação
                 </Text>
                 {renderBadgeAcao(log.acao)}
               </Box>
-              <Box bg="bg.subtle" rounded="xl" p={3} borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted" mb={1}>
+              <Box bg={swissSubtle} rounded="sm" p={3} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
                   Usuário
                 </Text>
-                <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                   {log.usuario?.nome || 'Sistema'}
                 </Text>
               </Box>
-              <Box bg="bg.subtle" rounded="xl" p={3} borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted" mb={1}>
+              <Box bg={swissSubtle} rounded="sm" p={3} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
                   IP
                 </Text>
-                <Text fontSize="sm" fontFamily="mono" fontWeight="medium" color="fg.primary">
+                <Text fontSize="sm" fontFamily="mono" fontWeight="500" color={swissFgPrimary}>
                   {log.ip_address || '—'}
                 </Text>
               </Box>
-              <Box bg="bg.subtle" rounded="xl" p={3} borderWidth="1px" borderColor="border.subtle">
-                <Text fontSize="xs" color="fg.muted" mb={1}>
+              <Box bg={swissSubtle} rounded="sm" p={3} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
                   Data / Hora
                 </Text>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                <Text fontSize="xs" fontFamily="mono" fontWeight="600" color={swissFgPrimary}>
                   {new Date(log.criado_em).toLocaleString('pt-BR')}
                 </Text>
               </Box>
@@ -156,7 +252,15 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
 
             {camposAlterados.length > 0 && (
               <Box>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={2}
+                >
                   Campos alterados ({camposAlterados.length})
                 </Text>
                 <Flex wrap="wrap" gap={1.5}>
@@ -165,10 +269,13 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
                       key={campo}
                       px={2.5}
                       py={1}
-                      rounded="md"
+                      rounded="sm"
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.3)' }}
                       fontFamily="mono"
-                      fontSize="xs"
-                      bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+                      fontSize="11px"
+                      fontWeight="600"
+                      bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' }}
                       color={{ base: 'brand.700', _dark: 'brand.300' }}
                       textTransform="none"
                     >
@@ -180,17 +287,44 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
             )}
 
             {log.acao === 'UPDATE' && todosCampos.length > 0 && (
-              <Box borderWidth="1px" borderColor="border.subtle" rounded="xl" overflow="hidden">
+              <Box borderWidth="1px" borderColor={swissBorder} rounded="sm" overflow="hidden">
                 <Table.Root size="sm" w="full">
-                  <Table.Header bg="bg.subtle">
-                    <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                      <Table.ColumnHeader px={4} py={2.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                  <Table.Header bg={swissSubtle}>
+                    <Table.Row borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Table.ColumnHeader
+                        px={4}
+                        py={2.5}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                      >
                         Campo
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={2.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={2.5}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                      >
                         Antes
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader px={4} py={2.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                      <Table.ColumnHeader
+                        px={4}
+                        py={2.5}
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                      >
                         Depois
                       </Table.ColumnHeader>
                     </Table.Row>
@@ -203,15 +337,29 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
                           key={campo}
                           bg={alterado ? { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.08)' } : undefined}
                           borderBottomWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                         >
-                          <Table.Cell px={4} py={2.5} fontSize="xs" fontFamily="mono" fontWeight="semibold" color="fg.primary">
+                          <Table.Cell px={4} py={2.5} fontSize="xs" fontFamily="mono" fontWeight="600" color={swissFgPrimary}>
                             {campo}
                           </Table.Cell>
-                          <Table.Cell px={4} py={2.5} fontSize="xs" fontFamily="mono" color={{ base: 'red.600', _dark: 'red.400' }} wordBreak="break-all">
+                          <Table.Cell
+                            px={4}
+                            py={2.5}
+                            fontSize="xs"
+                            fontFamily="mono"
+                            color={{ base: 'rose.600', _dark: 'rose.400' }}
+                            wordBreak="break-all"
+                          >
                             {formatarValor(dadosAntes[campo])}
                           </Table.Cell>
-                          <Table.Cell px={4} py={2.5} fontSize="xs" fontFamily="mono" color={{ base: 'emerald.600', _dark: 'emerald.400' }} wordBreak="break-all">
+                          <Table.Cell
+                            px={4}
+                            py={2.5}
+                            fontSize="xs"
+                            fontFamily="mono"
+                            color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                            wordBreak="break-all"
+                          >
                             {formatarValor(dadosDepois[campo])}
                           </Table.Cell>
                         </Table.Row>
@@ -223,22 +371,70 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
             )}
 
             {log.acao === 'CREATE' && Object.keys(dadosDepois).length > 0 && (
-              <Box bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="xl" p={4}>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
+              <Box
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                rounded="sm"
+                p={4}
+              >
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={2}
+                >
                   Dados criados
                 </Text>
-                <Box as="pre" m={0} fontSize="xs" color="fg.primary" fontFamily="mono" whiteSpace="pre-wrap" overflowWrap="break-word">
+                <Box
+                  as="pre"
+                  m={0}
+                  fontSize="xs"
+                  color={swissFgPrimary}
+                  fontFamily="mono"
+                  whiteSpace="pre-wrap"
+                  overflowWrap="break-word"
+                >
                   {JSON.stringify(dadosDepois, null, 2)}
                 </Box>
               </Box>
             )}
 
             {log.acao === 'DELETE' && Object.keys(dadosAntes).length > 0 && (
-              <Box bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="xl" p={4}>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={2}>
+              <Box
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
+                p={4}
+              >
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={2}
+                >
                   Dados excluídos
                 </Text>
-                <Box as="pre" m={0} fontSize="xs" color="fg.primary" fontFamily="mono" whiteSpace="pre-wrap" overflowWrap="break-word">
+                <Box
+                  as="pre"
+                  m={0}
+                  fontSize="xs"
+                  color={swissFgPrimary}
+                  fontFamily="mono"
+                  whiteSpace="pre-wrap"
+                  overflowWrap="break-word"
+                >
                   {JSON.stringify(dadosAntes, null, 2)}
                 </Box>
               </Box>
@@ -246,8 +442,35 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
           </Stack>
         </Box>
 
-        <Flex px={6} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" justify="flex-end" flexShrink={0}>
-          <Button type="button" onClick={onClose} h="36px" px={5} rounded="lg" bg="brand.600" _hover={{ bg: 'brand.700' }} color="white" fontSize="xs" fontWeight="semibold">
+        {/* Rodapé Editorial */}
+        <Flex
+          px={6}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            {log.entidade} #{log.entidade_id}
+          </Text>
+          <Button
+            type="button"
+            onClick={onClose}
+            h="36px"
+            px={5}
+            rounded="sm"
+            bg={swissInk}
+            _hover={{ bg: swissInkHover }}
+            color="white"
+            fontSize="xs"
+            fontWeight="600"
+            letterSpacing="0.02em"
+            cursor="pointer"
+          >
             Fechar
           </Button>
         </Flex>

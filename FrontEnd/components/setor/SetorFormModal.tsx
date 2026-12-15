@@ -5,6 +5,7 @@ import {
   Badge,
   Box,
   Button,
+  Checkbox,
   Flex,
   Heading,
   HStack,
@@ -16,6 +17,7 @@ import {
   Textarea,
   Select,
   Portal,
+  chakra,
   createListCollection,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
@@ -28,6 +30,14 @@ import { Setor } from '@/types/estoque/estoque';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { Icon } from '@iconify/react';
+
+const filtroAtivoCollection = createListCollection({
+  items: [
+    { value: 'true', label: 'Ativos' },
+    { value: 'false', label: 'Inativos' },
+    { value: '', label: 'Todos' },
+  ],
+});
 
 interface SetorFormModalProps {
   isOpen: boolean;
@@ -221,81 +231,103 @@ export function SetorFormModal({
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const content = (
     <Flex
       position="fixed"
       inset={0}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
       style={{ zIndex }}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         overflow="hidden"
         maxW={somenteFormulario ? 'md' : '5xl'}
         h={somenteFormulario ? 'auto' : '85vh'}
-        maxH={somenteFormulario ? undefined : '900px'}
+        maxH={somenteFormulario ? '90vh' : '900px'}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={5}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              p={2}
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              rounded="lg"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:building-2" width={24} height={24} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="xl" fontWeight="bold" color="fg.primary">
-                {somenteFormulario
-                  ? setorEditando
-                    ? 'Editar Setor'
-                    : 'Novo Setor'
-                  : 'Gestão de Setores'}
-              </Heading>
-              <Text
-                fontSize="xs"
-                color="fg.muted"
-                textTransform="uppercase"
-                fontWeight="black"
-                letterSpacing="widest"
-                mt={0.5}
-              >
-                {somenteFormulario ? 'Cadastro Rápido' : 'Cadastro e Listagem'}
-              </Text>
-            </Box>
-          </Flex>
+              {somenteFormulario ? 'ESTRUTURA ORGANIZACIONAL • CADASTRO' : 'ESTRUTURA ORGANIZACIONAL • MEDDOCS'}
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {somenteFormulario
+                ? setorEditando
+                  ? 'Editar Setor'
+                  : 'Novo Setor'
+                : 'Gestão de Setores'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {somenteFormulario
+                ? 'Identificação do setor, centro de custo e capacidade de leitos'
+                : 'Cadastro, edição e consulta de setores da instituição'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
+            title="Fechar"
             variant="ghost"
-            p={2}
-            minW="auto"
-            h="auto"
-            color="fg.muted"
-            _hover={{ color: 'red.500' }}
-            rounded="xl"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={24} height={24} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -303,78 +335,72 @@ export function SetorFormModal({
         <Flex
           flex={1}
           overflow="hidden"
+          minH={0}
           direction={somenteFormulario ? 'column' : { base: 'column', md: 'row' }}
         >
           {/* Formulário */}
-          <Flex
-            direction="column"
+          <Box
+            flex={somenteFormulario ? 1 : undefined}
             w={somenteFormulario ? 'full' : { base: 'full', md: '41.666%' }}
             p={6}
-            maxH={somenteFormulario ? '75vh' : undefined}
             borderBottomWidth={somenteFormulario ? '0' : { base: '1px', md: '0' }}
             borderRightWidth={somenteFormulario ? '0' : { md: '1px' }}
-            borderColor="border.subtle"
-            bg="bg.surface"
+            borderColor={swissBorder}
+            bg={swissSurface}
             overflowY="auto"
           >
             {!somenteFormulario && (
               <HStack
                 gap={2}
-                mb={6}
-                flexShrink={0}
+                mb={5}
                 fontSize="10px"
-                fontWeight="black"
-                color="fg.muted"
+                fontFamily="mono"
+                fontWeight="700"
+                color={swissAccent}
                 textTransform="uppercase"
-                letterSpacing="0.2em"
+                letterSpacing="0.14em"
               >
-                <Icon icon="lucide:pencil" width={12} height={12} />
-                <Text as="h3">{setorEditando ? '1. Editar Setor' : '1. Novo Setor'}</Text>
+                <Text as="h3">{setorEditando ? '01 / EDITAR SETOR' : '01 / NOVO SETOR'}</Text>
               </HStack>
             )}
 
             {erro && (
-              <Flex
-                mb={6}
-                p={4}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+              <HStack
+                mb={4}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                rounded="xl"
-                fontSize="sm"
-                fontWeight="bold"
-                align="center"
-                gap={2}
-                flexShrink={0}
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
+                fontSize="xs"
+                gap={2.5}
               >
-                <Icon icon="lucide:x" width={16} height={16} />
-                <Text as="span">{erro}</Text>
-              </Flex>
+                <Box flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                </Box>
+                <Text fontWeight="medium">{erro}</Text>
+              </HStack>
             )}
 
-            <form
-              onSubmit={handleSubmit}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                flex: somenteFormulario ? undefined : 1,
-              }}
-            >
-              <Stack gap={6} flex={somenteFormulario ? undefined : 1}>
+            <chakra.form id="setor-form" onSubmit={handleSubmit}>
+              <Stack gap={4}>
                 <Box>
-                  <Text
-                    as="label"
+                  <chakra.label
                     display="block"
                     fontSize="10px"
-                    fontWeight="black"
-                    color="fg.muted"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
                     textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
-                    ml={1}
                   >
-                    Nome do Setor *
-                  </Text>
+                    Nome do setor <Box as="span" color={swissAccent}>*</Box>
+                  </chakra.label>
                   <Input
                     type="text"
                     value={nome}
@@ -383,112 +409,113 @@ export function SetorFormModal({
                     required
                     placeholder="Ex: UTI, ENFERMARIA, RECEPÇÃO..."
                     w="full"
-                    px={4}
-                    py={2.5}
-                    h="auto"
+                    h="38px"
+                    px={3}
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    rounded="xl"
-                    outline="none"
-                    _focus={{
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
-                    }}
-                    fontWeight="medium"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    rounded="sm"
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     fontSize="sm"
-                    color="fg.primary"
+                    color={swissFgPrimary}
                   />
                 </Box>
 
                 <Box>
-                  <Text
-                    as="label"
+                  <chakra.label
                     display="block"
                     fontSize="10px"
-                    fontWeight="black"
-                    color="fg.muted"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
                     textTransform="uppercase"
+                    color={swissFgMuted}
                     mb={1.5}
-                    ml={1}
                   >
                     Descrição
-                  </Text>
+                  </chakra.label>
                   <Textarea
                     value={descricao}
                     onChange={(e) => setDescricao(e.target.value)}
-                    placeholder="Opcional: Detalhes ou localização do setor..."
+                    placeholder="Opcional: detalhes ou localização do setor..."
                     rows={3}
                     w="full"
-                    px={4}
+                    px={3}
                     py={2.5}
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    rounded="xl"
-                    outline="none"
-                    _focus={{
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
-                    }}
-                    fontWeight="medium"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    rounded="sm"
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     fontSize="sm"
-                    color="fg.primary"
+                    color={swissFgPrimary}
                     resize="none"
                   />
                 </Box>
 
-                <Stack gap={3} p={3.5} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
-                  <Flex as="label" align="flex-start" gap={2.5} cursor="pointer">
-                    <input
-                      type="checkbox"
-                      checked={isCentroDeCusto}
-                      onChange={(e) => setIsCentroDeCusto(e.target.checked)}
-                      style={{ marginTop: 3 }}
-                    />
+                <Stack gap={3} p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
+                  <chakra.label display="flex" alignItems="flex-start" gap={2.5} cursor="pointer">
+                    <Checkbox.Root
+                      colorPalette="brand"
+                      size="sm"
+                      as="span"
+                      mt={0.5}
+                      checked={Boolean(isCentroDeCusto)}
+                      onCheckedChange={(details) => setIsCentroDeCusto(Boolean(details.checked))}
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control cursor="pointer" />
+                    </Checkbox.Root>
                     <Box>
-                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                      <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
                         É Centro de Custo (Financeiro)
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
+                      <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
                         Habilita este setor em Contas a Pagar, Recorrências e Relatórios Financeiros.
                       </Text>
                     </Box>
-                  </Flex>
+                  </chakra.label>
 
-                  <Flex as="label" align="flex-start" gap={2.5} cursor="pointer">
-                    <input
-                      type="checkbox"
-                      checked={possuiLeitos}
-                      onChange={(e) => {
-                        setPossuiLeitos(e.target.checked);
-                        if (!e.target.checked) setCapacidadeLeitos('0');
+                  <chakra.label display="flex" alignItems="flex-start" gap={2.5} cursor="pointer">
+                    <Checkbox.Root
+                      colorPalette="brand"
+                      size="sm"
+                      as="span"
+                      mt={0.5}
+                      checked={Boolean(possuiLeitos)}
+                      onCheckedChange={(details) => {
+                        const checked = Boolean(details.checked);
+                        setPossuiLeitos(checked);
+                        if (!checked) setCapacidadeLeitos('0');
                       }}
-                      style={{ marginTop: 3 }}
-                    />
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control cursor="pointer" />
+                    </Checkbox.Root>
                     <Box>
-                      <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                      <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
                         Possui Leitos (Unidade de Internação)
                       </Text>
-                      <Text fontSize="11px" color="fg.muted">
+                      <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
                         Permite vincular Quartos / Enfermarias, Leitos e Internações a este setor.
                       </Text>
                     </Box>
-                  </Flex>
+                  </chakra.label>
 
                   {possuiLeitos && (
-                    <Box pt={1}>
-                      <Text
-                        as="label"
+                    <Box pt={2} borderTopWidth="1px" borderColor={swissBorder}>
+                      <chakra.label
                         display="block"
                         fontSize="10px"
-                        fontWeight="black"
-                        color="fg.muted"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
                         textTransform="uppercase"
-                        mb={1}
+                        color={swissFgMuted}
+                        mb={1.5}
                       >
-                        Capacidade Máxima de Leitos
-                      </Text>
+                        Capacidade máxima de leitos
+                      </chakra.label>
                       <Input
                         type="number"
                         min={0}
@@ -496,108 +523,79 @@ export function SetorFormModal({
                         onChange={(e) => setCapacidadeLeitos(e.target.value)}
                         placeholder="0 (sem limite)"
                         w="full"
-                        px={3.5}
-                        py={2}
-                        h="auto"
+                        h="38px"
+                        px={3}
                         borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        rounded="xl"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        rounded="sm"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         fontSize="sm"
-                        color="fg.primary"
+                        color={swissFgPrimary}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                       />
-                      <Text fontSize="11px" color="fg.muted" mt={1}>
+                      <Text fontSize="11px" color={swissFgMuted} mt={1}>
                         Informe a quantidade máxima de leitos permitida no setor (0 = sem limite).
                       </Text>
                     </Box>
                   )}
                 </Stack>
 
-                <Flex
-                  direction={somenteFormulario ? 'row' : 'column'}
-                  gap={3}
-                  pt={somenteFormulario ? 2 : 6}
-                  mt={somenteFormulario ? undefined : 'auto'}
-                  flexShrink={somenteFormulario ? undefined : 0}
-                >
-                  {somenteFormulario ? (
-                    <Button
-                      type="button"
-                      onClick={onClose}
-                      variant="ghost"
-                      flex={1}
-                      px={4}
-                      py={2.5}
-                      h="auto"
-                      color="fg.secondary"
-                      fontWeight="black"
-                      fontSize="10px"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                      _hover={{ bg: 'bg.subtle' }}
-                      rounded="xl"
-                    >
-                      Cancelar
-                    </Button>
-                  ) : (
-                    setorEditando && (
+                {!somenteFormulario && (
+                  <Stack gap={2} pt={2}>
+                    {setorEditando && (
                       <Button
                         type="button"
                         onClick={resetarFormulario}
                         disabled={loadingForm}
-                        variant="subtle"
+                        variant="outline"
                         w="full"
-                        py={2.5}
-                        h="auto"
-                        color="fg.secondary"
-                        bg="bg.subtle"
-                        _hover={{ bg: 'bg.muted' }}
-                        fontWeight="black"
-                        fontSize="10px"
-                        textTransform="uppercase"
-                        letterSpacing="widest"
-                        rounded="xl"
+                        h="36px"
+                        rounded="sm"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
+                        fontWeight="600"
+                        fontSize="xs"
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                       >
-                        Cancelar Edição
+                        Cancelar edição
                       </Button>
-                    )
-                  )}
-
-                  <Button
-                    type="submit"
-                    disabled={loadingForm || !nome.trim()}
-                    flex={somenteFormulario ? 1 : undefined}
-                    w={somenteFormulario ? undefined : 'full'}
-                    py={2.5}
-                    h="auto"
-                    rounded="xl"
-                    fontWeight="black"
-                    fontSize="10px"
-                    textTransform="uppercase"
-                    letterSpacing="0.2em"
-                    shadow="lg"
-                    colorPalette="brand"
-                    bg="brand.600"
-                    _hover={{ bg: 'brand.700' }}
-                    color="white"
-                    gap={2}
-                  >
-                    {loadingForm ? (
-                      <Spinner size="xs" color="white" />
-                    ) : setorEditando ? (
-                      <>
-                        <Icon icon="lucide:check" width={16} height={16} /> Atualizar
-                      </>
-                    ) : (
-                      <>
-                        <Icon icon="lucide:plus" width={16} height={16} /> Cadastrar
-                      </>
                     )}
-                  </Button>
-                </Flex>
+                    <Button
+                      type="submit"
+                      disabled={loadingForm || !nome.trim()}
+                      w="full"
+                      h="36px"
+                      rounded="sm"
+                      fontWeight="600"
+                      letterSpacing="0.02em"
+                      fontSize="xs"
+                      bg={swissInk}
+                      _hover={{ bg: swissInkHover }}
+                      color="white"
+                      gap={1.5}
+                      cursor="pointer"
+                    >
+                      {loadingForm ? (
+                        <Spinner size="xs" color="white" />
+                      ) : setorEditando ? (
+                        <>
+                          <Icon icon="lucide:check" width={14} height={14} /> Atualizar setor
+                        </>
+                      ) : (
+                        <>
+                          <Icon icon="lucide:plus" width={14} height={14} /> Cadastrar setor
+                        </>
+                      )}
+                    </Button>
+                  </Stack>
+                )}
               </Stack>
-            </form>
-          </Flex>
+            </chakra.form>
+          </Box>
 
           {/* Listagem — apenas no modo completo */}
           {!somenteFormulario && (
@@ -605,108 +603,134 @@ export function SetorFormModal({
               direction="column"
               w={{ base: 'full', md: '58.333%' }}
               p={6}
-              bg={{ base: 'bg.canvas', _dark: 'rgba(15, 23, 42, 0.3)' }}
+              bg={swissSubtle}
               minH={0}
+              flex={1}
             >
               <HStack
                 gap={2}
                 mb={4}
                 flexShrink={0}
                 fontSize="10px"
-                fontWeight="black"
-                color="fg.muted"
+                fontFamily="mono"
+                fontWeight="700"
+                color={swissAccent}
                 textTransform="uppercase"
-                letterSpacing="0.2em"
+                letterSpacing="0.14em"
               >
-                <Icon icon="lucide:building-2" width={12} height={12} />
-                <Text as="h3">2. Setores Cadastrados</Text>
+                <Text as="h3">02 / SETORES CADASTRADOS</Text>
               </HStack>
 
-              <Flex gap={2} mb={6} flexShrink={0}>
+              <Flex gap={2} mb={4} flexShrink={0}>
                 <Box flex={1}>
-                  <form onSubmit={handleBusca}>
-                    <Box position="relative">
+                  <chakra.form onSubmit={handleBusca}>
+                    <HStack gap={2}>
                       <Input
                         type="text"
                         placeholder="Buscar por nome..."
                         value={buscaInput}
                         onChange={(e) => setBuscaInput(e.target.value)}
-                        w="full"
-                        pl={4}
-                        pr={12}
-                        py={2.5}
-                        h="auto"
+                        flex={1}
+                        h="36px"
+                        px={3}
                         borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        rounded="xl"
-                        outline="none"
-                        _focus={{
-                          borderColor: 'brand.500',
-                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 25%, transparent)',
-                        }}
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        rounded="sm"
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                         fontSize="sm"
-                        color="fg.primary"
+                        color={swissFgPrimary}
                       />
                       <IconButton
                         type="submit"
                         aria-label="Buscar setores"
-                        position="absolute"
-                        right={2}
-                        top="50%"
-                        transform="translateY(-50%)"
-                        p={1.5}
-                        minW="auto"
-                        h="auto"
-                        bg={{ base: '#1e293b', _dark: '#334155' }}
+                        h="36px"
+                        w="36px"
+                        bg={swissInk}
                         color="white"
-                        rounded="lg"
-                        _hover={{ bg: '#0f172a' }}
+                        rounded="sm"
+                        cursor="pointer"
+                        _hover={{ bg: swissInkHover }}
                       >
-                        <Icon icon="lucide:search" width={16} height={16} />
+                        <Icon icon="lucide:search" width={15} height={15} />
                       </IconButton>
-                    </Box>
-                  </form>
+                    </HStack>
+                  </chakra.form>
                 </Box>
 
-                {(() => {
-                  const _col1 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: '', label: "Todos" }] });
-                  return (
-                    <Select.Root collection={_col1} value={[String((filtroAtivo) ?? '')]} onValueChange={(details) => setFiltroAtivo((details.value[0] ?? ''))} w={32} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger px={4} py={2.5} h="auto" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" rounded="xl" fontSize="10px" fontWeight="black" textTransform="uppercase" letterSpacing="widest" color="fg.secondary" cursor="pointer">
-                          <Select.ValueText placeholder="Todos" truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+                <Select.Root
+                  collection={filtroAtivoCollection}
+                  value={[String(filtroAtivo ?? '')]}
+                  onValueChange={(details) => setFiltroAtivo(details.value[0] ?? '')}
+                  w={32}
+                  size="sm"
+                  positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                >
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger
+                      px={3}
+                      h="36px"
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      rounded="sm"
+                      fontSize="xs"
+                      fontWeight="600"
+                      color={swissFgSecondary}
+                      cursor="pointer"
+                    >
+                      <Select.ValueText placeholder="Todos" truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        rounded="md"
+                        shadow="lg"
+                        p={1}
+                        minW="var(--reference-width)"
+                        maxW="min(440px, calc(100vw - 24px))"
+                        maxH="260px"
+                        overflowY="auto"
+                      >
+                        {filtroAtivoCollection.items.map((item) => (
+                          <Select.Item
+                            key={item.value}
+                            item={item}
+                            rounded="sm"
+                            px={2.5}
+                            py={2}
+                            fontSize="sm"
+                            cursor="pointer"
+                            _highlighted={{
+                              bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                              color: { base: 'brand.700', _dark: 'brand.200' },
+                            }}
+                          >
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                            <Select.ItemIndicator color={swissAccent} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
               </Flex>
 
               <Box
                 flex={1}
                 overflowY="auto"
-                bg="bg.surface"
+                bg={swissSurface}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                shadow="sm"
+                borderColor={swissBorder}
+                rounded="sm"
               >
                 {loadingList ? (
                   <Flex
@@ -718,13 +742,14 @@ export function SetorFormModal({
                     h="full"
                     textAlign="center"
                   >
-                    <Spinner size="md" color="brand.600" />
+                    <Spinner size="md" color={swissAccent} />
                     <Text
                       fontSize="10px"
-                      fontWeight="black"
-                      color="fg.muted"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      color={swissFgMuted}
                       textTransform="uppercase"
-                      letterSpacing="widest"
+                      letterSpacing="0.14em"
                     >
                       Carregando dados...
                     </Text>
@@ -733,11 +758,12 @@ export function SetorFormModal({
                   <Flex
                     p={8}
                     textAlign="center"
-                    fontSize="10px"
-                    fontWeight="black"
-                    color="fg.muted"
+                    fontSize="11px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    color={swissFgMuted}
                     textTransform="uppercase"
-                    letterSpacing="widest"
+                    letterSpacing="0.12em"
                     h="full"
                     align="center"
                     justify="center"
@@ -750,26 +776,28 @@ export function SetorFormModal({
                       <Flex
                         key={setor.id}
                         w="full"
-                        p={4}
+                        px={4}
+                        py={3}
                         justify="space-between"
                         align="center"
                         gap={4}
                         borderTopWidth={index === 0 ? '0' : '1px'}
-                        borderColor="border.subtle"
+                        borderColor={swissBorder}
                         opacity={!setor.ativo ? 0.6 : 1}
                         bg={
                           setorEditando?.id === setor.id
-                            ? { base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }
+                            ? { base: 'brand.50', _dark: 'brand.900/30' }
                             : 'transparent'
                         }
-                        _hover={{ bg: 'bg.subtle' }}
+                        _hover={{ bg: swissSubtle }}
+                        transition="background 0.15s ease"
                       >
                         <Box flex={1} minW={0}>
                           <Flex align="center" gap={2}>
                             <Text
-                              fontWeight="bold"
+                              fontWeight="600"
                               fontSize="sm"
-                              color="fg.primary"
+                              color={swissFgPrimary}
                               textTransform="uppercase"
                               truncate
                             >
@@ -777,14 +805,17 @@ export function SetorFormModal({
                             </Text>
                             {!setor.ativo && (
                               <Badge
-                                bg="red.100"
-                                color="red.700"
-                                fontSize="8px"
-                                fontWeight="black"
+                                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.15)' }}
+                                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                                fontSize="9px"
+                                fontFamily="mono"
+                                fontWeight="700"
                                 px={1.5}
                                 py={0.5}
                                 rounded="sm"
-                                letterSpacing="tighter"
+                                letterSpacing="0.06em"
                                 textTransform="uppercase"
                                 flexShrink={0}
                               >
@@ -792,7 +823,7 @@ export function SetorFormModal({
                               </Badge>
                             )}
                           </Flex>
-                          <Text fontSize="10px" color="fg.muted" fontWeight="medium" truncate mt={0.5}>
+                          <Text fontSize="xs" color={swissFgMuted} truncate mt={0.5}>
                             {setor.descricao || 'Sem descrição'}
                           </Text>
                         </Box>
@@ -804,19 +835,19 @@ export function SetorFormModal({
                               onClick={() => handleEditarClick(setor)}
                               variant="ghost"
                               size="xs"
-                              p={2}
-                              minW="auto"
-                              h="auto"
-                              color="fg.muted"
+                              h="28px"
+                              w="28px"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: 'brand.600',
-                                bg: { base: 'brand.50', _dark: 'bg.subtle' },
+                                color: swissAccent,
+                                bg: swissSurface,
                               }}
-                              rounded="lg"
+                              rounded="sm"
                               title="Editar"
                               aria-label="Editar"
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={14} height={14} />
                             </IconButton>
                           </Can>
                           <Can permission="setor:atualizar">
@@ -825,24 +856,24 @@ export function SetorFormModal({
                               onClick={() => setSetorParaAlternarStatus(setor)}
                               variant="ghost"
                               size="xs"
-                              p={2}
-                              minW="auto"
-                              h="auto"
-                              color="fg.muted"
+                              h="28px"
+                              w="28px"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: setor.ativo ? 'red.600' : 'green.600',
-                                bg: setor.ativo
-                                  ? { base: 'red.50', _dark: 'bg.subtle' }
-                                  : { base: 'green.50', _dark: 'bg.subtle' },
+                                color: setor.ativo
+                                  ? { base: 'rose.600', _dark: 'rose.400' }
+                                  : { base: 'emerald.600', _dark: 'emerald.400' },
+                                bg: swissSurface,
                               }}
-                              rounded="lg"
+                              rounded="sm"
                               title={setor.ativo ? 'Desativar' : 'Ativar'}
                               aria-label={setor.ativo ? 'Desativar' : 'Ativar'}
                             >
                               {setor.ativo ? (
-                                <Icon icon="lucide:trash-2" width={16} height={16} />
+                                <Icon icon="lucide:trash-2" width={14} height={14} />
                               ) : (
-                                <Icon icon="lucide:refresh-cw" width={16} height={16} />
+                                <Icon icon="lucide:refresh-cw" width={14} height={14} />
                               )}
                             </IconButton>
                           </Can>
@@ -866,6 +897,70 @@ export function SetorFormModal({
             </Flex>
           )}
         </Flex>
+
+        {/* Rodapé Editorial — modo somente formulário */}
+        {somenteFormulario && (
+          <Flex
+            px={6}
+            py={3.5}
+            bg={swissSubtle}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            align="center"
+            justify="space-between"
+            gap={3}
+            flexShrink={0}
+          >
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={loadingForm}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="setor-form"
+                disabled={loadingForm || !nome.trim()}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+              >
+                {loadingForm ? (
+                  <Spinner size="xs" color="white" />
+                ) : setorEditando ? (
+                  <Icon icon="lucide:check" width={14} height={14} />
+                ) : (
+                  <Icon icon="lucide:plus" width={14} height={14} />
+                )}
+                {setorEditando ? 'Atualizar' : 'Cadastrar'}
+              </Button>
+            </HStack>
+          </Flex>
+        )}
       </Flex>
     </Flex>
   );

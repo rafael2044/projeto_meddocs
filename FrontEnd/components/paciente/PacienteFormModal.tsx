@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, FormEvent } from 'react';
 import {
   Badge,
   Box,
@@ -38,6 +38,16 @@ interface PacienteFormModalProps {
   onPacienteCreated?: (paciente: Paciente) => void;
 }
 
+export function PacienteFormModal(props: PacienteFormModalProps) {
+  if (!props.isOpen) return null;
+  return (
+    <PacienteFormDialog
+      key={props.pacienteParaEditar?.id || 'novo'}
+      {...props}
+    />
+  );
+}
+
 type AbaFormulario = 'identificacao' | 'perfil' | 'contato';
 
 const OPCOES_SEXO = [
@@ -69,8 +79,7 @@ function calcularIdadeTexto(dataStr?: string): string | null {
   return idade >= 0 && idade < 130 ? `${idade} anos` : null;
 }
 
-export function PacienteFormModal({
-  isOpen,
+function PacienteFormDialog({
   onClose,
   onSuccess,
   pacienteParaEditar,
@@ -109,7 +118,7 @@ export function PacienteFormModal({
   useEffect(() => {
     setErro('');
     setAbaAtiva('identificacao');
-    if (isOpen && pacienteParaEditar) {
+    if (pacienteParaEditar) {
       setFormData({
         nome: pacienteParaEditar.nome || '',
         cpf: maskCPF(pacienteParaEditar.cpf || ''),
@@ -126,12 +135,10 @@ export function PacienteFormModal({
         nome_mae: pacienteParaEditar.nome_mae || '',
         nome_pai: pacienteParaEditar?.nome_pai || '',
       });
-    } else if (isOpen) {
+    } else {
       setFormData(estadoInicial);
     }
-  }, [isOpen, pacienteParaEditar]);
-
-  if (!isOpen) return null;
+  }, [pacienteParaEditar]);
 
   const cpfDigitos = removerMascara(formData.cpf).length;
   const idadePreview = calcularIdadeTexto(formData.data_nascimento);
@@ -150,9 +157,9 @@ export function PacienteFormModal({
   const contatoPreenchido = Boolean(formData.telefone || formData.email || formData.endereco);
 
   const abas: { id: AbaFormulario; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
-    { id: 'identificacao', numero: '1', titulo: 'Identificação', completo: identificacaoCompleta },
-    { id: 'perfil', numero: '2', titulo: 'Perfil & Filiação', completo: perfilCompleto },
-    { id: 'contato', numero: '3', titulo: 'Contato & Endereço', completo: contatoPreenchido, opcional: true },
+    { id: 'identificacao', numero: '01', titulo: 'IDENTIFICAÇÃO', completo: identificacaoCompleta },
+    { id: 'perfil', numero: '02', titulo: 'PERFIL E FILIAÇÃO', completo: perfilCompleto },
+    { id: 'contato', numero: '03', titulo: 'CONTATO E ENDEREÇO', completo: contatoPreenchido, opcional: true },
   ];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -229,26 +236,16 @@ export function PacienteFormModal({
     }
   };
 
-  const inputStyles = {
-    h: '42px',
-    w: 'full',
-    pl: 10,
-    pr: 3.5,
-    fontSize: 'sm',
-    rounded: 'xl',
-    borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.subtle',
-    color: 'fg.primary',
-  } as const;
-
-  const labelStyles = {
-    display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'fg.secondary',
-    mb: 1.5,
-  } as const;
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
 
   const avancarAba = () => {
     setErro('');
@@ -262,6 +259,31 @@ export function PacienteFormModal({
     else if (abaAtiva === 'perfil') setAbaAtiva('identificacao');
   };
 
+  const inputStyles = {
+    h: '38px',
+    w: 'full',
+    pl: 10,
+    pr: 3.5,
+    fontSize: 'sm',
+    rounded: 'sm',
+    borderWidth: '1px',
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
+  } as const;
+
+  const labelStyles = {
+    display: 'block',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: swissFgMuted,
+    mb: 1.5,
+  } as const;
+
   return (
     <Flex
       position="fixed"
@@ -270,171 +292,159 @@ export function PacienteFormModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
-        overflow="hidden"
         direction="column"
+        overflow="hidden"
         maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          pt={5}
-          pb={4}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           justify="space-between"
           align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon
-                icon={pacienteParaEditar ? 'lucide:user-pen' : 'lucide:user-plus'}
-                width={18}
-                height={18}
-              />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                {pacienteParaEditar ? 'Editar Paciente' : 'Novo Paciente'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                {pacienteParaEditar
-                  ? 'Atualize os dados cadastrais do prontuário'
-                  : 'Preencha as etapas abaixo para registrar o paciente'}
-              </Text>
-            </Box>
-          </HStack>
-
+              PRONTUÁRIO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {pacienteParaEditar ? 'Editar Paciente' : 'Novo Paciente'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {pacienteParaEditar
+                ? 'Atualize os dados cadastrais do prontuário'
+                : 'Preencha as etapas abaixo para registrar o paciente'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
-            color="fg.muted"
-            rounded="xl"
+            color={swissFgMuted}
+            rounded="sm"
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-        <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-          <SimpleGrid columns={3} gap={2}>
-            {abas.map((aba) => {
-              const ativa = abaAtiva === aba.id;
-              return (
-                <chakra.button
-                  key={aba.id}
-                  type="button"
-                  onClick={() => {
-                    setErro('');
-                    setAbaAtiva(aba.id);
-                  }}
-                  display="flex"
-                  alignItems="center"
-                  gap={2}
-                  px={3}
-                  py={2.5}
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                  bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                  cursor="pointer"
-                  transition="all 0.15s ease"
-                  _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
-                >
-                  <Flex
-                    w={5}
-                    h={5}
-                    rounded="full"
-                    align="center"
-                    justify="center"
-                    fontSize="2xs"
-                    fontWeight="bold"
-                    flexShrink={0}
-                    bg={
-                      aba.completo
-                        ? 'emerald.500'
-                        : ativa
-                          ? 'brand.600'
-                          : 'bg.muted'
-                    }
-                    color={aba.completo || ativa ? 'white' : 'fg.muted'}
-                  >
-                    {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
-                  </Flex>
-                  <Box textAlign="left" minW={0}>
-                    <Text
-                      fontSize="xs"
-                      fontWeight={ativa ? 'semibold' : 'medium'}
-                      color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                      truncate
-                    >
-                      {aba.titulo}
-                    </Text>
-                  </Box>
-                </chakra.button>
-              );
-            })}
-          </SimpleGrid>
-        </Box>
-
-        {/* CORPO DO FORMULÁRIO */}
-        <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
-          <Stack gap={4}>
-            {erro && (
-              <HStack
-                role="alert"
-                p={3.5}
-                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
-                color={{ base: 'rose.700', _dark: 'rose.300' }}
-                borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="medium"
-                gap={2.5}
+        {/* Abas Editoriais */}
+        <HStack gap={5} px={6} borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0} overflowX="auto">
+          {abas.map((aba) => {
+            const ativa = abaAtiva === aba.id;
+            return (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={() => {
+                  setErro('');
+                  setAbaAtiva(aba.id);
+                }}
+                py={2.5}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                whiteSpace="nowrap"
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                color={ativa ? swissAccent : swissFgMuted}
+                borderBottomWidth="2px"
+                borderColor={ativa ? swissAccent : 'transparent'}
+                mb="-1px"
+                bg="transparent"
+                cursor="pointer"
+                transition="color 0.15s ease"
+                _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
               >
-                <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
-                </Box>
-                <Text as="span">{erro}</Text>
-              </HStack>
-            )}
+                {`${aba.numero} / ${aba.titulo}`}
+                {aba.completo && (
+                  <Box as="span" color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
+                    <Icon icon="lucide:check" width={12} height={12} />
+                  </Box>
+                )}
+              </chakra.button>
+            );
+          })}
+        </HStack>
 
-            <chakra.form id="paciente-form" onSubmit={handleSubmit} noValidate>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6} className="custom-scrollbar">
+          <chakra.form id="paciente-form" onSubmit={handleSubmit} noValidate>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  role="alert"
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  fontWeight="medium"
+                  gap={2.5}
+                >
+                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  </Box>
+                  <Text as="span">{erro}</Text>
+                </HStack>
+              )}
+
               {/* ETAPA 1: IDENTIFICAÇÃO */}
               {abaAtiva === 'identificacao' && (
                 <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
                   <GridItem colSpan={{ base: 1, sm: 12 }}>
                     <chakra.label htmlFor="pac-nome" {...labelStyles}>
-                      Nome completo <Text as="span" color="rose.500">*</Text>
+                      Nome completo <Text as="span" color={swissAccent}>*</Text>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:user" width={15} height={15} />
                       </Box>
                       <Input
@@ -452,13 +462,13 @@ export function PacienteFormModal({
 
                   <GridItem colSpan={{ base: 1, sm: 6 }}>
                     <Flex align="center" justify="space-between" mb={1.5}>
-                      <chakra.label htmlFor="pac-cpf" fontSize="xs" fontWeight="medium" color="fg.secondary">
-                        CPF <Text as="span" color="rose.500">*</Text>
+                      <chakra.label htmlFor="pac-cpf" {...labelStyles} mb={0}>
+                        CPF <Text as="span" color={swissAccent}>*</Text>
                       </chakra.label>
                       {cpfDigitos > 0 && (
                         <Badge
                           size="xs"
-                          rounded="full"
+                          rounded="sm"
                           variant="subtle"
                           colorPalette={cpfDigitos === 11 ? 'emerald' : 'amber'}
                           fontSize="2xs"
@@ -468,7 +478,7 @@ export function PacienteFormModal({
                       )}
                     </Flex>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:fingerprint" width={15} height={15} />
                       </Box>
                       <Input
@@ -486,17 +496,17 @@ export function PacienteFormModal({
 
                   <GridItem colSpan={{ base: 1, sm: 6 }}>
                     <Flex align="center" justify="space-between" mb={1.5}>
-                      <chakra.label htmlFor="pac-nascimento" fontSize="xs" fontWeight="medium" color="fg.secondary">
-                        Data de nascimento <Text as="span" color="rose.500">*</Text>
+                      <chakra.label htmlFor="pac-nascimento" {...labelStyles} mb={0}>
+                        Data de nascimento <Text as="span" color={swissAccent}>*</Text>
                       </chakra.label>
                       {idadePreview && (
-                        <Badge size="xs" rounded="full" variant="subtle" colorPalette="brand" fontSize="2xs">
+                        <Badge size="xs" rounded="sm" variant="subtle" colorPalette="brand" fontSize="2xs">
                           {idadePreview}
                         </Badge>
                       )}
                     </Flex>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:calendar" width={15} height={15} />
                       </Box>
                       <Input
@@ -511,8 +521,8 @@ export function PacienteFormModal({
                   </GridItem>
 
                   <GridItem colSpan={{ base: 1, sm: 12 }}>
-                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
-                      Sexo biológico / identidade <Text as="span" color="rose.500">*</Text>
+                    <Text {...labelStyles}>
+                      Sexo biológico / identidade <Text as="span" color={swissAccent}>*</Text>
                     </Text>
                     <SimpleGrid columns={3} gap={2.5}>
                       {OPCOES_SEXO.map((op) => {
@@ -527,17 +537,17 @@ export function PacienteFormModal({
                             alignItems="center"
                             justifyContent="center"
                             gap={2}
-                            h="42px"
-                            rounded="xl"
+                            h="38px"
+                            rounded="sm"
                             borderWidth="1px"
-                            borderColor={selecionado ? 'brand.500' : 'border.subtle'}
-                            bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                            color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                            borderColor={selecionado ? 'brand.500' : swissBorder}
+                            bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
+                            color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : swissFgSecondary}
                             fontSize="sm"
                             fontWeight={selecionado ? 'semibold' : 'medium'}
                             cursor="pointer"
                             transition="all 0.15s ease"
-                            _hover={{ borderColor: selecionado ? 'brand.500' : 'border.strong' }}
+                            _hover={{ borderColor: selecionado ? 'brand.500' : swissBorderStrong }}
                           >
                             <Icon icon={op.icon} width={15} height={15} />
                             {op.label}
@@ -549,10 +559,10 @@ export function PacienteFormModal({
 
                   <GridItem colSpan={{ base: 1, sm: 12 }}>
                     <chakra.label htmlFor="pac-sus" {...labelStyles}>
-                      Cartão Nacional de Saúde (SUS) <Text as="span" color="fg.muted" fontWeight="normal">(opcional)</Text>
+                      Cartão Nacional de Saúde (SUS) <Text as="span" color={swissFgMuted} fontWeight="normal">(opcional)</Text>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:credit-card" width={15} height={15} />
                       </Box>
                       <Input
@@ -574,8 +584,8 @@ export function PacienteFormModal({
               {abaAtiva === 'perfil' && (
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                   <Box>
-                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
-                      Raça / Cor <Text as="span" color="rose.500">*</Text>
+                    <Text {...labelStyles}>
+                      Raça / Cor <Text as="span" color={swissAccent}>*</Text>
                     </Text>
                     <Select.Root
                       collection={racaCollection}
@@ -585,7 +595,7 @@ export function PacienteFormModal({
                     >
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger h="42px" px={3.5} rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" fontSize="sm">
+                        <Select.Trigger h="38px" px={3.5} rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                           <Select.ValueText placeholder="Selecione..." truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -594,11 +604,11 @@ export function PacienteFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
                             {racaCollection.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -608,8 +618,8 @@ export function PacienteFormModal({
                   </Box>
 
                   <Box>
-                    <Text fontSize="xs" fontWeight="medium" color="fg.secondary" mb={1.5}>
-                      Religião <Text as="span" color="rose.500">*</Text>
+                    <Text {...labelStyles}>
+                      Religião <Text as="span" color={swissAccent}>*</Text>
                     </Text>
                     <Select.Root
                       collection={religiaoCollection}
@@ -619,7 +629,7 @@ export function PacienteFormModal({
                     >
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger h="42px" px={3.5} rounded="xl" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" fontSize="sm">
+                        <Select.Trigger h="38px" px={3.5} rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} fontSize="sm">
                           <Select.ValueText placeholder="Selecione..." truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -628,11 +638,11 @@ export function PacienteFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1.5} minW="var(--reference-width)" maxH="240px" overflowY="auto" className="custom-scrollbar">
                             {religiaoCollection.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -641,12 +651,12 @@ export function PacienteFormModal({
                     </Select.Root>
                   </Box>
 
-                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                  <Box>
                     <chakra.label htmlFor="pac-mae" {...labelStyles}>
-                      Nome completo da mãe <Text as="span" color="rose.500">*</Text>
+                      Nome completo da mãe <Text as="span" color={swissAccent}>*</Text>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:user-check" width={15} height={15} />
                       </Box>
                       <Input
@@ -659,14 +669,14 @@ export function PacienteFormModal({
                         {...inputStyles}
                       />
                     </Box>
-                  </GridItem>
+                  </Box>
 
-                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                  <Box>
                     <chakra.label htmlFor="pac-pai" {...labelStyles}>
-                      Nome completo do pai <Text as="span" color="fg.muted" fontWeight="normal">(opcional)</Text>
+                      Nome completo do pai <Text as="span" color={swissFgMuted} fontWeight="normal">(opcional)</Text>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:user" width={15} height={15} />
                       </Box>
                       <Input
@@ -679,7 +689,7 @@ export function PacienteFormModal({
                         {...inputStyles}
                       />
                     </Box>
-                  </GridItem>
+                  </Box>
                 </SimpleGrid>
               )}
 
@@ -691,7 +701,7 @@ export function PacienteFormModal({
                       Telefone / WhatsApp
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:phone" width={15} height={15} />
                       </Box>
                       <Input
@@ -711,7 +721,7 @@ export function PacienteFormModal({
                       E-mail
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:mail" width={15} height={15} />
                       </Box>
                       <Input
@@ -727,12 +737,12 @@ export function PacienteFormModal({
                     </Box>
                   </Box>
 
-                  <GridItem colSpan={{ base: 1, sm: 2 }}>
+                  <Box gridColumn={{ sm: 'span 2' }}>
                     <chakra.label htmlFor="pac-endereco" {...labelStyles}>
                       Endereço completo
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                         <Icon icon="lucide:map-pin" width={15} height={15} />
                       </Box>
                       <Input
@@ -745,41 +755,45 @@ export function PacienteFormModal({
                         {...inputStyles}
                       />
                     </Box>
-                  </GridItem>
+                  </Box>
                 </SimpleGrid>
               )}
-            </chakra.form>
-          </Stack>
+            </Stack>
+          </chakra.form>
         </Box>
 
-        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
           justify="space-between"
           gap={3}
           flexShrink={0}
+          flexWrap="wrap"
         >
-          <HStack gap={2}>
+          <HStack gap={3}>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted} display={{ base: 'none', sm: 'block' }}>
+              * Campos obrigatórios
+            </Text>
             {abaAtiva !== 'identificacao' ? (
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                h="38px"
-                px={3.5}
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
-                fontSize="xs"
-                fontWeight="semibold"
-                cursor="pointer"
                 onClick={voltarAba}
+                h="36px"
+                px={3.5}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               >
                 <Icon icon="lucide:arrow-left" width={14} height={14} />
                 Anterior
@@ -787,16 +801,18 @@ export function PacienteFormModal({
             ) : (
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
-                h="38px"
-                px={3.5}
-                rounded="xl"
-                color="fg.muted"
-                fontSize="xs"
-                fontWeight="semibold"
-                cursor="pointer"
+                variant="outline"
                 onClick={onClose}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               >
                 Cancelar
               </Button>
@@ -807,16 +823,18 @@ export function PacienteFormModal({
             {abaAtiva !== 'contato' && (
               <Button
                 type="button"
-                variant="subtle"
-                colorPalette="brand"
-                size="sm"
-                h="38px"
-                px={4}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                cursor="pointer"
+                variant="outline"
                 onClick={avancarAba}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               >
                 Próximo
                 <Icon icon="lucide:arrow-right" width={14} height={14} />
@@ -827,24 +845,19 @@ export function PacienteFormModal({
               type="submit"
               form="paciente-form"
               disabled={loading}
-              size="sm"
-              h="38px"
+              h="36px"
               px={5}
-              rounded="xl"
-              colorPalette="brand"
-              bg="brand.600"
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
               color="white"
-              fontWeight="semibold"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
               fontSize="xs"
-              shadow="xs"
+              gap={1.5}
               cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
             >
-              {loading ? (
-                <Spinner size="xs" color="white" />
-              ) : (
-                <Icon icon="lucide:check" width={15} height={15} />
-              )}
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
               {pacienteParaEditar ? 'Salvar Alterações' : 'Cadastrar Paciente'}
             </Button>
           </HStack>

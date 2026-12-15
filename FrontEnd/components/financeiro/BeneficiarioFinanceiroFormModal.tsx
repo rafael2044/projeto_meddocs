@@ -6,14 +6,16 @@ import {
   Button,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
+  Spinner,
   Text,
   Textarea,
   chakra,
-  Select,
-  Portal,
   createListCollection,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -38,20 +40,31 @@ export const tiposBeneficiarioFinanceiro: Record<TipoBeneficiarioFinanceiro, str
   OUTRO: 'Outro',
 };
 
-const fieldStyles = {
+const swissBorder = 'border.subtle';
+const swissBorderStrong = 'border.strong';
+const swissSurface = 'bg.surface';
+const swissSubtle = 'bg.subtle';
+const swissFgPrimary = 'fg.primary';
+const swissFgSecondary = 'fg.secondary';
+const swissFgMuted = 'fg.muted';
+const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
+const inputStyles = {
   w: 'full',
-  rounded: 'xl',
+  h: '38px',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: 'border.input',
-  bg: 'bg.surface',
-  color: 'fg.primary',
-  px: 4,
-  py: 2.5,
+  borderColor: swissBorder,
+  bg: swissSurface,
+  color: swissFgPrimary,
+  px: 3,
   fontSize: 'sm',
   outline: 'none',
   _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)',
+    borderColor: swissBorderStrong,
+    boxShadow: 'none',
   },
 } as const;
 
@@ -59,11 +72,19 @@ const labelStyles = {
   mb: 1.5,
   display: 'block',
   fontSize: '10px',
-  fontWeight: 'black',
+  fontFamily: 'mono',
+  fontWeight: '700',
   textTransform: 'uppercase' as const,
-  letterSpacing: 'wider',
-  color: 'fg.muted',
+  letterSpacing: '0.1em',
+  color: swissFgMuted,
 } as const;
+
+const tiposCollection = createListCollection({
+  items: Object.entries(tiposBeneficiarioFinanceiro).map(([value, labelText]) => ({
+    value: String(value),
+    label: String(labelText),
+  })),
+});
 
 export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
@@ -97,78 +118,89 @@ export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }
   }
 
   return (
-    <Box
+    <Flex
       position="fixed"
       inset={0}
       zIndex={260}
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
+      align="center"
+      justify="center"
       bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      backdropFilter="blur(4px)"
     >
       <Flex
-        direction="column"
-        maxH="94vh"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
+        direction="column"
         overflow="hidden"
-        rounded="2xl"
-        bg="bg.surface"
-        shadow="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
-          align="center"
-          justify="space-between"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={5}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              p={2.5}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:contact-round" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" size="lg" fontWeight="bold" color="fg.primary">
-                {item ? 'Editar beneficiário' : 'Novo beneficiário'}
-              </Heading>
-              <Text
-                fontSize="xs"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                color="fg.muted"
-              >
-                Recebedor financeiro recorrente
-              </Text>
-            </Box>
-          </Flex>
+              FINANCEIRO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {item ? 'Editar Beneficiário' : 'Novo Beneficiário'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Recebedor financeiro recorrente para pagamentos e boletos
+            </Text>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
             aria-label="Fechar"
-            color="fg.muted"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        <Box overflowY="auto" p={6}>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
           <chakra.form
             key={item?.id || 'novo'}
             id="beneficiario-form"
@@ -177,7 +209,7 @@ export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }
             <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
               <Box as="label" gridColumn={{ sm: 'span 2' }}>
                 <Text as="span" {...labelStyles}>
-                  Nome/Razão social *
+                  Nome / Razão social <Box as="span" color={swissAccent}>*</Box>
                 </Text>
                 <Input
                   required
@@ -185,115 +217,198 @@ export function BeneficiarioFinanceiroFormModal({ open, item, onClose, onSaved }
                   minLength={2}
                   maxLength={255}
                   defaultValue={item?.nome}
-                  {...fieldStyles}
+                  placeholder="Nome completo ou razão social"
+                  {...inputStyles}
                 />
               </Box>
 
               <Box as="label">
                 <Text as="span" {...labelStyles}>
-                  Tipo *
+                  Tipo <Box as="span" color={swissAccent}>*</Box>
                 </Text>
-                {(() => {
-                  const _col1 = createListCollection({ items: [...Object.entries(tiposBeneficiarioFinanceiro).map(([value, labelText]) => ({ value: String(value), label: String(labelText) }))] });
-                  return (
-                    <Select.Root collection={_col1} name="tipo" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                      <Select.HiddenSelect />
-                      <Select.Control>
-                        <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
-                          <Select.ValueText placeholder='Selecione...' truncate />
-                        </Select.Trigger>
-                        <Select.IndicatorGroup>
-                          <Select.Indicator />
-                        </Select.IndicatorGroup>
-                      </Select.Control>
-                      <Portal>
-                        <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                            {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                              </Select.Item>
-                            ))}
-                          </Select.Content>
-                        </Select.Positioner>
-                      </Portal>
-                    </Select.Root>
-                  );
-                })()}
+                <Select.Root
+                  collection={tiposCollection}
+                  name="tipo"
+                  defaultValue={item?.tipo ? [String(item.tipo)] : undefined}
+                  positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                >
+                  <Select.HiddenSelect />
+                  <Select.Control>
+                    <Select.Trigger
+                      aria-required="true"
+                      h="38px"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      fontSize="sm"
+                    >
+                      <Select.ValueText placeholder="Selecione..." truncate />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                      <Select.Indicator />
+                    </Select.IndicatorGroup>
+                  </Select.Control>
+                  <Portal>
+                    <Select.Positioner zIndex={2000}>
+                      <Select.Content
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        rounded="md"
+                        shadow="lg"
+                        p={1}
+                        maxH="240px"
+                        overflowY="auto"
+                      >
+                        {tiposCollection.items.map((opt) => (
+                          <Select.Item
+                            key={opt.value}
+                            item={opt}
+                            rounded="sm"
+                            px={2.5}
+                            py={2}
+                            fontSize="sm"
+                            cursor="pointer"
+                            _highlighted={{
+                              bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                              color: { base: 'brand.700', _dark: 'brand.200' },
+                            }}
+                          >
+                            <Select.ItemText>{opt.label}</Select.ItemText>
+                            <Select.ItemIndicator color={swissAccent} />
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Positioner>
+                  </Portal>
+                </Select.Root>
               </Box>
 
               <Box as="label">
                 <Text as="span" {...labelStyles}>
-                  CPF/CNPJ (opcional)
+                  CPF / CNPJ (opcional)
                 </Text>
-                <Input name="documento" defaultValue={item?.documento} {...fieldStyles} />
+                <Input
+                  name="documento"
+                  defaultValue={item?.documento}
+                  placeholder="000.000.000-00"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  {...inputStyles}
+                />
               </Box>
 
               <Box as="label">
                 <Text as="span" {...labelStyles}>
                   Telefone (opcional)
                 </Text>
-                <Input name="telefone" defaultValue={item?.telefone} {...fieldStyles} />
+                <Input
+                  name="telefone"
+                  defaultValue={item?.telefone}
+                  placeholder="(00) 00000-0000"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  {...inputStyles}
+                />
               </Box>
 
               <Box as="label">
                 <Text as="span" {...labelStyles}>
-                  Email (opcional)
+                  E-mail (opcional)
                 </Text>
-                <Input name="email" type="email" defaultValue={item?.email} {...fieldStyles} />
+                <Input
+                  name="email"
+                  type="email"
+                  defaultValue={item?.email}
+                  placeholder="contato@empresa.com.br"
+                  {...inputStyles}
+                />
               </Box>
 
               <Box as="label" gridColumn={{ sm: 'span 2' }}>
                 <Text as="span" {...labelStyles}>
                   Observações (opcional)
                 </Text>
-                <Textarea name="observacoes" rows={3} defaultValue={item?.observacoes} {...fieldStyles} />
+                <Textarea
+                  name="observacoes"
+                  rows={3}
+                  defaultValue={item?.observacoes}
+                  placeholder="Informações adicionais sobre o recebedor..."
+                  w="full"
+                  rounded="sm"
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  px={3}
+                  py={2}
+                  fontSize="sm"
+                  outline="none"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                />
               </Box>
             </SimpleGrid>
           </chakra.form>
         </Box>
 
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
-          justify="flex-end"
-          align="center"
-          gap={3}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={5}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={5}
-            fontSize="10px"
-            fontWeight="black"
-            textTransform="uppercase"
-            color="fg.secondary"
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="beneficiario-form"
-            colorPalette="brand"
-            disabled={saving}
-            rounded="xl"
-            px={7}
-            py={2.5}
-            fontSize="10px"
-            fontWeight="black"
-            textTransform="uppercase"
-            letterSpacing="widest"
-          >
-            {saving ? 'Salvando...' : 'Salvar beneficiário'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={saving}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="beneficiario-form"
+              disabled={saving}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {saving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {saving ? 'Salvando...' : 'Salvar beneficiário'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
-    </Box>
+    </Flex>
   );
 }

@@ -277,24 +277,39 @@ export function ProfissionalFormModal({
     (formData.tipo_de_profissional === TipoProfissional.NAO_MEDICO &&
       formData.nivel_profissional === NivelProfissional.SUPERIOR);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const inputStyles = {
-    h: '42px',
+    h: '38px',
     w: 'full',
-    pl: 10,
-    pr: 3.5,
+    pl: 9,
+    pr: 3,
     fontSize: 'sm',
-    rounded: 'xl',
+    rounded: 'sm',
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.subtle',
-    color: 'fg.primary',
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
   } as const;
 
   const labelStyles = {
     display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'fg.secondary',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: swissFgMuted,
     mb: 1.5,
   } as const;
 
@@ -306,148 +321,161 @@ export function ProfissionalFormModal({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         overflow="hidden"
         direction="column"
         maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO MINIMALISTA */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          pt={5}
-          pb={4}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
           justify="space-between"
           align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} align="center">
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="healthicons:doctor-outline-24px" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                {profissionalParaEditar ? 'Editar Profissional' : 'Novo Profissional'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                {profissionalParaEditar
-                  ? 'Atualize os dados cadastrais, conselho e especialidades'
-                  : 'Preencha as etapas abaixo para registrar o profissional'}
-              </Text>
-            </Box>
-          </HStack>
+              CORPO CLÍNICO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {profissionalParaEditar ? 'Editar Profissional' : 'Novo Profissional'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {profissionalParaEditar
+                ? 'Atualize os dados cadastrais, conselho e especialidades'
+                : 'Preencha as etapas abaixo para registrar o profissional'}
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
-            color="fg.muted"
-            rounded="xl"
+            color={swissFgMuted}
+            rounded="sm"
             cursor="pointer"
-            _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-        <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-          <SimpleGrid columns={abas.length} gap={2}>
-            {abas.map((aba) => {
-              const ativa = abaAtiva === aba.id;
-              return (
-                <chakra.button
-                  key={aba.id}
-                  type="button"
-                  onClick={() => {
-                    setErro('');
-                    setAbaAtiva(aba.id);
-                  }}
-                  display="flex"
-                  alignItems="center"
-                  gap={2}
-                  px={3}
-                  py={2.5}
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                  bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                  cursor="pointer"
-                  transition="all 0.15s ease"
-                  _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
-                >
-                  <Flex
-                    w={5}
-                    h={5}
-                    rounded="full"
-                    align="center"
-                    justify="center"
-                    fontSize="2xs"
-                    fontWeight="bold"
-                    flexShrink={0}
-                    bg={aba.completo ? 'emerald.500' : ativa ? 'brand.600' : 'bg.muted'}
-                    color={aba.completo || ativa ? 'white' : 'fg.muted'}
+        {/* Abas Editoriais */}
+        <HStack
+          gap={5}
+          px={6}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          flexShrink={0}
+          overflowX="auto"
+        >
+          {abas.map((aba) => {
+            const ativa = abaAtiva === aba.id;
+            const num = aba.numero.padStart(2, '0');
+            return (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={() => {
+                  setErro('');
+                  setAbaAtiva(aba.id);
+                }}
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                py={2.5}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                whiteSpace="nowrap"
+                color={ativa ? swissAccent : swissFgMuted}
+                borderBottomWidth="2px"
+                borderColor={ativa ? swissAccent : 'transparent'}
+                mb="-1px"
+                bg="transparent"
+                cursor="pointer"
+                transition="color 0.15s ease"
+                _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
+              >
+                <span>
+                  {num} / {aba.titulo}
+                </span>
+                {aba.completo && (
+                  <Box
+                    as="span"
+                    display="inline-flex"
+                    color={{ base: 'emerald.600', _dark: 'emerald.400' }}
                   >
-                    {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
-                  </Flex>
-                  <Box textAlign="left" minW={0}>
-                    <Text
-                      fontSize="xs"
-                      fontWeight={ativa ? 'semibold' : 'medium'}
-                      color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                      truncate
-                    >
-                      {aba.titulo}
-                    </Text>
+                    <Icon icon="lucide:check" width={12} height={12} />
                   </Box>
-                </chakra.button>
-              );
-            })}
-          </SimpleGrid>
-        </Box>
+                )}
+              </chakra.button>
+            );
+          })}
+        </HStack>
 
-        {/* CORPO DO FORMULÁRIO */}
-        <Box px={6} py={5} overflowY="auto" flex={1} className="custom-scrollbar">
+        {/* Corpo rolável */}
+        <Box p={6} overflowY="auto" flex={1} className="custom-scrollbar">
           <Stack gap={4}>
             {erro && (
               <HStack
                 role="alert"
-                p={3.5}
-                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                 color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="medium"
                 gap={2.5}
               >
                 <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text as="span">{erro}</Text>
+                <Text as="span" fontWeight="medium">{erro}</Text>
               </HStack>
             )}
 
@@ -457,11 +485,11 @@ export function ProfissionalFormModal({
                 <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
                   <GridItem colSpan={{ base: 1, sm: 12 }}>
                     <chakra.label htmlFor="prof-nome" {...labelStyles}>
-                      Nome completo <Text as="span" color="rose.500">*</Text>
+                      Nome completo <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                        <Icon icon="lucide:user" width={15} height={15} />
+                      <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:user" width={14} height={14} />
                       </Box>
                       <Input
                         id="prof-nome"
@@ -477,22 +505,32 @@ export function ProfissionalFormModal({
 
                   <GridItem colSpan={{ base: 1, sm: 6 }}>
                     <Flex justify="space-between" align="center" mb={1.5}>
-                      <chakra.label htmlFor="prof-cpf" fontSize="xs" fontWeight="medium" color="fg.secondary">
-                        CPF <Text as="span" color="rose.500">*</Text>
+                      <chakra.label
+                        htmlFor="prof-cpf"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                      >
+                        CPF <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       {cpfDigitos > 0 && (
                         <Text
-                          fontSize="2xs"
-                          fontWeight="semibold"
-                          color={cpfDigitos === 11 ? { base: 'emerald.600', _dark: 'emerald.400' } : 'fg.muted'}
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          fontVariantNumeric="tabular-nums"
+                          color={cpfDigitos === 11 ? { base: 'emerald.600', _dark: 'emerald.400' } : swissFgMuted}
                         >
                           {cpfDigitos}/11
                         </Text>
                       )}
                     </Flex>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                        <Icon icon="lucide:credit-card" width={15} height={15} />
+                      <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:credit-card" width={14} height={14} />
                       </Box>
                       <Input
                         id="prof-cpf"
@@ -502,6 +540,7 @@ export function ProfissionalFormModal({
                         value={formData.cpf}
                         onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
                         fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         {...inputStyles}
                       />
                     </Box>
@@ -512,8 +551,8 @@ export function ProfissionalFormModal({
                       Telefone / Celular
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                        <Icon icon="lucide:phone" width={15} height={15} />
+                      <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:phone" width={14} height={14} />
                       </Box>
                       <Input
                         id="prof-telefone"
@@ -521,6 +560,8 @@ export function ProfissionalFormModal({
                         placeholder="(00) 00000-0000"
                         value={formData.telefone}
                         onChange={(e) => setFormData({ ...formData, telefone: maskTelefone(e.target.value) })}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
                         {...inputStyles}
                       />
                     </Box>
@@ -528,11 +569,11 @@ export function ProfissionalFormModal({
 
                   <GridItem colSpan={{ base: 1, sm: 12 }}>
                     <chakra.label htmlFor="prof-email" {...labelStyles}>
-                      E-mail {criarUsuario && <Text as="span" color="rose.500">*</Text>}
+                      E-mail {criarUsuario && <Box as="span" color={swissAccent}>*</Box>}
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                        <Icon icon="lucide:mail" width={15} height={15} />
+                      <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                        <Icon icon="lucide:mail" width={14} height={14} />
                       </Box>
                       <Input
                         id="prof-email"
@@ -554,16 +595,27 @@ export function ProfissionalFormModal({
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
                       <Flex align="center" justify="space-between" mb={1.5}>
-                        <chakra.label htmlFor="prof-conselho" fontSize="xs" fontWeight="medium" color="fg.secondary">
-                          Conselho de classe <Text as="span" color="rose.500">*</Text>
+                        <chakra.label
+                          htmlFor="prof-conselho"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                        >
+                          Conselho de classe <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Can permission="conselho:criar">
                           <chakra.button
                             type="button"
                             onClick={() => setIsConselhoModalOpen(true)}
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.06em"
+                            textTransform="uppercase"
+                            color={swissAccent}
                             cursor="pointer"
                             _hover={{ textDecoration: 'underline' }}
                           >
@@ -581,7 +633,7 @@ export function ProfissionalFormModal({
                       >
                         <Select.HiddenSelect id="prof-conselho" />
                         <Select.Control>
-                          <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" fontSize="sm" cursor="pointer">
+                          <Select.Trigger h="38px" px={3} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                             <Select.ValueText placeholder="Selecione o conselho..." truncate />
                           </Select.Trigger>
                           <Select.IndicatorGroup>
@@ -590,11 +642,11 @@ export function ProfissionalFormModal({
                         </Select.Control>
                         <Portal>
                           <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="240px" overflowY="auto" className="custom-scrollbar">
+                            <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                               {conselhosCollection.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                   <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                  <Select.ItemIndicator color={swissAccent} />
                                 </Select.Item>
                               ))}
                             </Select.Content>
@@ -605,11 +657,11 @@ export function ProfissionalFormModal({
 
                     <Box>
                       <chakra.label htmlFor="prof-registro" {...labelStyles}>
-                        Nº do registro <Text as="span" color="rose.500">*</Text>
+                        Nº do registro <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                          <Icon icon="lucide:hash" width={15} height={15} />
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                          <Icon icon="lucide:hash" width={14} height={14} />
                         </Box>
                         <Input
                           id="prof-registro"
@@ -618,6 +670,7 @@ export function ProfissionalFormModal({
                           value={formData.registro_conselho}
                           onChange={(e) => setFormData({ ...formData, registro_conselho: e.target.value })}
                           fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
                           {...inputStyles}
                         />
                       </Box>
@@ -625,7 +678,7 @@ export function ProfissionalFormModal({
 
                     <Box>
                       <Text {...labelStyles}>
-                        Categoria profissional <Text as="span" color="rose.500">*</Text>
+                        Categoria profissional <Box as="span" color={swissAccent}>*</Box>
                       </Text>
                       <SimpleGrid columns={2} gap={2}>
                         {OPCOES_TIPO.map((op) => {
@@ -641,17 +694,18 @@ export function ProfissionalFormModal({
                               alignItems="center"
                               justifyContent="center"
                               gap={1.5}
-                              h="42px"
+                              h="38px"
                               px={3}
-                              rounded="xl"
+                              rounded="sm"
                               borderWidth="1px"
-                              borderColor={selecionado ? 'brand.500' : 'border.subtle'}
-                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                              borderColor={selecionado ? swissAccent : swissBorder}
+                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
+                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : swissFgSecondary}
                               fontSize="xs"
-                              fontWeight={selecionado ? 'semibold' : 'medium'}
+                              fontWeight={selecionado ? '600' : '500'}
                               cursor="pointer"
                               transition="all 0.15s ease"
+                              _hover={{ borderColor: selecionado ? swissAccent : swissBorderStrong }}
                             >
                               <Icon icon={op.icon} width={14} height={14} />
                               {op.label}
@@ -663,7 +717,7 @@ export function ProfissionalFormModal({
 
                     <Box>
                       <Text {...labelStyles}>
-                        Nível de formação <Text as="span" color="rose.500">*</Text>
+                        Nível de formação <Box as="span" color={swissAccent}>*</Box>
                       </Text>
                       <SimpleGrid columns={2} gap={2}>
                         {OPCOES_NIVEL.map((op) => {
@@ -679,17 +733,18 @@ export function ProfissionalFormModal({
                               alignItems="center"
                               justifyContent="center"
                               gap={1.5}
-                              h="42px"
+                              h="38px"
                               px={3}
-                              rounded="xl"
+                              rounded="sm"
                               borderWidth="1px"
-                              borderColor={selecionado ? 'brand.500' : 'border.subtle'}
-                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
+                              borderColor={selecionado ? swissAccent : swissBorder}
+                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
+                              color={selecionado ? { base: 'brand.700', _dark: 'brand.300' } : swissFgSecondary}
                               fontSize="xs"
-                              fontWeight={selecionado ? 'semibold' : 'medium'}
+                              fontWeight={selecionado ? '600' : '500'}
                               cursor="pointer"
                               transition="all 0.15s ease"
+                              _hover={{ borderColor: selecionado ? swissAccent : swissBorderStrong }}
                             >
                               <Icon icon={op.icon} width={14} height={14} />
                               {op.label}
@@ -701,13 +756,30 @@ export function ProfissionalFormModal({
                   </SimpleGrid>
 
                   {mostrarEspecialidades && (
-                    <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                    <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
                       <Flex align="center" justify="space-between" gap={2} mb={3} flexWrap="wrap">
                         <HStack gap={2}>
-                          <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                          <Text
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color={swissFgMuted}
+                          >
                             Especialidades
                           </Text>
-                          <Badge px={2} py={0.5} rounded="full" fontSize="xs" variant="subtle" colorPalette="brand">
+                          <Badge
+                            px={2}
+                            py={0.5}
+                            rounded="sm"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            fontVariantNumeric="tabular-nums"
+                            variant="subtle"
+                            colorPalette="brand"
+                          >
                             {formData.especialidade_ids.length} selecionadas
                           </Badge>
                         </HStack>
@@ -715,9 +787,12 @@ export function ProfissionalFormModal({
                           <chakra.button
                             type="button"
                             onClick={() => setIsEspecialidadeModalOpen(true)}
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.06em"
+                            textTransform="uppercase"
+                            color={swissAccent}
                             cursor="pointer"
                             _hover={{ textDecoration: 'underline' }}
                           >
@@ -727,7 +802,7 @@ export function ProfissionalFormModal({
                       </Flex>
 
                       <Box position="relative" mb={2.5}>
-                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                           <Icon icon="lucide:search" width={14} height={14} />
                         </Box>
                         <Input
@@ -737,10 +812,11 @@ export function ProfissionalFormModal({
                           h="36px"
                           pl={9}
                           pr={3}
-                          rounded="xl"
-                          bg="bg.surface"
-                          borderColor="border.subtle"
+                          rounded="sm"
+                          bg={swissSurface}
+                          borderColor={swissBorder}
                           fontSize="xs"
+                          _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                         />
                       </Box>
 
@@ -755,12 +831,12 @@ export function ProfissionalFormModal({
                                 alignItems="center"
                                 gap={2}
                                 p={2.5}
-                                rounded="xl"
+                                rounded="sm"
                                 cursor="pointer"
                                 borderWidth="1px"
                                 transition="all 0.15s ease"
-                                bg={checked ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.surface'}
-                                borderColor={checked ? 'brand.500' : 'border.subtle'}
+                                bg={checked ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSurface}
+                                borderColor={checked ? swissAccent : swissBorder}
                               >
                                 <Checkbox.Root
                                   colorPalette="brand"
@@ -772,7 +848,7 @@ export function ProfissionalFormModal({
                                   <Checkbox.HiddenInput />
                                   <Checkbox.Control cursor="pointer" />
                                 </Checkbox.Root>
-                                <Text fontSize="xs" fontWeight={checked ? 'semibold' : 'normal'} color="fg.primary" truncate>
+                                <Text fontSize="xs" fontWeight={checked ? '600' : '400'} color={swissFgPrimary} truncate>
                                   {esp.nome}
                                 </Text>
                               </chakra.label>
@@ -788,30 +864,16 @@ export function ProfissionalFormModal({
               {/* ETAPA 3: ACESSO AO SISTEMA */}
               {abaAtiva === 'acesso' && !profissionalParaEditar && (
                 <Can permission="usuario:criar">
-                  <Box p={4} rounded="xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+                  <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
                     <Flex align="center" justify="space-between" gap={3}>
-                      <HStack gap={3}>
-                        <Flex
-                          w={9}
-                          h={9}
-                          rounded="xl"
-                          bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                          color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          align="center"
-                          justify="center"
-                          flexShrink={0}
-                        >
-                          <Icon icon="lucide:key-round" width={16} height={16} />
-                        </Flex>
-                        <Box>
-                          <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                            Criar usuário de acesso agora
-                          </Text>
-                          <Text fontSize="xs" color="fg.muted">
-                            O login usará automaticamente nome, CPF e e-mail informados na etapa 1
-                          </Text>
-                        </Box>
-                      </HStack>
+                      <Box>
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                          Criar usuário de acesso agora
+                        </Text>
+                        <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                          O login usará automaticamente nome, CPF e e-mail informados na etapa 1
+                        </Text>
+                      </Box>
                       <chakra.label display="inline-flex" alignItems="center" gap={2} cursor="pointer" flexShrink={0}>
                         <Checkbox.Root
                           colorPalette="brand"
@@ -823,17 +885,25 @@ export function ProfissionalFormModal({
                           <Checkbox.HiddenInput />
                           <Checkbox.Control cursor="pointer" />
                         </Checkbox.Root>
-                        <Text fontSize="xs" fontWeight="semibold" color="fg.secondary">
+                        <Text
+                          as="span"
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          textTransform="uppercase"
+                          letterSpacing="0.06em"
+                          color={swissFgSecondary}
+                        >
                           Ativar
                         </Text>
                       </chakra.label>
                     </Flex>
 
                     {criarUsuario && (
-                      <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4} mt={4} pt={4} borderTopWidth="1px" borderColor="border.subtle">
+                      <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4} mt={4} pt={4} borderTopWidth="1px" borderColor={swissBorder}>
                         <GridItem colSpan={{ base: 1, sm: 2 }}>
                           <chakra.label htmlFor="prof-role" {...labelStyles}>
-                            Cargo / Perfil <Text as="span" color="rose.500">*</Text>
+                            Cargo / Perfil <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Select.Root
                             collection={rolesCollection}
@@ -843,7 +913,7 @@ export function ProfissionalFormModal({
                           >
                             <Select.HiddenSelect id="prof-role" />
                             <Select.Control>
-                              <Select.Trigger h="42px" px={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" fontSize="sm" cursor="pointer">
+                              <Select.Trigger h="38px" px={3} rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} fontSize="sm" cursor="pointer">
                                 <Select.ValueText placeholder="Selecione o cargo do usuário..." truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -852,11 +922,11 @@ export function ProfissionalFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="220px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="220px" overflowY="auto" className="custom-scrollbar">
                                   {rolesCollection.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -867,11 +937,11 @@ export function ProfissionalFormModal({
 
                         <Box>
                           <chakra.label htmlFor="prof-senha" {...labelStyles}>
-                            Senha <Text as="span" color="rose.500">*</Text>
+                            Senha <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Box position="relative">
-                            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                              <Icon icon="lucide:lock" width={15} height={15} />
+                            <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                              <Icon icon="lucide:lock" width={14} height={14} />
                             </Box>
                             <Input
                               id="prof-senha"
@@ -881,18 +951,18 @@ export function ProfissionalFormModal({
                               minLength={6}
                               placeholder="Mín. 6 caracteres"
                               {...inputStyles}
-                              bg="bg.surface"
+                              bg={swissSurface}
                             />
                           </Box>
                         </Box>
 
                         <Box>
                           <chakra.label htmlFor="prof-confirmar-senha" {...labelStyles}>
-                            Confirmar senha <Text as="span" color="rose.500">*</Text>
+                            Confirmar senha <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Box position="relative">
-                            <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
-                              <Icon icon="lucide:shield-check" width={15} height={15} />
+                            <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
+                              <Icon icon="lucide:shield-check" width={14} height={14} />
                             </Box>
                             <Input
                               id="prof-confirmar-senha"
@@ -902,7 +972,7 @@ export function ProfissionalFormModal({
                               minLength={6}
                               placeholder="Repita a senha"
                               {...inputStyles}
-                              bg="bg.surface"
+                              bg={swissSurface}
                             />
                           </Box>
                         </Box>
@@ -915,13 +985,13 @@ export function ProfissionalFormModal({
           </Stack>
         </Box>
 
-        {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
           justify="space-between"
           gap={3}
@@ -932,16 +1002,16 @@ export function ProfissionalFormModal({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                h="38px"
-                px={3.5}
-                rounded="xl"
-                borderColor="border.subtle"
-                bg="bg.surface"
-                color="fg.secondary"
+                h="36px"
+                px={4}
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
+                color={swissFgSecondary}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                 onClick={voltarAba}
               >
                 <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -950,15 +1020,17 @@ export function ProfissionalFormModal({
             ) : (
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
-                h="38px"
-                px={3.5}
-                rounded="xl"
-                color="fg.muted"
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgSecondary}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                 onClick={onClose}
               >
                 Cancelar
@@ -970,15 +1042,17 @@ export function ProfissionalFormModal({
             {abaAtiva !== ultimaAbaId && (
               <Button
                 type="button"
-                variant="subtle"
-                colorPalette="brand"
-                size="sm"
-                h="38px"
+                variant="outline"
+                h="36px"
                 px={4}
-                rounded="xl"
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
                 fontSize="xs"
-                fontWeight="semibold"
+                fontWeight="600"
                 cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong }}
                 onClick={avancarAba}
               >
                 Próximo
@@ -990,25 +1064,24 @@ export function ProfissionalFormModal({
               type="submit"
               form="profissional-form"
               disabled={loading}
-              size="sm"
-              h="38px"
+              h="36px"
               px={5}
-              rounded="xl"
-              colorPalette="brand"
-              bg="brand.600"
+              rounded="sm"
+              bg={swissInk}
               color="white"
-              fontWeight="semibold"
+              fontWeight="600"
+              letterSpacing="0.02em"
               fontSize="xs"
-              shadow="xs"
+              gap={1.5}
               cursor="pointer"
-              _hover={{ bg: 'brand.700' }}
+              _hover={{ bg: swissInkHover }}
             >
               {loading ? (
                 <Spinner size="xs" color="white" />
               ) : (
-                <Icon icon="lucide:check" width={15} height={15} />
+                <Icon icon="lucide:check" width={14} height={14} />
               )}
-              {profissionalParaEditar ? 'Salvar Alterações' : 'Cadastrar Profissional'}
+              {profissionalParaEditar ? 'Salvar alterações' : 'Cadastrar profissional'}
             </Button>
           </HStack>
         </Flex>

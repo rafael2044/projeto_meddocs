@@ -214,99 +214,124 @@ export function MonitorizacaoFormModal({
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const content = (
     <Flex
       position="fixed"
       inset={0}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(2px)"
       p={4}
       zIndex={zIndex}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         overflow="hidden"
         direction="column"
         maxW={simpleMode ? 'md' : '5xl'}
         h={simpleMode ? undefined : '85vh'}
-        maxH={simpleMode ? undefined : '860px'}
+        maxH={simpleMode ? '90vh' : '860px'}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.6)', _dark: 'rgba(2, 6, 23, 0.5)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:activity" width={24} height={24} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {simpleMode
-                    ? monitorizacaoEditando
-                      ? 'Editar Monitorização'
-                      : 'Nova Monitorização'
-                    : 'Monitorizações'}
-                </Heading>
-                {!simpleMode && (
-                  <Badge
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
-                  </Badge>
-                )}
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              INTERNAÇÃO • MONITORAMENTO CLÍNICO
+            </Text>
+            <HStack gap={2.5} flexWrap="wrap">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
                 {simpleMode
-                  ? 'Parâmetros de monitoramento clínico'
-                  : 'Cadastro e listagem de monitorizações clínicas'}
-              </Text>
-            </Box>
-          </HStack>
+                  ? monitorizacaoEditando
+                    ? 'Editar Monitorização'
+                    : 'Nova Monitorização'
+                  : 'Monitorizações'}
+              </Heading>
+              {!simpleMode && (
+                <Badge
+                  rounded="sm"
+                  px={2}
+                  py={0.5}
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+                  color={swissAccent}
+                  borderWidth="1px"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
+            </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {simpleMode
+                ? 'Parâmetros de monitoramento clínico'
+                : 'Cadastro e listagem de monitorizações clínicas'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             title="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -315,7 +340,7 @@ export function MonitorizacaoFormModal({
           flex="1"
           overflow="hidden"
           direction={simpleMode ? 'column' : { base: 'column', md: 'row' }}
-          minH={simpleMode ? undefined : 0}
+          minH={0}
         >
           {/* LADO ESQUERDO: Formulário */}
           <Box
@@ -323,40 +348,36 @@ export function MonitorizacaoFormModal({
             p={6}
             borderBottomWidth={simpleMode ? undefined : { base: '1px', md: '0px' }}
             borderRightWidth={simpleMode ? undefined : { base: '0px', md: '1px' }}
-            borderColor="border.subtle"
-            bg="bg.surface"
-            overflowY={simpleMode ? undefined : 'auto'}
+            borderColor={swissBorder}
+            bg={swissSurface}
+            overflowY="auto"
           >
             {!simpleMode && (
-              <Flex align="center" justify="space-between" mb={5}>
-                <HStack gap={2}>
-                  <Flex
-                    w={6}
-                    h={6}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="bold"
-                    align="center"
-                    justify="center"
-                  >
-                    1
-                  </Flex>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-                    {monitorizacaoEditando ? 'Editar Monitorização' : 'Nova Monitorização'}
-                  </Heading>
-                </HStack>
+              <Flex align="center" justify="space-between" mb={5} pb={3} borderBottomWidth="1px" borderColor={swissBorder}>
+                <Heading
+                  as="h3"
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.12em"
+                  color={swissAccent}
+                >
+                  01 / {monitorizacaoEditando ? 'Editar Monitorização' : 'Nova Monitorização'}
+                </Heading>
                 {monitorizacaoEditando && (
                   <Badge
-                    fontSize="xs"
+                    fontSize="10px"
                     fontFamily="mono"
-                    fontWeight="semibold"
+                    fontVariantNumeric="tabular-nums"
+                    fontWeight="700"
                     px={2}
                     py={0.5}
-                    rounded="md"
-                    bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                    rounded="sm"
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    color={swissFgSecondary}
                   >
                     #{monitorizacaoEditando.id}
                   </Badge>
@@ -366,133 +387,134 @@ export function MonitorizacaoFormModal({
 
             {erro && (
               <HStack
-                mb={5}
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.3)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+                role="alert"
+                mb={4}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="medium"
                 gap={2.5}
               >
-                <Icon icon="lucide:alert-circle" width={16} height={16} />
-                <Text>{erro}</Text>
+                <Icon icon="lucide:alert-circle" width={15} height={15} />
+                <Text fontWeight="medium">{erro}</Text>
               </HStack>
             )}
 
             <chakra.form id="monitorizacao-form" onSubmit={handleSubmit}>
               <Stack gap={4}>
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Nome da Monitorização <Text as="span" color="red.500">*</Text>
-                  </Text>
-                  <Box position="relative">
-                    <Flex
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:activity" width={16} height={16} />
-                    </Flex>
-                    <Input
-                      type="text"
-                      value={nome}
-                      onChange={(e) => setNome(e.target.value)}
-                      autoFocus={simpleMode}
-                      required
-                      placeholder="Ex: Monitorização de Pressão Arterial"
-                      pl={10}
-                      pr={3.5}
-                      size="md"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                      color="fg.primary"
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                    />
-                  </Box>
+                  <chakra.label
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                    mb={1.5}
+                  >
+                    Nome da Monitorização <Box as="span" color={swissAccent}>*</Box>
+                  </chakra.label>
+                  <Input
+                    type="text"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    autoFocus={simpleMode}
+                    required
+                    placeholder="Ex: Monitorização de Pressão Arterial"
+                    h="38px"
+                    fontSize="sm"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  />
                 </Box>
 
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Descrição <Text as="span" color="fg.muted" fontWeight="normal">(Opcional)</Text>
-                  </Text>
-                  <Box position="relative">
-                    <Flex
-                      position="absolute"
-                      left={3.5}
-                      top={3}
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:file-text" width={16} height={16} />
-                    </Flex>
-                    <Textarea
-                      value={descricao}
-                      onChange={(e) => setDescricao(e.target.value)}
-                      rows={simpleMode ? 3 : 4}
-                      placeholder="Ex: Monitorização periódica para pacientes hipertensos..."
-                      pl={10}
-                      pr={3.5}
-                      py={2.5}
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg={{ base: 'white', _dark: 'rgba(30, 41, 59, 0.6)' }}
-                      color="fg.primary"
-                      resize="none"
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                    />
-                  </Box>
+                  <chakra.label
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                    mb={1.5}
+                  >
+                    Descrição <Text as="span" fontWeight="400" textTransform="none">(opcional)</Text>
+                  </chakra.label>
+                  <Textarea
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                    rows={simpleMode ? 3 : 4}
+                    placeholder="Ex: Monitorização periódica para pacientes hipertensos..."
+                    py={2.5}
+                    fontSize="sm"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    resize="none"
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  />
                 </Box>
 
                 {!simpleMode && (
-                  <Stack pt={3} gap={2.5}>
+                  <Stack pt={2} gap={2}>
                     {monitorizacaoEditando && (
                       <Button
                         type="button"
                         onClick={resetarFormulario}
                         disabled={loadingForm}
                         w="full"
-                        size="sm"
+                        h="36px"
+                        variant="outline"
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
                         fontSize="xs"
-                        fontWeight="semibold"
-                        variant="subtle"
-                        rounded="xl"
+                        fontWeight="600"
+                        rounded="sm"
+                        cursor="pointer"
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                       >
-                        Cancelar Edição
+                        Cancelar edição
                       </Button>
                     )}
                     <Button
                       type="submit"
                       disabled={loadingForm || !nome.trim()}
                       w="full"
-                      colorPalette="brand"
-                      size="md"
-                      rounded="xl"
-                      fontWeight="semibold"
-                      fontSize="sm"
-                      shadow="md"
+                      h="36px"
+                      bg={swissInk}
+                      _hover={{ bg: swissInkHover }}
+                      color="white"
+                      rounded="sm"
+                      fontWeight="600"
+                      letterSpacing="0.02em"
+                      fontSize="xs"
+                      gap={1.5}
+                      cursor="pointer"
                     >
                       {loadingForm ? (
                         <Spinner size="xs" color="white" />
                       ) : monitorizacaoEditando ? (
                         <>
-                          <Icon icon="lucide:check" width={16} height={16} />
-                          <span>Salvar Alterações</span>
+                          <Icon icon="lucide:check" width={14} height={14} />
+                          <span>Salvar alterações</span>
                         </>
                       ) : (
                         <>
-                          <Icon icon="lucide:plus" width={16} height={16} />
-                          <span>Cadastrar Monitorização</span>
+                          <Icon icon="lucide:plus" width={14} height={14} />
+                          <span>Cadastrar monitorização</span>
                         </>
                       )}
                     </Button>
@@ -507,44 +529,37 @@ export function MonitorizacaoFormModal({
             <Flex
               w={{ base: 'full', md: '58.3333%' }}
               p={6}
-              bg={{ base: 'rgba(248, 250, 252, 0.5)', _dark: 'rgba(2, 6, 23, 0.3)' }}
+              bg={swissSubtle}
               direction="column"
               minH={0}
             >
-              <Flex align="center" justify="space-between" mb={4} flexShrink={0}>
-                <HStack gap={2}>
-                  <Flex
-                    w={6}
-                    h={6}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="bold"
-                    align="center"
-                    justify="center"
-                  >
-                    2
-                  </Flex>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
-                    Monitorizações Cadastradas
-                  </Heading>
-                </HStack>
+              <Flex align="center" justify="space-between" mb={4} pb={3} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+                <Heading
+                  as="h3"
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.12em"
+                  color={swissFgMuted}
+                >
+                  02 / Monitorizações Cadastradas
+                </Heading>
               </Flex>
 
-              <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5} mb={4} flexShrink={0}>
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={2} mb={4} flexShrink={0}>
                 <chakra.form onSubmit={handleBusca} position="relative" flex="1" display="flex" alignItems="center" gap={2}>
                   <Box position="relative" flex="1">
                     <Flex
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       zIndex={1}
                     >
-                      <Icon icon="lucide:search" width={16} height={16} />
+                      <Icon icon="lucide:search" width={14} height={14} />
                     </Flex>
                     <Input
                       type="text"
@@ -552,15 +567,15 @@ export function MonitorizacaoFormModal({
                       value={buscaInput}
                       onChange={(e) => setBuscaInput(e.target.value)}
                       w="full"
-                      pl={9}
+                      h="36px"
+                      pl={8.5}
                       pr={8}
-                      size="sm"
-                      fontSize="sm"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      color="fg.primary"
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      fontSize="xs"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      color={swissFgPrimary}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                     {buscaInput && (
                       <IconButton
@@ -569,23 +584,28 @@ export function MonitorizacaoFormModal({
                         variant="ghost"
                         size="xs"
                         position="absolute"
-                        right={2}
+                        right={1.5}
                         top="50%"
                         transform="translateY(-50%)"
-                        rounded="lg"
-                        color="fg.muted"
+                        rounded="sm"
+                        color={swissFgMuted}
+                        cursor="pointer"
                         onClick={limparBusca}
                       >
-                        <Icon icon="lucide:x" width={14} height={14} />
+                        <Icon icon="lucide:x" width={13} height={13} />
                       </IconButton>
                     )}
                   </Box>
                   <IconButton
                     type="submit"
                     aria-label="Buscar"
-                    size="sm"
-                    variant="subtle" colorPalette="brand" cursor="pointer"
-                    rounded="xl"
+                    h="36px"
+                    w="36px"
+                    bg={swissInk}
+                    color="white"
+                    _hover={{ bg: swissInkHover }}
+                    cursor="pointer"
+                    rounded="sm"
                     flexShrink={0}
                   >
                     <Icon icon="lucide:search" width={14} height={14} />
@@ -601,7 +621,7 @@ export function MonitorizacaoFormModal({
                     }} size="sm" w={{ base: 'full', sm: 'auto' }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger fontSize="xs" fontWeight="semibold" borderColor="border.subtle" bg="bg.surface" rounded="xl" color="fg.secondary" cursor="pointer">
+                        <Select.Trigger h="36px" fontSize="xs" fontWeight="600" borderColor={swissBorder} bg={swissSurface} rounded="sm" color={swissFgSecondary} cursor="pointer">
                           <Select.ValueText placeholder='Selecione...' truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -610,11 +630,11 @@ export function MonitorizacaoFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto" className="custom-scrollbar">
                             {_col1.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="xs" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -629,22 +649,21 @@ export function MonitorizacaoFormModal({
                 flex="1"
                 minH={0}
                 overflowY="auto"
-                bg="bg.surface"
+                bg={swissSurface}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                shadow="xs"
+                borderColor={swissBorder}
+                rounded="sm"
               >
                 {loadingList ? (
                   <Flex p={8} direction="column" align="center" justify="center" gap={3} h="full">
                     <Spinner size="md" color="brand.600" />
-                    <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                    <Text fontSize="xs" fontWeight="medium" color={swissFgMuted}>
                       Carregando dados...
                     </Text>
                   </Flex>
                 ) : monitorizacoes.length === 0 ? (
                   <Flex p={8} align="center" justify="center" h="full">
-                    <Text fontSize="xs" color="fg.muted">
+                    <Text fontSize="xs" color={swissFgMuted}>
                       Nenhuma monitorização encontrada.
                     </Text>
                   </Flex>
@@ -656,71 +675,62 @@ export function MonitorizacaoFormModal({
                         key={monitorizacao.id}
                         w="full"
                         px={4}
-                        py={3.5}
+                        py={3}
                         align="center"
                         justify="space-between"
                         gap={3}
                         borderTopWidth={index === 0 ? '0px' : '1px'}
-                        borderColor="border.subtle"
+                        borderColor={swissBorder}
+                        borderLeftWidth={monitorizacaoEditando?.id === monitorizacao.id ? '3px' : '0px'}
+                        borderLeftColor={swissAccent}
                         bg={
                           monitorizacaoEditando?.id === monitorizacao.id
-                            ? { base: 'rgba(239, 246, 255, 0.6)', _dark: 'rgba(30, 58, 138, 0.2)' }
+                            ? { base: 'brand.50', _dark: 'brand.950/30' }
                             : undefined
                         }
-                        opacity={!monitorizacao.ativo ? 0.6 : 1}
-                        _hover={{ bg: { base: 'rgba(239, 246, 255, 0.4)', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                        opacity={!monitorizacao.ativo ? 0.65 : 1}
+                        _hover={{ bg: swissSubtle }}
                         transition="background 0.15s"
                       >
-                        <HStack gap={3} minW={0} flex="1">
-                          <Flex
-                            w={8}
-                            h={8}
-                            rounded="lg"
-                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:activity" width={16} height={16} />
-                          </Flex>
-                          <Box minW={0} flex="1">
-                            <HStack gap={2} minW={0}>
-                              <Text fontWeight="semibold" fontSize="sm" color="fg.primary" truncate>
-                                {monitorizacao.nome}
-                              </Text>
-                              {!monitorizacao.ativo && (
-                                <Badge
-                                  fontSize="10px"
-                                  bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }}
-                                  color={{ base: 'red.600', _dark: 'red.400' }}
-                                  borderWidth="1px"
-                                  borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                                  px={1.5}
-                                  py={0.5}
-                                  rounded="full"
-                                  fontWeight="semibold"
-                                  flexShrink={0}
-                                >
-                                  Inativo
-                                </Badge>
-                              )}
-                            </HStack>
-                            {monitorizacao.descricao && (
-                              <Text fontSize="xs" color="fg.muted" mt={0.5} lineClamp={1}>
-                                {monitorizacao.descricao}
-                              </Text>
+                        <Box minW={0} flex="1">
+                          <HStack gap={2} minW={0}>
+                            <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
+                              {monitorizacao.nome}
+                            </Text>
+                            {!monitorizacao.ativo && (
+                              <Badge
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                letterSpacing="0.06em"
+                                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.15)' }}
+                                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                                px={1.5}
+                                py={0.5}
+                                rounded="sm"
+                                flexShrink={0}
+                              >
+                                Inativo
+                              </Badge>
                             )}
-                          </Box>
-                        </HStack>
+                          </HStack>
+                          {monitorizacao.descricao && (
+                            <Text fontSize="xs" color={swissFgMuted} mt={0.5} lineClamp={1}>
+                              {monitorizacao.descricao}
+                            </Text>
+                          )}
+                        </Box>
 
                         <HStack
                           gap={1}
-                          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.5)' }}
-                          p={1}
-                          rounded="xl"
+                          bg={swissSubtle}
+                          p={0.5}
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                           flexShrink={0}
                         >
                           <Can permission="monitorizacao:atualizar">
@@ -730,15 +740,16 @@ export function MonitorizacaoFormModal({
                               title="Editar"
                               variant="ghost"
                               size="xs"
-                              rounded="lg"
-                              color="fg.muted"
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: { base: 'white', _dark: 'slate.700' },
+                                color: swissAccent,
+                                bg: swissSurface,
                               }}
                               onClick={() => handleEditarClick(monitorizacao)}
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={14} height={14} />
                             </IconButton>
                             <IconButton
                               type="button"
@@ -746,20 +757,21 @@ export function MonitorizacaoFormModal({
                               title={monitorizacao.ativo ? 'Desativar' : 'Ativar'}
                               variant="ghost"
                               size="xs"
-                              rounded="lg"
-                              color="fg.muted"
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
                                 color: monitorizacao.ativo
                                   ? { base: 'amber.600', _dark: 'amber.400' }
                                   : { base: 'emerald.600', _dark: 'emerald.400' },
-                                bg: { base: 'white', _dark: 'slate.700' },
+                                bg: swissSurface,
                               }}
                               onClick={() => setMonitorizacaoParaAlternarStatus(monitorizacao)}
                             >
                               <Icon
                                 icon={monitorizacao.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'}
-                                width={16}
-                                height={16}
+                                width={14}
+                                height={14}
                               />
                             </IconButton>
                           </Can>
@@ -770,15 +782,16 @@ export function MonitorizacaoFormModal({
                               title="Excluir"
                               variant="ghost"
                               size="xs"
-                              rounded="lg"
-                              color="fg.muted"
+                              rounded="sm"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: { base: 'red.600', _dark: 'red.400' },
-                                bg: { base: 'white', _dark: 'slate.700' },
+                                color: { base: 'rose.600', _dark: 'rose.400' },
+                                bg: swissSurface,
                               }}
                               onClick={() => setMonitorizacaoParaExcluir(monitorizacao)}
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={14} height={14} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -802,49 +815,64 @@ export function MonitorizacaoFormModal({
           )}
         </Flex>
 
-        {/* Footer para simpleMode */}
+        {/* Rodapé Editorial para simpleMode */}
         {simpleMode && (
           <Flex
             px={6}
-            py={4}
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.6)' }}
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            justify="flex-end"
+            borderColor={swissBorder}
+            justify="space-between"
             align="center"
-            gap={2.5}
+            gap={3}
+            flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              rounded="xl"
-              fontSize="sm"
-              fontWeight="medium"
-              color="fg.secondary"
-              onClick={onClose}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="monitorizacao-form"
-              disabled={loadingForm || !nome.trim()}
-              colorPalette="brand"
-              size="md"
-              px={5}
-              rounded="xl"
-              fontWeight="semibold"
-              fontSize="sm"
-              shadow="md"
-            >
-              {loadingForm ? (
-                <Spinner size="xs" color="white" />
-              ) : (
-                <Icon icon="lucide:check" width={16} height={16} />
-              )}
-              <span>{monitorizacaoEditando ? 'Salvar Alterações' : 'Cadastrar'}</span>
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                onClick={onClose}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="monitorizacao-form"
+                disabled={loadingForm || !nome.trim()}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+              >
+                {loadingForm ? (
+                  <Spinner size="xs" color="white" />
+                ) : (
+                  <Icon icon="lucide:check" width={14} height={14} />
+                )}
+                <span>{monitorizacaoEditando ? 'Salvar alterações' : 'Cadastrar'}</span>
+              </Button>
+            </HStack>
           </Flex>
         )}
       </Flex>

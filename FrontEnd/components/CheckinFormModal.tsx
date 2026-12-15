@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
-import { Box, Button, chakra, Flex, Heading, HStack, IconButton, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, chakra, Flex, Heading, HStack, IconButton, Spinner, Stack, Text } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { agendamentoService } from '@/services/agendamentoService';
 import { Agendamento, StatusAgendamento } from '@/types/assistencial/agendamento';
@@ -56,6 +56,17 @@ export function CheckinFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -63,113 +74,192 @@ export function CheckinFormModal({
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
-      <Box
-        bg="bg.surface"
+      <Flex
+        role="dialog"
+        aria-modal="true"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
-        maxW="sm"
+        maxW="md"
+        maxH="90vh"
+        direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        <Flex px={6} py={4} borderBottomWidth="1px" borderColor="border.subtle" justify="space-between" align="center">
-          <HStack gap={2.5}>
-            <Flex
-              w={8}
-              h={8}
-              rounded="lg"
-              bg={{ base: 'emerald.50', _dark: 'emerald.950/60' }}
-              color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-              align="center"
-              justify="center"
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={6}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
+        >
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:user-check" width={16} height={16} />
-            </Flex>
-            <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+              RECEPÇÃO • CHECK-IN
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
               Confirmar Presença
             </Heading>
-          </HStack>
-          <IconButton type="button" variant="ghost" size="sm" aria-label="Fechar" onClick={handleClose} color="fg.muted">
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Registro de chegada para abertura de ficha assistencial
+            </Text>
+          </Box>
+          <IconButton
+            type="button"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            aria-label="Fechar"
+            onClick={handleClose}
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        <chakra.form id="checkin-form" onSubmit={handleSubmit}>
-          <Stack p={6} gap={4} textAlign="center" align="center">
-            <Flex
-              w={14}
-              h={14}
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              rounded="2xl"
-              align="center"
-              justify="center"
-            >
-              <Icon icon="lucide:check-circle-2" width={28} height={28} />
-            </Flex>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="checkin-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  role="alert"
+                  w="full"
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                  textAlign="left"
+                >
+                  <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  </Box>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
 
-            <Box>
-              <Text fontSize="sm" color="fg.secondary">
-                Confirmar a chegada de
-              </Text>
-              <Text fontSize="md" fontWeight="bold" color="fg.primary" mt={0.5}>
-                {agendamento.paciente?.nome}
-              </Text>
-              <Text fontSize="xs" color="fg.muted" mt={1.5}>
-                O agendamento será movido automaticamente para a fila de abertura de ficha.
-              </Text>
-            </Box>
-
-            {erro && (
-              <HStack
-                w="full"
-                p={3}
-                bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
-                color={{ base: 'rose.700', _dark: 'rose.300' }}
+              <Box
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                rounded="xl"
-                fontSize="xs"
-                gap={2}
-                textAlign="left"
+                borderColor={swissBorder}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
               >
-                <Icon icon="lucide:alert-circle" width={15} height={15} />
-                <Text>{erro}</Text>
-              </HStack>
-            )}
-          </Stack>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1}
+                >
+                  Paciente agendado
+                </Text>
+                <Text fontSize="md" fontWeight="600" color={swissFgPrimary}>
+                  {agendamento.paciente?.nome}
+                </Text>
+                <Text fontSize="xs" color={swissFgMuted} mt={2}>
+                  O agendamento será movido automaticamente para a fila de abertura de ficha.
+                </Text>
+              </Box>
+            </Stack>
+          </chakra.form>
+        </Box>
 
-          <Flex px={6} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" justify="flex-end" gap={2.5}>
-            <Button type="button" variant="outline" size="sm" h="38px" px={4} rounded="xl" borderColor="border.subtle" onClick={handleClose} disabled={loading} color="fg.secondary" fontSize="xs" cursor="pointer">
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              h="38px"
-              px={4}
-              rounded="xl"
-              colorPalette="brand"
-              bg="brand.600"
-              _hover={{ bg: 'brand.700' }}
-              color="white"
-              fontSize="xs"
-              fontWeight="semibold"
-              disabled={loading}
-              cursor="pointer"
-              gap={1.5}
-            >
-              <Icon icon="lucide:check" width={15} height={15} />
-              {loading ? 'Confirmando...' : 'Confirmar Presença'}
-            </Button>
-          </Flex>
-        </chakra.form>
-      </Box>
+        {/* Rodapé Editorial */}
+        <Flex
+          px={6}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          justify="flex-end"
+          align="center"
+          gap={2}
+          flexShrink={0}
+        >
+          <Button
+            type="button"
+            variant="outline"
+            h="36px"
+            px={4}
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            onClick={handleClose}
+            disabled={loading}
+            color={swissFgSecondary}
+            fontSize="xs"
+            fontWeight="600"
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            form="checkin-form"
+            h="36px"
+            px={5}
+            rounded="sm"
+            bg={swissInk}
+            _hover={{ bg: swissInkHover }}
+            color="white"
+            fontSize="xs"
+            fontWeight="600"
+            letterSpacing="0.02em"
+            disabled={loading}
+            cursor="pointer"
+            gap={1.5}
+          >
+            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+            {loading ? 'Confirmando...' : 'Confirmar Presença'}
+          </Button>
+        </Flex>
+      </Flex>
     </Flex>
   );
 }

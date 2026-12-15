@@ -123,6 +123,17 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
   const volumeTotalSeguro = dados.itens.reduce((acc, i) => acc + parseNumber(i.quantidade), 0);
   const valorTotalGeralSeguro = dados.itens.reduce((acc, i) => acc + parseNumber(i.valor_total), 0);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <style>
@@ -141,70 +152,79 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
         zIndex={100}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
       >
         <Flex
           direction="column"
-          bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          bg={swissSurface}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="4xl"
           maxH="95vh"
           overflow="hidden"
           borderWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* Cabeçalho do Modal (Oculto na Impressão) */}
+          {/* Cabeçalho Editorial (Oculto na Impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            borderColor={swissBorder}
+            bg={swissSurface}
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={3}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'emerald.100', _dark: 'rgba(6, 78, 59, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-                flexShrink={0}
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:check-circle-2" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Espelho de Movimentação
-                </Heading>
-                <Text fontSize="xs" fontFamily="mono" color="fg.muted">
-                  {dados.codigoPedido || dados.tipo}
-                </Text>
-              </Box>
-            </HStack>
+                CONFERÊNCIA DE ESTOQUE • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Espelho de Movimentação
+              </Heading>
+              <Text fontSize="xs" fontFamily="mono" color={swissFgMuted} mt={0.5} fontVariantNumeric="tabular-nums">
+                {dados.codigoPedido || dados.tipo}
+              </Text>
+            </Box>
             <IconButton
               type="button"
               aria-label="Fechar"
               variant="ghost"
-              size="sm"
-              rounded="xl"
-              color="fg.muted"
-              _hover={{
-                color: 'rose.500',
-                bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-              }}
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
               onClick={onClose}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
@@ -213,7 +233,7 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
             flex="1"
             overflowY="auto"
             p={8}
-            bg={{ base: 'slate.100', _dark: 'slate.950' }}
+            bg={swissSubtle}
             _print={{ p: 0, bg: 'white' }}
           >
             <Flex justify="center" align="flex-start">
@@ -555,48 +575,50 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
           {/* Botões de Ação do Modal (Ocultos na Impressão) */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            borderColor={swissBorder}
+            bg={swissSubtle}
             justify="flex-end"
-            gap={3}
+            align="center"
+            gap={2}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={onClose}
+              h="36px"
               px={4}
-              py={2.5}
-              h="auto"
-              color="fg.secondary"
-              _hover={{ bg: 'bg.muted' }}
-              rounded="xl"
-              fontWeight="semibold"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              rounded="sm"
+              fontWeight="600"
               fontSize="xs"
+              cursor="pointer"
             >
               Fechar sem Imprimir
             </Button>
             <Button
               type="button"
               onClick={() => handlePrint()}
+              h="36px"
               px={5}
-              py={2.5}
-              h="auto"
-              bg="brand.600"
-              _hover={{ bg: 'brand.700' }}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
               color="white"
-              fontWeight="semibold"
+              fontWeight="600"
+              letterSpacing="0.02em"
               fontSize="xs"
-              rounded="xl"
-              shadow="sm"
+              rounded="sm"
+              gap={1.5}
+              cursor="pointer"
             >
-              <HStack gap={2}>
-                <Icon icon="lucide:printer" width={16} height={16} />
-                <Text as="span">Imprimir Documento</Text>
-              </HStack>
+              <Icon icon="lucide:printer" width={14} height={14} />
+              <Text as="span">Imprimir Documento</Text>
             </Button>
           </Flex>
         </Flex>

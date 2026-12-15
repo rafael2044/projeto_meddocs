@@ -78,6 +78,17 @@ function ConteudoAtributoLeitoForm({
     }
   }
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -85,9 +96,9 @@ function ConteudoAtributoLeitoForm({
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
-      p={{ base: 2, sm: 4 }}
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
+      p={4}
     >
       <chakra.form
         role="dialog"
@@ -100,53 +111,69 @@ function ConteudoAtributoLeitoForm({
         w="full"
         maxW="md"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        bg={swissSurface}
+        shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
         <Flex
           as="header"
           flexShrink={0}
-          align="center"
+          align="flex-start"
           justify="space-between"
-          gap={3}
+          gap={4}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           px={6}
-          py={4}
+          py={4.5}
         >
-          <HStack gap={3}>
-            <Flex
-              h={11}
-              w={11}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:tags" width={20} height={20} />
-            </Flex>
-            <Heading as="h2" id={tituloId} fontSize="lg" fontWeight="bold" color="fg.primary">
+              CATÁLOGO DE LEITOS • ATRIBUTOS
+            </Text>
+            <Heading
+              as="h2"
+              id={tituloId}
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
               {atributoParaEditar ? 'Editar Atributo de Leito' : 'Novo Atributo de Leito'}
             </Heading>
-          </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Recursos assistenciais e características do leito
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar formulário"
             onClick={onClose}
             disabled={ocupado}
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -156,35 +183,40 @@ function ConteudoAtributoLeitoForm({
               {erro && (
                 <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  gap={2}
+                  gap={2.5}
                 >
                   <Box flexShrink={0} display="flex">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text>{erro}</Text>
+                  <Text fontWeight="medium">{erro}</Text>
                 </HStack>
               )}
 
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Nome{' '}
-                  <Text as="span" color="red.500">
+                  <Box as="span" color={swissAccent}>
                     *
-                  </Text>
+                  </Box>
                 </chakra.label>
                 <Input
                   name="nome"
@@ -194,27 +226,31 @@ function ConteudoAtributoLeitoForm({
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex: Oxigênio canalizado"
-                  h={10}
+                  h="38px"
                   fontSize="sm"
-                  rounded="xl"
-                  bg="bg.surface"
-                  borderColor="border.subtle"
-                  _focus={{ borderColor: 'brand.500' }}
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Descrição{' '}
-                  <Text as="span" color="fg.muted" fontWeight="normal">
+                  <Box as="span" fontWeight="400" opacity={0.8}>
                     (Opcional)
-                  </Text>
+                  </Box>
                 </chakra.label>
                 <Textarea
                   name="descricao"
@@ -223,26 +259,52 @@ function ConteudoAtributoLeitoForm({
                   placeholder="Detalhes sobre o atributo..."
                   rows={3}
                   fontSize="sm"
-                  rounded="xl"
-                  bg="bg.surface"
-                  borderColor="border.subtle"
+                  rounded="sm"
+                  bg={swissSurface}
+                  borderColor={swissBorder}
+                  color={swissFgPrimary}
                   resize="none"
-                  _focus={{ borderColor: 'brand.500' }}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
 
-              <chakra.label
-                display="flex"
-                alignItems="center"
-                gap={2}
-                fontSize="xs"
-                fontWeight="semibold"
-                color="fg.secondary"
-                cursor="pointer"
+              <Flex
+                p={3.5}
+                rounded="sm"
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                align="center"
+                justify="space-between"
+                gap={3}
               >
-                <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} name="ativo" onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                Ativo
-              </chakra.label>
+                <Box>
+                  <chakra.label
+                    htmlFor={`${tituloId}-ativo`}
+                    fontSize="sm"
+                    fontWeight="600"
+                    color={swissFgPrimary}
+                    cursor="pointer"
+                    display="block"
+                  >
+                    Atributo ativo
+                  </chakra.label>
+                  <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                    Disponível para vínculo no cadastro de leitos
+                  </Text>
+                </Box>
+                <Checkbox.Root
+                  ids={{ hiddenInput: `${tituloId}-ativo` }}
+                  colorPalette="brand"
+                  size="sm"
+                  checked={Boolean(ativo)}
+                  name="ativo"
+                  onCheckedChange={(details) => setAtivo(Boolean(details.checked))}
+                >
+                  <Checkbox.HiddenInput />
+                  <Checkbox.Control cursor="pointer" />
+                </Checkbox.Root>
+              </Flex>
             </Stack>
           </chakra.fieldset>
         </Box>
@@ -250,50 +312,65 @@ function ConteudoAtributoLeitoForm({
         <Flex
           as="footer"
           flexShrink={0}
-          justify="flex-end"
+          align="center"
+          justify="space-between"
           gap={3}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
+          bg={swissSubtle}
           px={6}
-          py={4}
+          py={3.5}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={ocupado}
-            rounded="xl"
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            disabled={ocupado}
-            rounded="xl"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            px={4}
-            h={10}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="white"
-          >
-            {ocupado ? (
-              <>
-                <Spinner size="xs" color="white" />
-                Salvando…
-              </>
-            ) : (
-              'Salvar'
-            )}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={ocupado}
+              rounded="sm"
+              px={4}
+              h="36px"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={ocupado}
+              rounded="sm"
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              px={5}
+              h="36px"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              gap={1.5}
+              color="white"
+              cursor="pointer"
+            >
+              {ocupado ? (
+                <>
+                  <Spinner size="xs" color="white" />
+                  Salvando…
+                </>
+              ) : (
+                <>
+                  <Icon icon="lucide:check" width={14} height={14} />
+                  Salvar
+                </>
+              )}
+            </Button>
+          </HStack>
         </Flex>
       </chakra.form>
     </Flex>

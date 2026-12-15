@@ -104,6 +104,17 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
     .filter(i => i.tipo === 'PERDA')
     .reduce((acc, curr) => acc + Number(curr.valor_total || 0), 0);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -112,71 +123,80 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={{ base: '2', sm: '4' }}
       _print={{ p: '0', bg: 'white' }}
     >
-      {/* Container Forçado em Tema Claro */}
       <Flex
-        bg="white"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="6xl"
         maxH="90vh"
         direction="column"
         overflow="hidden"
-        color="slate.900"
         borderWidth="1px"
-        borderColor="slate.200"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         _print={{ display: 'contents', shadow: 'none', borderWidth: '0', rounded: 'none', w: 'full', maxW: 'none', maxH: 'none', overflow: 'visible' }}
       >
-        {/* Header do Sistema - Oculto na Impressão */}
+        {/* Header Editorial - Oculto na Impressão */}
         <Flex
           px="6"
-          py="4"
-          bg="slate.50"
+          py="4.5"
+          bg={swissSurface}
           borderBottomWidth="1px"
-          borderColor="slate.200"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap="4"
           flexShrink={0}
           _print={{ display: 'none' }}
         >
-          <Flex align="center" gap="3.5">
-            <Flex
-              w="11"
-              h="11"
-              rounded="xl"
-              bg="brand.100"
-              align="center"
-              justify="center"
-              color="brand.600"
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb="1"
             >
-              <Icon icon="lucide:file-text" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="slate.800" lineHeight="tight">
-                Histórico de Movimentações
-              </Heading>
-              <Text fontSize="xs" color="slate.500" mt="0.5">
-                Auditoria e controle de movimentações de estoque
-              </Text>
-            </Box>
-          </Flex>
+              AUDITORIA DE ESTOQUE • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Histórico de Movimentações
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt="0.5">
+              Auditoria e controle de movimentações de estoque
+            </Text>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
             onClick={onClose}
             aria-label="Fechar modal"
-            p="2"
-            color="slate.400"
-            _hover={{ color: 'red.500', bg: 'slate.100' }}
-            rounded="xl"
+            size="xs"
+            h="30px"
+            w="30px"
+            color={swissFgMuted}
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
+            rounded="sm"
             cursor="pointer"
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -185,7 +205,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
           flex="1"
           overflowY="auto"
           p={{ base: '4', sm: '8' }}
-          bg="slate.50"
+          bg={swissSubtle}
           _print={{ p: '0', bg: 'white' }}
         >
           <style>{`
@@ -196,7 +216,19 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
             }
           `}</style>
 
-          <Box ref={componentRef} bg="white" w="full">
+          {/* Folha branca de impressão */}
+          <Box
+            ref={componentRef}
+            bg="white"
+            color="slate.900"
+            w="full"
+            p={{ base: '4', sm: '8' }}
+            rounded="sm"
+            borderWidth="1px"
+            borderColor={swissBorder}
+            shadow="sm"
+            _print={{ p: '0', borderWidth: '0', rounded: 'none', shadow: 'none' }}
+          >
             {/* Cabeçalho do Documento */}
             <Box textAlign="center" borderBottomWidth="2px" borderColor="slate.900" pb="4" mb="8">
               <Heading as="h1" fontSize="2xl" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter">
@@ -219,62 +251,62 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
 
             {/* Resumo Financeiro */}
             <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap="4" mb="8">
-              <Box p="4" bg="emerald.50" borderWidth="1px" borderColor="emerald.100" rounded="xl">
+              <Box p="4" bg="emerald.50" borderWidth="1px" borderColor="emerald.200" borderLeftWidth="3px" borderLeftColor="emerald.600" rounded="sm">
                 <Flex align="center" gap="2" color="emerald.700" mb="1">
                   <Icon icon="lucide:arrow-down-to-line" width={14} height={14} />
-                  <Text as="span" fontSize="0.5625rem" fontWeight="black" textTransform="uppercase" letterSpacing="widest">Total Entradas</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em">Total Entradas</Text>
                 </Flex>
-                <Flex justify="space-between" align="baseline">
-                  <Text as="b" fontSize="xl" fontWeight="black" color="emerald.800">{formatarMoeda(totalValorEntradas)}</Text>
-                  <Text as="span" fontSize="0.625rem" color="emerald.600" fontWeight="bold">{totalQtdEntradas} Itens</Text>
+                <Flex justify="space-between" align="baseline" gap="2">
+                  <Text as="b" fontSize="lg" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color="emerald.800">{formatarMoeda(totalValorEntradas)}</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="emerald.600" fontWeight="700">{totalQtdEntradas} Itens</Text>
                 </Flex>
               </Box>
 
-              <Box p="4" bg="amber.50" borderWidth="1px" borderColor="amber.100" rounded="xl">
+              <Box p="4" bg="amber.50" borderWidth="1px" borderColor="amber.200" borderLeftWidth="3px" borderLeftColor="amber.600" rounded="sm">
                 <Flex align="center" gap="2" color="amber.700" mb="1">
                   <Icon icon="lucide:arrow-up-from-line" width={14} height={14} />
-                  <Text as="span" fontSize="0.5625rem" fontWeight="black" textTransform="uppercase" letterSpacing="widest">Total Saídas</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em">Total Saídas</Text>
                 </Flex>
-                <Flex justify="space-between" align="baseline">
-                  <Text as="b" fontSize="xl" fontWeight="black" color="amber.800">{formatarMoeda(totalValorSaidas)}</Text>
-                  <Text as="span" fontSize="0.625rem" color="amber.600" fontWeight="bold">{totalQtdSaidas} Itens</Text>
+                <Flex justify="space-between" align="baseline" gap="2">
+                  <Text as="b" fontSize="lg" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color="amber.800">{formatarMoeda(totalValorSaidas)}</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="amber.600" fontWeight="700">{totalQtdSaidas} Itens</Text>
                 </Flex>
               </Box>
 
-              <Box p="4" bg="brand.50" borderWidth="1px" borderColor="brand.100" rounded="xl">
+              <Box p="4" bg="brand.50" borderWidth="1px" borderColor="brand.200" borderLeftWidth="3px" borderLeftColor="brand.600" rounded="sm">
                 <Flex align="center" gap="2" color="brand.700" mb="1">
                   <Icon icon="lucide:rotate-ccw" width={14} height={14} />
-                  <Text as="span" fontSize="0.5625rem" fontWeight="black" textTransform="uppercase" letterSpacing="widest">Total Devoluções</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em">Total Devoluções</Text>
                 </Flex>
-                <Flex justify="space-between" align="baseline">
-                  <Text as="b" fontSize="xl" fontWeight="black" color="brand.800">{formatarMoeda(totalValorDevolvido)}</Text>
-                  <Text as="span" fontSize="0.625rem" color="brand.600" fontWeight="bold">{totalQtdDevolvidas} Itens</Text>
+                <Flex justify="space-between" align="baseline" gap="2">
+                  <Text as="b" fontSize="lg" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color="brand.800">{formatarMoeda(totalValorDevolvido)}</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="brand.600" fontWeight="700">{totalQtdDevolvidas} Itens</Text>
                 </Flex>
               </Box>
 
-              <Box p="4" bg="red.50" borderWidth="1px" borderColor="red.100" rounded="xl">
-                <Flex align="center" gap="2" color="red.700" mb="1">
+              <Box p="4" bg="rose.50" borderWidth="1px" borderColor="rose.200" borderLeftWidth="3px" borderLeftColor="rose.600" rounded="sm">
+                <Flex align="center" gap="2" color="rose.700" mb="1">
                   <Icon icon="lucide:package-x" width={14} height={14} />
-                  <Text as="span" fontSize="0.5625rem" fontWeight="black" textTransform="uppercase" letterSpacing="widest">Total Perdas</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em">Total Perdas</Text>
                 </Flex>
-                <Flex justify="space-between" align="baseline">
-                  <Text as="b" fontSize="xl" fontWeight="black" color="red.800">{formatarMoeda(totalValorPerdas)}</Text>
-                  <Text as="span" fontSize="0.625rem" color="red.600" fontWeight="bold">{totalQtdPerdas} Itens</Text>
+                <Flex justify="space-between" align="baseline" gap="2">
+                  <Text as="b" fontSize="lg" fontFamily="mono" fontWeight="700" fontVariantNumeric="tabular-nums" color="rose.800">{formatarMoeda(totalValorPerdas)}</Text>
+                  <Text as="span" fontSize="10px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="rose.600" fontWeight="700">{totalQtdPerdas} Itens</Text>
                 </Flex>
               </Box>
             </Grid>
 
             {/* Tabela do Relatório */}
-            <Box borderWidth="1px" borderColor="slate.200" rounded="xl" overflow="hidden" shadow="sm">
+            <Box borderWidth="1px" borderColor="slate.200" rounded="sm" overflow="hidden">
               <Table.Root w="full" textAlign="left" borderCollapse="collapse" fontSize="0.625rem" bg="white" color="slate.900">
                 <Table.Header>
                   <Table.Row bg="slate.100" borderBottomWidth="1px" borderColor="slate.300">
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Data/Lote</Table.ColumnHeader>
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Descrição do Material</Table.ColumnHeader>
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Destino/Origem</Table.ColumnHeader>
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" borderRightWidth="1px" borderColor="slate.200" textAlign="right" color="slate.800">Qtd</Table.ColumnHeader>
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" borderRightWidth="1px" borderColor="slate.200" textAlign="right" color="slate.800">V. UNID. ARMAZ.</Table.ColumnHeader>
-                    <Table.ColumnHeader p="3" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" textAlign="right" color="slate.800">V. Total</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Data/Lote</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Descrição do Material</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" borderRightWidth="1px" borderColor="slate.200" color="slate.800">Destino/Origem</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" borderRightWidth="1px" borderColor="slate.200" textAlign="right" color="slate.800">Qtd</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" borderRightWidth="1px" borderColor="slate.200" textAlign="right" color="slate.800">V. UNID. ARMAZ.</Table.ColumnHeader>
+                    <Table.ColumnHeader p="3" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" textAlign="right" color="slate.800">V. Total</Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -287,7 +319,7 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                   ) : (
                     itensRelatorio.map((item, idx) => (
                       <Table.Row key={`${item.cabecalho_id}-${idx}`} borderBottomWidth="1px" borderColor="slate.200" _hover={{ bg: 'slate.50' }} transition="colors 0.15s" bg="white">
-                        <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100">
+                        <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100" fontFamily="mono" fontVariantNumeric="tabular-nums">
                           <Box fontWeight="bold" color="slate.800">{formatDataBr(item.data_movimentacao)}</Box>
                           <Box fontSize="0.5rem" color="brand.600" fontWeight="black" textTransform="uppercase" mt="0.5">#{item.codigo_pedido}</Box>
                         </Table.Cell>
@@ -297,16 +329,18 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                             <Box
                               as="span"
                               fontSize="0.4375rem"
-                              fontWeight="black"
-                              px="1"
-                              rounded="sm"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              px="1.5"
+                              py="0.5"
+                              rounded="xs"
                               bg={
                                 item.tipo === 'ENTRADA'
                                   ? 'emerald.100'
                                   : item.tipo === 'SAIDA'
                                     ? 'amber.100'
                                     : item.tipo === 'PERDA'
-                                      ? 'red.100'
+                                      ? 'rose.100'
                                       : 'brand.100'
                               }
                               color={
@@ -315,13 +349,13 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                                   : item.tipo === 'SAIDA'
                                     ? 'amber.800'
                                     : item.tipo === 'PERDA'
-                                      ? 'red.800'
+                                      ? 'rose.800'
                                       : 'brand.800'
                               }
                             >
                               {item.tipo}
                             </Box>
-                            <Text as="span" fontSize="0.5rem" color="slate.400" textTransform="uppercase">
+                            <Text as="span" fontSize="0.5rem" fontFamily="mono" color="slate.500" textTransform="uppercase">
                               ({item.produto.unidade?.sigla})
                             </Text>
                           </Flex>
@@ -330,12 +364,12 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                           {item.tipo === 'ENTRADA' ? (
                             <Box textTransform="uppercase">
                               <Box fontWeight="bold" color="slate.700" lineHeight="tight" truncate maxW="150px">{item.fornecedor?.razao_social || 'N/A'}</Box>
-                              <Box fontSize="0.5rem" color="slate.400">NF: {item.numero_nota_fiscal || 'S/N'}</Box>
+                              <Box fontSize="0.5rem" fontFamily="mono" color="slate.500">NF: {item.numero_nota_fiscal || 'S/N'}</Box>
                             </Box>
                           ) : (
                             <Box textTransform="uppercase">
                               <Box fontWeight="bold" color="slate.700" lineHeight="tight">{item.setor?.nome || 'CONSUMO INTERNO'}</Box>
-                              <Box fontSize="0.5rem" color="slate.400">DESTINO FINAL</Box>
+                              <Box fontSize="0.5rem" fontFamily="mono" color="slate.500">DESTINO FINAL</Box>
                             </Box>
                           )}
                         </Table.Cell>
@@ -344,23 +378,25 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
                           borderRightWidth="1px"
                           borderColor="slate.100"
                           textAlign="right"
-                          fontWeight="black"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontWeight="700"
                           color={
                             item.tipo === 'ENTRADA'
                               ? 'emerald.600'
                               : item.tipo === 'SAIDA'
                                 ? 'amber.600'
                                 : item.tipo === 'PERDA'
-                                  ? 'red.600'
+                                  ? 'rose.600'
                                   : 'brand.600'
                           }
                         >
                           {item.tipo === 'ENTRADA' || item.tipo === 'DEVOLUCAO' ? '+' : '-'}{item.quantidade}
                         </Table.Cell>
-                        <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100" textAlign="right" color="slate.500">
+                        <Table.Cell p="3" borderRightWidth="1px" borderColor="slate.100" textAlign="right" fontFamily="mono" fontVariantNumeric="tabular-nums" color="slate.500">
                           {formatarMoeda(item.valor_unitario)}
                         </Table.Cell>
-                        <Table.Cell p="3" textAlign="right" fontWeight="black" color="slate.900" bg="slate.50">
+                        <Table.Cell p="3" textAlign="right" fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="700" color="slate.900" bg="slate.50">
                           {formatarMoeda(item.valor_total)}
                         </Table.Cell>
                       </Table.Row>
@@ -390,30 +426,32 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
           </Box>
         </Box>
 
-        {/* Footer do Sistema - Oculto na Impressão */}
+        {/* Footer Editorial - Oculto na Impressão */}
         <Flex
           px="6"
-          py="4"
+          py="3.5"
           borderTopWidth="1px"
-          borderColor="slate.200"
-          bg="slate.50"
+          borderColor={swissBorder}
+          bg={swissSubtle}
           justify="flex-end"
-          gap="3"
+          align="center"
+          gap="2"
           flexShrink={0}
           _print={{ display: 'none' }}
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onClose}
+            h="36px"
             px="4"
-            py="2.5"
-            h="auto"
-            color="slate.600"
-            fontWeight="semibold"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            color={swissFgSecondary}
+            fontWeight="600"
             fontSize="xs"
-            _hover={{ bg: 'slate.200/70' }}
-            rounded="xl"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            rounded="sm"
             cursor="pointer"
           >
             Fechar
@@ -422,21 +460,20 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
             type="button"
             onClick={handlePrint}
             disabled={itensRelatorio.length === 0}
+            h="36px"
             px="5"
-            py="2.5"
-            h="auto"
-            bg="brand.600"
+            bg={swissInk}
             color="white"
-            fontWeight="semibold"
+            fontWeight="600"
+            letterSpacing="0.02em"
             fontSize="xs"
-            rounded="xl"
-            gap="2"
-            shadow="sm"
-            _hover={{ bg: 'brand.700' }}
+            rounded="sm"
+            gap="1.5"
+            _hover={{ bg: swissInkHover }}
             _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
             cursor="pointer"
           >
-            <Icon icon="lucide:printer" width={16} height={16} /> Imprimir Relatório
+            <Icon icon="lucide:printer" width={14} height={14} /> Imprimir Relatório
           </Button>
         </Flex>
       </Flex>

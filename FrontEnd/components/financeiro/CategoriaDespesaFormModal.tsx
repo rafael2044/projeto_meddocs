@@ -10,6 +10,7 @@ import {
   HStack,
   IconButton,
   Input,
+  Spinner,
   Stack,
   Text,
 } from '@chakra-ui/react';
@@ -25,6 +26,17 @@ interface CategoriaDespesaFormModalProps {
   onClose: () => void;
   onSaved: () => void;
 }
+
+const swissBorder = 'border.subtle';
+const swissBorderStrong = 'border.strong';
+const swissSurface = 'bg.surface';
+const swissSubtle = 'bg.subtle';
+const swissFgPrimary = 'fg.primary';
+const swissFgSecondary = 'fg.secondary';
+const swissFgMuted = 'fg.muted';
+const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
 
 export function CategoriaDespesaFormModal({
   open,
@@ -70,79 +82,90 @@ export function CategoriaDespesaFormModal({
   }
 
   return (
-    <Box
+    <Flex
       position="fixed"
       inset={0}
       zIndex={260}
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
+      align="center"
+      justify="center"
       bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      backdropFilter="blur(4px)"
     >
       <Flex
-        direction="column"
-        maxH="94vh"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="md"
+        direction="column"
         overflow="hidden"
-        rounded="2xl"
-        bg="bg.surface"
-        shadow="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
-          align="center"
-          justify="space-between"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={4}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:tags" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {item ? 'Editar categoria' : 'Nova categoria'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Categorias de Despesa
-              </Text>
-            </Box>
-          </HStack>
+              FINANCEIRO • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {item ? 'Editar Categoria' : 'Nova Categoria'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Classificação de despesas e contas a pagar
+            </Text>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
             disabled={saving}
             aria-label="Fechar"
-            color="fg.muted"
-            rounded="xl"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Box overflowY="auto" p={6}>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
           <chakra.form
             key={item?.id ?? 'novo'}
             id="categoria-despesa-form"
@@ -150,29 +173,40 @@ export function CategoriaDespesaFormModal({
           >
             <Stack gap={4}>
               {erro && (
-                <Flex
+                <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'red.50', _dark: 'red.950' }}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  align="center"
-                  gap={2}
+                  gap={2.5}
                 >
                   <Box flexShrink={0} display="inline-flex">
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text>{erro}</Text>
-                </Flex>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
               )}
 
               <Box as="label" display="block">
-                <Text as="span" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                  Nome *
+                <Text
+                  as="span"
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
+                  Nome <Box as="span" color={swissAccent}>*</Box>
                 </Text>
                 <Input
                   autoFocus
@@ -183,67 +217,79 @@ export function CategoriaDespesaFormModal({
                   defaultValue={item?.nome ?? ''}
                   placeholder="Ex: Energia elétrica, Material hospitalar..."
                   w="full"
-                  rounded="xl"
+                  h="38px"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  color="fg.primary"
-                  px={3.5}
-                  h={10}
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  px={3}
                   fontSize="sm"
-                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
+                  outline="none"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
             </Stack>
           </chakra.form>
         </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
-          justify="flex-end"
-          align="center"
-          gap={2.5}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={4}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
+          gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={saving}
-            rounded="xl"
-            px={4}
-            h={9}
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="categoria-despesa-form"
-            disabled={saving}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            px={5}
-            h={9}
-            fontSize="xs"
-            fontWeight="semibold"
-            gap={1.5}
-          >
-            <Icon icon="lucide:check" width={15} height={15} />
-            {saving ? 'Salvando...' : 'Salvar categoria'}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={saving}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="categoria-despesa-form"
+              disabled={saving}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {saving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {saving ? 'Salvando...' : 'Salvar categoria'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
-    </Box>
+    </Flex>
   );
 }

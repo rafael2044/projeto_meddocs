@@ -4,20 +4,22 @@ import { FormEvent, useEffect, useState } from 'react';
 import {
   Box,
   Button,
+  Checkbox,
+  FileUpload,
   Flex,
   Heading,
+  HStack,
   IconButton,
   Input,
+  Portal,
+  Select,
   SimpleGrid,
+  Spinner,
   Stack,
   Text,
   Textarea,
   chakra,
-  Select,
-  Portal,
   createListCollection,
-  Checkbox,
-  FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -32,32 +34,43 @@ import { NotaFiscal } from '@/types/financeiro/financeiroDocumento';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { removerMascara } from '@/utils/masks';
 
-const fieldStyles = {
+const swissBorder = 'border.subtle';
+const swissBorderStrong = 'border.strong';
+const swissSurface = 'bg.surface';
+const swissSubtle = 'bg.subtle';
+const swissFgPrimary = 'fg.primary';
+const swissFgSecondary = 'fg.secondary';
+const swissFgMuted = 'fg.muted';
+const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
+const inputStyles = {
   w: 'full',
-  rounded: 'xl',
+  h: '38px',
+  rounded: 'sm',
   borderWidth: '1px',
-  borderColor: 'border.input',
-  bg: 'bg.surface',
-  color: 'fg.primary',
-  px: 4,
-  py: 2.5,
+  borderColor: swissBorder,
+  bg: swissSurface,
+  color: swissFgPrimary,
+  px: 3,
   fontSize: 'sm',
   outline: 'none',
-  transition: 'all 0.15s',
   _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
+    borderColor: swissBorderStrong,
+    boxShadow: 'none',
   },
 } as const;
 
 const labelStyles = {
   mb: 1.5,
-  ml: 1,
   display: 'block',
   fontSize: '10px',
-  fontWeight: 'black',
+  fontFamily: 'mono',
+  fontWeight: '700',
   textTransform: 'uppercase' as const,
-  color: 'fg.muted',
+  letterSpacing: '0.1em',
+  color: swissFgMuted,
 } as const;
 
 export function BoletoFormModal({
@@ -155,106 +168,116 @@ export function BoletoFormModal({
 
   return (
     <>
-      <Box
+      <Flex
         position="fixed"
         inset={0}
         zIndex={200}
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
+        align="center"
+        justify="center"
         bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
-        backdropFilter="blur(4px)"
       >
         <Flex
-          direction="column"
-          maxH="94vh"
+          bg={swissSurface}
+          borderWidth="1px"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="2xl"
+          direction="column"
           overflow="hidden"
-          rounded="2xl"
-          bg="bg.surface"
-          shadow="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
+          maxH="90vh"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
+          {/* Cabeçalho Editorial */}
           <Flex
             as="header"
-            align="center"
-            justify="space-between"
-            borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
             px={6}
-            py={5}
+            py={4.5}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
+            justify="space-between"
+            align="flex-start"
+            gap={4}
+            flexShrink={0}
           >
-            <Flex align="center" gap={3}>
-              <Flex
-                align="center"
-                justify="center"
-                rounded="lg"
-                bg={{ base: 'brand.100', _dark: 'brand.950' }}
-                p={2}
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:barcode" width={24} height={24} />
-              </Flex>
-              <Box>
-                <Heading as="h2" size="lg" fontWeight="bold" color="fg.primary">
-                  Novo boleto
-                </Heading>
-                <Text
-                  fontSize="xs"
-                  fontWeight="black"
-                  textTransform="uppercase"
-                  letterSpacing="widest"
-                  color="fg.muted"
-                >
-                  Cobrança e conta a pagar
-                </Text>
-              </Box>
-            </Flex>
+                FINANCEIRO • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Novo Boleto
+              </Heading>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Cadastro de cobrança bancária e vínculo com contas a pagar
+              </Text>
+            </Box>
             <IconButton
               type="button"
               variant="ghost"
-              size="sm"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
               onClick={onClose}
               aria-label="Fechar"
-              color="fg.muted"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             >
-              <Icon icon="lucide:x" width={24} height={24} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
-          <Box overflowY="auto" p={6}>
+          {/* Corpo rolável */}
+          <Box flex={1} overflowY="auto" p={6}>
             {error && (
-              <Box
+              <HStack
+                role="alert"
                 mb={5}
-                rounded="xl"
-                bg={{ base: 'red.50', _dark: 'red.950' }}
-                p={3}
-                fontSize="sm"
-                fontWeight="bold"
-                color={{ base: 'red.600', _dark: 'red.300' }}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
+                fontSize="xs"
+                gap={2.5}
               >
-                {error}
-              </Box>
+                <Box flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                </Box>
+                <Text fontWeight="medium">{error}</Text>
+              </HStack>
             )}
 
             <chakra.form id="boleto-form" onSubmit={submit}>
-              <Stack gap={7}>
+              <Stack gap={6}>
                 <Box as="section">
-                  <Text
-                    as="h3"
-                    mb={4}
-                    fontSize="10px"
-                    fontWeight="black"
-                    textTransform="uppercase"
-                    letterSpacing="0.2em"
-                    color="fg.muted"
-                  >
-                    1. Documento e vínculo
-                  </Text>
+                  <SectionTitle icon="lucide:file-text" title="01 / Documento e vínculo" />
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     {!notaFiscalId && (
                       <Box as="label" gridColumn={{ sm: 'span 2' }}>
@@ -262,12 +285,31 @@ export function BoletoFormModal({
                           Nota fiscal (opcional)
                         </Text>
                         {(() => {
-                          const _col1 = createListCollection({ items: [{ value: '', label: "Boleto sem nota fiscal" }, ...notas.map((item) => ({ value: String(item.id), label: `NF ${item.numero}${item.serie ? ` · Série ${item.serie}` : ''}— ${item.emitente_nome}` }))] });
+                          const _col1 = createListCollection({
+                            items: [
+                              { value: '', label: 'Boleto sem nota fiscal' },
+                              ...notas.map((item) => ({
+                                value: String(item.id),
+                                label: `NF ${item.numero}${item.serie ? ` · Série ${item.serie}` : ''} — ${item.emitente_nome}`,
+                              })),
+                            ],
+                          });
                           return (
-                            <Select.Root collection={_col1} name="nota_fiscal_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.Root
+                              collection={_col1}
+                              name="nota_fiscal_id"
+                              positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                            >
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger h="42px" {...fieldStyles}>
+                                <Select.Trigger
+                                  h="38px"
+                                  rounded="sm"
+                                  borderColor={swissBorder}
+                                  bg={swissSurface}
+                                  color={swissFgPrimary}
+                                  fontSize="sm"
+                                >
                                   <Select.ValueText placeholder="Boleto sem nota fiscal" truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -276,11 +318,32 @@ export function BoletoFormModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content
+                                    bg={swissSurface}
+                                    borderWidth="1px"
+                                    borderColor={swissBorder}
+                                    rounded="md"
+                                    shadow="lg"
+                                    p={1}
+                                    maxH="240px"
+                                    overflowY="auto"
+                                  >
                                     {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item
+                                        key={item.value}
+                                        item={item}
+                                        rounded="sm"
+                                        px={2.5}
+                                        py={2}
+                                        fontSize="sm"
+                                        cursor="pointer"
+                                        _highlighted={{
+                                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                          color: { base: 'brand.700', _dark: 'brand.200' },
+                                        }}
+                                      >
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -294,29 +357,42 @@ export function BoletoFormModal({
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
-                        Número do documento *
+                        Número do documento <Box as="span" color={swissAccent}>*</Box>
                       </Text>
-                      <Input required name="numero_documento" {...fieldStyles} />
+                      <Input
+                        required
+                        name="numero_documento"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
                         Nosso número (opcional)
                       </Text>
-                      <Input name="nosso_numero" {...fieldStyles} />
+                      <Input
+                        name="nosso_numero"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
 
                     <Box as="label" gridColumn={{ sm: 'span 2' }}>
-                      <Flex
-                        mb={1.5}
-                        align="center"
-                        justify="space-between"
-                        fontSize="10px"
-                        fontWeight="black"
-                        textTransform="uppercase"
-                        color="fg.muted"
-                      >
-                        <Text as="span">Beneficiário cadastrado (opcional)</Text>
+                      <Flex mb={1.5} align="center" justify="space-between">
+                        <Text
+                          as="span"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                        >
+                          Beneficiário cadastrado (opcional)
+                        </Text>
                         <Can permission="beneficiario_financeiro:criar">
                           <chakra.button
                             type="button"
@@ -324,35 +400,58 @@ export function BoletoFormModal({
                             display="inline-flex"
                             alignItems="center"
                             gap={1}
-                            fontSize="8px"
-                            fontWeight="black"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.08em"
                             textTransform="uppercase"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
+                            color={swissAccent}
                             cursor="pointer"
                             bg="transparent"
                             border="none"
                             p={0}
+                            _hover={{ textDecoration: 'underline' }}
                           >
-                            <Icon icon="lucide:plus" width={12} height={12} />
+                            <Icon icon="lucide:plus" width={11} height={11} />
                             Novo
                           </chakra.button>
                         </Can>
                       </Flex>
                       {(() => {
-                        const _col2 = createListCollection({ items: [{ value: '', label: "Beneficiário avulso / fornecedor da nota" }, ...beneficiarios.map((item) => ({ value: String(item.id), label: `${item.nome}${item.documento ? ` — ${item.documento}` : ''}` }))] });
+                        const _col2 = createListCollection({
+                          items: [
+                            { value: '', label: 'Beneficiário avulso / fornecedor da nota' },
+                            ...beneficiarios.map((item) => ({
+                              value: String(item.id),
+                              label: `${item.nome}${item.documento ? ` — ${item.documento}` : ''}`,
+                            })),
+                          ],
+                        });
                         return (
-                          <Select.Root collection={_col2} value={[String((beneficiarioId) ?? '')]} onValueChange={(details) => {
-                            const id = (details.value[0] ?? '');
-                            setBeneficiarioId(id);
-                            const item = beneficiarios.find((x) => x.id === Number(id));
-                            if (item) {
-                              setBeneficiarioNome(item.nome);
-                              setBeneficiarioDocumento(item.documento || '');
-                            }
-                          }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                          <Select.Root
+                            collection={_col2}
+                            value={[String(beneficiarioId ?? '')]}
+                            onValueChange={(details) => {
+                              const id = details.value[0] ?? '';
+                              setBeneficiarioId(id);
+                              const item = beneficiarios.find((x) => x.id === Number(id));
+                              if (item) {
+                                setBeneficiarioNome(item.nome);
+                                setBeneficiarioDocumento(item.documento || '');
+                              }
+                            }}
+                            positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                          >
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger h="42px" {...fieldStyles}>
+                              <Select.Trigger
+                                h="38px"
+                                rounded="sm"
+                                borderColor={swissBorder}
+                                bg={swissSurface}
+                                color={swissFgPrimary}
+                                fontSize="sm"
+                              >
                                 <Select.ValueText placeholder="Beneficiário avulso / fornecedor da nota" truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -361,11 +460,32 @@ export function BoletoFormModal({
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content
+                                  bg={swissSurface}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  rounded="md"
+                                  shadow="lg"
+                                  p={1}
+                                  maxH="240px"
+                                  overflowY="auto"
+                                >
                                   {_col2.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item
+                                      key={item.value}
+                                      item={item}
+                                      rounded="sm"
+                                      px={2.5}
+                                      py={2}
+                                      fontSize="sm"
+                                      cursor="pointer"
+                                      _highlighted={{
+                                        bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                        color: { base: 'brand.700', _dark: 'brand.200' },
+                                      }}
+                                    >
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -378,16 +498,16 @@ export function BoletoFormModal({
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
-                        Beneficiário *
+                        Beneficiário <Box as="span" color={swissAccent}>*</Box>
                       </Text>
                       <Input
                         required
                         value={beneficiarioNome}
                         onChange={(event) => setBeneficiarioNome(event.target.value)}
-                        {...fieldStyles}
+                        {...inputStyles}
                       />
                       {notaFiscal && !beneficiarioId && (
-                        <Text as="span" mt={1} display="block" fontSize="xs" color="fg.muted">
+                        <Text as="span" mt={1} display="block" fontSize="xs" color={swissFgMuted}>
                           Preenchido pelo fornecedor da nota; altere se necessário.
                         </Text>
                       )}
@@ -395,75 +515,108 @@ export function BoletoFormModal({
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
-                        CNPJ/CPF (opcional)
+                        CNPJ / CPF (opcional)
                       </Text>
                       <Input
                         value={beneficiarioDocumento}
                         onChange={(event) => setBeneficiarioDocumento(event.target.value)}
-                        {...fieldStyles}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
                       />
                     </Box>
                   </SimpleGrid>
                 </Box>
 
                 <Box as="section">
-                  <Text
-                    as="h3"
-                    mb={4}
-                    fontSize="10px"
-                    fontWeight="black"
-                    textTransform="uppercase"
-                    letterSpacing="0.2em"
-                    color="fg.muted"
-                  >
-                    2. Cobrança
-                  </Text>
+                  <SectionTitle icon="lucide:barcode" title="02 / Cobrança" />
                   <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
                         Emissão (opcional)
                       </Text>
-                      <Input name="data_emissao" type="date" {...fieldStyles} />
+                      <Input
+                        name="data_emissao"
+                        type="date"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
-                        Vencimento *
+                        Vencimento <Box as="span" color={swissAccent}>*</Box>
                       </Text>
-                      <Input required name="data_vencimento" type="date" {...fieldStyles} />
+                      <Input
+                        required
+                        name="data_vencimento"
+                        type="date"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
 
                     <Box as="label">
                       <Text as="span" {...labelStyles}>
-                        Valor *
+                        Valor <Box as="span" color={swissAccent}>*</Box>
                       </Text>
-                      <Input required name="valor" type="number" min="0.01" step="0.01" {...fieldStyles} />
+                      <Input
+                        required
+                        name="valor"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
 
                     <Box as="label" gridColumn={{ sm: 'span 3' }}>
                       <Text as="span" {...labelStyles}>
                         Código de barras (opcional)
                       </Text>
-                      <Input name="codigo_barras" {...fieldStyles} />
+                      <Input
+                        name="codigo_barras"
+                        placeholder="Linha digitável ou código de barras"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputStyles}
+                      />
                     </Box>
                   </SimpleGrid>
                 </Box>
 
+                {/* Sub-card: Gerar conta a pagar */}
                 <Box
                   as="section"
-                  rounded="2xl"
+                  p={4}
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor={{ base: 'brand.200', _dark: 'brand.900' }}
-                  bg={{ base: 'brand.50', _dark: 'brand.950' }}
-                  p={5}
+                  borderColor={swissBorder}
+                  borderLeftWidth={gerarConta ? '3px' : '1px'}
+                  borderLeftColor={gerarConta ? swissAccent : swissBorder}
                 >
                   <chakra.label display="flex" cursor="pointer" alignItems="flex-start" gap={3}>
-                    <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(gerarConta)} onCheckedChange={(details) => setGerarConta(Boolean(details.checked))} mt={1}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
+                    <Checkbox.Root
+                      colorPalette="brand"
+                      size="sm"
+                      as="span"
+                      checked={Boolean(gerarConta)}
+                      onCheckedChange={(details) => setGerarConta(Boolean(details.checked))}
+                      mt={0.5}
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control cursor="pointer" />
+                    </Checkbox.Root>
                     <Box>
-                      <Text display="block" fontSize="sm" fontWeight="bold" color="fg.primary">
+                      <Text display="block" fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                         Gerar conta a pagar automaticamente
                       </Text>
-                      <Text fontSize="xs" color="fg.muted">
+                      <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                         O pagamento do boleto e da conta ficará sincronizado.
                       </Text>
                     </Box>
@@ -473,22 +626,42 @@ export function BoletoFormModal({
                     <SimpleGrid
                       columns={{ base: 1, sm: 3 }}
                       gap={4}
-                      mt={5}
+                      mt={4}
+                      pt={4}
                       borderTopWidth="1px"
-                      borderColor={{ base: 'brand.200', _dark: 'brand.900' }}
-                      pt={5}
+                      borderColor={swissBorder}
                     >
                       <Box as="label">
                         <Text as="span" {...labelStyles}>
-                          Categoria *
+                          Categoria <Box as="span" color={swissAccent}>*</Box>
                         </Text>
                         {(() => {
-                          const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.categorias.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                          const _col3 = createListCollection({
+                            items: [
+                              { value: '', label: 'Selecione...' },
+                              ...aux.categorias.map((item) => ({
+                                value: String(item.id),
+                                label: String(item.nome),
+                              })),
+                            ],
+                          });
                           return (
-                            <Select.Root collection={_col3} name="categoria_despesa_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.Root
+                              collection={_col3}
+                              name="categoria_despesa_id"
+                              positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                            >
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                <Select.Trigger
+                                  aria-required="true"
+                                  h="38px"
+                                  rounded="sm"
+                                  borderColor={swissBorder}
+                                  bg={swissSurface}
+                                  color={swissFgPrimary}
+                                  fontSize="sm"
+                                >
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -497,11 +670,32 @@ export function BoletoFormModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content
+                                    bg={swissSurface}
+                                    borderWidth="1px"
+                                    borderColor={swissBorder}
+                                    rounded="md"
+                                    shadow="lg"
+                                    p={1}
+                                    maxH="240px"
+                                    overflowY="auto"
+                                  >
                                     {_col3.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item
+                                        key={item.value}
+                                        item={item}
+                                        rounded="sm"
+                                        px={2.5}
+                                        py={2}
+                                        fontSize="sm"
+                                        cursor="pointer"
+                                        _highlighted={{
+                                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                          color: { base: 'brand.700', _dark: 'brand.200' },
+                                        }}
+                                      >
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -514,15 +708,35 @@ export function BoletoFormModal({
 
                       <Box as="label">
                         <Text as="span" {...labelStyles}>
-                          Centro de custo *
+                          Centro de custo <Box as="span" color={swissAccent}>*</Box>
                         </Text>
                         {(() => {
-                          const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...aux.centros_custo.map((item) => ({ value: String(item.id), label: String(item.nome) }))] });
+                          const _col4 = createListCollection({
+                            items: [
+                              { value: '', label: 'Selecione...' },
+                              ...aux.centros_custo.map((item) => ({
+                                value: String(item.id),
+                                label: String(item.nome),
+                              })),
+                            ],
+                          });
                           return (
-                            <Select.Root collection={_col4} name="centro_custo_id" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                            <Select.Root
+                              collection={_col4}
+                              name="centro_custo_id"
+                              positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
+                            >
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger aria-required="true" h="42px" {...fieldStyles}>
+                                <Select.Trigger
+                                  aria-required="true"
+                                  h="38px"
+                                  rounded="sm"
+                                  borderColor={swissBorder}
+                                  bg={swissSurface}
+                                  color={swissFgPrimary}
+                                  fontSize="sm"
+                                >
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -531,11 +745,32 @@ export function BoletoFormModal({
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content
+                                    bg={swissSurface}
+                                    borderWidth="1px"
+                                    borderColor={swissBorder}
+                                    rounded="md"
+                                    shadow="lg"
+                                    p={1}
+                                    maxH="240px"
+                                    overflowY="auto"
+                                  >
                                     {_col4.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item
+                                        key={item.value}
+                                        item={item}
+                                        rounded="sm"
+                                        px={2.5}
+                                        py={2}
+                                        fontSize="sm"
+                                        cursor="pointer"
+                                        _highlighted={{
+                                          bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                          color: { base: 'brand.700', _dark: 'brand.200' },
+                                        }}
+                                      >
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -548,26 +783,23 @@ export function BoletoFormModal({
 
                       <Box as="label">
                         <Text as="span" {...labelStyles}>
-                          Competência *
+                          Competência <Box as="span" color={swissAccent}>*</Box>
                         </Text>
-                        <Input required name="competencia" type="month" {...fieldStyles} />
+                        <Input
+                          required
+                          name="competencia"
+                          type="month"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          {...inputStyles}
+                        />
                       </Box>
                     </SimpleGrid>
                   )}
                 </Box>
 
                 <Box as="section">
-                  <Text
-                    as="h3"
-                    mb={4}
-                    fontSize="10px"
-                    fontWeight="black"
-                    textTransform="uppercase"
-                    letterSpacing="0.2em"
-                    color="fg.muted"
-                  >
-                    3. Complementos
-                  </Text>
+                  <SectionTitle icon="lucide:paperclip" title="03 / Complementos" />
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
                       <Text as="span" {...labelStyles}>
@@ -585,15 +817,19 @@ export function BoletoFormModal({
                             variant="outline"
                             size="sm"
                             w="full"
+                            h="38px"
                             justifyContent="flex-start"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                            fontWeight="medium"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSubtle}
+                            color={swissFgPrimary}
+                            fontWeight="500"
+                            fontSize="xs"
+                            cursor="pointer"
+                            _hover={{ borderColor: swissBorderStrong, bg: swissSurface }}
                           >
-                            <Icon icon="lucide:upload" width={15} height={15} />
-                            Selecionar arquivo
+                            <Icon icon="lucide:upload" width={14} height={14} />
+                            Selecionar arquivo (PDF ou imagem)
                           </Button>
                         </FileUpload.Trigger>
                         <FileUpload.List showSize clearable />
@@ -604,7 +840,21 @@ export function BoletoFormModal({
                       <Text as="span" {...labelStyles}>
                         Observações (opcional)
                       </Text>
-                      <Textarea name="observacoes" rows={3} {...fieldStyles} />
+                      <Textarea
+                        name="observacoes"
+                        rows={3}
+                        w="full"
+                        rounded="sm"
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        px={3}
+                        py={2}
+                        fontSize="sm"
+                        outline="none"
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                      />
                     </Box>
                   </SimpleGrid>
                 </Box>
@@ -612,47 +862,64 @@ export function BoletoFormModal({
             </chakra.form>
           </Box>
 
+          {/* Rodapé Editorial */}
           <Flex
             as="footer"
-            justify="flex-end"
-            align="center"
-            gap={3}
-            borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
             px={6}
-            py={5}
+            py={3.5}
+            bg={swissSubtle}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            align="center"
+            justify="space-between"
+            gap={3}
+            flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              px={6}
-              fontSize="10px"
-              fontWeight="black"
-              textTransform="uppercase"
-              color="fg.secondary"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="boleto-form"
-              colorPalette="brand"
-              disabled={saving}
-              rounded="xl"
-              px={8}
-              py={2.5}
-              fontSize="10px"
-              fontWeight="black"
-              textTransform="uppercase"
-              letterSpacing="widest"
-            >
-              {saving ? 'Salvando...' : 'Cadastrar boleto'}
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={saving}
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="boleto-form"
+                disabled={saving}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+              >
+                {saving ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+                {saving ? 'Salvando...' : 'Cadastrar boleto'}
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
-      </Box>
+      </Flex>
 
       <BeneficiarioFinanceiroFormModal
         open={novoBeneficiario}
@@ -665,5 +932,30 @@ export function BoletoFormModal({
         }}
       />
     </>
+  );
+}
+
+function SectionTitle({ icon, title }: { icon: string; title: string }) {
+  return (
+    <Flex
+      as="h3"
+      mb={3.5}
+      pb={2}
+      borderBottomWidth="1px"
+      borderColor={swissBorder}
+      align="center"
+      gap={2}
+      fontSize="10px"
+      fontFamily="mono"
+      fontWeight="700"
+      textTransform="uppercase"
+      letterSpacing="0.16em"
+      color={swissFgMuted}
+    >
+      <Box as="span" color={swissAccent} display="inline-flex">
+        <Icon icon={icon} width={13} height={13} />
+      </Box>
+      {title}
+    </Flex>
   );
 }

@@ -133,13 +133,26 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
   const getUrgencyColor = (dateStr: string) => {
     const diff = new Date(dateStr).getTime() - new Date().getTime();
     const days = diff / (1000 * 60 * 60 * 24);
-    if (days < 0) return 'slate.400'; // Vencida
-    if (days < 3) return 'red.600'; // Crítico
-    if (days < 7) return 'amber.600'; // Alerta
-    return 'emerald.600';
+    if (days < 0) return 'fg.muted'; // Vencida
+    if (days < 3) return { base: 'rose.700', _dark: 'rose.300' }; // Crítico
+    if (days < 7) return { base: 'amber.700', _dark: 'amber.300' }; // Alerta
+    return { base: 'emerald.700', _dark: 'emerald.300' };
   };
 
   if (!isOpen || !pedido) return null;
+
+  const totalBolsasSelecionadas = Object.values(selecaoBolsas).reduce((acc, list) => acc + list.length, 0);
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
 
   return (
     <Flex
@@ -148,75 +161,101 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         overflow="hidden"
         direction="column"
         maxH="90vh"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'emerald.100', _dark: 'rgba(6, 78, 59, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'emerald.600', _dark: 'emerald.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:check-circle" width={20} height={20} />
+              BANCO DE SANGUE • DISPENSAÇÃO
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Atender Pedido
+            </Heading>
+            <Flex flexWrap="wrap" align="center" columnGap={2.5} rowGap={1} mt={1} fontSize="xs" color={swissFgMuted}>
+              <Text fontFamily="mono" fontVariantNumeric="tabular-nums">
+                PEDIDO {pedido.codigo_pedido}
+              </Text>
+              <Text color={swissBorderStrong} display={{ base: 'none', sm: 'inline' }}>•</Text>
+              <Text fontWeight="600" color={swissFgPrimary}>
+                {pedido.internacao?.paciente?.nome || 'N/I'}
+              </Text>
+              <Text fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="11px" color={swissFgMuted}>
+                PRONT: {pedido.internacao?.paciente?.numero_prontuario || 'N/I'}
+              </Text>
+              <Badge
+                px={2}
+                py={0.5}
+                rounded="xs"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                fontVariantNumeric="tabular-nums"
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              >
+                {pedido.tipo_sanguineo_paciente}
+              </Badge>
             </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                Atender Pedido
-              </Heading>
-              <Flex flexWrap="wrap" align="center" columnGap={2.5} rowGap={1} mt={0.5} fontSize="xs" color="fg.muted">
-                <Text>Pedido {pedido.codigo_pedido}</Text>
-                <Box w={1} h={1} rounded="full" bg="border.subtle" display={{ base: 'none', sm: 'block' }} />
-                <Text fontWeight="semibold" color={{ base: 'blue.600', _dark: 'blue.400' }}>
-                  {pedido.internacao?.paciente?.nome || 'N/I'} (Pront: {pedido.internacao?.paciente?.numero_prontuario || 'N/I'})
-                </Text>
-                <Box w={1} h={1} rounded="full" bg="border.subtle" display={{ base: 'none', sm: 'block' }} />
-                <HStack gap={1} fontWeight="semibold" color={{ base: 'red.600', _dark: 'red.400' }}>
-                  <Icon icon="lucide:droplet" width={12} height={12} />
-                  <Text>{pedido.tipo_sanguineo_paciente}</Text>
-                </HStack>
-              </Flex>
-            </Box>
-          </Flex>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'slate.100', _dark: 'slate.800' } }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -232,23 +271,24 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
           <Box flex={1} overflowY="auto" p={6}>
             <Stack gap={5}>
               {erro && (
-                <Flex
-                  p={4}
-                  bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                  rounded="xl"
-                  align="center"
-                  gap={3}
-                  color={{ base: 'red.600', _dark: 'red.400' }}
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
                 >
                   <Box flexShrink={0}>
-                    <Icon icon="lucide:alert-circle" width={20} height={20} />
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                   </Box>
-                  <Text fontSize="xs" fontWeight="semibold">
-                    {erro}
-                  </Text>
-                </Flex>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
               )}
 
               <Stack gap={5}>
@@ -265,14 +305,16 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
                     !idsGeralmenteSelecionados.includes(b.id)
                   );
 
+                  const completo = selecionadas.length === qtdeFaltante;
+
                   return (
                     <Box
                       key={item.id}
-                      p={5}
-                      rounded="2xl"
-                      bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                      p={4}
+                      rounded="sm"
+                      bg={swissSubtle}
                       borderWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                     >
                       <Stack gap={4}>
                         <Flex
@@ -282,54 +324,62 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
                           gap={3}
                           pb={3}
                           borderBottomWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                         >
-                          <Flex align="center" gap={3}>
-                            <Flex
-                              w={8}
-                              h={8}
-                              rounded="lg"
-                              bg={{ base: 'red.100', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                              color={{ base: 'red.600', _dark: 'red.400' }}
-                              align="center"
-                              justify="center"
-                              flexShrink={0}
+                          <Box>
+                            <Heading as="h3" fontSize="sm" fontWeight="700" color={swissFgPrimary}>
+                              {item.hemocomponente?.descricao || 'Componente não identificado'}
+                            </Heading>
+                            <Text
+                              fontSize="11px"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              color={swissFgMuted}
+                              mt={0.5}
                             >
-                              <Icon icon="lucide:droplet" width={16} height={16} />
-                            </Flex>
-                            <Box>
-                              <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
-                                {item.hemocomponente?.descricao || 'Componente não identificado'}
-                              </Heading>
-                              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                                Solicitado: {item.quantidade_solicitada} un · Atendido: {item.quantidade_atendida} un
-                              </Text>
-                            </Box>
-                          </Flex>
+                              SOLICITADO: {item.quantidade_solicitada} UN • ATENDIDO: {item.quantidade_atendida} UN
+                            </Text>
+                          </Box>
 
                           <Badge
-                            colorPalette={selecionadas.length === qtdeFaltante ? 'emerald' : 'blue'}
-                            variant="subtle"
                             px={2.5}
                             py={1}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="semibold"
+                            rounded="xs"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.06em"
+                            textTransform="uppercase"
+                            fontVariantNumeric="tabular-nums"
                             alignSelf={{ base: 'flex-start', md: 'auto' }}
+                            bg={completo
+                              ? { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' }
+                              : { base: 'brand.50', _dark: 'brand.900/45' }}
+                            color={completo
+                              ? { base: 'emerald.700', _dark: 'emerald.300' }
+                              : { base: 'brand.700', _dark: 'brand.200' }}
+                            borderWidth="1px"
+                            borderColor={completo
+                              ? { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' }
+                              : { base: 'brand.200', _dark: 'brand.700' }}
                           >
-                            {selecionadas.length} de {qtdeFaltante} selecionadas
+                            {selecionadas.length} / {qtdeFaltante} selecionadas
                           </Badge>
                         </Flex>
 
-                        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
+                        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={5}>
                           {/* BUSCA DE BOLSAS */}
                           <Stack gap={3}>
-                            <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                              <Box color="fg.muted" display="inline-flex">
-                                <Icon icon="lucide:search" width={14} height={14} />
-                              </Box>
-                              <Text>Pesquisar Bolsa no Estoque</Text>
-                            </HStack>
+                            <Text
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
+                            >
+                              Pesquisar Bolsa no Estoque
+                            </Text>
                             <BuscadorAutocomplete
                               items={bolsasDisponiveisParaItem}
                               placeholder="Pesquise pelo código da bolsa..."
@@ -337,9 +387,11 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
                               renderItem={(bolsa: BolsaSangue) => `${bolsa.codigo_externo} (${bolsa.volume_ml}ml)`}
                               renderOption={(bolsa: BolsaSangue) => (
                                 <Flex justify="space-between" align="center" w="full">
-                                  <Text>{bolsa.codigo_externo} ({bolsa.volume_ml}ml)</Text>
-                                  <Text fontSize="xs" color="fg.muted">
-                                    Validade: {new Date(bolsa.data_validade).toLocaleDateString()}
+                                  <Text fontFamily="mono" fontVariantNumeric="tabular-nums">
+                                    {bolsa.codigo_externo} ({bolsa.volume_ml}ml)
+                                  </Text>
+                                  <Text fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums" color={swissFgMuted}>
+                                    Val: {new Date(bolsa.data_validade).toLocaleDateString()}
                                   </Text>
                                 </Flex>
                               )}
@@ -347,15 +399,23 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
 
                             <Box
                               p={3.5}
-                              bg="bg.surface"
+                              bg={swissSurface}
                               borderWidth="1px"
-                              borderColor="border.subtle"
-                              rounded="xl"
+                              borderColor={swissBorder}
+                              rounded="sm"
                             >
-                              <Text fontSize="xs" fontWeight="semibold" color="fg.muted" mb={2.5}>
+                              <Text
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                letterSpacing="0.1em"
+                                textTransform="uppercase"
+                                color={swissFgMuted}
+                                mb={2.5}
+                              >
                                 Sugestões (Prioridade FIFO)
                               </Text>
-                              <Box maxH="160px" overflowY="auto" pr={1}>
+                              <Box maxH="168px" overflowY="auto" pr={1}>
                                 <Stack gap={1.5}>
                                   {bolsasDisponiveisParaItem.slice(0, 5).map(bolsa => (
                                     <chakra.button
@@ -366,33 +426,52 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
                                       display="flex"
                                       alignItems="center"
                                       justifyContent="space-between"
-                                      p={2.5}
-                                      rounded="xl"
+                                      px={3}
+                                      py={2}
+                                      rounded="sm"
+                                      bg="transparent"
                                       borderWidth="1px"
-                                      borderColor="transparent"
+                                      borderColor={swissBorder}
                                       textAlign="left"
                                       cursor="pointer"
                                       transition="all 0.15s"
                                       _hover={{
-                                        bg: { base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.2)' },
-                                        borderColor: { base: 'blue.200', _dark: 'blue.800' },
+                                        bg: swissSubtle,
+                                        borderColor: swissBorderStrong,
                                       }}
                                     >
                                       <Box>
-                                        <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                                        <Text
+                                          fontSize="xs"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                          fontVariantNumeric="tabular-nums"
+                                          color={swissFgPrimary}
+                                        >
                                           {bolsa.codigo_externo}
                                         </Text>
-                                        <Text fontSize="11px" color="fg.muted">
-                                          {bolsa.volume_ml}ml · Coleta: {new Date(bolsa.data_coleta).toLocaleDateString()}
+                                        <Text
+                                          fontSize="11px"
+                                          fontFamily="mono"
+                                          fontVariantNumeric="tabular-nums"
+                                          color={swissFgMuted}
+                                        >
+                                          {bolsa.volume_ml}ml • Coleta: {new Date(bolsa.data_coleta).toLocaleDateString()}
                                         </Text>
                                       </Box>
-                                      <Text fontSize="xs" fontWeight="semibold" color={getUrgencyColor(bolsa.data_validade)}>
-                                        Val: {new Date(bolsa.data_validade).toLocaleDateString()}
+                                      <Text
+                                        fontSize="11px"
+                                        fontFamily="mono"
+                                        fontWeight="700"
+                                        fontVariantNumeric="tabular-nums"
+                                        color={getUrgencyColor(bolsa.data_validade)}
+                                      >
+                                        VAL {new Date(bolsa.data_validade).toLocaleDateString()}
                                       </Text>
                                     </chakra.button>
                                   ))}
                                   {bolsasDisponiveisParaItem.length === 0 && (
-                                    <Text fontSize="xs" color="fg.muted" textAlign="center" py={4}>
+                                    <Text fontSize="xs" color={swissFgMuted} textAlign="center" py={4}>
                                       Sem bolsas disponíveis para este tipo
                                     </Text>
                                   )}
@@ -403,68 +482,86 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
 
                           {/* LISTA DE SELECIONADAS */}
                           <Stack gap={3}>
-                            <HStack gap={1.5} fontSize="xs" fontWeight="semibold" color="fg.secondary">
-                              <Box color="emerald.500" display="inline-flex">
-                                <Icon icon="lucide:check-circle" width={14} height={14} />
+                            <HStack gap={1.5}>
+                              <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }} display="inline-flex">
+                                <Icon icon="lucide:check-circle" width={13} height={13} />
                               </Box>
-                              <Text>Bolsas Selecionadas para Liberação</Text>
+                              <Text
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                letterSpacing="0.1em"
+                                textTransform="uppercase"
+                                color={swissFgMuted}
+                              >
+                                Bolsas Selecionadas para Liberação
+                              </Text>
                             </HStack>
                             <Box
-                              bg="bg.surface"
+                              bg={swissSurface}
                               borderWidth="1px"
-                              borderColor="border.subtle"
-                              rounded="xl"
+                              borderColor={swissBorder}
+                              rounded="sm"
                               overflow="hidden"
                             >
                               {selecionadas.length === 0 ? (
-                                <Flex p={8} direction="column" align="center" justify="center" color="fg.muted">
-                                  <Box mb={1.5} opacity={0.4}>
-                                    <Icon icon="lucide:plus" width={28} height={28} />
+                                <Flex p={8} direction="column" align="center" justify="center" color={swissFgMuted}>
+                                  <Box mb={1.5} opacity={0.45}>
+                                    <Icon icon="lucide:plus" width={22} height={22} />
                                   </Box>
                                   <Text fontSize="xs" fontWeight="medium">
                                     Nenhuma bolsa selecionada
                                   </Text>
                                 </Flex>
                               ) : (
-                                <Stack gap={0} divideY="1px" divideColor="border.subtle">
+                                <Stack gap={0} divideY="1px" divideColor={swissBorder}>
                                   {selecionadas.map(bolsa => (
-                                    <Flex key={bolsa.id} p={3} align="center" justify="space-between">
-                                      <HStack gap={3}>
-                                        <Flex
-                                          p={1.5}
-                                          bg={{ base: 'blue.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                                          rounded="lg"
-                                          color="blue.500"
+                                    <Flex
+                                      key={bolsa.id}
+                                      px={3.5}
+                                      py={2.5}
+                                      align="center"
+                                      justify="space-between"
+                                      borderLeftWidth="3px"
+                                      borderLeftColor={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                                    >
+                                      <Box>
+                                        <Text
+                                          fontSize="xs"
+                                          fontFamily="mono"
+                                          fontWeight="700"
+                                          fontVariantNumeric="tabular-nums"
+                                          color={swissFgPrimary}
                                         >
-                                          <Icon icon="lucide:droplet" width={14} height={14} />
-                                        </Flex>
-                                        <Box>
-                                          <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                                            {bolsa.codigo_externo}
-                                          </Text>
-                                          <HStack gap={3} fontSize="11px" color="fg.muted">
-                                            <HStack gap={1}>
-                                              <Icon icon="lucide:history" width={12} height={12} />
-                                              <Text>{bolsa.volume_ml}ml</Text>
-                                            </HStack>
-                                            <HStack gap={1}>
-                                              <Icon icon="lucide:calendar" width={12} height={12} />
-                                              <Text>Exp: {new Date(bolsa.data_validade).toLocaleDateString()}</Text>
-                                            </HStack>
-                                          </HStack>
-                                        </Box>
-                                      </HStack>
+                                          {bolsa.codigo_externo}
+                                        </Text>
+                                        <HStack
+                                          gap={3}
+                                          fontSize="11px"
+                                          fontFamily="mono"
+                                          fontVariantNumeric="tabular-nums"
+                                          color={swissFgMuted}
+                                          mt={0.5}
+                                        >
+                                          <Text>{bolsa.volume_ml}ml</Text>
+                                          <Text>•</Text>
+                                          <Text>VAL {new Date(bolsa.data_validade).toLocaleDateString()}</Text>
+                                        </HStack>
+                                      </Box>
                                       <IconButton
                                         type="button"
                                         onClick={() => removerBolsa(item.id, bolsa.id)}
                                         aria-label="Remover bolsa selecionada"
                                         variant="ghost"
                                         size="xs"
-                                        rounded="lg"
-                                        color="fg.muted"
-                                        _hover={{ color: 'red.500', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
+                                        h="28px"
+                                        w="28px"
+                                        rounded="sm"
+                                        color={swissFgMuted}
+                                        cursor="pointer"
+                                        _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' } }}
                                       >
-                                        <Icon icon="lucide:trash-2" width={16} height={16} />
+                                        <Icon icon="lucide:trash-2" width={15} height={15} />
                                       </IconButton>
                                     </Flex>
                                   ))}
@@ -482,9 +579,12 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
               <Box>
                 <chakra.label
                   display="block"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color="fg.secondary"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
                   mb={1.5}
                 >
                   Observações do Atendimento
@@ -495,70 +595,83 @@ export function AtenderPedidoModal({ isOpen, onClose, onSuccess, pedido }: Atend
                   px={3.5}
                   py={2.5}
                   fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.surface"
-                  color="fg.primary"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
                   minH="90px"
                   resize="none"
                   placeholder="Ex: Liberado conforme estoque disponível. Provas cruzadas realizadas..."
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                 />
               </Box>
             </Stack>
           </Box>
 
-          {/* Rodapé */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-            justify="flex-end"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            align="center"
+            justify="space-between"
             gap={3}
             flexShrink={0}
           >
-            <Button
-              type="button"
-              onClick={onClose}
-              variant="ghost"
-              size="sm"
-              px={4}
-              py={2.5}
-              h="auto"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
-              _hover={{ bg: { base: 'rgba(226, 232, 240, 0.7)', _dark: 'slate.800' } }}
+            <Text
+              fontSize="11px"
+              fontFamily="mono"
+              fontVariantNumeric="tabular-nums"
+              color={swissFgMuted}
             >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              colorPalette="emerald"
-              size="sm"
-              px={5}
-              py={2.5}
-              h="auto"
-              bg="emerald.600"
-              color="white"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="sm"
-              _hover={{ bg: 'emerald.700' }}
-              _disabled={{ bg: 'slate.400', cursor: 'not-allowed' }}
-              gap={2}
-            >
-              {loading ? (
-                <Spinner size="xs" color="white" />
-              ) : (
-                <Icon icon="lucide:check-circle" width={16} height={16} />
-              )}
-              Confirmar Liberação
-            </Button>
+              {totalBolsasSelecionadas}{' '}
+              {totalBolsasSelecionadas === 1 ? 'bolsa selecionada para liberação' : 'bolsas selecionadas para liberação'}
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                onClick={onClose}
+                disabled={loading}
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                color="white"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+                gap={1.5}
+              >
+                {loading ? (
+                  <Spinner size="xs" color="white" />
+                ) : (
+                  <Icon icon="lucide:check" width={14} height={14} />
+                )}
+                Confirmar Liberação
+              </Button>
+            </HStack>
           </Flex>
         </chakra.form>
       </Flex>

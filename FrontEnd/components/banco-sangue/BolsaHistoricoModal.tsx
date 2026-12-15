@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Button, Flex, Heading, IconButton, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, Flex, Heading, HStack, IconButton, Stack, Text } from '@chakra-ui/react';
 import { BolsaSangue } from '@/types/internacao/bancoSangue';
 import { MovimentacaoItem } from './MovimentacaoItem';
 import { Icon } from '@iconify/react';
@@ -14,6 +14,15 @@ interface BolsaHistoricoModalProps {
 export function BolsaHistoricoModal({ isOpen, onClose, bolsa }: BolsaHistoricoModalProps) {
   if (!isOpen || !bolsa) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -21,88 +30,134 @@ export function BolsaHistoricoModal({ isOpen, onClose, bolsa }: BolsaHistoricoMo
       zIndex={60}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        borderWidth="1px"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="2xl"
         overflow="hidden"
         direction="column"
         maxH="90vh"
-        borderWidth="1px"
-        borderColor="border.subtle"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <Flex align="center" gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'blue.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'blue.600', _dark: 'blue.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:history" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                Rastreabilidade Clínica
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Bolsa {bolsa.codigo_externo}
+              BANCO DE SANGUE • RASTREABILIDADE
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Rastreabilidade Clínica
+            </Heading>
+            <HStack gap={2} mt={1} flexWrap="wrap">
+              <Text
+                fontSize="xs"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                color={swissFgMuted}
+              >
+                BOLSA {bolsa.codigo_externo}
               </Text>
-            </Box>
-          </Flex>
+              <Badge
+                px={2}
+                py={0.5}
+                rounded="xs"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                fontVariantNumeric="tabular-nums"
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              >
+                {bolsa.tipo_sanguineo}
+              </Badge>
+            </HStack>
+          </Box>
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'red.500', bg: { base: 'slate.100', _dark: 'slate.800' } }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         {/* Corpo */}
         <Box p={6} flex={1} overflowY="auto">
           {bolsa.movimentacoes.length === 0 ? (
-            <Box textAlign="center" py={12}>
+            <Box
+              textAlign="center"
+              py={12}
+              px={6}
+              rounded="sm"
+              bg={swissSubtle}
+              borderWidth="1px"
+              borderColor={swissBorder}
+            >
               <Flex
-                w={14}
-                h={14}
-                rounded="2xl"
-                bg="bg.subtle"
+                w={12}
+                h={12}
+                rounded="sm"
+                bg={swissSurface}
+                borderWidth="1px"
+                borderColor={swissBorder}
                 align="center"
                 justify="center"
-                color="fg.muted"
+                color={swissFgMuted}
                 mx="auto"
                 mb={3}
               >
-                <Icon icon="lucide:info" width={28} height={28} />
+                <Icon icon="lucide:history" width={22} height={22} />
               </Flex>
-              <Text fontSize="sm" fontWeight="medium" color="fg.secondary">
-                Nenhuma movimentação registrada para esta bolsa.
+              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
+                Nenhuma movimentação registrada
+              </Text>
+              <Text fontSize="xs" color={swissFgMuted} mt={1}>
+                O histórico de eventos desta bolsa aparecerá aqui conforme for movimentada.
               </Text>
             </Box>
           ) : (
@@ -120,32 +175,41 @@ export function BolsaHistoricoModal({ isOpen, onClose, bolsa }: BolsaHistoricoMo
           )}
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          justify="flex-end"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
+          <Text
+            fontSize="11px"
+            fontFamily="mono"
+            fontVariantNumeric="tabular-nums"
+            color={swissFgMuted}
+          >
+            {bolsa.movimentacoes.length}{' '}
+            {bolsa.movimentacoes.length === 1 ? 'movimentação registrada' : 'movimentações registradas'}
+          </Text>
           <Button
             type="button"
             onClick={onClose}
             variant="outline"
-            size="sm"
+            h="36px"
             px={4}
-            py={2.5}
-            h="auto"
-            bg="bg.surface"
-            borderColor="border.subtle"
-            color="fg.secondary"
-            rounded="xl"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            color={swissFgSecondary}
+            rounded="sm"
             fontSize="xs"
-            fontWeight="semibold"
-            _hover={{ bg: { base: 'slate.100', _dark: 'slate.800' } }}
+            fontWeight="600"
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
           >
             Fechar
           </Button>

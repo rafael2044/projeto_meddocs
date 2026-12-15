@@ -9,6 +9,7 @@ import {
   Heading,
   HStack,
   IconButton,
+  Text,
 } from '@chakra-ui/react';
 import { CartaAntimicrobianoDados } from '@/types/internacao/prescricao';
 import { useReactToPrint } from 'react-to-print';
@@ -65,10 +66,9 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
       zIndex={130}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      color="slate.900"
       overflow="hidden"
       css={{
         '@media print': {
@@ -80,12 +80,17 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
       <Flex
         direction="column"
         bg="bg.surface"
-        rounded="3xl"
-        shadow="2xl"
+        borderWidth="1px"
+        borderColor="border.subtle"
+        borderTopWidth="2.5px"
+        borderTopColor={{ base: 'brand.600', _dark: 'brand.400' }}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="5xl"
         h="95vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         css={{
           '@media print': {
             boxShadow: 'none',
@@ -98,57 +103,87 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
           },
         }}
       >
-        {/* Cabeçalho do Modal */}
+        {/* Cabeçalho Editorial */}
         <Flex
-          px={8}
-          py={5}
+          px={6}
+          py={4.5}
           borderBottomWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          bg="bg.surface"
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
           css={{ '@media print': { display: 'none' } }}
         >
-          <HStack gap={3}>
-            <Box color="red.600">
-              <Icon icon="lucide:file-text" width={24} height={24} />
-            </Box>
-            <Heading as="h2" fontSize="xl" fontWeight="black" color="fg.primary" textTransform="uppercase" letterSpacing="tight">
-              Solicitação de Antimicrobiano
-            </Heading>
-            <Badge
-              colorPalette="red"
-              variant="subtle"
-              px={3}
-              py={1}
-              fontSize="xs"
-              rounded="xl"
-              letterSpacing="widest"
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              mb={1}
             >
-              #{prescricao.id}
-            </Badge>
-          </HStack>
+              CONTROLE DE ANTIMICROBIANOS • CCIH
+            </Text>
+            <HStack gap={2.5} wrap="wrap" align="center">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color="fg.primary"
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Solicitação de Antimicrobiano
+              </Heading>
+              <Badge
+                px={2}
+                py={0.5}
+                rounded="sm"
+                fontSize="10px"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontWeight="700"
+                letterSpacing="0.06em"
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
+                borderWidth="1px"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              >
+                #{prescricao.id}
+              </Badge>
+            </HStack>
+            {internacao.paciente?.nome && (
+              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                Paciente: {internacao.paciente.nome}
+              </Text>
+            )}
+          </Box>
           <IconButton
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
             aria-label="Fechar modal"
-            rounded="xl"
-            bg={{ base: 'white', _dark: 'slate.800' }}
-            borderColor="border.subtle"
+            rounded="sm"
             color="fg.muted"
-            _hover={{ color: 'red.600', bg: { base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' } }}
-            shadow="sm"
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
         <Box
-          p={{ base: 4, sm: 10 }}
+          p={{ base: 4, sm: 8 }}
           overflowY="auto"
-          bg={{ base: 'rgba(226, 232, 240, 0.5)', _dark: 'slate.950' }}
+          bg="bg.subtle"
           flex="1"
           css={{
             '@media print': {
@@ -162,9 +197,10 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
             <Box
               w="fit-content"
               borderWidth="1px"
-              borderColor="slate.200"
-              shadow="2xl"
+              borderColor="border.subtle"
+              shadow="lg"
               bg="white"
+              color="slate.900"
               css={{
                 '@media print': {
                   width: '100%',
@@ -180,70 +216,84 @@ export function CartaAntimicrobianoViewModal({ isOpen, onClose, prescricao, inte
           </Flex>
         </Box>
 
-        {/* Botões do Footer */}
+        {/* Rodapé Editorial */}
         <Flex
-          px={8}
-          py={5}
+          px={6}
+          py={3.5}
           borderTopWidth="1px"
           borderColor="border.subtle"
-          bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
-          justify="flex-end"
+          bg="bg.subtle"
+          justify="space-between"
+          align="center"
           flexShrink={0}
           gap={3}
           css={{ '@media print': { display: 'none' } }}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={6}
-            py={3}
-            color="fg.secondary"
-            fontWeight="black"
-            fontSize="0.625rem"
-            textTransform="uppercase"
-            letterSpacing="widest"
-            rounded="xl"
+          <Text
+            fontSize="11px"
+            fontFamily="mono"
+            fontVariantNumeric="tabular-nums"
+            color="fg.muted"
           >
-            Fechar
-          </Button>
-          <Button
-            type="button"
-            variant="subtle"
-            onClick={handleDownloadPDF}
-            disabled={isDownloading}
-            px={6}
-            py={3}
-            bg={{ base: 'slate.100', _dark: 'slate.800' }}
-            _hover={{ bg: { base: 'slate.200', _dark: 'slate.700' } }}
-            color="fg.secondary"
-            fontWeight="black"
-            fontSize="0.625rem"
-            textTransform="uppercase"
-            letterSpacing="0.3em"
-            rounded="xl"
-          >
-            <Icon icon="lucide:download" width={16} height={16} />
-            {isDownloading ? 'Gerando...' : 'Baixar PDF'}
-          </Button>
-          <Button
-            type="button"
-            onClick={() => gerarPDF()}
-            px={8}
-            py={3}
-            bg="red.600"
-            _hover={{ bg: 'red.700' }}
-            color="white"
-            fontWeight="black"
-            fontSize="0.625rem"
-            textTransform="uppercase"
-            letterSpacing="0.3em"
-            rounded="xl"
-            shadow="lg"
-          >
-            <Icon icon="lucide:printer" width={16} height={16} />
-            Imprimir Carta
-          </Button>
+            Prescrição #{prescricao.id} • Documento CCIH
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg="bg.surface"
+              borderColor="border.subtle"
+              fontSize="xs"
+              fontWeight="600"
+              color="fg.secondary"
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong', color: 'fg.primary' }}
+            >
+              Fechar
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDownloadPDF}
+              disabled={isDownloading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg="bg.surface"
+              borderColor="border.subtle"
+              fontSize="xs"
+              fontWeight="600"
+              color="fg.primary"
+              gap={1.5}
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong' }}
+            >
+              <Icon icon="lucide:download" width={15} height={15} />
+              {isDownloading ? 'Gerando...' : 'Baixar PDF'}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => gerarPDF()}
+              h="36px"
+              px={5}
+              bg={{ base: 'brand.600', _dark: 'brand.500' }}
+              _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
+              color="white"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              rounded="sm"
+              gap={1.5}
+              cursor="pointer"
+            >
+              <Icon icon="lucide:printer" width={15} height={15} />
+              Imprimir Carta
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

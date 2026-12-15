@@ -79,6 +79,17 @@ export function LaudoViewModal({ isOpen, onClose, laudoId }: LaudoViewModalProps
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <style>{`
@@ -94,27 +105,31 @@ export function LaudoViewModal({ isOpen, onClose, laudoId }: LaudoViewModalProps
         zIndex={70}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p="4"
-        color="fg.primary"
+        color={swissFgPrimary}
         overflow="hidden"
         _print={{ p: 0, bg: 'white' }}
       >
         <Flex
-          bg="bg.surface"
+          bg={swissSurface}
           borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="5xl"
           h="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
             shadow: 'none',
             borderWidth: '0',
+            borderTopWidth: '0',
             rounded: 'none',
             w: 'full',
             maxW: 'none',
@@ -122,73 +137,80 @@ export function LaudoViewModal({ isOpen, onClose, laudoId }: LaudoViewModalProps
             overflow: 'visible',
           }}
         >
-          {/* CABEÇALHO DO MODAL */}
+          {/* CABEÇALHO EDITORIAL */}
           <Flex
-            px="6"
-            py="4"
+            px={6}
+            py={4.5}
             borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
+            borderColor={swissBorder}
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <Flex align="center" gap="3.5">
-              <Flex
-                w="11"
-                h="11"
-                rounded="xl"
-                bg="brand.100"
-                _dark={{ bg: 'brand.900/30', color: 'brand.400' }}
-                align="center"
-                justify="center"
-                color="brand.600"
-                flexShrink={0}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="mdi:file-text-outline" width={24} height={24} />
+                CENTRAL DE EXAMES • LAUDO TÉCNICO
+              </Text>
+              <Flex align="center" gap={2.5} wrap="wrap">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Laudo de Exame
+                </Heading>
+                {ficha && (
+                  <Badge
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    color={swissAccent}
+                    rounded="sm"
+                    px={2}
+                    py={0.5}
+                    fontSize="10px"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    fontFamily="mono"
+                  >
+                    FICHA #{ficha.num_ficha}
+                  </Badge>
+                )}
               </Flex>
-              <Box>
-                <Flex align="center" gap="2.5" wrap="wrap">
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                    Laudo de Exame
-                  </Heading>
-                  {ficha && (
-                    <Badge
-                      colorPalette="brand"
-                      variant="subtle"
-                      rounded="full"
-                      px="2.5"
-                      py="0.5"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      fontFamily="mono"
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="1.5"
-                    >
-                      <Box w="1.5" h="1.5" rounded="full" bg="brand.600" _dark={{ bg: 'brand.400' }} />
-                      Ficha #{ficha.num_ficha}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Visualização do laudo técnico para impressão
-                </Text>
-              </Box>
-            </Flex>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Visualização do laudo técnico para impressão
+              </Text>
+            </Box>
             <IconButton
               type="button"
               aria-label="Fechar"
               title="Fechar"
-              size="sm"
+              size="xs"
+              h="30px"
+              w="30px"
               variant="ghost"
-              color="fg.muted"
-              _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-              rounded="lg"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ color: swissFgPrimary, bg: swissSubtle }}
+              rounded="sm"
               onClick={onClose}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
@@ -196,7 +218,7 @@ export function LaudoViewModal({ isOpen, onClose, laudoId }: LaudoViewModalProps
           <Box
             p={{ base: 4, sm: 8 }}
             overflowY="auto"
-            bg="bg.muted"
+            bg={swissSubtle}
             flex="1"
             display="flex"
             justifyContent="center"
@@ -423,51 +445,60 @@ export function LaudoViewModal({ isOpen, onClose, laudoId }: LaudoViewModalProps
             )}
           </Box>
 
-          {/* BOTÕES DO FOOTER */}
+          {/* RODAPÉ EDITORIAL */}
           <Flex
-            px="6"
-            py="4"
+            px={6}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
+            borderColor={swissBorder}
+            bg={swissSubtle}
             wrap="wrap"
-            justify="flex-end"
+            align="center"
+            justify="space-between"
             flexShrink={0}
-            gap="2.5"
+            gap={3}
             _print={{ display: 'none' }}
           >
-            <Button
-              type="button"
-              variant="outline"
-              bg="bg.surface"
-              borderColor="border.subtle"
-              color="fg.secondary"
-              rounded="xl"
-              px="4"
-              py="2.5"
-              h="auto"
-              fontSize="xs"
-              fontWeight="semibold"
-              _hover={{ bg: 'bg.muted' }}
-              onClick={onClose}
-            >
-              Fechar
-            </Button>
-            <Button
-              type="button"
-              colorPalette="brand"
-              rounded="xl"
-              px="5"
-              py="2.5"
-              h="auto"
-              fontSize="xs"
-              fontWeight="semibold"
-              shadow="xs"
-              onClick={() => gerarPDF()}
-            >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Imprimir Laudo
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              {ficha ? `FORMATO A4 • FICHA #${ficha.num_ficha}` : 'FORMATO A4 • IMPRESSÃO'}
+            </Text>
+            <Flex gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                rounded="sm"
+                h="36px"
+                px={4}
+                fontSize="xs"
+                fontWeight="600"
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                onClick={onClose}
+              >
+                Fechar
+              </Button>
+              <Button
+                type="button"
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                h="36px"
+                px={5}
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                gap={1.5}
+                cursor="pointer"
+                onClick={() => gerarPDF()}
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Imprimir Laudo
+              </Button>
+            </Flex>
           </Flex>
         </Flex>
       </Flex>

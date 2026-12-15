@@ -9,6 +9,7 @@ import {
   HStack,
   IconButton,
   Input,
+  Spinner,
   Stack,
   Text,
   chakra,
@@ -47,6 +48,17 @@ export function ResetSenhaModal({
     }
   }
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -54,9 +66,9 @@ export function ResetSenhaModal({
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      backdropFilter="blur(4px)"
     >
       <chakra.form
         role="dialog"
@@ -66,71 +78,106 @@ export function ResetSenhaModal({
         w="full"
         maxW="md"
         overflow="hidden"
-        rounded="2xl"
+        rounded="md"
         borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        bg={swissSurface}
         shadow="xl"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
-          align="center"
+          align="flex-start"
           justify="space-between"
-          gap={3}
+          gap={4}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           px={6}
-          py={4}
+          py={4.5}
         >
-          <HStack gap={3} minW={0}>
-            <Flex
-              h={9}
-              w={9}
-              align="center"
-              justify="center"
-              rounded="lg"
-              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:key-round" width={18} height={18} />
-            </Flex>
-            <Box minW={0}>
-              <Heading as="h2" id="reset-senha-titulo" fontSize="md" fontWeight="bold" color="fg.primary">
-                Resetar senha
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" truncate>
-                {nome}
-              </Text>
-            </Box>
-          </HStack>
+              SEGURANÇA DE CONTA • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              id="reset-senha-titulo"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Resetar Senha
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5} truncate>
+              {nome}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
-            color="fg.muted"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={18} height={18} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
+        {/* Corpo */}
         <Stack gap={4} p={6}>
-          <Text fontSize="xs" color="fg.muted" lineHeight={1.5}>
-            O reset encerra as sessões ativas da conta. O usuário deverá definir uma nova senha no próximo login.
-          </Text>
+          <HStack
+            align="flex-start"
+            px={3.5}
+            py={2.5}
+            bg={swissSubtle}
+            borderWidth="1px"
+            borderColor={swissBorder}
+            borderLeftWidth="3px"
+            borderLeftColor={swissAccent}
+            rounded="sm"
+            gap={2.5}
+          >
+            <Box color={swissAccent} mt={0.5} flexShrink={0}>
+              <Icon icon="lucide:key-round" width={15} height={15} />
+            </Box>
+            <Text fontSize="xs" color={swissFgSecondary} lineHeight="1.5">
+              O reset encerra as sessões ativas da conta. O usuário deverá definir uma nova senha no próximo login.
+            </Text>
+          </HStack>
 
           <Box>
             <chakra.label
               htmlFor="reset-senha-temporaria"
               display="block"
-              fontSize="xs"
-              fontWeight="semibold"
-              color="fg.secondary"
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color={swissFgMuted}
               mb={1.5}
             >
-              Senha temporária
+              Senha temporária <Box as="span" color={swissAccent}>*</Box>
             </chakra.label>
             <Box position="relative">
               <Input
@@ -145,28 +192,33 @@ export function ResetSenhaModal({
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 placeholder="Mínimo 6 caracteres"
-                h="42px"
+                h="38px"
                 pr={10}
-                rounded="lg"
-                borderColor="border.input"
-                bg="bg.surface"
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
                 fontSize="sm"
-                color="fg.primary"
-                _focus={{ borderColor: 'brand.500' }}
+                color={swissFgPrimary}
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
               />
               <IconButton
                 type="button"
                 aria-label="Mostrar ou ocultar senha"
                 variant="ghost"
                 size="xs"
+                h="28px"
+                w="28px"
+                rounded="sm"
                 onClick={() => setMostrarSenha((prev) => !prev)}
                 position="absolute"
-                right={2}
+                right={1.5}
                 top="50%"
                 transform="translateY(-50%)"
-                color="fg.muted"
+                color={swissFgMuted}
+                cursor="pointer"
+                _hover={{ bg: swissSubtle, color: swissFgPrimary }}
               >
-                <Icon icon={mostrarSenha ? 'lucide:eye-off' : 'lucide:eye'} width={16} height={16} />
+                <Icon icon={mostrarSenha ? 'lucide:eye-off' : 'lucide:eye'} width={15} height={15} />
               </IconButton>
             </Box>
           </Box>
@@ -174,59 +226,74 @@ export function ResetSenhaModal({
           {erro && (
             <HStack
               role="alert"
-              gap={2}
-              p={3}
-              rounded="lg"
-              bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
+              px={3.5}
+              py={2.5}
+              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
               borderWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
+              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              rounded="sm"
+              fontSize="xs"
+              gap={2.5}
             >
-              <Box color="red.500" display="inline-flex" flexShrink={0}>
-                <Icon icon="lucide:alert-circle" width={15} height={15} />
-              </Box>
-              <Text fontSize="xs" color={{ base: 'red.700', _dark: 'red.300' }}>
-                {erro}
-              </Text>
+              <Icon icon="lucide:alert-circle" width={15} height={15} />
+              <Text fontWeight="medium">{erro}</Text>
             </HStack>
           )}
         </Stack>
 
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
+          align="center"
           justify="flex-end"
-          gap={2.5}
+          gap={2}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           px={6}
-          py={4}
+          py={3.5}
         >
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
             disabled={salvando}
-            h="38px"
+            h="36px"
             px={4}
-            rounded="lg"
-            borderColor="border.input"
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
             fontSize="xs"
-            fontWeight="medium"
-            color="fg.secondary"
+            fontWeight="600"
+            color={swissFgSecondary}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
             disabled={salvando}
-            h="38px"
-            px={4}
-            rounded="lg"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
+            h="36px"
+            px={5}
+            rounded="sm"
+            bg={swissInk}
+            _hover={{ bg: swissInkHover }}
             fontSize="xs"
-            fontWeight="semibold"
+            fontWeight="600"
+            letterSpacing="0.02em"
             color="white"
+            gap={1.5}
+            cursor="pointer"
           >
+            {salvando ? (
+              <Spinner size="xs" color="white" />
+            ) : (
+              <Icon icon="lucide:check" width={14} height={14} />
+            )}
             {salvando ? 'Salvando...' : 'Definir senha temporária'}
           </Button>
         </Flex>

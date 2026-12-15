@@ -81,6 +81,17 @@ export function TipoMaterialFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -88,7 +99,7 @@ export function TipoMaterialFormModal({
       zIndex={zIndex}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
+      bg="blackAlpha.600"
       backdropFilter="blur(2px)"
       p={4}
     >
@@ -102,61 +113,73 @@ export function TipoMaterialFormModal({
         w="full"
         maxW="md"
         maxH="90vh"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:package-search" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" id={tituloId} fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {tipoParaEditar ? 'Editar Tipo de Material' : 'Novo Tipo de Material'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                {tipoParaEditar
-                  ? 'Atualize os dados do tipo de material'
-                  : 'Cadastro de tipo de material usado nas notas fiscais'}
-              </Text>
-            </Box>
-          </HStack>
+              FINANCEIRO & SUPRIMENTOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              id={tituloId}
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {tipoParaEditar ? 'Editar Tipo de Material' : 'Novo Tipo de Material'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {tipoParaEditar
+                ? 'Atualize os dados do tipo de material'
+                : 'Cadastro de tipo de material usado nas notas fiscais'}
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             onClick={onClose}
             disabled={salvando}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -164,126 +187,120 @@ export function TipoMaterialFormModal({
         <Box flex="1" overflowY="auto" minH={0} p={6}>
           <Stack gap={4}>
             {erro && (
-              <Flex
+              <HStack
                 role="alert"
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'red.950' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'red.800' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="semibold"
-                align="center"
-                gap={2}
+                gap={2.5}
               >
                 <Box flexShrink={0} display="inline-flex">
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text as="span">{erro}</Text>
-              </Flex>
+                <Text as="span" fontWeight="medium">{erro}</Text>
+              </HStack>
             )}
 
             <Box>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Nome{' '}
-                <Text as="span" color="red.500">
-                  *
-                </Text>
+              <chakra.label
+                display="block"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.1em"
+                textTransform="uppercase"
+                color={swissFgMuted}
+                mb={1.5}
+              >
+                Nome <Box as="span" color={swissAccent}>*</Box>
               </chakra.label>
-              <Box position="relative">
-                <Box
-                  position="absolute"
-                  left={3.5}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="fg.muted"
-                  pointerEvents="none"
-                  zIndex={1}
-                  display="flex"
-                >
-                  <Icon icon="lucide:package-search" width={16} height={16} />
-                </Box>
-                <Input
-                  type="text"
-                  autoFocus
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  placeholder="Ex: Material Hospitalar, Medicamentos..."
-                  pl={10}
-                  pr={3.5}
-                  py={2.5}
-                  h="auto"
-                  fontSize="sm"
-                  rounded="xl"
-                  borderColor="border.subtle"
-                  bg="bg.subtle"
-                  color="fg.primary"
-                  _placeholder={{ color: 'fg.muted' }}
-                  _focus={{ bg: 'bg.surface', borderColor: 'brand.500' }}
-                />
-              </Box>
+              <Input
+                type="text"
+                autoFocus
+                required
+                minLength={2}
+                maxLength={100}
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Material Hospitalar, Medicamentos..."
+                h="38px"
+                fontSize="sm"
+                rounded="sm"
+                borderColor={swissBorder}
+                bg={swissSurface}
+                color={swissFgPrimary}
+                _placeholder={{ color: swissFgMuted }}
+                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+              />
             </Box>
           </Stack>
         </Box>
 
-        {/* Rodapé */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
-          justify="flex-end"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          justify="space-between"
           align="center"
-          gap={2.5}
+          gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={salvando}
-            px={4}
-            h={9}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            disabled={salvando || !nome.trim()}
-            px={5}
-            h={9}
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
-          >
-            {salvando ? (
-              <Spinner size="xs" color="white" />
-            ) : tipoParaEditar ? (
-              <HStack gap={1.5}>
-                <Icon icon="lucide:check" width={15} height={15} />
-                <Text as="span">Salvar Alterações</Text>
-              </HStack>
-            ) : (
-              <HStack gap={1.5}>
-                <Icon icon="lucide:plus" width={15} height={15} />
-                <Text as="span">Cadastrar</Text>
-              </HStack>
-            )}
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campo obrigatório
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={salvando}
+              px={4}
+              h="36px"
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={salvando || !nome.trim()}
+              px={5}
+              h="36px"
+              rounded="sm"
+              fontSize="xs"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              gap={1.5}
+              cursor="pointer"
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+            >
+              {salvando ? (
+                <Spinner size="xs" color="white" />
+              ) : (
+                <Icon icon="lucide:check" width={14} height={14} />
+              )}
+              <Text as="span">{tipoParaEditar ? 'Salvar alterações' : 'Cadastrar'}</Text>
+            </Button>
+          </HStack>
         </Flex>
       </chakra.form>
     </Flex>

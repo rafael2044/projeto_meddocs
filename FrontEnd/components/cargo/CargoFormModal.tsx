@@ -81,6 +81,17 @@ export function CargoFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -88,128 +99,225 @@ export function CargoFormModal({
       zIndex={180}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.55)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
         shadow="xl"
         w="full"
         maxW="lg"
+        maxH="90vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        <Flex px={6} py={4} borderBottomWidth="1px" borderColor="border.subtle" justify="space-between" align="center">
-          <HStack gap={3}>
-            <Flex
-              w={9}
-              h={9}
-              rounded="lg"
-              bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              align="center"
-              justify="center"
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={6}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
+        >
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:shield" width={18} height={18} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
-                {roleParaEditar ? 'Editar Cargo' : 'Novo Cargo'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Perfis de acesso e grupos de permissões
-              </Text>
-            </Box>
-          </HStack>
-          <IconButton type="button" onClick={onClose} aria-label="Fechar" variant="ghost" size="sm" color="fg.muted">
-            <Icon icon="lucide:x" width={18} height={18} />
+              GESTÃO DE CARGOS • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {roleParaEditar ? 'Editar Cargo' : 'Novo Cargo'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Perfis de acesso e grupos de permissões
+            </Text>
+          </Box>
+          <IconButton
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        <chakra.form id="role-form" onSubmit={handleSubmit} p={6}>
-          <Stack gap={4}>
-            {erro && (
-              <HStack
-                p={3}
-                bg={{ base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' }}
-                color={{ base: 'red.700', _dark: 'red.300' }}
-                borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' }}
-                rounded="lg"
-                fontSize="xs"
-                gap={2}
-              >
-                <Icon icon="lucide:alert-circle" width={15} height={15} />
-                <Text>{erro}</Text>
-              </HStack>
-            )}
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="role-form" onSubmit={handleSubmit}>
+            <Stack gap={4}>
+              {erro && (
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                >
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
 
-            <Box>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Nome do cargo *
-              </chakra.label>
-              <Input
-                type="text"
-                value={formData.nome}
-                onChange={(e) => setFormData({ ...formData, nome: e.target.value.replace(/\s+/g, '_') })}
-                required
-                placeholder="Ex.: MEDICO, RECEPCAO, ENFERMAGEM"
-                h="40px"
-                fontSize="sm"
-                fontFamily="mono"
-                rounded="lg"
-                borderColor="border.input"
-                bg="bg.surface"
-              />
-              <Text fontSize="11px" color="fg.muted" mt={1}>
-                Espaços são convertidos automaticamente em <Code fontSize="11px">_</Code>.
-              </Text>
-            </Box>
+              <Box>
+                <chakra.label
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
+                  Nome do cargo <Box as="span" color={swissAccent}>*</Box>
+                </chakra.label>
+                <Input
+                  type="text"
+                  value={formData.nome}
+                  onChange={(e) => setFormData({ ...formData, nome: e.target.value.replace(/\s+/g, '_') })}
+                  required
+                  placeholder="Ex.: MEDICO, RECEPCAO, ENFERMAGEM"
+                  h="38px"
+                  fontSize="sm"
+                  fontFamily="mono"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                />
+                <Text fontSize="11px" color={swissFgMuted} mt={1.5}>
+                  Espaços são convertidos automaticamente em{' '}
+                  <Code fontSize="11px" rounded="xs" px={1}>
+                    _
+                  </Code>
+                  .
+                </Text>
+              </Box>
 
-            <Box>
-              <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                Descrição (opcional)
-              </chakra.label>
-              <Textarea
-                value={formData.descricao}
-                onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                rows={4}
-                placeholder="Descreva as responsabilidades e escopo deste cargo..."
-                fontSize="sm"
-                rounded="lg"
-                borderColor="border.input"
-                bg="bg.surface"
-                resize="none"
-              />
-            </Box>
-          </Stack>
-        </chakra.form>
+              <Box>
+                <chakra.label
+                  display="block"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgMuted}
+                  mb={1.5}
+                >
+                  Descrição (opcional)
+                </chakra.label>
+                <Textarea
+                  value={formData.descricao}
+                  onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+                  rows={4}
+                  placeholder="Descreva as responsabilidades e escopo deste cargo..."
+                  fontSize="sm"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSurface}
+                  color={swissFgPrimary}
+                  resize="none"
+                  _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                />
+              </Box>
+            </Stack>
+          </chakra.form>
+        </Box>
 
-        <Flex px={6} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" align="center" justify="flex-end" gap={2.5}>
-          <Button type="button" onClick={onClose} variant="outline" h="38px" px={4} rounded="lg" borderColor="border.input" fontSize="xs" color="fg.secondary">
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="role-form"
-            disabled={loading}
-            h="38px"
-            px={5}
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="lg"
-            fontWeight="semibold"
-            fontSize="xs"
-            gap={1.5}
-          >
-            {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={15} height={15} />}
-            {roleParaEditar ? 'Salvar alterações' : 'Cadastrar cargo'}
-          </Button>
+        {/* Rodapé Editorial */}
+        <Flex
+          px={6}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
+          gap={3}
+          flexShrink={0}
+        >
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              onClick={onClose}
+              variant="outline"
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="role-form"
+              disabled={loading}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {roleParaEditar ? 'Salvar alterações' : 'Cadastrar cargo'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

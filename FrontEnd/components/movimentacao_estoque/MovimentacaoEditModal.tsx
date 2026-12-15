@@ -537,6 +537,17 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
   if (!isOpen || !movimentacao) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <Flex
@@ -546,69 +557,80 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
         display={isEspelhoOpen ? 'none' : 'flex'}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={{ base: 2, sm: 4 }}
       >
         <Flex
           direction="column"
-          bg="bg.surface"
-          rounded="2xl"
-          shadow="2xl"
+          bg={swissSurface}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="5xl"
           overflow="hidden"
           maxH={{ base: '95vh', sm: '90vh' }}
           borderWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* CABEÇALHO */}
+          {/* CABEÇALHO EDITORIAL */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'slate.50', _dark: 'rgba(2, 6, 23, 0.8)' }}
+            borderColor={swissBorder}
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
           >
-            <HStack gap={3}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                align="center"
-                justify="center"
-                color={{ base: 'amber.600', _dark: 'amber.400' }}
-                flexShrink={0}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:arrow-right-left" width={20} height={20} />
-              </Flex>
-              <Box>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Editar Movimentação: {movimentacao.codigo_pedido}
-                </Heading>
-                <Text fontSize="xs" color="fg.muted">
-                  Ajuste de itens e quantidades da movimentação ({tipo})
+                EDIÇÃO DE MOVIMENTAÇÃO • MEDDOCS
+              </Text>
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Editar Movimentação:{' '}
+                <Text as="span" fontFamily="mono" fontSize="lg" fontVariantNumeric="tabular-nums">
+                  {movimentacao.codigo_pedido}
                 </Text>
-              </Box>
-            </HStack>
+              </Heading>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Ajuste de itens e quantidades da movimentação ({tipo})
+              </Text>
+            </Box>
             <IconButton
               type="button"
               aria-label="Fechar"
               variant="ghost"
-              size="sm"
-              rounded="xl"
-              color="fg.muted"
-              _hover={{
-                color: 'rose.500',
-                bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
-              }}
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
               onClick={handleCloseAttempt}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
@@ -619,71 +641,70 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
               p={{ base: 4, sm: 6 }}
               borderBottomWidth={{ base: '1px', md: '0' }}
               borderRightWidth={{ base: '0', md: '1px' }}
-              borderColor="border.subtle"
+              borderColor={swissBorder}
               overflowY="auto"
             >
               <Stack gap={5}>
                 <Box ref={erroRef}>
                   {erro && (
-                    <Flex
-                      p={3.5}
-                      bg={{ base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' }}
-                      color={{ base: 'rose.600', _dark: 'rose.400' }}
+                    <HStack
+                      px={3.5}
+                      py={2.5}
+                      bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                      color={{ base: 'rose.700', _dark: 'rose.300' }}
                       borderWidth="1px"
-                      borderColor={{ base: 'rose.200', _dark: 'rgba(159, 18, 57, 0.5)' }}
-                      rounded="xl"
+                      borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                      borderLeftWidth="3px"
+                      borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                      rounded="sm"
                       fontSize="xs"
-                      fontWeight="semibold"
-                      align="center"
-                      gap={2}
+                      gap={2.5}
                     >
                       <Box flexShrink={0}>
-                        <Icon icon="lucide:alert-circle" width={16} height={16} />
+                        <Icon icon="lucide:alert-circle" width={15} height={15} />
                       </Box>
-                      <Text as="span">{erro}</Text>
-                    </Flex>
+                      <Text fontWeight="500">{erro}</Text>
+                    </HStack>
                   )}
                 </Box>
 
                 <Stack
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                  p={4}
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   gap={4}
                 >
-                  <Flex align="center" justify="space-between" pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <HStack gap={2.5}>
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                        color={{ base: 'brand.600', _dark: 'brand.400' }}
-                        align="center"
-                        justify="center"
+                  <Flex align="center" justify="space-between" pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Box>
+                      <Text
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgPrimary}
                       >
-                        <Icon icon="lucide:file-spreadsheet" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                          Dados da Operação
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Cabeçalho da movimentação
-                        </Text>
-                      </Box>
-                    </HStack>
+                        01 / Dados da Operação
+                      </Text>
+                      <Text fontSize="11px" color={swissFgMuted}>
+                        Cabeçalho da movimentação
+                      </Text>
+                    </Box>
                     <Badge
-                      px={2.5}
+                      px={2}
                       py={0.5}
-                      rounded="full"
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                      color={{ base: 'amber.700', _dark: 'amber.300' }}
-                      textTransform="none"
+                      rounded="xs"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.06em"
+                      bg={swissSurface}
+                      color={swissAccent}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      textTransform="uppercase"
                     >
                       {tipo}
                     </Badge>
@@ -691,12 +712,21 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                   {(tipo === TipoMovimentacao.SAIDA || tipo === TipoMovimentacao.TRANSFERENCIA) && (
                     <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Almoxarifado de Origem (Retirada) <Text as="span" color="rose.500">*</Text>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Almoxarifado de Origem (Retirada) <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                          <Icon icon="lucide:warehouse" width={16} height={16} />
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                          <Icon icon="lucide:warehouse" width={15} height={15} />
                         </Box>
                         {(() => {
                           const _col1 = createListCollection({ items: [{ value: '', label: "Selecione a origem..." }, ...estoques.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
@@ -704,7 +734,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <Select.Root collection={_col1} value={[String((estoqueOrigemId) ?? '')]} onValueChange={(details) => setEstoqueOrigemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                   <Select.ValueText placeholder="Selecione a origem..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -713,11 +743,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col1.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -732,12 +762,21 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                   {(tipo === TipoMovimentacao.ENTRADA || tipo === TipoMovimentacao.TRANSFERENCIA) && (
                     <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Almoxarifado de Destino (Entrada) <Text as="span" color="rose.500">*</Text>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Almoxarifado de Destino (Entrada) <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                          <Icon icon="lucide:warehouse" width={16} height={16} />
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                          <Icon icon="lucide:warehouse" width={15} height={15} />
                         </Box>
                         {(() => {
                           const _col2 = createListCollection({ items: [{ value: '', label: "Selecione o destino..." }, ...estoques.map((e) => ({ value: String(e.id), label: String(e.nome) }))] });
@@ -745,7 +784,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <Select.Root collection={_col2} value={[String((estoqueDestinoId) ?? '')]} onValueChange={(details) => setEstoqueDestinoId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                   <Select.ValueText placeholder="Selecione o destino..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -754,11 +793,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col2.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -772,27 +811,37 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                   )}
 
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Data e Hora <Text as="span" color="rose.500">*</Text>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Data e Hora <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Box position="relative">
-                      <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                        <Icon icon="lucide:calendar-clock" width={16} height={16} />
+                      <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                        <Icon icon="lucide:calendar-clock" width={15} height={15} />
                       </Box>
                       <Input
                         type="datetime-local"
                         value={dataMovimentacao}
                         onChange={(e) => setDataMovimentacao(e.target.value)}
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        h="auto"
+                        pl={9}
+                        pr={3}
+                        h="38px"
                         fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        rounded="sm"
+                        borderColor={swissBorder}
+                        bg={swissSurface}
+                        color={swissFgPrimary}
+                        _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                       />
                     </Box>
                   </Box>
@@ -800,12 +849,21 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                   {tipo === TipoMovimentacao.ENTRADA && (
                     <>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                          Fornecedor <Text as="span" color="rose.500">*</Text>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
+                          Fornecedor <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                            <Icon icon="lucide:truck" width={16} height={16} />
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                            <Icon icon="lucide:truck" width={15} height={15} />
                           </Box>
                           {(() => {
                             const _col3 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...fornecedores.map((f) => ({ value: String(f.id), label: String(f.razao_social) }))] });
@@ -813,7 +871,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               <Select.Root collection={_col3} value={[String((fornecedorId) ?? '')]} onValueChange={(details) => setFornecedorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                 <Select.HiddenSelect />
                                 <Select.Control>
-                                  <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                  <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                     <Select.ValueText placeholder="Selecione..." truncate />
                                   </Select.Trigger>
                                   <Select.IndicatorGroup>
@@ -822,11 +880,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                 </Select.Control>
                                 <Portal>
                                   <Select.Positioner zIndex={2000}>
-                                    <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                    <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                       {_col3.items.map((item) => (
-                                        <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                        <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                           <Select.ItemText>{item.label}</Select.ItemText>
-                                          <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                          <Select.ItemIndicator color={swissAccent} />
                                         </Select.Item>
                                       ))}
                                     </Select.Content>
@@ -838,27 +896,36 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                         </Box>
                       </Box>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
                           Nota Fiscal (NF)
                         </chakra.label>
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                            <Icon icon="lucide:receipt" width={16} height={16} />
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                            <Icon icon="lucide:receipt" width={15} height={15} />
                           </Box>
                           <Input
                             type="text"
                             value={numeroNotaFiscal}
                             onChange={(e) => setNumeroNotaFiscal(e.target.value)}
-                            pl={10}
-                            pr={3.5}
-                            py={2.5}
-                            h="auto"
+                            pl={9}
+                            pr={3}
+                            h="38px"
                             fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                            _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                            fontFamily="mono"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                             placeholder="Opcional"
                           />
                         </Box>
@@ -868,12 +935,21 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                   {tipo === TipoMovimentacao.SAIDA && (
                     <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Setor Destinatário <Text as="span" color="rose.500">*</Text>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Setor Destinatário <Box as="span" color={swissAccent}>*</Box>
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                          <Icon icon="lucide:building-2" width={16} height={16} />
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                          <Icon icon="lucide:building-2" width={15} height={15} />
                         </Box>
                         {(() => {
                           const _col4 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...setores.map((s) => ({ value: String(s.id), label: String(s.nome) }))] });
@@ -881,7 +957,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <Select.Root collection={_col4} value={[String((setorId) ?? '')]} onValueChange={(details) => setSetorId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger pl={10} pr={8} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                <Select.Trigger pl={9} pr={8} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -890,11 +966,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col4.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -910,38 +986,41 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                 {/* SEÇÃO: ADICIONAR NOVO ITEM */}
                 <Stack
-                  p={5}
-                  rounded="2xl"
-                  bg={{ base: 'rgba(248, 250, 252, 0.7)', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                  p={4}
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                   gap={4}
                 >
-                  <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
-                    <Flex
-                      w={7}
-                      h={7}
-                      rounded="lg"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
+                  <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                    <Text
+                      fontSize="11px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgPrimary}
                     >
-                      <Icon icon="lucide:package" width={16} height={16} />
-                    </Flex>
-                    <Box>
-                      <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                        Adicionar Novo Item
-                      </Heading>
-                      <Text fontSize="11px" color="fg.muted">
-                        Incluir item na movimentação
-                      </Text>
-                    </Box>
-                  </HStack>
+                      02 / Adicionar Novo Item
+                    </Text>
+                    <Text fontSize="11px" color={swissFgMuted}>
+                      Incluir item na movimentação
+                    </Text>
+                  </Box>
 
                   <Box>
-                    <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Produto / Material <Text as="span" color="rose.500">*</Text>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Produto / Material <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     {!produtoId ? (
                       <BuscadorAutocomplete
@@ -953,48 +1032,43 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                     ) : (
                       <Flex
                         p={3}
-                        bg={{ base: 'rgba(239, 246, 255, 0.8)', _dark: 'rgba(30, 58, 138, 0.2)' }}
+                        bg={swissSurface}
                         borderWidth="1px"
-                        borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                        rounded="xl"
+                        borderColor={swissBorder}
+                        borderLeftWidth="3px"
+                        borderLeftColor={swissAccent}
+                        rounded="sm"
                         align="center"
                         justify="space-between"
                       >
-                        <HStack gap={3} overflow="hidden">
-                          <Flex
-                            p={2}
-                            bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                            rounded="lg"
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                          >
-                            <Icon icon="lucide:package" width={16} height={16} />
-                          </Flex>
+                        <HStack gap={2.5} overflow="hidden">
                           <Box minW={0}>
                             <HStack gap={2}>
-                              <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                              <Text fontSize="xs" fontWeight="600" color={swissFgPrimary} truncate>
                                 {produtos.find(p => p.id === Number(produtoId))?.nome}
                               </Text>
                               {exigeLoteSelecionado && (
                                 <Badge
-                                  px={2}
+                                  px={1.5}
                                   py={0.5}
-                                  bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.4)' }}
-                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
+                                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.35)' }}
+                                  color={swissAccent}
                                   fontSize="10px"
-                                  fontWeight="semibold"
-                                  rounded="md"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  rounded="xs"
                                   borderWidth="1px"
                                   borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                   flexShrink={0}
-                                  textTransform="none"
+                                  textTransform="uppercase"
                                   title="A categoria deste produto exige controle de lote e validade"
                                 >
                                   Controla lote
                                 </Badge>
                               )}
                             </HStack>
-                            <HStack fontSize="11px" fontWeight="semibold" color={{ base: 'brand.600', _dark: 'brand.400' }} gap={1}>
-                              <Icon icon="lucide:tag" width={12} height={12} />
+                            <HStack fontSize="11px" fontFamily="mono" fontWeight="600" color={swissFgMuted} gap={1} mt={0.5}>
+                              <Icon icon="lucide:tag" width={11} height={11} />
                               <Text as="span">{produtos.find(p => p.id === Number(produtoId))?.unidade?.sigla}</Text>
                             </HStack>
                           </Box>
@@ -1005,15 +1079,18 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           title="Trocar Produto"
                           variant="ghost"
                           size="xs"
-                          rounded="lg"
-                          color="fg.muted"
+                          h="26px"
+                          w="26px"
+                          rounded="sm"
+                          color={swissFgMuted}
+                          cursor="pointer"
                           _hover={{
-                            color: 'rose.500',
-                            bg: { base: 'white', _dark: 'slate.800' },
+                            color: { base: 'rose.600', _dark: 'rose.400' },
+                            bg: swissSubtle,
                           }}
                           onClick={() => setProdutoId('')}
                         >
-                          <Icon icon="lucide:x" width={16} height={16} />
+                          <Icon icon="lucide:x" width={14} height={14} />
                         </IconButton>
                       </Flex>
                     )}
@@ -1022,7 +1099,16 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                   {possuiDosagens && (
                     <Grid templateColumns="repeat(2, 1fr)" gap={3}>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
                           Dose Solicitada
                         </chakra.label>
                         <Input
@@ -1030,21 +1116,31 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           step="any"
                           value={doseSolicitada}
                           onChange={(e) => setDoseSolicitada(e.target.value)}
-                          px={3.5}
-                          py={2.5}
-                          h="auto"
+                          px={3}
+                          h="38px"
                           fontSize="sm"
-                          rounded="xl"
-                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                          bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }}
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          rounded="sm"
+                          borderColor={swissBorder}
+                          bg={swissSurface}
+                          color={swissFgPrimary}
+                          _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                           placeholder="Ex: 1000"
                         />
                       </Box>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                          Unidade da Dosagem <Text as="span" color="rose.500">*</Text>
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
+                          Unidade da Dosagem <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         {(() => {
                           const _col5 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...produtoSelecionado.dosagens.map((d: any) => ({ value: String(d.tipo_dosagem_id), label: `${d.tipo_dosagem?.nome}(Fator: ${d.fator_conversao})` }))] });
@@ -1052,7 +1148,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             <Select.Root collection={_col5} value={[String((tipoDosagemId) ?? '')]} onValueChange={(details) => setTipoDosagemId((details.value[0] ?? ''))} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                               <Select.HiddenSelect />
                               <Select.Control>
-                                <Select.Trigger px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'brand.200', _dark: 'brand.800' }} bg={{ base: 'rgba(239, 246, 255, 0.5)', _dark: 'rgba(30, 58, 138, 0.1)' }} color="fg.primary">
+                                <Select.Trigger px={3} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                   <Select.ValueText placeholder="Selecione..." truncate />
                                 </Select.Trigger>
                                 <Select.IndicatorGroup>
@@ -1061,11 +1157,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               </Select.Control>
                               <Portal>
                                 <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                  <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                     {_col5.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                         <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                        <Select.ItemIndicator color={swissAccent} />
                                       </Select.Item>
                                     ))}
                                   </Select.Content>
@@ -1082,35 +1178,55 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                     <Grid
                       templateColumns="repeat(2, 1fr)"
                       gap={3}
-                      bg={{ base: 'rgba(239, 246, 255, 0.7)', _dark: 'rgba(30, 58, 138, 0.1)' }}
+                      bg={swissSurface}
                       p={3.5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'brand.200', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      borderColor={swissBorder}
+                      borderLeftWidth="3px"
+                      borderLeftColor={swissAccent}
                     >
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
-                          Lote {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
+                          Lote {exigeLoteSelecionado ? <Box as="span" color={swissAccent}>*</Box> : '(Opcional)'}
                         </chakra.label>
                         <Input
                           type="text"
                           value={numeroLote}
                           onChange={(e) => setNumeroLote(e.target.value.toUpperCase())}
                           px={3}
-                          py={2}
-                          h="auto"
+                          h="38px"
                           fontSize="sm"
-                          rounded="xl"
-                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          fontFamily="mono"
+                          rounded="sm"
+                          borderColor={swissBorder}
+                          bg={swissSurface}
+                          color={swissFgPrimary}
+                          _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                           placeholder="EX: L123"
                         />
                       </Box>
                       <Box>
-                        <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'brand.700', _dark: 'brand.400' }} mb={1.5}>
-                          Validade {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
+                        <chakra.label
+                          display="block"
+                          fontSize="10px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.1em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                          mb={1.5}
+                        >
+                          Validade {exigeLoteSelecionado ? <Box as="span" color={swissAccent}>*</Box> : '(Opcional)'}
                         </chakra.label>
                         <Input
                           type="date"
@@ -1118,15 +1234,16 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           onChange={(e) => setDataValidade(e.target.value)}
                           disabled={!numeroLote && !exigeLoteSelecionado}
                           px={3}
-                          py={2}
-                          h="auto"
+                          h="38px"
                           fontSize="sm"
-                          rounded="xl"
-                          borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
-                          _disabled={{ opacity: 0.5 }}
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          rounded="sm"
+                          borderColor={swissBorder}
+                          bg={swissSurface}
+                          color={swissFgPrimary}
+                          _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                          _disabled={{ opacity: 0.5, bg: swissSubtle }}
                         />
                       </Box>
                     </Grid>
@@ -1134,14 +1251,25 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                   {(tipo === TipoMovimentacao.SAIDA || tipo === TipoMovimentacao.TRANSFERENCIA || tipo === TipoMovimentacao.PERDA) && (
                     <Box
-                      bg={{ base: 'rgba(255, 251, 235, 0.7)', _dark: 'rgba(120, 53, 15, 0.1)' }}
+                      bg={swissSurface}
                       p={3.5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
-                      borderColor={{ base: 'amber.200', _dark: 'rgba(120, 53, 15, 0.3)' }}
+                      borderColor={swissBorder}
+                      borderLeftWidth="3px"
+                      borderLeftColor={{ base: 'amber.500', _dark: 'amber.400' }}
                     >
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color={{ base: 'amber.800', _dark: 'amber.400' }} mb={1.5}>
-                        Lote de Origem {exigeLoteSelecionado ? <Text as="span" color="rose.500">*</Text> : '(Opcional)'}
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Lote de Origem {exigeLoteSelecionado ? <Box as="span" color={swissAccent}>*</Box> : '(Opcional)'}
                       </chakra.label>
                       {(() => {
                         const _col6 = createListCollection({ items: [{ value: '', label: String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...') }, ...lotesDisponiveis.map((l: any) => { const dataVal = l.data_validade || l.lote?.data_validade; return { value: String(l.lote_id), label: `LOTE: ${l.numero_lote || l.lote?.numero_lote}${dataVal ? ` | VAL: ${new Date(dataVal.split('T')[0] + 'T00:00:00').toLocaleDateString('pt-BR')}` : ''}${' '}(Saldo: ${Number(l.quantidade_disponivel).toLocaleString('pt-BR', { maximumFractionDigits: 2 })})` }; })] });
@@ -1149,7 +1277,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           <Select.Root collection={_col6} value={[String((loteId) ?? '')]} onValueChange={(details) => handleLoteChange((details.value[0] ?? ''))} disabled={loadingLotes || !produtoId} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                             <Select.HiddenSelect />
                             <Select.Control>
-                              <Select.Trigger px={3} py={2} h="auto" fontSize="sm" rounded="xl" borderColor={{ base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }} bg="bg.surface" color="fg.primary">
+                              <Select.Trigger px={3} h="38px" fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                 <Select.ValueText placeholder={String(loadingLotes ? 'Buscando lotes...' : 'Selecione o lote...')} truncate />
                               </Select.Trigger>
                               <Select.IndicatorGroup>
@@ -1158,11 +1286,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             </Select.Control>
                             <Portal>
                               <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                                   {_col6.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                    <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                       <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                      <Select.ItemIndicator color={swissAccent} />
                                     </Select.Item>
                                   ))}
                                 </Select.Content>
@@ -1176,17 +1304,26 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
 
                   <Grid templateColumns="repeat(2, 1fr)" gap={3}>
                     <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Quantidade <Text as="span" color="rose.500">*</Text>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
+                        Quantidade <Box as="span" color={swissAccent}>*</Box>
                         {possuiDosagens && doseSolicitada && (
-                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} ml={1} fontSize="11px">
+                          <Text as="span" color={swissAccent} ml={1} fontSize="10px">
                             (Calculada)
                           </Text>
                         )}
                       </chakra.label>
                       <Box position="relative">
-                        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                          <Icon icon="lucide:hash" width={16} height={16} />
+                        <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                          <Icon icon="lucide:hash" width={15} height={15} />
                         </Box>
                         <Input
                           type="number"
@@ -1202,25 +1339,35 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               setQuantidade(valStr);
                             }
                           }}
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
+                          pl={9}
+                          pr={3}
+                          h="38px"
                           fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg={possuiDosagens && doseSolicitada ? 'bg.subtle' : 'bg.surface'}
-                          color="fg.primary"
-                          _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          rounded="sm"
+                          borderColor={swissBorder}
+                          bg={possuiDosagens && doseSolicitada ? swissSubtle : swissSurface}
+                          color={swissFgPrimary}
+                          _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                           placeholder="0.00"
                         />
                       </Box>
                     </Box>
                     <Box>
-                      <chakra.label display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
+                      <chakra.label
+                        display="block"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.1em"
+                        textTransform="uppercase"
+                        color={swissFgMuted}
+                        mb={1.5}
+                      >
                         {tipo === TipoMovimentacao.ENTRADA ? (
                           <>
-                            Preço de aquisição <Text as="span" color="rose.500">*</Text>
+                            Preço de aquisição <Box as="span" color={swissAccent}>*</Box>
                           </>
                         ) : (
                           'Custo atual'
@@ -1228,8 +1375,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                       </chakra.label>
                       {tipo === TipoMovimentacao.ENTRADA ? (
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" zIndex={1}>
-                            <Icon icon="lucide:dollar-sign" width={16} height={16} />
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" color={swissFgMuted} pointerEvents="none" zIndex={1}>
+                            <Icon icon="lucide:dollar-sign" width={15} height={15} />
                           </Box>
                           <Input
                             type="number"
@@ -1237,34 +1384,38 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             step="0.000001"
                             value={valorUnitario}
                             onChange={(e) => setValorUnitario(e.target.value)}
-                            pl={10}
-                            pr={3.5}
-                            py={2.5}
-                            h="auto"
+                            pl={9}
+                            pr={3}
+                            h="38px"
                             fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
-                            _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                             placeholder="0,00"
                           />
                         </Box>
                       ) : (
-                        <Box
+                        <Flex
                           w="full"
-                          px={3.5}
-                          py={2.5}
+                          h="38px"
+                          px={3}
+                          align="center"
                           borderWidth="1px"
-                          borderColor="border.subtle"
-                          rounded="xl"
+                          borderColor={swissBorder}
+                          rounded="sm"
                           fontSize="sm"
-                          bg={{ base: 'rgba(241, 245, 249, 0.7)', _dark: 'rgba(2, 6, 23, 0.5)' }}
-                          color="fg.secondary"
-                          fontWeight="semibold"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          bg={swissSubtle}
+                          color={swissFgSecondary}
+                          fontWeight="600"
                         >
                           {formatarMoeda(valorUnitario)}
-                        </Box>
+                        </Flex>
                       )}
                     </Box>
                   </Grid>
@@ -1273,20 +1424,19 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                     type="button"
                     onClick={handleAdicionarItem}
                     w="full"
-                    py={2.5}
-                    h="auto"
-                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.2)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                    h="36px"
+                    bg={swissSurface}
+                    color={swissAccent}
                     borderWidth="1px"
-                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                    rounded="xl"
+                    borderColor={{ base: 'brand.300', _dark: 'brand.700' }}
+                    rounded="sm"
                     fontSize="xs"
-                    fontWeight="semibold"
-                    _hover={{ bg: 'brand.600', color: 'white' }}
-                    shadow="xs"
+                    fontWeight="600"
+                    cursor="pointer"
+                    _hover={{ bg: swissInk, color: 'white', borderColor: swissInk }}
                   >
-                    <HStack gap={2}>
-                      <Icon icon="lucide:package-plus" width={16} height={16} />
+                    <HStack gap={1.5}>
+                      <Icon icon="lucide:package-plus" width={14} height={14} />
                       <Text as="span">Adicionar Item</Text>
                     </HStack>
                   </Button>
@@ -1299,111 +1449,125 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
               direction="column"
               w={{ base: 'full', md: '58.3333%' }}
               p={{ base: 4, sm: 6 }}
-              bg={{ base: 'rgba(248, 250, 252, 0.5)', _dark: 'rgba(2, 6, 23, 0.4)' }}
+              bg={swissSubtle}
               overflow="hidden"
               minH={{ base: '300px', md: 0 }}
             >
-              <Flex justify="space-between" align="center" mb={4} pb={3} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-                <HStack gap={2}>
-                  <Box color={{ base: 'amber.600', _dark: 'amber.400' }}>
-                    <Icon icon="lucide:list-checks" width={20} height={20} />
-                  </Box>
-                  <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
-                    Lista de Itens (Edição)
-                  </Heading>
-                </HStack>
-                <Badge
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg={{ base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.3)' }}
-                  color={{ base: 'amber.700', _dark: 'amber.300' }}
-                  textTransform="none"
+              <Flex justify="space-between" align="center" mb={4} pb={3} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+                <Text
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.1em"
+                  textTransform="uppercase"
+                  color={swissFgPrimary}
                 >
-                  <HStack gap={1.5}>
-                    <Box w={1.5} h={1.5} rounded="full" bg="amber.500" />
-                    <Text as="span">
-                      {itens.length} {itens.length === 1 ? 'item' : 'itens'}
-                    </Text>
-                  </HStack>
+                  03 / Lista de Itens (Edição)
+                </Text>
+                <Badge
+                  px={2}
+                  py={0.5}
+                  rounded="xs"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  fontVariantNumeric="tabular-nums"
+                  bg={swissSurface}
+                  color={swissAccent}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  textTransform="uppercase"
+                >
+                  {itens.length} {itens.length === 1 ? 'item' : 'itens'}
                 </Badge>
               </Flex>
 
               <Box
                 flex="1"
                 overflowY="auto"
-                bg="bg.surface"
+                bg={swissSurface}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="2xl"
-                shadow="xs"
+                borderColor={swissBorder}
+                rounded="sm"
               >
                 {itens.length === 0 ? (
-                  <VStack justify="center" align="center" h="full" color="fg.muted" p={8} textAlign="center" gap={1}>
-                    <Flex w={14} h={14} rounded="2xl" bg="bg.subtle" align="center" justify="center" mb={2} color="fg.muted">
-                      <Icon icon="lucide:box" width={28} height={28} />
+                  <VStack justify="center" align="center" h="full" color={swissFgMuted} p={8} textAlign="center" gap={1}>
+                    <Flex
+                      w={11}
+                      h={11}
+                      rounded="sm"
+                      bg={swissSubtle}
+                      borderWidth="1px"
+                      borderColor={swissBorder}
+                      align="center"
+                      justify="center"
+                      mb={2}
+                      color={swissFgMuted}
+                    >
+                      <Icon icon="lucide:box" width={20} height={20} />
                     </Flex>
-                    <Text fontSize="sm" fontWeight="semibold" color="fg.secondary">
+                    <Text fontSize="sm" fontWeight="600" color={swissFgSecondary}>
                       Nenhum item na lista
                     </Text>
-                    <Text fontSize="xs" color="fg.muted">
+                    <Text fontSize="xs" color={swissFgMuted}>
                       Adicione produtos ou verifique a carga inicial.
                     </Text>
                   </VStack>
                 ) : (
-                  <Stack gap={0} divideY="1px" divideColor="border.subtle">
+                  <Stack gap={0} divideY="1px" divideColor={swissBorder}>
                     {itens.map((item, index) => (
                       <Stack
                         key={item.id_temp}
                         p={{ base: 3.5, sm: 4 }}
                         gap={2.5}
-                        _hover={{ bg: { base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                        _hover={{ bg: swissSubtle }}
                         transition="background 0.15s"
                       >
                         <Flex justify="space-between" align="flex-start">
                           <Box flex="1" minW={0} pr={2}>
                             <HStack gap={2}>
-                              <Text fontWeight="semibold" color="fg.primary" fontSize="sm" truncate>
+                              <Text fontWeight="600" color={swissFgPrimary} fontSize="sm" truncate>
                                 {item.produto_nome}
                               </Text>
                               {item.id && (
                                 <Badge
                                   fontSize="10px"
-                                  fontWeight="semibold"
-                                  bg="bg.subtle"
-                                  color="fg.muted"
-                                  px={2}
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  bg={swissSubtle}
+                                  color={swissFgMuted}
+                                  px={1.5}
                                   py={0.5}
-                                  rounded="md"
+                                  rounded="xs"
                                   borderWidth="1px"
-                                  borderColor="border.subtle"
-                                  textTransform="none"
+                                  borderColor={swissBorder}
+                                  textTransform="uppercase"
                                 >
                                   Original
                                 </Badge>
                               )}
                             </HStack>
-                            <HStack fontSize="xs" color="fg.muted" mt={0.5} gap={2}>
+                            <HStack fontSize="xs" color={swissFgMuted} mt={1} gap={2}>
                               {item.numero_lote_display && (
                                 <Badge
-                                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.4)' }}
+                                  color={swissAccent}
+                                  bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.35)' }}
                                   borderWidth="1px"
                                   borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                                  px={2}
+                                  px={1.5}
                                   py={0.5}
-                                  rounded="md"
-                                  fontSize="11px"
-                                  fontWeight="semibold"
+                                  rounded="xs"
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
+                                  fontVariantNumeric="tabular-nums"
                                   textTransform="none"
                                 >
                                   Lote: {item.numero_lote_display}
                                 </Badge>
                               )}
-                              <Text as="span">
-                                Uni: <Text as="strong" color="fg.secondary">{item.produto_unidade}</Text>
+                              <Text as="span" fontSize="11px" fontFamily="mono">
+                                UNI: <Text as="strong" color={swissFgSecondary}>{item.produto_unidade}</Text>
                               </Text>
                             </HStack>
                           </Box>
@@ -1412,15 +1576,18 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             aria-label="Remover item"
                             variant="ghost"
                             size="xs"
-                            color="fg.muted"
+                            h="26px"
+                            w="26px"
+                            color={swissFgMuted}
+                            cursor="pointer"
                             _hover={{
-                              color: 'rose.600',
-                              bg: { base: 'rose.50', _dark: 'rgba(136, 19, 55, 0.2)' },
+                              color: { base: 'rose.600', _dark: 'rose.400' },
+                              bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' },
                             }}
-                            rounded="xl"
+                            rounded="sm"
                             onClick={() => handleRemoverItem(item.id_temp)}
                           >
-                            <Icon icon="lucide:trash-2" width={16} height={16} />
+                            <Icon icon="lucide:trash-2" width={14} height={14} />
                           </IconButton>
                         </Flex>
 
@@ -1428,14 +1595,21 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                           align="center"
                           gap={4}
                           justify="space-between"
-                          bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(30, 41, 59, 0.4)' }}
+                          bg={swissSubtle}
                           p={2.5}
-                          rounded="xl"
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                         >
                           <HStack gap={2}>
-                            <chakra.label fontSize="xs" fontWeight="semibold" color="fg.muted">
+                            <chakra.label
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              textTransform="uppercase"
+                              letterSpacing="0.08em"
+                              color={swissFgMuted}
+                            >
                               Qtd:
                             </chakra.label>
                             <Input
@@ -1451,15 +1625,16 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               }}
                               w={24}
                               px={2.5}
-                              py={1.5}
-                              h="auto"
-                              borderColor="border.subtle"
-                              rounded="lg"
-                              bg="bg.surface"
-                              color="fg.primary"
+                              h="32px"
+                              borderColor={swissBorder}
+                              rounded="sm"
+                              bg={swissSurface}
+                              color={swissFgPrimary}
                               fontSize="xs"
-                              fontWeight="bold"
-                              _focus={{ borderColor: 'brand.500' }}
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              fontWeight="700"
+                              _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                             />
                           </HStack>
                           <HStack gap={3} textAlign="right">
@@ -1478,24 +1653,38 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                   setItens(newItens);
                                 }}
                                 w={28}
-                                rounded="lg"
-                                borderColor="border.subtle"
-                                bg="bg.surface"
-                                color="fg.primary"
+                                rounded="sm"
+                                borderColor={swissBorder}
+                                bg={swissSurface}
+                                color={swissFgPrimary}
                                 px={2.5}
-                                py={1.5}
-                                h="auto"
+                                h="32px"
                                 textAlign="right"
                                 fontSize="xs"
-                                fontWeight="bold"
-                                _focus={{ borderColor: 'brand.500' }}
+                                fontFamily="mono"
+                                fontVariantNumeric="tabular-nums"
+                                fontWeight="700"
+                                _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                               />
                             )}
                             <Box>
-                              <Text fontSize="11px" color="fg.muted" fontWeight="semibold">
+                              <Text
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                letterSpacing="0.08em"
+                                color={swissFgMuted}
+                              >
                                 Subtotal
                               </Text>
-                              <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                              <Text
+                                fontSize="xs"
+                                fontWeight="700"
+                                fontFamily="mono"
+                                fontVariantNumeric="tabular-nums"
+                                color={swissFgPrimary}
+                              >
                                 {formatarMoeda(item.valor_total)}
                               </Text>
                             </Box>
@@ -1509,57 +1698,65 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
             </Flex>
           </Flex>
 
-          {/* RODAPÉ */}
+          {/* RODAPÉ EDITORIAL */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg={{ base: 'rgba(248, 250, 252, 0.8)', _dark: 'rgba(2, 6, 23, 0.8)' }}
-            justify="flex-end"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            align="center"
+            justify="space-between"
             gap={3}
             flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              px={4}
-              py={2.5}
-              h="auto"
-              color="fg.secondary"
-              _hover={{ bg: 'bg.muted' }}
-              rounded="xl"
-              fontWeight="semibold"
-              fontSize="xs"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              disabled={loadingForm || itens.length === 0}
-              px={5}
-              py={2.5}
-              h="auto"
-              color="white"
-              fontWeight="semibold"
-              fontSize="xs"
-              rounded="xl"
-              shadow="sm"
-              bg={loadingForm || itens.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : 'amber.600'}
-              _hover={loadingForm || itens.length === 0 ? undefined : { bg: 'amber.700' }}
-              _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
-            >
-              {loadingForm ? (
-                'Salvando...'
-              ) : (
-                <HStack gap={2}>
-                  <Icon icon="lucide:check" width={16} height={16} />
-                  <Text as="span">Atualizar Movimentação</Text>
-                </HStack>
-              )}
-            </Button>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campos obrigatórios
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                h="36px"
+                px={4}
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                rounded="sm"
+                fontWeight="600"
+                fontSize="xs"
+                cursor="pointer"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                onClick={handleSubmit}
+                disabled={loadingForm || itens.length === 0}
+                h="36px"
+                px={5}
+                color="white"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                rounded="sm"
+                cursor="pointer"
+                bg={loadingForm || itens.length === 0 ? { base: 'slate.300', _dark: 'slate.700' } : swissInk}
+                _hover={loadingForm || itens.length === 0 ? undefined : { bg: swissInkHover }}
+                _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
+              >
+                {loadingForm ? (
+                  'Salvando...'
+                ) : (
+                  <HStack gap={1.5}>
+                    <Icon icon="lucide:check" width={14} height={14} />
+                    <Text as="span">Atualizar Movimentação</Text>
+                  </HStack>
+                )}
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
       </Flex>

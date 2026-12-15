@@ -10,7 +10,6 @@ import {
   Heading,
   HStack,
   IconButton,
-  SimpleGrid,
   Spinner,
   Stack,
   Text,
@@ -41,9 +40,15 @@ function DadosPessoa({ item }: { item: AcompanhanteInternacao | VisitanteInterna
   return (
     <Box
       as="article"
-      rounded="2xl"
+      rounded="sm"
       borderWidth="1px"
       borderColor="border.subtle"
+      borderLeftWidth="3px"
+      borderLeftColor={
+        item.ativo
+          ? { base: 'emerald.600', _dark: 'emerald.400' }
+          : 'border.strong'
+      }
       bg="bg.subtle"
       p={4}
     >
@@ -51,32 +56,37 @@ function DadosPessoa({ item }: { item: AcompanhanteInternacao | VisitanteInterna
         <Flex flexWrap="wrap" align="center" justify="space-between" gap={2}>
           <HStack gap={2.5} minW={0}>
             <Flex
-              w={8}
-              h={8}
-              rounded="lg"
-              bg={item.ativo ? { base: 'brand.100', _dark: 'brand.950/60' } : 'bg.muted'}
-              color={item.ativo ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.muted'}
+              w={7}
+              h={7}
+              rounded="sm"
+              bg={item.ativo ? { base: 'brand.50', _dark: 'brand.950/60' } : 'bg.surface'}
+              borderWidth="1px"
+              borderColor={item.ativo ? { base: 'brand.200', _dark: 'brand.800' } : 'border.subtle'}
+              color={item.ativo ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'}
               align="center"
               justify="center"
               fontSize="xs"
-              fontWeight="bold"
+              fontFamily="mono"
+              fontWeight="700"
               flexShrink={0}
             >
               {item.nome.charAt(0).toUpperCase()}
             </Flex>
-            <Heading as="h3" fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+            <Heading as="h3" fontSize="sm" fontWeight="600" color="fg.primary" truncate>
               {item.nome}
             </Heading>
           </HStack>
           <Badge
             colorPalette={item.ativo ? 'emerald' : 'slate'}
             variant="subtle"
-            rounded="full"
-            px={2.5}
+            rounded="sm"
+            px={2}
             py={0.5}
-            fontSize="xs"
-            fontWeight="semibold"
-            textTransform="none"
+            fontSize="10px"
+            fontFamily="mono"
+            fontWeight="700"
+            letterSpacing="0.06em"
+            textTransform="uppercase"
           >
             {item.ativo ? 'Ativo no momento' : 'Encerrado'}
           </Badge>
@@ -91,7 +101,7 @@ function DadosPessoa({ item }: { item: AcompanhanteInternacao | VisitanteInterna
           m={0}
         >
           <Box>
-            <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+            <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
               Vínculo
             </chakra.dt>
             <chakra.dd m={0} mt={0.5} color="fg.primary" fontWeight="medium">
@@ -99,34 +109,34 @@ function DadosPessoa({ item }: { item: AcompanhanteInternacao | VisitanteInterna
             </chakra.dd>
           </Box>
           <Box>
-            <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+            <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
               CPF
             </chakra.dt>
-            <chakra.dd m={0} mt={0.5} color="fg.primary" fontFamily="mono">
+            <chakra.dd m={0} mt={0.5} color="fg.primary" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {maskCPF(item.cpf)}
             </chakra.dd>
           </Box>
           <Box>
-            <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+            <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
               Telefone
             </chakra.dt>
-            <chakra.dd m={0} mt={0.5} color="fg.primary" fontFamily="mono">
+            <chakra.dd m={0} mt={0.5} color="fg.primary" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {item.telefone.length <= 11 ? maskTelefone(item.telefone) : item.telefone}
             </chakra.dd>
           </Box>
           <Box>
-            <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+            <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
               Entrada
             </chakra.dt>
-            <chakra.dd m={0} mt={0.5} color="fg.secondary">
+            <chakra.dd m={0} mt={0.5} color="fg.secondary" fontFamily="mono" fontVariantNumeric="tabular-nums">
               <time dateTime={item.data_entrada}>{horario.format(new Date(item.data_entrada))}</time>
             </chakra.dd>
           </Box>
           <Box>
-            <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+            <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
               Saída
             </chakra.dt>
-            <chakra.dd m={0} mt={0.5} color="fg.secondary">
+            <chakra.dd m={0} mt={0.5} color="fg.secondary" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {item.data_saida ? (
                 <time dateTime={item.data_saida}>{horario.format(new Date(item.data_saida))}</time>
               ) : (
@@ -136,17 +146,17 @@ function DadosPessoa({ item }: { item: AcompanhanteInternacao | VisitanteInterna
           </Box>
           {item.ativo && 'expira_em' in item && (
             <Box>
-              <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+              <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
                 Acesso até
               </chakra.dt>
-              <chakra.dd m={0} mt={0.5} color={{ base: 'amber.700', _dark: 'amber.300' }} fontWeight="medium">
+              <chakra.dd m={0} mt={0.5} color={{ base: 'amber.700', _dark: 'amber.300' }} fontFamily="mono" fontVariantNumeric="tabular-nums" fontWeight="600">
                 <time dateTime={item.expira_em}>{horario.format(new Date(item.expira_em))}</time>
               </chakra.dd>
             </Box>
           )}
           {item.motivo_troca && (
             <GridItem colSpan={{ base: 2, sm: 3 }}>
-              <chakra.dt fontSize="2xs" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+              <chakra.dt fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted">
                 Motivo da troca
               </chakra.dt>
               <chakra.dd m={0} mt={0.5} color="fg.secondary" whiteSpace="pre-wrap" wordBreak="break-word">
@@ -241,6 +251,17 @@ export function GerenciarAcompanhanteModal({
   const totalHistorico =
     (registrosPorTipo?.acompanhantes.length ?? 0) + (registrosPorTipo?.visitantes.length ?? 0);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <Flex
@@ -250,84 +271,99 @@ export function GerenciarAcompanhanteModal({
         align="center"
         justify="center"
         bg="blackAlpha.600"
-        backdropFilter="blur(4px)"
+        backdropFilter="blur(2px)"
         p={4}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titulo}
       >
         <Flex
-          bg="bg.surface"
+          bg={swissSurface}
           borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="2xl"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="2xl"
           overflow="hidden"
           direction="column"
           maxH="90vh"
-          color="fg.primary"
+          color={swissFgPrimary}
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
         >
-          {/* CABEÇALHO MINIMALISTA */}
+          {/* CABEÇALHO EDITORIAL */}
           <Flex
             px={6}
-            pt={5}
-            pb={4}
+            py={4.5}
+            borderBottomWidth="1px"
+            borderColor={swissBorder}
             justify="space-between"
             align="flex-start"
-            gap={3}
+            gap={4}
             flexShrink={0}
           >
-            <HStack gap={3} align="center" minW={0}>
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                borderWidth="1px"
-                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:users" width={18} height={18} />
-              </Flex>
-              <Box minW={0}>
-                <Heading as="h2" id={titulo} fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em" truncate>
-                  {ficha.paciente.nome}
-                </Heading>
-                <HStack mt={1} flexWrap="wrap" gap={1.5}>
-                  <Badge
-                    variant="outline"
-                    rounded="full"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    color="fg.secondary"
-                    textTransform="none"
-                  >
-                    Ficha {ficha.num_ficha}
-                  </Badge>
-                  <Badge
-                    colorPalette="brand"
-                    variant="subtle"
-                    rounded="full"
-                    px={2.5}
-                    py={0.5}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    textTransform="none"
-                  >
-                    {ficha.setor.nome} · Leito {ficha.leito.numero}
-                  </Badge>
-                </HStack>
-              </Box>
-            </HStack>
+                INTERNAÇÃO • CONTROLE DE ACESSO
+              </Text>
+              <Heading
+                as="h2"
+                id={titulo}
+                fontSize="xl"
+                fontWeight="700"
+                color={swissFgPrimary}
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                truncate
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                {ficha.paciente.nome}
+              </Heading>
+              <HStack mt={1.5} flexWrap="wrap" gap={1.5}>
+                <Badge
+                  variant="outline"
+                  rounded="sm"
+                  borderColor={swissBorder}
+                  bg={swissSubtle}
+                  px={2}
+                  py={0.5}
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  color={swissFgSecondary}
+                  textTransform="uppercase"
+                >
+                  Ficha {ficha.num_ficha}
+                </Badge>
+                <Badge
+                  colorPalette="brand"
+                  variant="subtle"
+                  rounded="sm"
+                  px={2}
+                  py={0.5}
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontVariantNumeric="tabular-nums"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                >
+                  {ficha.setor.nome} · Leito {ficha.leito.numero}
+                </Badge>
+              </HStack>
+            </Box>
 
             <IconButton
               type="button"
@@ -335,85 +371,76 @@ export function GerenciarAcompanhanteModal({
               disabled={Boolean(registrandoSaida)}
               onClick={fechar}
               variant="ghost"
-              size="sm"
-              rounded="xl"
-              color="fg.muted"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
               cursor="pointer"
-              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+              _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
-          {/* ABAS DE NAVEGAÇÃO (ATUAIS / HISTÓRICO) */}
-          <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-            <SimpleGrid columns={2} gap={2}>
-              {[
-                {
-                  id: 'atuais',
-                  ativa: !verHistorico,
-                  titulo: 'Registros Atuais',
-                  icone: 'lucide:user-check',
-                  contagem: atual ? totalAtivos : undefined,
-                  onClick: () => setVerHistorico(false),
-                },
-                {
-                  id: 'historico',
-                  ativa: verHistorico,
-                  titulo: 'Histórico Completo',
-                  icone: 'lucide:history',
-                  contagem: atual ? totalHistorico : undefined,
-                  onClick: () => setVerHistorico(true),
-                },
-              ].map((aba) => (
-                <chakra.button
-                  key={aba.id}
-                  type="button"
-                  onClick={aba.onClick}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  gap={2}
-                  px={3.5}
-                  py={2.5}
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor={aba.ativa ? 'brand.500' : 'border.subtle'}
-                  bg={aba.ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                  cursor="pointer"
-                  transition="all 0.15s ease"
-                  _hover={{ borderColor: aba.ativa ? 'brand.500' : 'border.strong' }}
-                >
-                  <HStack gap={2} minW={0}>
-                    <Box color={aba.ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'} display="inline-flex">
-                      <Icon icon={aba.icone} width={15} height={15} />
-                    </Box>
-                    <Text
-                      fontSize="xs"
-                      fontWeight={aba.ativa ? 'semibold' : 'medium'}
-                      color={aba.ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                      truncate
-                    >
-                      {aba.titulo}
-                    </Text>
-                  </HStack>
-                  {aba.contagem !== undefined && (
-                    <Badge
-                      rounded="full"
-                      px={2}
-                      py={0.5}
-                      fontSize="2xs"
-                      fontWeight="bold"
-                      variant="subtle"
-                      colorPalette={aba.ativa ? 'brand' : 'slate'}
-                    >
-                      {aba.contagem}
-                    </Badge>
-                  )}
-                </chakra.button>
-              ))}
-            </SimpleGrid>
-          </Box>
+          {/* ABAS EDITORIAIS (ATUAIS / HISTÓRICO) */}
+          <HStack gap={5} px={6} borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0}>
+            {[
+              {
+                id: 'atuais',
+                ativa: !verHistorico,
+                titulo: '01 / REGISTROS ATUAIS',
+                contagem: atual ? totalAtivos : undefined,
+                onClick: () => setVerHistorico(false),
+              },
+              {
+                id: 'historico',
+                ativa: verHistorico,
+                titulo: '02 / HISTÓRICO COMPLETO',
+                contagem: atual ? totalHistorico : undefined,
+                onClick: () => setVerHistorico(true),
+              },
+            ].map((aba) => (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={aba.onClick}
+                display="inline-flex"
+                alignItems="center"
+                gap={2}
+                py={2.5}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                color={aba.ativa ? swissAccent : swissFgMuted}
+                borderBottomWidth="2px"
+                borderColor={aba.ativa ? swissAccent : 'transparent'}
+                mb="-1px"
+                bg="transparent"
+                cursor="pointer"
+                transition="color 0.15s ease"
+                _hover={{ color: aba.ativa ? swissAccent : swissFgPrimary }}
+              >
+                <Text as="span">{aba.titulo}</Text>
+                {aba.contagem !== undefined && (
+                  <Badge
+                    rounded="sm"
+                    px={1.5}
+                    py={0}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontWeight="700"
+                    variant="subtle"
+                    colorPalette={aba.ativa ? 'brand' : 'slate'}
+                  >
+                    {aba.contagem}
+                  </Badge>
+                )}
+              </chakra.button>
+            ))}
+          </HStack>
 
           {/* CORPO */}
           <Box
@@ -437,27 +464,30 @@ export function GerenciarAcompanhanteModal({
               ) : atual.erro ? (
                 <HStack
                   role="alert"
-                  p={3.5}
-                  bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                   color={{ base: 'rose.700', _dark: 'rose.300' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                  rounded="xl"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
                   fontSize="xs"
                   fontWeight="medium"
                   justify="space-between"
                   flexWrap="wrap"
                   gap={2}
                 >
-                  <HStack gap={2}>
-                    <Icon icon="lucide:alert-circle" width={16} height={16} />
+                  <HStack gap={2.5}>
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
                     <Text>{atual.erro}</Text>
                   </HStack>
                   <Button
                     type="button"
                     variant="plain"
                     size="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
                     textDecoration="underline"
                     color="inherit"
                     cursor="pointer"
@@ -478,7 +508,15 @@ export function GerenciarAcompanhanteModal({
                   return (
                     <Stack as="section" key={tipo} gap={3}>
                       <Flex as="header" flexWrap="wrap" align="center" justify="space-between" gap={2}>
-                        <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
+                        <Heading
+                          as="h3"
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="700"
+                          letterSpacing="0.12em"
+                          textTransform="uppercase"
+                          color={swissFgMuted}
+                        >
                           {verHistorico ? `Histórico de ${tipo}s` : `${rotulo} atual`}
                         </Heading>
                         {!verHistorico && (
@@ -489,16 +527,16 @@ export function GerenciarAcompanhanteModal({
                                   type="button"
                                   variant="outline"
                                   size="xs"
-                                  h="34px"
+                                  h="32px"
                                   px={3}
-                                  rounded="xl"
-                                  borderColor="border.subtle"
-                                  bg="bg.surface"
-                                  color="fg.secondary"
+                                  rounded="sm"
+                                  borderColor={swissBorder}
+                                  bg={swissSurface}
+                                  color={swissFgSecondary}
                                   fontSize="xs"
-                                  fontWeight="semibold"
+                                  fontWeight="600"
                                   cursor="pointer"
-                                  _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+                                  _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                                   disabled={Boolean(registrandoSaida)}
                                   onClick={() => void registrarSaida(ativo.id, tipo)}
                                   aria-label={`Registrar saída de ${tipo}`}
@@ -515,17 +553,16 @@ export function GerenciarAcompanhanteModal({
                             <Can permission="acompanhante:criar">
                               <Button
                                 type="button"
-                                colorPalette="brand"
-                                bg="brand.600"
+                                bg={swissInk}
                                 color="white"
-                                _hover={{ bg: 'brand.700' }}
+                                _hover={{ bg: swissInkHover }}
                                 size="xs"
-                                h="34px"
+                                h="32px"
                                 px={3.5}
-                                rounded="xl"
+                                rounded="sm"
                                 fontSize="xs"
-                                fontWeight="semibold"
-                                shadow="xs"
+                                fontWeight="600"
+                                letterSpacing="0.02em"
                                 cursor="pointer"
                                 disabled={Boolean(registrandoSaida)}
                                 onClick={() => setFormulario({ tipo, troca: Boolean(ativo) })}
@@ -563,14 +600,14 @@ export function GerenciarAcompanhanteModal({
                         <DadosPessoa item={ativo} />
                       ) : (
                         <HStack
-                          rounded="xl"
-                          bg="bg.subtle"
+                          rounded="sm"
+                          bg={swissSubtle}
                           borderWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                           px={4}
                           py={3}
                           fontSize="xs"
-                          color="fg.muted"
+                          color={swissFgMuted}
                           gap={2}
                         >
                           <Icon icon="lucide:user-x" width={15} height={15} />
@@ -584,13 +621,13 @@ export function GerenciarAcompanhanteModal({
             </Stack>
           </Box>
 
-          {/* RODAPÉ */}
+          {/* RODAPÉ EDITORIAL */}
           <Flex
             px={6}
-            py={4}
-            bg="bg.subtle"
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
+            borderColor={swissBorder}
             align="center"
             justify="flex-end"
             gap={2}
@@ -599,17 +636,16 @@ export function GerenciarAcompanhanteModal({
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              h="38px"
+              h="36px"
               px={4}
-              rounded="xl"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
+              rounded="sm"
+              borderColor={swissBorder}
+              bg={swissSurface}
+              color={swissFgSecondary}
               fontSize="xs"
-              fontWeight="semibold"
+              fontWeight="600"
               cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
               disabled={Boolean(registrandoSaida)}
               onClick={fechar}
             >

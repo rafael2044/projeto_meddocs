@@ -266,6 +266,17 @@ export function HemocomponenteFormModal({
 
   if (!isOpen) return null;
 
+  const swissBorder = "border.subtle";
+  const swissBorderStrong = "border.strong";
+  const swissSurface = "bg.surface";
+  const swissSubtle = "bg.subtle";
+  const swissFgPrimary = "fg.primary";
+  const swissFgSecondary = "fg.secondary";
+  const swissFgMuted = "fg.muted";
+  const swissAccent = { base: "brand.600", _dark: "brand.400" };
+  const swissInk = { base: "brand.600", _dark: "brand.500" };
+  const swissInkHover = { base: "brand.700", _dark: "brand.400" };
+
   return (
     <>
       <ProtectedModal
@@ -278,76 +289,78 @@ export function HemocomponenteFormModal({
           zIndex={60}
           align="center"
           justify="center"
-          bg="rgba(15, 23, 42, 0.6)"
-          backdropFilter="blur(4px)"
+          bg="blackAlpha.600"
+          backdropFilter="blur(2px)"
           p={{ base: 2, sm: 4 }}
         >
           <Flex
-            bg="bg.surface"
-            rounded="2xl"
-            shadow="2xl"
+            bg={swissSurface}
+            borderWidth="1px"
+            borderColor={swissBorder}
+            borderTopWidth="2.5px"
+            borderTopColor={swissAccent}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="6xl"
             overflow="hidden"
             direction="column"
             h="88vh"
             maxH="900px"
-            borderWidth="1px"
-            borderColor="border.subtle"
+            style={{ fontFamily: "var(--font-public-sans), system-ui, sans-serif" }}
           >
-            {/* Cabeçalho */}
+            {/* Cabeçalho Editorial */}
             <Flex
               px={6}
-              py={4}
+              py={4.5}
               borderBottomWidth="1px"
-              borderColor="border.subtle"
-              bg={{ base: "slate.50", _dark: "rgba(2, 6, 23, 0.8)" }}
+              borderColor={swissBorder}
               justify="space-between"
-              align="center"
+              align="flex-start"
+              gap={4}
               flexShrink={0}
             >
-              <Flex align="center" gap={3.5}>
-                <Flex
-                  w={11}
-                  h={11}
-                  rounded="xl"
-                  bg={{ base: "blue.100", _dark: "rgba(30, 58, 138, 0.3)" }}
-                  align="center"
-                  justify="center"
-                  color={{ base: "blue.600", _dark: "blue.400" }}
-                  flexShrink={0}
+              <Box>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={swissAccent}
+                  mb={1}
                 >
-                  <Icon icon="lucide:droplet" width={20} height={20} />
-                </Flex>
-                <Box>
-                  <Heading
-                    as="h2"
-                    fontSize="lg"
-                    fontWeight="bold"
-                    color="fg.primary"
-                    lineHeight="tight"
-                  >
-                    Gestão de Hemocomponentes
-                  </Heading>
-                  <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                    Cadastro e configuração de componentes do Banco de Sangue
-                  </Text>
-                </Box>
-              </Flex>
+                  BANCO DE SANGUE • HEMOCOMPONENTES
+                </Text>
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: "var(--font-libre-bodoni), Georgia, serif" }}
+                >
+                  Gestão de Hemocomponentes
+                </Heading>
+                <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                  Cadastro e configuração técnica de componentes do Banco de Sangue
+                </Text>
+              </Box>
               <IconButton
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar modal"
                 variant="ghost"
-                size="sm"
-                rounded="xl"
-                color="fg.muted"
-                _hover={{
-                  color: "red.500",
-                  bg: { base: "slate.100", _dark: "slate.800" },
-                }}
+                size="xs"
+                h="30px"
+                w="30px"
+                rounded="sm"
+                color={swissFgMuted}
+                cursor="pointer"
+                _hover={{ bg: swissSubtle, color: swissFgPrimary }}
               >
-                <Icon icon="lucide:x" width={20} height={20} />
+                <Icon icon="lucide:x" width={16} height={16} />
               </IconButton>
             </Flex>
 
@@ -364,81 +377,64 @@ export function HemocomponenteFormModal({
                 p={6}
                 borderBottomWidth={{ base: "1px", md: "0px" }}
                 borderRightWidth={{ base: "0px", md: "1px" }}
-                borderColor="border.subtle"
-                bg="bg.surface"
+                borderColor={swissBorder}
+                bg={swissSurface}
                 overflowY="auto"
               >
                 <Box
-                  p={5}
-                  rounded="2xl"
-                  bg={{
-                    base: "rgba(248, 250, 252, 0.7)",
-                    _dark: "rgba(30, 41, 59, 0.3)",
-                  }}
+                  p={4}
+                  rounded="sm"
+                  bg={swissSubtle}
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                 >
                   <Stack gap={4}>
-                    <Flex
-                      align="center"
-                      gap={2.5}
-                      pb={2}
-                      borderBottomWidth="1px"
-                      borderColor="border.subtle"
-                    >
-                      <Flex
-                        w={7}
-                        h={7}
-                        rounded="lg"
-                        bg={{ base: "blue.100", _dark: "rgba(30, 58, 138, 0.3)" }}
-                        color={{ base: "blue.600", _dark: "blue.400" }}
-                        align="center"
-                        justify="center"
+                    <Box pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                      <Text
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.14em"
+                        textTransform="uppercase"
+                        color={swissFgPrimary}
                       >
-                        <Icon icon="lucide:pencil" width={16} height={16} />
-                      </Flex>
-                      <Box>
-                        <Heading
-                          as="h3"
-                          fontSize="xs"
-                          fontWeight="bold"
-                          color="fg.primary"
-                        >
-                          {itemEditando
-                            ? "1. Editar Hemocomponente"
-                            : "1. Novo Hemocomponente"}
-                        </Heading>
-                        <Text fontSize="11px" color="fg.muted">
-                          Preencha os parâmetros técnicos do componente
-                        </Text>
-                      </Box>
-                    </Flex>
+                        {itemEditando
+                          ? "01 / Editar Hemocomponente"
+                          : "01 / Novo Hemocomponente"}
+                      </Text>
+                      <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
+                        Preencha os parâmetros técnicos do componente
+                      </Text>
+                    </Box>
 
                     {erro && (
-                      <Flex
-                        p={3.5}
-                        bg={{ base: "red.50", _dark: "rgba(127, 29, 29, 0.2)" }}
-                        color={{ base: "red.600", _dark: "red.400" }}
+                      <HStack
+                        px={3.5}
+                        py={2.5}
+                        bg={{ base: "rose.50", _dark: "rgba(244, 63, 94, 0.12)" }}
+                        color={{ base: "rose.700", _dark: "rose.300" }}
                         borderWidth="1px"
                         borderColor={{
-                          base: "red.200",
-                          _dark: "rgba(153, 27, 27, 0.5)",
+                          base: "rose.200",
+                          _dark: "rgba(244, 63, 94, 0.3)",
                         }}
-                        rounded="xl"
+                        borderLeftWidth="3px"
+                        borderLeftColor={{ base: "rose.600", _dark: "rose.400" }}
+                        rounded="sm"
                         fontSize="xs"
-                        fontWeight="semibold"
-                        align="center"
-                        gap={2}
+                        gap={2.5}
                       >
                         <Box flexShrink={0}>
                           <Icon
                             icon="lucide:alert-circle"
-                            width={16}
-                            height={16}
+                            width={15}
+                            height={15}
                           />
                         </Box>
-                        <Text wordBreak="break-word">{erro}</Text>
-                      </Flex>
+                        <Text fontWeight="medium" wordBreak="break-word">
+                          {erro}
+                        </Text>
+                      </HStack>
                     )}
 
                     <chakra.form onSubmit={handleSubmit}>
@@ -447,12 +443,15 @@ export function HemocomponenteFormModal({
                           <GridItem colSpan={{ base: 2, sm: 1 }}>
                             <chakra.label
                               display="block"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color="fg.secondary"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
                               mb={1.5}
                             >
-                              Código*
+                              Código <Box as="span" color={swissAccent}>*</Box>
                             </chakra.label>
                             <Input
                               type="text"
@@ -460,26 +459,31 @@ export function HemocomponenteFormModal({
                               onChange={(e) => setCodigo(e.target.value)}
                               required
                               placeholder="Ex: CH01"
-                              px={3.5}
-                              py={2.5}
-                              h="auto"
+                              h="38px"
+                              px={3}
                               fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              rounded="sm"
+                              borderColor={swissBorder}
+                              bg={swissSurface}
+                              color={swissFgPrimary}
+                              _focus={{ borderColor: swissBorderStrong, boxShadow: "none" }}
                             />
                           </GridItem>
 
                           <GridItem colSpan={{ base: 2, sm: 1 }}>
                             <chakra.label
                               display="block"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color="fg.secondary"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
                               mb={1.5}
                             >
-                              Tipo de Componente*
+                              Tipo de Componente <Box as="span" color={swissAccent}>*</Box>
                             </chakra.label>
                             {(() => {
                               const _col1 = createListCollection({ items: [...OPCOES_TIPO_HEMO.map((tipo) => ({ value: String(tipo), label: String(tipo.replace(/_/g, " ")) }))] });
@@ -487,7 +491,7 @@ export function HemocomponenteFormModal({
                                 <Select.Root collection={_col1} value={String((tipoHemocomponente) ?? '') !== '' ? [String(tipoHemocomponente)] : []} onValueChange={(details) => setTipoHemocomponente((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
                                   <Select.HiddenSelect />
                                   <Select.Control>
-                                    <Select.Trigger aria-required="true" px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.Trigger aria-required="true" h="38px" px={3} fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                       <Select.ValueText placeholder='Selecione...' truncate />
                                     </Select.Trigger>
                                     <Select.IndicatorGroup>
@@ -496,11 +500,11 @@ export function HemocomponenteFormModal({
                                   </Select.Control>
                                   <Portal>
                                     <Select.Positioner zIndex={2000}>
-                                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="240px" overflowY="auto">
                                         {_col1.items.map((item) => (
-                                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                             <Select.ItemText>{item.label}</Select.ItemText>
-                                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                            <Select.ItemIndicator color={swissAccent} />
                                           </Select.Item>
                                         ))}
                                       </Select.Content>
@@ -515,12 +519,15 @@ export function HemocomponenteFormModal({
                         <Box>
                           <chakra.label
                             display="block"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color={swissFgMuted}
                             mb={1.5}
                           >
-                            Descrição*
+                            Descrição <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Textarea
                             value={descricao}
@@ -528,14 +535,15 @@ export function HemocomponenteFormModal({
                             required
                             rows={2}
                             placeholder="Ex: Concentrado de Hemácias Filtrado e Irradiado"
-                            px={3.5}
-                            py={2.5}
+                            px={3}
+                            py={2}
                             fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
                             resize="none"
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: "none" }}
                           />
                         </Box>
 
@@ -543,12 +551,15 @@ export function HemocomponenteFormModal({
                           <Box>
                             <chakra.label
                               display="block"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color="fg.secondary"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
                               mb={1.5}
                             >
-                              Tempo Valid.*
+                              Tempo Valid. <Box as="span" color={swissAccent}>*</Box>
                             </chakra.label>
                             <Input
                               type="number"
@@ -561,34 +572,39 @@ export function HemocomponenteFormModal({
                               required
                               min={1}
                               placeholder="Ex: 35"
-                              px={3.5}
-                              py={2.5}
-                              h="auto"
+                              h="38px"
+                              px={3}
                               fontSize="sm"
-                              rounded="xl"
-                              borderColor="border.subtle"
-                              bg="bg.surface"
-                              color="fg.primary"
+                              fontFamily="mono"
+                              fontVariantNumeric="tabular-nums"
+                              rounded="sm"
+                              borderColor={swissBorder}
+                              bg={swissSurface}
+                              color={swissFgPrimary}
+                              _focus={{ borderColor: swissBorderStrong, boxShadow: "none" }}
                             />
                           </Box>
 
                           <Box>
                             <chakra.label
                               display="block"
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color="fg.secondary"
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.1em"
+                              textTransform="uppercase"
+                              color={swissFgMuted}
                               mb={1.5}
                             >
-                              Unidade*
+                              Unidade <Box as="span" color={swissAccent}>*</Box>
                             </chakra.label>
                             {(() => {
                               const _col2 = createListCollection({ items: [...OPCOES_UNIDADE_TEMPO.map((unidade) => ({ value: String(unidade), label: String(unidade) }))] });
                               return (
-                                <Select.Root collection={_col2} value={String((unidadeValidade) ?? '') !== '' ? [String(unidadeValidade)] : []} onValueChange={(details) => setUnidadeValidade((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                                <Select.Root collection={_col2} value={String((unidadeValidade) ?? '') !== '' ? [String(unidadeValidade)] : []} onValueChange={(details) => setUnidadeValidade((details.value[0] ?? ''))} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                                   <Select.HiddenSelect />
                                   <Select.Control>
-                                    <Select.Trigger aria-required="true" px={3.5} py={2.5} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                                    <Select.Trigger aria-required="true" h="38px" px={3} fontSize="sm" fontFamily="mono" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                                       <Select.ValueText placeholder='Selecione...' truncate />
                                     </Select.Trigger>
                                     <Select.IndicatorGroup>
@@ -597,11 +613,11 @@ export function HemocomponenteFormModal({
                                   </Select.Control>
                                   <Portal>
                                     <Select.Positioner zIndex={2000}>
-                                      <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                                      <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                                         {_col2.items.map((item) => (
-                                          <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                          <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" fontFamily="mono" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                             <Select.ItemText>{item.label}</Select.ItemText>
-                                            <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                            <Select.ItemIndicator color={swissAccent} />
                                           </Select.Item>
                                         ))}
                                       </Select.Content>
@@ -616,12 +632,15 @@ export function HemocomponenteFormModal({
                         <Box>
                           <chakra.label
                             display="block"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            color="fg.secondary"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color={swissFgMuted}
                             mb={1.5}
                           >
-                            Temp. Armazenamento*
+                            Temp. Armazenamento <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Input
                             type="text"
@@ -629,18 +648,20 @@ export function HemocomponenteFormModal({
                             onChange={(e) => setTemperatura(e.target.value)}
                             required
                             placeholder="Ex: 2°C a 6°C"
-                            px={3.5}
-                            py={2.5}
-                            h="auto"
+                            h="38px"
+                            px={3}
                             fontSize="sm"
-                            rounded="xl"
-                            borderColor="border.subtle"
-                            bg="bg.surface"
-                            color="fg.primary"
+                            fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
+                            rounded="sm"
+                            borderColor={swissBorder}
+                            bg={swissSurface}
+                            color={swissFgPrimary}
+                            _focus={{ borderColor: swissBorderStrong, boxShadow: "none" }}
                           />
                         </Box>
 
-                        <Stack gap={2.5} pt={2}>
+                        <Stack gap={2} pt={1}>
                           <Can permission="banco_sangue:hemocomponente:criar">
                             <Button
                               type="submit"
@@ -650,18 +671,17 @@ export function HemocomponenteFormModal({
                                 !descricao.trim()
                               }
                               w="full"
-                              py={2.5}
-                              h="auto"
-                              rounded="xl"
-                              fontWeight="semibold"
+                              h="36px"
+                              rounded="sm"
+                              fontWeight="600"
+                              letterSpacing="0.02em"
                               fontSize="xs"
-                              shadow="sm"
-                              colorPalette="blue"
-                              bg="blue.600"
+                              bg={swissInk}
                               color="white"
-                              _hover={{ bg: "blue.700" }}
+                              cursor="pointer"
+                              _hover={{ bg: swissInkHover }}
                               _disabled={{ opacity: 0.5, cursor: "not-allowed" }}
-                              gap={2}
+                              gap={1.5}
                             >
                               {loadingForm ? (
                                 <Spinner size="xs" color="white" />
@@ -669,8 +689,8 @@ export function HemocomponenteFormModal({
                                 <>
                                   <Icon
                                     icon="lucide:check"
-                                    width={16}
-                                    height={16}
+                                    width={14}
+                                    height={14}
                                   />
                                   Atualizar
                                 </>
@@ -678,8 +698,8 @@ export function HemocomponenteFormModal({
                                 <>
                                   <Icon
                                     icon="lucide:plus"
-                                    width={16}
-                                    height={16}
+                                    width={14}
+                                    height={14}
                                   />
                                   Cadastrar
                                 </>
@@ -693,20 +713,19 @@ export function HemocomponenteFormModal({
                               onClick={resetarFormulario}
                               disabled={loadingForm}
                               w="full"
-                              py={2.5}
-                              h="auto"
-                              variant="subtle"
-                              color="fg.secondary"
-                              bg={{
-                                base: "rgba(226, 232, 240, 0.7)",
-                                _dark: "slate.800",
-                              }}
+                              h="36px"
+                              variant="outline"
+                              bg={swissSurface}
+                              borderColor={swissBorder}
+                              color={swissFgSecondary}
                               _hover={{
-                                bg: { base: "slate.200", _dark: "slate.700" },
+                                borderColor: swissBorderStrong,
+                                color: swissFgPrimary,
                               }}
-                              fontWeight="semibold"
+                              fontWeight="600"
                               fontSize="xs"
-                              rounded="xl"
+                              rounded="sm"
+                              cursor="pointer"
                             >
                               Cancelar Edição
                             </Button>
@@ -722,38 +741,29 @@ export function HemocomponenteFormModal({
               <Flex
                 w={{ base: "full", md: "58.333333%" }}
                 p={6}
-                bg={{
-                  base: "rgba(248, 250, 252, 0.5)",
-                  _dark: "rgba(2, 6, 23, 0.3)",
-                }}
+                bg={swissSubtle}
                 direction="column"
                 minH={0}
               >
-                <HStack gap={2} mb={4} flexShrink={0}>
-                  <Flex
-                    w={7}
-                    h={7}
-                    rounded="lg"
-                    bg={{ base: "blue.100", _dark: "rgba(30, 58, 138, 0.3)" }}
-                    color={{ base: "blue.600", _dark: "blue.400" }}
-                    align="center"
-                    justify="center"
+                <Box mb={4} flexShrink={0}>
+                  <Text
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    textTransform="uppercase"
+                    color={swissFgPrimary}
                   >
-                    <Icon icon="lucide:droplet" width={16} height={16} />
-                  </Flex>
-                  <Heading
-                    as="h3"
-                    fontSize="xs"
-                    fontWeight="bold"
-                    color="fg.primary"
-                  >
-                    2. Componentes Cadastrados
-                  </Heading>
-                </HStack>
+                    02 / Componentes Cadastrados
+                  </Text>
+                  <Text fontSize="11px" color={swissFgMuted} mt={0.5}>
+                    Pesquise, edite ou altere a disponibilidade dos hemocomponentes
+                  </Text>
+                </Box>
 
                 <Flex
                   direction={{ base: "column", sm: "row" }}
-                  gap={3}
+                  gap={2.5}
                   mb={4}
                   flexShrink={0}
                 >
@@ -764,14 +774,14 @@ export function HemocomponenteFormModal({
                   >
                     <Box
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       zIndex={1}
                     >
-                      <Icon icon="lucide:search" width={16} height={16} />
+                      <Icon icon="lucide:search" width={15} height={15} />
                     </Box>
                     <Input
                       type="text"
@@ -779,15 +789,15 @@ export function HemocomponenteFormModal({
                       value={buscaInput}
                       onChange={(e) => setBuscaInput(e.target.value)}
                       w="full"
-                      pl={10}
+                      h="38px"
+                      pl={9}
                       pr={20}
-                      py={2}
-                      h="auto"
                       fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: "none" }}
                     />
                     <Button
                       type="submit"
@@ -796,30 +806,30 @@ export function HemocomponenteFormModal({
                       top="50%"
                       transform="translateY(-50%)"
                       px={3}
-                      py={1}
-                      h="auto"
-                      bg={{ base: "slate.900", _dark: "slate.100" }}
-                      _hover={{ bg: { base: "slate.800", _dark: "white" } }}
-                      color={{ base: "white", _dark: "slate.900" }}
-                      rounded="lg"
-                      fontSize="xs"
-                      fontWeight="semibold"
+                      h="28px"
+                      bg={swissInk}
+                      _hover={{ bg: swissInkHover }}
+                      color="white"
+                      rounded="sm"
+                      fontSize="11px"
+                      fontWeight="600"
+                      cursor="pointer"
                     >
                       Buscar
                     </Button>
                   </chakra.form>
 
-                  <Box minW="120px">
+                  <Box minW="128px">
                     {(() => {
                       const _col3 = createListCollection({ items: [{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "all", label: "Todos" }] });
                       return (
                         <Select.Root collection={_col3} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
                           setFiltroAtivo((details.value[0] ?? ''));
                           setPaginaAtual(1);
-                        }} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        }} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger px={3.5} py={2} h="auto" fontSize="sm" rounded="xl" borderColor="border.subtle" bg="bg.surface" color="fg.primary">
+                            <Select.Trigger h="38px" px={3} fontSize="sm" rounded="sm" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary}>
                               <Select.ValueText placeholder='Selecione...' truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -828,11 +838,11 @@ export function HemocomponenteFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                                 {_col3.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -847,11 +857,10 @@ export function HemocomponenteFormModal({
                 <Flex
                   flex={1}
                   minH={0}
-                  bg="bg.surface"
+                  bg={swissSurface}
                   borderWidth="1px"
-                  borderColor="border.subtle"
-                  rounded="2xl"
-                  shadow="xs"
+                  borderColor={swissBorder}
+                  rounded="sm"
                   direction="column"
                   overflow="hidden"
                 >
@@ -866,13 +875,14 @@ export function HemocomponenteFormModal({
                         gap={3}
                         h="full"
                       >
-                        <Spinner size="md" color="blue.600" />
+                        <Spinner size="md" color={swissAccent} />
                         <Text
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="fg.muted"
+                          fontSize="11px"
+                          fontFamily="mono"
+                          fontWeight="600"
+                          color={swissFgMuted}
                         >
-                          Carregando...
+                          CARREGANDO...
                         </Text>
                       </Flex>
                     ) : hemocomponentes.length === 0 ? (
@@ -881,7 +891,7 @@ export function HemocomponenteFormModal({
                         textAlign="center"
                         fontSize="xs"
                         fontWeight="medium"
-                        color="fg.muted"
+                        color={swissFgMuted}
                         h="full"
                         align="center"
                         justify="center"
@@ -889,12 +899,13 @@ export function HemocomponenteFormModal({
                         Nenhum hemocomponente encontrado.
                       </Flex>
                     ) : (
-                      <Stack gap={0} divideY="1px" divideColor="border.subtle">
+                      <Stack gap={0} divideY="1px" divideColor={swissBorder}>
                         {hemocomponentes.map((item) => (
                           <Flex
                             key={item.id}
                             w="full"
-                            p={4}
+                            px={4}
+                            py={3.5}
                             textAlign="left"
                             justify="space-between"
                             align="flex-start"
@@ -902,48 +913,52 @@ export function HemocomponenteFormModal({
                             transition="background 0.15s"
                             bg={
                               itemEditando?.id === item.id
-                                ? {
-                                    base: "rgba(239, 246, 255, 0.6)",
-                                    _dark: "rgba(23, 37, 84, 0.2)",
-                                  }
+                                ? { base: "brand.50", _dark: "brand.900/45" }
                                 : undefined
                             }
+                            borderLeftWidth={itemEditando?.id === item.id ? "3px" : "0px"}
+                            borderLeftColor={swissAccent}
                             opacity={!item.ativo ? 0.6 : 1}
                             _hover={{
-                              bg: {
-                                base: "rgba(248, 250, 252, 0.8)",
-                                _dark: "rgba(30, 41, 59, 0.4)",
-                              },
+                              bg: swissSubtle,
                             }}
                           >
                             <Box flex={1} minW={0}>
                               <HStack
-                                fontWeight="bold"
+                                fontWeight="600"
                                 fontSize="sm"
-                                color="fg.primary"
+                                color={swissFgPrimary}
                                 gap={2}
                               >
                                 <Badge
-                                  bg="bg.subtle"
-                                  color="fg.secondary"
-                                  px={2}
+                                  bg={swissSubtle}
+                                  color={swissFgSecondary}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  px={1.5}
                                   py={0.5}
-                                  rounded="md"
-                                  fontSize="xs"
+                                  rounded="xs"
+                                  fontSize="11px"
                                   fontFamily="mono"
+                                  fontWeight="700"
+                                  fontVariantNumeric="tabular-nums"
                                 >
                                   {item.codigo}
                                 </Badge>
                                 <Text truncate>{item.descricao}</Text>
                                 {!item.ativo && (
                                   <Badge
-                                    colorPalette="red"
-                                    variant="subtle"
-                                    fontSize="xs"
-                                    px={2}
+                                    bg={{ base: "rose.50", _dark: "rgba(244, 63, 94, 0.14)" }}
+                                    color={{ base: "rose.700", _dark: "rose.300" }}
+                                    borderWidth="1px"
+                                    borderColor={{ base: "rose.200", _dark: "rgba(244, 63, 94, 0.3)" }}
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    textTransform="uppercase"
+                                    px={1.5}
                                     py={0.5}
-                                    rounded="full"
-                                    fontWeight="semibold"
+                                    rounded="xs"
+                                    fontWeight="700"
                                   >
                                     Inativo
                                   </Badge>
@@ -952,17 +967,19 @@ export function HemocomponenteFormModal({
                               <Flex
                                 flexWrap="wrap"
                                 align="center"
-                                columnGap={4}
+                                columnGap={3}
                                 rowGap={1}
-                                fontSize="xs"
-                                color="fg.muted"
+                                fontSize="11px"
+                                fontFamily="mono"
+                                fontVariantNumeric="tabular-nums"
+                                color={swissFgMuted}
                                 mt={1.5}
                               >
                                 <HStack gap={1}>
                                   <Icon
                                     icon="lucide:clock"
-                                    width={14}
-                                    height={14}
+                                    width={12}
+                                    height={12}
                                   />
                                   <Text>
                                     {item.valor_validade}{" "}
@@ -972,19 +989,22 @@ export function HemocomponenteFormModal({
                                 <HStack gap={1}>
                                   <Icon
                                     icon="lucide:thermometer"
-                                    width={14}
-                                    height={14}
+                                    width={12}
+                                    height={12}
                                   />
                                   <Text>{item.temperatura}</Text>
                                 </HStack>
                                 <Badge
-                                  bg="bg.subtle"
-                                  color="fg.secondary"
-                                  px={2}
+                                  bg={swissSubtle}
+                                  color={swissFgSecondary}
+                                  borderWidth="1px"
+                                  borderColor={swissBorder}
+                                  px={1.5}
                                   py={0.5}
-                                  rounded="full"
-                                  fontSize="xs"
-                                  fontWeight="medium"
+                                  rounded="xs"
+                                  fontSize="10px"
+                                  fontFamily="mono"
+                                  fontWeight="600"
                                 >
                                   {item.tipo_hemocomponente.replace(/_/g, " ")}
                                 </Badge>
@@ -997,20 +1017,23 @@ export function HemocomponenteFormModal({
                                   type="button"
                                   onClick={() => handleEditarClick(item)}
                                   variant="ghost"
-                                  size="sm"
-                                  rounded="xl"
-                                  color="fg.muted"
+                                  size="xs"
+                                  h="28px"
+                                  w="28px"
+                                  rounded="sm"
+                                  color={swissFgMuted}
+                                  cursor="pointer"
                                   _hover={{
-                                    color: "blue.600",
-                                    bg: { base: "blue.50", _dark: "slate.800" },
+                                    color: swissAccent,
+                                    bg: { base: "brand.50", _dark: "brand.900/45" },
                                   }}
                                   title="Editar"
                                   aria-label="Editar hemocomponente"
                                 >
                                   <Icon
                                     icon="lucide:pencil"
-                                    width={16}
-                                    height={16}
+                                    width={15}
+                                    height={15}
                                   />
                                 </IconButton>
                                 <IconButton
@@ -1019,23 +1042,26 @@ export function HemocomponenteFormModal({
                                     setItemParaAlternarStatus(item)
                                   }
                                   variant="ghost"
-                                  size="sm"
-                                  rounded="xl"
-                                  color="fg.muted"
+                                  size="xs"
+                                  h="28px"
+                                  w="28px"
+                                  rounded="sm"
+                                  color={swissFgMuted}
+                                  cursor="pointer"
                                   _hover={
                                     item.ativo
                                       ? {
-                                          color: "red.600",
+                                          color: { base: "rose.600", _dark: "rose.400" },
                                           bg: {
-                                            base: "red.50",
-                                            _dark: "slate.800",
+                                            base: "rose.50",
+                                            _dark: "rgba(244, 63, 94, 0.14)",
                                           },
                                         }
                                       : {
-                                          color: "emerald.600",
+                                          color: { base: "emerald.600", _dark: "emerald.400" },
                                           bg: {
                                             base: "emerald.50",
-                                            _dark: "slate.800",
+                                            _dark: "rgba(16, 185, 129, 0.14)",
                                           },
                                         }
                                   }
@@ -1049,14 +1075,14 @@ export function HemocomponenteFormModal({
                                   {item.ativo ? (
                                     <Icon
                                       icon="lucide:alert-circle"
-                                      width={16}
-                                      height={16}
+                                      width={15}
+                                      height={15}
                                     />
                                   ) : (
                                     <Icon
                                       icon="lucide:refresh-cw"
-                                      width={16}
-                                      height={16}
+                                      width={15}
+                                      height={15}
                                     />
                                   )}
                                 </IconButton>
@@ -1066,20 +1092,23 @@ export function HemocomponenteFormModal({
                                   type="button"
                                   onClick={() => setItemParaExcluir(item)}
                                   variant="ghost"
-                                  size="sm"
-                                  rounded="xl"
-                                  color="fg.muted"
+                                  size="xs"
+                                  h="28px"
+                                  w="28px"
+                                  rounded="sm"
+                                  color={swissFgMuted}
+                                  cursor="pointer"
                                   _hover={{
-                                    color: "red.600",
-                                    bg: { base: "red.50", _dark: "slate.800" },
+                                    color: { base: "rose.600", _dark: "rose.400" },
+                                    bg: { base: "rose.50", _dark: "rgba(244, 63, 94, 0.14)" },
                                   }}
                                   title="Excluir"
                                   aria-label="Excluir hemocomponente"
                                 >
                                   <Icon
                                     icon="lucide:trash-2"
-                                    width={16}
-                                    height={16}
+                                    width={15}
+                                    height={15}
                                   />
                                 </IconButton>
                               </Can>
@@ -1092,14 +1121,11 @@ export function HemocomponenteFormModal({
 
                   {!loadingList && !erro && (
                     <Box
-                      px={5}
-                      py={3.5}
-                      bg={{
-                        base: "rgba(248, 250, 252, 0.6)",
-                        _dark: "rgba(2, 6, 23, 0.4)",
-                      }}
+                      px={4}
+                      py={3}
+                      bg={swissSubtle}
                       borderTopWidth="1px"
-                      borderColor="border.subtle"
+                      borderColor={swissBorder}
                       flexShrink={0}
                       mt="auto"
                     >
@@ -1113,6 +1139,46 @@ export function HemocomponenteFormModal({
                   )}
                 </Flex>
               </Flex>
+            </Flex>
+
+            {/* Rodapé Editorial */}
+            <Flex
+              px={6}
+              py={3.5}
+              borderTopWidth="1px"
+              borderColor={swissBorder}
+              bg={swissSubtle}
+              align="center"
+              justify="space-between"
+              gap={3}
+              flexShrink={0}
+            >
+              <Text
+                fontSize="11px"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                color={swissFgMuted}
+              >
+                {totalRegistros}{' '}
+                {totalRegistros === 1 ? 'componente cadastrado' : 'componentes cadastrados'}
+              </Text>
+              <Button
+                type="button"
+                onClick={onClose}
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                Fechar
+              </Button>
             </Flex>
           </Flex>
         </Flex>

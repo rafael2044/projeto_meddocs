@@ -115,6 +115,17 @@ export function UnidadeMedidaFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -122,138 +133,151 @@ export function UnidadeMedidaFormModal({
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="md"
+        maxH="90vh"
         overflow="hidden"
         direction="column"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:ruler" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {paraEditar ? 'Editar Unidade' : 'Nova Unidade'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Unidades de Medida de Produtos
-              </Text>
-            </Box>
-          </HStack>
+              CATÁLOGO DE ESTOQUE • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {paraEditar ? 'Editar Unidade' : 'Nova Unidade'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              Unidades de medida de produtos
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            rounded="xl"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Box p={6}>
-          <Stack gap={5}>
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <Stack gap={4}>
             {erro && (
-              <Flex
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+              <HStack
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="semibold"
-                align="center"
                 gap={2.5}
               >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                <Box flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text>{erro}</Text>
-              </Flex>
+                <Text fontWeight="medium">{erro}</Text>
+              </HStack>
             )}
 
             <chakra.form id="unidade-medida-form" onSubmit={handleSubmit}>
               <Stack gap={4}>
                 <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap={3.5}>
                   <GridItem colSpan={{ base: 1, sm: 2 }}>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Nome <Text as="span" color="red.500">*</Text>
-                    </Text>
-                    <Box position="relative">
-                      <Box
-                        position="absolute"
-                        left={3.5}
-                        top="50%"
-                        transform="translateY(-50%)"
-                        pointerEvents="none"
-                        color="fg.muted"
-                        zIndex={1}
-                      >
-                        <Icon icon="lucide:ruler" width={16} height={16} />
-                      </Box>
-                      <Input
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        required
-                        placeholder="Ex: Comprimido, Caixa..."
-                        pl={10}
-                        pr={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
-                        rounded="xl"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _placeholder={{ color: 'fg.muted' }}
-                        _focus={{
-                          borderColor: 'brand.500',
-                          boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                        }}
-                      />
-                    </Box>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Nome <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
+                    <Input
+                      type="text"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      required
+                      placeholder="Ex: Comprimido, Caixa..."
+                      h="38px"
+                      px={3}
+                      fontSize="sm"
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                    />
                   </GridItem>
 
                   <GridItem>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Sigla <Text as="span" color="red.500">*</Text>
-                    </Text>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Sigla <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
                     <Input
                       type="text"
                       value={sigla}
@@ -261,49 +285,49 @@ export function UnidadeMedidaFormModal({
                       required
                       maxLength={10}
                       placeholder="Ex: CPR"
-                      px={3.5}
-                      py={2.5}
-                      h="auto"
+                      h="38px"
+                      px={3}
                       fontSize="sm"
                       fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
                       textTransform="uppercase"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{
-                        borderColor: 'brand.500',
-                        boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                      }}
+                      rounded="sm"
+                      borderColor={swissBorder}
+                      bg={swissSurface}
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                   </GridItem>
                 </Grid>
 
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Descrição{' '}
-                    <Text as="span" color="fg.muted" fontWeight="normal">
-                      (Opcional)
-                    </Text>
-                  </Text>
+                  <chakra.label
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                    mb={1.5}
+                  >
+                    Descrição (Opcional)
+                  </chakra.label>
                   <Textarea
                     value={descricao}
                     onChange={(e) => setDescricao(e.target.value)}
                     rows={3}
                     placeholder="Detalhes sobre a unidade de medida..."
-                    px={3.5}
-                    py={2.5}
+                    px={3}
+                    py={2}
                     fontSize="sm"
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.primary"
-                    _placeholder={{ color: 'fg.muted' }}
-                    _focus={{
-                      borderColor: 'brand.500',
-                      boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                    }}
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     resize="none"
                   />
                 </Box>
@@ -314,15 +338,16 @@ export function UnidadeMedidaFormModal({
                     alignItems="center"
                     gap={3}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
-                    borderColor="border.subtle"
-                    bg="bg.subtle"
-                    _hover={{ borderColor: { base: 'brand.300', _dark: 'brand.700' } }}
+                    borderColor={swissBorder}
+                    bg={swissSubtle}
+                    _hover={{ borderColor: swissBorderStrong }}
+                    transition="border-color 0.15s"
                     cursor="pointer"
                   >
                     <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(ativo)} onCheckedChange={(details) => setAtivo(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                    <Text fontSize="xs" fontWeight="medium" color="fg.primary">
+                    <Text fontSize="xs" fontWeight="500" color={swissFgPrimary}>
                       Unidade de medida ativa no sistema
                     </Text>
                   </chakra.label>
@@ -332,57 +357,65 @@ export function UnidadeMedidaFormModal({
           </Stack>
         </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="unidade-medida-form"
-            disabled={loading || !nome.trim() || !sigla.trim()}
-            px={5}
-            py={2.5}
-            h="auto"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="md"
-          >
-            <HStack gap={2}>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="unidade-medida-form"
+              disabled={loading || !nome.trim() || !sigla.trim()}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+            >
               {loading ? (
                 <Spinner size="xs" color="white" />
               ) : (
-                <Icon icon="lucide:check" width={16} height={16} />
+                <Icon icon="lucide:check" width={14} height={14} />
               )}
-              <Text>{paraEditar ? 'Salvar Alterações' : 'Cadastrar Unidade'}</Text>
-            </HStack>
-          </Button>
+              {paraEditar ? 'Salvar alterações' : 'Cadastrar unidade'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -12,7 +12,6 @@ import {
   Spinner,
   Stack,
   Text,
-  chakra,
   FileUpload,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
@@ -28,6 +27,17 @@ const statusColorPalette: Record<StatusBoleto, 'amber' | 'emerald' | 'red' | 'sl
   VENCIDO: 'red',
   CANCELADO: 'slate',
 };
+
+const swissBorder = 'border.subtle';
+const swissBorderStrong = 'border.strong';
+const swissSurface = 'bg.surface';
+const swissSubtle = 'bg.subtle';
+const swissFgPrimary = 'fg.primary';
+const swissFgSecondary = 'fg.secondary';
+const swissFgMuted = 'fg.muted';
+const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
 
 const currency = (value?: number) =>
   value == null
@@ -82,104 +92,123 @@ export function BoletoDetalhesModal({
   }
 
   return (
-    <Box
+    <Flex
       position="fixed"
       inset={0}
       zIndex={205}
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
+      align="center"
+      justify="center"
       bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
-      backdropFilter="blur(4px)"
       role="dialog"
       aria-modal="true"
       aria-label="Detalhes do boleto"
     >
       <Flex
         direction="column"
-        maxH="94vh"
+        maxH="92vh"
         w="full"
         maxW="3xl"
         overflow="hidden"
-        rounded="2xl"
-        bg="bg.surface"
-        shadow="2xl"
+        rounded="md"
+        bg={swissSurface}
+        shadow="xl"
         borderWidth="1px"
-        borderColor="border.subtle"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
+        {/* Cabeçalho Editorial */}
         <Flex
           as="header"
-          align="center"
-          justify="space-between"
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={5}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              align="center"
-              justify="center"
-              rounded="lg"
-              bg={{ base: 'brand.100', _dark: 'brand.950' }}
-              p={2}
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:barcode" width={24} height={24} />
-            </Flex>
-            <Box>
-              <Heading as="h2" size="lg" fontWeight="bold" color="fg.primary">
-                Detalhes do boleto
-              </Heading>
-              <Text
-                fontSize="10px"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="widest"
-                color="fg.muted"
-              >
-                Documento {boleto.numero_documento}
-              </Text>
-            </Box>
-          </Flex>
+              FINANCEIRO • DOCUMENTO BANCÁRIO
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Detalhes do boleto
+            </Heading>
+            <Text
+              fontSize="xs"
+              fontFamily="mono"
+              fontVariantNumeric="tabular-nums"
+              color={swissFgMuted}
+              mt={0.5}
+            >
+              Documento {boleto.numero_documento}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
             aria-label="Fechar"
-            color="fg.muted"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ bg: swissSubtle, color: swissFgPrimary }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
+        {/* Corpo rolável */}
         <Box flex={1} overflowY="auto" p={6}>
           <Stack gap={6}>
             <Box as="section">
-              <Flex mb={4} align="center" justify="space-between">
+              <Flex mb={3} align="center" justify="space-between" gap={3}>
                 <Text
                   as="h3"
                   fontSize="10px"
-                  fontWeight="black"
+                  fontFamily="mono"
+                  fontWeight="700"
                   textTransform="uppercase"
-                  letterSpacing="0.2em"
-                  color="fg.muted"
+                  letterSpacing="0.14em"
+                  color={swissFgMuted}
                 >
                   Informações do documento
                 </Text>
                 <Badge
                   colorPalette={statusColorPalette[boleto.status]}
                   variant="subtle"
-                  rounded="lg"
+                  rounded="sm"
                   px={2.5}
-                  py={1}
+                  py={0.5}
                   fontSize="10px"
-                  fontWeight="black"
+                  fontFamily="mono"
+                  fontWeight="700"
                   textTransform="uppercase"
-                  letterSpacing="wide"
+                  letterSpacing="0.08em"
                 >
                   {boleto.status}
                 </Badge>
@@ -188,29 +217,32 @@ export function BoletoDetalhesModal({
               <SimpleGrid
                 columns={{ base: 1, sm: 2, md: 3 }}
                 columnGap={6}
-                rowGap={5}
-                rounded="xl"
+                rowGap={4}
+                rounded="sm"
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
+                bg={swissSubtle}
                 p={5}
               >
-                <Info label="Número do documento" value={boleto.numero_documento} />
-                <Info label="Nosso número" value={boleto.nosso_numero} />
+                <Info label="Número do documento" value={boleto.numero_documento} mono />
+                <Info label="Nosso número" value={boleto.nosso_numero} mono />
                 <Info
                   label="Nota fiscal vinculada"
                   value={boleto.nota_fiscal_id ? `#${boleto.nota_fiscal_id}` : 'Boleto avulso'}
+                  mono={Boolean(boleto.nota_fiscal_id)}
                 />
                 <Info label="Beneficiário" value={boleto.beneficiario_nome} />
-                <Info label="CNPJ/CPF" value={boleto.beneficiario_cnpj_cpf} />
-                <Info label="Emissão" value={date(boleto.data_emissao)} />
-                <Info label="Vencimento" value={date(boleto.data_vencimento)} />
-                <Info label="Valor" value={currency(boleto.valor)} strong />
-                <Info label="Código de barras" value={boleto.codigo_barras} />
-                <Info label="Data do pagamento" value={date(boleto.data_pagamento)} />
+                <Info label="CNPJ/CPF" value={boleto.beneficiario_cnpj_cpf} mono />
+                <Info label="Emissão" value={date(boleto.data_emissao)} mono />
+                <Info label="Vencimento" value={date(boleto.data_vencimento)} mono />
+                <Info label="Valor" value={currency(boleto.valor)} strong mono />
+                <Info label="Código de barras" value={boleto.codigo_barras} mono />
+                <Info label="Data do pagamento" value={date(boleto.data_pagamento)} mono />
                 <Info
                   label="Valor pago"
                   value={boleto.valor_pago == null ? 'Não informado' : currency(boleto.valor_pago)}
                   strong
+                  mono
                 />
                 <Box gridColumn={{ sm: 'span 2', md: 'span 3' }}>
                   <Info label="Observações" value={boleto.observacoes} />
@@ -221,12 +253,13 @@ export function BoletoDetalhesModal({
             <Box as="section">
               <Text
                 as="h3"
-                mb={4}
+                mb={3}
                 fontSize="10px"
-                fontWeight="black"
+                fontFamily="mono"
+                fontWeight="700"
                 textTransform="uppercase"
-                letterSpacing="0.2em"
-                color="fg.muted"
+                letterSpacing="0.14em"
+                color={swissFgMuted}
               >
                 Arquivos anexados
               </Text>
@@ -264,46 +297,62 @@ export function BoletoDetalhesModal({
           </Stack>
         </Box>
 
+        {/* Rodapé Editorial */}
         <Flex
           as="footer"
-          direction={{ base: 'column-reverse', sm: 'row' }}
-          justify="flex-end"
-          gap={3}
-          borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
           px={6}
-          py={5}
+          py={3.5}
+          bg={swissSubtle}
+          borderTopWidth="1px"
+          borderColor={swissBorder}
+          align="center"
+          justify="flex-end"
+          gap={2}
+          flexShrink={0}
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onClose}
-            px={5}
-            py={2.5}
-            fontSize="10px"
-            fontWeight="black"
-            textTransform="uppercase"
-            letterSpacing="widest"
-            color="fg.secondary"
+            h="36px"
+            px={4}
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            fontSize="xs"
+            fontWeight="600"
+            color={swissFgSecondary}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
           >
             Fechar
           </Button>
         </Flex>
       </Flex>
-    </Box>
+    </Flex>
   );
 }
 
-function Info({ label, value, strong = false }: { label: string; value?: string; strong?: boolean }) {
+function Info({
+  label,
+  value,
+  strong = false,
+  mono = false,
+}: {
+  label: string;
+  value?: string;
+  strong?: boolean;
+  mono?: boolean;
+}) {
   return (
     <Box minW={0}>
       <Text
         fontSize="10px"
-        fontWeight="black"
+        fontFamily="mono"
+        fontWeight="700"
         textTransform="uppercase"
-        letterSpacing="wider"
-        color="fg.muted"
+        letterSpacing="0.1em"
+        color={swissFgMuted}
       >
         {label}
       </Text>
@@ -311,8 +360,10 @@ function Info({ label, value, strong = false }: { label: string; value?: string;
         mt={1}
         wordBreak="break-word"
         fontSize="sm"
-        fontWeight={strong ? 'bold' : 'normal'}
-        color={strong ? 'fg.primary' : 'fg.secondary'}
+        fontFamily={mono ? 'mono' : undefined}
+        fontVariantNumeric={mono ? 'tabular-nums' : undefined}
+        fontWeight={strong ? '700' : '400'}
+        color={strong ? swissFgPrimary : swissFgSecondary}
       >
         {value || 'Não informado'}
       </Text>
@@ -341,28 +392,32 @@ function Attachment({
 }) {
   return (
     <Box
-      rounded="xl"
+      rounded="sm"
       borderWidth="1px"
       borderStyle={name ? 'solid' : 'dashed'}
-      borderColor="border.subtle"
+      borderColor={swissBorder}
+      bg={swissSubtle}
       p={4}
     >
       <Flex align="flex-start" gap={3}>
         <Flex
           align="center"
           justify="center"
-          rounded="lg"
-          bg="bg.subtle"
+          rounded="sm"
+          bg={swissSurface}
+          borderWidth="1px"
+          borderColor={swissBorder}
           p={2}
-          color={{ base: 'brand.600', _dark: 'brand.400' }}
+          color={swissAccent}
+          flexShrink={0}
         >
-          <Icon icon={icon} width={20} height={20} />
+          <Icon icon={icon} width={18} height={18} />
         </Flex>
         <Box minW={0} flex={1}>
-          <Text fontSize="sm" fontWeight="bold" color="fg.primary">
+          <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
             {title}
           </Text>
-          <Text mt={0.5} truncate fontSize="xs" color="fg.muted">
+          <Text mt={0.5} truncate fontSize="xs" fontFamily="mono" color={swissFgMuted}>
             {name || 'Nenhum arquivo anexado'}
           </Text>
         </Box>
@@ -375,19 +430,22 @@ function Attachment({
               type="button"
               size="sm"
               flex={1}
-              variant="subtle"
-              colorPalette="brand"
+              variant="outline"
               onClick={onOpen}
               disabled={disabled}
-              rounded="lg"
+              h="32px"
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
               px={3}
-              py={2}
-              fontSize="10px"
-              fontWeight="black"
-              textTransform="uppercase"
-              letterSpacing="wide"
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgPrimary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong }}
+              gap={1.5}
             >
-              <Icon icon="lucide:external-link" width={16} height={16} />
+              <Icon icon="lucide:external-link" width={14} height={14} />
               Visualizar
             </Button>
             <IconButton
@@ -398,11 +456,16 @@ function Attachment({
               disabled={disabled}
               title="Baixar arquivo"
               aria-label="Baixar arquivo"
-              rounded="lg"
-              borderColor="border.subtle"
-              color="fg.secondary"
+              h="32px"
+              w="32px"
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
             >
-              <Icon icon="lucide:download" width={16} height={16} />
+              <Icon icon="lucide:download" width={14} height={14} />
             </IconButton>
           </>
         )}
@@ -419,19 +482,19 @@ function Attachment({
                 type="button"
                 size="sm"
                 w="full"
-                rounded="lg"
-                bg={{ base: 'slate.900', _dark: 'slate.700' }}
+                h="32px"
+                rounded="sm"
+                bg={swissInk}
                 px={3}
-                py={2}
-                fontSize="10px"
-                fontWeight="black"
-                textTransform="uppercase"
-                letterSpacing="wide"
+                fontSize="xs"
+                fontWeight="600"
                 color="white"
                 disabled={disabled}
-                _hover={{ bg: { base: 'slate.700', _dark: 'slate.600' } }}
+                cursor="pointer"
+                _hover={{ bg: swissInkHover }}
+                gap={1.5}
               >
-                {uploading ? <Spinner size="xs" /> : <Icon icon="lucide:upload" width={16} height={16} />}
+                {uploading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:upload" width={14} height={14} />}
                 {uploading ? 'Salvando...' : name ? 'Substituir' : 'Adicionar'}
               </Button>
             </FileUpload.Trigger>

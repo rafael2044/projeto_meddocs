@@ -109,6 +109,17 @@ export function LaudoAihViewModal({
 
   const badge = dados?.status ? STATUS_BADGE[dados.status] : null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <style>{`
@@ -124,119 +135,112 @@ export function LaudoAihViewModal({
         zIndex={110}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.65)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
-        color="fg.primary"
+        color={swissFgPrimary}
         overflow="hidden"
         _print={{ p: 0, bg: 'white' }}
       >
         <Flex
-          bg="bg.surface"
+          bg={swissSurface}
           borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          boxShadow="2xl"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="5xl"
           h="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
-            boxShadow: 'none',
+            shadow: 'none',
             borderWidth: 0,
+            borderTopWidth: 0,
             rounded: 'none',
             w: 'full',
             maxW: 'none',
             h: 'auto',
+            overflow: 'visible',
           }}
         >
-          {/* Cabeçalho */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
+            borderColor={swissBorder}
             justify="space-between"
-            align="center"
-            gap={3}
-            flexWrap="wrap"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={3}>
-              <Flex
-                w={10}
-                h={10}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:file-text" width={22} height={22} />
+                INTERNAÇÃO HOSPITALAR • LAUDO AIH
+              </Text>
+              <Flex align="center" gap={2.5} flexWrap="wrap">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Laudo AIH {dados?.id ? `#${dados.id}` : ''}
+                </Heading>
+                {badge && (
+                  <Badge
+                    colorPalette={badge.colorPalette}
+                    variant="subtle"
+                    rounded="sm"
+                    px={2}
+                    py={0.5}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                  >
+                    {badge.label}
+                  </Badge>
+                )}
               </Flex>
-              <Box>
-                <Flex align="center" gap={2} flexWrap="wrap">
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                    Laudo AIH {dados?.id ? `#${dados.id}` : ''}
-                  </Heading>
-                  {badge && (
-                    <Badge colorPalette={badge.colorPalette} variant="subtle" rounded="full" px={2.5} py={0.5} fontSize="11px">
-                      {badge.label}
-                    </Badge>
-                  )}
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Visualização e reimpressão do Laudo para Solicitação de AIH
-                </Text>
-              </Box>
-            </HStack>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Visualização e reimpressão do Laudo para Solicitação de AIH
+              </Text>
+            </Box>
 
-            <HStack gap={2}>
-              <Button
-                type="button"
-                size="sm"
-                colorPalette="brand"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                gap={1.5}
-                disabled={carregando || !dados || isDownloading}
-                onClick={() => imprimir()}
-              >
-                <Icon icon="lucide:printer" width={15} height={15} />
-                Imprimir
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                gap={1.5}
-                disabled={carregando || !dados || isDownloading}
-                onClick={baixarPDF}
-              >
-                <Icon icon="lucide:download" width={15} height={15} />
-                {isDownloading ? 'Gerando...' : 'Baixar PDF'}
-              </Button>
-              <IconButton
-                type="button"
-                onClick={onClose}
-                variant="ghost"
-                size="sm"
-                rounded="lg"
-                color="fg.muted"
-                aria-label="Fechar"
-                title="Fechar"
-              >
-                <Icon icon="lucide:x" width={20} height={20} />
-              </IconButton>
-            </HStack>
+            <IconButton
+              type="button"
+              onClick={onClose}
+              variant="ghost"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
+              aria-label="Fechar"
+              title="Fechar"
+            >
+              <Icon icon="lucide:x" width={16} height={16} />
+            </IconButton>
           </Flex>
 
           {/* Corpo com Documento A4 centralizado */}
@@ -244,21 +248,34 @@ export function LaudoAihViewModal({
             flex={1}
             p={{ base: 4, sm: 8 }}
             overflowY="auto"
-            bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+            bg={swissSubtle}
             _print={{ w: 'full', p: 0, bg: 'white', overflow: 'visible' }}
           >
             {carregando ? (
               <Flex align="center" justify="center" h="full" gap={3}>
                 <Spinner size="md" color="brand.500" />
-                <Text fontSize="sm" color="fg.muted">
+                <Text fontSize="sm" color={swissFgMuted}>
                   Carregando Laudo AIH...
                 </Text>
               </Flex>
             ) : erro ? (
               <Flex align="center" justify="center" h="full">
-                <Text fontSize="sm" color="red.500">
-                  {erro}
-                </Text>
+                <HStack
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                >
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
               </Flex>
             ) : dados ? (
               <Flex justify="center" align="start">
@@ -291,12 +308,86 @@ export function LaudoAihViewModal({
               </Flex>
             ) : (
               <Flex align="center" justify="center" h="full">
-                <Text fontSize="sm" color="fg.muted">
+                <Text fontSize="sm" color={swissFgMuted}>
                   Laudo AIH não encontrado.
                 </Text>
               </Flex>
             )}
           </Box>
+
+          {/* Rodapé Editorial */}
+          <Flex
+            px={6}
+            py={3.5}
+            borderTopWidth="1px"
+            borderColor={swissBorder}
+            bg={swissSubtle}
+            align="center"
+            justify="space-between"
+            flexWrap="wrap"
+            gap={3}
+            flexShrink={0}
+            _print={{ display: 'none' }}
+          >
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Fechar
+            </Button>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                h="36px"
+                px={4}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                fontWeight="600"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
+                disabled={carregando || !dados || isDownloading}
+                onClick={baixarPDF}
+              >
+                <Icon icon="lucide:download" width={14} height={14} />
+                {isDownloading ? 'Gerando...' : 'Baixar PDF'}
+              </Button>
+              <Button
+                type="button"
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                gap={1.5}
+                cursor="pointer"
+                disabled={carregando || !dados || isDownloading}
+                onClick={() => imprimir()}
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Imprimir
+              </Button>
+            </HStack>
+          </Flex>
         </Flex>
       </Flex>
     </>

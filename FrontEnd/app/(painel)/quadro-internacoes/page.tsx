@@ -92,11 +92,11 @@ export default function QuadroInternacoesPage() {
 }
 
 const abasQuadro = [
-  { chave: 'internacoes', rotulo: 'Internações', icone: 'lucide:hospital' },
-  { chave: 'solicitacoes', rotulo: 'Solicitações de Internação', icone: 'lucide:clipboard-plus' },
-  { chave: 'transferencias', rotulo: 'Transferências', icone: 'lucide:arrow-left-right' },
-  { chave: 'altas', rotulo: 'Altas', icone: 'lucide:log-out' },
-  { chave: 'leitos', rotulo: 'Leitos', icone: 'lucide:bed-double' },
+  { chave: 'internacoes', rotulo: '01 / INTERNAÇÕES', icone: 'lucide:hospital' },
+  { chave: 'solicitacoes', rotulo: '02 / SOLICITAÇÕES', icone: 'lucide:clipboard-plus' },
+  { chave: 'transferencias', rotulo: '03 / TRANSFERÊNCIAS', icone: 'lucide:arrow-left-right' },
+  { chave: 'altas', rotulo: '04 / ALTAS', icone: 'lucide:log-out' },
+  { chave: 'leitos', rotulo: '05 / LEITOS', icone: 'lucide:bed-double' },
 ] as const;
 type AbaQuadro = typeof abasQuadro[number]['chave'];
 
@@ -151,64 +151,69 @@ function Quadro() {
       flexDirection="column"
       h="calc(100vh - 5.5rem)"
       minH={0}
-      gap={4}
+      bg="bg.surface"
       color="fg.primary"
+      borderWidth="1px"
+      borderColor="border.subtle"
+      rounded="md"
+      overflow="hidden"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
-      <chakra.header
-        flexShrink={0}
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        px={{ base: 4, sm: 5 }}
-        py={3.5}
-        shadow="xs"
-      >
+      <chakra.header flexShrink={0}>
         <Flex
+          px={{ base: 5, md: 7 }}
+          py={{ base: 4, md: 5 }}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
           direction={{ base: 'column', lg: 'row' }}
           justify="space-between"
-          align={{ lg: 'center' }}
-          gap={3}
+          align={{ base: 'flex-start', lg: 'flex-end' }}
+          gap={4}
         >
-          <Flex align="center" gap={3}>
-            <Flex
-              h={10}
-              w={10}
-              flexShrink={0}
-              align="center"
-              justify="center"
-              rounded="xl"
-              bg={{ base: 'blue.600', _dark: 'blue.500' }}
-              color="white"
-              shadow="xs"
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              mb={1}
             >
-              <Icon icon="lucide:bed-double" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h1" fontSize="lg" fontWeight="bold" letterSpacing="tight" color="fg.primary" lineHeight={1.2}>
-                Central de Internações & Leitos
-              </Heading>
-              <Text mt={0.5} fontSize="xs" color="fg.muted">
-                Gestão em tempo real de ocupação, solicitações, transferências e altas hospitalares
-              </Text>
-            </Box>
-          </Flex>
+              GESTÃO HOSPITALAR • INTERNAÇÕES &amp; LEITOS
+            </Text>
+            <Heading
+              as="h1"
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="700"
+              letterSpacing="-0.02em"
+              lineHeight={1.1}
+              color="fg.primary"
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              Central de Internações &amp; Leitos
+            </Heading>
+            <Text mt={1} fontSize="xs" color="fg.muted">
+              Gestão em tempo real de ocupação, solicitações, transferências e altas hospitalares
+            </Text>
+          </Box>
 
-          <Flex flexShrink={0} flexWrap="wrap" align="center" gap={2}>
+          <HStack flexShrink={0} flexWrap="wrap" gap={2}>
             <Button
               type="button"
               variant="outline"
               size="sm"
               h="36px"
-              rounded="xl"
+              rounded="sm"
               borderColor="border.subtle"
-              bg="bg.subtle"
+              bg="bg.surface"
               color="fg.secondary"
-              px={3}
+              px={3.5}
               fontSize="xs"
-              fontWeight="semibold"
+              fontWeight="600"
               gap={1.5}
-              _hover={{ bg: 'bg.muted' }}
+              cursor="pointer"
+              _hover={{ borderColor: 'border.strong', bg: 'bg.subtle', color: 'fg.primary' }}
               onClick={() => setRevisao((valor) => valor + 1)}
             >
               <Icon icon="lucide:refresh-cw" width={14} height={14} />
@@ -218,15 +223,18 @@ function Quadro() {
               <Can permissions={['internacao:criar']}>
                 <Button
                   type="button"
-                  colorPalette="blue"
                   size="sm"
                   h="36px"
-                  rounded="xl"
-                  px={3.5}
+                  rounded="sm"
+                  px={4}
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  color="white"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  shadow="xs"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
                   gap={1.5}
+                  cursor="pointer"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                   onClick={() => setIsNovaInternacaoModalOpen(true)}
                 >
                   <Icon icon="lucide:plus" width={15} height={15} />
@@ -238,15 +246,18 @@ function Quadro() {
               <Can permission="internacao:transferir">
                 <Button
                   type="button"
-                  colorPalette="blue"
                   size="sm"
                   h="36px"
-                  rounded="xl"
-                  px={3.5}
+                  rounded="sm"
+                  px={4}
+                  bg={{ base: 'brand.600', _dark: 'brand.500' }}
+                  color="white"
                   fontSize="xs"
-                  fontWeight="semibold"
-                  shadow="xs"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
                   gap={1.5}
+                  cursor="pointer"
+                  _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
                   onClick={() => setTransferenciaAberta(true)}
                 >
                   <Icon icon="lucide:arrow-left-right" width={15} height={15} />
@@ -254,23 +265,21 @@ function Quadro() {
                 </Button>
               </Can>
             )}
-          </Flex>
+          </HStack>
         </Flex>
 
-        {/* Barra de Navegação Segmentada (mesmo padrão da Estação Clínica) */}
+        {/* Abas Editoriais */}
         <Flex
           role="tablist"
           aria-label="Quadro de internações"
-          mt={3.5}
-          p={1}
-          gap={1.5}
-          overflowX="auto"
-          rounded="xl"
           bg="bg.subtle"
-          borderWidth="1px"
+          borderBottomWidth="1px"
           borderColor="border.subtle"
+          px={{ base: 5, md: 7 }}
+          overflowX="auto"
+          gap={1}
         >
-          {abasQuadro.map(({ chave, rotulo, icone }) => {
+          {abasQuadro.map(({ chave, rotulo }) => {
             const selecionada = aba === chave;
             return (
               <chakra.button
@@ -290,44 +299,48 @@ function Quadro() {
                 flexShrink={0}
                 alignItems="center"
                 gap={2}
-                minH="36px"
-                rounded="lg"
-                px={3.5}
-                py={1.5}
-                fontSize="xs"
-                fontWeight="bold"
+                px={3}
+                py={2.5}
+                mb="-1px"
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
                 cursor="pointer"
-                transition="background-color 0.15s, color 0.15s"
-                bg={
+                bg="transparent"
+                borderBottomWidth="2px"
+                borderBottomColor={
                   selecionada
-                    ? { base: 'blue.600', _dark: 'blue.500' }
+                    ? { base: 'brand.600', _dark: 'brand.400' }
                     : 'transparent'
                 }
                 color={
                   selecionada
-                    ? 'white'
-                    : 'fg.secondary'
+                    ? { base: 'brand.600', _dark: 'brand.400' }
+                    : 'fg.muted'
                 }
-                _hover={
-                  selecionada
-                    ? undefined
-                    : { bg: 'bg.surface', color: 'fg.primary' }
-                }
-                _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                transition="color 0.15s, border-color 0.15s"
+                _hover={{
+                  color: selecionada
+                    ? { base: 'brand.600', _dark: 'brand.400' }
+                    : 'fg.primary',
+                }}
+                _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '-2px' }}
               >
-                <Icon icon={icone} width={15} height={15} aria-hidden="true" />
                 {rotulo}
                 {chave === 'solicitacoes' && totalSolicitacoesPendentes > 0 && (
                   <Badge
-                    colorPalette={selecionada ? 'blue' : 'amber'}
-                    variant="solid"
-                    rounded="full"
-                    px={2}
+                    colorPalette="amber"
+                    variant="subtle"
+                    rounded="sm"
+                    px={1.5}
                     py={0.5}
                     fontSize="10px"
-                    lineHeight={1.2}
-                    bg={selecionada ? 'whiteAlpha.300' : undefined}
-                    color="white"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    fontVariantNumeric="tabular-nums"
+                    lineHeight={1.1}
                   >
                     {totalSolicitacoesPendentes}
                   </Badge>
@@ -469,25 +482,17 @@ function Enfermarias({
 
   if (erro) {
     return (
-      <Flex
-        direction="column"
-        minH={0}
-        flex={1}
-        overflow="hidden"
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="xs"
-      >
+      <Flex direction="column" minH={0} flex={1} overflow="hidden" bg="bg.surface">
         <Flex
           role="alert"
-          m={4}
+          m={5}
           align="center"
           gap={2.5}
-          rounded="xl"
+          rounded="sm"
           borderWidth="1px"
           borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+          borderLeftWidth="3px"
+          borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
           bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
           p={4}
           fontSize="sm"
@@ -502,17 +507,7 @@ function Enfermarias({
   }
   if (!enfermarias) {
     return (
-      <Flex
-        direction="column"
-        minH={0}
-        flex={1}
-        overflow="hidden"
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.surface"
-        shadow="xs"
-      >
+      <Flex direction="column" minH={0} flex={1} overflow="hidden" bg="bg.surface">
         <Carregando mensagem="Carregando enfermarias e leitos…" />
       </Flex>
     );
@@ -524,11 +519,7 @@ function Enfermarias({
         minH={0}
         flex={1}
         overflow="hidden"
-        rounded="2xl"
-        borderWidth="1px"
-        borderColor="border.subtle"
         bg="bg.surface"
-        shadow="xs"
         align="center"
         justify="center"
       >
@@ -557,10 +548,10 @@ function Enfermarias({
   const getCorTaxa = (pct: number) => {
     if (pct >= 90) {
       return {
-        bg: { base: 'red.50', _dark: 'red.950/60' },
-        color: { base: 'red.700', _dark: 'red.300' },
-        border: { base: 'red.200', _dark: 'red.800' },
-        bar: 'red.500',
+        bg: { base: 'rose.50', _dark: 'rose.950/60' },
+        color: { base: 'rose.700', _dark: 'rose.300' },
+        border: { base: 'rose.200', _dark: 'rose.800' },
+        bar: 'rose.500',
       };
     }
     if (pct >= 75) {
@@ -572,96 +563,167 @@ function Enfermarias({
       };
     }
     return {
-      bg: { base: 'blue.50', _dark: 'blue.950/50' },
-      color: { base: 'blue.700', _dark: 'blue.300' },
-      border: { base: 'blue.200', _dark: 'blue.800' },
-      bar: 'blue.500',
+      bg: { base: 'brand.50', _dark: 'brand.950/50' },
+      color: { base: 'brand.700', _dark: 'brand.300' },
+      border: { base: 'brand.200', _dark: 'brand.800' },
+      bar: 'brand.600',
     };
   };
 
   return (
-    <Flex direction="column" minH={0} flex={1} gap={3.5}>
-      {/* Faixa de Telemetria Global da Unidade (4 KPIs) */}
+    <Flex direction="column" minH={0} flex={1}>
+      {/* Faixa de Telemetria Editorial (4 KPIs em Grade 1px) */}
       <Grid
         flexShrink={0}
         templateColumns={{ base: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }}
-        gap={3}
+        borderBottomWidth="1px"
+        borderColor="border.subtle"
+        bg="bg.surface"
         fontVariantNumeric="tabular-nums"
       >
-        <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" px={4} py={3} shadow="xs">
+        <Box
+          px={{ base: 4, md: 6 }}
+          py={3.5}
+          borderRightWidth="1px"
+          borderBottomWidth={{ base: '1px', lg: '0px' }}
+          borderColor="border.subtle"
+        >
           <Flex align="center" justify="space-between" gap={2}>
-            <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
-              Taxa de Ocupação
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
+            >
+              01 / TAXA DE OCUPAÇÃO
             </Text>
-            <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-              <Icon icon="lucide:gauge" width={16} height={16} />
+            <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+              <Icon icon="lucide:gauge" width={15} height={15} />
             </Box>
           </Flex>
           <Flex align="baseline" gap={2} mt={1}>
-            <Text fontSize="xl" fontWeight="extrabold" color="fg.primary" lineHeight={1.1}>
+            <Text
+              fontSize="2xl"
+              fontFamily="mono"
+              fontWeight="700"
+              color="fg.primary"
+              lineHeight={1.1}
+            >
               {taxaOcupacaoGlobal}%
             </Text>
-            <Text fontSize="xs" color="fg.muted">
+            <Text fontSize="11px" color="fg.muted">
               {totalLeitos} leitos · {enfermarias.length} enf.
             </Text>
           </Flex>
-          <Box mt={2} h={1.5} w="full" rounded="full" bg="bg.muted" overflow="hidden">
+          <Box mt={2} h="3px" w="full" bg="bg.muted" overflow="hidden">
             <Box h="full" w={`${taxaOcupacaoGlobal}%`} bg={getCorTaxa(taxaOcupacaoGlobal).bar} transition="width 0.25s" />
           </Box>
         </Box>
 
-        <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" px={4} py={3} shadow="xs">
+        <Box
+          px={{ base: 4, md: 6 }}
+          py={3.5}
+          borderRightWidth={{ base: '0px', lg: '1px' }}
+          borderBottomWidth={{ base: '1px', lg: '0px' }}
+          borderColor="border.subtle"
+        >
           <Flex align="center" justify="space-between" gap={2}>
-            <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
-              Leitos Ocupados
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
+            >
+              02 / LEITOS OCUPADOS
             </Text>
-            <Box color={{ base: 'blue.600', _dark: 'blue.400' }}>
-              <Icon icon="lucide:user-check" width={16} height={16} />
+            <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
+              <Icon icon="lucide:user-check" width={15} height={15} />
             </Box>
           </Flex>
           <Flex align="baseline" gap={2} mt={1}>
-            <Text fontSize="xl" fontWeight="extrabold" color={{ base: 'blue.600', _dark: 'blue.400' }} lineHeight={1.1}>
+            <Text
+              fontSize="2xl"
+              fontFamily="mono"
+              fontWeight="700"
+              color={{ base: 'brand.600', _dark: 'brand.400' }}
+              lineHeight={1.1}
+            >
               {totalOcupados}
             </Text>
-            <Text fontSize="xs" color="fg.muted">
+            <Text fontSize="11px" color="fg.muted">
               em assistência
             </Text>
           </Flex>
         </Box>
 
-        <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" px={4} py={3} shadow="xs">
+        <Box
+          px={{ base: 4, md: 6 }}
+          py={3.5}
+          borderRightWidth="1px"
+          borderColor="border.subtle"
+        >
           <Flex align="center" justify="space-between" gap={2}>
-            <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
-              Leitos Desocupados
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
+            >
+              03 / LEITOS DESOCUPADOS
             </Text>
             <Box color={{ base: 'emerald.600', _dark: 'emerald.400' }}>
-              <Icon icon="lucide:check-circle-2" width={16} height={16} />
+              <Icon icon="lucide:check-circle-2" width={15} height={15} />
             </Box>
           </Flex>
           <Flex align="baseline" gap={2} mt={1}>
-            <Text fontSize="xl" fontWeight="extrabold" color={{ base: 'emerald.600', _dark: 'emerald.400' }} lineHeight={1.1}>
+            <Text
+              fontSize="2xl"
+              fontFamily="mono"
+              fontWeight="700"
+              color={{ base: 'emerald.600', _dark: 'emerald.400' }}
+              lineHeight={1.1}
+            >
               {totalLivres}
             </Text>
-            <Text fontSize="xs" color="fg.muted">
+            <Text fontSize="11px" color="fg.muted">
               prontos para admissão
             </Text>
           </Flex>
         </Box>
 
-        <Box rounded="2xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" px={4} py={3} shadow="xs">
+        <Box px={{ base: 4, md: 6 }} py={3.5}>
           <Flex align="center" justify="space-between" gap={2}>
-            <Text fontSize="11px" fontWeight="semibold" color="fg.muted">
-              Indisponíveis / Bloqueados
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.1em"
+              textTransform="uppercase"
+              color="fg.muted"
+            >
+              04 / INDISPONÍVEIS
             </Text>
             <Box color={{ base: 'amber.600', _dark: 'amber.400' }}>
-              <Icon icon="lucide:wrench" width={16} height={16} />
+              <Icon icon="lucide:wrench" width={15} height={15} />
             </Box>
           </Flex>
           <Flex align="baseline" gap={2} mt={1}>
-            <Text fontSize="xl" fontWeight="extrabold" color={{ base: 'amber.600', _dark: 'amber.400' }} lineHeight={1.1}>
+            <Text
+              fontSize="2xl"
+              fontFamily="mono"
+              fontWeight="700"
+              color={{ base: 'amber.600', _dark: 'amber.400' }}
+              lineHeight={1.1}
+            >
               {totalManutencao}
             </Text>
-            <Text fontSize="xs" color="fg.muted">
+            <Text fontSize="11px" color="fg.muted">
               em manutenção
             </Text>
           </Flex>
@@ -669,28 +731,48 @@ function Enfermarias({
       </Grid>
 
       {/* Master-Detail: Enfermarias (Esquerda) + Mapa de Leitos (Direita) */}
-      <Flex flex={1} minH={0} direction={{ base: 'column', lg: 'row' }} gap={3.5}>
+      <Flex flex={1} minH={0} direction={{ base: 'column', lg: 'row' }}>
         {/* COLUNA ESQUERDA: ENFERMARIAS */}
         <Flex
           as="section"
           aria-labelledby="enfermarias-titulo"
-          w={{ base: 'full', lg: '380px', xl: '420px' }}
+          w={{ base: 'full', lg: '360px', xl: '400px' }}
           flexShrink={0}
           minH={0}
           direction="column"
-          rounded="2xl"
-          borderWidth="1px"
+          borderRightWidth={{ lg: '1px' }}
+          borderBottomWidth={{ base: '1px', lg: '0' }}
           borderColor="border.subtle"
           bg="bg.surface"
-          shadow="xs"
           overflow="hidden"
         >
-          <Box px={3.5} py={3} bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-            <Flex align="center" justify="space-between" mb={2}>
-              <Heading as="h2" id="enfermarias-titulo" fontSize="xs" fontWeight="bold" color="fg.primary">
-                Enfermarias da Unidade
+          <Box px={4} py={3} bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+            <Flex align="center" justify="space-between" mb={2.5}>
+              <Heading
+                as="h2"
+                id="enfermarias-titulo"
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.12em"
+                textTransform="uppercase"
+                color="fg.muted"
+              >
+                ENFERMARIAS DA UNIDADE
               </Heading>
-              <Badge rounded="full" px={2} py={0.5} fontSize="2xs" bg="bg.surface" color="fg.muted" borderWidth="1px" borderColor="border.subtle">
+              <Badge
+                rounded="sm"
+                px={2}
+                py={0.5}
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="600"
+                fontVariantNumeric="tabular-nums"
+                bg="bg.surface"
+                color="fg.muted"
+                borderWidth="1px"
+                borderColor="border.subtle"
+              >
                 {enfermariasFiltradas.length} {enfermariasFiltradas.length === 1 ? 'setor' : 'setores'}
               </Badge>
             </Flex>
@@ -707,11 +789,11 @@ function Enfermarias({
                 h="34px"
                 pl={9}
                 pr={3}
-                rounded="xl"
+                rounded="sm"
                 bg="bg.surface"
                 borderColor="border.subtle"
                 fontSize="xs"
-                _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '1px' }}
               />
             </Box>
           </Box>
@@ -733,7 +815,7 @@ function Enfermarias({
                     aria-pressed={ativa}
                     w="full"
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     textAlign="left"
                     cursor="pointer"
                     display="flex"
@@ -742,22 +824,27 @@ function Enfermarias({
                     borderWidth="1px"
                     borderColor={
                       ativa
-                        ? { base: 'blue.500', _dark: 'blue.400' }
+                        ? { base: 'brand.300', _dark: 'brand.700' }
+                        : 'border.subtle'
+                    }
+                    borderLeftWidth={ativa ? '3px' : '1px'}
+                    borderLeftColor={
+                      ativa
+                        ? { base: 'brand.600', _dark: 'brand.400' }
                         : 'border.subtle'
                     }
                     bg={
                       ativa
-                        ? { base: 'blue.50/80', _dark: 'blue.950/40' }
+                        ? { base: 'brand.50/70', _dark: 'brand.950/35' }
                         : 'bg.surface'
                     }
-                    shadow={ativa ? 'sm' : 'none'}
-                    transition="background-color 0.15s, border-color 0.15s, box-shadow 0.15s"
+                    transition="background-color 0.15s, border-color 0.15s"
                     _hover={
                       ativa
                         ? undefined
-                        : { bg: 'bg.subtle', borderColor: { base: 'blue.200', _dark: 'blue.800' } }
+                        : { bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' }, borderColor: 'border.strong' }
                     }
-                    _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                    _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '1px' }}
                   >
                     {/* Bloco Visual de Ocupação (%) */}
                     <Flex
@@ -767,47 +854,48 @@ function Enfermarias({
                       w={14}
                       minH={14}
                       px={1}
-                      rounded="xl"
+                      rounded="sm"
                       flexShrink={0}
                       bg={corTaxa.bg}
                       color={corTaxa.color}
                       borderWidth="1px"
                       borderColor={corTaxa.border}
+                      fontFamily="mono"
                       fontVariantNumeric="tabular-nums"
                     >
-                      <Text fontSize="sm" fontWeight="extrabold" lineHeight={1.1}>
+                      <Text fontSize="sm" fontWeight="700" lineHeight={1.1}>
                         {pctOcupado}%
                       </Text>
-                      <Text fontSize="9px" fontWeight="bold" textTransform="uppercase" opacity={0.8}>
+                      <Text fontSize="9px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" opacity={0.8}>
                         ocup.
                       </Text>
                     </Flex>
 
                     <Box flex={1} minW={0}>
                       <Flex align="center" justify="space-between" gap={2}>
-                        <Text truncate fontSize="xs" fontWeight="bold" color="fg.primary">
+                        <Text truncate fontSize="xs" fontWeight="700" color="fg.primary">
                           {item.nome}
                         </Text>
-                        <Text fontSize="11px" fontWeight="semibold" color="fg.muted" fontVariantNumeric="tabular-nums" flexShrink={0}>
+                        <Text fontSize="11px" fontFamily="mono" fontWeight="600" color="fg.muted" fontVariantNumeric="tabular-nums" flexShrink={0}>
                           {qtdLeitos} {qtdLeitos === 1 ? 'leito' : 'leitos'}
                         </Text>
                       </Flex>
 
                       {qtdLeitos > 0 && (
-                        <Box mt={1.5} h={1.5} w="full" overflow="hidden" rounded="full" bg="bg.muted">
+                        <Box mt={1.5} h="3px" w="full" overflow="hidden" bg="bg.muted">
                           <Box h="full" w={`${pctOcupado}%`} bg={corTaxa.bar} transition="width 0.2s" />
                         </Box>
                       )}
 
                       <Flex flexWrap="wrap" gap={1.5} mt={2} fontVariantNumeric="tabular-nums">
-                        <Badge colorPalette="blue" variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px" fontWeight="semibold">
+                        <Badge colorPalette="brand" variant="subtle" rounded="sm" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="600">
                           {item.ocupados} ocup.
                         </Badge>
-                        <Badge colorPalette="emerald" variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px" fontWeight="semibold">
+                        <Badge colorPalette="emerald" variant="subtle" rounded="sm" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="600">
                           {item.livres} livres
                         </Badge>
                         {item.manutencao > 0 && (
-                          <Badge colorPalette="amber" variant="subtle" rounded="full" px={2} py={0.5} fontSize="10px" fontWeight="semibold">
+                          <Badge colorPalette="amber" variant="subtle" rounded="sm" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="600">
                             {item.manutencao} bloq.
                           </Badge>
                         )}
@@ -826,11 +914,7 @@ function Enfermarias({
           minW={0}
           minH={0}
           direction="column"
-          rounded="2xl"
-          borderWidth="1px"
-          borderColor="border.subtle"
           bg="bg.surface"
-          shadow="xs"
           overflow="hidden"
         >
           {selecionada ? (
@@ -839,21 +923,28 @@ function Enfermarias({
             <Flex h="full" direction="column" align="center" justify="center" p={{ base: 6, sm: 10 }}>
               <Stack maxW="lg" w="full" gap={5} align="center" textAlign="center">
                 <Flex
-                  w={16}
-                  h={16}
-                  bg={{ base: 'blue.50', _dark: 'blue.950/50' }}
+                  w={14}
+                  h={14}
+                  bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
                   borderWidth="1px"
-                  borderColor={{ base: 'blue.200', _dark: 'blue.800' }}
-                  rounded="2xl"
+                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                  rounded="sm"
                   align="center"
                   justify="center"
-                  color={{ base: 'blue.600', _dark: 'blue.400' }}
+                  color={{ base: 'brand.600', _dark: 'brand.400' }}
                 >
-                  <Icon icon="lucide:layout-grid" width={30} height={30} />
+                  <Icon icon="lucide:layout-grid" width={26} height={26} />
                 </Flex>
 
                 <Box>
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary">
+                  <Heading
+                    as="h2"
+                    fontSize="xl"
+                    fontWeight="700"
+                    letterSpacing="-0.02em"
+                    color="fg.primary"
+                    style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                  >
                     Mapa de Leitos da Unidade
                   </Heading>
                   <Text fontSize="xs" color="fg.muted" mt={1}>
@@ -871,25 +962,34 @@ function Enfermarias({
                         type="button"
                         onClick={() => selecionar(enf.id)}
                         p={3.5}
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.subtle"
                         textAlign="left"
                         cursor="pointer"
                         transition="border-color 0.15s, background-color 0.15s"
-                        _hover={{ bg: 'bg.surface', borderColor: { base: 'blue.300', _dark: 'blue.700' } }}
-                        _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                        _hover={{ bg: 'bg.surface', borderColor: { base: 'brand.400', _dark: 'brand.600' } }}
+                        _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '2px' }}
                       >
                         <Flex align="center" justify="space-between" gap={2}>
-                          <Text fontSize="xs" fontWeight="bold" color="fg.primary" truncate>
+                          <Text fontSize="xs" fontWeight="700" color="fg.primary" truncate>
                             {enf.nome}
                           </Text>
-                          <Badge colorPalette={pct >= 90 ? 'red' : pct >= 75 ? 'amber' : 'blue'} variant="subtle" rounded="full" px={2} py={0.5} fontSize="2xs">
+                          <Badge
+                            colorPalette={pct >= 90 ? 'rose' : pct >= 75 ? 'amber' : 'brand'}
+                            variant="subtle"
+                            rounded="sm"
+                            px={2}
+                            py={0.5}
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                          >
                             {pct}%
                           </Badge>
                         </Flex>
-                        <Text fontSize="11px" color="fg.muted" mt={1}>
+                        <Text fontSize="11px" fontFamily="mono" color="fg.muted" mt={1.5}>
                           {enf.ocupados} ocupados · {enf.livres} livres
                         </Text>
                       </chakra.button>
@@ -911,16 +1011,16 @@ const situacoesLeito: Record<StatusLeito, SituacaoLeito> = {
     palette: 'emerald',
     pontoBg: 'emerald.500',
     icone: 'lucide:bed',
-    cardBorderColor: { base: 'slate.200', _dark: 'slate.800' },
-    cardHoverBorderColor: { base: 'emerald.300', _dark: 'emerald.800' },
+    cardBorderColor: { base: 'border.subtle', _dark: 'border.subtle' },
+    cardHoverBorderColor: { base: 'emerald.400', _dark: 'emerald.700' },
   },
   [StatusLeito.OCUPADO]: {
     nome: 'Ocupado',
-    palette: 'blue',
-    pontoBg: 'blue.500',
+    palette: 'brand',
+    pontoBg: 'brand.500',
     icone: 'lucide:bed-double',
-    cardBorderColor: { base: 'blue.200', _dark: 'blue.800' },
-    cardHoverBorderColor: { base: 'blue.300', _dark: 'blue.700' },
+    cardBorderColor: { base: 'brand.200', _dark: 'brand.800' },
+    cardHoverBorderColor: { base: 'brand.400', _dark: 'brand.600' },
   },
   [StatusLeito.EM_MANUTENCAO]: {
     nome: 'Em manutenção',
@@ -928,7 +1028,7 @@ const situacoesLeito: Record<StatusLeito, SituacaoLeito> = {
     pontoBg: 'amber.500',
     icone: 'lucide:wrench',
     cardBorderColor: { base: 'amber.200', _dark: 'amber.800' },
-    cardHoverBorderColor: { base: 'amber.300', _dark: 'amber.700' },
+    cardHoverBorderColor: { base: 'amber.400', _dark: 'amber.600' },
   },
 };
 
@@ -1015,28 +1115,30 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
           py={3.5}
         >
           <Flex flexWrap="wrap" align="center" justify="space-between" gap={3}>
-            <Flex align="center" gap={3} minW={0}>
-              <Flex
-                h={10}
-                w={10}
-                flexShrink={0}
-                align="center"
-                justify="center"
-                rounded="xl"
-                bg={{ base: 'blue.600', _dark: 'blue.500' }}
-                color="white"
+            <Box minW={0}>
+              <Heading
+                as="h2"
+                id="leitos-titulo"
+                truncate
+                fontSize="lg"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                color="fg.primary"
+                lineHeight={1.2}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
               >
-                <Icon icon="lucide:layout-grid" width={18} height={18} />
-              </Flex>
-              <Box minW={0}>
-                <Heading as="h2" id="leitos-titulo" truncate fontSize="md" fontWeight="bold" color="fg.primary" lineHeight={1.2}>
-                  {enfermaria.nome}
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
-                  Exibindo {leitos.length} de {enfermaria.leitos.length} leitos
-                </Text>
-              </Box>
-            </Flex>
+                {enfermaria.nome}
+              </Heading>
+              <Text
+                mt={0.5}
+                fontSize="11px"
+                fontFamily="mono"
+                color="fg.muted"
+                fontVariantNumeric="tabular-nums"
+              >
+                Exibindo {leitos.length} de {enfermaria.leitos.length} leitos
+              </Text>
+            </Box>
 
             {/* Busca rápida por leito ou paciente */}
             <Box position="relative" w={{ base: 'full', sm: '260px' }}>
@@ -1049,14 +1151,14 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                 h="36px"
                 pl={9}
                 pr={3}
-                rounded="xl"
+                rounded="sm"
                 borderColor="border.subtle"
                 bg="bg.surface"
                 fontSize="xs"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar leito ou paciente..."
-                _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '1px' }}
+                _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '1px' }}
               />
             </Box>
           </Flex>
@@ -1064,8 +1166,8 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
           {/* Chips Interativos de Status de Leito */}
           <Flex flexWrap="wrap" align="center" gap={1.5} mt={3} fontVariantNumeric="tabular-nums">
             {[
-              { valor: '', label: 'Todos', qtd: enfermaria.leitos.length, palette: 'blue' as const, icone: 'lucide:layers' },
-              { valor: StatusLeito.OCUPADO, label: 'Ocupados', qtd: enfermaria.ocupados, palette: 'blue' as const, icone: 'lucide:bed-double' },
+              { valor: '', label: 'Todos', qtd: enfermaria.leitos.length, palette: 'brand' as const, icone: 'lucide:layers' },
+              { valor: StatusLeito.OCUPADO, label: 'Ocupados', qtd: enfermaria.ocupados, palette: 'brand' as const, icone: 'lucide:bed-double' },
               { valor: StatusLeito.LIVRE, label: 'Desocupados', qtd: enfermaria.livres, palette: 'emerald' as const, icone: 'lucide:bed' },
               { valor: StatusLeito.EM_MANUTENCAO, label: 'Indisponíveis', qtd: enfermaria.manutencao, palette: 'amber' as const, icone: 'lucide:wrench' },
             ].map((chip) => {
@@ -1081,26 +1183,30 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                   gap={1.5}
                   px={2.5}
                   py={1}
-                  rounded="full"
+                  rounded="sm"
                   borderWidth="1px"
-                  fontSize="xs"
-                  fontWeight="semibold"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.04em"
+                  textTransform="uppercase"
                   cursor="pointer"
                   transition="background-color 0.15s, border-color 0.15s"
                   bg={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'bg.surface'}
                   borderColor={ativo ? { base: `${chip.palette}.600`, _dark: `${chip.palette}.500` } : 'border.subtle'}
                   color={ativo ? 'white' : 'fg.secondary'}
-                  _hover={ativo ? undefined : { bg: 'bg.muted' }}
-                  _focusVisible={{ outline: '2px solid', outlineColor: 'blue.500', outlineOffset: '2px' }}
+                  _hover={ativo ? undefined : { borderColor: 'border.strong', bg: 'bg.muted' }}
+                  _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '2px' }}
                 >
                   <Icon icon={chip.icone} width={12} height={12} />
                   <Text as="span">{chip.label}</Text>
                   <Badge
-                    rounded="full"
+                    rounded="sm"
                     px={1.5}
                     py={0}
-                    fontSize="2xs"
-                    fontWeight="bold"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
                     bg={ativo ? 'whiteAlpha.300' : 'bg.subtle'}
                     color={ativo ? 'white' : 'fg.primary'}
                   >
@@ -1120,9 +1226,11 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
               m={4}
               align="center"
               gap={2.5}
-              rounded="xl"
+              rounded="sm"
               borderWidth="1px"
               borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
               bg={{ base: 'rose.50', _dark: 'rose.950/30' }}
               p={4}
               fontSize="sm"
@@ -1166,14 +1274,15 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                     direction="column"
                     justify="space-between"
                     gap={3}
-                    rounded="2xl"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor={situacao.cardBorderColor}
+                    borderLeftWidth="3px"
+                    borderLeftColor={situacao.pontoBg}
                     bg="bg.surface"
                     p={4}
-                    shadow="xs"
-                    transition="border-color 0.15s, box-shadow 0.15s"
-                    _hover={{ borderColor: situacao.cardHoverBorderColor, shadow: 'sm' }}
+                    transition="border-color 0.15s"
+                    _hover={{ borderColor: situacao.cardHoverBorderColor, borderLeftColor: situacao.pontoBg }}
                   >
                     {/* Topo: Bloco do Leito + Status */}
                     <Flex align="center" justify="space-between" gap={3}>
@@ -1185,23 +1294,24 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                           w={14}
                           minH={12}
                           px={1.5}
-                          rounded="xl"
+                          rounded="sm"
                           flexShrink={0}
                           bg={{ base: `${situacao.palette}.50`, _dark: `${situacao.palette}.950/60` }}
                           color={{ base: `${situacao.palette}.700`, _dark: `${situacao.palette}.300` }}
                           borderWidth="1px"
                           borderColor={{ base: `${situacao.palette}.200`, _dark: `${situacao.palette}.800` }}
+                          fontFamily="mono"
                           fontVariantNumeric="tabular-nums"
                         >
-                          <Text fontSize="9px" fontWeight="bold" textTransform="uppercase" opacity={0.8}>
+                          <Text fontSize="9px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" opacity={0.8}>
                             Leito
                           </Text>
-                          <Text fontSize="sm" fontWeight="extrabold" lineHeight={1.1} truncate maxW="full">
+                          <Text fontSize="sm" fontWeight="700" lineHeight={1.1} truncate maxW="full">
                             {leito.numero}
                           </Text>
                         </Flex>
                         <Box minW={0}>
-                          <Text truncate fontSize="xs" fontWeight="bold" color="fg.primary">
+                          <Text truncate fontSize="xs" fontWeight="700" color="fg.primary">
                             {leito.quarto ? leito.quarto.nome : enfermaria.nome}
                           </Text>
                           <Text truncate fontSize="11px" color="fg.muted">
@@ -1214,11 +1324,14 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                         colorPalette={situacao.palette}
                         variant="subtle"
                         flexShrink={0}
-                        rounded="full"
-                        px={2.5}
+                        rounded="sm"
+                        px={2}
                         py={0.5}
-                        fontSize="11px"
-                        fontWeight="semibold"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
+                        letterSpacing="0.04em"
+                        textTransform="uppercase"
                         display="inline-flex"
                         alignItems="center"
                         gap={1.5}
@@ -1231,7 +1344,7 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                     {/* Corpo: Paciente ou Estado */}
                     {internacao ? (
                       <Box
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.subtle"
@@ -1242,22 +1355,23 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                             <Flex
                               w={8}
                               h={8}
-                              rounded="lg"
-                              bg={{ base: 'blue.600', _dark: 'blue.500' }}
+                              rounded="sm"
+                              bg={{ base: 'brand.600', _dark: 'brand.500' }}
                               color="white"
                               align="center"
                               justify="center"
                               fontSize="2xs"
-                              fontWeight="bold"
+                              fontFamily="mono"
+                              fontWeight="700"
                               flexShrink={0}
                             >
                               {obterIniciais(internacao.paciente?.nome)}
                             </Flex>
                             <Box minW={0}>
-                              <Text truncate fontSize="xs" fontWeight="bold" color="fg.primary">
+                              <Text truncate fontSize="xs" fontWeight="700" color="fg.primary">
                                 {internacao.paciente?.nome || 'Paciente sem nome informado'}
                               </Text>
-                              <Text fontSize="11px" color="fg.muted" fontVariantNumeric="tabular-nums">
+                              <Text fontSize="11px" fontFamily="mono" color="fg.muted" fontVariantNumeric="tabular-nums">
                                 Ficha #{internacao.num_ficha}
                                 {internacao.paciente?.numero_prontuario ? ` · Pront. ${internacao.paciente.numero_prontuario}` : ''}
                                 {typeof internacao.quant_dias === 'number' ? ` · ${internacao.quant_dias}d` : ''}
@@ -1269,14 +1383,15 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                             type="button"
                             size="xs"
                             variant="outline"
-                            rounded="lg"
+                            rounded="sm"
                             bg="bg.surface"
                             borderColor="border.subtle"
                             color="fg.secondary"
                             px={2.5}
                             gap={1}
                             flexShrink={0}
-                            _hover={{ bg: 'bg.muted', color: 'fg.primary' }}
+                            cursor="pointer"
+                            _hover={{ borderColor: 'border.strong', bg: 'bg.muted', color: 'fg.primary' }}
                             onClick={async () => {
                               try {
                                 const completa = await internacaoService.get_by_id(internacao.id);
@@ -1295,13 +1410,15 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                           <Flex flexWrap="wrap" gap={1.5} mt={2}>
                             {internacao.paciente?.possui_alergias && (
                               <Badge
-                                colorPalette="red"
+                                colorPalette="rose"
                                 variant="solid"
-                                rounded="full"
+                                rounded="sm"
                                 px={2}
                                 py={0.5}
                                 fontSize="10px"
-                                fontWeight="semibold"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
                                 display="inline-flex"
                                 alignItems="center"
                                 gap={1}
@@ -1314,11 +1431,13 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                               <Badge
                                 colorPalette="emerald"
                                 variant="subtle"
-                                rounded="full"
+                                rounded="sm"
                                 px={2}
                                 py={0.5}
                                 fontSize="10px"
-                                fontWeight="semibold"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
                               >
                                 Alta Médica Registrada
                               </Badge>
@@ -1330,13 +1449,13 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                       <Flex
                         align="center"
                         gap={2}
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
                         borderColor="border.subtle"
                         bg="bg.subtle"
                         p={3}
                       >
-                        <Spinner size="xs" color="blue.600" />
+                        <Spinner size="xs" color="brand.600" />
                         <Text fontSize="xs" fontWeight="medium" color="fg.muted">
                           Carregando paciente…
                         </Text>
@@ -1345,7 +1464,7 @@ function LeitosEnfermaria({ enfermaria }: { enfermaria: Resumo }) {
                       <Flex
                         align="center"
                         gap={2}
-                        rounded="xl"
+                        rounded="sm"
                         borderWidth="1px"
                         borderStyle="dashed"
                         borderColor="border.subtle"

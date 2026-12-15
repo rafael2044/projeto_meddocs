@@ -232,101 +232,124 @@ export function ViaAdministracaoFormModal({
 
   if (!isOpen) return null;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const content = (
     <Flex
       position="fixed"
       inset="0"
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
       zIndex={zIndex}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW={simpleMode ? 'md' : '5xl'}
         h={simpleMode ? 'auto' : '85vh'}
-        maxH={simpleMode ? undefined : '860px'}
+        maxH={simpleMode ? '90vh' : '860px'}
         overflow="hidden"
         direction="column"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Cabeçalho */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:route" width={24} height={24} />
-            </Flex>
-            <Box>
-              <HStack gap={2.5}>
-                <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  {simpleMode
-                    ? viaEditando
-                      ? 'Editar Via de Administração'
-                      : 'Nova Via de Administração'
-                    : 'Vias de Administração'}
-                </Heading>
-                {!simpleMode && (
-                  <Badge
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    textTransform="none"
-                  >
-                    <Box w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
-                    {totalRegistros} {totalRegistros === 1 ? 'via' : 'vias'}
-                  </Badge>
-                )}
-              </HStack>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              FARMÁCIA & ESTOQUE • MEDDOCS
+            </Text>
+            <HStack gap={2.5} align="baseline">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
                 {simpleMode
-                  ? 'Preencha o nome da via de administração de medicamentos'
-                  : 'Cadastro e listagem de vias de administração'}
-              </Text>
-            </Box>
-          </HStack>
+                  ? viaEditando
+                    ? 'Editar Via de Administração'
+                    : 'Nova Via de Administração'
+                  : 'Vias de Administração'}
+              </Heading>
+              {!simpleMode && (
+                <Badge
+                  px={2}
+                  py={0.5}
+                  rounded="sm"
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  fontVariantNumeric="tabular-nums"
+                  bg={swissSubtle}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissFgSecondary}
+                  textTransform="uppercase"
+                  letterSpacing="0.06em"
+                >
+                  {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+                </Badge>
+              )}
+            </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {simpleMode
+                ? 'Preencha o nome da via de administração de medicamentos'
+                : 'Cadastro e listagem de vias de administração'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             title="Fechar"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
             onClick={onClose}
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            rounded="xl"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
+            rounded="sm"
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -343,47 +366,36 @@ export function ViaAdministracaoFormModal({
             p={6}
             borderBottomWidth={simpleMode ? '0' : { base: '1px', md: '0' }}
             borderRightWidth={simpleMode ? '0' : { base: '0', md: '1px' }}
-            borderColor="border.subtle"
-            bg="bg.surface"
-            overflowY={simpleMode ? 'visible' : 'auto'}
+            borderColor={swissBorder}
+            bg={swissSurface}
+            overflowY="auto"
           >
             {!simpleMode && (
-              <Flex align="center" justify="space-between" mb={5}>
-                <HStack gap={2}>
-                  <Flex
-                    w={6}
-                    h={6}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="bold"
-                    align="center"
-                    justify="center"
-                  >
-                    1
-                  </Flex>
-                  <Heading
-                    as="h3"
-                    fontSize="xs"
-                    fontWeight="bold"
-                    textTransform="uppercase"
-                    letterSpacing="wider"
-                    color="fg.muted"
-                  >
-                    {viaEditando ? 'Editar Via' : 'Nova Via'}
-                  </Heading>
-                </HStack>
+              <Flex align="center" justify="space-between" mb={5} pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
+                <Heading
+                  as="h3"
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.1em"
+                  color={swissAccent}
+                >
+                  {viaEditando ? '01 / EDITAR VIA' : '01 / NOVA VIA'}
+                </Heading>
                 {viaEditando && (
                   <Badge
-                    fontSize="xs"
+                    fontSize="10px"
                     fontFamily="mono"
-                    fontWeight="semibold"
+                    fontWeight="700"
+                    fontVariantNumeric="tabular-nums"
                     px={2}
                     py={0.5}
-                    rounded="md"
-                    bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.4)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                    rounded="sm"
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    color={swissAccent}
                     textTransform="none"
                   >
                     #{viaEditando.id}
@@ -393,92 +405,152 @@ export function ViaAdministracaoFormModal({
             )}
 
             {erro && (
-              <Flex
-                mb={5}
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
+              <HStack
+                mb={4}
+                px={3.5}
+                py={2.5}
+                bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                color={{ base: 'rose.700', _dark: 'rose.300' }}
                 borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(127, 29, 29, 0.5)' }}
-                rounded="xl"
+                borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                borderLeftWidth="3px"
+                borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                rounded="sm"
                 fontSize="xs"
-                fontWeight="medium"
-                align="center"
                 gap={2.5}
               >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
+                <Box flexShrink={0} display="inline-flex">
+                  <Icon icon="lucide:alert-circle" width={15} height={15} />
                 </Box>
-                <Text>{erro}</Text>
-              </Flex>
+                <Text fontWeight="medium">{erro}</Text>
+              </HStack>
             )}
 
             <chakra.form id="via-administracao-form" onSubmit={handleSubmit}>
               <Stack gap={4}>
                 <Box>
-                  <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                    Nome da Via de Administração <Text as="span" color="red.500">*</Text>
-                  </Text>
-                  <Box position="relative">
-                    <Box
-                      position="absolute"
-                      left={3.5}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      pointerEvents="none"
-                      color="fg.muted"
-                      zIndex={1}
-                    >
-                      <Icon icon="lucide:route" width={16} height={16} />
-                    </Box>
-                    <Input
-                      type="text"
-                      value={nome}
-                      onChange={(e) => setNome(e.target.value)}
-                      autoFocus
-                      required
-                      maxLength={200}
-                      placeholder="Ex: Oral, Intravenosa, Tópica..."
-                      pl={10}
-                      pr={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{
-                        borderColor: 'brand.500',
-                        boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                      }}
-                    />
-                  </Box>
+                  <chakra.label
+                    display="block"
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.1em"
+                    textTransform="uppercase"
+                    color={swissFgMuted}
+                    mb={1.5}
+                  >
+                    Nome da Via de Administração <Box as="span" color={swissAccent}>*</Box>
+                  </chakra.label>
+                  <Input
+                    type="text"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    autoFocus
+                    required
+                    maxLength={200}
+                    placeholder="Ex: Oral, Intravenosa, Tópica..."
+                    h="38px"
+                    fontSize="sm"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
+                    _placeholder={{ color: swissFgMuted }}
+                    _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
+                  />
                 </Box>
 
-                <chakra.label display="flex" alignItems="center" gap={3} fontSize="xs" fontWeight="semibold" color="fg.secondary" cursor="pointer">
-                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(habilitaDiluicao)} onCheckedChange={(details) => setHabilitaDiluicao(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                  Habilita diluição
-                </chakra.label>
+                <Stack gap={2.5}>
+                  <Flex
+                    p={3}
+                    rounded="sm"
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    align="center"
+                    justify="space-between"
+                    gap={3}
+                  >
+                    <chakra.label
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      w="full"
+                      gap={3}
+                      cursor="pointer"
+                    >
+                      <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        Habilita diluição
+                      </Text>
+                      <Checkbox.Root
+                        colorPalette="brand"
+                        size="sm"
+                        as="span"
+                        checked={Boolean(habilitaDiluicao)}
+                        onCheckedChange={(details) => setHabilitaDiluicao(Boolean(details.checked))}
+                      >
+                        <Checkbox.HiddenInput />
+                        <Checkbox.Control cursor="pointer" />
+                      </Checkbox.Root>
+                    </chakra.label>
+                  </Flex>
 
-                <chakra.label display="flex" alignItems="center" gap={3} fontSize="xs" fontWeight="semibold" color="fg.secondary" cursor="pointer">
-                  <Checkbox.Root colorPalette="brand" size="sm" as="span" checked={Boolean(aplicaBalanco)} onCheckedChange={(details) => setAplicaBalanco(Boolean(details.checked))}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
-                  Usar no balanço hídrico
-                </chakra.label>
+                  <Flex
+                    p={3}
+                    rounded="sm"
+                    bg={swissSubtle}
+                    borderWidth="1px"
+                    borderColor={swissBorder}
+                    align="center"
+                    justify="space-between"
+                    gap={3}
+                  >
+                    <chakra.label
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      w="full"
+                      gap={3}
+                      cursor="pointer"
+                    >
+                      <Text fontSize="xs" fontWeight="600" color={swissFgPrimary}>
+                        Usar no balanço hídrico
+                      </Text>
+                      <Checkbox.Root
+                        colorPalette="brand"
+                        size="sm"
+                        as="span"
+                        checked={Boolean(aplicaBalanco)}
+                        onCheckedChange={(details) => setAplicaBalanco(Boolean(details.checked))}
+                      >
+                        <Checkbox.HiddenInput />
+                        <Checkbox.Control cursor="pointer" />
+                      </Checkbox.Root>
+                    </chakra.label>
+                  </Flex>
+                </Stack>
 
                 {aplicaBalanco && (
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Classificação no balanço hídrico
-                    </Text>
+                    <chakra.label
+                      display="block"
+                      fontSize="10px"
+                      fontFamily="mono"
+                      fontWeight="700"
+                      letterSpacing="0.1em"
+                      textTransform="uppercase"
+                      color={swissFgMuted}
+                      mb={1.5}
+                    >
+                      Classificação no balanço hídrico <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
                     {(() => {
                       const _col1 = createListCollection({ items: [{ value: '', label: "Selecione" }, { value: "GANHO", label: "Ganho (entrada)" }, { value: "PERDA", label: "Perda (saída)" }, { value: "AMBOS", label: "Ambos" }] });
                       return (
-                        <Select.Root collection={_col1} value={[String((classificacaoBalanco) ?? '')]} onValueChange={(details) => setClassificacaoBalanco((details.value[0] ?? '') as ClassificacaoBalanco | '')} size="sm" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.Root collection={_col1} value={[String((classificacaoBalanco) ?? '')]} onValueChange={(details) => setClassificacaoBalanco((details.value[0] ?? '') as ClassificacaoBalanco | '')} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                           <Select.HiddenSelect />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" rounded="xl" borderColor="border.subtle" bg="bg.surface" fontSize="sm" fontWeight="normal" color="fg.primary">
+                            <Select.Trigger aria-required="true" h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} fontSize="sm" fontWeight="normal" color={swissFgPrimary}>
                               <Select.ValueText placeholder="Selecione" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -487,11 +559,11 @@ export function ViaAdministracaoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                                 {_col1.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -504,53 +576,56 @@ export function ViaAdministracaoFormModal({
                 )}
 
                 {!simpleMode && (
-                  <Stack pt={3} gap={2.5}>
+                  <Stack pt={2} gap={2}>
                     {viaEditando && (
                       <Button
                         type="button"
+                        variant="outline"
                         onClick={resetarFormulario}
                         disabled={loadingForm}
                         w="full"
-                        py={2.5}
+                        h="36px"
                         px={4}
-                        h="auto"
                         fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.secondary"
-                        bg="bg.subtle"
-                        _hover={{ bg: 'bg.muted' }}
-                        rounded="xl"
+                        fontWeight="600"
+                        color={swissFgSecondary}
+                        bg={swissSurface}
+                        borderColor={swissBorder}
+                        _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                        rounded="sm"
+                        cursor="pointer"
                       >
-                        Cancelar Edição
+                        Cancelar edição
                       </Button>
                     )}
                     <Button
                       type="submit"
                       disabled={loadingForm || !nome.trim()}
                       w="full"
-                      py={2.5}
+                      h="36px"
                       px={4}
-                      h="auto"
-                      rounded="xl"
-                      fontWeight="semibold"
-                      fontSize="sm"
-                      shadow="md"
-                      bg="brand.600"
-                      _hover={{ bg: 'brand.700' }}
+                      rounded="sm"
+                      fontWeight="600"
+                      letterSpacing="0.02em"
+                      fontSize="xs"
+                      bg={swissInk}
+                      _hover={{ bg: swissInkHover }}
                       color="white"
+                      cursor="pointer"
+                      _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
                     >
-                      <HStack gap={2}>
+                      <HStack gap={1.5}>
                         {loadingForm ? (
                           <Spinner size="xs" color="white" />
                         ) : viaEditando ? (
                           <>
-                            <Icon icon="lucide:check" width={16} height={16} />
-                            <Text>Salvar Alterações</Text>
+                            <Icon icon="lucide:check" width={14} height={14} />
+                            <Text>Salvar alterações</Text>
                           </>
                         ) : (
                           <>
-                            <Icon icon="lucide:plus" width={16} height={16} />
-                            <Text>Cadastrar Via</Text>
+                            <Icon icon="lucide:plus" width={14} height={14} />
+                            <Text>Cadastrar via</Text>
                           </>
                         )}
                       </HStack>
@@ -566,39 +641,25 @@ export function ViaAdministracaoFormModal({
             <Flex
               w={{ base: 'full', md: '58.333%' }}
               p={6}
-              bg="bg.subtle"
+              bg={swissSubtle}
               direction="column"
               minH={0}
             >
-              <Flex align="center" justify="space-between" mb={4} flexShrink={0}>
-                <HStack gap={2}>
-                  <Flex
-                    w={6}
-                    h={6}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="bold"
-                    align="center"
-                    justify="center"
-                  >
-                    2
-                  </Flex>
-                  <Heading
-                    as="h3"
-                    fontSize="xs"
-                    fontWeight="bold"
-                    textTransform="uppercase"
-                    letterSpacing="wider"
-                    color="fg.muted"
-                  >
-                    Vias Cadastradas
-                  </Heading>
-                </HStack>
+              <Flex align="center" justify="space-between" mb={4} pb={2.5} borderBottomWidth="1px" borderColor={swissBorder} flexShrink={0}>
+                <Heading
+                  as="h3"
+                  fontSize="11px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  textTransform="uppercase"
+                  letterSpacing="0.1em"
+                  color={swissFgMuted}
+                >
+                  02 / VIAS CADASTRADAS
+                </Heading>
               </Flex>
 
-              <Flex direction={{ base: 'column', sm: 'row' }} gap={2.5} mb={4} flexShrink={0}>
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={2} mb={4} flexShrink={0}>
                 <chakra.form
                   onSubmit={handleBusca}
                   position="relative"
@@ -610,14 +671,14 @@ export function ViaAdministracaoFormModal({
                   <Box position="relative" flex="1">
                     <Box
                       position="absolute"
-                      left={3.5}
+                      left={3}
                       top="50%"
                       transform="translateY(-50%)"
                       pointerEvents="none"
-                      color="fg.muted"
+                      color={swissFgMuted}
                       zIndex={1}
                     >
-                      <Icon icon="lucide:search" width={16} height={16} />
+                      <Icon icon="lucide:search" width={14} height={14} />
                     </Box>
                     <Input
                       type="text"
@@ -626,45 +687,45 @@ export function ViaAdministracaoFormModal({
                       onChange={(e) => setBuscaInput(e.target.value)}
                       pl={9}
                       pr={8}
-                      py={2}
-                      h="auto"
-                      fontSize="sm"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      rounded="xl"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{
-                        borderColor: 'brand.500',
-                        boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                      }}
+                      h="36px"
+                      fontSize="xs"
+                      bg={swissSurface}
+                      borderColor={swissBorder}
+                      rounded="sm"
+                      color={swissFgPrimary}
+                      _placeholder={{ color: swissFgMuted }}
+                      _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}
                     />
                     {buscaInput && (
                       <IconButton
                         type="button"
                         aria-label="Limpar busca"
                         variant="ghost"
-                        size="xs"
+                        size="2xs"
                         onClick={limparBusca}
                         position="absolute"
                         right={2}
                         top="50%"
                         transform="translateY(-50%)"
-                        color="fg.muted"
-                        _hover={{ color: 'fg.primary' }}
+                        rounded="sm"
+                        color={swissFgMuted}
+                        cursor="pointer"
+                        _hover={{ color: swissFgPrimary }}
                       >
-                        <Icon icon="lucide:x" width={14} height={14} />
+                        <Icon icon="lucide:x" width={13} height={13} />
                       </IconButton>
                     )}
                   </Box>
                   <IconButton
                     type="submit"
                     aria-label="Buscar"
-                    size="sm"
-                    bg={{ base: '#0f172a', _dark: '#1e293b' }}
-                    _hover={{ bg: { base: '#1e293b', _dark: '#334155' } }}
+                    h="36px"
+                    w="36px"
+                    bg={swissInk}
+                    _hover={{ bg: swissInkHover }}
                     color="white"
-                    rounded="xl"
+                    rounded="sm"
+                    cursor="pointer"
                     flexShrink={0}
                   >
                     <Icon icon="lucide:search" width={14} height={14} />
@@ -677,11 +738,11 @@ export function ViaAdministracaoFormModal({
                     <Select.Root collection={_col2} value={String((filtroAtivo) ?? '') !== '' ? [String(filtroAtivo)] : []} onValueChange={(details) => {
                       setFiltroAtivo((details.value[0] ?? ''));
                       setPaginaAtual(1);
-                    }} size="sm" w="auto" minW="140px" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                    }} size="sm" w={{ base: 'full', sm: '155px' }} positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}>
                       <Select.HiddenSelect />
                       <Select.Control>
-                        <Select.Trigger fontSize="xs" fontWeight="semibold" borderColor="border.subtle" bg="bg.surface" rounded="xl" color="fg.primary" cursor="pointer">
-                          <Select.ValueText placeholder='Selecione...' truncate />
+                        <Select.Trigger h="36px" px={3} fontSize="xs" fontWeight="600" borderColor={swissBorder} bg={swissSurface} rounded="sm" color={swissFgSecondary} cursor="pointer">
+                          <Select.ValueText placeholder="Selecione..." truncate />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
                           <Select.Indicator />
@@ -689,11 +750,11 @@ export function ViaAdministracaoFormModal({
                       </Select.Control>
                       <Portal>
                         <Select.Positioner zIndex={2000}>
-                          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                          <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto">
                             {_col2.items.map((item) => (
-                              <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                 <Select.ItemText>{item.label}</Select.ItemText>
-                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                <Select.ItemIndicator color={swissAccent} />
                               </Select.Item>
                             ))}
                           </Select.Content>
@@ -707,87 +768,76 @@ export function ViaAdministracaoFormModal({
               <Box
                 flex="1"
                 overflowY="auto"
-                bg="bg.surface"
+                bg={swissSurface}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                rounded="xl"
-                shadow="xs"
+                borderColor={swissBorder}
+                rounded="sm"
               >
                 {loadingList ? (
                   <Flex p={8} direction="column" align="center" justify="center" gap={3} h="full">
-                    <Spinner size="md" color="brand.500" />
-                    <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                    <Spinner size="sm" color={swissAccent} />
+                    <Text fontSize="xs" fontFamily="mono" color={swissFgMuted}>
                       Carregando dados...
                     </Text>
                   </Flex>
                 ) : viasAdministracao.length === 0 ? (
-                  <Flex p={8} fontSize="xs" color="fg.muted" h="full" align="center" justify="center">
+                  <Flex p={8} fontSize="xs" color={swissFgMuted} h="full" align="center" justify="center">
                     Nenhuma via de administração encontrada.
                   </Flex>
                 ) : (
-                  <Stack gap={0} divideY="1px" divideColor="border.subtle">
+                  <Stack gap={0} divideY="1px" divideColor={swissBorder}>
                     {viasAdministracao.map((via) => (
                       <Flex
                         key={via.id}
                         w="full"
                         px={4}
-                        py={3.5}
+                        py={3}
                         align="center"
                         justify="space-between"
                         gap={3}
+                        borderLeftWidth="2px"
+                        borderLeftColor={viaEditando?.id === via.id ? swissAccent : 'transparent'}
                         bg={
                           viaEditando?.id === via.id
-                            ? { base: 'rgba(239, 246, 255, 0.6)', _dark: 'rgba(30, 58, 138, 0.2)' }
+                            ? { base: 'brand.50', _dark: 'brand.900/30' }
                             : undefined
                         }
-                        _hover={{ bg: { base: 'brand.50/50', _dark: 'rgba(30, 41, 59, 0.5)' } }}
+                        _hover={{ bg: swissSubtle }}
                         transition="background-color 0.15s"
-                        opacity={!via.ativo ? 0.6 : 1}
+                        opacity={!via.ativo ? 0.65 : 1}
                       >
-                        <HStack gap={3} minW={0} flex="1">
-                          <Flex
-                            w={8}
-                            h={8}
-                            rounded="lg"
-                            bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                            color={{ base: 'brand.600', _dark: 'brand.400' }}
-                            align="center"
-                            justify="center"
-                            flexShrink={0}
-                          >
-                            <Icon icon="lucide:route" width={16} height={16} />
-                          </Flex>
-                          <HStack gap={2} minW={0}>
-                            <Text fontWeight="semibold" fontSize="sm" color="fg.primary" truncate>
-                              {via.nome}
-                            </Text>
-                            {!via.ativo && (
-                              <Badge
-                                fontSize="2xs"
-                                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.4)' }}
-                                color={{ base: 'red.600', _dark: 'red.400' }}
-                                borderWidth="1px"
-                                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                                px={1.5}
-                                py={0.5}
-                                rounded="full"
-                                fontWeight="semibold"
-                                flexShrink={0}
-                                textTransform="none"
-                              >
-                                Inativo
-                              </Badge>
-                            )}
-                          </HStack>
+                        <HStack gap={2.5} minW={0} flex="1">
+                          <Text fontWeight="600" fontSize="sm" color={swissFgPrimary} truncate>
+                            {via.nome}
+                          </Text>
+                          {!via.ativo && (
+                            <Badge
+                              fontSize="10px"
+                              fontFamily="mono"
+                              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                              color={{ base: 'rose.700', _dark: 'rose.300' }}
+                              borderWidth="1px"
+                              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                              px={1.5}
+                              py={0.5}
+                              rounded="sm"
+                              fontWeight="700"
+                              flexShrink={0}
+                              textTransform="uppercase"
+                              letterSpacing="0.06em"
+                            >
+                              Inativo
+                            </Badge>
+                          )}
                         </HStack>
 
                         <HStack
-                          gap={1}
-                          bg="bg.subtle"
-                          p={1}
-                          rounded="xl"
+                          gap={0.5}
+                          bg={swissSubtle}
+                          p={0.5}
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor="border.subtle"
+                          borderColor={swissBorder}
                           flexShrink={0}
                         >
                           <Can permission="via_administracao:atualizar">
@@ -797,15 +847,18 @@ export function ViaAdministracaoFormModal({
                               title="Editar"
                               variant="ghost"
                               size="xs"
+                              h="26px"
+                              w="26px"
                               onClick={() => handleEditarClick(via)}
-                              color="fg.muted"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: { base: 'brand.600', _dark: 'brand.400' },
-                                bg: 'bg.surface',
+                                color: swissAccent,
+                                bg: swissSurface,
                               }}
-                              rounded="lg"
+                              rounded="xs"
                             >
-                              <Icon icon="lucide:pencil" width={16} height={16} />
+                              <Icon icon="lucide:pencil" width={14} height={14} />
                             </IconButton>
                             <IconButton
                               type="button"
@@ -813,20 +866,23 @@ export function ViaAdministracaoFormModal({
                               title={via.ativo ? 'Desativar' : 'Ativar'}
                               variant="ghost"
                               size="xs"
+                              h="26px"
+                              w="26px"
                               onClick={() => setViaParaAlternarStatus(via)}
-                              color="fg.muted"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
                                 color: via.ativo
                                   ? { base: 'orange.600', _dark: 'orange.400' }
-                                  : { base: 'green.600', _dark: 'green.400' },
-                                bg: 'bg.surface',
+                                  : { base: 'emerald.600', _dark: 'emerald.400' },
+                                bg: swissSurface,
                               }}
-                              rounded="lg"
+                              rounded="xs"
                             >
                               <Icon
                                 icon={via.ativo ? 'lucide:power-off' : 'lucide:refresh-cw'}
-                                width={16}
-                                height={16}
+                                width={14}
+                                height={14}
                               />
                             </IconButton>
                           </Can>
@@ -837,15 +893,18 @@ export function ViaAdministracaoFormModal({
                               title="Excluir"
                               variant="ghost"
                               size="xs"
+                              h="26px"
+                              w="26px"
                               onClick={() => setViaParaExcluir(via)}
-                              color="fg.muted"
+                              color={swissFgMuted}
+                              cursor="pointer"
                               _hover={{
-                                color: { base: 'red.600', _dark: 'red.400' },
-                                bg: 'bg.surface',
+                                color: { base: 'rose.600', _dark: 'rose.400' },
+                                bg: swissSurface,
                               }}
-                              rounded="lg"
+                              rounded="xs"
                             >
-                              <Icon icon="lucide:trash-2" width={16} height={16} />
+                              <Icon icon="lucide:trash-2" width={14} height={14} />
                             </IconButton>
                           </Can>
                         </HStack>
@@ -873,53 +932,61 @@ export function ViaAdministracaoFormModal({
         {simpleMode && (
           <Flex
             px={6}
-            py={4}
-            bg="bg.subtle"
+            py={3.5}
+            bg={swissSubtle}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            justify="flex-end"
+            borderColor={swissBorder}
+            justify="space-between"
             align="center"
-            gap={2.5}
+            gap={3}
+            flexShrink={0}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              px={4}
-              py={2}
-              h="auto"
-              fontSize="sm"
-              fontWeight="medium"
-              color="fg.secondary"
-              _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-              rounded="xl"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="via-administracao-form"
-              disabled={loadingForm || !nome.trim()}
-              px={5}
-              py={2.5}
-              h="auto"
-              bg="brand.600"
-              _hover={{ bg: 'brand.700' }}
-              color="white"
-              rounded="xl"
-              fontWeight="semibold"
-              fontSize="sm"
-              shadow="md"
-            >
-              <HStack gap={2}>
+            <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+              * Campo obrigatório
+            </Text>
+            <HStack gap={2}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                px={4}
+                h="36px"
+                fontSize="xs"
+                fontWeight="600"
+                color={swissFgSecondary}
+                bg={swissSurface}
+                borderColor={swissBorder}
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+                rounded="sm"
+                cursor="pointer"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="via-administracao-form"
+                disabled={loadingForm || !nome.trim()}
+                px={5}
+                h="36px"
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                fontSize="xs"
+                gap={1.5}
+                cursor="pointer"
+                _disabled={{ opacity: 0.6, cursor: 'not-allowed' }}
+              >
                 {loadingForm ? (
                   <Spinner size="xs" color="white" />
                 ) : (
-                  <Icon icon="lucide:check" width={16} height={16} />
+                  <Icon icon="lucide:check" width={14} height={14} />
                 )}
-                <Text>{viaEditando ? 'Salvar Alterações' : 'Cadastrar'}</Text>
-              </HStack>
-            </Button>
+                <Text as="span">{viaEditando ? 'Salvar alterações' : 'Cadastrar'}</Text>
+              </Button>
+            </HStack>
           </Flex>
         )}
       </Flex>

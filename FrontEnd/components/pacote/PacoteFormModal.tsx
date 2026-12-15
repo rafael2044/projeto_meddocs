@@ -104,6 +104,41 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
     }
   };
 
+
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+  const labelProps = {
+    display: 'block',
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: 'fg.muted',
+    mb: 1.5,
+  } as const;
+  const inputProps = {
+    w: 'full',
+    h: '38px',
+    fontSize: 'sm',
+    rounded: 'sm',
+    borderWidth: '1px',
+    borderColor: swissBorder,
+    bg: 'bg.surface',
+    color: 'fg.primary',
+    _placeholder: { color: 'fg.muted' },
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
+  } as const;
+  const _col1 = createListCollection({
+    items: [
+      { value: String(0), label: 'Selecione...' },
+      ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) })),
+    ],
+  });
+
   return (
     <Flex
       position="fixed"
@@ -111,230 +146,198 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
       zIndex={70}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         direction="column"
         bg="bg.surface"
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="lg"
         maxH="92vh"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'rgba(23, 37, 84, 0.6)' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'rgba(30, 64, 175, 0.6)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="heroicons:square-3-stack-3d" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="tight">
-                {pacoteParaEditar ? 'Editar Pacote' : 'Novo Pacote'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Configure os dados e valores do pacote
-              </Text>
-            </Box>
-          </HStack>
+              PACOTES • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color="fg.primary"
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {pacoteParaEditar ? 'Editar Pacote' : 'Novo Pacote'}
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+              Configure os dados e valores do pacote
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
-            rounded="lg"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            cursor="pointer"
+            _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
             onClick={onClose}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        <Box p={6} overflowY="auto">
+        <Box flex={1} overflowY="auto" p={6}>
           {erro && (
             <HStack
               mb={5}
-              p={4}
-              bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.3)' }}
-              color={{ base: 'red.600', _dark: 'red.400' }}
+              px={3.5}
+              py={2.5}
+              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
               borderWidth="1px"
-              borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-              rounded="xl"
-              fontSize="sm"
-              fontWeight="semibold"
-              gap={2}
+              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              rounded="sm"
+              fontSize="xs"
+              gap={2.5}
             >
               <Box flexShrink={0}>
-                <Icon icon="lucide:circle-alert" width={16} height={16} />
+                <Icon icon="lucide:circle-alert" width={15} height={15} />
               </Box>
-              <Text>{erro}</Text>
+              <Text fontWeight="medium">{erro}</Text>
             </HStack>
           )}
 
           <form id="pacote-form" onSubmit={handleSubmit}>
             <Stack gap={4}>
-              <Box p={5} rounded="2xl" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+              <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor={swissBorder}>
                 <Stack gap={4}>
                   <Box>
-                    <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                      Nome do Pacote *
-                    </Text>
+                    <chakra.label {...labelProps}>
+                      Nome do Pacote <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
                     <Input
                       type="text"
                       value={formData.nome}
                       onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                       required
-                      w="full"
-                      px={3.5}
-                      py={2.5}
-                      h="auto"
-                      fontSize="sm"
-                      rounded="xl"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      bg="bg.surface"
-                      color="fg.primary"
-                      _placeholder={{ color: 'fg.muted' }}
-                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                      {...inputProps}
                     />
                   </Box>
 
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Especialidade *
-                      </Text>
-                      {(() => {
-                        const _col1 = createListCollection({ items: [{ value: String(0), label: "Selecione..." }, ...especialidades.map((esp) => ({ value: String(esp.id), label: String(esp.nome) }))] });
-                        return (
-                          <Select.Root collection={_col1} value={String((formData.especialidade_id || 0) ?? '') !== '' ? [String(formData.especialidade_id || 0)] : []} onValueChange={(details) => setFormData({ ...formData, especialidade_id: Number((details.value[0] ?? '')) || null })} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                            <Select.HiddenSelect />
-                            <Select.Control>
-                              <Select.Trigger aria-required="true" px={3.5} pr={8} py={2.5} h="auto" fontSize="sm" fontWeight="medium" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}>
-                                <Select.ValueText placeholder='Selecione...' truncate />
-                              </Select.Trigger>
-                              <Select.IndicatorGroup>
-                                <Select.Indicator color="fg.muted" />
-                              </Select.IndicatorGroup>
-                            </Select.Control>
-                            <Portal>
-                              <Select.Positioner zIndex={2000}>
-                                <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                  {_col1.items.map((item) => (
-                                    <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                      <Select.ItemText>{item.label}</Select.ItemText>
-                                      <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                    </Select.Item>
-                                  ))}
-                                </Select.Content>
-                              </Select.Positioner>
-                            </Portal>
-                          </Select.Root>
-                        );
-                      })()}
+                      <chakra.label {...labelProps}>
+                        Especialidade <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
+                      <Select.Root collection={_col1} value={String((formData.especialidade_id || 0) ?? '') !== '' ? [String(formData.especialidade_id || 0)] : []} onValueChange={(details) => setFormData({ ...formData, especialidade_id: Number((details.value[0] ?? '')) || null })} w="full" positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+                        <Select.HiddenSelect />
+                        <Select.Control>
+                          <Select.Trigger aria-required="true" px={3.5} pr={8} h="38px" fontSize="sm" rounded="sm" borderWidth="1px" borderColor={swissBorder} bg="bg.surface" color="fg.primary" cursor="pointer" _focus={{ borderColor: swissBorderStrong, boxShadow: 'none' }}>
+                            <Select.ValueText placeholder='Selecione...' truncate />
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator color="fg.muted" />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Portal>
+                          <Select.Positioner zIndex={2000}>
+                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              {_col1.items.map((item) => (
+                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.ItemText>{item.label}</Select.ItemText>
+                                  <Select.ItemIndicator color={swissAccent} />
+                                </Select.Item>
+                              ))}
+                            </Select.Content>
+                          </Select.Positioner>
+                        </Portal>
+                      </Select.Root>
                     </Box>
 
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Qtd. Sessões *
-                      </Text>
+                      <chakra.label {...labelProps}>
+                        Qtd. Sessões <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
                       <Input
                         type="number"
                         min={1}
                         value={formData.quant_sessoes}
                         onChange={(e) => setFormData({ ...formData, quant_sessoes: Number(e.target.value) || '' })}
                         required
-                        w="full"
-                        px={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
+                        fontFamily="mono"
                         fontVariantNumeric="tabular-nums"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        {...inputProps}
                       />
                     </Box>
                   </SimpleGrid>
 
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Valor por Sessão (R$) *
-                      </Text>
+                      <chakra.label {...labelProps}>
+                        Valor por Sessão (R$) <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
                       <Input
                         type="number"
                         step="0.01"
                         value={formData.valor_sessao}
                         onChange={(e) => setFormData({ ...formData, valor_sessao: parseFloat(e.target.value) || '' })}
                         required
-                        w="full"
-                        px={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
+                        fontFamily="mono"
                         fontVariantNumeric="tabular-nums"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        {...inputProps}
                       />
                     </Box>
 
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Valor Total Base (R$) *
-                      </Text>
+                      <chakra.label {...labelProps}>
+                        Valor Total Base (R$) <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
                       <Input
                         type="number"
                         step="0.01"
                         value={formData.valor_base}
                         onChange={(e) => setFormData({ ...formData, valor_base: parseFloat(e.target.value) || '' })}
                         required
-                        w="full"
-                        px={3.5}
-                        py={2.5}
-                        h="auto"
-                        fontSize="sm"
+                        fontFamily="mono"
                         fontWeight="semibold"
                         fontVariantNumeric="tabular-nums"
-                        rounded="xl"
-                        borderWidth="1px"
-                        borderColor="border.subtle"
-                        bg="bg.surface"
-                        color="fg.primary"
-                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)' }}
+                        {...inputProps}
                       />
                     </Box>
                   </SimpleGrid>
@@ -347,13 +350,13 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
                 justify="space-between"
                 gap={3}
                 p={4}
-                rounded="xl"
+                rounded="sm"
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
                 bg="bg.subtle"
                 cursor="pointer"
               >
-                <Text fontSize="sm" fontWeight="medium" color="fg.primary">
+                <Text fontSize="sm" fontWeight="600" color="fg.primary">
                   Pacote Ativo (Disponível para venda)
                 </Text>
                 <Checkbox.Root colorPalette="brand" size="sm" checked={Boolean(formData.ativo)} onCheckedChange={(details) => setFormData({ ...formData, ativo: Boolean(details.checked) })}><Checkbox.HiddenInput /><Checkbox.Control cursor="pointer" /></Checkbox.Root>
@@ -362,54 +365,60 @@ export function PacoteFormModal({ isOpen, onClose, onSuccess, pacoteParaEditar }
           </form>
         </Box>
 
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           bg="bg.subtle"
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          justify="flex-end"
+          borderColor={swissBorder}
+          align="center"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.secondary"
-            fontWeight="semibold"
-            fontSize="sm"
-            _hover={{ bg: 'bg.subtle' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="pacote-form"
-            disabled={loading}
-            px={5}
-            py={2.5}
-            h="auto"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="sm"
-            shadow="sm"
-          >
-            <HStack gap={2}>
-              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={16} height={16} />}
-              <Text>{pacoteParaEditar ? 'Salvar Alterações' : 'Cadastrar Pacote'}</Text>
-            </HStack>
-          </Button>
+          <Text fontSize="11px" fontFamily="mono" color="fg.muted">
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              h="36px"
+              px={4}
+              rounded="sm"
+              borderColor={swissBorder}
+              bg="bg.surface"
+              color="fg.secondary"
+              fontWeight="600"
+              fontSize="xs"
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: 'fg.primary' }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="pacote-form"
+              disabled={loading}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              _disabled={{ opacity: 0.5, cursor: 'not-allowed' }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
+              {loading ? <Spinner size="xs" color="white" /> : <Icon icon="lucide:check" width={14} height={14} />}
+              {pacoteParaEditar ? 'Salvar Alterações' : 'Cadastrar Pacote'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

@@ -117,392 +117,372 @@ export function FornecedorFormModal({
     }
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
+  const labelProps = {
+    display: 'block' as const,
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase' as const,
+    color: swissFgMuted,
+    mb: 1.5,
+  };
+
+  const inputProps = {
+    h: '38px',
+    rounded: 'sm' as const,
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    fontSize: 'sm',
+    _placeholder: { color: swissFgMuted },
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
+  };
+
   return (
     <Flex
       position="fixed"
       inset="0"
       align="center"
       justify="center"
-      bg="rgba(2, 6, 23, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={4}
       zIndex={zIndex}
     >
       <Flex
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="xl"
         overflow="hidden"
         direction="column"
-        maxH="92vh"
+        maxH="90vh"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* Header */}
+        {/* Cabeçalho Editorial */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg="bg.subtle"
+          borderColor={swissBorder}
           justify="space-between"
-          align="center"
+          align="flex-start"
+          gap={4}
           flexShrink={0}
         >
-          <HStack gap={3.5}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:truck" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                {simpleMode ? 'Novo Fornecedor' : fornecedorParaEditar ? 'Editar Fornecedor' : 'Novo Fornecedor'}
-              </Heading>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                {simpleMode ? 'Cadastro rápido de parceiro comercial' : 'Dados fiscais e contato comercial do fornecedor'}
-              </Text>
-            </Box>
-          </HStack>
+              FORNECEDORES • MEDDOCS
+            </Text>
+            <Heading
+              as="h2"
+              fontSize="xl"
+              fontWeight="700"
+              letterSpacing="-0.025em"
+              lineHeight="1.15"
+              color={swissFgPrimary}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+            >
+              {simpleMode ? 'Novo Fornecedor' : fornecedorParaEditar ? 'Editar Fornecedor' : 'Novo Fornecedor'}
+            </Heading>
+            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+              {simpleMode ? 'Cadastro rápido de parceiro comercial' : 'Dados fiscais e contato comercial do fornecedor'}
+            </Text>
+          </Box>
           <IconButton
             type="button"
             aria-label="Fechar"
             variant="ghost"
-            size="sm"
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
             onClick={onClose}
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
-            rounded="xl"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
-        {/* Body */}
-        <Box p={6} overflowY="auto">
-          <Stack gap={6}>
-            {erro && (
-              <Flex
-                p={3.5}
-                bg={{ base: 'red.50', _dark: 'rgba(127, 29, 29, 0.2)' }}
-                color={{ base: 'red.600', _dark: 'red.400' }}
-                borderWidth="1px"
-                borderColor={{ base: 'red.200', _dark: 'rgba(153, 27, 27, 0.5)' }}
-                rounded="xl"
-                fontSize="xs"
-                fontWeight="semibold"
-                align="center"
-                gap={2.5}
-              >
-                <Box flexShrink={0}>
-                  <Icon icon="lucide:alert-circle" width={16} height={16} />
-                </Box>
-                <Text>{erro}</Text>
-              </Flex>
-            )}
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6}>
+          <chakra.form id="fornecedor-form" onSubmit={handleSubmit}>
+            <Stack gap={5}>
+              {erro && (
+                <HStack
+                  role="alert"
+                  px={3.5}
+                  py={2.5}
+                  bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+                  color={{ base: 'rose.700', _dark: 'rose.300' }}
+                  borderWidth="1px"
+                  borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                  borderLeftWidth="3px"
+                  borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                  rounded="sm"
+                  fontSize="xs"
+                  gap={2.5}
+                >
+                  <Box flexShrink={0} display="inline-flex">
+                    <Icon icon="lucide:alert-circle" width={15} height={15} />
+                  </Box>
+                  <Text fontWeight="medium">{erro}</Text>
+                </HStack>
+              )}
 
-            <chakra.form id="fornecedor-form" onSubmit={handleSubmit}>
-              <Stack gap={6}>
-                {/* Seção 1: Dados Cadastrais */}
+              {/* Seção 01: Dados Cadastrais */}
+              <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={swissAccent}
+                  pb={2.5}
+                  mb={3.5}
+                  borderBottomWidth="1px"
+                  borderColor={swissBorder}
+                >
+                  01 / DADOS CADASTRAIS
+                </Text>
+
                 <Stack gap={4}>
-                  <HStack gap={2}>
-                    <Flex
-                      w={6}
-                      h={6}
-                      rounded="md"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
-                      fontSize="xs"
-                      fontWeight="bold"
-                    >
-                      1
-                    </Flex>
-                    <Heading
-                      as="h3"
-                      fontSize="xs"
-                      fontWeight="bold"
-                      color="fg.secondary"
-                      textTransform="uppercase"
-                      letterSpacing="wider"
-                    >
-                      Dados Cadastrais
-                    </Heading>
-                  </HStack>
-
-                  <Stack gap={4}>
-                    <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Razão Social <Text as="span" color="red.500">*</Text>
-                      </Text>
-                      <Box position="relative">
-                        <Box
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:building-2" width={16} height={16} />
-                        </Box>
-                        <Input
-                          type="text"
-                          value={razaoSocial}
-                          onChange={(e) => setRazaoSocial(e.target.value)}
-                          required
-                          autoFocus={simpleMode}
-                          placeholder="Ex: Distribuidora Médica Ltda"
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{
-                            borderColor: 'brand.500',
-                            boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          }}
-                        />
+                  <Box>
+                    <chakra.label {...labelProps}>
+                      Razão Social <Box as="span" color={swissAccent}>*</Box>
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        pointerEvents="none"
+                        color={swissFgMuted}
+                        zIndex={1}
+                        display="inline-flex"
+                      >
+                        <Icon icon="lucide:building-2" width={15} height={15} />
                       </Box>
+                      <Input
+                        type="text"
+                        value={razaoSocial}
+                        onChange={(e) => setRazaoSocial(e.target.value)}
+                        required
+                        autoFocus={simpleMode}
+                        placeholder="Ex: Distribuidora Médica Ltda"
+                        pl={9}
+                        pr={3}
+                        {...inputProps}
+                      />
                     </Box>
-
-                    <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={4}>
-                      <Box>
-                        <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                          Nome Fantasia
-                        </Text>
-                        <Input
-                          type="text"
-                          value={nomeFantasia}
-                          onChange={(e) => setNomeFantasia(e.target.value)}
-                          placeholder="Nome comercial (opcional)"
-                          px={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{
-                            borderColor: 'brand.500',
-                            boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          }}
-                        />
-                      </Box>
-
-                      <Box>
-                        <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                          CNPJ <Text as="span" color="red.500">*</Text>
-                        </Text>
-                        <Input
-                          type="text"
-                          value={cnpj}
-                          onChange={(e) => setCnpj(maskCNPJ(e.target.value))}
-                          required
-                          placeholder="00.000.000/0000-00"
-                          px={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          fontFamily="mono"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{
-                            borderColor: 'brand.500',
-                            boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          }}
-                        />
-                      </Box>
-                    </Grid>
-                  </Stack>
-                </Stack>
-
-                {/* Seção 2: Contato Comercial */}
-                <Stack gap={4} pt={4} borderTopWidth="1px" borderColor="border.subtle">
-                  <HStack gap={2}>
-                    <Flex
-                      w={6}
-                      h={6}
-                      rounded="md"
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
-                      align="center"
-                      justify="center"
-                      fontSize="xs"
-                      fontWeight="bold"
-                    >
-                      2
-                    </Flex>
-                    <Heading
-                      as="h3"
-                      fontSize="xs"
-                      fontWeight="bold"
-                      color="fg.secondary"
-                      textTransform="uppercase"
-                      letterSpacing="wider"
-                    >
-                      Contato Comercial
-                    </Heading>
-                  </HStack>
+                  </Box>
 
                   <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={4}>
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        Telefone
-                      </Text>
-                      <Box position="relative">
-                        <Box
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:phone" width={16} height={16} />
-                        </Box>
-                        <Input
-                          type="text"
-                          value={telefone}
-                          onChange={(e) => setTelefone(maskTelefone(e.target.value))}
-                          placeholder="(00) 00000-0000"
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{
-                            borderColor: 'brand.500',
-                            boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          }}
-                        />
-                      </Box>
+                      <chakra.label {...labelProps}>
+                        Nome Fantasia
+                      </chakra.label>
+                      <Input
+                        type="text"
+                        value={nomeFantasia}
+                        onChange={(e) => setNomeFantasia(e.target.value)}
+                        placeholder="Nome comercial (opcional)"
+                        px={3}
+                        {...inputProps}
+                      />
                     </Box>
 
                     <Box>
-                      <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
-                        E-mail
-                      </Text>
-                      <Box position="relative">
-                        <Box
-                          position="absolute"
-                          left={3.5}
-                          top="50%"
-                          transform="translateY(-50%)"
-                          pointerEvents="none"
-                          color="fg.muted"
-                          zIndex={1}
-                        >
-                          <Icon icon="lucide:mail" width={16} height={16} />
-                        </Box>
-                        <Input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="contato@empresa.com.br"
-                          pl={10}
-                          pr={3.5}
-                          py={2.5}
-                          h="auto"
-                          fontSize="sm"
-                          textTransform="lowercase"
-                          rounded="xl"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
-                          color="fg.primary"
-                          _placeholder={{ color: 'fg.muted' }}
-                          _focus={{
-                            borderColor: 'brand.500',
-                            boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-                          }}
-                        />
-                      </Box>
+                      <chakra.label {...labelProps}>
+                        CNPJ <Box as="span" color={swissAccent}>*</Box>
+                      </chakra.label>
+                      <Input
+                        type="text"
+                        value={cnpj}
+                        onChange={(e) => setCnpj(maskCNPJ(e.target.value))}
+                        required
+                        placeholder="00.000.000/0000-00"
+                        px={3}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputProps}
+                      />
                     </Box>
                   </Grid>
                 </Stack>
-              </Stack>
-            </chakra.form>
-          </Stack>
+              </Box>
+
+              {/* Seção 02: Contato Comercial */}
+              <Box p={4} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder}>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.14em"
+                  textTransform="uppercase"
+                  color={swissAccent}
+                  pb={2.5}
+                  mb={3.5}
+                  borderBottomWidth="1px"
+                  borderColor={swissBorder}
+                >
+                  02 / CONTATO COMERCIAL
+                </Text>
+
+                <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={4}>
+                  <Box>
+                    <chakra.label {...labelProps}>
+                      Telefone
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        pointerEvents="none"
+                        color={swissFgMuted}
+                        zIndex={1}
+                        display="inline-flex"
+                      >
+                        <Icon icon="lucide:phone" width={15} height={15} />
+                      </Box>
+                      <Input
+                        type="text"
+                        value={telefone}
+                        onChange={(e) => setTelefone(maskTelefone(e.target.value))}
+                        placeholder="(00) 00000-0000"
+                        pl={9}
+                        pr={3}
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        {...inputProps}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Box>
+                    <chakra.label {...labelProps}>
+                      E-mail
+                    </chakra.label>
+                    <Box position="relative">
+                      <Box
+                        position="absolute"
+                        left={3}
+                        top="50%"
+                        transform="translateY(-50%)"
+                        pointerEvents="none"
+                        color={swissFgMuted}
+                        zIndex={1}
+                        display="inline-flex"
+                      >
+                        <Icon icon="lucide:mail" width={15} height={15} />
+                      </Box>
+                      <Input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="contato@empresa.com.br"
+                        pl={9}
+                        pr={3}
+                        textTransform="lowercase"
+                        {...inputProps}
+                      />
+                    </Box>
+                  </Box>
+                </Grid>
+              </Box>
+            </Stack>
+          </chakra.form>
         </Box>
 
-        {/* Footer */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
-          py={4}
-          bg="bg.subtle"
+          py={3.5}
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           align="center"
-          justify="flex-end"
+          justify="space-between"
           gap={3}
           flexShrink={0}
         >
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            px={4}
-            py={2.5}
-            h="auto"
-            rounded="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            color="fg.secondary"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form="fornecedor-form"
-            disabled={loading}
-            px={5}
-            py={2.5}
-            h="auto"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            color="white"
-            rounded="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="md"
-          >
-            <HStack gap={2}>
+          <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
+            * Campos obrigatórios
+          </Text>
+          <HStack gap={2}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              h="36px"
+              px={4}
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
+              fontSize="xs"
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form="fornecedor-form"
+              disabled={loading}
+              h="36px"
+              px={5}
+              bg={swissInk}
+              _hover={{ bg: swissInkHover }}
+              color="white"
+              rounded="sm"
+              fontWeight="600"
+              letterSpacing="0.02em"
+              fontSize="xs"
+              gap={1.5}
+              cursor="pointer"
+            >
               {loading ? (
                 <Spinner size="xs" color="white" />
               ) : (
-                <Icon icon="lucide:check" width={16} height={16} />
+                <Icon icon="lucide:check" width={14} height={14} />
               )}
-              <Text>{fornecedorParaEditar ? 'Salvar Alterações' : 'Cadastrar Fornecedor'}</Text>
-            </HStack>
-          </Button>
+              {fornecedorParaEditar ? 'Salvar alterações' : 'Cadastrar fornecedor'}
+            </Button>
+          </HStack>
         </Flex>
       </Flex>
     </Flex>

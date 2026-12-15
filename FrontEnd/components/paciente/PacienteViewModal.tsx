@@ -26,15 +26,23 @@ interface PacienteViewModalProps {
   paciente: any | null;
 }
 
+export function PacienteViewModal(props: PacienteViewModalProps) {
+  if (!props.isOpen || !props.paciente) return null;
+  return (
+    <PacienteViewDialog
+      key={props.paciente.id}
+      {...props}
+    />
+  );
+}
+
 type AbaVisualizacao = 'cadastro' | 'historico';
 
-export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewModalProps) {
+function PacienteViewDialog({ onClose, paciente }: PacienteViewModalProps) {
   const [abaAtiva, setAbaAtiva] = useState<AbaVisualizacao>('cadastro');
   const podeEditarHistorico = useCan({
     permissions: ['paciente:atualizar', 'atendimento:atualizar', 'atendimento:triagem:pagina'],
   });
-
-  if (!isOpen || !paciente) return null;
 
   const calcularIdade = (dataNasc?: string) => {
     if (!dataNasc) return null;
@@ -79,6 +87,15 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
 
   const idade = calcularIdade(paciente.data_nascimento);
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -87,136 +104,183 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(2px)"
       p={4}
     >
       <Flex
         role="dialog"
         aria-modal="true"
-        bg="bg.surface"
+        bg={swissSurface}
         borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="2xl"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="3xl"
         maxH="92vh"
         direction="column"
         overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO DO PACIENTE */}
-        <Box px={6} pt={5} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-          <Flex align="flex-start" justify="space-between" gap={4}>
-            <HStack gap={3.5} align="center" minW={0}>
-              <Flex
-                w={12}
-                h={12}
-                rounded="2xl"
-                bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                borderWidth="1px"
-                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.300' }}
-                fontSize="md"
-                fontWeight="bold"
-                flexShrink={0}
-              >
-                {obterIniciais(paciente.nome)}
-              </Flex>
-              <Box minW={0}>
-                <HStack gap={2} flexWrap="wrap">
-                  <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em" truncate>
-                    {paciente.nome}
-                  </Heading>
-                  <Badge
-                    rounded="full"
-                    px={2}
-                    py={0.5}
-                    fontSize="2xs"
-                    fontWeight="semibold"
-                    variant="subtle"
-                    colorPalette={paciente.esta_internado ? 'indigo' : 'emerald'}
-                  >
-                    {paciente.esta_internado ? 'Internado' : 'Ativo'}
-                  </Badge>
-                </HStack>
-                <HStack gap={2.5} mt={1} fontSize="xs" color="fg.muted" flexWrap="wrap">
-                  {paciente.numero_prontuario && (
-                    <Text fontFamily="mono" fontWeight="semibold" color="fg.secondary">
-                      Pront. {paciente.numero_prontuario}
-                    </Text>
-                  )}
-                  {idade && (
-                    <>
-                      <Text aria-hidden="true">•</Text>
-                      <Text>{idade}</Text>
-                    </>
-                  )}
-                  <Text aria-hidden="true">•</Text>
-                  <Text>{formatarSexo(paciente.sexo)}</Text>
-                </HStack>
-              </Box>
-            </HStack>
-
-            <IconButton
-              type="button"
-              aria-label="Fechar ficha"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              color="fg.muted"
-              rounded="xl"
-              cursor="pointer"
-              _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
+        {/* Cabeçalho Editorial */}
+        <Flex
+          px={6}
+          py={4.5}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          justify="space-between"
+          align="flex-start"
+          gap={4}
+          flexShrink={0}
+        >
+          <HStack gap={3.5} align="flex-start" minW={0}>
+            <Flex
+              w={11}
+              h={11}
+              mt={0.5}
+              rounded="sm"
+              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
+              borderWidth="1px"
+              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+              align="center"
+              justify="center"
+              color={swissAccent}
+              fontSize="sm"
+              fontFamily="mono"
+              fontWeight="700"
+              flexShrink={0}
             >
-              <Icon icon="lucide:x" width={18} height={18} />
-            </IconButton>
-          </Flex>
-
-          {/* ABAS DE NAVEGAÇÃO */}
-          <HStack gap={2} mt={4}>
-            {[
-              { id: 'cadastro' as const, label: 'Dados Cadastrais', icon: 'lucide:id-card' },
-              { id: 'historico' as const, label: 'Histórico de Saúde', icon: 'lucide:heart-pulse' },
-            ].map((aba) => {
-              const ativa = abaAtiva === aba.id;
-              return (
-                <chakra.button
-                  key={aba.id}
-                  type="button"
-                  onClick={() => setAbaAtiva(aba.id)}
-                  display="inline-flex"
-                  alignItems="center"
-                  gap={1.5}
-                  px={3.5}
-                  py={2}
-                  rounded="xl"
-                  fontSize="xs"
-                  fontWeight={ativa ? 'semibold' : 'medium'}
-                  cursor="pointer"
-                  borderWidth="1px"
-                  borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                  bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                  color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                  transition="all 0.15s ease"
-                  _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
+              {obterIniciais(paciente.nome)}
+            </Flex>
+            <Box minW={0}>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
+              >
+                PRONTUÁRIO • MEDDOCS
+              </Text>
+              <HStack gap={2} flexWrap="wrap" align="center">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                  truncate
                 >
-                  <Icon icon={aba.icon} width={14} height={14} />
-                  {aba.label}
-                </chakra.button>
-              );
-            })}
+                  {paciente.nome}
+                </Heading>
+                <Badge
+                  rounded="sm"
+                  px={2}
+                  py={0.5}
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                  textTransform="uppercase"
+                  variant="subtle"
+                  colorPalette={paciente.esta_internado ? 'indigo' : 'emerald'}
+                >
+                  {paciente.esta_internado ? 'Internado' : 'Ativo'}
+                </Badge>
+              </HStack>
+              <HStack gap={2.5} mt={1} fontSize="xs" color={swissFgMuted} flexWrap="wrap">
+                {paciente.numero_prontuario && (
+                  <Text fontFamily="mono" fontWeight="600" color={swissFgSecondary}>
+                    Pront. {paciente.numero_prontuario}
+                  </Text>
+                )}
+                {idade && (
+                  <>
+                    <Text aria-hidden="true">•</Text>
+                    <Text>{idade}</Text>
+                  </>
+                )}
+                <Text aria-hidden="true">•</Text>
+                <Text>{formatarSexo(paciente.sexo)}</Text>
+              </HStack>
+            </Box>
           </HStack>
-        </Box>
 
-        {/* CORPO */}
-        <Box p={6} overflowY="auto" flex={1} className="custom-scrollbar">
+          <IconButton
+            type="button"
+            aria-label="Fechar ficha"
+            variant="ghost"
+            size="xs"
+            h="30px"
+            w="30px"
+            onClick={onClose}
+            color={swissFgMuted}
+            rounded="sm"
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
+          >
+            <Icon icon="lucide:x" width={16} height={16} />
+          </IconButton>
+        </Flex>
+
+        {/* Abas Editoriais */}
+        <HStack
+          gap={5}
+          px={6}
+          borderBottomWidth="1px"
+          borderColor={swissBorder}
+          bg={swissSubtle}
+          flexShrink={0}
+          overflowX="auto"
+        >
+          {[
+            { id: 'cadastro' as const, label: '01 / DADOS CADASTRAIS' },
+            { id: 'historico' as const, label: '02 / HISTÓRICO DE SAÚDE' },
+          ].map((aba) => {
+            const ativa = abaAtiva === aba.id;
+            return (
+              <chakra.button
+                key={aba.id}
+                type="button"
+                onClick={() => setAbaAtiva(aba.id)}
+                py={2.5}
+                fontSize="11px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                whiteSpace="nowrap"
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                color={ativa ? swissAccent : swissFgMuted}
+                borderBottomWidth="2px"
+                borderColor={ativa ? swissAccent : 'transparent'}
+                mb="-1px"
+                bg="transparent"
+                cursor="pointer"
+                transition="color 0.15s ease"
+                _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
+              >
+                {aba.label}
+              </chakra.button>
+            );
+          })}
+        </HStack>
+
+        {/* Corpo rolável */}
+        <Box flex={1} overflowY="auto" p={6} className="custom-scrollbar">
           {abaAtiva === 'cadastro' ? (
             <Stack gap={5}>
               {/* Documentos e Demográficos */}
               <Stack gap={2.5}>
-                <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.14em" color={swissFgMuted}>
                   Documentação e perfil
                 </Text>
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
@@ -248,7 +312,7 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
 
               {/* Filiação */}
               <Stack gap={2.5}>
-                <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.14em" color={swissFgMuted}>
                   Filiação
                 </Text>
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
@@ -259,7 +323,7 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
 
               {/* Contato e Endereço */}
               <Stack gap={2.5}>
-                <Text fontSize="2xs" fontWeight="bold" textTransform="uppercase" letterSpacing="wider" color="fg.muted">
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.14em" color={swissFgMuted}>
                   Contato e localização
                 </Text>
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
@@ -279,7 +343,7 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
             </Stack>
           ) : (
             <Stack gap={3}>
-              <Text fontSize="xs" color="fg.muted">
+              <Text fontSize="xs" color={swissFgMuted}>
                 {podeEditarHistorico
                   ? 'Consulte, inclua ou atualize condições, alergias, medicações em uso, antecedentes, vulnerabilidades e vacinas.'
                   : 'Visualização do histórico de saúde persistente em modo somente leitura.'}
@@ -293,20 +357,20 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
           )}
         </Box>
 
-        {/* RODAPÉ */}
+        {/* Rodapé Editorial */}
         <Flex
           px={6}
           py={3.5}
-          bg="bg.subtle"
+          bg={swissSubtle}
           borderTopWidth="1px"
-          borderColor="border.subtle"
+          borderColor={swissBorder}
           direction={{ base: 'column', sm: 'row' }}
           justify="space-between"
           align="center"
           gap={3}
           flexShrink={0}
         >
-          <HStack gap={4} fontSize="xs" color="fg.muted" flexWrap="wrap">
+          <HStack gap={4} fontSize="xs" color={swissFgMuted} flexWrap="wrap">
             <HStack gap={1.5}>
               <Icon icon="lucide:clock" width={13} height={13} />
               <Text>Cadastro: {formatarDataHora(paciente.criado_em)}</Text>
@@ -321,19 +385,18 @@ export function PacienteViewModal({ isOpen, onClose, paciente }: PacienteViewMod
 
           <Button
             type="button"
-            size="sm"
+            variant="outline"
+            onClick={onClose}
             h="36px"
             px={5}
-            rounded="xl"
-            variant="outline"
-            borderColor="border.subtle"
-            bg="bg.surface"
-            color="fg.primary"
-            fontWeight="semibold"
+            rounded="sm"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            color={swissFgSecondary}
             fontSize="xs"
+            fontWeight="600"
             cursor="pointer"
-            onClick={onClose}
-            _hover={{ bg: 'bg.muted' }}
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
           >
             Fechar
           </Button>
@@ -354,26 +417,39 @@ function DataTile({
   mono?: boolean;
   onCopy?: () => void;
 }) {
+  const swissBorder = 'border.subtle';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgMuted = 'fg.muted';
+
   return (
     <Flex
-      bg="bg.subtle"
+      bg={swissSubtle}
       p={3.5}
-      rounded="xl"
+      rounded="sm"
       borderWidth="1px"
-      borderColor="border.subtle"
+      borderColor={swissBorder}
       align="center"
       justify="space-between"
       gap={2}
     >
       <Box minW={0}>
-        <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+        <Text
+          fontSize="10px"
+          fontFamily="mono"
+          fontWeight="700"
+          letterSpacing="0.1em"
+          textTransform="uppercase"
+          color={swissFgMuted}
+        >
           {label}
         </Text>
         <Text
           fontSize="sm"
           fontWeight="semibold"
           fontFamily={mono ? 'mono' : undefined}
-          color="fg.primary"
+          color={swissFgPrimary}
           mt={0.5}
           wordBreak="break-word"
         >
@@ -387,11 +463,11 @@ function DataTile({
           title={`Copiar ${label}`}
           variant="ghost"
           size="xs"
-          rounded="lg"
-          color="fg.muted"
+          rounded="sm"
+          color={swissFgMuted}
           cursor="pointer"
           onClick={onCopy}
-          _hover={{ color: 'brand.600', bg: 'bg.surface' }}
+          _hover={{ color: 'brand.600', bg: swissSurface }}
         >
           <Icon icon="lucide:copy" width={14} height={14} />
         </IconButton>

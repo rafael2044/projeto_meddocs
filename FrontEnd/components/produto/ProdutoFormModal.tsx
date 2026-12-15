@@ -272,9 +272,9 @@ export function ProdutoFormModal({
   const gestaoPreenchida = Boolean(gerenciadoPor);
 
   const abas: { id: AbaProduto; numero: string; titulo: string; completo: boolean; opcional?: boolean }[] = [
-    { id: 'identificacao', numero: '1', titulo: 'Identificação', completo: identificacaoCompleta },
-    { id: 'medidas', numero: '2', titulo: 'Medidas & Custo', completo: medidasCompletas },
-    { id: 'gestao', numero: '3', titulo: 'Gestão Especializada', completo: gestaoPreenchida, opcional: true },
+    { id: 'identificacao', numero: '01', titulo: 'IDENTIFICAÇÃO', completo: identificacaoCompleta },
+    { id: 'medidas', numero: '02', titulo: 'MEDIDAS & CUSTO', completo: medidasCompletas },
+    { id: 'gestao', numero: '03', titulo: 'GESTÃO ESPECIALIZADA', completo: gestaoPreenchida, opcional: true },
   ];
 
   const avancarAba = () => {
@@ -289,26 +289,42 @@ export function ProdutoFormModal({
     else if (abaAtiva === 'medidas') setAbaAtiva('identificacao');
   };
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   const inputStyles = {
-    h: '42px',
+    h: '38px',
     w: 'full',
-    pl: 10,
-    pr: 3.5,
+    pl: 9,
+    pr: 3,
     fontSize: 'sm',
-    rounded: 'xl',
+    rounded: 'sm' as const,
     borderWidth: '1px',
-    borderColor: 'border.subtle',
-    bg: 'bg.subtle',
-    color: 'fg.primary',
-  } as const;
+    borderColor: swissBorder,
+    bg: swissSurface,
+    color: swissFgPrimary,
+    _placeholder: { color: swissFgMuted },
+    _focus: { borderColor: swissBorderStrong, boxShadow: 'none' },
+  };
 
   const labelStyles = {
-    display: 'block',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'fg.secondary',
+    display: 'block' as const,
+    fontSize: '10px',
+    fontFamily: 'mono',
+    fontWeight: '700',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase' as const,
+    color: swissFgMuted,
     mb: 1.5,
-  } as const;
+  };
 
   return (
     <>
@@ -320,160 +336,147 @@ export function ProdutoFormModal({
           align="center"
           justify="center"
           bg="blackAlpha.600"
-          backdropFilter="blur(4px)"
+          backdropFilter="blur(2px)"
           p={4}
         >
           <Flex
-            bg="bg.surface"
+            bg={swissSurface}
             borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="2xl"
-            shadow="2xl"
+            borderColor={swissBorder}
+            borderTopWidth="2.5px"
+            borderTopColor={swissAccent}
+            rounded="md"
+            shadow="xl"
             w="full"
             maxW="2xl"
             direction="column"
             overflow="hidden"
             maxH="90vh"
+            style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           >
-            {/* CABEÇALHO MINIMALISTA */}
+            {/* Cabeçalho Editorial */}
             <Flex
               px={6}
-              pt={5}
-              pb={4}
+              py={4.5}
+              borderBottomWidth="1px"
+              borderColor={swissBorder}
               justify="space-between"
               align="flex-start"
+              gap={4}
               flexShrink={0}
             >
-              <HStack gap={3} align="center">
-                <Flex
-                  w={10}
-                  h={10}
-                  rounded="xl"
-                  bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-                  borderWidth="1px"
-                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                  align="center"
-                  justify="center"
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  flexShrink={0}
+              <Box>
+                <Text
+                  fontSize="10px"
+                  fontFamily="mono"
+                  fontWeight="700"
+                  letterSpacing="0.18em"
+                  textTransform="uppercase"
+                  color={swissAccent}
+                  mb={1}
                 >
-                  <Icon icon="ant-design:product-filled" width={20} height={20} />
-                </Flex>
-                <Box>
-                  <HStack gap={2} align="center" flexWrap="wrap">
-                    <Heading as="h2" fontSize="lg" fontWeight="bold" color="fg.primary" letterSpacing="-0.02em">
-                      {produtoParaEditar ? 'Editar Produto' : 'Novo Produto'}
-                    </Heading>
-                    <Badge
-                      rounded="full"
-                      px={2.5}
-                      py={0.5}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      variant="subtle"
-                      colorPalette="brand"
-                      textTransform="none"
-                    >
-                      {produtoParaEditar ? 'Catálogo' : 'Novo Item'}
-                    </Badge>
-                  </HStack>
-                  <Text fontSize="xs" color="fg.muted">
-                    Classificação, unidade de medida, custo e vínculo de almoxarifado
-                  </Text>
-                </Box>
-              </HStack>
+                  CATÁLOGO DE ESTOQUE • MEDDOCS
+                </Text>
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  {produtoParaEditar ? 'Editar Produto' : 'Novo Produto'}
+                </Heading>
+                <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                  Classificação, unidade de medida, custo e vínculo de almoxarifado
+                </Text>
+              </Box>
 
               <IconButton
                 type="button"
                 aria-label="Fechar modal"
                 variant="ghost"
-                size="sm"
+                size="xs"
+                h="30px"
+                w="30px"
+                rounded="sm"
                 onClick={onClose}
-                color="fg.muted"
+                color={swissFgMuted}
                 cursor="pointer"
-                _hover={{ color: 'fg.primary', bg: 'bg.subtle' }}
-                rounded="xl"
+                _hover={{ color: swissFgPrimary, bg: swissSubtle }}
               >
-                <Icon icon="lucide:x" width={18} height={18} />
+                <Icon icon="lucide:x" width={16} height={16} />
               </IconButton>
             </Flex>
 
-            {/* STEPPER / ABAS DE NAVEGAÇÃO */}
-            <Box px={6} pb={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
-              <SimpleGrid columns={3} gap={2}>
-                {abas.map((aba) => {
-                  const ativa = abaAtiva === aba.id;
-                  return (
-                    <chakra.button
-                      key={aba.id}
-                      type="button"
-                      onClick={() => {
-                        setErro('');
-                        setAbaAtiva(aba.id);
-                      }}
-                      display="flex"
-                      alignItems="center"
-                      gap={2}
-                      px={3}
-                      py={2.5}
-                      rounded="xl"
-                      borderWidth="1px"
-                      borderColor={ativa ? 'brand.500' : 'border.subtle'}
-                      bg={ativa ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                      cursor="pointer"
-                      transition="all 0.15s ease"
-                      _hover={{ borderColor: ativa ? 'brand.500' : 'border.strong' }}
-                    >
-                      <Flex
-                        w={5}
-                        h={5}
+            {/* Abas Editoriais */}
+            <HStack gap={5} px={6} borderBottomWidth="1px" borderColor={swissBorder} bg={swissSubtle} flexShrink={0}>
+              {abas.map((aba) => {
+                const ativa = abaAtiva === aba.id;
+                return (
+                  <chakra.button
+                    key={aba.id}
+                    type="button"
+                    onClick={() => {
+                      setErro('');
+                      setAbaAtiva(aba.id);
+                    }}
+                    display="inline-flex"
+                    alignItems="center"
+                    gap={1.5}
+                    py={2.5}
+                    fontSize="11px"
+                    fontFamily="mono"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    color={ativa ? swissAccent : swissFgMuted}
+                    borderBottomWidth="2px"
+                    borderColor={ativa ? swissAccent : 'transparent'}
+                    mb="-1px"
+                    bg="transparent"
+                    cursor="pointer"
+                    transition="color 0.15s ease"
+                    _hover={{ color: ativa ? swissAccent : swissFgPrimary }}
+                  >
+                    {aba.numero} / {aba.titulo}
+                    {aba.completo && (
+                      <Box
+                        as="span"
+                        w={1.5}
+                        h={1.5}
                         rounded="full"
-                        align="center"
-                        justify="center"
-                        fontSize="2xs"
-                        fontWeight="bold"
-                        flexShrink={0}
-                        bg={aba.completo ? 'emerald.500' : ativa ? 'brand.600' : 'bg.muted'}
-                        color={aba.completo || ativa ? 'white' : 'fg.muted'}
-                      >
-                        {aba.completo ? <Icon icon="lucide:check" width={12} height={12} /> : aba.numero}
-                      </Flex>
-                      <Box textAlign="left" minW={0}>
-                        <Text
-                          fontSize="xs"
-                          fontWeight={ativa ? 'semibold' : 'medium'}
-                          color={ativa ? { base: 'brand.700', _dark: 'brand.300' } : 'fg.secondary'}
-                          truncate
-                        >
-                          {aba.titulo}
-                        </Text>
-                      </Box>
-                    </chakra.button>
-                  );
-                })}
-              </SimpleGrid>
-            </Box>
+                        bg={{ base: 'emerald.600', _dark: 'emerald.400' }}
+                        display="inline-block"
+                      />
+                    )}
+                  </chakra.button>
+                );
+              })}
+            </HStack>
 
-            {/* CORPO DO FORMULÁRIO */}
-            <Box px={6} py={5} color="fg.primary" overflowY="auto" flex="1" className="custom-scrollbar">
+            {/* Corpo rolável */}
+            <Box flex={1} overflowY="auto" p={6} color={swissFgPrimary} className="custom-scrollbar">
               <Stack gap={4}>
                 {erro && (
                   <HStack
                     role="alert"
-                    p={3.5}
-                    bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+                    px={3.5}
+                    py={2.5}
+                    bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
                     color={{ base: 'rose.700', _dark: 'rose.300' }}
                     borderWidth="1px"
-                    borderColor={{ base: 'rose.200', _dark: 'rose.800' }}
-                    rounded="xl"
+                    borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+                    borderLeftWidth="3px"
+                    borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+                    rounded="sm"
                     fontSize="xs"
-                    fontWeight="medium"
                     gap={2.5}
                   >
-                    <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
-                      <Icon icon="lucide:alert-circle" width={16} height={16} />
+                    <Box flexShrink={0} display="inline-flex">
+                      <Icon icon="lucide:alert-circle" width={15} height={15} />
                     </Box>
-                    <Text as="span">{erro}</Text>
+                    <Text as="span" fontWeight="medium">{erro}</Text>
                   </HStack>
                 )}
 
@@ -483,10 +486,10 @@ export function ProdutoFormModal({
                     <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
                       <GridItem colSpan={{ base: 1, sm: 12 }}>
                         <chakra.label htmlFor="prod-nome" {...labelStyles}>
-                          Nome do Item / Produto <Text as="span" color="rose.500">*</Text>
+                          Nome do Item / Produto <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                             <Icon icon="lucide:package" width={15} height={15} />
                           </Box>
                           <Input
@@ -503,7 +506,7 @@ export function ProdutoFormModal({
 
                       <GridItem colSpan={{ base: 1, sm: 6 }}>
                         <chakra.label htmlFor="prod-categoria" {...labelStyles}>
-                          Categoria <Text as="span" color="rose.500">*</Text>
+                          Categoria <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={categoriasCollection}
@@ -517,7 +520,7 @@ export function ProdutoFormModal({
                         >
                           <Select.HiddenSelect id="prod-categoria" />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                            <Select.Trigger aria-required="true" h="38px" px={3} fontSize="sm" rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} cursor="pointer">
                               <Select.ValueText placeholder="Selecione a categoria..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -526,11 +529,11 @@ export function ProdutoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {categoriasCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -552,7 +555,7 @@ export function ProdutoFormModal({
                         >
                           <Select.HiddenSelect id="prod-subcategoria" />
                           <Select.Control>
-                            <Select.Trigger h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                            <Select.Trigger h="38px" px={3} fontSize="sm" rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} cursor="pointer">
                               <Select.ValueText placeholder="Sem subcategoria" truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -561,11 +564,11 @@ export function ProdutoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {subcategoriasCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -586,27 +589,27 @@ export function ProdutoFormModal({
                               gap={2}
                               px={3.5}
                               py={2.5}
-                              rounded="xl"
-                              bg="bg.subtle"
+                              rounded="sm"
+                              bg={swissSubtle}
                               borderWidth="1px"
-                              borderColor="border.subtle"
+                              borderColor={swissBorder}
                             >
-                              <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                              <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color={swissFgMuted}>
                                 Controles herdados da categoria:
                               </Text>
                               <HStack gap={1.5} flexWrap="wrap">
                                 {controlesHerdados.is_antimicrobiano && (
-                                  <Badge variant="subtle" colorPalette="purple" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
+                                  <Badge variant="subtle" colorPalette="purple" rounded="xs" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase">
                                     Antimicrobiano
                                   </Badge>
                                 )}
                                 {controlesHerdados.is_psicotropico && (
-                                  <Badge variant="subtle" colorPalette="orange" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
+                                  <Badge variant="subtle" colorPalette="orange" rounded="xs" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase">
                                     Psicotrópico
                                   </Badge>
                                 )}
                                 {controlesHerdados.rastreia_lote_validade && (
-                                  <Badge variant="subtle" colorPalette="brand" rounded="full" px={2.5} py={0.5} fontSize="2xs" fontWeight="semibold">
+                                  <Badge variant="subtle" colorPalette="brand" rounded="xs" px={2} py={0.5} fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase">
                                     Rastreia lote e validade
                                   </Badge>
                                 )}
@@ -617,8 +620,16 @@ export function ProdutoFormModal({
 
                       <GridItem colSpan={{ base: 1, sm: 7 }}>
                         <Flex align="center" justify="space-between" mb={1.5}>
-                          <chakra.label htmlFor="prod-almoxarifado" fontSize="xs" fontWeight="medium" color="fg.secondary">
-                            Almoxarifado Padrão <Text as="span" color="rose.500">*</Text>
+                          <chakra.label
+                            htmlFor="prod-almoxarifado"
+                            fontSize="10px"
+                            fontFamily="mono"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            textTransform="uppercase"
+                            color={swissFgMuted}
+                          >
+                            Almoxarifado Padrão <Box as="span" color={swissAccent}>*</Box>
                           </chakra.label>
                           <Can permission="estoque:criar">
                             <chakra.button
@@ -627,9 +638,12 @@ export function ProdutoFormModal({
                               display="inline-flex"
                               alignItems="center"
                               gap={1}
-                              fontSize="xs"
-                              fontWeight="semibold"
-                              color={{ base: 'brand.600', _dark: 'brand.400' }}
+                              fontSize="10px"
+                              fontFamily="mono"
+                              fontWeight="700"
+                              letterSpacing="0.08em"
+                              textTransform="uppercase"
+                              color={swissAccent}
                               _hover={{ textDecoration: 'underline' }}
                               cursor="pointer"
                               bg="transparent"
@@ -647,7 +661,7 @@ export function ProdutoFormModal({
                         >
                           <Select.HiddenSelect id="prod-almoxarifado" />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                            <Select.Trigger aria-required="true" h="38px" px={3} fontSize="sm" rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} cursor="pointer">
                               <Select.ValueText placeholder="Selecione o almoxarifado padrão..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -656,11 +670,11 @@ export function ProdutoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {estoquesCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
@@ -674,7 +688,7 @@ export function ProdutoFormModal({
                           Código Procedimento SUS
                         </chakra.label>
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                             <Icon icon="lucide:barcode" width={15} height={15} />
                           </Box>
                           <Input
@@ -687,6 +701,7 @@ export function ProdutoFormModal({
                             inputMode="numeric"
                             placeholder="Ex: 0101010025"
                             fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                             {...inputStyles}
                           />
                         </Box>
@@ -699,7 +714,7 @@ export function ProdutoFormModal({
                     <Grid templateColumns={{ base: '1fr', sm: 'repeat(12, 1fr)' }} gap={4}>
                       <GridItem colSpan={{ base: 1, sm: 6 }}>
                         <chakra.label htmlFor="prod-unid-medida" {...labelStyles}>
-                          Unidade de Medida <Text as="span" color="rose.500">*</Text>
+                          Unidade de Medida <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Select.Root
                           collection={unidadesCollection}
@@ -710,7 +725,7 @@ export function ProdutoFormModal({
                         >
                           <Select.HiddenSelect id="prod-unid-medida" />
                           <Select.Control>
-                            <Select.Trigger aria-required="true" h="42px" px={3.5} fontSize="sm" rounded="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color="fg.primary" cursor="pointer">
+                            <Select.Trigger aria-required="true" h="38px" px={3} fontSize="sm" rounded="sm" borderWidth="1px" borderColor={swissBorder} bg={swissSurface} color={swissFgPrimary} cursor="pointer">
                               <Select.ValueText placeholder="Selecione a unidade..." truncate />
                             </Select.Trigger>
                             <Select.IndicatorGroup>
@@ -719,28 +734,28 @@ export function ProdutoFormModal({
                           </Select.Control>
                           <Portal>
                             <Select.Positioner zIndex={2000}>
-                              <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} maxH="260px" overflowY="auto" className="custom-scrollbar">
+                              <Select.Content bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="md" shadow="lg" p={1} maxH="240px" overflowY="auto" className="custom-scrollbar">
                                 {unidadesCollection.items.map((item) => (
-                                  <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                                  <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                                     <Select.ItemText>{item.label}</Select.ItemText>
-                                    <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                                    <Select.ItemIndicator color={swissAccent} />
                                   </Select.Item>
                                 ))}
                               </Select.Content>
                             </Select.Positioner>
                           </Portal>
                         </Select.Root>
-                        <Text mt={1} fontSize="2xs" color="fg.muted">
+                        <Text mt={1.5} fontSize="11px" color={swissFgMuted}>
                           Usada em todas as entradas, saídas, transferências e pedidos.
                         </Text>
                       </GridItem>
 
                       <GridItem colSpan={{ base: 1, sm: 6 }}>
                         <chakra.label htmlFor="prod-valor" {...labelStyles}>
-                          Custo Inicial / Referência (R$) <Text as="span" color="rose.500">*</Text>
+                          Custo Inicial / Referência (R$) <Box as="span" color={swissAccent}>*</Box>
                         </chakra.label>
                         <Box position="relative">
-                          <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex">
+                          <Box position="absolute" left={3} top="50%" transform="translateY(-50%)" pointerEvents="none" color={swissFgMuted} zIndex={1} display="inline-flex">
                             <Icon icon="lucide:dollar-sign" width={15} height={15} />
                           </Box>
                           <Input
@@ -752,10 +767,11 @@ export function ProdutoFormModal({
                             onChange={(e) => setValorUnitario(e.target.value)}
                             placeholder="0.00"
                             fontFamily="mono"
+                            fontVariantNumeric="tabular-nums"
                             {...inputStyles}
                           />
                         </Box>
-                        <Text mt={1} fontSize="2xs" color="fg.muted">
+                        <Text mt={1.5} fontSize="11px" color={swissFgMuted}>
                           Atualizado pelo custo médio após entradas.
                         </Text>
                       </GridItem>
@@ -766,11 +782,11 @@ export function ProdutoFormModal({
                           display="flex"
                           alignItems="center"
                           gap={3}
-                          p={3.5}
-                          rounded="xl"
+                          p={4}
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor={isAltoCusto ? 'brand.500' : 'border.subtle'}
-                          bg={isAltoCusto ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
+                          borderColor={isAltoCusto ? swissAccent : swissBorder}
+                          bg={isAltoCusto ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSubtle}
                           cursor="pointer"
                           transition="all 0.15s ease"
                         >
@@ -785,10 +801,10 @@ export function ProdutoFormModal({
                             <Checkbox.Control cursor="pointer" />
                           </Checkbox.Root>
                           <Box>
-                            <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
+                            <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                               Produto de alto custo
                             </Text>
-                            <Text fontSize="2xs" color="fg.muted">
+                            <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                               Sinaliza o item para monitoramento financeiro e auditoria de estoque
                             </Text>
                           </Box>
@@ -801,10 +817,10 @@ export function ProdutoFormModal({
                   {abaAtiva === 'gestao' && (
                     <Stack gap={4}>
                       <Box>
-                        <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                        <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                           Gestão Especializada (Opcional)
                         </Text>
-                        <Text fontSize="xs" color="fg.muted">
+                        <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
                           Selecione se este item requer enriquecimento técnico pela Farmácia ou Nutrição
                         </Text>
                       </Box>
@@ -832,21 +848,21 @@ export function ProdutoFormModal({
                               key={card.id}
                               onClick={() => setGerenciadoPor(selecionado ? null : card.id)}
                               p={4}
-                              rounded="xl"
+                              rounded="sm"
                               borderWidth="1px"
                               cursor="pointer"
                               transition="all 0.15s ease"
-                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : 'bg.subtle'}
-                              borderColor={selecionado ? 'brand.500' : 'border.subtle'}
-                              _hover={{ borderColor: selecionado ? 'brand.500' : 'border.strong' }}
+                              bg={selecionado ? { base: 'brand.50', _dark: 'brand.950/50' } : swissSubtle}
+                              borderColor={selecionado ? swissAccent : swissBorder}
+                              _hover={{ borderColor: selecionado ? swissAccent : swissBorderStrong }}
                             >
                               <Stack gap={2.5}>
                                 <Flex align="center" justify="space-between" gap={2}>
                                   <HStack gap={2}>
-                                    <Box color={selecionado ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'} display="inline-flex">
-                                      <Icon icon={card.icone} width={16} height={16} />
+                                    <Box color={selecionado ? swissAccent : swissFgMuted} display="inline-flex">
+                                      <Icon icon={card.icone} width={15} height={15} />
                                     </Box>
-                                    <Text fontSize="xs" fontWeight="bold" color="fg.primary">
+                                    <Text fontSize="xs" fontWeight="700" color={swissFgPrimary}>
                                       {card.titulo}
                                     </Text>
                                   </HStack>
@@ -863,7 +879,7 @@ export function ProdutoFormModal({
                                     </Checkbox.Root>
                                   </Box>
                                 </Flex>
-                                <Text fontSize="xs" color="fg.muted" lineHeight="relaxed">
+                                <Text fontSize="xs" color={swissFgMuted} lineHeight="relaxed">
                                   {card.descricao}
                                 </Text>
                               </Stack>
@@ -877,13 +893,13 @@ export function ProdutoFormModal({
               </Stack>
             </Box>
 
-            {/* RODAPÉ COM NAVEGAÇÃO ENTRE ETAPAS + SALVAR */}
+            {/* Rodapé Editorial */}
             <Flex
               px={6}
-              py={4}
-              bg="bg.subtle"
+              py={3.5}
+              bg={swissSubtle}
               borderTopWidth="1px"
-              borderColor="border.subtle"
+              borderColor={swissBorder}
               align="center"
               justify="space-between"
               gap={3}
@@ -894,16 +910,17 @@ export function ProdutoFormModal({
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
-                    h="38px"
-                    px={3.5}
-                    rounded="xl"
-                    borderColor="border.subtle"
-                    bg="bg.surface"
-                    color="fg.secondary"
+                    h="36px"
+                    px={4}
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgSecondary}
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
+                    gap={1.5}
                     cursor="pointer"
+                    _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                     onClick={voltarAba}
                   >
                     <Icon icon="lucide:arrow-left" width={14} height={14} />
@@ -912,15 +929,17 @@ export function ProdutoFormModal({
                 ) : (
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="sm"
-                    h="38px"
-                    px={3.5}
-                    rounded="xl"
-                    color="fg.muted"
+                    variant="outline"
+                    h="36px"
+                    px={4}
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgSecondary}
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
                     cursor="pointer"
+                    _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
                     onClick={onClose}
                   >
                     Cancelar
@@ -932,15 +951,18 @@ export function ProdutoFormModal({
                 {abaAtiva !== 'gestao' && (
                   <Button
                     type="button"
-                    variant="subtle"
-                    colorPalette="brand"
-                    size="sm"
-                    h="38px"
+                    variant="outline"
+                    h="36px"
                     px={4}
-                    rounded="xl"
+                    rounded="sm"
+                    borderColor={swissBorder}
+                    bg={swissSurface}
+                    color={swissFgPrimary}
                     fontSize="xs"
-                    fontWeight="semibold"
+                    fontWeight="600"
+                    gap={1.5}
                     cursor="pointer"
+                    _hover={{ borderColor: swissBorderStrong }}
                     onClick={avancarAba}
                   >
                     Próximo
@@ -959,25 +981,24 @@ export function ProdutoFormModal({
                     valorUnitario === '' ||
                     !estoquePadraoId
                   }
-                  size="sm"
-                  h="38px"
+                  h="36px"
                   px={5}
-                  rounded="xl"
-                  colorPalette="brand"
-                  fontWeight="semibold"
+                  rounded="sm"
+                  fontWeight="600"
+                  letterSpacing="0.02em"
                   fontSize="xs"
-                  shadow="xs"
-                  bg="brand.600"
-                  _hover={{ bg: 'brand.700' }}
+                  gap={1.5}
+                  bg={swissInk}
+                  _hover={{ bg: swissInkHover }}
                   color="white"
                   cursor="pointer"
                 >
                   {loadingForm ? (
                     <Spinner size="xs" color="white" />
                   ) : (
-                    <Icon icon="lucide:check" width={15} height={15} />
+                    <Icon icon="lucide:check" width={14} height={14} />
                   )}
-                  {produtoParaEditar ? 'Atualizar Produto' : 'Finalizar Cadastro'}
+                  {produtoParaEditar ? 'Atualizar produto' : 'Finalizar cadastro'}
                 </Button>
               </HStack>
             </Flex>

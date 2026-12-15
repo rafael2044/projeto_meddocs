@@ -87,6 +87,17 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
   const appName = process.env.NEXT_PUBLIC_APP_NAME || 'CLINICSMART';
   const clinicname = process.env.NEXT_PUBLIC_CLINIC_NAME;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+  const swissInk = { base: 'brand.600', _dark: 'brand.500' };
+  const swissInkHover = { base: 'brand.700', _dark: 'brand.400' };
+
   return (
     <>
       <style>{`
@@ -102,27 +113,31 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
         zIndex={70}
         align="center"
         justify="center"
-        bg="rgba(15, 23, 42, 0.6)"
-        backdropFilter="blur(4px)"
+        bg="blackAlpha.600"
+        backdropFilter="blur(2px)"
         p={4}
-        color="fg.primary"
+        color={swissFgPrimary}
         overflow="hidden"
         _print={{ p: 0, bg: 'white' }}
       >
         <Flex
-          bg="bg.surface"
+          bg={swissSurface}
           borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          boxShadow="2xl"
+          borderColor={swissBorder}
+          borderTopWidth="2.5px"
+          borderTopColor={swissAccent}
+          rounded="md"
+          shadow="xl"
           w="full"
           maxW="5xl"
           h="92vh"
           direction="column"
           overflow="hidden"
+          style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
           _print={{
-            boxShadow: 'none',
+            shadow: 'none',
             borderWidth: 0,
+            borderTopWidth: 0,
             rounded: 'none',
             w: 'full',
             maxW: 'none',
@@ -130,83 +145,86 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
             overflow: 'visible',
           }}
         >
-          {/* Cabeçalho do Modal */}
+          {/* Cabeçalho Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={4.5}
             borderBottomWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
+            borderColor={swissBorder}
             justify="space-between"
-            align="center"
+            align="flex-start"
+            gap={4}
             flexShrink={0}
             _print={{ display: 'none' }}
           >
-            <HStack gap={3.5}>
-              <Flex
-                w={11}
-                h={11}
-                rounded="xl"
-                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                align="center"
-                justify="center"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                flexShrink={0}
+            <Box>
+              <Text
+                fontSize="10px"
+                fontFamily="mono"
+                fontWeight="700"
+                letterSpacing="0.18em"
+                textTransform="uppercase"
+                color={swissAccent}
+                mb={1}
               >
-                <Icon icon="lucide:file-text" width={24} height={24} />
+                ATENDIMENTO CLÍNICO • MEDDOCS
+              </Text>
+              <Flex align="center" gap={2.5} flexWrap="wrap">
+                <Heading
+                  as="h2"
+                  fontSize="xl"
+                  fontWeight="700"
+                  letterSpacing="-0.025em"
+                  lineHeight="1.15"
+                  color={swissFgPrimary}
+                  style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+                >
+                  Ficha de Atendimento
+                </Heading>
+                <Box
+                  as="span"
+                  px={2}
+                  py={0.5}
+                  bg={swissSubtle}
+                  borderWidth="1px"
+                  borderColor={swissBorder}
+                  color={swissAccent}
+                  fontSize="10px"
+                  fontWeight="700"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  rounded="sm"
+                  fontFamily="mono"
+                >
+                  FICHA #{atendimento.num_ficha || atendimento.id}
+                </Box>
               </Flex>
-              <Box>
-                <Flex align="center" gap={2.5} flexWrap="wrap">
-                  <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                    Ficha de Atendimento
-                  </Heading>
-                  <Flex
-                    as="span"
-                    display="inline-flex"
-                    align="center"
-                    gap={1.5}
-                    px={2.5}
-                    py={0.5}
-                    bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    rounded="full"
-                    fontFamily="mono"
-                  >
-                    <Box
-                      as="span"
-                      w={1.5}
-                      h={1.5}
-                      rounded="full"
-                      bg={{ base: 'brand.600', _dark: 'brand.400' }}
-                    />
-                    Ficha #{atendimento.num_ficha || atendimento.id}
-                  </Flex>
-                </Flex>
-                <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                  Visualização completa da ficha clínica para impressão ou PDF
-                </Text>
-              </Box>
-            </HStack>
+              <Text fontSize="xs" color={swissFgMuted} mt={0.5}>
+                Visualização completa da ficha clínica para impressão ou PDF
+              </Text>
+            </Box>
             <IconButton
               type="button"
               onClick={onClose}
-              variant="ghost"
-              size="sm"
-              rounded="lg"
-              color="fg.muted"
               aria-label="Fechar"
               title="Fechar"
+              variant="ghost"
+              size="xs"
+              h="30px"
+              w="30px"
+              rounded="sm"
+              color={swissFgMuted}
+              cursor="pointer"
+              _hover={{ bg: swissSubtle, color: swissFgPrimary }}
             >
-              <Icon icon="lucide:x" width={20} height={20} />
+              <Icon icon="lucide:x" width={16} height={16} />
             </IconButton>
           </Flex>
 
           <Box
             p={{ base: 4, sm: 8 }}
             overflowY="auto"
-            bg={{ base: 'slate.200/50', _dark: 'slate.950' }}
+            bg={swissSubtle}
             flex={1}
             _print={{ p: 0, bg: 'white', overflow: 'visible' }}
           >
@@ -604,89 +622,115 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
             </Flex>
           </Box>
 
-          {/* Botões do Footer */}
+          {/* Rodapé Editorial */}
           <Flex
             px={6}
-            py={4}
+            py={3.5}
             borderTopWidth="1px"
-            borderColor="border.subtle"
-            bg="bg.subtle"
+            borderColor={swissBorder}
+            bg={swissSubtle}
             flexWrap="wrap"
-            justify="end"
+            align="center"
+            justify="space-between"
             flexShrink={0}
-            gap={2.5}
+            gap={3}
             _print={{ display: 'none' }}
           >
             <Button
               type="button"
-              onClick={() => setIsExamesOpen(true)}
+              onClick={onClose}
               variant="outline"
-              bg="bg.surface"
-              borderColor="border.subtle"
-              color="fg.secondary"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
+              h="36px"
               px={4}
-              py={2.5}
-              h="auto"
-              gap={2}
-            >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Pedido de Exames
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setIsReceitaOpen(true)}
-              variant="outline"
-              bg="bg.surface"
-              borderColor="border.subtle"
-              color="fg.secondary"
-              rounded="xl"
+              rounded="sm"
+              bg={swissSurface}
+              borderColor={swissBorder}
               fontSize="xs"
-              fontWeight="semibold"
-              px={4}
-              py={2.5}
-              h="auto"
-              gap={2}
+              fontWeight="600"
+              color={swissFgSecondary}
+              cursor="pointer"
+              _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
             >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Receituário
+              Fechar
             </Button>
-            <Button
-              type="button"
-              onClick={handleDownloadPDF}
-              disabled={isDownloading}
-              variant="subtle"
-              bg="bg.muted"
-              color="fg.primary"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              px={4}
-              py={2.5}
-              h="auto"
-              gap={2}
-            >
-              <Icon icon="lucide:download" width={16} height={16} />
-              {isDownloading ? 'Gerando...' : 'Baixar em PDF'}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => gerarPDF()}
-              colorPalette="brand"
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              px={5}
-              py={2.5}
-              h="auto"
-              boxShadow="xs"
-              gap={2}
-            >
-              <Icon icon="lucide:printer" width={16} height={16} />
-              Imprimir Prontuário
-            </Button>
+            <HStack gap={2} flexWrap="wrap">
+              <Button
+                type="button"
+                onClick={() => setIsExamesOpen(true)}
+                variant="outline"
+                h="36px"
+                px={3.5}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                fontSize="xs"
+                fontWeight="600"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Pedido de Exames
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setIsReceitaOpen(true)}
+                variant="outline"
+                h="36px"
+                px={3.5}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgSecondary}
+                fontSize="xs"
+                fontWeight="600"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Receituário
+              </Button>
+              <Button
+                type="button"
+                onClick={handleDownloadPDF}
+                disabled={isDownloading}
+                variant="outline"
+                h="36px"
+                px={3.5}
+                rounded="sm"
+                bg={swissSurface}
+                borderColor={swissBorder}
+                color={swissFgPrimary}
+                fontSize="xs"
+                fontWeight="600"
+                gap={1.5}
+                cursor="pointer"
+                _hover={{ borderColor: swissBorderStrong, bg: swissSubtle }}
+              >
+                <Icon icon="lucide:download" width={14} height={14} />
+                {isDownloading ? 'Gerando...' : 'Baixar em PDF'}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => gerarPDF()}
+                h="36px"
+                px={5}
+                bg={swissInk}
+                _hover={{ bg: swissInkHover }}
+                color="white"
+                rounded="sm"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.02em"
+                gap={1.5}
+                cursor="pointer"
+              >
+                <Icon icon="lucide:printer" width={14} height={14} />
+                Imprimir Prontuário
+              </Button>
+            </HStack>
           </Flex>
         </Flex>
       </Flex>

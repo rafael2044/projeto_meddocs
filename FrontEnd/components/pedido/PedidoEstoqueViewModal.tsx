@@ -57,11 +57,25 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
 
   if (erro) {
     return (
-      <Box mt={3} pt={3} borderTopWidth="1px" borderColor="border.subtle">
-        <Text role="alert" fontSize="xs" fontWeight="medium" color={{ base: 'red.600', _dark: 'red.400' }}>
+      <HStack
+        mt={3}
+        px={3}
+        py={2}
+        bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
+        color={{ base: 'rose.700', _dark: 'rose.300' }}
+        borderWidth="1px"
+        borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+        borderLeftWidth="3px"
+        borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+        rounded="sm"
+        fontSize="xs"
+        gap={2}
+      >
+        <Icon icon="lucide:alert-circle" width={14} height={14} />
+        <Text role="alert" fontWeight="medium">
           {erro}
         </Text>
-      </Box>
+      </HStack>
     );
   }
 
@@ -95,8 +109,8 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
       {/* Coluna Esquerda: Carta de Controle Antimicrobiano */}
       <GridItem colSpan={{ base: 1, lg: 7 }}>
         <Stack
-          rounded="xl"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.4)' }}
+          rounded="sm"
+          bg="bg.subtle"
           borderWidth="1px"
           borderColor="border.subtle"
           p={3.5}
@@ -104,14 +118,14 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
         >
           <Flex wrap="wrap" align="center" justify="space-between" gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
             <HStack gap={2}>
-              <Box color={{ base: '#d97706', _dark: '#fbbf24' }} flexShrink={0}>
-                <Icon icon="lucide:shield-check" width={16} height={16} />
+              <Box color={{ base: 'amber.600', _dark: 'amber.400' }} flexShrink={0}>
+                <Icon icon="lucide:shield-check" width={15} height={15} />
               </Box>
-              <Text fontWeight="bold" color="fg.primary">
+              <Text fontWeight="700" color="fg.primary" fontVariantNumeric="tabular-nums">
                 {dados.nome} · D{dados.dia} de {dados.duracao}
               </Text>
             </HStack>
-            <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+            <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.muted">
               Carta original de{' '}
               <Box as="strong" color="fg.secondary">{dados.profissional}</Box> ·{' '}
               {new Date(dados.inicio).toLocaleDateString('pt-BR')}
@@ -121,34 +135,34 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
 
           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={2.5}>
             <Box>
-              <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Indicação</Text>
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Indicação</Text>
               <Text fontWeight="medium" color="fg.primary">{dados.carta.indicacao || 'Não informada'}</Text>
             </Box>
             <Box>
-              <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Posologia da Carta</Text>
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Posologia da Carta</Text>
               <Text fontWeight="medium" color="fg.primary">{posologiaCarta || 'Não informada'}</Text>
             </Box>
             {dados.carta.foco_infeccioso && (
               <Box>
-                <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Foco infeccioso</Text>
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Foco infeccioso</Text>
                 <Text fontWeight="medium" color="fg.primary">{dados.carta.foco_infeccioso}</Text>
               </Box>
             )}
             {dados.carta.justificativa && (
               <Box>
-                <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Justificativa</Text>
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Justificativa</Text>
                 <Text fontWeight="medium" color="fg.primary">{dados.carta.justificativa}</Text>
               </Box>
             )}
             {dados.carta.informacoes_clinicas && (
               <GridItem colSpan={{ base: 1, sm: 2 }}>
-                <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Informações clínicas</Text>
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Informações clínicas</Text>
                 <Text fontWeight="medium" color="fg.primary">{dados.carta.informacoes_clinicas}</Text>
               </GridItem>
             )}
             {dados.carta.orientacao_original && (
               <GridItem colSpan={{ base: 1, sm: 2 }}>
-                <Text fontSize="11px" fontWeight="semibold" color="fg.muted">Orientações</Text>
+                <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted">Orientações</Text>
                 <Text fontWeight="medium" color="fg.primary">{dados.carta.orientacao_original}</Text>
               </GridItem>
             )}
@@ -156,7 +170,7 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
 
           {!!dados.carta.culturas?.length && (
             <Box pt={1.5} borderTopWidth="1px" borderColor="border.subtle">
-              <Text fontSize="11px" fontWeight="semibold" color="fg.muted" mb={1}>Culturas</Text>
+              <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.muted" mb={1}>Culturas</Text>
               <Stack as="ul" gap={1} listStyleType="none" m={0} p={0}>
                 {dados.carta.culturas.map((cultura, index) => (
                   <Box
@@ -164,7 +178,7 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
                     key={index}
                     px={2.5}
                     py={1}
-                    rounded="lg"
+                    rounded="sm"
                     bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
@@ -183,12 +197,14 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
             <Box
               px={3}
               py={2}
-              rounded="lg"
-              bg={{ base: '#fff1f2', _dark: 'rgba(136, 19, 55, 0.2)' }}
+              rounded="sm"
+              bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.12)' }}
               borderWidth="1px"
-              borderColor={{ base: '#fecdd3', _dark: 'rgba(159, 18, 57, 0.5)' }}
-              color={{ base: '#be123c', _dark: '#fda4af' }}
-              fontWeight="semibold"
+              borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
+              borderLeftWidth="3px"
+              borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }}
+              color={{ base: 'rose.700', _dark: 'rose.300' }}
+              fontWeight="600"
             >
               Suspenso: {dados.motivo_suspensao}
             </Box>
@@ -201,14 +217,14 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
         <Flex
           direction="column"
           h="full"
-          rounded="xl"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.4)' }}
+          rounded="sm"
+          bg="bg.subtle"
           borderWidth="1px"
           borderColor="border.subtle"
           p={3.5}
         >
           <Flex align="center" justify="space-between" gap={2} pb={2} borderBottomWidth="1px" borderColor="border.subtle" mb={2}>
-            <HStack as="h4" fontWeight="bold" color="fg.primary" gap={1.5}>
+            <HStack as="h4" fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.primary" gap={1.5}>
               <Box color={{ base: 'brand.600', _dark: 'brand.400' }}>
                 <Icon icon="lucide:history" width={14} height={14} />
               </Box>
@@ -218,10 +234,13 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
               as="span"
               px={2}
               py={0.5}
-              rounded="full"
+              rounded="sm"
               fontSize="11px"
-              fontWeight="semibold"
-              bg="bg.muted"
+              fontFamily="mono"
+              fontWeight="700"
+              bg="bg.surface"
+              borderWidth="1px"
+              borderColor="border.subtle"
               color="fg.secondary"
               fontVariantNumeric="tabular-nums"
             >
@@ -237,7 +256,7 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
                     as="li"
                     key={`${liberacao.movimentacao_id}-${indice}`}
                     p={2}
-                    rounded="lg"
+                    rounded="sm"
                     bg="bg.surface"
                     borderWidth="1px"
                     borderColor="border.subtle"
@@ -246,11 +265,11 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
                     gap={2}
                   >
                     <Box minW={0}>
-                      <Text fontWeight="semibold" color="fg.primary" truncate>
+                      <Text fontWeight="600" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.primary" truncate>
                         {Number(liberacao.quantidade).toLocaleString('pt-BR')} unid.
                         {liberacao.lote ? ` · Lote ${liberacao.lote}` : ''}
                       </Text>
-                      <Text fontSize="11px" color="fg.muted" truncate>
+                      <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.muted" truncate>
                         {new Date(liberacao.data).toLocaleString('pt-BR')} · {liberacao.usuario}
                       </Text>
                     </Box>
@@ -258,11 +277,14 @@ function PainelCartaAntimicrobiano({ id }: { id: number }) {
                       as="span"
                       px={2}
                       py={0.5}
-                      rounded="md"
+                      rounded="sm"
                       bg="bg.subtle"
-                      fontSize="11px"
+                      borderWidth="1px"
+                      borderColor="border.subtle"
+                      fontSize="10px"
                       fontFamily="mono"
-                      fontWeight="semibold"
+                      fontVariantNumeric="tabular-nums"
+                      fontWeight="700"
                       color="fg.muted"
                       flexShrink={0}
                     >
@@ -301,51 +323,51 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
       bg: { base: string; _dark: string };
       color: { base: string; _dark: string };
       borderColor: { base: string; _dark: string };
-      dot: string;
+      dot: { base: string; _dark: string };
       label: string;
     }> = {
       [StatusPedido.PENDENTE]: {
-        bg: { base: 'rgba(245, 158, 11, 0.1)', _dark: 'rgba(245, 158, 11, 0.15)' },
-        color: { base: '#b45309', _dark: '#fcd34d' },
-        borderColor: { base: 'rgba(245, 158, 11, 0.2)', _dark: 'rgba(245, 158, 11, 0.3)' },
-        dot: '#f59e0b',
+        bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' },
+        color: { base: 'amber.700', _dark: 'amber.300' },
+        borderColor: { base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' },
+        dot: { base: 'amber.500', _dark: 'amber.400' },
         label: 'Pendente',
       },
       [StatusPedido.VALIDADO]: {
-        bg: { base: 'rgba(99, 102, 241, 0.1)', _dark: 'rgba(99, 102, 241, 0.18)' },
-        color: { base: '#4338ca', _dark: '#a5b4fc' },
-        borderColor: { base: 'rgba(99, 102, 241, 0.25)', _dark: 'rgba(99, 102, 241, 0.35)' },
-        dot: '#6366f1',
+        bg: { base: 'purple.50', _dark: 'rgba(139, 92, 246, 0.14)' },
+        color: { base: 'purple.700', _dark: 'purple.300' },
+        borderColor: { base: 'purple.200', _dark: 'rgba(139, 92, 246, 0.3)' },
+        dot: { base: 'purple.500', _dark: 'purple.400' },
         label: 'Validado pela Farmácia',
       },
       [StatusPedido.PARCIALMENTE_ATENDIDO]: {
-        bg: { base: 'rgba(59, 130, 246, 0.1)', _dark: 'color-mix(in srgb, var(--chakra-colors-brand-500) 15%, transparent)' },
-        color: { base: '#1d4ed8', _dark: '#93c5fd' },
-        borderColor: { base: 'color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)', _dark: 'rgba(59, 130, 246, 0.3)' },
-        dot: '#3b82f6',
+        bg: { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' },
+        color: { base: 'brand.700', _dark: 'brand.300' },
+        borderColor: { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.3)' },
+        dot: { base: 'brand.600', _dark: 'brand.400' },
         label: 'Atendido Parcialmente',
       },
       [StatusPedido.ATENDIDO]: {
-        bg: { base: 'rgba(16, 185, 129, 0.1)', _dark: 'rgba(16, 185, 129, 0.15)' },
-        color: { base: '#047857', _dark: '#6ee7b7' },
-        borderColor: { base: 'rgba(16, 185, 129, 0.2)', _dark: 'rgba(16, 185, 129, 0.3)' },
-        dot: '#10b981',
+        bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' },
+        color: { base: 'emerald.700', _dark: 'emerald.300' },
+        borderColor: { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' },
+        dot: { base: 'emerald.600', _dark: 'emerald.400' },
         label: 'Atendido',
       },
       [StatusPedido.CANCELADO]: {
-        bg: { base: 'rgba(244, 63, 94, 0.1)', _dark: 'rgba(244, 63, 94, 0.15)' },
-        color: { base: '#be123c', _dark: '#fda4af' },
-        borderColor: { base: 'rgba(244, 63, 94, 0.2)', _dark: 'rgba(244, 63, 94, 0.3)' },
-        dot: '#f43f5e',
+        bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
+        color: { base: 'rose.700', _dark: 'rose.300' },
+        borderColor: { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' },
+        dot: { base: 'rose.600', _dark: 'rose.400' },
         label: 'Cancelado',
       },
     };
 
     const item = config[status] || {
-      bg: { base: '#f1f5f9', _dark: '#1e293b' },
-      color: { base: '#334155', _dark: '#cbd5e1' },
-      borderColor: { base: '#e2e8f0', _dark: '#334155' },
-      dot: '#94a3b8',
+      bg: { base: 'bg.subtle', _dark: 'bg.subtle' },
+      color: { base: 'fg.secondary', _dark: 'fg.secondary' },
+      borderColor: { base: 'border.subtle', _dark: 'border.subtle' },
+      dot: { base: 'fg.muted', _dark: 'fg.muted' },
       label: status,
     };
 
@@ -355,11 +377,14 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
         display="inline-flex"
         align="center"
         gap={1.5}
-        px={2.5}
+        px={2}
         py={0.5}
-        fontSize="xs"
-        fontWeight="semibold"
-        rounded="full"
+        fontSize="10px"
+        fontFamily="mono"
+        fontWeight="700"
+        letterSpacing="0.06em"
+        textTransform="uppercase"
+        rounded="sm"
         borderWidth="1px"
         w="fit-content"
         bg={item.bg}
@@ -427,6 +452,15 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
   const exibirSecaoPosologia =
     pedido.codigo_pedido.startsWith('PRESC-') || itensComTratamentoSemPosologia.length > 0;
 
+  const swissBorder = 'border.subtle';
+  const swissBorderStrong = 'border.strong';
+  const swissSurface = 'bg.surface';
+  const swissSubtle = 'bg.subtle';
+  const swissFgPrimary = 'fg.primary';
+  const swissFgSecondary = 'fg.secondary';
+  const swissFgMuted = 'fg.muted';
+  const swissAccent = { base: 'brand.600', _dark: 'brand.400' };
+
   return (
     <Flex
       position="fixed"
@@ -434,88 +468,106 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
       zIndex={100}
       align="center"
       justify="center"
-      bg="rgba(15, 23, 42, 0.6)"
-      backdropFilter="blur(4px)"
+      bg="blackAlpha.600"
+      backdropFilter="blur(2px)"
       p={{ base: 2, sm: 4 }}
     >
       <Flex
         direction="column"
-        bg="bg.surface"
-        rounded="2xl"
-        shadow="2xl"
+        bg={swissSurface}
+        rounded="md"
+        shadow="xl"
         w="full"
         maxW="4xl"
         maxH="90vh"
         overflow="hidden"
         borderWidth="1px"
-        borderColor="border.subtle"
+        borderColor={swissBorder}
+        borderTopWidth="2.5px"
+        borderTopColor={swissAccent}
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
       >
-        {/* CABEÇALHO DO MODAL */}
+        {/* CABEÇALHO EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={4.5}
           borderBottomWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
+          bg={swissSurface}
           justify="space-between"
-          align="center"
+          align="flex-start"
           gap={4}
           flexShrink={0}
         >
-          <HStack gap={3} minW={0}>
-            <Flex
-              w={11}
-              h={11}
-              rounded="xl"
-              bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
+          <Box minW={0}>
+            <Text
+              fontSize="10px"
+              fontFamily="mono"
+              fontWeight="700"
+              letterSpacing="0.18em"
+              textTransform="uppercase"
+              color={swissAccent}
+              mb={1}
             >
-              <Icon icon="lucide:clipboard-list" width={20} height={20} />
+              PEDIDOS DE ESTOQUE • MEDDOCS
+            </Text>
+            <Flex align="center" gap={2.5} wrap="wrap">
+              <Heading
+                as="h2"
+                fontSize="xl"
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={swissFgPrimary}
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
+              >
+                Detalhes do Pedido
+              </Heading>
+              <Box
+                as="span"
+                px={2}
+                py={0.5}
+                rounded="sm"
+                bg={swissSubtle}
+                borderWidth="1px"
+                borderColor={swissBorder}
+                fontSize="11px"
+                fontFamily="mono"
+                fontVariantNumeric="tabular-nums"
+                fontWeight="700"
+                color={swissFgSecondary}
+              >
+                {pedido.codigo_pedido}
+              </Box>
+              {renderBadgeStatus(pedido.status)}
             </Flex>
-            <Box minW={0}>
-              <Flex align="center" gap={2.5} wrap="wrap">
-                <Heading as="h2" fontSize="md" fontWeight="bold" color="fg.primary" lineHeight="tight">
-                  Detalhes do Pedido
-                </Heading>
-                <Box
-                  as="span"
-                  px={2}
-                  py={0.5}
-                  rounded="md"
-                  bg="bg.muted"
-                  fontSize="xs"
-                  fontFamily="mono"
-                  fontWeight="semibold"
-                  color="fg.secondary"
-                >
-                  {pedido.codigo_pedido}
-                </Box>
-                {renderBadgeStatus(pedido.status)}
-              </Flex>
-              <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                Solicitado em {new Date(pedido.criado_em).toLocaleString('pt-BR')} por{' '}
-                <Box as="strong" fontWeight="semibold" color="fg.secondary">
-                  {pedido.usuario?.nome || 'N/A'}
-                </Box>
-              </Text>
-            </Box>
-          </HStack>
+            <Text fontSize="xs" color={swissFgMuted} mt={1}>
+              Solicitado em{' '}
+              <Box as="span" fontFamily="mono" fontVariantNumeric="tabular-nums">
+                {new Date(pedido.criado_em).toLocaleString('pt-BR')}
+              </Box>{' '}
+              por{' '}
+              <Box as="strong" fontWeight="600" color={swissFgSecondary}>
+                {pedido.usuario?.nome || 'N/A'}
+              </Box>
+            </Text>
+          </Box>
 
           <IconButton
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
             variant="ghost"
-            size="sm"
-            rounded="xl"
-            color="fg.muted"
-            _hover={{ color: 'fg.primary', bg: 'bg.muted' }}
+            size="xs"
+            h="30px"
+            w="30px"
+            rounded="sm"
+            color={swissFgMuted}
+            cursor="pointer"
+            _hover={{ color: swissFgPrimary, bg: swissSubtle }}
             flexShrink={0}
           >
-            <Icon icon="lucide:x" width={20} height={20} />
+            <Icon icon="lucide:x" width={16} height={16} />
           </IconButton>
         </Flex>
 
@@ -525,25 +577,25 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
             {/* 1. RESUMO DE ORIGEM, DESTINO E VÍNCULO */}
             <Stack
               as="section"
-              p={5}
-              rounded="2xl"
-              bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.3)' }}
+              p={4}
+              rounded="sm"
+              bg={swissSubtle}
               borderWidth="1px"
-              borderColor="border.subtle"
-              gap={4}
+              borderColor={swissBorder}
+              gap={3.5}
             >
               <Grid templateColumns={{ base: '1fr', md: 'repeat(11, 1fr)' }} gap={3} alignItems="center">
                 {/* Origem */}
                 <GridItem colSpan={{ base: 1, md: 5 }}>
-                  <HStack bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" gap={3}>
-                    <Flex w={9} h={9} rounded="xl" bg="bg.subtle" color="fg.secondary" align="center" justify="center" flexShrink={0}>
-                      <Icon icon="lucide:warehouse" width={16} height={16} />
+                  <HStack bg={swissSurface} p={3} rounded="sm" borderWidth="1px" borderColor={swissBorder} gap={3}>
+                    <Flex w={8} h={8} rounded="sm" bg={swissSubtle} color={swissFgSecondary} align="center" justify="center" flexShrink={0}>
+                      <Icon icon="lucide:warehouse" width={15} height={15} />
                     </Flex>
                     <Box minW={0}>
-                      <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color={swissFgMuted}>
                         Origem da Dispensação
                       </Text>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                         {origem}
                       </Text>
                     </Box>
@@ -554,16 +606,18 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                 <GridItem colSpan={{ base: 1, md: 1 }}>
                   <Flex align="center" justify="center">
                     <Flex
-                      w={8}
-                      h={8}
-                      rounded="full"
+                      w={7}
+                      h={7}
+                      rounded="sm"
                       bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                      color={swissAccent}
                       align="center"
                       justify="center"
                     >
                       <Box transform={{ base: 'rotate(90deg)', md: 'none' }}>
-                        <Icon icon="lucide:arrow-right" width={16} height={16} />
+                        <Icon icon="lucide:arrow-right" width={14} height={14} />
                       </Box>
                     </Flex>
                   </Flex>
@@ -571,13 +625,13 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
                 {/* Destino */}
                 <GridItem colSpan={{ base: 1, md: 5 }}>
-                  <HStack bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle" gap={3}>
+                  <HStack bg={swissSurface} p={3} rounded="sm" borderWidth="1px" borderColor={swissBorder} gap={3}>
                     <Flex
-                      w={9}
-                      h={9}
-                      rounded="xl"
+                      w={8}
+                      h={8}
+                      rounded="sm"
                       bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      color={swissAccent}
                       align="center"
                       justify="center"
                       flexShrink={0}
@@ -590,15 +644,15 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                             ? 'lucide:user-check'
                             : 'lucide:building-2'
                         }
-                        width={16}
-                        height={16}
+                        width={15}
+                        height={15}
                       />
                     </Flex>
                     <Box minW={0}>
-                      <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color={swissFgMuted}>
                         Destino {subtituloDestino ? `(${subtituloDestino})` : ''}
                       </Text>
-                      <Text fontSize="sm" fontWeight="semibold" color="fg.primary" truncate>
+                      <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                         {destino}
                       </Text>
                     </Box>
@@ -608,24 +662,24 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
               {/* Detalhes clínicos quando vinculado a Internação */}
               {pedido.internacao && (
-                <Flex pt={3} borderTopWidth="1px" borderColor="border.subtle" wrap="wrap" align="center" justify="space-between" gap={3} fontSize="xs">
-                  <Flex wrap="wrap" align="center" columnGap={5} rowGap={1.5} color="fg.secondary">
+                <Flex pt={3} borderTopWidth="1px" borderColor={swissBorder} wrap="wrap" align="center" justify="space-between" gap={3} fontSize="xs">
+                  <Flex wrap="wrap" align="center" columnGap={5} rowGap={1.5} color={swissFgSecondary}>
                     <Text>
                       Prontuário:{' '}
-                      <Box as="strong" fontWeight="semibold" color="fg.primary" fontVariantNumeric="tabular-nums">
+                      <Box as="strong" fontWeight="600" fontFamily="mono" color={swissFgPrimary} fontVariantNumeric="tabular-nums">
                         {pedido.internacao.paciente?.numero_prontuario || 'N/A'}
                       </Box>
                     </Text>
                     <Text>
                       Leito:{' '}
-                      <Box as="strong" fontWeight="semibold" color="fg.primary">
+                      <Box as="strong" fontWeight="600" color={swissFgPrimary}>
                         {pedido.internacao.leito?.numero || 'N/A'} • {pedido.internacao.setor?.nome || 'N/A'}
                       </Box>
                     </Text>
                     {pedido.prescricao?.profissional && (
                       <Text>
                         Prescrito por:{' '}
-                        <Box as="strong" fontWeight="semibold" color="fg.primary">
+                        <Box as="strong" fontWeight="600" color={swissFgPrimary}>
                           {pedido.prescricao.profissional.nome}
                         </Box>
                       </Text>
@@ -633,7 +687,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     {!pedido.prescricao?.profissional && pedido.atendimento?.profissional && (
                       <Text>
                         Profissional:{' '}
-                        <Box as="strong" fontWeight="semibold" color="fg.primary">
+                        <Box as="strong" fontWeight="600" color={swissFgPrimary}>
                           {pedido.atendimento.profissional.nome}
                         </Box>
                       </Text>
@@ -643,31 +697,52 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                   <Flex wrap="wrap" align="center" gap={1.5}>
                     <Box
                       as="span"
-                      px={2.5}
+                      px={2}
                       py={0.5}
-                      bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                      borderWidth="1px"
+                      borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                       color={{ base: 'brand.700', _dark: 'brand.300' }}
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      rounded="md"
+                      fontSize="11px"
+                      fontFamily="mono"
+                      fontVariantNumeric="tabular-nums"
+                      fontWeight="700"
+                      rounded="sm"
                     >
                       Internação #{pedido.internacao?.num_ficha || pedido.internacao_id}
                     </Box>
                     {pedido.atendimento_id && (
-                      <Box as="span" px={2.5} py={0.5} bg="bg.muted" color="fg.secondary" fontSize="xs" fontWeight="semibold" rounded="md">
+                      <Box
+                        as="span"
+                        px={2}
+                        py={0.5}
+                        bg={swissSurface}
+                        borderWidth="1px"
+                        borderColor={swissBorder}
+                        color={swissFgSecondary}
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontWeight="700"
+                        rounded="sm"
+                      >
                         Ficha #{pedido.atendimento?.num_ficha || pedido.atendimento_id}
                       </Box>
                     )}
                     {pedido.prescricao_id && (
                       <Box
                         as="span"
-                        px={2.5}
+                        px={2}
                         py={0.5}
-                        bg={{ base: '#ede9fe', _dark: 'rgba(76, 29, 149, 0.3)' }}
-                        color={{ base: '#6d28d9', _dark: '#c4b5fd' }}
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        rounded="md"
+                        bg={{ base: 'purple.50', _dark: 'rgba(76, 29, 149, 0.3)' }}
+                        borderWidth="1px"
+                        borderColor={{ base: 'purple.200', _dark: 'purple.800' }}
+                        color={{ base: 'purple.700', _dark: 'purple.300' }}
+                        fontSize="11px"
+                        fontFamily="mono"
+                        fontVariantNumeric="tabular-nums"
+                        fontWeight="700"
+                        rounded="sm"
                       >
                         Prescrição #{pedido.prescricao_id}
                       </Box>
@@ -678,18 +753,18 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
               {/* Detalhes clínicos quando vinculado apenas a Atendimento */}
               {!pedido.internacao && (pedido.atendimento_id || pedido.atendimento) && (
-                <Flex pt={3} borderTopWidth="1px" borderColor="border.subtle" wrap="wrap" align="center" justify="space-between" gap={3} fontSize="xs">
-                  <Flex wrap="wrap" align="center" columnGap={5} rowGap={1.5} color="fg.secondary">
+                <Flex pt={3} borderTopWidth="1px" borderColor={swissBorder} wrap="wrap" align="center" justify="space-between" gap={3} fontSize="xs">
+                  <Flex wrap="wrap" align="center" columnGap={5} rowGap={1.5} color={swissFgSecondary}>
                     <Text>
                       Prontuário:{' '}
-                      <Box as="strong" fontWeight="semibold" color="fg.primary" fontVariantNumeric="tabular-nums">
+                      <Box as="strong" fontWeight="600" fontFamily="mono" color={swissFgPrimary} fontVariantNumeric="tabular-nums">
                         {pedido.atendimento?.paciente?.numero_prontuario || 'N/A'}
                       </Box>
                     </Text>
                     {pedido.atendimento?.profissional && (
                       <Text>
                         Profissional:{' '}
-                        <Box as="strong" fontWeight="semibold" color="fg.primary">
+                        <Box as="strong" fontWeight="600" color={swissFgPrimary}>
                           {pedido.atendimento.profissional.nome}
                         </Box>
                       </Text>
@@ -697,7 +772,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     {pedido.atendimento?.especialidade && (
                       <Text>
                         Especialidade:{' '}
-                        <Box as="strong" fontWeight="semibold" color="fg.primary">
+                        <Box as="strong" fontWeight="600" color={swissFgPrimary}>
                           {pedido.atendimento.especialidade.nome}
                         </Box>
                       </Text>
@@ -706,13 +781,17 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
                   <Box
                     as="span"
-                    px={2.5}
+                    px={2}
                     py={0.5}
-                    bg={{ base: '#d1fae5', _dark: 'rgba(6, 78, 59, 0.3)' }}
-                    color={{ base: '#047857', _dark: '#6ee7b7' }}
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    rounded="md"
+                    bg={{ base: 'emerald.50', _dark: 'rgba(6, 78, 59, 0.3)' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'emerald.200', _dark: 'emerald.800' }}
+                    color={{ base: 'emerald.700', _dark: 'emerald.300' }}
+                    fontSize="11px"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontWeight="700"
+                    rounded="sm"
                   >
                     Ficha #{pedido.atendimento?.num_ficha || pedido.atendimento?.id || pedido.atendimento_id}
                   </Box>
@@ -721,13 +800,13 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
               {/* Observação do pedido (se houver) */}
               {pedido.observacao && (
-                <Flex pt={3} borderTopWidth="1px" borderColor="border.subtle" align="flex-start" gap={2.5}>
-                  <Box color="fg.muted" flexShrink={0} mt={0.5}>
-                    <Icon icon="lucide:message-square-text" width={16} height={16} />
+                <Flex pt={3} borderTopWidth="1px" borderColor={swissBorder} align="flex-start" gap={2.5}>
+                  <Box color={swissFgMuted} flexShrink={0} mt={0.5}>
+                    <Icon icon="lucide:message-square-text" width={15} height={15} />
                   </Box>
                   <Box fontSize="xs">
-                    <Box as="span" fontWeight="semibold" color="fg.secondary">Observação: </Box>
-                    <Box as="span" color="fg.muted">{pedido.observacao}</Box>
+                    <Box as="span" fontWeight="600" color={swissFgSecondary}>Observação: </Box>
+                    <Box as="span" color={swissFgMuted}>{pedido.observacao}</Box>
                   </Box>
                 </Flex>
               )}
@@ -738,31 +817,33 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
               <Stack
                 as="section"
                 aria-label="Posologia prescrita"
-                p={5}
-                rounded="2xl"
-                bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.3)' }}
+                p={4}
+                rounded="sm"
+                bg={swissSubtle}
                 borderWidth="1px"
-                borderColor="border.subtle"
+                borderColor={swissBorder}
                 gap={3}
               >
-                <HStack gap={2.5} pb={2} borderBottomWidth="1px" borderColor="border.subtle">
+                <HStack gap={2.5} pb={2.5} borderBottomWidth="1px" borderColor={swissBorder}>
                   <Flex
                     w={7}
                     h={7}
-                    rounded="lg"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                    rounded="sm"
+                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    borderWidth="1px"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    color={swissAccent}
                     align="center"
                     justify="center"
                     flexShrink={0}
                   >
-                    <Icon icon="lucide:pill" width={16} height={16} />
+                    <Icon icon="lucide:pill" width={14} height={14} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
+                    <Heading as="h3" fontSize="11px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color={swissFgPrimary}>
                       Posologia Prescrita e Controle Antimicrobiano
                     </Heading>
-                    <Text fontSize="11px" color="fg.muted">
+                    <Text fontSize="11px" color={swissFgMuted}>
                       Orientações de dosagem, frequência e carta de liberação de antimicrobianos
                     </Text>
                   </Box>
@@ -779,15 +860,15 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                         <Box
                           as="li"
                           key={index}
-                          rounded="xl"
+                          rounded="sm"
                           borderWidth="1px"
-                          borderColor="border.subtle"
-                          bg="bg.surface"
+                          borderColor={swissBorder}
+                          bg={swissSurface}
                           p={3.5}
                         >
                           <Flex wrap="wrap" align="center" justify="space-between" gap={2}>
                             <Flex wrap="wrap" align="center" gap={2}>
-                              <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                              <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                                 {posologia.produto_nome}
                               </Text>
                               <IndicadoresMedicamento
@@ -796,21 +877,24 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                               />
                             </Flex>
 
-                            <Flex wrap="wrap" align="center" gap={1.5} fontSize="xs">
-                              <Box as="span" px={2} py={0.5} rounded="md" bg="bg.subtle" color="fg.secondary" fontWeight="medium">
+                            <Flex wrap="wrap" align="center" gap={1.5} fontSize="11px">
+                              <Box as="span" px={2} py={0.5} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder} color={swissFgSecondary} fontFamily="mono">
                                 Dose: <strong>{posologia.dosagem || 'Não informada'}</strong>
                               </Box>
-                              <Box as="span" px={2} py={0.5} rounded="md" bg="bg.subtle" color="fg.secondary" fontWeight="medium">
+                              <Box as="span" px={2} py={0.5} rounded="sm" bg={swissSubtle} borderWidth="1px" borderColor={swissBorder} color={swissFgSecondary} fontFamily="mono">
                                 Unid.: <strong>{posologia.tipo_dosagem || 'Não informado'}</strong>
                               </Box>
                               <Box
                                 as="span"
                                 px={2}
                                 py={0.5}
-                                rounded="md"
+                                rounded="sm"
                                 bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                                borderWidth="1px"
+                                borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                 color={{ base: 'brand.700', _dark: 'brand.300' }}
-                                fontWeight="semibold"
+                                fontFamily="mono"
+                                fontWeight="700"
                               >
                                 Freq.: {posologia.frequencia || 'Não informada'}
                               </Box>
@@ -825,34 +909,35 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                   gap={1.5}
                                   px={2.5}
                                   py={0.5}
-                                  rounded="md"
-                                  fontSize="xs"
-                                  fontWeight="semibold"
+                                  rounded="sm"
+                                  fontSize="11px"
+                                  fontFamily="mono"
+                                  fontWeight="700"
                                   borderWidth="1px"
                                   cursor="pointer"
                                   transition="colors 0.15s"
                                   bg={
                                     cartaAberta
-                                      ? { base: '#fef3c7', _dark: 'rgba(120, 53, 15, 0.5)' }
-                                      : { base: '#fffbeb', _dark: 'rgba(120, 53, 15, 0.25)' }
+                                      ? { base: 'amber.100', _dark: 'rgba(120, 53, 15, 0.5)' }
+                                      : { base: 'amber.50', _dark: 'rgba(120, 53, 15, 0.25)' }
                                   }
                                   color={
                                     cartaAberta
-                                      ? { base: '#78350f', _dark: '#fde68a' }
-                                      : { base: '#92400e', _dark: '#fcd34d' }
+                                      ? { base: 'amber.900', _dark: 'amber.200' }
+                                      : { base: 'amber.800', _dark: 'amber.300' }
                                   }
                                   borderColor={
                                     cartaAberta
-                                      ? { base: '#fcd34d', _dark: '#b45309' }
-                                      : { base: '#fde68a', _dark: 'rgba(146, 64, 14, 0.6)' }
+                                      ? { base: 'amber.400', _dark: 'amber.600' }
+                                      : { base: 'amber.200', _dark: 'rgba(146, 64, 14, 0.6)' }
                                   }
                                 >
-                                  <Icon icon="lucide:file-check-2" width={14} height={14} />
+                                  <Icon icon="lucide:file-check-2" width={13} height={13} />
                                   Carta e liberações
                                   <Icon
                                     icon={cartaAberta ? 'lucide:chevron-up' : 'lucide:chevron-down'}
-                                    width={14}
-                                    height={14}
+                                    width={13}
+                                    height={13}
                                   />
                                 </chakra.button>
                               )}
@@ -862,15 +947,15 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                           {posologia.observacoes && (
                             <Text
                               fontSize="xs"
-                              color="fg.muted"
+                              color={swissFgMuted}
                               whiteSpace="pre-wrap"
                               wordBreak="break-word"
                               borderTopWidth="1px"
-                              borderColor="border.subtle"
+                              borderColor={swissBorder}
                               pt={2}
                               mt={2}
                             >
-                              <Box as="span" fontWeight="semibold" color="fg.secondary">Obs: </Box>
+                              <Box as="span" fontWeight="600" color={swissFgSecondary}>Obs: </Box>
                               {posologia.observacoes}
                             </Text>
                           )}
@@ -881,7 +966,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     })}
                   </Stack>
                 ) : (
-                  <Text fontSize="xs" color="fg.muted">
+                  <Text fontSize="xs" color={swissFgMuted}>
                     Nenhuma posologia disponível para este pedido.
                   </Text>
                 )}
@@ -892,7 +977,7 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
             <Stack gap={3}>
               <Flex wrap="wrap" justify="space-between" align="center" gap={3}>
                 <HStack gap={2}>
-                  <Heading as="h3" fontSize="sm" fontWeight="bold" color="fg.primary">
+                  <Heading as="h3" fontSize="11px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgPrimary}>
                     Itens do Pedido
                   </Heading>
                   <Flex
@@ -900,72 +985,76 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                     display="inline-flex"
                     align="center"
                     gap={1.5}
-                    px={2.5}
+                    px={2}
                     py={0.5}
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={{ base: 'brand.100', _dark: 'rgba(30, 58, 138, 0.3)' }}
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
+                    rounded="sm"
+                    borderWidth="1px"
+                    borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
+                    fontSize="10px"
+                    fontFamily="mono"
+                    fontVariantNumeric="tabular-nums"
+                    fontWeight="700"
+                    bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
+                    color={swissAccent}
                   >
-                    <Box as="span" w={1.5} h={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
+                    <Box as="span" w={1.5} h={1.5} rounded="full" bg={swissAccent} />
                     {pedido.itens.length} {pedido.itens.length === 1 ? 'item' : 'itens'}
                   </Flex>
                 </HStack>
 
                 <HStack
                   gap={4}
-                  bg={{ base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.4)' }}
+                  bg={swissSubtle}
                   px={3.5}
                   py={2}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
-                  borderColor="border.subtle"
+                  borderColor={swissBorder}
                 >
                   <Box textAlign="right">
-                    <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+                    <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color={swissFgMuted}>
                       Total solicitado
                     </Text>
-                    <Text fontSize="xs" fontWeight="bold" color="fg.secondary" fontVariantNumeric="tabular-nums">
+                    <Text fontSize="xs" fontFamily="mono" fontWeight="700" color={swissFgSecondary} fontVariantNumeric="tabular-nums">
                       {formatarMoeda(valorTotalPedido)}
                     </Text>
                   </Box>
-                  <Box h={6} w="1px" bg="border.subtle" />
+                  <Box h={6} w="1px" bg={swissBorder} />
                   <Box textAlign="right">
-                    <Text fontSize="11px" fontWeight="medium" color="fg.muted">
+                    <Text fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color={swissFgMuted}>
                       Total atendido
                     </Text>
-                    <Text fontSize="sm" fontWeight="bold" color={{ base: '#059669', _dark: '#34d399' }} fontVariantNumeric="tabular-nums">
+                    <Text fontSize="sm" fontFamily="mono" fontWeight="700" color={{ base: 'emerald.600', _dark: 'emerald.400' }} fontVariantNumeric="tabular-nums">
                       {formatarMoeda(valorTotalAtendido)}
                     </Text>
                   </Box>
                 </HStack>
               </Flex>
 
-              <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" overflow="hidden" shadow="xs">
+              <Box bg={swissSurface} borderWidth="1px" borderColor={swissBorder} rounded="sm" overflow="hidden">
                 <Box overflowX="auto">
                   <Table.Root size="sm">
-                    <Table.Header bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.9)' }}>
-                      <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted">
+                    <Table.Header bg={swissSubtle}>
+                      <Table.Row borderBottomWidth="1px" borderColor={swissBorder}>
+                        <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted}>
                           Produto / Material
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="center">
+                        <Table.ColumnHeader px={3} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="center">
                           Status
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        <Table.ColumnHeader px={3} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                           Solicitado
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        <Table.ColumnHeader px={3} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                           Atendido
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        <Table.ColumnHeader px={3} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                           Devolvido
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={4} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        <Table.ColumnHeader px={3} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                           V. Unit.
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.muted" textAlign="right">
+                        <Table.ColumnHeader px={4} py={3} fontSize="10px" fontFamily="mono" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color={swissFgMuted} textAlign="right">
                           Subtotal
                         </Table.ColumnHeader>
                       </Table.Row>
@@ -991,42 +1080,42 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
 
                         const statusStyle = atendimentoParcial
                           ? {
-                              bg: { base: 'rgba(245, 158, 11, 0.1)', _dark: 'rgba(245, 158, 11, 0.15)' },
-                              color: { base: '#b45309', _dark: '#fcd34d' },
-                              borderColor: { base: 'rgba(245, 158, 11, 0.2)', _dark: 'rgba(245, 158, 11, 0.3)' },
+                              bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' },
+                              color: { base: 'amber.700', _dark: 'amber.300' },
+                              borderColor: { base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' },
                             }
                           : item.status === 'ATENDIDO'
                           ? {
-                              bg: { base: 'rgba(16, 185, 129, 0.1)', _dark: 'rgba(16, 185, 129, 0.15)' },
-                              color: { base: '#047857', _dark: '#6ee7b7' },
-                              borderColor: { base: 'rgba(16, 185, 129, 0.2)', _dark: 'rgba(16, 185, 129, 0.3)' },
+                              bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' },
+                              color: { base: 'emerald.700', _dark: 'emerald.300' },
+                              borderColor: { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' },
                             }
                           : item.status === 'CANCELADO'
                           ? {
-                              bg: { base: 'rgba(244, 63, 94, 0.1)', _dark: 'rgba(244, 63, 94, 0.15)' },
-                              color: { base: '#be123c', _dark: '#fda4af' },
-                              borderColor: { base: 'rgba(244, 63, 94, 0.2)', _dark: 'rgba(244, 63, 94, 0.3)' },
+                              bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
+                              color: { base: 'rose.700', _dark: 'rose.300' },
+                              borderColor: { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' },
                             }
                           : {
-                              bg: { base: '#f1f5f9', _dark: '#1e293b' },
-                              color: { base: '#475569', _dark: '#94a3b8' },
-                              borderColor: { base: '#e2e8f0', _dark: '#334155' },
+                              bg: { base: 'bg.subtle', _dark: 'bg.subtle' },
+                              color: { base: 'fg.muted', _dark: 'fg.muted' },
+                              borderColor: { base: 'border.subtle', _dark: 'border.subtle' },
                             };
 
                         return (
                           <Table.Row
                             key={item.id}
                             borderBottomWidth="1px"
-                            borderColor="border.subtle"
-                            _hover={{ bg: { base: 'bg.canvas', _dark: 'rgba(30, 41, 59, 0.4)' } }}
+                            borderColor={swissBorder}
+                            _hover={{ bg: swissSubtle }}
                           >
-                            <Table.Cell px={5} py={3.5}>
+                            <Table.Cell px={4} py={3}>
                               <Flex wrap="wrap" align="center" gap={2}>
-                                <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
+                                <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                                   {item.produto?.nome}
                                 </Text>
                                 {siglaUnidade && (
-                                  <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                                  <Text fontSize="11px" fontFamily="mono" color={swissFgMuted}>
                                     ({siglaUnidade})
                                   </Text>
                                 )}
@@ -1036,15 +1125,17 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                 {item.dose_solicitada && item.tipo_dosagem && (
                                   <Box
                                     as="span"
-                                    fontSize="11px"
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontVariantNumeric="tabular-nums"
                                     bg={{ base: 'brand.50', _dark: 'rgba(30, 58, 138, 0.3)' }}
                                     color={{ base: 'brand.700', _dark: 'brand.300' }}
                                     borderWidth="1px"
                                     borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                                     px={2}
                                     py={0.5}
-                                    rounded="md"
-                                    fontWeight="semibold"
+                                    rounded="sm"
+                                    fontWeight="700"
                                   >
                                     Dose:{' '}
                                     {Number(item.dose_solicitada).toLocaleString('pt-BR', {
@@ -1060,13 +1151,16 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                 {item.tratamento_suspenso && (
                                   <Box
                                     as="span"
-                                    fontSize="11px"
-                                    fontWeight="semibold"
-                                    color={{ base: '#be123c', _dark: '#fda4af' }}
-                                    bg={{ base: '#fff1f2', _dark: 'rgba(136, 19, 55, 0.3)' }}
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color={{ base: 'rose.700', _dark: 'rose.300' }}
+                                    bg={{ base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' }}
+                                    borderWidth="1px"
+                                    borderColor={{ base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' }}
                                     px={2}
                                     py={0.5}
-                                    rounded="md"
+                                    rounded="sm"
                                   >
                                     Tratamento suspenso
                                   </Box>
@@ -1074,13 +1168,16 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                                 {item.tratamento_periodo_encerrado && !item.tratamento_suspenso && (
                                   <Box
                                     as="span"
-                                    fontSize="11px"
-                                    fontWeight="semibold"
-                                    color={{ base: '#b45309', _dark: '#fcd34d' }}
-                                    bg={{ base: '#fffbeb', _dark: 'rgba(120, 53, 15, 0.3)' }}
+                                    fontSize="10px"
+                                    fontFamily="mono"
+                                    fontWeight="700"
+                                    color={{ base: 'amber.700', _dark: 'amber.300' }}
+                                    bg={{ base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' }}
+                                    borderWidth="1px"
+                                    borderColor={{ base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' }}
                                     px={2}
                                     py={0.5}
-                                    rounded="md"
+                                    rounded="sm"
                                   >
                                     Período de liberação encerrado
                                   </Box>
@@ -1088,16 +1185,19 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                               </Flex>
                             </Table.Cell>
 
-                            <Table.Cell px={4} py={3.5} textAlign="center">
+                            <Table.Cell px={3} py={3} textAlign="center">
                               <Box
                                 as="span"
                                 display="inline-flex"
                                 alignItems="center"
-                                px={2.5}
+                                px={2}
                                 py={0.5}
-                                fontSize="xs"
-                                fontWeight="semibold"
-                                rounded="full"
+                                fontSize="10px"
+                                fontFamily="mono"
+                                fontWeight="700"
+                                textTransform="uppercase"
+                                letterSpacing="0.06em"
+                                rounded="sm"
                                 borderWidth="1px"
                                 bg={statusStyle.bg}
                                 color={statusStyle.color}
@@ -1107,49 +1207,51 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
                               </Box>
                             </Table.Cell>
 
-                            <Table.Cell px={4} py={3.5} textAlign="right" fontSize="sm" fontWeight="semibold" color="fg.secondary" fontVariantNumeric="tabular-nums">
+                            <Table.Cell px={3} py={3} textAlign="right" fontSize="xs" fontFamily="mono" fontWeight="600" color={swissFgSecondary} fontVariantNumeric="tabular-nums">
                               {quantidadeSolicitada.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                             </Table.Cell>
 
                             <Table.Cell
-                              px={4}
-                              py={3.5}
+                              px={3}
+                              py={3}
                               textAlign="right"
-                              fontSize="sm"
-                              fontWeight="bold"
+                              fontSize="xs"
+                              fontFamily="mono"
+                              fontWeight="700"
                               fontVariantNumeric="tabular-nums"
                               color={
                                 atendimentoParcial
-                                  ? { base: '#d97706', _dark: '#fbbf24' }
+                                  ? { base: 'amber.600', _dark: 'amber.400' }
                                   : quantidadeAtendida > 0
-                                  ? { base: '#059669', _dark: '#34d399' }
-                                  : 'fg.muted'
+                                  ? { base: 'emerald.600', _dark: 'emerald.400' }
+                                  : swissFgMuted
                               }
                             >
                               {quantidadeAtendida.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                             </Table.Cell>
 
                             <Table.Cell
-                              px={4}
-                              py={3.5}
+                              px={3}
+                              py={3}
                               textAlign="right"
-                              fontSize="sm"
-                              fontWeight={quantidadeDevolvida > 0 ? 'bold' : 'medium'}
+                              fontSize="xs"
+                              fontFamily="mono"
+                              fontWeight={quantidadeDevolvida > 0 ? '700' : 'medium'}
                               fontVariantNumeric="tabular-nums"
                               color={
                                 quantidadeDevolvida > 0
-                                  ? { base: '#d97706', _dark: '#fbbf24' }
-                                  : 'fg.muted'
+                                  ? { base: 'amber.600', _dark: 'amber.400' }
+                                  : swissFgMuted
                               }
                             >
                               {quantidadeDevolvida.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                             </Table.Cell>
 
-                            <Table.Cell px={4} py={3.5} textAlign="right" fontSize="xs" color="fg.muted" fontWeight="medium" fontVariantNumeric="tabular-nums">
+                            <Table.Cell px={3} py={3} textAlign="right" fontSize="xs" fontFamily="mono" color={swissFgMuted} fontWeight="medium" fontVariantNumeric="tabular-nums">
                               {formatarMoeda(valorUnit)}
                             </Table.Cell>
 
-                            <Table.Cell px={5} py={3.5} textAlign="right" fontSize="sm" fontWeight="bold" color="fg.primary" fontVariantNumeric="tabular-nums">
+                            <Table.Cell px={4} py={3} textAlign="right" fontSize="xs" fontFamily="mono" fontWeight="700" color={swissFgPrimary} fontVariantNumeric="tabular-nums">
                               {formatarMoeda(valorTotal)}
                             </Table.Cell>
                           </Table.Row>
@@ -1163,27 +1265,31 @@ export function PedidoEstoqueViewModal({ isOpen, onClose, pedido }: PedidoEstoqu
           </Stack>
         </Box>
 
-        {/* RODAPÉ DO MODAL */}
+        {/* RODAPÉ EDITORIAL */}
         <Flex
           px={6}
-          py={4}
+          py={3.5}
           borderTopWidth="1px"
-          borderColor="border.subtle"
-          bg={{ base: 'bg.canvas', _dark: 'rgba(2, 6, 23, 0.8)' }}
+          borderColor={swissBorder}
+          bg={swissSubtle}
           justify="flex-end"
-          gap={3}
+          align="center"
+          gap={2}
           flexShrink={0}
         >
           <Button
             type="button"
-            size="sm"
-            rounded="xl"
+            variant="outline"
+            h="36px"
+            rounded="sm"
             px={5}
             fontSize="xs"
-            fontWeight="semibold"
-            bg={{ base: '#0f172a', _dark: '#f1f5f9' }}
-            color={{ base: 'white', _dark: '#0f172a' }}
-            _hover={{ bg: { base: '#1e293b', _dark: 'white' } }}
+            fontWeight="600"
+            bg={swissSurface}
+            borderColor={swissBorder}
+            color={swissFgSecondary}
+            cursor="pointer"
+            _hover={{ borderColor: swissBorderStrong, color: swissFgPrimary }}
             onClick={onClose}
           >
             Fechar
