@@ -22,6 +22,7 @@ import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { PacienteFormModal } from '@/components/paciente/PacienteFormModal';
+import { PacienteCadastroPrintModal } from '@/components/paciente/PacienteCadastroPrintModal';
 import { Pagination } from '@/components/Pagination';
 import { VendaPacoteModal } from '@/components/pacote/VendaPacoteModal';
 import { PacotePacienteModal } from '@/components/pacote/PacotePacienteModal';
@@ -77,6 +78,7 @@ export default function PacientesPage() {
   } = usePacientes();
 
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [pacienteImpressaoId, setPacienteImpressaoId] = useState<number | null>(null);
   const [pacienteHistorico, setPacienteHistorico] = useState<Paciente | null>(null);
   const [pacienteSolicitarInternacao, setPacienteSolicitarInternacao] = useState<Paciente | null>(null);
   const [pacienteSelecionado, setPacienteSelecionado] = useState<Paciente | null>(null);
@@ -737,6 +739,13 @@ export default function PacientesPage() {
                           >
                             Prontuário
                           </chakra.button>
+                          <Can permission="paciente:ler">
+                            <Button type="button" variant="ghost" size="xs" h="30px" rounded="sm" color={swissAccent}
+                              title="Imprimir ficha de cadastro" aria-label={`Imprimir ficha de cadastro de ${p.nome}`}
+                              onClick={() => setPacienteImpressaoId(p.id)}>
+                              <Icon icon="lucide:printer" width={14} height={14} /> Imprimir
+                            </Button>
+                          </Can>
                           <Can permission="paciente:atualizar">
                             <chakra.button
                               type="button"
@@ -783,6 +792,10 @@ export default function PacientesPage() {
       </Flex>
 
       {/* Modais */}
+      {pacienteImpressaoId !== null && (
+        <PacienteCadastroPrintModal key={pacienteImpressaoId} pacienteId={pacienteImpressaoId} onClose={() => setPacienteImpressaoId(null)} />
+      )}
+
       <PacienteFormModal
         isOpen={isModalOpen}
         onClose={() => {

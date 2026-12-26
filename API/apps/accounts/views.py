@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -79,65 +79,27 @@ class MedDocsTokenObtainPairView(TokenObtainPairView):
 
 
 class MedDocsTokenRefreshView(TokenRefreshView):
+    @transaction.atomic
     def post(self, request, *args, **kwargs):
-        refresh_raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
-        if not refresh_raw and isinstance(request.data, dict):
-            refresh_raw = request.data.get("refresh")
-
-        if not refresh_raw:
-            response = Response(
-                {"detail": "Refresh token ausente."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-            _clear_refresh_cookie(response)
-            return response
-
-        serializer = self.get_serializer(data={"refresh": refresh_raw})
+        from apps.accounts.sessoes import validar_sessao, gerar_tokens, resposta_tokens
+        raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        if not raw and isinstance(request.data, dict):
+            raw = request.data.get("refresh")
         try:
-            serializer.is_valid(raise_exception=True)
-        except TokenError as exc:
-            response = Response(
-                {"detail": str(exc)},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+            if not raw:
+                raise InvalidToken("Refresh token ausente.")
+            anterior = RefreshToken(raw)
+            user = Usuario.objects.select_for_update(of=("self",)).select_related("role").get(pk=anterior.get("user_id"), ativo=True)
+            sessao = validar_sessao(user, anterior, bloquear=True)
+            anterior.blacklist()
+            refresh = gerar_tokens(user, sessao)
+            response = Response(resposta_tokens(user, refresh))
+            _set_refresh_cookie(response, str(refresh))
+            return response
+        except (TokenError, InvalidToken, Usuario.DoesNotExist):
+            response = Response({"detail": "Sessão inválida ou expirada. Entre novamente."}, status=401)
             _clear_refresh_cookie(response)
             return response
-        except InvalidToken as exc:
-            response = Response(
-                {"detail": str(exc)},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-            _clear_refresh_cookie(response)
-            return response
-
-        data = dict(serializer.validated_data)
-        access_str = data.get("access")
-        new_refresh = data.get("refresh") or refresh_raw
-        data["access_token"] = access_str
-        data["token_type"] = "bearer"
-
-        try:
-            token = RefreshToken(new_refresh)
-            user_id = token.get("user_id") or token.get("sub")
-            user = Usuario.objects.select_related("role").filter(pk=user_id, ativo=True).first()
-            if user:
-                data["requires_password_change"] = user.password_change_required
-                data["permissions"] = [] if user.password_change_required else user.todas_permissoes
-                data["user"] = {
-                    "id": user.id,
-                    "nome": user.nome,
-                    "cpf": user.cpf,
-                    "email": user.email,
-                    "role_id": user.role_id,
-                    "role_nome": user.role.nome if user.role_id else None,
-                }
-        except Exception:
-            pass
-
-        response = Response(data, status=status.HTTP_200_OK)
-        if data.get("refresh"):
-            _set_refresh_cookie(response, data["refresh"])
-        return response
 
 
 class MedDocsLogoutView(APIView):
@@ -152,6 +114,8 @@ class MedDocsLogoutView(APIView):
             try:
                 token = RefreshToken(refresh_token)
                 token.blacklist()
+                from apps.accounts.models import SessaoUsuario
+                SessaoUsuario.objects.filter(pk=token.get("sid"), usuario_id=token.get("user_id")).update(revogada=True)
             except TokenError:
                 pass
         response = Response({"detail": "Logout realizado com sucesso"})
@@ -165,21 +129,37 @@ class SessionView(APIView):
 
     def get(self, request):
         user: Usuario = request.user
-        return Response(
-            {
-                "token_type": "bearer",
-                "requires_password_change": user.password_change_required,
-                "permissions": [] if user.password_change_required else user.todas_permissoes,
-                "user": {
-                    "id": user.id,
-                    "nome": user.nome,
-                    "cpf": user.cpf,
-                    "email": user.email,
-                    "role_id": user.role_id,
-                    "role_nome": user.role.nome if user.role_id else None,
-                },
-            }
-        )
+        from apps.accounts.sessoes import dados_sessao
+        return Response(dados_sessao(user))
+
+
+class TrocarCargoView(APIView):
+    permission_classes = [HasMedDocsPermission]
+
+    @transaction.atomic
+    def post(self, request):
+        from apps.accounts.sessoes import validar_sessao, gerar_tokens, resposta_tokens
+        from apps.core.models import LogAuditoria
+        from apps.core.middleware import get_client_ip
+        campo = serializers.IntegerField(min_value=1)
+        if not isinstance(request.data, dict):
+            raise ValidationError({"detail": "Informe um objeto com o cargo selecionado."})
+        role_id = campo.run_validation(request.data.get("role_id"))
+        user = Usuario.objects.select_for_update(of=("self",)).select_related("role").get(pk=request.user.pk)
+        sessao = validar_sessao(user, request.auth, bloquear=True)
+        if not user.possui_cargo(role_id):
+            raise PermissionDenied("Cargo não vinculado ao usuário.")
+        anterior = sessao.cargo_ativo_id
+        sessao.cargo_ativo = Role.objects.get(pk=role_id)
+        sessao.versao += 1
+        sessao.save(update_fields=["cargo_ativo", "versao"])
+        refresh = gerar_tokens(user, sessao)
+        LogAuditoria.objects.create(entidade="sessao_cargo", entidade_id=user.pk, acao="UPDATE", usuario=user,
+            dados_antes={"cargo_id": anterior}, dados_depois={"cargo_id": role_id, "sessao_id": str(sessao.pk)},
+            campos_alterados=["cargo_id"], ip_address=get_client_ip(request), cargo_id=role_id, cargo_nome=sessao.cargo_ativo.nome)
+        response = Response(resposta_tokens(user, refresh))
+        _set_refresh_cookie(response, str(refresh))
+        return response
 
 
 class DefinirSenhaView(APIView):
@@ -536,7 +516,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == "create":
             return UsuarioCreateSerializer
-        if self.action == "partial_update":
+        if self.action in {"partial_update", "update"}:
             return UsuarioUpdateSerializer
         return UsuarioResponseSerializer
 
@@ -548,6 +528,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
             "retrieve": "usuario:ler",
             "create": "usuario:criar",
             "partial_update": "usuario:atualizar",
+            "update": "usuario:atualizar",
             "resetar_senha": "usuario:resetar_senha",
             "permissoes": "usuario:gerenciar_permissoes",
             "alterar_minha_senha": "usuario:alterar_senha",
@@ -568,6 +549,9 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         return Response(UsuarioResponseSerializer(user).data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -626,7 +610,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         actor: Usuario = self.request.user
         if instance.pk == actor.pk:
             raise ValidationError({"detail": "Você não pode excluir sua própria conta."})
-        if instance.is_admin and not actor.is_admin:
+        if instance.possui_cargo_administrativo and not actor.is_admin:
             raise PermissionDenied("Apenas administradores podem excluir contas de administrador.")
         instance.delete()
 
@@ -638,7 +622,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         if not actor.is_admin:
             if target.pk == actor.pk:
                 raise PermissionDenied("Você não pode alterar suas próprias permissões.")
-            if target.is_admin:
+            if target.possui_cargo_administrativo:
                 raise PermissionDenied("Apenas administradores podem alterar permissões de um administrador.")
 
         serializer = UsuarioPermissoesUpdateSerializer(data=request.data)

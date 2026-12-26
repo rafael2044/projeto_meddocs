@@ -1,4 +1,6 @@
 import json
+import base64
+from io import BytesIO
 import logging
 import smtplib
 from email.mime.multipart import MIMEMultipart
@@ -10,10 +12,49 @@ from django.conf import settings
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.core.models import Configuracao
+from apps.core.models import CabecalhoDocumento, Configuracao
 from apps.core.utils import decrypt_secret, encrypt_secret
 
 logger = logging.getLogger(__name__)
+
+
+class CabecalhoDocumentoService:
+    @staticmethod
+    def obter():
+        config = CabecalhoDocumento.objects.filter(pk=1).first()
+        nome = config.nome_instituicao if config else ""
+        if not nome:
+            nome = get_config_valor("clinica_nome_fantasia") or get_config_valor("clinica_razao_social")
+        return {
+            "nome_instituicao": nome,
+            "imagem_esquerda": config.imagem_esquerda if config else "",
+            "imagem_direita": config.imagem_direita if config else "",
+        }
+
+    @staticmethod
+    def preparar_imagem(arquivo):
+        from PIL import Image, ImageOps
+
+        arquivo.seek(0)
+        with Image.open(arquivo) as original:
+            imagem = ImageOps.exif_transpose(original).convert("RGBA")
+            imagem.thumbnail((1024, 256), Image.Resampling.LANCZOS)
+            buffer = BytesIO()
+            imagem.save(buffer, format="PNG", optimize=True)
+        return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    @classmethod
+    @transaction.atomic
+    def atualizar(cls, dados):
+        valores = {"nome_instituicao": dados["nome_instituicao"]}
+        for lado in ("esquerda", "direita"):
+            campo = f"imagem_{lado}"
+            if dados.get(f"remover_{campo}"):
+                valores[campo] = ""
+            elif dados.get(campo) is not None:
+                valores[campo] = cls.preparar_imagem(dados[campo])
+        CabecalhoDocumento.objects.update_or_create(pk=1, defaults=valores)
+        return cls.obter()
 
 
 CAMPOS_CLINICA = {
@@ -62,6 +103,10 @@ REGRAS_CHAVE_PREFIXO = "regra_"
 def get_config_valor(chave: str, padrao: str = "") -> str:
     cfg = Configuracao.objects.filter(chave=chave).first()
     return cfg.valor if cfg is not None else padrao
+
+
+def checkin_obrigatorio() -> bool:
+    return get_config_valor("checkin_obrigatorio", "true").strip().lower() != "false"
 
 
 def ler_credencial(canal: str) -> str:

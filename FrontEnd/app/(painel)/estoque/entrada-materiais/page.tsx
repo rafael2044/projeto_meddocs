@@ -102,9 +102,9 @@ function formatarQtd(valor: number, maxFractionDigits = 4): string {
 }
 
 export default function EntradaMateriaisPage() {
-  const { permissions, user } = useAuth();
+  const { permissions, user, isAdmin } = useAuth();
   const podeConsultarNotasFiscais =
-    user?.role_nome === 'ADMINISTRADOR' || permissions.includes('nota_fiscal:ler');
+    isAdmin || permissions.includes('nota_fiscal:ler');
 
   // Dados de apoio
   const [estoques, setEstoques] = useState<Estoque[]>([]);

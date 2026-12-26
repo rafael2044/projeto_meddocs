@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import {
   Box,
   Flex,
@@ -57,6 +59,8 @@ export function CartaAntimicrobiano({ prescricao, internacao, user }: CartaAntim
       mx="auto"
       overflow="hidden"
     >
+      <CabecalhoInstituicao />
+
       {/* Título Principal */}
       <Box textAlign="center" mb="6">
         <Text

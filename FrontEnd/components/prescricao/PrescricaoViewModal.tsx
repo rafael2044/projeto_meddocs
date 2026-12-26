@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
+import { useState, useRef, useEffect } from 'react';
 import {
   Badge,
   Box,
@@ -16,12 +18,14 @@ import {
 } from '@chakra-ui/react';
 import { ComponenteSolucao, Prescricao, ItemTipo } from '@/types/internacao/prescricao';
 import { Internacao } from '@/types/internacao/internacao';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToPDF } from '@/utils/pdfExport';
 import { Icon } from '@iconify/react';
 import { InterConsultaViewModal } from './InterConsultaViewModal';
+import { configuracaoService } from '@/services/configuracaoService';
+import type { OrientacaoImpressao } from '@/types/core/configuracao';
 
 interface PrescricaoViewModalProps {
   isOpen: boolean;
@@ -41,6 +45,30 @@ export function PrescricaoViewModal({ isOpen, onClose, prescricao, internacao }:
 
   const componentRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
+  const [orientacao, setOrientacao] = useState<OrientacaoImpressao>('portrait');
+  const [carregandoImpressao, setCarregandoImpressao] = useState(true);
+  const [erroImpressao, setErroImpressao] = useState('');
+  const [tentativaImpressao, setTentativaImpressao] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    setCarregandoImpressao(true);
+    setErroImpressao('');
+    configuracaoService.obterImpressao(controller.signal)
+      .then((config) => {
+        if (!controller.signal.aborted) setOrientacao(config.prescricao_orientacao);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setErroImpressao('Não foi possível carregar a orientação da impressão.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCarregandoImpressao(false);
+      });
+    return () => controller.abort();
+  }, [isOpen, tentativaImpressao]);
+
+  const paisagem = orientacao === 'landscape';
 
   // Função auxiliar para garantir que detalhes_json seja um objeto
   const getDetalhes = (item: any) => {
@@ -172,13 +200,13 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
   };
 
   const handleDownloadPDF = async () => {
-    if (!componentRef.current) return;
+    if (!componentRef.current || carregandoImpressao || erroImpressao) return;
     setIsDownloading(true);
     const toastId = toast.loading('Gerando arquivo PDF...');
 
     try {
       const fileName = `Prescricao_Medica_${internacao.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}_ID${prescricao.id}`;
-      await exportToPDF(componentRef.current, fileName);
+      await exportToPDF(componentRef.current, fileName, { orientation: orientacao });
       toast.success('Download concluído!', { id: toastId });
     } catch (error) {
       toast.error('Erro ao gerar PDF para download.', { id: toastId });
@@ -189,6 +217,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
 
   const gerarPDF = useReactToPrint({
     contentRef: componentRef,
+    pageStyle: `@page { margin: 5mm; size: A4 ${orientacao}; } body { background: white !important; -webkit-print-color-adjust: exact; }`,
     documentTitle: `Prescricao_Medica_${internacao.paciente?.nome?.replace(/\s+/g, '_') || 'Paciente'}_ID${prescricao.id}`,
     onBeforePrint: () => {
       toast.success('Preparando documento...', { duration: 2000, id: 'pdf-toast' });
@@ -224,13 +253,6 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
 
   return (
     <>
-      <style>{`
-        @media print {
-          @page { margin: 5mm; size: A4; }
-          body { background: white !important; -webkit-print-color-adjust: exact; }
-        }
-      `}</style>
-
       <Flex
         position="fixed"
         inset="0"
@@ -255,8 +277,10 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
           rounded="3xl"
           shadow="2xl"
           w="full"
-          maxW="5xl"
-          h="95vh"
+          maxW={paisagem ? 'calc(297mm + 104px)' : '5xl'}
+          h="calc(100dvh - 32px)"
+          minH={0}
+          minW={0}
           overflow="hidden"
           css={{
             '@media print': {
@@ -330,7 +354,9 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
 
           <Box
             p={{ base: 4, sm: 10 }}
-            overflowY="auto"
+            overflow="auto"
+            minH={0}
+            minW={0}
             bg={{ base: 'rgba(226, 232, 240, 0.5)', _dark: 'slate.950' }}
             flex="1"
             css={{
@@ -341,10 +367,12 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
               },
             }}
           >
-            <Flex justify="center" align="flex-start">
+            <Flex w="max-content" minW="100%" justify="center" align="flex-start"
+              css={{ '@media print': { width: '100%', minWidth: 0 } }}>
               {/* CONTAINER PARA IMPRESSÃO/DOWNLOAD */}
               <Box
                 w="fit-content"
+                flexShrink={0}
                 borderWidth="1px"
                 borderColor="slate.200"
                 shadow="2xl"
@@ -365,8 +393,8 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
                   shadow="sm"
                   borderWidth="1px"
                   borderColor="slate.300"
-                  w="210mm"
-                  minH="297mm"
+                  w={paisagem ? '297mm' : '210mm'}
+                  minH={paisagem ? '210mm' : '297mm'}
                   h="fit-content"
                   fontSize="xs"
                   fontFamily="body"
@@ -378,17 +406,19 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
                       border: 'none',
                       padding: 0,
                       margin: 0,
+                      width: '100%',
+                      minHeight: 0,
                     },
                   }}
                 >
+                  <CabecalhoInstituicao />
+
                   {/* CONTAINER PRINCIPAL */}
-                  <Flex direction="column" borderWidth="2px" borderColor="black" w="full" h="full" minH="275mm" bg="white">
+                  <Flex direction="column" borderWidth="2px" borderColor="black" w="full" h="full" minH={paisagem ? '188mm' : '275mm'} bg="white">
                     {/* Cabeçalho da Impressão */}
                     <Flex borderBottomWidth="2px" borderColor="black" flexShrink={0}>
                       <Flex direction="column" justify="center" w="50%" p={2} borderRightWidth="2px" borderColor="black">
-                        <Heading as="h1" fontWeight="bold" fontSize="lg" textTransform="uppercase">
-                          {clinicname || appName}
-                        </Heading>
+
                         <Text fontSize="10px">PRESCRIÇÃO MÉDICA - INTERNAÇÃO</Text>
                       </Flex>
                       <Grid w="50%" p={2} templateColumns="repeat(2, 1fr)" gap={1} fontSize="11px">
@@ -605,6 +635,14 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
           </Box>
 
           {/* Botões do Footer */}
+          {(carregandoImpressao || erroImpressao) && (
+            <Flex px={8} py={3} align="center" gap={3} flexShrink={0} bg="bg.subtle" css={{ '@media print': { display: 'none' } }}>
+              <Text role={erroImpressao ? 'alert' : 'status'} fontSize="xs" color={erroImpressao ? { base: 'rose.600', _dark: 'rose.400' } : 'fg.muted'}>
+                {erroImpressao || 'Carregando configuração de impressão…'}
+              </Text>
+              {erroImpressao && <Button size="xs" variant="outline" rounded="sm" onClick={() => setTentativaImpressao((value) => value + 1)}>Tentar novamente</Button>}
+            </Flex>
+          )}
           <Flex
             px={8}
             py={5}
@@ -640,7 +678,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
               type="button"
               variant="subtle"
               onClick={handleDownloadPDF}
-              disabled={isDownloading}
+              disabled={isDownloading || carregandoImpressao || !!erroImpressao}
               px={6}
               py={3}
               bg={{ base: 'slate.100', _dark: 'slate.800' }}
@@ -658,6 +696,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
             <Button
               type="button"
               onClick={() => gerarPDF()}
+              disabled={isDownloading || carregandoImpressao || !!erroImpressao}
               px={8}
               py={3}
               bg="blue.600"

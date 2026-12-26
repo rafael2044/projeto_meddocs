@@ -18,7 +18,7 @@ from django.http import FileResponse, HttpResponse
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
-from apps.accounts.models import Conselho, Profissional, Setor, TipoProfissional
+from apps.accounts.models import Conselho, Especialidade, Profissional, Setor, TipoProfissional
 from apps.assistencial.models import (
     Agendamento,
     Atendimento,
@@ -2060,6 +2060,57 @@ class DashboardService:
 # ==========================================
 
 class RelatorioService:
+    @staticmethod
+    def generate_appointments_report(
+        data_inicio: date,
+        data_fim: date,
+        profissional_id: int | None = None,
+        especialidade_id: int | None = None,
+        tipo: str | None = None,
+    ) -> dict:
+        qs = Agendamento.objects.select_related("paciente", "especialidade", "profissional").filter(
+            data_hora__date__gte=data_inicio,
+            data_hora__date__lte=data_fim,
+        )
+        profissional = None
+        especialidade = None
+        if profissional_id:
+            profissional = Profissional.objects.filter(pk=profissional_id).first()
+            if not profissional:
+                raise NotFound("Profissional não encontrado.")
+            qs = qs.filter(profissional_id=profissional_id)
+        if especialidade_id:
+            especialidade = Especialidade.objects.filter(pk=especialidade_id).first()
+            if not especialidade:
+                raise NotFound("Especialidade não encontrada.")
+            qs = qs.filter(especialidade_id=especialidade_id)
+        if tipo:
+            qs = qs.filter(tipo=tipo)
+        agendamentos = [
+            {
+                "id": agendamento.id,
+                "nome_paciente": agendamento.paciente.nome if agendamento.paciente_id else agendamento.nome_paciente,
+                "data_hora": agendamento.data_hora,
+                "especialidade": agendamento.especialidade.nome,
+                "profissional": agendamento.profissional.nome,
+                "tipo": agendamento.tipo,
+                "status": agendamento.status,
+            }
+            for agendamento in qs.order_by("data_hora", "id")
+        ]
+        return {
+            "periodo": {"inicio": data_inicio.isoformat(), "fim": data_fim.isoformat()},
+            "filtros": {
+                "profissional": profissional.nome if profissional else None,
+                "especialidade": especialidade.nome if especialidade else None,
+                "tipo": tipo,
+            },
+            "fuso_horario": timezone.get_current_timezone_name(),
+            "gerado_em": timezone.now(),
+            "agendamentos": agendamentos,
+            "total_agendamentos": len(agendamentos),
+        }
+
     @staticmethod
     def _parse_datas(data_inicio: str, data_fim: str) -> tuple[date, date]:
         try:

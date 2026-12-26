@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import {
   Box,
@@ -11,7 +13,7 @@ import {
   Table,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import { useAuth } from '@/contexts/AuthContext';
 import { MovimentacaoEstoque } from '@/types/estoque/estoque';
 import { Icon } from '@iconify/react';
@@ -229,6 +231,8 @@ export function RelatorioEstoqueViewModal({ isOpen, onClose, movimentacoes, filt
             shadow="sm"
             _print={{ p: '0', borderWidth: '0', rounded: 'none', shadow: 'none' }}
           >
+            <CabecalhoInstituicao />
+
             {/* Cabeçalho do Documento */}
             <Box textAlign="center" borderBottomWidth="2px" borderColor="slate.900" pb="4" mb="8">
               <Heading as="h1" fontSize="2xl" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter">

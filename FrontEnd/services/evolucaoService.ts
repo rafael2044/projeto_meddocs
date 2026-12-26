@@ -1,5 +1,5 @@
 import {api} from './api';
-import { Evolucao, EvolucaoCreate } from '@/types/internacao/evolucao';
+import { Evolucao, EvolucaoCreate, TipoEvolucao } from '@/types/internacao/evolucao';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
 export const evolucaoService = {
@@ -10,7 +10,8 @@ export const evolucaoService = {
     conselhoId?: number,
     dataInicio?: string,
     dataFim?: string,
-    especialidadeId?: number
+    especialidadeId?: number,
+    tipo?: TipoEvolucao
   ) => {
     const params = new URLSearchParams({
       skip: skip.toString(),
@@ -21,6 +22,7 @@ export const evolucaoService = {
     if (dataInicio) params.append('data_inicio', dataInicio);
     if (dataFim) params.append('data_fim', dataFim);
     if (especialidadeId) params.append('especialidade_id', especialidadeId.toString());
+    if (tipo) params.append('tipo', tipo);
 
     const response = await api.get<PaginatedResponse<Evolucao>>(
       `/api/v1/internacoes/${internacaoId}/evolucoes/?${params.toString()}`

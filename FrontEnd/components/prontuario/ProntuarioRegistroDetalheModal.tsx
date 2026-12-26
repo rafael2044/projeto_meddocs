@@ -158,7 +158,7 @@ export function ProntuarioRegistroDetalheModal({
                   <Box
                     key={bloco.label}
                     p={3}
-                    rounded="xl"
+                    rounded="sm"
                     bg="bg.subtle"
                     borderWidth="1px"
                     borderColor="border.subtle"

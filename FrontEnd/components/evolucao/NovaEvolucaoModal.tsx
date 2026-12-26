@@ -15,7 +15,7 @@ import {
 import { evolucaoService } from '@/services/evolucaoService';
 import { modeloEvolucaoService } from '@/services/modeloEvolucaoService';
 import { usuarioService } from '@/services/usuarioService';
-import { Evolucao, ModeloEvolucao } from '@/types/internacao/evolucao';
+import { Evolucao, ModeloEvolucao, TipoEvolucao } from '@/types/internacao/evolucao';
 import { InfoModal } from '@/components/InfoModal';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -27,9 +27,10 @@ interface NovaEvolucaoModalProps {
   onClose: () => void;
   onSuccess: (novaEvolucao?: Evolucao) => void;
   internacaoId: number;
+  tipo?: TipoEvolucao;
 }
 
-export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: NovaEvolucaoModalProps) {
+export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId, tipo }: NovaEvolucaoModalProps) {
   const [descricao, setDescricao] = useState('');
   const [loading, setLoading] = useState(false);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
@@ -48,7 +49,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
   async function carregarHistoricoRecente() {
     try {
       setLoadingHistorico(true);
-      const res = await evolucaoService.listar(internacaoId, 0, 15); // Aumentado o limite para testar scroll
+      const res = await evolucaoService.listar(internacaoId, 0, 15, undefined, undefined, undefined, undefined, tipo);
       setHistorico(res.dados);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -89,7 +90,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
       carregarHistoricoRecente();
       carregarModeloPorConselho();
     }
-  }, [isOpen]);
+  }, [isOpen, internacaoId, tipo]);
 
   function handleCopiarConteudo(conteudo: string) {
     if (descricao.trim()) {
@@ -120,7 +121,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
       setLoading(true);
       setErro('');
 
-      const response = await evolucaoService.criar(internacaoId, { descricao });
+      const response = await evolucaoService.criar(internacaoId, { descricao, ...(tipo ? { tipo } : {}) });
       const novaEvolucaoCriada = response;
 
       setDescricao('');
@@ -194,7 +195,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
               lineHeight="1.2"
               style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
             >
-              Registrar Evolução
+              {tipo === 'ENFERMAGEM' ? 'Registrar Evolução de Enfermagem' : 'Registrar Evolução'}
             </Heading>
           </Box>
           <IconButton
@@ -458,7 +459,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
                   textTransform="uppercase"
                   letterSpacing="0.1em"
                 >
-                  Descrição da Evolução Clínica{' '}
+                  {tipo === 'ENFERMAGEM' ? 'Descrição da Evolução de Enfermagem' : 'Descrição da Evolução Clínica'}{' '}
                   <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>*</Text>
                 </Text>
                 <Text as="span" fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="10px" color="fg.muted" fontWeight="600" textTransform="uppercase">
@@ -581,7 +582,7 @@ export function NovaEvolucaoModal({ isOpen, onClose, onSuccess, internacaoId }: 
           </Box>
         }
       >
-        <Text>Deseja realmente salvar esta evolução clínica?</Text>
+        <Text>{tipo === 'ENFERMAGEM' ? 'Deseja realmente salvar esta evolução de enfermagem?' : 'Deseja realmente salvar esta evolução clínica?'}</Text>
         <Text mt={2} fontFamily="mono" fontSize="11px" color={{ base: 'rose.600', _dark: 'rose.400' }} fontWeight="700" textTransform="uppercase">
           Atenção: Após salva, a evolução não poderá ser alterada ou excluída.
         </Text>

@@ -31,6 +31,7 @@ from apps.internacao.models import (
     Inalador,
     InterConsulta,
     Internacao,
+    RegistroAlta,
     ItemTipoPrescricao,
     LaudoAih,
     Leito,
@@ -249,7 +250,7 @@ class InternacaoService:
             return transferencia
 
     @classmethod
-    def realizar_alta(cls, internacao_id: int, dados: dict) -> Internacao:
+    def realizar_alta(cls, internacao_id: int, dados: dict, usuario: Usuario) -> Internacao:
         """Registra a Alta Médica mantendo o paciente internado até a confirmação da Alta Hospitalar."""
         ensure_default_leito_catalogs()
         ensure_default_condicoes_alta()
@@ -295,16 +296,16 @@ class InternacaoService:
             if "orientacoes_alta" in dados:
                 internacao.orientacoes_alta = dados["orientacoes_alta"]
             internacao.save()
-
+            cls.registrar_alta(internacao, RegistroAlta.Tipo.MEDICA, usuario)
             return internacao
 
     @classmethod
-    def realizar_alta_hospitalar(cls, internacao_id: int, dados: dict) -> Internacao:
+    def realizar_alta_hospitalar(cls, internacao_id: int, dados: dict, usuario: Usuario) -> Internacao:
         """Confirma a saída hospitalar, encerra a internação e libera o leito."""
         ensure_default_leito_catalogs()
         with transaction.atomic():
             internacao = (
-                Internacao.objects.select_for_update()
+                Internacao.objects.select_for_update(of=("self",))
                 .select_related("condicao_alta_opcao")
                 .filter(id=internacao_id)
                 .first()
@@ -334,6 +335,7 @@ class InternacaoService:
             internacao.status = StatusInternacao.OBITO if gera_obito else StatusInternacao.ALTA
             internacao.data_alta = data_saida
             internacao.save(update_fields=["status", "data_alta", "atualizado_em"])
+            cls.registrar_alta(internacao, RegistroAlta.Tipo.HOSPITALAR, usuario)
 
             leito = Leito.objects.select_for_update().filter(id=internacao.leito_id).first()
             if leito:
@@ -360,7 +362,7 @@ class InternacaoService:
 
         with transaction.atomic():
             internacao = (
-                Internacao.objects.select_for_update()
+                Internacao.objects.select_for_update(of=("self",))
                 .select_related("setor", "leito")
                 .filter(id=internacao_id)
                 .first()
@@ -397,6 +399,24 @@ class InternacaoService:
                     f"está atualmente {status_desc.lower()}."
                 )
 
+            if not internacao.data_alta:
+                raise ConflictError("Esta internação não possui alta hospitalar registrada.")
+            registro = internacao.registros_altas.filter(tipo=RegistroAlta.Tipo.HOSPITALAR, cancelado_em__isnull=True).first()
+            if not registro:
+                # Compatibilidade com internações anteriores à implantação do histórico.
+                registro = cls.registrar_alta(internacao, RegistroAlta.Tipo.HOSPITALAR, None)
+            cargo = getattr(usuario, "_cargo_ativo", None) if usuario else None
+            if usuario and not hasattr(usuario, "_cargo_ativo"):
+                cargo = usuario.role
+            instante_cancelamento = timezone.now()
+            registro.cancelado_em = instante_cancelamento
+            registro.cancelado_por = usuario
+            registro.cancelado_por_nome = usuario.nome if usuario else ""
+            registro.cancelamento_cargo_id = cargo.pk if cargo else None
+            registro.cancelamento_cargo_nome = cargo.nome if cargo else ""
+            registro.motivo_cancelamento = motivo_limpo
+            registro.save(update_fields=["cancelado_em", "cancelado_por", "cancelado_por_nome", "cancelamento_cargo_id", "cancelamento_cargo_nome", "motivo_cancelamento"])
+
             data_alta_anterior = internacao.data_alta
             leito.status_id = int(StatusLeitoPadrao.OCUPADO)
             leito.save(update_fields=["status_id", "atualizado_em"])
@@ -406,7 +426,7 @@ class InternacaoService:
                 internacao.data_alta_medica = data_alta_anterior
             internacao.data_alta = None
             internacao.motivo_cancelamento_alta = motivo_limpo
-            internacao.alta_cancelada_em = timezone.now()
+            internacao.alta_cancelada_em = instante_cancelamento
             internacao.alta_cancelada_por = usuario
             internacao.save(
                 update_fields=[
@@ -421,6 +441,63 @@ class InternacaoService:
             )
 
             return internacao
+
+    @classmethod
+    def cancelar_alta_medica(cls, internacao_id: int, motivo: str, usuario: Usuario) -> Internacao:
+        motivo = (motivo or "").strip()
+        if not motivo:
+            raise ValidationError({"motivo": "Informe o motivo do cancelamento da alta médica."})
+        with transaction.atomic():
+            internacao = Internacao.objects.select_for_update().filter(pk=internacao_id).first()
+            if not internacao:
+                raise NotFound("Internação não encontrada.")
+            if internacao.status != StatusInternacao.ATIVA or internacao.data_alta or internacao.registros_altas.filter(tipo=RegistroAlta.Tipo.HOSPITALAR, cancelado_em__isnull=True).exists():
+                raise ConflictError("Cancele a alta hospitalar antes de cancelar a alta médica. A internação precisa estar ativa.")
+            if not internacao.data_alta_medica:
+                raise ConflictError("Esta internação não possui alta médica vigente.")
+            registro = internacao.registros_altas.filter(tipo=RegistroAlta.Tipo.MEDICA, cancelado_em__isnull=True).first()
+            if not registro:
+                registro = cls.registrar_alta(internacao, RegistroAlta.Tipo.MEDICA, None)
+            cargo = getattr(usuario, "_cargo_ativo", usuario.role)
+            registro.cancelado_em = timezone.now()
+            registro.cancelado_por = usuario
+            registro.cancelado_por_nome = usuario.nome
+            registro.cancelamento_cargo_id = cargo.pk if cargo else None
+            registro.cancelamento_cargo_nome = cargo.nome if cargo else ""
+            registro.motivo_cancelamento = motivo
+            registro.save(update_fields=["cancelado_em", "cancelado_por", "cancelado_por_nome", "cancelamento_cargo_id", "cancelamento_cargo_nome", "motivo_cancelamento"])
+            # O conteúdo original permanece no snapshot; a internação representa apenas a alta vigente.
+            internacao.data_alta_medica = None
+            internacao.cid_alta = None
+            internacao.diagnostico_alta = None
+            internacao.resumo_alta = None
+            internacao.orientacoes_alta = None
+            internacao.condicao_alta_opcao = None
+            internacao.condicao_alta = None
+            internacao.save(update_fields=["data_alta_medica", "cid_alta", "diagnostico_alta", "resumo_alta", "orientacoes_alta", "condicao_alta_opcao", "condicao_alta", "atualizado_em"])
+            return internacao
+
+    @staticmethod
+    def registrar_alta(internacao, tipo, usuario):
+        cargo = getattr(usuario, "_cargo_ativo", None) if usuario else None
+        if usuario and not hasattr(usuario, "_cargo_ativo"):
+            cargo = usuario.role
+        if internacao.registros_altas.filter(tipo=tipo, cancelado_em__isnull=True).exists():
+            raise ConflictError("Já existe uma alta vigente deste tipo para a internação.")
+        medica = tipo == RegistroAlta.Tipo.MEDICA
+        return RegistroAlta.objects.create(
+            internacao=internacao, tipo=tipo,
+            data_efetiva=internacao.data_alta_medica if medica else internacao.data_alta,
+            registrado_em=timezone.now() if usuario else None,
+            registrado_por=usuario, responsavel_nome=usuario.nome if usuario else "",
+            cargo_id=cargo.pk if cargo else None, cargo_nome=cargo.nome if cargo else "",
+            legado=usuario is None,
+            cid_codigo=internacao.cid_alta.codigo if medica and internacao.cid_alta_id else "",
+            diagnostico=(internacao.diagnostico_alta or "") if medica else "",
+            resumo=(internacao.resumo_alta or "") if medica else "",
+            orientacoes=(internacao.orientacoes_alta or "") if medica else "",
+            condicao=internacao.condicao_alta or "",
+        )
 
 
 class LaudoAihService:

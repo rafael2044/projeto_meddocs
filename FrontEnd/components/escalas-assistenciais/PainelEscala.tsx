@@ -1,3 +1,4 @@
+import { permissaoEscala } from '@/config/permissoesEscalas';
 import {
   useEffect,
   useId,
@@ -128,7 +129,7 @@ function estiloSemantica(nivel: NivelSemantica) {
   }
 }
 
-function semanticaScore(escala: TipoEscala, score: ScoreEscala | undefined, parametroTres = false): {
+export function semanticaScore(escala: TipoEscala, score: ScoreEscala | undefined, parametroTres = false): {
   nivel: NivelSemantica;
   descricao: string;
 } {
@@ -185,7 +186,7 @@ export function PainelEscala<T extends TipoEscala>({
   setSalvando: (salvando: boolean) => void;
 }) {
   const formId = useId();
-  const podeConsultar = useCan({ permission: 'escala_assistencial:ler' });
+  const podeConsultar = useCan({ permission: permissaoEscala(escala, 'ler') });
   const [pagina, setPagina] = useState(1);
   const [revisao, setRevisao] = useState(0);
   const [erroSalvar, setErroSalvar] = useState('');
@@ -398,7 +399,7 @@ export function PainelEscala<T extends TipoEscala>({
 
           {/* Formulário de Nova Avaliação */}
           {ativa && (
-            <Can permission="escala_assistencial:criar">
+            <Can permission={permissaoEscala(escala, 'criar')}>
               <chakra.form
                 id={formId}
                 onSubmit={salvar}
@@ -652,7 +653,6 @@ export function PainelEscala<T extends TipoEscala>({
 
           {mensagem && (
             <HStack
-              as="p"
               role="status"
               gap={2}
               rounded="sm"
@@ -720,7 +720,6 @@ export function PainelEscala<T extends TipoEscala>({
                   ) : historico.erro ? (
                     <Stack gap={3} p={5}>
                       <HStack
-                        as="p"
                         role="alert"
                         gap={2.5}
                         rounded="sm"
@@ -978,7 +977,7 @@ export function PainelEscala<T extends TipoEscala>({
       </Box>
 
       {ativa && (
-        <Can permission="escala_assistencial:criar">
+        <Can permission={permissaoEscala(escala, 'criar')}>
           <Box
             as="footer"
             flexShrink={0}
@@ -990,7 +989,6 @@ export function PainelEscala<T extends TipoEscala>({
           >
             {erroSalvar && (
               <HStack
-                as="p"
                 role="alert"
                 mb={3}
                 gap={2}

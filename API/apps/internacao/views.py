@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 import math
 import random
 from datetime import datetime
@@ -16,6 +17,7 @@ from apps.accounts.permissions import HasMedDocsPermission, require_any_permissi
 from apps.accounts.serializers import SetorSerializer
 from apps.assistencial.models import CID, Exame, Paciente, Procedimento
 from apps.core.pagination import MedDocsPagination
+from apps.internacao.resumo_enfermagem import acessos_resumo, obter_resumo
 from apps.estoque.models import CategoriaProduto, ModalidadeCadastro, Produto, StatusCadastro, UnidadeMedida, ViaAdministracao
 from apps.internacao.models import (
     AcompanhanteInternacao,
@@ -25,6 +27,7 @@ from apps.internacao.models import (
     CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
+    EscalaMaddox,
     EscalaFugulin,
     EscalaGlasgow,
     EscalaNews,
@@ -76,14 +79,17 @@ from apps.internacao.serializers import (
     AcompanhanteInputSerializer,
     AcompanhanteResponseSerializer,
     AltaHospitalarSerializer,
+    pode_ler_resumo_alta,
     AtendimentoPedidoBolsaSerializer,
     AtributoLeitoSerializer,
     BolsaSangueSerializer,
     CancelarAltaHospitalarSerializer,
+    CancelarAltaMedicaSerializer,
     CondicaoAltaOpcaoSerializer,
     DietaResponseSerializer,
     DietaWriteSerializer,
     EscalaBradenSerializer,
+    EscalaMaddoxSerializer,
     EscalaFugulinSerializer,
     EscalaGlasgowSerializer,
     EscalaNewsSerializer,
@@ -94,6 +100,7 @@ from apps.internacao.serializers import (
     InternacaoCreateSerializer,
     InternacaoListagemSerializer,
     InternacaoResponseSerializer,
+    RegistroAltaSerializer,
     InternacaoUpdateSerializer,
     ItemBalancoHidricoSerializer,
     LaudoAihCancelarSerializer,
@@ -451,11 +458,16 @@ class LaudoAihViewSet(viewsets.ViewSet):
 
 class InternacaoViewSet(viewsets.ViewSet):
     def get_permissions(self):
+        if self.action == "resumo_enfermagem":
+            return [require_permission("resumo_enfermagem:pagina")()]
+        if self.action == "historico_altas":
+            return [HasMedDocsPermission()]
         if self.action in ["listar_opcoes", "buscar_referencias", "condicoes_alta"]:
             return [
                 require_any_permission(
                     "internacao:ler",
-                    "internacao:realizar_alta",
+                    "alta_medica:ler",
+                    "alta_medica:criar",
                     "internacao:atualizar",
                     "atendimento:ler",
                     "atendimento:atualizar",
@@ -464,9 +476,13 @@ class InternacaoViewSet(viewsets.ViewSet):
                 )()
             ]
         if self.action == "alta_hospitalar":
-            return [require_permission("internacao:realizar_alta")()]
+            return [require_permission("alta_hospitalar:pagina")(), require_permission("alta_hospitalar:criar")()]
         if self.action == "cancelar_alta_hospitalar":
-            return [require_permission("internacao:cancelar_alta")()]
+            return [require_permission("alta_hospitalar:pagina")(), require_permission("alta_hospitalar:excluir")()]
+        if self.action == "cancelar_alta_medica":
+            return [require_permission("alta_medica:pagina")(), require_permission("alta_medica:excluir")()]
+        if self.action == "listar_altas":
+            return [require_permission("alta_hospitalar:pagina")(), require_permission("alta_hospitalar:ler")()]
         if self.action in [
             "list",
             "retrieve",
@@ -481,7 +497,8 @@ class InternacaoViewSet(viewsets.ViewSet):
         if self.action == "create":
             return [require_permission("internacao:criar")()]
         if self.action == "alta":
-            return [require_permission("internacao:realizar_alta")()]
+            acao = "ler" if self.request.method == "GET" else "criar"
+            return [require_permission("alta_medica:pagina")(), require_permission(f"alta_medica:{acao}")()]
         if self.action == "atualizar_cadastro":
             return [require_permission("configuracao:atualizar")()]
         if self.action == "transferir":
@@ -550,20 +567,20 @@ class InternacaoViewSet(viewsets.ViewSet):
                 | Q(paciente__cpf__icontains=busca)
                 | Q(paciente__numero_prontuario__icontains=busca)
             )
-        return _paginate_queryset(request, qs, InternacaoListagemSerializer)
+        return _paginate_queryset(request, qs, InternacaoListagemSerializer, context={"request": request})
 
     def retrieve(self, request, pk=None):
         internacao = self._get_queryset().filter(pk=pk).first()
         if not internacao:
             raise NotFound("Internação não encontrada.")
-        return Response(InternacaoResponseSerializer(internacao).data)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
 
     def create(self, request):
         serializer = InternacaoCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         internacao = InternacaoService.criar_internacao(serializer.validated_data)
         internacao = self._get_queryset().get(pk=internacao.pk)
-        return Response(InternacaoResponseSerializer(internacao).data, status=status.HTTP_201_CREATED)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data, status=status.HTTP_201_CREATED)
 
     def update(self, request, pk=None):
         internacao = self._get_queryset().filter(pk=pk).first()
@@ -572,11 +589,14 @@ class InternacaoViewSet(viewsets.ViewSet):
         serializer = InternacaoUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         dados = serializer.validated_data
+        campos_alta = {"data_alta_medica", "data_alta", "cid_alta_id", "diagnostico_alta", "resumo_alta", "orientacoes_alta", "condicao_alta_opcao_id", "condicao_alta"}
+        if campos_alta.intersection(dados) or ("status" in dados and dados["status"] != internacao.status):
+            raise ValidationError({"detail": "Utilize as ações específicas de alta médica, alta hospitalar ou cancelamento de alta."})
         for campo, valor in dados.items():
             setattr(internacao, campo, valor)
         internacao.save()
         internacao = self._get_queryset().get(pk=internacao.pk)
-        return Response(InternacaoResponseSerializer(internacao).data)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
 
     def partial_update(self, request, pk=None):
         return self.update(request, pk=pk)
@@ -594,21 +614,24 @@ class InternacaoViewSet(viewsets.ViewSet):
         transferencia = InternacaoService.transferir_leito(int(pk), serializer.validated_data)
         return Response(TransferenciaLeitoResponseSerializer(transferencia).data)
 
-    @action(detail=True, methods=["post", "patch", "put"], url_path="alta")
+    @action(detail=True, methods=["get", "post", "patch", "put"], url_path="alta")
     def alta(self, request, pk=None):
+        if request.method == "GET":
+            internacao = get_object_or_404(self._get_queryset(), pk=pk)
+            return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
         serializer = InternacaoUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        internacao = InternacaoService.realizar_alta(int(pk), serializer.validated_data)
+        internacao = InternacaoService.realizar_alta(int(pk), serializer.validated_data, usuario=request.user)
         internacao = self._get_queryset().get(pk=internacao.pk)
-        return Response(InternacaoResponseSerializer(internacao).data)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
 
     @action(detail=True, methods=["post", "patch"], url_path="alta-hospitalar")
     def alta_hospitalar(self, request, pk=None):
         serializer = AltaHospitalarSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        internacao = InternacaoService.realizar_alta_hospitalar(int(pk), serializer.validated_data)
+        internacao = InternacaoService.realizar_alta_hospitalar(int(pk), serializer.validated_data, usuario=request.user)
         internacao = self._get_queryset().get(pk=internacao.pk)
-        return Response(InternacaoResponseSerializer(internacao).data)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
 
     @action(detail=True, methods=["post"], url_path="cancelar-alta-hospitalar")
     def cancelar_alta_hospitalar(self, request, pk=None):
@@ -620,7 +643,33 @@ class InternacaoViewSet(viewsets.ViewSet):
             usuario=request.user,
         )
         internacao = self._get_queryset().get(pk=internacao.pk)
-        return Response(InternacaoResponseSerializer(internacao).data)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
+
+    @action(detail=True, methods=["get"], url_path="resumo-enfermagem")
+    def resumo_enfermagem(self, request, pk=None):
+        acessos = acessos_resumo(request.user)
+        internacao = get_object_or_404(Internacao, pk=pk)
+        return Response(obter_resumo(internacao, acessos))
+
+    @action(detail=True, methods=["get"], url_path="historico-altas")
+    def historico_altas(self, request, pk=None):
+        tipos = [tipo for tipo, prefixo in (("MEDICA", "alta_medica"), ("HOSPITALAR", "alta_hospitalar"))
+                 if all(request.user.has_meddocs_permission(f"{prefixo}:{acao}") for acao in ("pagina", "ler"))]
+        if not tipos:
+            raise PermissionDenied("É necessário acesso e leitura de alta médica ou hospitalar.")
+        internacao = get_object_or_404(Internacao, pk=pk)
+        registros = internacao.registros_altas.filter(tipo__in=tipos).order_by("-id")
+        paginator = MedDocsPagination()
+        pagina = paginator.paginate_queryset(registros, request, view=self)
+        return paginator.get_paginated_response(RegistroAltaSerializer(pagina, many=True).data)
+
+    @action(detail=True, methods=["post"], url_path="cancelar-alta-medica")
+    def cancelar_alta_medica(self, request, pk=None):
+        serializer = CancelarAltaMedicaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        internacao = InternacaoService.cancelar_alta_medica(int(pk), serializer.validated_data["motivo"], usuario=request.user)
+        internacao = self._get_queryset().get(pk=internacao.pk)
+        return Response(InternacaoResponseSerializer(internacao, context={"request": request}).data)
 
     @action(detail=False, methods=["get"], url_path="condicoes-alta")
     def condicoes_alta(self, request):
@@ -816,7 +865,7 @@ class InternacaoViewSet(viewsets.ViewSet):
                     if i.cid_alta_id and i.cid_alta
                     else None
                 ),
-                "diagnostico_alta": i.diagnostico_alta,
+                "diagnostico_alta": i.diagnostico_alta if pode_ler_resumo_alta(request) else None,
                 "paciente": {
                     "id": i.paciente.id,
                     "nome": i.paciente.nome,
@@ -1007,16 +1056,16 @@ class ItemBalancoHidricoViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
-            return []
+            return [require_any_permission("item_balanco:gerenciar", "balanco_hidrico:ler", "balanco_hidrico:criar")()]
         return [require_permission("item_balanco:gerenciar")()]
 
     def _verificar_permissao_consulta(self):
         user = self.request.user
         if not user or not user.is_authenticated:
             raise PermissionDenied("Autenticação necessária.")
-        if user.is_superuser:
+        if user.is_admin:
             return True
-        perms = set(user.get_effective_permissions())
+        perms = set(user.todas_permissoes)
         if "item_balanco:gerenciar" in perms:
             return True
         if "balanco_hidrico:ler" in perms or "balanco_hidrico:criar" in perms:
@@ -1137,14 +1186,16 @@ class InternacaoEscalasAssistenciaisView(APIView):
     MAPA_ESCALAS = {
         "glasgow": (EscalaGlasgow, EscalaGlasgowSerializer),
         "braden": (EscalaBraden, EscalaBradenSerializer),
+        "maddox": (EscalaMaddox, EscalaMaddoxSerializer),
         "news": (EscalaNews, EscalaNewsSerializer),
         "fugulin": (EscalaFugulin, EscalaFugulinSerializer),
     }
 
     def get_permissions(self):
-        if self.request.method == "POST":
-            return [require_permission("escala_assistencial:criar")()]
-        return [require_permission("escala_assistencial:ler")()]
+        tipo = (self.kwargs.get("tipo_escala") or "").lower()
+        self._obter_modelo_e_serializer(tipo)
+        acao = "criar" if self.request.method == "POST" else "ler"
+        return [require_permission(f"escala_{tipo}:pagina")(), require_permission(f"escala_{tipo}:{acao}")()]
 
     def _obter_modelo_e_serializer(self, tipo_escala: str):
         par = self.MAPA_ESCALAS.get((tipo_escala or "").lower())
@@ -1167,7 +1218,7 @@ class InternacaoEscalasAssistenciaisView(APIView):
             raise ConflictError("Internação encerrada não permite registrar escala assistencial.")
 
         model_cls, serializer_cls = self._obter_modelo_e_serializer(tipo_escala)
-        serializer = serializer_cls(data=request.data)
+        serializer = serializer_cls(data=request.data, context={"internacao": internacao})
         serializer.is_valid(raise_exception=True)
         escala = model_cls.objects.create(
             internacao=internacao,
@@ -1225,19 +1276,20 @@ class InternacaoEvolucoesView(APIView):
         if not Internacao.objects.filter(id=internacao_id).exists():
             raise NotFound("Internação não encontrada.")
         qs = Evolucao.objects.select_related("profissional__conselho").filter(internacao_id=internacao_id).order_by("-data_evolucao", "-id")
+        tipo = request.query_params.get("tipo")
+        if tipo:
+            tipo = EvolucaoSerializer().fields["tipo"].run_validation(tipo)
+            qs = qs.filter(tipo=tipo)
         if evolucao_id is not None:
             evolucao = qs.filter(id=evolucao_id).first()
             if not evolucao:
                 raise NotFound("Evolução não encontrada.")
             return Response(EvolucaoSerializer(evolucao).data)
 
-        tipo = request.query_params.get("tipo")
         conselho_id = request.query_params.get("conselho_id")
         data_inicio = request.query_params.get("data_inicio")
         data_fim = request.query_params.get("data_fim")
         especialidade_id = request.query_params.get("especialidade_id")
-        if tipo:
-            qs = qs.filter(tipo=tipo)
         if conselho_id:
             qs = qs.filter(profissional__conselho_id=conselho_id)
         if data_inicio:

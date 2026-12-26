@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
 
 import { useState, useRef } from 'react';
 import {
@@ -13,7 +15,7 @@ import {
   Text,
   chakra,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToPDF } from '@/utils/pdfExport';
@@ -255,6 +257,8 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                   lineHeight="tight"
                   _print={{ fontSize: '11px', boxShadow: 'none', borderWidth: 0, p: 0, m: 0 }}
                 >
+                  <CabecalhoInstituicao />
+
                   {/* CONTAINER PRINCIPAL */}
                   <Flex border="2px solid black" w="full" direction="column" h="full" minH="275mm" bg="white">
                     <Flex borderBottom="2px solid black" flexShrink={0}>
@@ -265,12 +269,15 @@ export function AtendimentoViewModal({ isOpen, onClose, atendimento }: Atendimen
                         direction="column"
                         justify="center"
                       >
-                        <Heading as="h1" fontWeight="bold" fontSize="lg" textTransform="uppercase" color="black">
-                          {clinicname || appName}
-                        </Heading>
+
                         <Text fontSize="10px" color="black">
                           FICHA DE ATENDIMENTO AMBULATORIAL / URGÊNCIA
                         </Text>
+                        {atendimento.senha?.codigo && (
+                          <Box mt={1} fontSize="11px">
+                            Senha: <chakra.b fontFamily="mono" fontVariantNumeric="tabular-nums">{atendimento.senha.codigo}</chakra.b>
+                          </Box>
+                        )}
                       </Flex>
                       <SimpleGrid w="50%" p={2} columns={2} gap={1} fontSize="11px">
                         <Box>

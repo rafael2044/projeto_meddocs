@@ -16,66 +16,39 @@ import toast from 'react-hot-toast';
 import { Can } from '@/components/Can';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { ClinicaConfigForm } from '@/components/configuracao/ClinicaConfigForm';
+import { ImpressaoConfigForm } from '@/components/configuracao/ImpressaoConfigForm';
+import { CabecalhoDocumentoConfigForm } from '@/components/configuracao/CabecalhoDocumentoConfigForm';
+import { CheckinConfigForm } from '@/components/configuracao/CheckinConfigForm';
 import { configuracaoService } from '@/services/configuracaoService';
 import { getApiErrorMessage } from '@/utils/apiError';
 
 export default function InstituicaoHospitalarPage() {
   return (
     <ProtectedRoute permissions={['configuracao:pagina', 'configuracao:ler']} matchAll>
-      <Flex
-        as="main"
-        direction="column"
-        h="calc(100vh - 5.5rem)"
-        minH="0"
-        gap="4"
-        color="fg.primary"
-      >
-        {/* Cabeçalho */}
-        <Flex
-          as="header"
-          direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'stretch', lg: 'center' }}
-          justify="space-between"
-          gap={3}
-          flexShrink={0}
-        >
-          <Flex align="center" gap={3}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:hospital" width={20} height={20} />
-            </Flex>
-            <Box>
-              <Heading
-                as="h1"
-                fontSize="xl"
-                fontWeight="bold"
-                letterSpacing="-0.02em"
-                color="fg.primary"
-              >
-                Instituição Hospitalar
-              </Heading>
-              <Text fontSize="xs" color="fg.muted">
-                Gerencie os dados da unidade e o fluxo de atendimento.
-              </Text>
-            </Box>
-          </Flex>
+      <Flex as="main" direction="column" h="calc(100vh - 5.5rem)" minH={0} bg="bg.surface" color="fg.primary"
+        borderWidth="1px" borderColor="border.subtle" rounded="md" overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}>
+        <Flex as="header" px={{ base: 5, md: 7 }} py={{ base: 4, md: 5 }} borderBottomWidth="1px" borderColor="border.subtle"
+          justify="space-between" align="center" gap={4} flexShrink={0}>
+          <Box>
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.18em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>
+              CONFIGURAÇÕES • MEDDOCS
+            </Text>
+            <Heading as="h1" fontSize={{ base: '2xl', md: '3xl' }} fontWeight="700" letterSpacing="-0.03em" lineHeight={1.1}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>Instituição Hospitalar</Heading>
+            <Text fontSize="xs" color="fg.muted" mt={2}>Dados institucionais, fluxo assistencial e impressão de documentos.</Text>
+          </Box>
+          <Box display={{ base: 'none', md: 'flex' }} p={3} rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+            <Icon icon="lucide:hospital" width={22} height={22} />
+          </Box>
         </Flex>
-
-        {/* CONTEÚDO */}
-        <Box minH="0" flex="1" overflowY="auto" pr="1">
-          <Stack mx="auto" maxW="4xl" gap="4" pb="4">
+        <Box minH={0} flex={1} overflowY="auto" px={{ base: 4, md: 7 }} py={6}>
+          <Stack mx="auto" maxW="6xl" gap={6}>
             <ClinicaConfigForm />
             <FluxoAtendimento />
+            <CheckinConfigForm />
+            <ImpressaoConfigForm />
+            <CabecalhoDocumentoConfigForm />
           </Stack>
         </Box>
       </Flex>
@@ -121,190 +94,46 @@ function FluxoAtendimento() {
   }
 
   return (
-    <Box
-      as="section"
-      overflow="hidden"
-      borderRadius="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      bg="bg.surface"
-      boxShadow="xs"
-    >
-      {/* CABEÇALHO DO CARD */}
-      <Flex
-        px="6"
-        py="4"
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.subtle"
-        justify="space-between"
-        align="center"
-      >
-        <Flex align="center" gap="3.5">
-          <Flex
-            w="11"
-            h="11"
-            borderRadius="xl"
-            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
-          >
-            <Icon icon="lucide:git-branch" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Heading
-              as="h2"
-              fontSize="lg"
-              fontWeight="bold"
-              color="fg.primary"
-              lineHeight="tight"
-            >
-              Fluxo de Atendimento
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt="0.5">
-              Configuração de obrigatoriedade na jornada clínica do paciente
-            </Text>
-          </Box>
-        </Flex>
-      </Flex>
-
-      {/* CORPO */}
-      <Box p="6">
+    <Box as="section" overflow="hidden" rounded="md" borderWidth="1px" borderColor="border.subtle" bg="bg.surface">
+      <Box px={{ base: 4, md: 6 }} py={4} borderBottomWidth="1px" borderColor="border.subtle">
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.12em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>02 / FLUXO ASSISTENCIAL</Text>
+        <Heading as="h2" fontSize="xl" fontWeight="700" letterSpacing="-0.02em" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>Fluxo de Atendimento</Heading>
+        <Text fontSize="xs" color="fg.muted" mt={1}>Obrigatoriedade da triagem na jornada clínica do paciente.</Text>
+      </Box>
+      <Box p={{ base: 4, md: 6 }}>
         {erro && (
-          <Flex
-            mb="4"
-            p="3.5"
-            bg={{ base: 'red.50', _dark: 'red.950/40' }}
-            color={{ base: 'red.700', _dark: 'red.300' }}
-            borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'red.800/60' }}
-            borderRadius="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            align="center"
-            gap="2.5"
-          >
-            <Box color={{ base: 'red.600', _dark: 'red.400' }} flexShrink={0} display="inline-flex">
-              <Icon icon="lucide:alert-circle" width={16} height={16} />
-            </Box>
-            <Text role="alert">{erro}</Text>
+          <Flex mb={4} p={3} bg={{ base: 'rose.50', _dark: 'rose.950/35' }} color={{ base: 'rose.600', _dark: 'rose.400' }}
+            borderWidth="1px" borderLeftWidth="3px" borderColor={{ base: 'rose.200', _dark: 'rose.800' }} borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }} rounded="sm" fontSize="xs" align="center" gap={2}>
+            <Icon icon="lucide:circle-alert" width={16} height={16} /><Text role="alert">{erro}</Text>
           </Flex>
         )}
-
-        {obrigatoria === undefined ? (
-          !erro && (
-            <Flex
-              align="center"
-              gap="3"
-              p="5"
-              borderRadius="2xl"
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-            >
-              <Spinner size="sm" color={{ base: 'brand.600', _dark: 'brand.400' }} />
-              <Text role="status" fontSize="sm" color="fg.muted">
-                Carregando fluxo de atendimento…
-              </Text>
-            </Flex>
-          )
+        {obrigatoria === undefined ? !erro && (
+          <Flex align="center" gap={3} p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+            <Spinner size="sm" color={{ base: 'brand.600', _dark: 'brand.400' }} /><Text role="status" fontSize="sm" color="fg.muted">Carregando fluxo de atendimento…</Text>
+          </Flex>
         ) : (
-          <Flex
-            wrap="wrap"
-            align="center"
-            justify="space-between"
-            gap="4"
-            p="5"
-            borderRadius="2xl"
-            bg="bg.subtle"
-            borderWidth="1px"
-            borderColor="border.subtle"
-          >
-            <Flex align="flex-start" gap="3.5">
-              <Flex
-                w="10"
-                h="10"
-                borderRadius="xl"
-                bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-                align="center"
-                justify="center"
-                flexShrink={0}
-              >
-                <Icon icon="lucide:clipboard-check" width={20} height={20} />
+          <Flex wrap="wrap" align="center" justify="space-between" gap={4}>
+            <Flex align="flex-start" gap={3} minW={0}>
+              <Flex boxSize={9} rounded="sm" bg="bg.subtle" color={{ base: 'brand.600', _dark: 'brand.400' }} align="center" justify="center" flexShrink={0}>
+                <Icon icon="lucide:clipboard-check" width={18} height={18} />
               </Flex>
               <Box>
-                <Flex align="center" gap="2" wrap="wrap">
-                  <Text fontSize="sm" fontWeight="semibold" color="fg.primary">
-                    Triagem de enfermagem {obrigatoria ? 'obrigatória' : 'opcional'}
-                  </Text>
-                  <Badge
-                    px="2"
-                    py="0.5"
-                    borderRadius="md"
-                    fontSize="11px"
-                    fontWeight="semibold"
-                    textTransform="none"
-                    borderWidth="1px"
-                    bg={
-                      obrigatoria
-                        ? { base: 'green.50', _dark: 'green.950/40' }
-                        : { base: 'orange.50', _dark: 'orange.950/40' }
-                    }
-                    color={
-                      obrigatoria
-                        ? { base: 'green.700', _dark: 'green.400' }
-                        : { base: 'orange.700', _dark: 'orange.400' }
-                    }
-                    borderColor={
-                      obrigatoria
-                        ? { base: 'green.200', _dark: 'green.800/50' }
-                        : { base: 'orange.200', _dark: 'orange.800/50' }
-                    }
-                  >
+                <Flex align="center" gap={2} wrap="wrap">
+                  <Text fontSize="sm" fontWeight="600">Triagem de enfermagem</Text>
+                  <Badge px={2} py={0.5} rounded="sm" fontFamily="mono" fontSize="10px" fontWeight="700"
+                    bg={obrigatoria ? { base: 'emerald.50', _dark: 'emerald.950/35' } : { base: 'amber.50', _dark: 'amber.950/35' }}
+                    color={obrigatoria ? { base: 'emerald.600', _dark: 'emerald.400' } : { base: 'amber.600', _dark: 'amber.400' }}>
                     {obrigatoria ? 'Obrigatória' : 'Opcional'}
                   </Badge>
                 </Flex>
-                <Text fontSize="xs" color="fg.muted" mt="0.5">
-                  Defina se a triagem é exigida antes do atendimento médico.
-                </Text>
+                <Text fontSize="xs" color="fg.muted" mt={1}>Defina se a triagem é exigida antes do atendimento médico.</Text>
               </Box>
             </Flex>
-
             <Can permission="configuracao:atualizar">
-              <Button
-                type="button"
-                onClick={alternarTriagem}
-                disabled={salvando}
-                px="5"
-                py="2.5"
-                h="auto"
-                colorPalette="brand"
-                bg="brand.600"
-                _hover={{ bg: 'brand.700' }}
-                _active={{ transform: 'scale(0.98)' }}
-                color="white"
-                borderRadius="xl"
-                fontWeight="semibold"
-                fontSize="xs"
-                shadow="xs"
-                transition="all 0.2s"
-                gap="2"
-                cursor={salvando ? 'not-allowed' : 'pointer'}
-                opacity={salvando ? 0.6 : 1}
-              >
-                {salvando ? (
-                  <Spinner size="xs" color="white" />
-                ) : (
-                  <Icon icon="lucide:refresh-cw" width={16} height={16} />
-                )}
-                {salvando
-                  ? 'Salvando…'
-                  : obrigatoria
-                  ? 'Tornar opcional'
-                  : 'Tornar obrigatória'}
+              <Button type="button" onClick={alternarTriagem} disabled={salvando} h="36px" px={4} rounded="sm" fontWeight="600" fontSize="xs"
+                bg={{ base: 'brand.600', _dark: 'brand.500' }} _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }} color="white">
+                {salvando ? <Spinner size="xs" /> : <Icon icon="lucide:refresh-cw" width={15} height={15} />}
+                {salvando ? 'Salvando…' : obrigatoria ? 'Tornar opcional' : 'Tornar obrigatória'}
               </Button>
             </Can>
           </Flex>

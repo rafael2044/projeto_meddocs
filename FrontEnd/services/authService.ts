@@ -1,4 +1,4 @@
-import { api, getAccessToken, refreshSession } from './api';
+import { api, getAccessToken, refreshSession, iniciarTrocaCargo } from './api';
 import { AuthResponse } from '@/types/accounts/auth';
 
 export const authService = {
@@ -7,6 +7,11 @@ export const authService = {
       identificador,
       password,
     });
+    return data;
+  },
+  trocarCargo: async (roleId: number): Promise<AuthResponse> => {
+    await iniciarTrocaCargo();
+    const { data } = await api.post<AuthResponse>('/api/v1/auth/trocar-cargo/', { role_id: roleId });
     return data;
   },
   session: async (): Promise<AuthResponse> => {

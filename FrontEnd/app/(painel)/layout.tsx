@@ -10,7 +10,7 @@ import { RouteTransition } from '@/components/RouteTransition';
 import { Sidebar } from '@/components/Sidebar';
 
 export default function PainelLayout({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading, isSessionExpired } = useAuth();
+  const { isAuthenticated, isLoading, isSessionExpired, user, trocandoCargo } = useAuth();
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(() =>
@@ -28,7 +28,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
     if (!isLoading && !isAuthenticated && !isSessionExpired) {
       router.push('/login');
     }
-  }, [isAuthenticated, isLoading, isSessionExpired, router]);
+  }, [isAuthenticated, isLoading, isSessionExpired, user, trocandoCargo, router]);
 
   if ((isLoading || !isAuthenticated) && !isSessionExpired) {
     return <LoadingOverlay />;
@@ -53,7 +53,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
           pb={{ base: 4, md: 6 }}
           pt={{ base: 3, md: 4 }}
         >
-          {children}
+          <Box key={`${user?.id}-${user?.role_id}`}>{trocandoCargo ? <LoadingOverlay /> : children}</Box>
         </Box>
       </Flex>
     </Flex>

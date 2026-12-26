@@ -22,6 +22,8 @@ import {
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { RelatorioViewModal } from '@/components/relatorio/RelatorioViewModal';
+import { RelatorioAgendamentosViewModal } from '@/components/relatorio/RelatorioAgendamentosViewModal';
+import { TipoAgendamento } from '@/types/assistencial/agendamento';
 import { RelatorioFinanceiroViewModal } from '@/components/relatorio/RelatorioFinanceiroViewModal';
 import { RelatorioEstoqueViewModal } from '@/components/relatorio/RelatorioEstoqueViewModal';
 import { RelatorioSaldoEstoqueModal } from '@/components/relatorio/RelatorioSaldoEstoqueModal';
@@ -36,6 +38,11 @@ import { StatusInternacao } from '@/types/internacao/internacao';
 
 export default function RelatoriosPage() {
   const {
+    tipoAgendamento,
+    setTipoAgendamento,
+    isModalAgendamentosOpen,
+    setIsModalAgendamentosOpen,
+    dadosAgendamentos,
     categoria,
     setCategoria,
     dataInicio,
@@ -165,6 +172,13 @@ export default function RelatoriosPage() {
 
   const categorias = [
     {
+      id: 'agendamentos' as const,
+      label: 'Agendamentos',
+      desc: 'Período, profissional, especialidade e tipo',
+      icon: 'lucide:calendar-days',
+      permission: 'relatorio:atendimento',
+    },
+    {
       id: 'atendimentos' as const,
       label: 'Atendimentos',
       desc: 'Consultas, especialidades e faturamento',
@@ -224,7 +238,7 @@ export default function RelatoriosPage() {
         </Flex>
 
         {/* Seletor de Categoria em Cards */}
-        <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 5 }} gap={3}>
           {categorias.map((cat) => {
             const ativo = categoria === cat.id;
             return (
@@ -317,7 +331,7 @@ export default function RelatoriosPage() {
                 </>
               )}
 
-              <GridItem colSpan={tipoRelatorio === 'saldo_atual' ? { base: 1, md: 2 } : 1}>
+              {categoria !== 'agendamentos' && <GridItem colSpan={tipoRelatorio === 'saldo_atual' ? { base: 1, md: 2 } : 1}>
                 <Text as="label" display="block" fontSize="xs" fontWeight="semibold" color="fg.secondary" mb={1.5}>
                   Tipo de relatório
                 </Text>
@@ -349,9 +363,25 @@ export default function RelatoriosPage() {
                     </Select.Positioner>
                   </Portal>
                 </Select.Root>
-              </GridItem>
+              </GridItem>}
 
-              <DynamicFilter
+              {categoria === 'agendamentos' ? (
+                <>
+                  <FilterSelect label="Especialidade" value={especialidadeId} onChange={(event) => setEspecialidadeId(event.target.value)}>
+                    <option value="">Todas as especialidades</option>
+                    {especialidades.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
+                  </FilterSelect>
+                  <FilterSelect label="Profissional" value={profissionalId} onChange={(event) => setProfissionalId(event.target.value)}>
+                    <option value="">Todos os profissionais</option>
+                    {profissionais.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
+                  </FilterSelect>
+                  <FilterSelect label="Tipo de agendamento" value={tipoAgendamento} onChange={(event) => setTipoAgendamento(event.target.value as TipoAgendamento | '')}>
+                    <option value="">Todos os tipos</option>
+                    <option value={TipoAgendamento.CONSULTA}>Atendimento</option>
+                    <option value={TipoAgendamento.EXAME}>Exame</option>
+                  </FilterSelect>
+                </>
+              ) : <DynamicFilter
                 tipo={tipoRelatorio}
                 categoria={categoria}
                 states={{
@@ -400,7 +430,7 @@ export default function RelatoriosPage() {
                   auxiliaresFinanceiros,
                   categoriasProduto,
                 }}
-              />
+              />}
             </Grid>
 
             <Flex pt={4} borderTopWidth="1px" borderColor="border.subtle" justify="flex-end">
@@ -432,6 +462,7 @@ export default function RelatoriosPage() {
       </Stack>
 
       {/* Modais de Visualização */}
+      <RelatorioAgendamentosViewModal isOpen={isModalAgendamentosOpen} onClose={() => setIsModalAgendamentosOpen(false)} dados={dadosAgendamentos} />
       <RelatorioViewModal
         isOpen={isModalAtendimentosOpen}
         onClose={() => setIsModalAtendimentosOpen(false)}

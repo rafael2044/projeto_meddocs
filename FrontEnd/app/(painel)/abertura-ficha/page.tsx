@@ -18,9 +18,10 @@ import {
 } from '@chakra-ui/react';
 import { agendamentoService } from '@/services/agendamentoService';
 import { filaSenhaService } from '@/services/filaSenhaService';
-import { Agendamento, StatusAgendamento } from '@/types/assistencial/agendamento';
+import { Agendamento } from '@/types/assistencial/agendamento';
 import { FilaSenha, TipoSenha } from '@/types/assistencial/filaSenha';
 import { AberturaFichaModal } from '@/components/abertura-ficha/AberturaFichaModal';
+import { AgendamentoSenhaModal } from '@/components/abertura-ficha/AgendamentoSenhaModal';
 import { CancelarFichaModal } from '@/components/abertura-ficha/CancelarFichaModal';
 import { FichaExameAberturaModal } from '@/components/ficha-exame/FichaExameAberturaModal';
 import { AtendimentoViewModal } from '@/components/atendimento/AtendimentoViewModal';
@@ -42,6 +43,7 @@ function obterDataLocal() {
 
 export default function RecepcaoPage() {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
+  const [checkinObrigatorio, setCheckinObrigatorio] = useState(true);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCancelarFichaOpen, setIsCancelarFichaOpen] = useState(false);
@@ -59,15 +61,17 @@ export default function RecepcaoPage() {
   const [isSenhaModalOpen, setIsSenhaModalOpen] = useState(false);
   const [isGerarSenhaModalOpen, setIsGerarSenhaModalOpen] = useState(false);
   const [senhaSelecionada, setSenhaSelecionada] = useState<FilaSenha | null>(null);
+  const [senhaParaAgendamento, setSenhaParaAgendamento] = useState<FilaSenha | null>(null);
   const [senhasAguardando, setSenhasAguardando] = useState<FilaSenha[]>([]);
 
   const carregarAgendamentos = useCallback(async () => {
     const sequencia = ++sequenciaBusca.current;
     setLoading(true);
     try {
-      const res = await agendamentoService.listar(0, 100, filtroData, StatusAgendamento.EM_ANDAMENTO);
+      const res = await agendamentoService.listarParaAberturaFicha(filtroData);
       if (sequencia !== sequenciaBusca.current) return;
       setAgendamentos(res.dados);
+      setCheckinObrigatorio(res.checkin_obrigatorio);
     } catch {
       if (sequencia !== sequenciaBusca.current) return;
       setAgendamentos([]);
@@ -114,11 +118,24 @@ export default function RecepcaoPage() {
 
   const handleSenhaCalled = (senha: FilaSenha) => {
     setIsSenhaModalOpen(false);
+    setIsModalOpen(false);
+    setIsExameModalOpen(false);
+    setAgendamentoSelecionado(null);
     setSenhaSelecionada(senha);
+    setSenhaParaAgendamento(senha);
+  };
+
+  const continuarAberturaComSenha = (agendamento: Agendamento | null) => {
+    const senha = senhaParaAgendamento;
+    if (!senha) return;
+    setSenhaParaAgendamento(null);
+    setAgendamentoSelecionado(agendamento);
+    setSenhaSelecionada(senha);
+    if (agendamento) void carregarAgendamentos();
     if (senha.tipo === TipoSenha.EXAME) {
-      handleAbrirFichaExame(undefined, senha.id);
+      setIsExameModalOpen(true);
     } else {
-      handleAbrirFicha(undefined, senha.id);
+      setIsModalOpen(true);
     }
   };
 
@@ -573,7 +590,7 @@ export default function RecepcaoPage() {
               description={
                 filtroNome
                   ? 'Verifique os termos da pesquisa e tente novamente.'
-                  : 'Nenhum agendamento com check-in na data selecionada.'
+                  : checkinObrigatorio ? 'Nenhum agendamento com check-in na data selecionada.' : 'Nenhum agendamento disponível para abertura de ficha na data selecionada.'
               }
               icon={<Icon icon="lucide:clock" width={28} height={28} />}
             />
@@ -893,7 +910,8 @@ export default function RecepcaoPage() {
         onSenhaCalled={handleSenhaCalled}
       />
       {isCancelarFichaOpen && <CancelarFichaModal onClose={() => setIsCancelarFichaOpen(false)} onSuccess={() => { carregarAgendamentos(); }} />}
-      <AberturaFichaModal
+      {senhaParaAgendamento && <AgendamentoSenhaModal key={senhaParaAgendamento.id} senha={senhaParaAgendamento} onSelecionar={continuarAberturaComSenha} />}
+      {isModalOpen && <AberturaFichaModal
         onAgendamentoVinculado={(atualizado) => setAgendamentos((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item))}
         isOpen={isModalOpen}
         onClose={() => {
@@ -907,8 +925,8 @@ export default function RecepcaoPage() {
         }}
         agendamentoBase={agendamentoSelecionado}
         senhaId={senhaSelecionada?.id}
-      />
-      <FichaExameAberturaModal
+      />}
+      {isExameModalOpen && <FichaExameAberturaModal
         onAgendamentoVinculado={(atualizado) => setAgendamentos((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item))}
         isOpen={isExameModalOpen}
         onClose={() => {
@@ -922,7 +940,7 @@ export default function RecepcaoPage() {
         }}
         agendamentoBase={agendamentoSelecionado}
         senhaId={senhaSelecionada?.id}
-      />
+      />}
       {atendimentoParaImpressao && (
         <AtendimentoViewModal
           isOpen

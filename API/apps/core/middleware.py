@@ -2,21 +2,28 @@ from contextvars import ContextVar
 from typing import Optional
 
 _audit_user_id: ContextVar[Optional[int]] = ContextVar("audit_user_id", default=None)
+_audit_role: ContextVar[tuple] = ContextVar("audit_role", default=(None, None))
 _audit_ip_address: ContextVar[Optional[str]] = ContextVar("audit_ip_address", default=None)
 
 
-def set_audit_context(usuario_id: Optional[int], ip_address: Optional[str] = None):
+def set_audit_context(usuario_id: Optional[int], ip_address: Optional[str] = None, cargo_id=None, cargo_nome=None):
+    _audit_role.set((cargo_id, cargo_nome))
     _audit_user_id.set(usuario_id)
     _audit_ip_address.set(ip_address)
 
 
 def clear_audit_context():
+    _audit_role.set((None, None))
     _audit_user_id.set(None)
     _audit_ip_address.set(None)
 
 
 def get_audit_context() -> tuple[Optional[int], Optional[str]]:
     return _audit_user_id.get(), _audit_ip_address.get()
+
+
+def get_audit_role():
+    return _audit_role.get()
 
 
 def get_client_ip(request) -> Optional[str]:

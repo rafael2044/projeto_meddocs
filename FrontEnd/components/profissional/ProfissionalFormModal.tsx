@@ -32,6 +32,7 @@ import { Role } from '@/types/accounts/auth';
 import { EspecialidadeFormModal } from '@/components/especialidade/EspecialidadeFormModal';
 import { ConselhoFormModal } from '@/components/conselho/ConselhoFormModal';
 import { Can } from '@/components/Can';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   ProfissionalFormData,
   Especialidade,
@@ -69,6 +70,7 @@ export function ProfissionalFormModal({
   onSuccess,
   profissionalParaEditar,
 }: ProfissionalFormModalProps) {
+  const { isAdmin } = useAuth();
   const estadoInicial: ProfissionalFormData = {
     nome: '',
     registro_conselho: '',
@@ -109,9 +111,9 @@ export function ProfissionalFormModal({
   const rolesCollection = useMemo(
     () =>
       createListCollection({
-        items: rolesDisponiveis.map((r) => ({ value: String(r.id), label: String(r.nome) })),
+        items: rolesDisponiveis.filter((r) => isAdmin || !['ADMINISTRADOR', 'SUPERADMIN'].includes(r.nome.toUpperCase())).map((r) => ({ value: String(r.id), label: String(r.nome) })),
       }),
-    [rolesDisponiveis],
+    [rolesDisponiveis, isAdmin],
   );
 
   const especialidadesFiltradas = useMemo(() => {

@@ -1,6 +1,7 @@
 export type AcaoAuditoria = 'CREATE' | 'UPDATE' | 'DELETE';
 
 export type EntidadeAuditoria =
+  | 'sessao_cargo'
   | 'estoques'
   | 'produtos'
   | 'lotes'
@@ -23,10 +24,13 @@ export interface AuditoriaLog {
   dados_depois: Record<string, unknown> | null;
   campos_alterados: string[] | null;
   ip_address: string | null;
+  cargo_id?: number | null;
+  cargo_nome?: string | null;
   criado_em: string;
 }
 
 export const ENTIDADES_AUDITADAS: { value: EntidadeAuditoria; label: string }[] = [
+  { value: 'sessao_cargo', label: 'Trocas de cargo da sessão' },
   { value: 'estoques', label: 'Estoques' },
   { value: 'produtos', label: 'Produtos' },
   { value: 'lotes', label: 'Lotes' },

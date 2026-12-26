@@ -12,7 +12,7 @@ import {
   Text,
 } from '@chakra-ui/react';
 import { CartaAntimicrobianoDados } from '@/types/internacao/prescricao';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToPDF } from '@/utils/pdfExport';

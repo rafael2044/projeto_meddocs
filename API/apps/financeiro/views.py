@@ -40,6 +40,7 @@ from apps.financeiro.serializers import (
     PagamentoCreateSerializer,
     RecorrenciaOutSerializer,
     RecorrenciaWriteSerializer,
+    RelatorioAgendamentosParametrosSerializer,
     TipoMaterialNotaSerializer,
     ValorProcedimentoInputSerializer,
 )
@@ -827,6 +828,7 @@ class RelatorioViewSet(viewsets.ViewSet):
     def get_permissions(self):
         perm_map = {
             "list": "relatorio:atendimento",
+            "agendamentos": "relatorio:atendimento",
             "financeiro": "relatorio:financeiro",
             "despesas": "relatorio:financeiro",
             "internacao": "relatorio:internacao",
@@ -835,6 +837,12 @@ class RelatorioViewSet(viewsets.ViewSet):
         }
         perm = perm_map.get(self.action, "relatorio:atendimento")
         return [require_permission(perm)()]
+
+    @action(detail=False, methods=["get"], url_path="agendamentos")
+    def agendamentos(self, request):
+        parametros = RelatorioAgendamentosParametrosSerializer(data=request.query_params)
+        parametros.is_valid(raise_exception=True)
+        return Response(RelatorioService.generate_appointments_report(**parametros.validated_data))
 
     def list(self, request):
         data_inicio = request.query_params.get("data_inicio")

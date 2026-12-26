@@ -95,10 +95,6 @@ export function ProntuarioDadosCadastraisTab({
       minH={0}
       overflowY="auto"
       bg="bg.surface"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      rounded="2xl"
-      shadow="xs"
       p={{ base: 4, sm: 6 }}
     >
       <Stack gap={6}>
@@ -110,6 +106,7 @@ export function ProntuarioDadosCadastraisTab({
                 <Icon icon="lucide:activity" width={16} height={16} />
               </Box>
               <Heading
+                style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                 as="h2"
                 fontSize="xs"
                 fontWeight="bold"
@@ -132,7 +129,7 @@ export function ProntuarioDadosCadastraisTab({
                   justifyContent="space-between"
                   gap={2}
                   p={3.5}
-                  rounded="xl"
+                  rounded="sm"
                   borderWidth="1px"
                   borderColor="border.subtle"
                   bg="bg.subtle"
@@ -148,7 +145,7 @@ export function ProntuarioDadosCadastraisTab({
                     <Flex
                       w={8}
                       h={8}
-                      rounded="lg"
+                      rounded="sm"
                       bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
                       color={{ base: 'brand.600', _dark: 'brand.400' }}
                       align="center"
@@ -160,7 +157,7 @@ export function ProntuarioDadosCadastraisTab({
                     <Badge
                       px={2}
                       py={0.5}
-                      rounded="full"
+                      rounded="sm"
                       fontSize="xs"
                       fontWeight="bold"
                       bg={
@@ -194,7 +191,7 @@ export function ProntuarioDadosCadastraisTab({
               <Box
                 as="section"
                 p={5}
-                rounded="2xl"
+                rounded="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -205,6 +202,7 @@ export function ProntuarioDadosCadastraisTab({
                       <Icon icon="lucide:shield-check" width={16} height={16} />
                     </Box>
                     <Heading
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                       as="h3"
                       fontSize="xs"
                       fontWeight="bold"
@@ -220,7 +218,7 @@ export function ProntuarioDadosCadastraisTab({
                     <Flex
                       bg="bg.surface"
                       p={3.5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       align="center"
@@ -228,10 +226,10 @@ export function ProntuarioDadosCadastraisTab({
                       gap={2}
                     >
                       <Box minW={0}>
-                        <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                           CPF
                         </Text>
-                        <Text fontSize="sm" fontWeight="bold" fontFamily="mono" color="fg.primary" mt={0.5}>
+                        <Text fontSize="sm" fontWeight="bold" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.primary" mt={0.5}>
                           {maskCPF(paciente.cpf || '') || 'Não informado'}
                         </Text>
                       </Box>
@@ -244,7 +242,7 @@ export function ProntuarioDadosCadastraisTab({
                           size="sm"
                           onClick={() => copiarTexto('CPF', maskCPF(paciente.cpf))}
                           color="fg.muted"
-                          rounded="lg"
+                          rounded="sm"
                           _hover={{
                             color: 'brand.600',
                             bg: { base: 'brand.50', _dark: 'brand.950/60' },
@@ -258,7 +256,7 @@ export function ProntuarioDadosCadastraisTab({
                     <Flex
                       bg="bg.surface"
                       p={3.5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       align="center"
@@ -266,10 +264,10 @@ export function ProntuarioDadosCadastraisTab({
                       gap={2}
                     >
                       <Box minW={0}>
-                        <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                        <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                           Cartão Nacional de Saúde (SUS)
                         </Text>
-                        <Text fontSize="sm" fontWeight="bold" fontFamily="mono" color="fg.primary" mt={0.5}>
+                        <Text fontSize="sm" fontWeight="bold" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.primary" mt={0.5}>
                           {maskCartaoSUS(paciente.cartao_sus || '') || 'Não informado'}
                         </Text>
                       </Box>
@@ -282,7 +280,7 @@ export function ProntuarioDadosCadastraisTab({
                           size="sm"
                           onClick={() => copiarTexto('Cartão SUS', maskCartaoSUS(paciente.cartao_sus || ''))}
                           color="fg.muted"
-                          rounded="lg"
+                          rounded="sm"
                           _hover={{
                             color: 'brand.600',
                             bg: { base: 'brand.50', _dark: 'brand.950/60' },
@@ -293,8 +291,8 @@ export function ProntuarioDadosCadastraisTab({
                       )}
                     </Flex>
 
-                    <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                    <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                         Data de Nascimento
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
@@ -303,8 +301,8 @@ export function ProntuarioDadosCadastraisTab({
                       </Text>
                     </Box>
 
-                    <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                    <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                         Sexo
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
@@ -312,8 +310,8 @@ export function ProntuarioDadosCadastraisTab({
                       </Text>
                     </Box>
 
-                    <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                    <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                         Raça / Cor
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
@@ -321,8 +319,8 @@ export function ProntuarioDadosCadastraisTab({
                       </Text>
                     </Box>
 
-                    <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                      <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                    <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                         Religião
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5}>
@@ -337,7 +335,7 @@ export function ProntuarioDadosCadastraisTab({
               <Box
                 as="section"
                 p={5}
-                rounded="2xl"
+                rounded="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -348,6 +346,7 @@ export function ProntuarioDadosCadastraisTab({
                       <Icon icon="lucide:map-pin" width={16} height={16} />
                     </Box>
                     <Heading
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                       as="h3"
                       fontSize="xs"
                       fontWeight="bold"
@@ -362,7 +361,7 @@ export function ProntuarioDadosCadastraisTab({
                   <Flex
                     bg="bg.surface"
                     p={4}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor="border.subtle"
                     align="flex-start"
@@ -371,8 +370,8 @@ export function ProntuarioDadosCadastraisTab({
                     <Flex
                       w={9}
                       h={9}
-                      rounded="xl"
-                      bg={{ base: 'emerald.50', _dark: 'rgba(2, 44, 34, 0.5)' }}
+                      rounded="sm"
+                      bg={{ base: 'emerald.50', _dark: 'emerald.950/50' }}
                       color={{ base: 'emerald.600', _dark: 'emerald.400' }}
                       align="center"
                       justify="center"
@@ -381,7 +380,7 @@ export function ProntuarioDadosCadastraisTab({
                       <Icon icon="lucide:home" width={16} height={16} />
                     </Flex>
                     <Box minW={0}>
-                      <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                      <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                         Logradouro / Endereço Completo
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold" color="fg.primary" mt={0.5} wordBreak="break-word">
@@ -400,7 +399,7 @@ export function ProntuarioDadosCadastraisTab({
               <Box
                 as="section"
                 p={5}
-                rounded="2xl"
+                rounded="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -411,6 +410,7 @@ export function ProntuarioDadosCadastraisTab({
                       <Icon icon="lucide:phone-call" width={16} height={16} />
                     </Box>
                     <Heading
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                       as="h3"
                       fontSize="xs"
                       fontWeight="bold"
@@ -425,7 +425,7 @@ export function ProntuarioDadosCadastraisTab({
                   <Box
                     bg={{ base: 'brand.50', _dark: 'brand.950/40' }}
                     p={3.5}
-                    rounded="xl"
+                    rounded="sm"
                     borderWidth="1px"
                     borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
                   >
@@ -444,8 +444,8 @@ export function ProntuarioDadosCadastraisTab({
                     </HStack>
                   </Box>
 
-                  <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                    <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                  <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                    <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                       E-mail
                     </Text>
                     <HStack fontSize="xs" fontWeight="semibold" color="fg.primary" gap={2} mt={1} wordBreak="break-all">
@@ -462,7 +462,7 @@ export function ProntuarioDadosCadastraisTab({
               <Box
                 as="section"
                 p={5}
-                rounded="2xl"
+                rounded="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -473,6 +473,7 @@ export function ProntuarioDadosCadastraisTab({
                       <Icon icon="lucide:users" width={16} height={16} />
                     </Box>
                     <Heading
+                      style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
                       as="h3"
                       fontSize="xs"
                       fontWeight="bold"
@@ -484,8 +485,8 @@ export function ProntuarioDadosCadastraisTab({
                     </Heading>
                   </HStack>
 
-                  <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                    <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                  <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                    <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                       Nome da Mãe
                     </Text>
                     <Text fontSize="xs" fontWeight="semibold" color="fg.primary" mt={1}>
@@ -493,8 +494,8 @@ export function ProntuarioDadosCadastraisTab({
                     </Text>
                   </Box>
 
-                  <Box bg="bg.surface" p={3.5} rounded="xl" borderWidth="1px" borderColor="border.subtle">
-                    <Text fontSize="2xs" fontWeight="medium" color="fg.muted">
+                  <Box bg="bg.surface" p={3.5} rounded="sm" borderWidth="1px" borderColor="border.subtle">
+                    <Text fontSize="10px" fontFamily="mono" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
                       Nome do Pai
                     </Text>
                     <Text fontSize="xs" fontWeight="semibold" color="fg.primary" mt={1}>
@@ -508,7 +509,7 @@ export function ProntuarioDadosCadastraisTab({
               <Box
                 as="section"
                 p={4}
-                rounded="2xl"
+                rounded="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"

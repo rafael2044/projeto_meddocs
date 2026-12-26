@@ -1,5 +1,8 @@
 'use client';
 
+import { internacaoService } from '@/services/internacaoService';
+import toast from 'react-hot-toast';
+import { acessosResumoEnfermagem, permissaoResumoEnfermagem, permissaoEscala, permissoesAcessoEscalas } from '@/config/permissoesEscalas';
 import { Pagination } from '@/components/Pagination';
 import dynamic from 'next/dynamic';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -38,6 +41,8 @@ import {
 
 const InternacaoViewModal = dynamic(() => import('@/components/internacao/InternacaoViewModal').then(m => m.InternacaoViewModal));
 const ResumoAltaModal = dynamic(() => import('@/components/internacao/ResumoAltaModal').then(m => m.ResumoAltaModal));
+const ResumoEnfermagemModal = dynamic(() => import('@/components/internacao/ResumoEnfermagemModal').then(m => m.ResumoEnfermagemModal));
+const CancelarAltaMedicaModal = dynamic(() => import('@/components/internacao/CancelarAltaMedicaModal').then(m => m.CancelarAltaMedicaModal));
 const FichaInternacaoModal = dynamic(() => import('@/components/internacao/FichaInternacaoModal').then(m => m.FichaInternacaoModal));
 const TransferenciaModal = dynamic(() => import('@/components/internacao/TransferenciaModal').then(m => m.TransferenciaModal));
 const EvolucoesModal = dynamic(() => import('@/components/evolucao/EvolucoesModal').then(m => m.EvolucoesModal));
@@ -52,6 +57,9 @@ const LaudoAihModal = dynamic(() => import('@/components/atendimento/LaudoAihMod
 const LaudoAihViewModal = dynamic(() => import('@/components/atendimento/LaudoAihViewModal').then(m => m.LaudoAihViewModal));
 
 export default function InternacoesPage() {
+  const [resumoEnfermagemAberto, setResumoEnfermagemAberto] = useState(false);
+  const [cancelarAltaMedica, setCancelarAltaMedica] = useState<Internacao | null>(null);
+  const [tipoEvolucao, setTipoEvolucao] = useState<'ENFERMAGEM' | undefined>();
   const [isSinaisVitaisOpen, setIsSinaisVitaisOpen] = useState(false);
   const [isBalancoHidricoOpen, setIsBalancoHidricoOpen] = useState(false);
   const [escalaAssistencialAberta, setEscalaAssistencialAberta] = useState<TipoEscala | null>(null);
@@ -108,7 +116,8 @@ export default function InternacoesPage() {
   const [isLaudoAihStatusModalOpen, setIsLaudoAihStatusModalOpen] = useState(false);
   const [totalInterConsultasPendentes, setTotalInterConsultasPendentes] = useState(0);
 
-  const { user } = useAuth();
+  const { user, hasPermissions } = useAuth();
+  const podeConsultarResumoEnfermagem = hasPermissions([permissaoResumoEnfermagem], true) && acessosResumoEnfermagem.some((permissoes) => hasPermissions(permissoes, true));
   const [especialidadeId, setEspecialidadeId] = useState<number | null>(null);
   const [especialidadeNome, setEspecialidadeNome] = useState<string>('');
 
@@ -1233,7 +1242,7 @@ export default function InternacoesPage() {
                   >
                     {[
                       { chave: 'conduta' as const, num: '01', label: 'Conduta & Prescrição', icone: 'lucide:stethoscope' },
-                      { chave: 'enfermagem' as const, num: '02', label: 'Enfermagem & Escalas', icone: 'lucide:heart-pulse' },
+                      { chave: 'enfermagem' as const, num: '02', label: 'Enfermagem', icone: 'lucide:heart-pulse' },
                       { chave: 'gestao' as const, num: '03', label: 'Leito & Documentos', icone: 'lucide:folder-kanban' },
                     ].map((tab) => {
                       const ativa = abaClinica === tab.chave;
@@ -1277,6 +1286,7 @@ export default function InternacoesPage() {
                   {abaClinica === 'conduta' && (
                     <Stack gap={4}>
                       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
+                        {podeConsultarResumoEnfermagem && <ActionButton icon={<Icon icon="lucide:heart-pulse" width={19} height={19} />} label="Resumo da Enfermagem" description="Últimos sinais vitais, balanço de 24h, escalas e evolução" onClick={() => setResumoEnfermagemAberto(true)} color="brand" />}
                         <Can permission='prescricao:pagina'>
                           <ActionButton
                             icon={<Icon icon="lucide:file-pen-line" width={19} height={19} />}
@@ -1302,6 +1312,7 @@ export default function InternacoesPage() {
                               const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
                               if (completa) {
                                 setInternacaoSelecionada(completa);
+                                setTipoEvolucao(undefined);
                                 setIsEvolucoesModalOpen(true);
                               }
                             }}
@@ -1351,18 +1362,83 @@ export default function InternacoesPage() {
                             </Can>
                           </Can>
                         )}
+
+                          <ActionButton
+                            icon={
+                              <Icon
+                                icon={internacaoSelecionada.laudo_aih_id ? 'lucide:file-check-2' : 'lucide:file-text'}
+                                width={19}
+                                height={19}
+                              />
+                            }
+                            label="Laudo AIH"
+                            description={
+                              internacaoSelecionada.laudo_aih_id
+                                ? 'Laudo registrado — visualizar ou imprimir'
+                                : 'Laudo pendente — iniciar preenchimento'
+                            }
+                            onClick={() => setIsLaudoAihStatusModalOpen(true)}
+                            color={internacaoSelecionada.laudo_aih_id ? 'emerald' : 'amber'}
+                          />
+                        {internacaoSelecionada.status === StatusInternacao.ATIVA && <>
+                              {internacaoSelecionada.data_alta_medica && !internacaoSelecionada.data_alta && <Can permissions={['alta_medica:pagina', 'alta_medica:excluir']} matchAll>
+                                <ActionButton icon={<Icon icon="lucide:undo-2" width={19} height={19} />} label="Cancelar Alta Médica" description="Revogar a alta com justificativa e preservar o histórico" color="rose" onClick={() => setCancelarAltaMedica(internacaoSelecionada)} />
+                              </Can>}
+                              <Can permissions={['alta_medica:pagina', internacaoSelecionada.data_alta_medica ? 'alta_medica:ler' : 'alta_medica:criar']} matchAll>
+                                <ActionButton
+                                  icon={<Icon icon={internacaoSelecionada.data_alta_medica ? 'lucide:file-check' : 'lucide:user-check'} width={19} height={19} />}
+                                  label={internacaoSelecionada.data_alta_medica ? 'Resumo de Alta Médica (2ª Via)' : 'Alta Médica'}
+                                  description={
+                                    internacaoSelecionada.data_alta_medica
+                                      ? 'Alta médica realizada — aguardando alta hospitalar'
+                                      : 'Registrar alta médica e emitir resumo'
+                                  }
+                                  onClick={async () => {
+                                    const completa = await (internacaoSelecionada.data_alta_medica || internacaoSelecionada.status !== StatusInternacao.ATIVA ? internacaoService.buscarAltaMedica(internacaoSelecionada.id).catch(() => { toast.error('Não foi possível consultar a alta médica.'); return null; }) : carregarInternacaoPorId(internacaoSelecionada.id));
+                                    if (completa) setInternacaoParaAlta(completa);
+                                  }}
+                                  color="emerald"
+                                />
+                              </Can>
+                        </>}
+                          {(internacaoSelecionada.status === StatusInternacao.ALTA || internacaoSelecionada.status === StatusInternacao.OBITO) && (
+                            <GridItem colSpan={{ base: 1, sm: 2 }}>
+                              <Can permissions={['alta_medica:pagina', 'alta_medica:ler']} matchAll>
+                              <ActionButton
+                                icon={<Icon icon="lucide:file-check" width={19} height={19} />}
+                                label="Resumo de Alta (2ª Via)"
+                                description="Visualizar ou imprimir o documento de alta"
+                                onClick={async () => {
+                                  const completa = await (internacaoSelecionada.data_alta_medica || internacaoSelecionada.status !== StatusInternacao.ATIVA ? internacaoService.buscarAltaMedica(internacaoSelecionada.id).catch(() => { toast.error('Não foi possível consultar a alta médica.'); return null; }) : carregarInternacaoPorId(internacaoSelecionada.id));
+                                  if (completa) setInternacaoParaAlta(completa);
+                                }}
+                                color="emerald"
+                              />
+                              </Can>
+                            </GridItem>
+                          )}
                       </Grid>
                     </Stack>
                   )}
 
                   {abaClinica === 'enfermagem' && (
                     <Stack gap={5}>
-                      <Can permissions={['sinal_vital:pagina', 'balanco_hidrico:pagina']}>
+                      <Can permissions={['sinal_vital:pagina', 'balanco_hidrico:pagina', 'evolucao:ler']}>
                         <Stack gap={2.5}>
                           <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
-                            01 / Monitorização Contínua
+                            01 / Registros de Enfermagem
                           </Text>
                           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
+                            <Can permission="evolucao:ler">
+                              <ActionButton icon={<Icon icon="lucide:clipboard-list" width={19} height={19} />} label="Evolução de Enfermagem" description="Consultar e registrar somente evoluções de enfermagem" onClick={async () => {
+                                const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
+                                if (completa) {
+                                  setInternacaoSelecionada(completa);
+                                  setTipoEvolucao('ENFERMAGEM');
+                                  setIsEvolucoesModalOpen(true);
+                                }
+                              }} color="brand" />
+                            </Can>
                             <Can permission="sinal_vital:pagina">
                               <ActionButton
                                 icon={<Icon icon="lucide:heart-pulse" width={19} height={19} />}
@@ -1385,17 +1461,18 @@ export default function InternacoesPage() {
                         </Stack>
                       </Can>
 
-                      <Can permission="escala_assistencial:pagina">
+                      <Can permissions={permissoesAcessoEscalas}>
                         <Stack gap={2.5}>
                           <Flex align="center" justify="space-between">
                             <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
                               02 / Escalas Assistenciais (Acesso Direto)
                             </Text>
                             <Badge rounded="sm" px={2} py={0.5} fontFamily="mono" fontSize="10px" fontWeight="700" bg="bg.surface" borderWidth="1px" borderColor="border.subtle" color="fg.muted">
-                              4 PROTOCOLOS
+                              ACESSO POR CARGO
                             </Badge>
                           </Flex>
                           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
+                            <Can permission={permissaoEscala('glasgow', 'pagina')}>
                             <ActionButton
                               icon={<Icon icon="lucide:brain" width={19} height={19} />}
                               label="Escala de Glasgow"
@@ -1403,6 +1480,8 @@ export default function InternacoesPage() {
                               onClick={() => setEscalaAssistencialAberta('glasgow')}
                               color="brand"
                             />
+                            </Can>
+                            <Can permission={permissaoEscala('braden', 'pagina')}>
                             <ActionButton
                               icon={<Icon icon="lucide:shield-alert" width={19} height={19} />}
                               label="Escala de Braden"
@@ -1410,6 +1489,8 @@ export default function InternacoesPage() {
                               onClick={() => setEscalaAssistencialAberta('braden')}
                               color="amber"
                             />
+                            </Can>
+                            <Can permission={permissaoEscala('news', 'pagina')}>
                             <ActionButton
                               icon={<Icon icon="lucide:activity" width={19} height={19} />}
                               label="Escala NEWS"
@@ -1417,6 +1498,8 @@ export default function InternacoesPage() {
                               onClick={() => setEscalaAssistencialAberta('news')}
                               color="purple"
                             />
+                            </Can>
+                            <Can permission={permissaoEscala('fugulin', 'pagina')}>
                             <ActionButton
                               icon={<Icon icon="lucide:layers" width={19} height={19} />}
                               label="Escala de Fugulin"
@@ -1424,6 +1507,16 @@ export default function InternacoesPage() {
                               onClick={() => setEscalaAssistencialAberta('fugulin')}
                               color="emerald"
                             />
+                            </Can>
+                            <Can permission={permissaoEscala('maddox', 'pagina')}>
+                            <ActionButton
+                              icon={<Icon icon="lucide:syringe" width={19} height={19} />}
+                              label="Escala de Maddox"
+                              description="Avaliação de flebite (graus 0 a 5)"
+                              onClick={() => setEscalaAssistencialAberta('maddox')}
+                              color="brand"
+                            />
+                            </Can>
                           </Grid>
                         </Stack>
                       </Can>
@@ -1465,29 +1558,13 @@ export default function InternacoesPage() {
                             color="purple"
                           />
 
-                          <ActionButton
-                            icon={
-                              <Icon
-                                icon={internacaoSelecionada.laudo_aih_id ? 'lucide:file-check-2' : 'lucide:file-text'}
-                                width={19}
-                                height={19}
-                              />
-                            }
-                            label="Laudo AIH"
-                            description={
-                              internacaoSelecionada.laudo_aih_id
-                                ? 'Laudo registrado — visualizar ou imprimir'
-                                : 'Laudo pendente — iniciar preenchimento'
-                            }
-                            onClick={() => setIsLaudoAihStatusModalOpen(true)}
-                            color={internacaoSelecionada.laudo_aih_id ? 'emerald' : 'amber'}
-                          />
+
                         </Grid>
                       </Stack>
 
                       <Stack gap={2.5}>
                         <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase" letterSpacing="0.12em">
-                          02 / Movimentação e Desfecho
+                          02 / Movimentação de Leito
                         </Text>
                         <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>
                           {internacaoSelecionada.status === StatusInternacao.ATIVA && (
@@ -1504,39 +1581,9 @@ export default function InternacoesPage() {
                                   color="amber"
                                 />
                               </Can>
-                              <Can permissions={['internacao:realizar_alta']}>
-                                <ActionButton
-                                  icon={<Icon icon={internacaoSelecionada.data_alta_medica ? 'lucide:file-check' : 'lucide:user-check'} width={19} height={19} />}
-                                  label={internacaoSelecionada.data_alta_medica ? 'Resumo de Alta Médica (2ª Via)' : 'Alta Médica'}
-                                  description={
-                                    internacaoSelecionada.data_alta_medica
-                                      ? 'Alta médica realizada — aguardando alta hospitalar'
-                                      : 'Registrar alta médica e emitir resumo'
-                                  }
-                                  onClick={async () => {
-                                    const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
-                                    if (completa) setInternacaoParaAlta(completa);
-                                  }}
-                                  color="emerald"
-                                />
-                              </Can>
                             </>
                           )}
 
-                          {(internacaoSelecionada.status === StatusInternacao.ALTA || internacaoSelecionada.status === StatusInternacao.OBITO) && (
-                            <GridItem colSpan={{ base: 1, sm: 2 }}>
-                              <ActionButton
-                                icon={<Icon icon="lucide:file-check" width={19} height={19} />}
-                                label="Resumo de Alta (2ª Via)"
-                                description="Visualizar ou imprimir o documento de alta"
-                                onClick={async () => {
-                                  const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
-                                  if (completa) setInternacaoParaAlta(completa);
-                                }}
-                                color="emerald"
-                              />
-                            </GridItem>
-                          )}
                         </Grid>
                       </Stack>
                     </Stack>
@@ -1544,6 +1591,7 @@ export default function InternacoesPage() {
                 </Box>
 
                 {/* BARRA DE ATALHOS RÁPIDOS FIXA NO RODAPÉ DA ESTAÇÃO */}
+                {abaClinica !== 'gestao' && (
                 <Flex
                   px={{ base: 4, sm: 6 }}
                   py={3}
@@ -1560,6 +1608,7 @@ export default function InternacoesPage() {
                     Atalhos rápidos
                   </Text>
                   <HStack gap={2} flexWrap="wrap">
+                    {abaClinica === 'conduta' && (
                     <Can permission='prescricao:pagina'>
                       <Button
                         type="button"
@@ -1585,6 +1634,7 @@ export default function InternacoesPage() {
                         Prescrições
                       </Button>
                     </Can>
+                    )}
                     <Can permission='evolucao:ler'>
                       <Button
                         type="button"
@@ -1602,14 +1652,16 @@ export default function InternacoesPage() {
                           const completa = await carregarInternacaoPorId(internacaoSelecionada.id);
                           if (completa) {
                             setInternacaoSelecionada(completa);
+                            setTipoEvolucao(abaClinica === 'enfermagem' ? 'ENFERMAGEM' : undefined);
                             setIsEvolucoesModalOpen(true);
                           }
                         }}
                       >
                         <Icon icon="lucide:clipboard-list" width={13} height={13} />
-                        Evoluções
+                        {abaClinica === 'enfermagem' ? 'Evolução de Enfermagem' : 'Evoluções'}
                       </Button>
                     </Can>
+                    {abaClinica === 'enfermagem' && (
                     <Can permission='sinal_vital:pagina'>
                       <Button
                         type="button"
@@ -1632,8 +1684,10 @@ export default function InternacoesPage() {
                         Sinais Vitais
                       </Button>
                     </Can>
+                    )}
                   </HStack>
                 </Flex>
+                )}
               </>
             ) : (
               /* RESUMO DO PLANTÃO (EMPTY STATE INTELIGENTE) */
@@ -1755,6 +1809,19 @@ export default function InternacoesPage() {
       </Flex>
 
       {/* MODAIS */}
+      {resumoEnfermagemAberto && internacaoSelecionada && <ResumoEnfermagemModal key={internacaoSelecionada.id} internacao={internacaoSelecionada} onClose={() => setResumoEnfermagemAberto(false)} onHistorico={(secao) => {
+        if (secao === 'sinais_vitais') setIsSinaisVitaisOpen(true);
+        else if (secao === 'balanco_hidrico') setIsBalancoHidricoOpen(true);
+        else if (secao === 'evolucao_enfermagem') { setTipoEvolucao('ENFERMAGEM'); setIsEvolucoesModalOpen(true); }
+        else setEscalaAssistencialAberta(secao);
+      }} />}
+      {cancelarAltaMedica && <CancelarAltaMedicaModal registro={cancelarAltaMedica} onClose={() => setCancelarAltaMedica(null)} onSuccess={async () => {
+        await carregarInternacoes(paginaAtual);
+        if (internacaoSelecionada) {
+          const atualizada = await carregarInternacaoPorId(internacaoSelecionada.id);
+          if (atualizada) setInternacaoSelecionada(atualizada);
+        }
+      }} />}
       {internacaoParaAlta && (
         <ResumoAltaModal
           isOpen
@@ -1772,7 +1839,7 @@ export default function InternacoesPage() {
       {isFichaModalOpen && <FichaInternacaoModal isOpen onClose={() => { setIsFichaModalOpen(false); setInternacaoParaFicha(null); }} dadosInternacao={internacaoParaFicha} />}
       {isInternacaoViewModalOpen && <InternacaoViewModal isOpen onClose={() => setIsInternacaoViewModalOpen(false)} internacao={internacaoSelecionada} />}
       {internacaoParaTransferir && <TransferenciaModal isOpen onClose={() => setInternacaoParaTransferir(null)} onSuccess={() => carregarInternacoes(paginaAtual)} internacao={internacaoParaTransferir} />}
-      {internacaoSelecionada && isEvolucoesModalOpen && <EvolucoesModal isOpen onClose={() => setIsEvolucoesModalOpen(false)} internacao={internacaoSelecionada} />}
+      {internacaoSelecionada && isEvolucoesModalOpen && <EvolucoesModal key={`${internacaoSelecionada.id}-${tipoEvolucao || "clinica"}`} isOpen onClose={() => setIsEvolucoesModalOpen(false)} internacao={internacaoSelecionada} tipo={tipoEvolucao} />}
       {internacaoSelecionada && isSinaisVitaisOpen && (
         <SinaisVitaisModal key={internacaoSelecionada.id} internacaoId={internacaoSelecionada.id}
           pacienteNome={internacaoSelecionada.paciente?.nome ?? 'Paciente internado'}
@@ -1792,6 +1859,7 @@ export default function InternacoesPage() {
           pacienteNome={internacaoSelecionada.paciente?.nome ?? 'Paciente internado'}
           ativa={internacaoSelecionada.status === StatusInternacao.ATIVA}
           escalaUnica={escalaAssistencialAberta}
+          dataInternacao={internacaoSelecionada.data_internacao}
           onClose={() => setEscalaAssistencialAberta(null)}
         />
       )}
@@ -2182,7 +2250,7 @@ interface ActionButtonProps {
   label: string;
   description: string;
   onClick: () => void | Promise<void>;
-  color?: 'brand' | 'purple' | 'emerald' | 'amber' | 'gray';
+  color?: 'brand' | 'purple' | 'emerald' | 'amber' | 'gray' | 'rose';
   disabled?: boolean;
 }
 
@@ -2191,6 +2259,7 @@ function ActionButton({ icon, label, description, onClick, color = 'gray', disab
     NonNullable<ActionButtonProps['color']>,
     { bg: { base: string; _dark: string }; color: { base: string; _dark: string }; border: { base: string; _dark: string } }
   > = {
+    rose: { bg: { base: 'rose.50', _dark: 'rose.950/50' }, color: { base: 'rose.700', _dark: 'rose.300' }, border: { base: 'rose.200', _dark: 'rose.800' } },
     brand: { bg: { base: 'brand.50', _dark: 'brand.950/50' }, color: { base: 'brand.700', _dark: 'brand.300' }, border: { base: 'brand.200', _dark: 'brand.800' } },
     purple: { bg: { base: 'purple.50', _dark: 'purple.950/50' }, color: { base: 'purple.700', _dark: 'purple.300' }, border: { base: 'purple.200', _dark: 'purple.800' } },
     emerald: { bg: { base: 'emerald.50', _dark: 'emerald.950/50' }, color: { base: 'emerald.700', _dark: 'emerald.300' }, border: { base: 'emerald.200', _dark: 'emerald.800' } },

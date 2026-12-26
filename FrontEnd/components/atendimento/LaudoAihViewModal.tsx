@@ -12,7 +12,7 @@ import {
   Spinner,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
 import type { LaudoAih, StatusLaudoAih } from '@/types/internacao/laudoAih';

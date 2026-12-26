@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { findNavigationContext } from '@/config/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { authService } from '@/services/authService';
 import { clearAccessToken, getAccessToken, saveSession } from '@/services/api';
@@ -24,6 +25,8 @@ type AuthContextType = {
   isSessionExpired: boolean;
   signIn: (identificador: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  trocarCargo: (roleId: number) => Promise<void>;
+  trocandoCargo: boolean;
 };
 
 const AuthContext = createContext({} as AuthContextType);
@@ -34,6 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const [trocandoCargo, setTrocandoCargo] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +90,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsSessionExpired(false);
     if (data.requires_password_change) return;
     router.push('/dashboard');
+  }
+
+  async function trocarCargo(roleId: number) {
+    if (trocandoCargo) return;
+    setTrocandoCargo(true);
+    try {
+      const data = await authService.trocarCargo(roleId);
+      saveSession(data);
+      setSession(data);
+      const admin = ADMIN_ROLE_NAMES.has(data.user?.role_nome?.toUpperCase() || '');
+      const contexto = findNavigationContext(pathname);
+      if (pathname !== '/minha-conta' && (!contexto || (!admin && !data.permissions.includes(contexto.item.requiredPermission)))) router.replace('/minha-conta');
+    } finally { setTrocandoCargo(false); }
   }
 
   async function definePassword(password: string) {
@@ -161,6 +179,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isSessionExpired,
         signIn,
         signOut,
+        trocarCargo,
+        trocandoCargo,
       }}
     >
       {children}

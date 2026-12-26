@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, FormEvent } from 'react';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
-import { Atendimento, StatusAtendimento } from '@/types/assistencial/atendimento';
+import { Atendimento } from '@/types/assistencial/atendimento';
 import { atendimentoService } from '@/services/atendimentoService';
 import { removerMascara } from '@/utils/masks';
 import { useTableSort } from '@/components/SortableColumnHeader';
@@ -44,7 +44,7 @@ export function useAtendimentos() {
         undefined,
         removerMascara(cpf) || undefined,
         undefined,
-        `${StatusAtendimento.ATENDIMENTO_FINALIZADO},${StatusAtendimento.FATURAMENTO_PENDENTE},${StatusAtendimento.FATURAMENTO_FINALIZADO},${StatusAtendimento.CANCELADA}`,
+        undefined,
         numFicha ? Number(numFicha) : undefined,
         ordenacao
       );
@@ -81,6 +81,7 @@ export function useAtendimentos() {
   const abrirLaudo = async (atendimento_id: number) => {
     try {
       const atendimento = await atendimentoService.get_by_id(atendimento_id);
+      if (!atendimento.laudo_aih?.id) return;
       setAtendimentoParaLaudo(atendimento);
       setIsLaudoModalOpen(true);
     } catch (error) {

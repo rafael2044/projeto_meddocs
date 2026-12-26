@@ -73,9 +73,9 @@ function Carregando({ mensagem }: { mensagem: string }) {
 }
 
 export default function QuadroInternacoesPage() {
-  const { user, permissions } = useAuth();
+  const { user, permissions, isAdmin } = useAuth();
   const autorizado =
-    user?.role_nome === 'ADMINISTRADOR' ||
+    isAdmin ||
     ['internacao:pagina', 'internacao:ler', 'setor:ler', 'leito:ler'].every(
       (permissao) => permissions.includes(permissao),
     );
@@ -101,6 +101,8 @@ const abasQuadro = [
 type AbaQuadro = typeof abasQuadro[number]['chave'];
 
 function Quadro() {
+  const { hasPermission } = useAuth();
+  const abasVisiveis = abasQuadro.filter(({ chave }) => chave !== 'altas' || hasPermission('alta_hospitalar:pagina'));
   const idAbas = useId();
   const botoesAbas = useRef<Partial<Record<AbaQuadro, HTMLButtonElement | null>>>({});
   const [aba, setAba] = useState<AbaQuadro>('internacoes');
@@ -131,15 +133,15 @@ function Quadro() {
   }
 
   function navegarAbas(event: KeyboardEvent<HTMLButtonElement>) {
-    const atual = abasQuadro.findIndex(({ chave }) => chave === aba);
-    const ultimo = abasQuadro.length - 1;
+    const atual = abasVisiveis.findIndex(({ chave }) => chave === aba);
+    const ultimo = abasVisiveis.length - 1;
     const destinos: Record<string, number> = {
-      ArrowLeft: (atual + ultimo) % abasQuadro.length,
-      ArrowRight: (atual + 1) % abasQuadro.length,
+      ArrowLeft: (atual + ultimo) % abasVisiveis.length,
+      ArrowRight: (atual + 1) % abasVisiveis.length,
       Home: 0,
       End: ultimo,
     };
-    const destino = abasQuadro[destinos[event.key]];
+    const destino = abasVisiveis[destinos[event.key]];
     if (!destino) return;
     event.preventDefault();
     focarAba(destino.chave);
@@ -279,7 +281,7 @@ function Quadro() {
           overflowX="auto"
           gap={1}
         >
-          {abasQuadro.map(({ chave, rotulo }) => {
+          {abasVisiveis.map(({ chave, rotulo }) => {
             const selecionada = aba === chave;
             return (
               <chakra.button
@@ -351,7 +353,7 @@ function Quadro() {
         </Flex>
       </chakra.header>
 
-      {abasQuadro.map(({ chave }) => (
+      {abasVisiveis.map(({ chave }) => (
         <Flex
           key={chave}
           role="tabpanel"

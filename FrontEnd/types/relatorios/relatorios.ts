@@ -1,3 +1,22 @@
+import type { StatusAgendamento, TipoAgendamento } from '@/types/assistencial/agendamento';
+
+export interface RelatorioAgendamentos {
+  periodo: { inicio: string; fim: string };
+  filtros: { profissional: string | null; especialidade: string | null; tipo: TipoAgendamento | null };
+  fuso_horario: string;
+  gerado_em: string;
+  agendamentos: {
+    id: number;
+    nome_paciente: string;
+    data_hora: string;
+    especialidade: string;
+    profissional: string;
+    tipo: TipoAgendamento;
+    status: StatusAgendamento;
+  }[];
+  total_agendamentos: number;
+}
+
 export interface RelatorioAtendimentoDetalhado {
   id: number;
   data_atendimento: string;

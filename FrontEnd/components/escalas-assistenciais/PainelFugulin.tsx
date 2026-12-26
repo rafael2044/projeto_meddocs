@@ -1,5 +1,6 @@
 'use client';
 
+import { permissaoEscala } from '@/config/permissoesEscalas';
 import {
   useEffect,
   useState,
@@ -102,7 +103,7 @@ export function PainelFugulin({
   setSalvando,
   onClose,
 }: PainelFugulinProps) {
-  const podeLer = useCan({ permission: 'escala_assistencial:ler' });
+  const podeLer = useCan({ permission: permissaoEscala('fugulin', 'ler') });
   const [inicial] = useState(obterDataHoraAtualLocal);
   const [dataRegistro, setDataRegistro] = useState(inicial.data);
   const [horaRegistro, setHoraRegistro] = useState(inicial.hora);
@@ -178,7 +179,7 @@ export function PainelFugulin({
     <Box flex={1} minH={0} overflowY="auto" p={{ base: 4, sm: 6 }}>
       <Stack gap={6}>
         {ativa && (
-          <Can permission="escala_assistencial:criar">
+          <Can permission={permissaoEscala('fugulin', 'criar')}>
             <chakra.form onSubmit={handleSalvar}>
               <Stack
                 gap={5}

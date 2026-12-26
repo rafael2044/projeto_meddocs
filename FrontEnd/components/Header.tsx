@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
+import { getApiErrorMessage } from '@/utils/apiError';
 import { usePathname } from 'next/navigation';
-import { Badge, Box, Button, Flex, HStack, IconButton, Separator, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, Flex, HStack, IconButton, NativeSelect, chakra, Separator, Text } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { FONT_SIZE_OPTIONS, useFontSize } from '@/contexts/FontSizeContext';
@@ -24,7 +26,7 @@ function obterIniciais(nome?: string) {
 
 export function Header({ onOpenMenu }: HeaderProps) {
   const pathname = usePathname();
-  const { user, hasPermission, signOut } = useAuth();
+  const { user, hasPermission, signOut, trocarCargo, trocandoCargo } = useAuth();
   const { fontSize, setFontSize } = useFontSize();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -345,6 +347,19 @@ export function Header({ onOpenMenu }: HeaderProps) {
                     </Box>
                   </Flex>
 
+                  {user?.roles && user.roles.length > 1 && <Box px={4} pt={3} pb={2}>
+                    <chakra.label htmlFor="header-cargo-ativo" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={2}>TROCAR CARGO</chakra.label>
+                    <NativeSelect.Root disabled={trocandoCargo}><NativeSelect.Field id="header-cargo-ativo" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" fontSize="xs" value={user.role_id}
+                      onChange={async (event) => {
+                        const id = Number(event.target.value);
+                        if (id === user.role_id) return;
+                        try { await trocarCargo(id); setUserMenuOpen(false); toast.success('Cargo ativo atualizado.'); }
+                        catch (error) { toast.error(getApiErrorMessage(error, 'Não foi possível trocar o cargo.')); }
+                      }}>
+                      {user.roles.map((cargo) => <option key={cargo.id} value={cargo.id}>{cargo.nome}{cargo.id === user.role_principal_id ? ' (principal)' : ''}</option>)}
+                    </NativeSelect.Field><NativeSelect.Indicator /></NativeSelect.Root>
+                    {trocandoCargo && <Text role="status" fontSize="xs" color="fg.muted" mt={1}>Atualizando permissões…</Text>}
+                  </Box>}
                   <Box p={1.5}>
                     <Box
                       asChild

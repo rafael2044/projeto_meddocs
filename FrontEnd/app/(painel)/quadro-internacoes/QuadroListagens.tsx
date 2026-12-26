@@ -19,6 +19,7 @@ import { Icon } from '@iconify/react';
 import { Can } from '@/components/Can';
 import { AltaHospitalarModal } from '@/components/internacao/AltaHospitalarModal';
 import { CancelarAltaHospitalarModal } from '@/components/internacao/CancelarAltaHospitalarModal';
+import { CancelarAltaMedicaModal } from '@/components/internacao/CancelarAltaMedicaModal';
 import { InternacaoViewModal } from '@/components/internacao/InternacaoViewModal';
 import { Pagination } from '@/components/Pagination';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
@@ -846,6 +847,7 @@ export function QuadroListagens({
   const [detalhesId, setDetalhesId] = useState<number>();
   const [altaHospitalarRegistro, setAltaHospitalarRegistro] = useState<AltaQuadro | null>(null);
   const [cancelarAltaRegistro, setCancelarAltaRegistro] = useState<AltaQuadro | null>(null);
+  const [cancelarAltaMedicaRegistro, setCancelarAltaMedicaRegistro] = useState<AltaQuadro | null>(null);
 
   return (
     <>
@@ -888,6 +890,7 @@ export function QuadroListagens({
         />
       )}
       {aba === 'altas' && (
+        <Can permissions={['alta_hospitalar:pagina', 'alta_hospitalar:ler']} matchAll fallback={<Text p={5} fontSize="sm" color="fg.muted">Sem permissão para consultar as altas hospitalares.</Text>}>
         <QuadroTabela<AltaQuadro>
           revisao={revisao}
           carregar={internacaoService.listarAltas}
@@ -989,8 +992,11 @@ export function QuadroListagens({
                 {condicaoExibicao}
               </Text>,
               <HStack key="acao" gap={1.5} flexWrap="nowrap">
+                {aguardandoHospitalar && <Can permissions={['alta_medica:pagina', 'alta_medica:excluir']} matchAll>
+                  <Button type="button" colorPalette="rose" variant="outline" size="xs" rounded="sm" h="30px" onClick={() => setCancelarAltaMedicaRegistro(registro)}><Icon icon="lucide:undo-2" width={13} height={13} />Cancelar Alta Médica</Button>
+                </Can>}
                 {aguardandoHospitalar ? (
-                  <Can permissions={['internacao:realizar_alta', 'internacao:atualizar']}>
+                  <Can permissions={['alta_hospitalar:pagina', 'alta_hospitalar:criar']} matchAll>
                     <Button
                       type="button"
                       colorPalette="emerald"
@@ -1011,7 +1017,7 @@ export function QuadroListagens({
                     </Button>
                   </Can>
                 ) : (
-                  <Can permissions={['internacao:realizar_alta', 'internacao:atualizar']}>
+                  <Can permissions={['alta_hospitalar:pagina', 'alta_hospitalar:excluir']} matchAll>
                     <Button
                       type="button"
                       variant="outline"
@@ -1043,6 +1049,7 @@ export function QuadroListagens({
             ];
           }}
         />
+        </Can>
       )}
       {aba === 'leitos' && (
         <LeitosQuadro
@@ -1074,6 +1081,7 @@ export function QuadroListagens({
           onAtualizar?.();
         }}
       />
+      {cancelarAltaMedicaRegistro && <CancelarAltaMedicaModal registro={cancelarAltaMedicaRegistro} onClose={() => setCancelarAltaMedicaRegistro(null)} onSuccess={() => { onAtualizar?.(); }} />}
     </>
   );
 }

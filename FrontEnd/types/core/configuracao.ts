@@ -1,3 +1,23 @@
+export type OrientacaoImpressao = 'portrait' | 'landscape';
+
+export interface CabecalhoDocumento {
+  nome_instituicao: string;
+  imagem_esquerda: string;
+  imagem_direita: string;
+}
+
+export interface CabecalhoDocumentoUpdate {
+  nome_instituicao: string;
+  imagem_esquerda?: File;
+  imagem_direita?: File;
+  remover_imagem_esquerda?: boolean;
+  remover_imagem_direita?: boolean;
+}
+
+export interface ConfiguracaoImpressao {
+  prescricao_orientacao: OrientacaoImpressao;
+}
+
 export interface Configuracao {
   id: number;
   chave: string;

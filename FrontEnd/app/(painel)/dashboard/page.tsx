@@ -9,59 +9,22 @@ import {
   Heading,
   HStack,
   SimpleGrid,
+  Skeleton,
   Stack,
   Text,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import { useDashboard } from './useDashboard';
-import { CardSkeleton } from '@/components/Skeleton';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
-type AccentTone = 'brand' | 'emerald' | 'purple' | 'rose' | 'amber' | 'red' | 'slate';
+type AccentTone = 'brand' | 'emerald' | 'rose' | 'amber' | 'slate';
 
-const TONE_STYLES: Record<
-  AccentTone,
-  {
-    bg: { base: string; _dark: string };
-    color: { base: string; _dark: string };
-    border: { base: string; _dark: string };
-  }
-> = {
-  brand: {
-    bg: { base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.14)' },
-    color: { base: 'brand.600', _dark: 'brand.400' },
-    border: { base: 'brand.200', _dark: 'rgba(59, 130, 246, 0.3)' },
-  },
-  emerald: {
-    bg: { base: 'emerald.50', _dark: 'rgba(16, 185, 129, 0.14)' },
-    color: { base: 'emerald.600', _dark: 'emerald.400' },
-    border: { base: 'emerald.200', _dark: 'rgba(16, 185, 129, 0.3)' },
-  },
-  purple: {
-    bg: { base: 'purple.50', _dark: 'rgba(168, 85, 247, 0.14)' },
-    color: { base: 'purple.600', _dark: 'purple.400' },
-    border: { base: 'purple.200', _dark: 'rgba(168, 85, 247, 0.3)' },
-  },
-  rose: {
-    bg: { base: 'rose.50', _dark: 'rgba(244, 63, 94, 0.14)' },
-    color: { base: 'rose.600', _dark: 'rose.400' },
-    border: { base: 'rose.200', _dark: 'rgba(244, 63, 94, 0.3)' },
-  },
-  amber: {
-    bg: { base: 'amber.50', _dark: 'rgba(245, 158, 11, 0.14)' },
-    color: { base: 'amber.600', _dark: 'amber.400' },
-    border: { base: 'amber.200', _dark: 'rgba(245, 158, 11, 0.3)' },
-  },
-  red: {
-    bg: { base: 'red.50', _dark: 'rgba(239, 68, 68, 0.14)' },
-    color: { base: 'red.600', _dark: 'red.400' },
-    border: { base: 'red.200', _dark: 'rgba(239, 68, 68, 0.3)' },
-  },
-  slate: {
-    bg: { base: 'bg.subtle', _dark: 'bg.muted' },
-    color: { base: 'fg.secondary', _dark: 'fg.secondary' },
-    border: { base: 'border.subtle', _dark: 'border.subtle' },
-  },
+const TONE_STYLES = {
+  brand: { bg: { base: 'brand.50', _dark: 'brand.950/35' }, color: { base: 'brand.600', _dark: 'brand.400' }, border: { base: 'brand.200', _dark: 'brand.800' } },
+  emerald: { bg: { base: 'emerald.50', _dark: 'emerald.950/35' }, color: { base: 'emerald.600', _dark: 'emerald.400' }, border: { base: 'emerald.200', _dark: 'emerald.800' } },
+  rose: { bg: { base: 'rose.50', _dark: 'rose.950/35' }, color: { base: 'rose.600', _dark: 'rose.400' }, border: { base: 'rose.200', _dark: 'rose.800' } },
+  amber: { bg: { base: 'amber.50', _dark: 'amber.950/35' }, color: { base: 'amber.600', _dark: 'amber.400' }, border: { base: 'amber.200', _dark: 'amber.800' } },
+  slate: { bg: { base: 'bg.subtle', _dark: 'bg.subtle' }, color: { base: 'fg.secondary', _dark: 'fg.secondary' }, border: { base: 'border.subtle', _dark: 'border.subtle' } },
 };
 
 export default function DashboardPage() {
@@ -90,86 +53,42 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute permission="dashboard:pagina">
-      <Stack gap={6} pb={8}>
-        {/* Cabeçalho Minimalista */}
-        <Flex
-          direction={{ base: 'column', md: 'row' }}
-          align={{ base: 'flex-start', md: 'center' }}
-          justify="space-between"
-          gap={4}
-          pb={4}
-          borderBottomWidth="1px"
-          borderColor="border.subtle"
-        >
-          <HStack gap={3} align="center" minW={0}>
-            <Flex
-              w={10}
-              h={10}
-              rounded="xl"
-              bg={{ base: 'brand.50', _dark: 'brand.950/60' }}
-              borderWidth="1px"
-              borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-              align="center"
-              justify="center"
-              color={{ base: 'brand.600', _dark: 'brand.400' }}
-              flexShrink={0}
-            >
-              <Icon icon="lucide:layout-dashboard" width={20} height={20} />
-            </Flex>
-            <Box minW={0}>
-              <Heading
-                as="h1"
-                fontSize={{ base: 'xl', sm: '2xl' }}
-                fontWeight="bold"
-                color="fg.primary"
-                letterSpacing="-0.02em"
-                lineHeight={1.2}
-              >
-                {saudacao},{' '}
-                <Box as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                  {user?.nome || 'Usuário'}
-                </Box>
-              </Heading>
-              <HStack gap={1.5} mt={1} fontSize="xs" color="fg.muted" textTransform="capitalize">
-                <Icon icon="lucide:calendar" width={13} height={13} />
-                <Text as="span">{dataFormatada}</Text>
-              </HStack>
-            </Box>
-          </HStack>
-
-          <HStack
-            gap={2}
-            px={3}
-            py={1.5}
-            bg="bg.surface"
-            borderWidth="1px"
-            borderColor="border.subtle"
-            rounded="full"
-          >
-            <Box w={2} h={2} rounded="full" bg="emerald.500" />
-            <Text fontSize="xs" color="fg.muted">
-              Perfil:
+      <Flex as="main" direction="column" h="calc(100vh - 5.5rem)" minH={0}
+        bg="bg.surface" color="fg.primary" borderWidth="1px" borderColor="border.subtle" rounded="md" overflow="hidden"
+        style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}>
+        <Flex as="header" px={{ base: 5, md: 7 }} py={{ base: 4, md: 5 }} borderBottomWidth="1px" borderColor="border.subtle"
+          direction={{ base: 'column', md: 'row' }} align={{ base: 'flex-start', md: 'center' }} justify="space-between" gap={4} flexShrink={0}>
+          <Box minW={0}>
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.18em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>
+              VISÃO OPERACIONAL • MEDDOCS
             </Text>
-            <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
-              {nivel_acesso}
-            </Text>
+            <Heading as="h1" fontSize={{ base: '2xl', md: '3xl' }} fontWeight="700" letterSpacing="-0.03em" lineHeight={1.1}
+              style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>
+              {saudacao}, {user?.nome || 'Usuário'}
+            </Heading>
+            <Text fontSize="xs" color="fg.muted" textTransform="capitalize" mt={2}>{dataFormatada}</Text>
+          </Box>
+          <HStack gap={2} px={3} py={2} bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="sm">
+            <Icon icon="lucide:badge-check" width={14} height={14} />
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em">{nivel_acesso}</Text>
           </HStack>
         </Flex>
-
+        <Box flex={1} minH={0} overflowY="auto" px={{ base: 5, md: 7 }} py={6}>
+          <Stack gap={7}>
         {/* Visão Geral (Admin / Gestor) */}
         {canSeeAdminWidgets && (
           <Stack as="section" gap={3.5}>
             <SectionTitle title="Visão Geral" subtitle="Indicadores consolidados da unidade" />
 
             {isLoading ? (
-              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
-                <CardSkeleton />
-                <CardSkeleton />
-                <CardSkeleton />
-                <CardSkeleton />
+              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="1px" bg="border.subtle" borderWidth="1px" borderColor="border.subtle" rounded="sm" overflow="hidden">
+                <DashboardSkeleton />
+                <DashboardSkeleton />
+                <DashboardSkeleton />
+                <DashboardSkeleton />
               </SimpleGrid>
             ) : (
-              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+              <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="1px" bg="border.subtle" borderWidth="1px" borderColor="border.subtle" rounded="sm" overflow="hidden">
                 <KpiCard
                   icon="lucide:users"
                   label="Pacientes Cadastrados"
@@ -195,7 +114,7 @@ export default function DashboardPage() {
                   icon="lucide:stethoscope"
                   label="Profissionais Ativos"
                   value={estatisticas.total_profissionais}
-                  tone="purple"
+                  tone="brand"
                   href="/profissionais"
                 />
               </SimpleGrid>
@@ -205,7 +124,7 @@ export default function DashboardPage() {
               <Box
                 p={5}
                 bg="bg.surface"
-                rounded="xl"
+                rounded="sm"
                 borderWidth="1px"
                 borderColor="border.subtle"
               >
@@ -214,7 +133,7 @@ export default function DashboardPage() {
                     <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
                       <Icon icon="lucide:activity" width={16} height={16} />
                     </Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="semibold" color="fg.primary">
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.primary">
                       Principais Diagnósticos (CID-10)
                     </Heading>
                   </HStack>
@@ -230,7 +149,7 @@ export default function DashboardPage() {
                       px={3}
                       py={1.5}
                       bg="bg.subtle"
-                      rounded="lg"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                     >
@@ -241,10 +160,11 @@ export default function DashboardPage() {
                         px={1.5}
                         py={0.5}
                         rounded="md"
-                        bg={{ base: 'brand.50', _dark: 'rgba(59, 130, 246, 0.16)' }}
+                        bg={{ base: 'brand.50', _dark: 'brand.950/35' }}
                         color={{ base: 'brand.700', _dark: 'brand.300' }}
-                        fontSize="xs"
-                        fontWeight="semibold"
+                        fontSize="10px"
+                        fontFamily="mono"
+                        fontWeight="700"
                         fontVariantNumeric="tabular-nums"
                       >
                         {cid.total}
@@ -264,8 +184,8 @@ export default function DashboardPage() {
 
             {isLoading ? (
               <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-                <CardSkeleton />
-                <CardSkeleton />
+                <DashboardSkeleton />
+                <DashboardSkeleton />
               </SimpleGrid>
             ) : (
               <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
@@ -329,7 +249,7 @@ export default function DashboardPage() {
                 icon="lucide:calendar-x"
                 label="Taxa de Absenteísmo"
                 value={`${estatisticas.taxa_absenteismo || 0}%`}
-                tone="red"
+                tone="rose"
               />
             </SimpleGrid>
           </Stack>
@@ -345,8 +265,8 @@ export default function DashboardPage() {
 
                 {isLoading ? (
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-                    <CardSkeleton />
-                    <CardSkeleton />
+                    <DashboardSkeleton />
+                    <DashboardSkeleton />
                   </SimpleGrid>
                 ) : (
                   <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
@@ -354,7 +274,7 @@ export default function DashboardPage() {
                       asChild
                       bg="bg.surface"
                       p={5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       display="flex"
@@ -362,11 +282,11 @@ export default function DashboardPage() {
                       justifyContent="space-between"
                       minH="152px"
                       transition="all 0.15s"
-                      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
+                      _hover={{ borderColor: 'brand.400', bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                     >
                       <Link href="/quadro-internacoes">
                         <HStack justify="space-between">
-                          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                          <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.muted">
                             Internações Ativas
                           </Text>
                           <ToneIcon icon="lucide:bed-double" tone="rose" />
@@ -375,6 +295,7 @@ export default function DashboardPage() {
                           <Heading
                             as="h3"
                             fontSize="3xl"
+                            fontFamily="mono"
                             fontWeight="bold"
                             color="fg.primary"
                             letterSpacing="tight"
@@ -394,7 +315,7 @@ export default function DashboardPage() {
                       asChild
                       bg="bg.surface"
                       p={5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       display="flex"
@@ -402,11 +323,11 @@ export default function DashboardPage() {
                       justifyContent="space-between"
                       minH="152px"
                       transition="all 0.15s"
-                      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
+                      _hover={{ borderColor: 'brand.400', bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                     >
                       <Link href="/leitos">
                         <HStack justify="space-between">
-                          <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                          <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.muted">
                             Taxa de Ocupação
                           </Text>
                           <ToneIcon icon="lucide:pie-chart" tone="brand" />
@@ -416,6 +337,7 @@ export default function DashboardPage() {
                             <Heading
                               as="h3"
                               fontSize="3xl"
+                            fontFamily="mono"
                               fontWeight="bold"
                               color="fg.primary"
                               letterSpacing="tight"
@@ -424,18 +346,18 @@ export default function DashboardPage() {
                             >
                               {taxaOcupacao}%
                             </Heading>
-                            <Text fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
+                            <Text fontSize="xs" fontFamily="mono" color="fg.muted" fontVariantNumeric="tabular-nums">
                               ({estatisticas.leitos_ocupados}/{estatisticas.total_leitos})
                             </Text>
                           </HStack>
-                          <Box w="full" bg="bg.subtle" h={2} mt={3} rounded="full" overflow="hidden">
+                          <Box w="full" bg="bg.subtle" h={2} mt={3} rounded="sm" overflow="hidden">
                             <Box
                               h="full"
-                              rounded="full"
+                              rounded="sm"
                               transition="width 0.6s ease"
                               bg={
                                 taxaOcupacao > 80
-                                  ? 'red.500'
+                                  ? 'rose.500'
                                   : taxaOcupacao > 50
                                     ? 'amber.500'
                                     : 'brand.600'
@@ -458,7 +380,7 @@ export default function DashboardPage() {
                   <Stack gap={3.5}>
                     <SectionTitle title="Suprimentos" subtitle="Produtos e fornecedores ativos" />
 
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap="1px" bg="border.subtle" borderWidth="1px" borderColor="border.subtle" rounded="sm" overflow="hidden">
                       <KpiCard
                         icon="lucide:package"
                         label="Produtos Ativos"
@@ -482,7 +404,7 @@ export default function DashboardPage() {
                         href="/produtos"
                       >
                         Estoque Crítico:{' '}
-                        <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
+                        <Box as="span" fontFamily="mono" fontWeight="bold" fontVariantNumeric="tabular-nums">
                           {estatisticas.estoque_critico_count || 0}
                         </Box>{' '}
                         itens abaixo do mínimo
@@ -497,22 +419,22 @@ export default function DashboardPage() {
                       asChild
                       bg="bg.surface"
                       p={5}
-                      rounded="xl"
+                      rounded="sm"
                       borderWidth="1px"
                       borderColor="border.subtle"
                       align="center"
                       justify="space-between"
                       transition="all 0.15s"
-                      _hover={{ borderColor: 'emerald.400', shadow: 'sm' }}
+                      _hover={{ borderColor: 'emerald.400', bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } }}
                     >
                       <Link href="/pacotes">
                         <HStack gap={3.5}>
                           <ToneIcon icon="lucide:wallet" tone="emerald" />
                           <Box>
-                            <Text fontSize="xs" fontWeight="medium" color="fg.muted">
+                            <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.muted">
                               Comercial
                             </Text>
-                            <Heading as="h3" fontSize="md" fontWeight="semibold" color="fg.primary">
+                            <Heading as="h3" fontSize="lg" fontWeight="700" color="fg.primary" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>
                               Pacotes Ativos
                             </Heading>
                           </Box>
@@ -521,6 +443,7 @@ export default function DashboardPage() {
                           <Heading
                             as="span"
                             fontSize="2xl"
+                            fontFamily="mono"
                             fontWeight="bold"
                             color="fg.primary"
                             fontVariantNumeric="tabular-nums"
@@ -537,7 +460,7 @@ export default function DashboardPage() {
                     {(estatisticas.pacotes_renovacao_count ?? 0) > 0 && (
                       <AlertBanner icon="lucide:award" tone="brand" href="/pacotes">
                         Renovação:{' '}
-                        <Box as="span" fontWeight="bold" fontVariantNumeric="tabular-nums">
+                        <Box as="span" fontFamily="mono" fontWeight="bold" fontVariantNumeric="tabular-nums">
                           {estatisticas.pacotes_renovacao_count || 0}
                         </Box>{' '}
                         pacotes próximos do vencimento
@@ -549,7 +472,9 @@ export default function DashboardPage() {
             )}
           </SimpleGrid>
         )}
-      </Stack>
+          </Stack>
+        </Box>
+      </Flex>
     </ProtectedRoute>
   );
 }
@@ -558,17 +483,23 @@ export default function DashboardPage() {
 /* Componentes Auxiliares                                                     */
 /* -------------------------------------------------------------------------- */
 
-function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+function DashboardSkeleton() {
   return (
-    <Flex align="baseline" justify="space-between" gap={2}>
-      <Heading as="h2" fontSize="sm" fontWeight="semibold" color="fg.primary">
-        {title}
+    <Box bg="bg.surface" p={5} minH="122px" borderWidth="1px" borderColor="border.subtle" rounded="sm">
+      <Skeleton h="10px" w="60%" rounded="sm" mb={5} />
+      <Skeleton h="32px" w="35%" rounded="sm" />
+    </Box>
+  );
+}
+
+function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  const numbers: Record<string, string> = { 'Visão Geral': '01', 'Fluxo de Atendimento': '02', Desempenho: '03', Hospitalar: '04', Suprimentos: '05' };
+  return (
+    <Flex align="baseline" justify="space-between" gap={3} wrap="wrap" borderBottomWidth="1px" borderColor="border.subtle" pb={3}>
+      <Heading as="h2" fontFamily="mono" fontSize="11px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.secondary">
+        {numbers[title]} / {title}
       </Heading>
-      {subtitle && (
-        <Text fontSize="xs" color="fg.muted" display={{ base: 'none', sm: 'block' }}>
-          {subtitle}
-        </Text>
-      )}
+      {subtitle && <Text fontSize="xs" color="fg.muted">{subtitle}</Text>}
     </Flex>
   );
 }
@@ -576,218 +507,78 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle?: string })
 function ToneIcon({ icon, tone }: { icon: string; tone: AccentTone }) {
   const s = TONE_STYLES[tone];
   return (
-    <Flex
-      w={10}
-      h={10}
-      rounded="lg"
-      bg={s.bg}
-      color={s.color}
-      align="center"
-      justify="center"
-      flexShrink={0}
-    >
+    <Flex boxSize={9} rounded="sm" bg={s.bg} color={s.color} align="center" justify="center" flexShrink={0} aria-hidden="true">
       <Icon icon={icon} width={18} height={18} />
     </Flex>
   );
 }
 
-function KpiCard({
-  icon,
-  label,
-  value,
-  tone,
-  href,
-}: {
-  icon: string;
-  label: string;
-  value?: number;
-  tone: AccentTone;
-  href?: string;
+function KpiCard({ icon, label, value, tone, href }: {
+  icon: string; label: string; value?: number; tone: AccentTone; href?: string;
 }) {
   const content = (
-    <Flex
-      bg="bg.surface"
-      p={4}
-      rounded="xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      align="center"
-      justify="space-between"
-      gap={3}
-      transition="all 0.15s"
-      _hover={href ? { borderColor: 'brand.400', shadow: 'sm' } : undefined}
-    >
+    <Flex bg="bg.surface" p={5} align="flex-start" justify="space-between" gap={3} minH="122px" h="full"
+      transition="background 0.15s" _hover={href ? { bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' } } : undefined}>
       <Box minW={0}>
-        <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-          {label}
-        </Text>
-        <Heading
-          as="h3"
-          fontSize="2xl"
-          fontWeight="bold"
-          color="fg.primary"
-          letterSpacing="tight"
-          mt={1}
-          lineHeight={1.15}
-          fontVariantNumeric="tabular-nums"
-        >
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.06em" textTransform="uppercase" color="fg.muted">{label}</Text>
+        <Text fontFamily="mono" fontSize="3xl" fontWeight="600" color="fg.primary" letterSpacing="-0.04em" mt={3} lineHeight={1.1} fontVariantNumeric="tabular-nums">
           {(value || 0).toLocaleString('pt-BR')}
-        </Heading>
+        </Text>
       </Box>
       <ToneIcon icon={icon} tone={tone} />
     </Flex>
   );
-
-  return href ? <Link href={href}>{content}</Link> : content;
+  return href ? <Box asChild h="full" _focusVisible={{ outline: '2px solid', outlineColor: 'border.strong', outlineOffset: '-2px' }}><Link href={href}>{content}</Link></Box> : content;
 }
 
-function FlowCard({
-  icon,
-  label,
-  count,
-  link,
-  linkText,
-  tone,
-}: {
-  icon: string;
-  label: string;
-  count?: number;
-  link: string;
-  linkText: string;
-  tone: AccentTone;
+function FlowCard({ icon, label, count, link, linkText, tone }: {
+  icon: string; label: string; count?: number; link: string; linkText: string; tone: AccentTone;
 }) {
   return (
-    <Flex
-      asChild
-      bg="bg.surface"
-      p={4}
-      rounded="xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      align="center"
-      justify="space-between"
-      gap={4}
-      transition="all 0.15s"
-      _hover={{ borderColor: 'brand.400', shadow: 'sm' }}
-    >
+    <Flex asChild bg="bg.surface" p={4} rounded="sm" borderWidth="1px" borderColor="border.subtle" align="center" justify="space-between" gap={4}
+      transition="background 0.15s" _hover={{ bg: { base: 'brand.50/40', _dark: 'whiteAlpha.50' }, borderColor: 'border.strong' }}
+      _focusVisible={{ outline: '2px solid', outlineColor: 'border.strong', outlineOffset: '2px' }}>
       <Link href={link}>
-        <HStack gap={3.5} minW={0}>
+        <HStack gap={3} minW={0}>
           <ToneIcon icon={icon} tone={tone} />
           <Box minW={0}>
-            <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-              {label}
-            </Text>
-            <Heading
-              as="h3"
-              fontSize="2xl"
-              fontWeight="bold"
-              color="fg.primary"
-              letterSpacing="tight"
-              lineHeight={1.15}
-              fontVariantNumeric="tabular-nums"
-            >
-              {count || 0}
-            </Heading>
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.muted">{label}</Text>
+            <Text fontFamily="mono" fontSize="2xl" fontWeight="600" color="fg.primary" lineHeight={1.15} fontVariantNumeric="tabular-nums" mt={1}>{count || 0}</Text>
           </Box>
         </HStack>
-
-        <HStack
-          gap={1}
-          fontSize="xs"
-          fontWeight="semibold"
-          color={{ base: 'brand.600', _dark: 'brand.400' }}
-          flexShrink={0}
-        >
+        <HStack gap={2} fontSize="xs" fontWeight="600" color={{ base: 'brand.600', _dark: 'brand.400' }} flexShrink={0}>
           <Text display={{ base: 'none', sm: 'inline' }}>{linkText}</Text>
-          <Icon icon="lucide:arrow-right" width={15} height={15} />
+          <Icon icon="lucide:arrow-up-right" width={15} height={15} />
         </HStack>
       </Link>
     </Flex>
   );
 }
 
-function MetricCard({
-  icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  tone: AccentTone;
-}) {
+function MetricCard({ icon, label, value, tone }: { icon: string; label: string; value: string; tone: AccentTone }) {
   return (
-    <Flex
-      bg="bg.surface"
-      p={4}
-      rounded="xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      align="center"
-      gap={3.5}
-    >
+    <Flex bg="bg.subtle" p={4} rounded="sm" borderWidth="1px" borderColor="border.subtle" align="center" gap={3}>
       <ToneIcon icon={icon} tone={tone} />
       <Box minW={0}>
-        <Text fontSize="xs" fontWeight="medium" color="fg.muted" truncate>
-          {label}
-        </Text>
-        <Heading
-          as="h3"
-          fontSize="2xl"
-          fontWeight="bold"
-          color="fg.primary"
-          letterSpacing="tight"
-          lineHeight={1.15}
-          fontVariantNumeric="tabular-nums"
-          mt={0.5}
-        >
-          {value}
-        </Heading>
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.05em" color="fg.muted">{label}</Text>
+        <Text fontFamily="mono" fontSize="2xl" fontWeight="600" color="fg.primary" lineHeight={1.15} fontVariantNumeric="tabular-nums" mt={1}>{value}</Text>
       </Box>
     </Flex>
   );
 }
 
-function AlertBanner({
-  icon,
-  tone,
-  href,
-  children,
-}: {
-  icon: string;
-  tone: AccentTone;
-  href: string;
-  children: ReactNode;
-}) {
+function AlertBanner({ icon, tone, href, children }: { icon: string; tone: AccentTone; href: string; children: ReactNode }) {
   const s = TONE_STYLES[tone];
   return (
-    <Flex
-      asChild
-      px={4}
-      py={3}
-      bg={s.bg}
-      borderWidth="1px"
-      borderColor={s.border}
-      rounded="xl"
-      align="center"
-      justify="space-between"
-      gap={3}
-      transition="opacity 0.15s"
-      _hover={{ opacity: 0.9 }}
-    >
+    <Flex asChild px={4} py={3} bg={s.bg} borderWidth="1px" borderLeftWidth="3px" borderColor={s.border} borderLeftColor={s.color} rounded="sm"
+      align="center" justify="space-between" gap={3} _hover={{ borderColor: s.color }}
+      _focusVisible={{ outline: '2px solid', outlineColor: 'border.strong', outlineOffset: '2px' }}>
       <Link href={href}>
         <HStack gap={2.5} minW={0}>
-          <Box color={s.color} flexShrink={0} display="inline-flex">
-            <Icon icon={icon} width={16} height={16} />
-          </Box>
-          <Text fontSize="xs" fontWeight="medium" color="fg.primary">
-            {children}
-          </Text>
+          <Box color={s.color} flexShrink={0} display="inline-flex"><Icon icon={icon} width={16} height={16} /></Box>
+          <Text fontSize="xs" color="fg.primary">{children}</Text>
         </HStack>
-        <Box color={s.color} flexShrink={0} display="inline-flex">
-          <Icon icon="lucide:chevron-right" width={15} height={15} />
-        </Box>
+        <Box color={s.color} flexShrink={0} display="inline-flex"><Icon icon="lucide:chevron-right" width={15} height={15} /></Box>
       </Link>
     </Flex>
   );

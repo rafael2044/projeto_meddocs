@@ -26,9 +26,29 @@ export interface ProntuarioAbaResumo {
   total: number;
 }
 
+export interface ProntuarioFiltros {
+  data_inicio?: string;
+  data_fim?: string;
+  ficha?: string;
+  especialidade_id?: string;
+  profissional_id?: string;
+  conselho_id?: string;
+  categoria_profissional?: string;
+  tipo_evolucao?: string;
+  ordering?: string;
+}
+
+export interface ProntuarioFiltrosOpcoes {
+  especialidades: { id: number; nome: string }[];
+  medicos: { id: number; nome: string }[];
+  conselhos: { id: number; nome: string; sigla: string }[];
+  tipos_evolucao: { valor: string; nome: string }[];
+}
+
 export interface ProntuarioResumo {
   paciente: PacienteProntuario;
   abas: ProntuarioAbaResumo[];
+  filtros?: ProntuarioFiltrosOpcoes;
 }
 
 export interface ProntuarioRegistro {
@@ -44,6 +64,7 @@ export interface ProntuarioRegistro {
 
   // Atendimentos / Exames / Agendamentos
   especialidade?: string | null;
+  especialidades?: string[];
   modalidade?: string | null;
   desfecho?: string | null;
   cid?: string | null;

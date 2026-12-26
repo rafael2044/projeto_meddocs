@@ -16,8 +16,8 @@ export const pacienteService = {
     return response.data;
   },
 
-  obterPorId: async (id: number): Promise<Paciente> => {
-    const response = await api.get(`/api/v1/pacientes/${id}`);
+  obterPorId: async (id: number, signal?: AbortSignal): Promise<Paciente> => {
+    const response = await api.get(`/api/v1/pacientes/${id}`, { signal });
     return response.data;
   },
 

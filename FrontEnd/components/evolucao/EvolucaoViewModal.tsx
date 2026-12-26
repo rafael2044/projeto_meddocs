@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import {
   Box,
@@ -13,7 +15,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Evolucao } from '@/types/internacao/evolucao';
@@ -214,6 +216,8 @@ export function EvolucaoViewModal({ isOpen, onClose, evolucao, evolucoes, intern
                   fontFamily="body"
                   lineHeight="tight"
                 >
+                  <CabecalhoInstituicao />
+
                   {/* Cabeçalho do Documento */}
                   <Flex
                     justify="space-between"
@@ -223,9 +227,7 @@ export function EvolucaoViewModal({ isOpen, onClose, evolucao, evolucoes, intern
                     pb={2}
                     mb={4}
                   >
-                    <Text as="span" fontWeight="bold" textTransform="uppercase" fontSize="lg">
-                      {appName}
-                    </Text>
+
                   </Flex>
 
                   <Box textAlign="center" mb={6}>

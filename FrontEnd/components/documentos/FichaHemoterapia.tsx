@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import {
   Box,
   Flex,
@@ -63,6 +65,8 @@ export function FichaHemoterapia({ prescricao, internacao, user }: FichaHemotera
       mx="auto"
       overflow="hidden"
     >
+      <CabecalhoInstituicao />
+
       {/* Cabeçalho Logotipo */}
       <Flex
         justify="space-between"

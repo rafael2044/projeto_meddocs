@@ -15,7 +15,8 @@ import {
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FontSizeProvider } from "@/contexts/FontSizeContext";
-import { Toaster } from "react-hot-toast";
+import { AppToaster } from "@/components/AppToaster";
+import { CabecalhoDocumentoSessao } from '@/components/documentos/CabecalhoInstituicao';
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { type FontPresetKey, getActiveFontPresetKey } from "@/config/fontPresets";
 
@@ -119,29 +120,15 @@ export default function RootLayout({
         style={bodyFontStyle}
       >
         <script dangerouslySetInnerHTML={{ __html: fontSizeInitScript }} />
-        <AuthProvider>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
+          <AuthProvider>
             <FontSizeProvider>
+              <CabecalhoDocumentoSessao />
               {children}
+              <AppToaster />
             </FontSizeProvider>
-          </ThemeProvider>
-        </AuthProvider>
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: "#334155",
-              color: "#fff",
-            },
-            success: {
-              style: { background: "#059669", color: "#fff" },
-            },
-            error: {
-              style: { background: "#dc2626", color: "#fff" },
-            },
-          }}
-        />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -12,6 +12,7 @@ from apps.accounts.views import (
     ProfissionalViewSet,
     RoleViewSet,
     SessionView,
+    TrocarCargoView,
     SetorViewSet,
     UsuarioViewSet,
 )
@@ -36,9 +37,11 @@ from apps.assistencial.views import (
     TipoExameViewSet,
 )
 from apps.core.views import (
+    CabecalhoDocumentoView,
     AuditoriaHistoricoEntidadeView,
     AuditoriaLogsView,
     ConfiguracaoClinicaDadosView,
+    ConfiguracaoImpressaoView,
     ConfiguracaoDetailView,
     ConfiguracaoListView,
     ConfiguracaoNotificacaoView,
@@ -198,6 +201,7 @@ urlpatterns = [
     path("auth/refresh/", MedDocsTokenRefreshView.as_view(), name="auth_refresh_slash"),
     path("auth/logout", MedDocsLogoutView.as_view(), name="auth_logout"),
     path("auth/logout/", MedDocsLogoutView.as_view(), name="auth_logout_slash"),
+    path("auth/trocar-cargo/", TrocarCargoView.as_view(), name="auth_trocar_cargo"),
     path("auth/session", SessionView.as_view(), name="auth_session"),
     path("auth/session/", SessionView.as_view(), name="auth_session_slash"),
     path("auth/definir-senha", DefinirSenhaView.as_view(), name="auth_definir_senha"),
@@ -238,6 +242,9 @@ urlpatterns = [
     path("configuracoes/testar-email/", TestarEmailView.as_view(), name="config_testar_email_slash"),
     path("configuracoes/testar-whatsapp", TestarWhatsAppView.as_view(), name="config_testar_whatsapp"),
     path("configuracoes/testar-whatsapp/", TestarWhatsAppView.as_view(), name="config_testar_whatsapp_slash"),
+    path("configuracoes/impressao", ConfiguracaoImpressaoView.as_view(), name="config_impressao"),
+    path("configuracoes/impressao/", ConfiguracaoImpressaoView.as_view(), name="config_impressao_slash"),
+    path("configuracoes/cabecalho-documentos/", CabecalhoDocumentoView.as_view(), name="config_cabecalho_documentos"),
     path("configuracoes/", ConfiguracaoListView.as_view(), name="config_list"),
     path("configuracoes/<str:chave>", ConfiguracaoDetailView.as_view(), name="config_detail"),
     path("configuracoes/<str:chave>/", ConfiguracaoDetailView.as_view(), name="config_detail_slash"),

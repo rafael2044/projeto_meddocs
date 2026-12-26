@@ -8,11 +8,13 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.permissions import require_permission
+from apps.accounts.permissions import HasMedDocsPermission, require_any_permission, require_permission
 from apps.core.models import ENTIDADES_AUDITAVEIS, Configuracao, LogAuditoria
 from apps.core.pagination import MedDocsPagination
 from apps.core.serializers import (
+    CabecalhoDocumentoUpdateSerializer,
     ConfiguracaoClinicaSerializer,
+    ConfiguracaoImpressaoSerializer,
     ConfiguracaoNotificacaoUpdateSerializer,
     ConfiguracaoSerializer,
     ConfiguracaoUpdateSerializer,
@@ -22,6 +24,7 @@ from apps.core.serializers import (
     TestarWhatsAppSerializer,
 )
 from apps.core.services import (
+    CabecalhoDocumentoService,
     CHAVES_SECRETAS,
     ConfiguracaoClinicaService,
     ConfiguracaoNotificacaoService,
@@ -185,6 +188,46 @@ class TestarWhatsAppView(APIView):
         if sucesso:
             return Response({"mensagem": "WhatsApp de teste enviado com sucesso!", "sucesso": True})
         return Response({"mensagem": f"Falha ao enviar WhatsApp: {erro}", "sucesso": False})
+
+
+class CabecalhoDocumentoView(APIView):
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [HasMedDocsPermission()]
+        return [require_permission("configuracao:atualizar")()]
+
+    def get(self, request):
+        return Response(CabecalhoDocumentoService.obter())
+
+    def put(self, request):
+        serializer = CabecalhoDocumentoUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(CabecalhoDocumentoService.atualizar(serializer.validated_data))
+
+
+class ConfiguracaoImpressaoView(APIView):
+    CHAVE = "prescricao_orientacao_impressao"
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [require_any_permission("configuracao:ler", "prescricao:ler", "prescricao:criar")()]
+        return [require_permission("configuracao:atualizar")()]
+
+    def get(self, request):
+        orientacao = Configuracao.objects.filter(chave=self.CHAVE).values_list("valor", flat=True).first()
+        return Response({"prescricao_orientacao": "landscape" if orientacao == "landscape" else "portrait"})
+
+    def put(self, request):
+        serializer = ConfiguracaoImpressaoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        Configuracao.objects.update_or_create(
+            chave=self.CHAVE,
+            defaults={
+                "valor": serializer.validated_data["prescricao_orientacao"],
+                "descricao": "Orientação da impressão da prescrição (portrait/landscape)",
+            },
+        )
+        return Response(serializer.validated_data)
 
 
 class ConfiguracaoListView(APIView):

@@ -215,6 +215,7 @@ export function AuditoriaDetalhesModal({ isOpen, onClose, log }: AuditoriaDetalh
                 <Text fontSize="sm" fontWeight="600" color={swissFgPrimary} truncate>
                   {log.usuario?.nome || 'Sistema'}
                 </Text>
+                {log.cargo_nome && <Text fontSize="xs" color="fg.muted" mt={1}>Cargo ativo: {log.cargo_nome}</Text>}
               </Box>
               <Box bg={swissSubtle} rounded="sm" p={3} borderWidth="1px" borderColor={swissBorder}>
                 <Text

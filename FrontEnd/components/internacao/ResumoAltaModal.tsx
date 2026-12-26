@@ -1,7 +1,10 @@
 'use client';
 
+import { Can, useCan } from '@/components/Can';
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useState, useEffect, useRef, FormEvent } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import {
   Badge,
@@ -37,7 +40,12 @@ interface ResumoAltaModalProps {
   internacao: any | null;
 }
 
-export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: ResumoAltaModalProps) {
+export function ResumoAltaModal(props: ResumoAltaModalProps) {
+  return <Can permissions={['alta_medica:pagina', props.internacao?.data_alta_medica || ['ALTA', 'OBITO'].includes(props.internacao?.status) ? 'alta_medica:ler' : 'alta_medica:criar']} matchAll><ConteudoResumoAltaModal {...props} /></Can>;
+}
+
+function ConteudoResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: ResumoAltaModalProps) {
+  const podeLer = useCan({ permission: 'alta_medica:ler' });
   const [step, setStep] = useState<'FORM' | 'PRINT'>('FORM');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
@@ -197,7 +205,8 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
 
       if (onSuccess) onSuccess();
 
-      setStep('PRINT');
+      if (podeLer) setStep('PRINT');
+      else onClose();
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       setErro(axiosError.response?.data?.detail || 'Erro ao registrar a alta médica.');
@@ -869,11 +878,11 @@ export function ResumoAltaModal({ isOpen, onClose, onSuccess, internacao }: Resu
                   m: 0,
                 }}
               >
+                <CabecalhoInstituicao />
+
                 {/* CABEÇALHO */}
                 <Box textAlign="center" mb={6} pb={4} borderBottomWidth="2px" borderColor="black">
-                  <Heading as="h1" fontWeight="bold" fontSize="xl" textTransform="uppercase" letterSpacing="wider" color="black">
-                    {process.env.NEXT_PUBLIC_APP_NAME || 'CLINIC SMART'}
-                  </Heading>
+
                   <Heading as="h2" fontWeight="bold" fontSize="lg" mt={1} color="black">
                     RESUMO DE ALTA
                   </Heading>

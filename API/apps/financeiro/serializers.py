@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.accounts.models import Profissional, Setor
+from apps.assistencial.models import TipoAgendamento
 from apps.estoque.models import Fornecedor
 from apps.financeiro.models import (
     ApuracaoContratoProfissional,
@@ -24,6 +25,19 @@ from apps.financeiro.models import (
     TipoBeneficiario,
     TipoMaterialNota,
 )
+
+
+class RelatorioAgendamentosParametrosSerializer(serializers.Serializer):
+    data_inicio = serializers.DateField()
+    data_fim = serializers.DateField()
+    profissional_id = serializers.IntegerField(min_value=1, required=False)
+    especialidade_id = serializers.IntegerField(min_value=1, required=False)
+    tipo = serializers.ChoiceField(choices=TipoAgendamento.choices, required=False)
+
+    def validate(self, attrs):
+        if attrs["data_inicio"] > attrs["data_fim"]:
+            raise serializers.ValidationError("A data inicial não pode ser maior que a data final.")
+        return attrs
 
 
 def _primeiro_dia_da_competencia(value: date | None) -> date | None:

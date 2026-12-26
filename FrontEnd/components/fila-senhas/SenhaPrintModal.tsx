@@ -1,8 +1,10 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import { Icon } from '@iconify/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import {
   Box,
   Flex,
@@ -104,11 +106,11 @@ export function SenhaPrintModal({ isOpen, onClose, senha }: SenhaPrintModalProps
             p={6}
             textAlign="center"
           >
+            <CabecalhoInstituicao compacto />
+
             {/* Cabeçalho da senha */}
             <Box mb={4}>
-              <Heading size="md" fontWeight="black" color="slate.800" textTransform="uppercase" letterSpacing="tight">
-                CBI MedDocs
-              </Heading>
+
               <Text fontSize="10px" fontWeight="bold" color="slate.500" textTransform="uppercase" letterSpacing="widest" mt={1}>
                 Sistema de Atendimento
               </Text>

@@ -256,6 +256,10 @@ class ProfissionalWriteSerializer(serializers.ModelSerializer):
                 )
             if not Role.objects.filter(pk=usuario_data["role_id"]).exists():
                 raise serializers.ValidationError({"usuario": "Cargo não encontrado."})
+            actor = getattr(self.context.get("request"), "user", None)
+            if not actor or not actor.has_meddocs_permission("usuario:criar"):
+                raise PermissionDenied("Permissão insuficiente para criar um usuário vinculado ao profissional.")
+            validar_cargos_usuario(self, {"role": Role.objects.get(pk=usuario_data["role_id"])})
             if Usuario.objects.filter(cpf=cpf).exists() or Usuario.objects.filter(email__iexact=email).exists():
                 raise serializers.ValidationError(
                     {"usuario": "CPF ou e-mail já cadastrado para um usuário nesta unidade."}
@@ -277,7 +281,7 @@ class ProfissionalWriteSerializer(serializers.ModelSerializer):
 
         if usuario_data:
             role = Role.objects.get(pk=usuario_data["role_id"])
-            Usuario.objects.create_user(
+            usuario = Usuario.objects.create_user(
                 cpf=profissional.cpf,
                 email=profissional.email,
                 nome=profissional.nome,
@@ -287,6 +291,7 @@ class ProfissionalWriteSerializer(serializers.ModelSerializer):
                 ativo=True,
                 password_change_required=True,
             )
+            usuario.roles.add(role)
 
         return profissional
 
@@ -389,9 +394,40 @@ class SetorSerializer(serializers.ModelSerializer):
         return attrs
 
 
+def validar_cargos_usuario(serializer, attrs, instance=None):
+    principal = attrs.get("role", instance.role if instance else None)
+    atuais = set(instance.cargos_vinculados.values_list("id", flat=True)) if instance else set()
+    if "roles_ids" in attrs:
+        ids = {cargo.pk for cargo in attrs["roles_ids"]}
+    else:
+        ids = set(atuais)
+        if instance and "role" in attrs:
+            ids.discard(instance.role_id)
+        if principal:
+            ids.add(principal.pk)
+    if not principal or principal.pk not in ids:
+        raise serializers.ValidationError({"role_id": "O cargo principal deve estar entre os cargos vinculados."})
+    if not ids:
+        raise serializers.ValidationError({"roles_ids": "Selecione ao menos um cargo."})
+    actor = getattr(serializer.context.get("request"), "user", None)
+    if actor and actor.is_authenticated and not actor.is_admin:
+        cargos = Role.objects.filter(pk__in=ids)
+        if any(cargo.nome.upper() in ADMIN_ROLE_NAMES for cargo in cargos) or (instance and instance.possui_cargo_administrativo):
+            raise PermissionDenied("Apenas administradores podem gerenciar vínculos com cargos administrativos.")
+        if instance and instance.pk == actor.pk and ids != atuais:
+            raise PermissionDenied("Você não pode alterar os próprios cargos.")
+        novas = cargos.exclude(pk__in=atuais)
+        permissoes = set(actor.todas_permissoes)
+        if any(set(cargo.permissoes.filter(ativo=True).values_list("nome", flat=True)) - permissoes for cargo in novas):
+            raise PermissionDenied("Você não pode atribuir cargos com permissões que não possui.")
+    attrs["roles_ids"] = list(Role.objects.filter(pk__in=ids))
+    return attrs
+
+
 class UsuarioResponseSerializer(serializers.ModelSerializer):
     role_id = serializers.IntegerField(source="role.id", read_only=True, allow_null=True)
     role = RoleSerializer(read_only=True)
+    roles = serializers.SerializerMethodField()
     permissoes_diretas = serializers.SerializerMethodField()
     permissoes_negadas = serializers.SerializerMethodField()
     todas_permissoes = serializers.ListField(child=serializers.CharField(), read_only=True)
@@ -407,6 +443,7 @@ class UsuarioResponseSerializer(serializers.ModelSerializer):
             "email",
             "role_id",
             "role",
+            "roles",
             "ativo",
             "profissional_id",
             "profissional",
@@ -417,6 +454,9 @@ class UsuarioResponseSerializer(serializers.ModelSerializer):
             "criado_em",
             "atualizado_em",
         ]
+
+    def get_roles(self, obj):
+        return list(obj.cargos_vinculados.values("id", "nome"))
 
     def _get_vinculos(self, obj: Usuario):
         if (
@@ -436,6 +476,7 @@ class UsuarioResponseSerializer(serializers.ModelSerializer):
 
 
 class UsuarioCreateSerializer(serializers.ModelSerializer):
+    roles_ids = serializers.PrimaryKeyRelatedField(queryset=Role.objects.all(), many=True, required=False, allow_empty=False, write_only=True)
     role_id = serializers.PrimaryKeyRelatedField(
         queryset=Role.objects.all(),
         source="role",
@@ -453,7 +494,7 @@ class UsuarioCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Usuario
-        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id", "password"]
+        fields = ["nome", "cpf", "email", "role_id", "roles_ids", "ativo", "profissional_id", "password"]
 
     def validate_nome(self, value):
         try:
@@ -494,17 +535,21 @@ class UsuarioCreateSerializer(serializers.ModelSerializer):
             and role.nome.upper() in ADMIN_ROLE_NAMES
         ):
             raise PermissionDenied("Apenas administradores podem criar usuários com cargo de administrador.")
-        return attrs
+        return validar_cargos_usuario(self, attrs)
 
+    @transaction.atomic
     def create(self, validated_data):
+        cargos = validated_data.pop("roles_ids")
         password = validated_data.pop("password")
         user = Usuario(**validated_data)
         user.set_password(password)
         user.save()
+        user.roles.set(cargos)
         return user
 
 
 class UsuarioUpdateSerializer(serializers.ModelSerializer):
+    roles_ids = serializers.PrimaryKeyRelatedField(queryset=Role.objects.all(), many=True, required=False, allow_empty=False, write_only=True)
     role_id = serializers.PrimaryKeyRelatedField(
         queryset=Role.objects.all(),
         source="role",
@@ -523,7 +568,7 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Usuario
-        fields = ["nome", "cpf", "email", "role_id", "ativo", "profissional_id"]
+        fields = ["nome", "cpf", "email", "role_id", "roles_ids", "ativo", "profissional_id"]
 
     def validate_nome(self, value):
         try:
@@ -553,7 +598,7 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         actor = getattr(request, "user", None)
         if not actor or not actor.is_authenticated:
-            return attrs
+            return validar_cargos_usuario(self, attrs, self.instance)
 
         is_admin = bool(getattr(actor, "is_admin", False))
 
@@ -575,9 +620,12 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
         if (cpf_changed or email_changed) and not is_admin:
             raise PermissionDenied("Apenas administradores podem alterar CPF ou e-mail de usuários.")
 
-        return attrs
+        return validar_cargos_usuario(self, attrs, self.instance)
 
+    @transaction.atomic
     def update(self, instance, validated_data):
+        cargos = validated_data.pop("roles_ids")
+        cargos_changed = {r.pk for r in cargos} != set(instance.cargos_vinculados.values_list("id", flat=True))
         cpf_changed = "cpf" in validated_data and validated_data["cpf"] != instance.cpf
         email_changed = "email" in validated_data and validated_data["email"] != instance.email
         role_changed = "role" in validated_data and validated_data["role"] != instance.role
@@ -586,10 +634,11 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
 
-        if cpf_changed or email_changed or role_changed or deactivated:
+        if cpf_changed or email_changed or role_changed or deactivated or cargos_changed:
             instance.token_version += 1
 
         instance.save()
+        instance.roles.set(cargos)
         return instance
 
 
@@ -616,13 +665,10 @@ class MedDocsTokenObtainPairSerializer(serializers.Serializer):
 
     @classmethod
     def get_token(cls, user: Usuario) -> RefreshToken:
-        refresh = RefreshToken.for_user(user)
-        refresh["sub"] = str(user.id)
-        refresh["nome"] = user.nome
-        refresh["role_id"] = user.role_id
-        refresh["role_nome"] = user.role.nome if user.role_id else None
-        refresh["tv"] = user.token_version
-        return refresh
+        from apps.accounts.models import SessaoUsuario
+        from apps.accounts.sessoes import gerar_tokens
+        sessao = SessaoUsuario.objects.create(usuario=user, cargo_ativo=user.role)
+        return gerar_tokens(user, sessao)
 
     def validate(self, attrs):
         raw_identifier = (
@@ -642,23 +688,5 @@ class MedDocsTokenObtainPairSerializer(serializers.Serializer):
             raise AuthenticationFailed("CPF/e-mail ou senha incorretos.")
 
         refresh = self.get_token(user)
-        access_str = str(refresh.access_token)
-        refresh_str = str(refresh)
-        permissions = [] if user.password_change_required else user.todas_permissoes
-
-        return {
-            "access": access_str,
-            "refresh": refresh_str,
-            "access_token": access_str,
-            "token_type": "bearer",
-            "requires_password_change": user.password_change_required,
-            "permissions": permissions,
-            "user": {
-                "id": user.id,
-                "nome": user.nome,
-                "cpf": user.cpf,
-                "email": user.email,
-                "role_id": user.role_id,
-                "role_nome": user.role.nome if user.role_id else None,
-            },
-        }
+        from apps.accounts.sessoes import resposta_tokens
+        return resposta_tokens(user, refresh)

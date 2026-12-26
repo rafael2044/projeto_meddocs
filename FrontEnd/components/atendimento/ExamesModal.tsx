@@ -1,9 +1,11 @@
-﻿'use client';
+'use client';
+
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
 
 import { useState, useRef } from 'react';
 import { Box, Button, Flex, Heading, HStack, IconButton, Text, VStack, chakra } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { exportToPDF } from '@/utils/pdfExport';
 
@@ -202,23 +204,11 @@ export function ExamesModal({ isOpen, onClose, dados }: ExamesModalProps) {
                   fontFamily="body"
                   position="relative"
                 >
+                  <CabecalhoInstituicao />
+
                   {/* Timbre / Cabeçalho da Clínica */}
                   <Box textAlign="center" borderBottom="3px solid black" pb={6} mb={10}>
-                    <Heading
-                      as="h1"
-                      fontSize="3xl"
-                      fontWeight="black"
-                      textTransform="uppercase"
-                      letterSpacing="widest"
-                      lineHeight="none"
-                      color="black"
-                    >
-                      {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[0] || 'CLINIC'}
-                      <br />
-                      <chakra.span fontSize="xl" letterSpacing="0.4em" fontWeight="light">
-                        {process.env.NEXT_PUBLIC_APP_NAME?.split(' ')[1] || 'SMART'}
-                      </chakra.span>
-                    </Heading>
+
                     <Heading
                       as="h2"
                       fontSize="xl"

@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import {
   Box,
@@ -12,7 +14,7 @@ import {
   Text,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { RelatorioDespesas } from '@/types/relatorios/relatorios';
@@ -121,6 +123,8 @@ export function RelatorioDespesasViewModal({ isOpen, onClose, dados }: { isOpen:
             color="slate.900"
             _print={{ maxW: 'none', p: '0' }}
           >
+            <CabecalhoInstituicao />
+
             <Flex mb="7" align="flex-start" justify="space-between" borderBottomWidth="2px" borderColor="slate.800" pb="5">
               <Box>
                 <Heading as="h1" fontSize="2xl" fontWeight="black" textTransform="uppercase">

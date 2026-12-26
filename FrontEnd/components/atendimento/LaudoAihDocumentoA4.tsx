@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { Box, Flex, chakra } from '@chakra-ui/react';
 import { maskCPF, maskTelefone, maskCEP } from '@/utils/masks';
 import type { EnderecoPaciente } from '@/types/assistencial/paciente';
@@ -79,6 +81,8 @@ export function LaudoAihDocumentoA4({
       lineHeight="tight"
       _print={{ boxShadow: 'none', p: 0 }}
     >
+      <CabecalhoInstituicao />
+
       {/* CABEÇALHO SUS */}
       <Flex border="2px solid black" mb={1}>
         <Flex w="25%" align="center" justify="center" borderRight="2px solid black" p={2}>

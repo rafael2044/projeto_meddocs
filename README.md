@@ -283,3 +283,15 @@ Sempre que publicar uma nova versão em produção:
 | Checar tipagem do Frontend | `cd FrontEnd && npx tsc --noEmit` |
 | Build de produção do Frontend | `cd FrontEnd && npm run build` |
 | Documentação Swagger da API | `https://api.seudominio.com.br/api/docs/` |
+
+## 6. Múltiplos cargos por usuário
+
+No cadastro de usuários, selecione os cargos vinculados e um cargo principal. O login inicia no principal. Quando há mais de um vínculo, o menu do usuário no header oferece **Trocar cargo**, acima de **Minha conta**.
+
+O cargo ativo pertence à sessão: trocar em um dispositivo não muda as sessões dos outros dispositivos. Somente as permissões do cargo ativo concedem acesso; negações diretas continuam restringindo o usuário. Os demais cargos e permissões diretas de concessão não ampliam esse acesso. As trocas e os registros já auditados identificam o usuário e seu cargo ativo.
+
+A API recebe `roles_ids` e `role_id` (principal) no cadastro. `POST /api/v1/auth/trocar-cargo/` recebe `role_id` e devolve a sessão atualizada, renovando o cookie `HttpOnly`. A resposta de autenticação identifica o cargo ativo em `user.role_id`, o principal em `user.role_principal_id` e os vínculos em `user.roles`. Tokens anteriores à troca são invalidados naquela sessão. Alterações administrativas nos vínculos revogam as sessões do usuário.
+
+Execute as migrações ao atualizar. O cargo existente é preservado como principal; sessões anteriores a esta implementação precisam de novo login.
+
+Teste das requisições em andamento durante a troca: `cd FrontEnd` e `node --test tests/authSession.test.cjs`.

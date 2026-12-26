@@ -57,24 +57,9 @@ const EMPTY: ConfiguracaoClinica = {
 };
 
 const inputStyles = {
-  w: 'full',
-  pl: '10',
-  pr: '3.5',
-  py: '2.5',
-  h: 'auto',
-  fontSize: 'sm',
-  borderRadius: 'xl',
-  borderWidth: '1px',
-  borderColor: 'border.subtle',
-  bg: 'bg.surface',
-  color: 'fg.primary',
-  _placeholder: { color: 'fg.muted' },
-  _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-    outline: 'none',
-  },
-  transition: 'all 0.2s',
+  w: 'full', pl: '10', pr: '3.5', h: '38px', fontSize: 'sm', borderRadius: 'sm',
+  borderWidth: '1px', borderColor: 'border.subtle', bg: 'bg.surface', color: 'fg.primary',
+  _placeholder: { color: 'fg.muted' }, _focus: { borderColor: 'border.strong' },
 } as const;
 
 export function ClinicaConfigForm() {
@@ -133,18 +118,21 @@ export function ClinicaConfigForm() {
       <Text
         as="span"
         display="block"
-        fontSize="xs"
-        fontWeight="semibold"
-        color="fg.secondary"
+        fontSize="10px"
+        fontFamily="mono"
+        textTransform="uppercase"
+        letterSpacing="0.08em"
+        fontWeight="700"
+        color="fg.muted"
         mb="1.5"
       >
         {title}{' '}
         {options?.required ? (
-          <Text as="span" color="red.500">
+          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
             *
           </Text>
         ) : (
-          <Text as="span" fontSize="11px" fontWeight="normal" color="fg.muted">
+          <Text as="span" fontSize="10px" fontWeight="normal" color="fg.muted">
             (opcional)
           </Text>
         )}
@@ -173,7 +161,8 @@ export function ClinicaConfigForm() {
           onChange={(event) =>
             update(name, name === 'cnpj' ? removerMascara(event.target.value).slice(0, 14) : event.target.value)
           }
-          fontFamily={name === 'cnpj' || name === 'cep' ? 'mono' : undefined}
+          fontFamily={['cnpj', 'cep', 'cnes', 'numero', 'uf', 'telefone', 'inscricao_estadual', 'inscricao_municipal'].includes(name) ? 'mono' : undefined}
+          fontVariantNumeric="tabular-nums"
           {...inputStyles}
         />
       </Box>
@@ -186,17 +175,20 @@ export function ClinicaConfigForm() {
     icon: string,
     opcoes: string[]
   ) => (
-    <chakra.label display="block">
-      <Text
-        as="span"
+    <Box>
+      <chakra.label
+        htmlFor={`clinica-${name}`}
         display="block"
-        fontSize="xs"
-        fontWeight="semibold"
-        color="fg.secondary"
+        fontSize="10px"
+        fontFamily="mono"
+        textTransform="uppercase"
+        letterSpacing="0.08em"
+        fontWeight="700"
+        color="fg.muted"
         mb="1.5"
       >
         {title}
-      </Text>
+      </chakra.label>
       <Box position="relative">
         <Box
           position="absolute"
@@ -214,14 +206,10 @@ export function ClinicaConfigForm() {
         {(() => {
           const _col1 = createListCollection({ items: [{ value: '', label: "Selecione…" }, ...opcoes.map((opcao) => ({ value: String(opcao), label: String(opcao) }))] });
           return (
-            <Select.Root collection={_col1} value={[String(dados[name] ?? '')]} onValueChange={(details) => update(name, (details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
+            <Select.Root ids={{ trigger: `clinica-${name}` }} collection={_col1} value={[String(dados[name] ?? '')]} onValueChange={(details) => update(name, (details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
               <Select.HiddenSelect />
               <Select.Control>
-                <Select.Trigger pl="10" pr="8" py="2.5" h="auto" fontSize="sm" borderRadius="xl" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" color="fg.primary" _focus={{
-              borderColor: 'brand.500',
-              boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-              outline: 'none',
-            }} transition="all 0.2s">
+                <Select.Trigger {...inputStyles} pr="8">
                   <Select.ValueText placeholder="Selecione…" truncate />
                 </Select.Trigger>
                 <Select.IndicatorGroup>
@@ -230,9 +218,9 @@ export function ClinicaConfigForm() {
               </Select.Control>
               <Portal>
                 <Select.Positioner zIndex={2000}>
-                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="xl" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
+                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1.5} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
                     {_col1.items.map((item) => (
-                      <Select.Item key={item.value} item={item} rounded="lg" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
                         <Select.ItemText>{item.label}</Select.ItemText>
                         <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
                       </Select.Item>
@@ -244,76 +232,42 @@ export function ClinicaConfigForm() {
           );
         })()}
       </Box>
-    </chakra.label>
+    </Box>
   );
 
   return (
     <Box
       as="section"
       overflow="hidden"
-      borderRadius="2xl"
+      borderRadius="md"
       borderWidth="1px"
       borderColor="border.subtle"
       bg="bg.surface"
-      boxShadow="xs"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}
     >
-      {/* CABEÇALHO DO CARD */}
-      <Flex
-        as="header"
-        px="6"
-        py="4"
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.subtle"
-        justify="space-between"
-        align="center"
-      >
-        <Flex align="center" gap="3.5">
-          <Flex
-            w="11"
-            h="11"
-            borderRadius="xl"
-            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
-          >
-            <Icon icon="lucide:building-2" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Heading
-              as="h2"
-              fontSize="lg"
-              fontWeight="bold"
-              color="fg.primary"
-              lineHeight="tight"
-            >
-              Dados da unidade
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt="0.5">
-              Identificação fiscal, endereço e contato.
-            </Text>
-          </Box>
-        </Flex>
-      </Flex>
+      <Box as="header" px={{ base: 4, md: 6 }} py={4} borderBottomWidth="1px" borderColor="border.subtle">
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.12em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>01 / IDENTIFICAÇÃO INSTITUCIONAL</Text>
+        <Heading as="h2" fontSize="xl" fontWeight="700" letterSpacing="-0.02em" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>Dados da unidade</Heading>
+        <Text fontSize="xs" color="fg.muted" mt={1}>Identificação fiscal, endereço e canais de contato.</Text>
+      </Box>
 
       {/* CORPO */}
-      <Box p="6">
+      <Box p={{ base: 4, md: 6 }}>
         {erro ? (
           <Flex
             p="3.5"
-            bg={{ base: 'red.50', _dark: 'red.950/40' }}
-            color={{ base: 'red.700', _dark: 'red.300' }}
+            bg={{ base: 'rose.50', _dark: 'rose.950/40' }}
+            color={{ base: 'rose.700', _dark: 'rose.300' }}
             borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'red.800/60' }}
-            borderRadius="xl"
+            borderLeftWidth="3px"
+            borderColor={{ base: 'rose.200', _dark: 'rose.800/60' }}
+            borderRadius="sm"
             fontSize="xs"
             fontWeight="semibold"
             align="center"
             gap="2.5"
           >
-            <Box color={{ base: 'red.600', _dark: 'red.400' }} flexShrink={0} display="inline-flex">
+            <Box color={{ base: 'rose.600', _dark: 'rose.400' }} flexShrink={0} display="inline-flex">
               <Icon icon="lucide:alert-circle" width={16} height={16} />
             </Box>
             <Text role="alert">{erro}</Text>
@@ -323,7 +277,7 @@ export function ClinicaConfigForm() {
             align="center"
             gap="3"
             p="5"
-            borderRadius="2xl"
+            borderRadius="sm"
             bg="bg.subtle"
             borderWidth="1px"
             borderColor="border.subtle"
@@ -338,8 +292,8 @@ export function ClinicaConfigForm() {
             <Stack gap="6">
               {/* SEÇÃO 1: IDENTIFICAÇÃO */}
               <Stack
-                p="5"
-                borderRadius="2xl"
+                p="4"
+                borderRadius="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -349,7 +303,7 @@ export function ClinicaConfigForm() {
                   <Flex
                     w="7"
                     h="7"
-                    borderRadius="lg"
+                    borderRadius="sm"
                     bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                     color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
@@ -358,8 +312,8 @@ export function ClinicaConfigForm() {
                     <Icon icon="lucide:id-card" width={16} height={16} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      1. Identificação Institucional e Fiscal
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" color="fg.secondary">
+                      01 / Identificação e dados fiscais
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
                       Dados de registro da unidade hospitalar, CNES e gestão
@@ -381,8 +335,8 @@ export function ClinicaConfigForm() {
 
               {/* SEÇÃO 2: ENDEREÇO */}
               <Stack
-                p="5"
-                borderRadius="2xl"
+                p="4"
+                borderRadius="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -392,7 +346,7 @@ export function ClinicaConfigForm() {
                   <Flex
                     w="7"
                     h="7"
-                    borderRadius="lg"
+                    borderRadius="sm"
                     bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
                     color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
@@ -401,8 +355,8 @@ export function ClinicaConfigForm() {
                     <Icon icon="lucide:map-pin" width={16} height={16} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      2. Endereço e Localização
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" color="fg.secondary">
+                      02 / Endereço e localização
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
                       Localização física da unidade para documentos e notas fiscais
@@ -427,8 +381,8 @@ export function ClinicaConfigForm() {
 
               {/* SEÇÃO 3: CONTATO */}
               <Stack
-                p="5"
-                borderRadius="2xl"
+                p="4"
+                borderRadius="sm"
                 bg="bg.subtle"
                 borderWidth="1px"
                 borderColor="border.subtle"
@@ -438,17 +392,17 @@ export function ClinicaConfigForm() {
                   <Flex
                     w="7"
                     h="7"
-                    borderRadius="lg"
-                    bg={{ base: 'green.100', _dark: 'green.950' }}
-                    color={{ base: 'green.600', _dark: 'green.400' }}
+                    borderRadius="sm"
+                    bg={{ base: 'brand.100', _dark: 'brand.950' }}
+                    color={{ base: 'brand.600', _dark: 'brand.400' }}
                     align="center"
                     justify="center"
                   >
                     <Icon icon="lucide:contact" width={16} height={16} />
                   </Flex>
                   <Box>
-                    <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                      3. Contato Institucional
+                    <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.06em" color="fg.secondary">
+                      03 / Contato institucional
                     </Heading>
                     <Text fontSize="11px" color="fg.muted">
                       Canais oficiais de atendimento e comunicação da unidade
@@ -466,8 +420,9 @@ export function ClinicaConfigForm() {
               <Flex
                 align="flex-start"
                 gap="3"
-                borderRadius="xl"
+                borderRadius="sm"
                 borderWidth="1px"
+                borderLeftWidth="3px"
                 borderColor={{ base: 'brand.200', _dark: 'brand.900/50' }}
                 bg={{ base: 'brand.50', _dark: 'brand.950/30' }}
                 p="4"
@@ -488,41 +443,21 @@ export function ClinicaConfigForm() {
                 </Text>
               </Flex>
 
-              <Can permission="configuracao:atualizar">
-                <Flex justify="flex-end" pt="2">
-                  <Button
-                    type="submit"
-                    disabled={saving}
-                    px="6"
-                    py="2.5"
-                    h="auto"
-                    colorPalette="brand"
-                    bg="brand.600"
-                    _hover={{ bg: 'brand.700' }}
-                    _active={{ transform: 'scale(0.98)' }}
-                    color="white"
-                    borderRadius="xl"
-                    fontWeight="semibold"
-                    fontSize="xs"
-                    shadow="xs"
-                    transition="all 0.2s"
-                    gap="2"
-                    cursor={saving ? 'not-allowed' : 'pointer'}
-                    opacity={saving ? 0.6 : 1}
-                  >
-                    {saving ? (
-                      <Spinner size="xs" color="white" />
-                    ) : (
-                      <Icon icon="lucide:check" width={16} height={16} />
-                    )}
-                    {saving ? 'Salvando…' : 'Salvar dados'}
-                  </Button>
-                </Flex>
-              </Can>
+
             </Stack>
           </form>
         )}
       </Box>
+      {pronto && !erro && <Can permission="configuracao:atualizar">
+        <Flex px={{ base: 4, md: 6 }} py={3.5} borderTopWidth="1px" borderColor="border.subtle" bg="bg.subtle" justify="space-between" align="center" gap={3} wrap="wrap">
+          <Text fontSize="xs" color="fg.muted">* Campos obrigatórios</Text>
+          <Button type="submit" form="clinica-config-form" disabled={saving} h="36px" px={5} rounded="sm" fontWeight="600" fontSize="xs"
+            bg={{ base: 'brand.600', _dark: 'brand.500' }} _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }} color="white">
+            {saving ? <Spinner size="xs" /> : <Icon icon="lucide:check" width={15} height={15} />}
+            {saving ? 'Salvando…' : 'Salvar dados'}
+          </Button>
+        </Flex>
+      </Can>}
     </Box>
   );
 }

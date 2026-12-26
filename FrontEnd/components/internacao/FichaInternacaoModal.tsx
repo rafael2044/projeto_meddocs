@@ -1,7 +1,9 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef, useState } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { Badge, Box, Button, Flex, Heading, HStack, IconButton, Stack, Text } from '@chakra-ui/react';
 import { maskCartaoSUS, maskCPF, maskTelefone } from '@/utils/masks';
@@ -280,11 +282,11 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
                     maxW: 'none',
                   }}
                 >
+                  <CabecalhoInstituicao />
+
                   {/* Cabeçalho Institucional */}
                   <Box textAlign="center" mb={4}>
-                    <Heading as="h1" fontWeight="bold" fontSize="lg" textTransform="uppercase" letterSpacing="wider" color="black">
-                      {estabelecimentoNome}
-                    </Heading>
+
                     {estabelecimentoCnes && (
                       <Text fontSize="0.6875rem" color="gray.700">
                         CNES: {estabelecimentoCnes}
@@ -567,11 +569,11 @@ export function FichaInternacaoModal({ isOpen, onClose, dadosInternacao }: Ficha
                     maxW: 'none',
                   }}
                 >
+                  <CabecalhoInstituicao />
+
                   {/* CABEÇALHO CLÍNICA */}
                   <Box textAlign="center" mb={4}>
-                    <Heading as="h1" fontWeight="bold" fontSize="lg" textTransform="uppercase" letterSpacing="wider" color="black">
-                      {estabelecimentoNome}
-                    </Heading>
+
                     <Heading as="h2" fontWeight="semibold" fontSize="md" mt={1} textDecoration="underline" color="black">
                       TERMO DE INTERNAÇÃO E RESPONSABILIDADE
                     </Heading>

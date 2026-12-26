@@ -1,3 +1,4 @@
+import type { PontuacoesMaddox } from '@/types/internacao/maddox';
 import { api } from '@/services/api';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 
@@ -41,6 +42,7 @@ export interface PontuacoesFugulin {
 }
 
 type Pontuacoes = {
+  maddox: PontuacoesMaddox;
   glasgow: PontuacoesGlasgow;
   braden: PontuacoesBraden;
   news: PontuacoesNews;
@@ -60,7 +62,8 @@ export type RegistroEscala<T extends TipoEscala> = {
   data_hora_registro: string;
   score_total: ScoreEscala;
 } & (T extends 'news' ? { pontos_parciais: Record<keyof PontuacoesNews, number> } : unknown) &
-  (T extends 'fugulin' ? { classificacao: string } : unknown);
+  (T extends 'fugulin' ? { classificacao: string } : unknown) &
+  (T extends 'maddox' ? { descricao: string } : unknown);
 
 const rota = (internacaoId: number, escala: TipoEscala) =>
   `/api/v1/internacoes/${internacaoId}/escalas-assistenciais/${escala}`;

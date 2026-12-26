@@ -12,7 +12,7 @@ import {
 } from '@chakra-ui/react';
 import { Prescricao } from '@/types/internacao/prescricao';
 import { Internacao } from '@/types/internacao/internacao';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToPDF } from '@/utils/pdfExport';

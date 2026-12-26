@@ -1,10 +1,38 @@
 import { api } from "@/services/api";
-import { Configuracao, ConfiguracaoClinica, ConfiguracaoUpdate } from "@/types/core/configuracao";
+import { Configuracao, ConfiguracaoClinica, ConfiguracaoImpressao, ConfiguracaoUpdate } from "@/types/core/configuracao";
+import type { CabecalhoDocumento, CabecalhoDocumentoUpdate } from '@/types/core/configuracao';
 
 type CanalNotificacao = 'email' | 'whatsapp';
 type ConfiguracaoNotificacao = { valores: Record<string, string>; credencial_configurada: boolean };
 
 export const configuracaoService = {
+  obterCabecalhoDocumento: async (signal?: AbortSignal): Promise<CabecalhoDocumento> => {
+    const response = await api.get('/api/v1/configuracoes/cabecalho-documentos/', { signal });
+    return response.data;
+  },
+
+  atualizarCabecalhoDocumento: async (dados: CabecalhoDocumentoUpdate): Promise<CabecalhoDocumento> => {
+    const form = new FormData();
+    form.append('nome_instituicao', dados.nome_instituicao);
+    for (const lado of ['esquerda', 'direita'] as const) {
+      const imagem = dados[`imagem_${lado}`];
+      if (imagem) form.append(`imagem_${lado}`, imagem);
+      form.append(`remover_imagem_${lado}`, String(!!dados[`remover_imagem_${lado}`]));
+    }
+    const response = await api.put('/api/v1/configuracoes/cabecalho-documentos/', form);
+    return response.data;
+  },
+
+  obterImpressao: async (signal?: AbortSignal): Promise<ConfiguracaoImpressao> => {
+    const response = await api.get('/api/v1/configuracoes/impressao/', { signal });
+    return response.data;
+  },
+
+  atualizarImpressao: async (dados: ConfiguracaoImpressao): Promise<ConfiguracaoImpressao> => {
+    const response = await api.put('/api/v1/configuracoes/impressao/', dados);
+    return response.data;
+  },
+
   obterNotificacao: async (canal: CanalNotificacao, signal: AbortSignal): Promise<ConfiguracaoNotificacao> => {
     const response = await api.get(`/api/v1/configuracoes/notificacoes/${canal}`, { signal });
     return response.data;

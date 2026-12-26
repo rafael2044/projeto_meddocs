@@ -17,7 +17,6 @@ import {
 } from '@chakra-ui/react';
 import { Pagination } from '@/components/Pagination';
 import { AtendimentoViewModal } from '@/components/atendimento/AtendimentoViewModal';
-import { LaudoAihModal } from '@/components/atendimento/LaudoAihModal';
 import { LaudoAihViewModal } from '@/components/atendimento/LaudoAihViewModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { maskCPF } from '@/utils/masks';
@@ -472,7 +471,7 @@ export default function ProntuariosPage() {
                 <Icon icon="lucide:eye" width={13} height={13} />
                 Ver Ficha
               </Button>
-              <Button
+              {atendimentoAtivo.laudo_aih?.id && <Button
                 type="button"
                 size="xs"
                 h="30px"
@@ -486,8 +485,8 @@ export default function ProntuariosPage() {
                 onClick={() => abrirLaudo(atendimentoAtivo.id)}
               >
                 <Icon icon="lucide:file-text" width={13} height={13} />
-                {atendimentoAtivo.laudo_aih?.id ? 'Ver Laudo AIH' : 'Emitir Laudo AIH'}
-              </Button>
+                Laudo AIH · 2ª via
+              </Button>}
               <IconButton
                 type="button"
                 aria-label="Fechar barra"
@@ -591,6 +590,9 @@ export default function ProntuariosPage() {
                   const isFaturamentoPendente =
                     atendimento.status === StatusAtendimento.FATURAMENTO_PENDENTE;
                   const isCancelada = atendimento.status === StatusAtendimento.CANCELADA;
+                  const isFinalizado =
+                    atendimento.status === StatusAtendimento.ATENDIMENTO_FINALIZADO ||
+                    atendimento.status === StatusAtendimento.FATURAMENTO_FINALIZADO;
                   const possuiLaudo = Boolean(atendimento.laudo_aih?.id);
 
                   return (
@@ -618,12 +620,12 @@ export default function ProntuariosPage() {
                             w={2}
                             h={2}
                             rounded="full"
-                            bg={isCancelada ? 'rose.500' : isFaturamentoPendente ? 'amber.500' : 'emerald.500'}
+                            bg={isCancelada ? 'rose.500' : isFaturamentoPendente ? 'amber.500' : isFinalizado ? 'emerald.500' : swissAccent}
                             flexShrink={0}
                             title={
                               isCancelada ? 'Ficha cancelada' : isFaturamentoPendente
                                 ? 'Faturamento pendente'
-                                : 'Atendimento finalizado'
+                                : isFinalizado ? 'Atendimento finalizado' : 'Ficha em andamento'
                             }
                           />
                           <Box>
@@ -637,6 +639,9 @@ export default function ProntuariosPage() {
                               {atendimento.num_ficha || '—'}
                             </Text>
                             {isCancelada && <Text fontSize="10px" fontFamily="mono" fontWeight="700" color={{ base: 'rose.600', _dark: 'rose.400' }}>CANCELADA</Text>}
+                            {!isCancelada && !isFinalizado && !isFaturamentoPendente && (
+                              <Text fontSize="10px" fontFamily="mono" fontWeight="700" color={swissAccent}>EM ANDAMENTO</Text>
+                            )}
                             {possuiLaudo && (
                               <Text
                                 fontSize="10px"
@@ -708,20 +713,20 @@ export default function ProntuariosPage() {
                           >
                             Ficha
                           </chakra.button>
-                          <chakra.button
+                          {possuiLaudo && <chakra.button
                             type="button"
                             fontSize="xs"
-                            fontWeight={possuiLaudo ? '600' : '500'}
-                            color={possuiLaudo ? swissAccent : swissFgMuted}
+                            fontWeight="600"
+                            color={swissAccent}
                             bg="transparent"
                             border="none"
                             cursor="pointer"
-                            title="Emitir ou visualizar Laudo AIH"
+                            title="Imprimir segunda via do Laudo AIH"
                             _hover={{ color: swissFgPrimary }}
                             onClick={() => abrirLaudo(atendimento.id)}
                           >
-                            Laudo AIH
-                          </chakra.button>
+                            Laudo AIH · 2ª via
+                          </chakra.button>}
                         </HStack>
                       </Table.Cell>
                     </Table.Row>
@@ -762,7 +767,7 @@ export default function ProntuariosPage() {
         atendimento={atendimentoSelecionado}
       />
 
-      {isLaudoModalOpen && atendimentoParaLaudo?.laudo_aih?.id ? (
+      {isLaudoModalOpen && atendimentoParaLaudo?.laudo_aih?.id && (
         <LaudoAihViewModal
           isOpen
           laudoId={atendimentoParaLaudo.laudo_aih.id}
@@ -770,15 +775,6 @@ export default function ProntuariosPage() {
             setIsLaudoModalOpen(false);
             setAtendimentoParaLaudo(null);
           }}
-        />
-      ) : (
-        <LaudoAihModal
-          isOpen={isLaudoModalOpen}
-          onClose={() => {
-            setIsLaudoModalOpen(false);
-            setAtendimentoParaLaudo(null);
-          }}
-          atendimento={atendimentoParaLaudo}
         />
       )}
     </ProtectedRoute>

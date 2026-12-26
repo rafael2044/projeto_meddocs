@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef, useState } from 'react';
 import {
   Box,
@@ -12,7 +14,7 @@ import {
   Table,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import { RelatorioEstoqueResponse } from '@/types/relatorios/relatorios';
 import { Icon } from '@iconify/react';
 
@@ -179,6 +181,8 @@ export function RelatorioSaldoEstoqueModal({ isOpen, onClose, dados }: Relatorio
           `}</style>
 
           <Box ref={componentRef} bg="white" w="full">
+            <CabecalhoInstituicao />
+
             {/* Título do Relatório na Impressão */}
             <Box textAlign="center" borderBottomWidth="2px" borderColor="slate.900" pb="4" mb="8">
               <Heading as="h1" fontSize="2xl" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter">

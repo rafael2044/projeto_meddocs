@@ -30,7 +30,10 @@ export interface RoleUpdate {
   descricao?: string;
 }
 
+export interface CargoVinculado { id: number; nome: string; }
+
 export interface Usuario {
+  roles?: CargoVinculado[];
   id: number;
   nome: string;
   cpf: string;
@@ -46,6 +49,7 @@ export interface Usuario {
 }
 
 export interface UsuarioFormData {
+  roles_ids?: number[];
   nome: string;
   cpf: string;
   email: string;
@@ -56,6 +60,8 @@ export interface UsuarioFormData {
 }
 
 export interface User {
+  roles?: CargoVinculado[];
+  role_principal_id?: number;
   id?: number;
   nome: string;
   cpf?: string;
@@ -75,6 +81,8 @@ export interface AuthResponse {
 }
 
 export interface JWTPayload {
+  sid?: string;
+  sv?: number;
   nome: string;
   sub: string;
   user_id?: number;

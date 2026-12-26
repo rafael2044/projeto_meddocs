@@ -1,8 +1,19 @@
-import { AgrupamentoDespesas, RelatorioAtendimentos, RelatorioDespesas, RelatorioFinanceiro, RelatorioEstoqueResponse, RelatorioPorPaciente } from '@/types/relatorios/relatorios';
+import { AgrupamentoDespesas, RelatorioAgendamentos, RelatorioAtendimentos, RelatorioDespesas, RelatorioFinanceiro, RelatorioEstoqueResponse, RelatorioPorPaciente } from '@/types/relatorios/relatorios';
+import { TipoAgendamento } from '@/types/assistencial/agendamento';
 import { StatusContaPagar, TipoBeneficiario } from '@/types/financeiro/contaPagar';
 import { api } from '@/services/api';
 
 export const relatorioService = {
+  buscarRelatorioAgendamentos: async (params: {
+    data_inicio: string;
+    data_fim: string;
+    especialidade_id?: string;
+    profissional_id?: string;
+    tipo?: TipoAgendamento;
+  }): Promise<RelatorioAgendamentos> => {
+    const { data } = await api.get<RelatorioAgendamentos>('/api/v1/relatorios/agendamentos/', { params });
+    return data;
+  },
   buscarRelatorioAtendimentos: async (
     dataInicio?: string,
     dataFim?: string,

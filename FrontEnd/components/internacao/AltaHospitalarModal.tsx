@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '@/components/Can';
 import { useEffect, useState, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -42,7 +43,11 @@ function formatarDataHoraExibicao(iso?: string | null) {
   });
 }
 
-export function AltaHospitalarModal({
+export function AltaHospitalarModal(props: AltaHospitalarModalProps) {
+  return <Can permissions={['alta_hospitalar:pagina', 'alta_hospitalar:criar']} matchAll><ConteudoAltaHospitalarModal {...props} /></Can>;
+}
+
+function ConteudoAltaHospitalarModal({
   isOpen,
   onClose,
   onSuccess,

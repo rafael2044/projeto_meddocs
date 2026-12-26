@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import {
   Box,
   Flex,
@@ -150,9 +152,11 @@ export function ReceituarioPsicotropico({ prescricao, internacao, user }: Receit
       overflow="hidden"
       direction="column"
     >
+      <CabecalhoInstituicao />
+
       <Flex justify="space-between" align="flex-start" mb="6">
         <Box flex="1">
-          <Text as="h1" fontSize="sm" fontWeight="bold" textTransform="uppercase">{clinicName}</Text>
+
         </Box>
         <Box textAlign="right" fontSize="9px">
           <Text>Data Impressão: {new Date().toLocaleDateString('pt-BR')}</Text>

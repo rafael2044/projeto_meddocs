@@ -1,5 +1,7 @@
 'use client';
 
+import { useAuth } from '@/contexts/AuthContext';
+import { permissaoEscala, permissoesAcessoEscalas } from '@/config/permissoesEscalas';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Badge,
@@ -31,6 +33,8 @@ import { camposFugulin } from './fugulin';
 import { calcularNews, camposNews } from './news';
 import { PainelEscala } from './PainelEscala';
 import { PainelFugulin } from './PainelFugulin';
+import { PainelMaddox } from './PainelMaddox';
+import type { PontuacoesMaddox } from '@/types/internacao/maddox';
 
 const abas = [
   {
@@ -61,11 +65,13 @@ const abas = [
     icone: 'lucide:layers',
     totalCampos: camposFugulin.length,
   },
+  { chave: 'maddox', rotulo: 'Escala de Maddox', subtitulo: 'Flebite', icone: 'lucide:syringe', totalCampos: 1 },
 ] as const;
 
 interface EscalasAssistenciaisModalProps {
   internacaoId: number;
   pacienteNome: string;
+  dataInternacao?: string;
   ativa: boolean;
   escalaUnica?: TipoEscala;
   onClose: () => void;
@@ -73,7 +79,7 @@ interface EscalasAssistenciaisModalProps {
 
 export function EscalasAssistenciaisModal(props: EscalasAssistenciaisModalProps) {
   return (
-    <Can permission="escala_assistencial:pagina">
+    <Can permission={props.escalaUnica ? permissaoEscala(props.escalaUnica, 'pagina') : undefined} permissions={props.escalaUnica ? undefined : permissoesAcessoEscalas}>
       <ConteudoEscalasAssistenciais {...props} />
     </Can>
   );
@@ -82,36 +88,41 @@ export function EscalasAssistenciaisModal(props: EscalasAssistenciaisModalProps)
 function ConteudoEscalasAssistenciais({
   internacaoId,
   pacienteNome,
+  dataInternacao,
   ativa,
   escalaUnica,
   onClose,
 }: EscalasAssistenciaisModalProps) {
+  const { hasPermission } = useAuth();
+  const abasPermitidas = abas.filter(({ chave }) => hasPermission(permissaoEscala(chave, 'pagina')));
   const id = useId();
   const botoes = useRef<Partial<Record<TipoEscala, HTMLButtonElement | null>>>({});
-  const [aba, setAba] = useState<TipoEscala>(escalaUnica ?? 'glasgow');
-  const escalaAtual = escalaUnica ?? aba;
+  const [aba, setAba] = useState<TipoEscala>(escalaUnica ?? abasPermitidas[0]?.chave ?? 'glasgow');
+  const escalaAtual = escalaUnica ?? (abasPermitidas.some(({ chave }) => chave === aba) ? aba : abasPermitidas[0]?.chave);
   const infoEscalaUnica = escalaUnica ? abas.find((item) => item.chave === escalaUnica) : undefined;
   const [glasgow, setGlasgow] = useState<Partial<PontuacoesGlasgow>>({});
   const [braden, setBraden] = useState<Partial<PontuacoesBraden>>({});
   const [news, setNews] = useState<Partial<PontuacoesNews>>({});
   const [fugulin, setFugulin] = useState<Partial<PontuacoesFugulin>>({});
+  const [maddox, setMaddox] = useState<Partial<PontuacoesMaddox>>({});
   const [salvando, setSalvando] = useState(false);
 
   function navegarAbas(event: KeyboardEvent<HTMLButtonElement>) {
+    if (!abasPermitidas.length) return;
     let destino: TipoEscala;
-    const indice = abas.findIndex(({ chave }) => chave === aba);
+    const indice = abasPermitidas.findIndex(({ chave }) => chave === escalaAtual);
     switch (event.key) {
       case 'ArrowLeft':
-        destino = abas[(indice + abas.length - 1) % abas.length].chave;
+        destino = abasPermitidas[(indice + abasPermitidas.length - 1) % abasPermitidas.length].chave;
         break;
       case 'ArrowRight':
-        destino = abas[(indice + 1) % abas.length].chave;
+        destino = abasPermitidas[(indice + 1) % abasPermitidas.length].chave;
         break;
       case 'Home':
-        destino = 'glasgow';
+        destino = abasPermitidas[0].chave;
         break;
       case 'End':
-        destino = 'fugulin';
+        destino = abasPermitidas[abasPermitidas.length - 1].chave;
         break;
       default:
         return;
@@ -122,6 +133,7 @@ function ConteudoEscalasAssistenciais({
   }
 
   const preenchidosPorAba: Record<TipoEscala, number> = {
+    maddox: maddox.grau !== undefined ? 1 : 0,
     glasgow: Object.values(glasgow).filter((v) => v !== undefined).length,
     braden: Object.values(braden).filter((v) => v !== undefined).length,
     news: Object.values(news).filter((v) => v !== undefined).length,
@@ -136,7 +148,7 @@ function ConteudoEscalasAssistenciais({
       align="center"
       justify="center"
       bg="blackAlpha.600"
-      p={{ base: 2, sm: 4 }}
+      p={{ base: 2, sm: 5 }}
       backdropFilter="blur(2px)"
     >
       <chakra.section
@@ -214,7 +226,7 @@ function ConteudoEscalasAssistenciais({
               >
                 <HStack gap={1.5}>
                   <Box h={1.5} w={1.5} rounded="full" bg={{ base: 'brand.600', _dark: 'brand.400' }} />
-                  <Text as="span">{infoEscalaUnica ? infoEscalaUnica.subtitulo : 'Glasgow, Braden e NEWS'}</Text>
+                  <Text as="span">{infoEscalaUnica ? infoEscalaUnica.subtitulo : 'Avaliações assistenciais'}</Text>
                 </HStack>
               </Badge>
               {!ativa && (
@@ -279,11 +291,11 @@ function ConteudoEscalasAssistenciais({
           <SimpleGrid
             role="tablist"
             aria-label="Escalas assistenciais"
-            columns={{ base: 2, sm: 4 }}
+            columns={{ base: 2, sm: 5 }}
             gap={{ base: 1.5, sm: 2 }}
           >
-            {abas.map(({ chave, rotulo, subtitulo, icone, totalCampos }, indice) => {
-              const selecionada = aba === chave;
+            {abasPermitidas.map(({ chave, rotulo, subtitulo, icone, totalCampos }, indice) => {
+              const selecionada = escalaAtual === chave;
               const preenchidos = preenchidosPorAba[chave];
               const numeroAba = String(indice + 1).padStart(2, '0');
               return (
@@ -299,7 +311,7 @@ function ConteudoEscalasAssistenciais({
                   aria-label={rotulo}
                   aria-controls={`${id}-painel-${chave}`}
                   tabIndex={selecionada ? 0 : -1}
-                  autoFocus={chave === 'glasgow'}
+                  autoFocus={chave === abasPermitidas[0]?.chave}
                   disabled={salvando}
                   onClick={() => setAba(chave)}
                   onKeyDown={navegarAbas}
@@ -401,7 +413,7 @@ function ConteudoEscalasAssistenciais({
         )}
 
         {/* Painéis das Abas */}
-        {abas.map(({ chave }) => (
+        {abasPermitidas.map(({ chave }) => (
           <Flex
             key={chave}
             role="tabpanel"
@@ -414,7 +426,9 @@ function ConteudoEscalasAssistenciais({
             direction="column"
           >
             {escalaAtual === chave &&
-              (chave === 'glasgow' ? (
+              (chave === 'maddox' ? (
+                <PainelMaddox valores={maddox} setValores={setMaddox} internacaoId={internacaoId} dataInternacao={dataInternacao} ativa={ativa} salvando={salvando} setSalvando={setSalvando} />
+              ) : chave === 'glasgow' ? (
                 <PainelEscala
                   escala="glasgow"
                   campos={camposGlasgow}

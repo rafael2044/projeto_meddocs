@@ -2,6 +2,7 @@ from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken
 from rest_framework_simplejwt.settings import api_settings
+from apps.accounts.sessoes import validar_sessao
 from apps.core.middleware import get_client_ip, set_audit_context
 
 
@@ -18,7 +19,7 @@ class MedDocsJWTAuthentication(JWTAuthentication):
         result = super().authenticate(request)
         if result is not None:
             user, validated_token = result
-            set_audit_context(usuario_id=user.id, ip_address=get_client_ip(request))
+            set_audit_context(usuario_id=user.id, ip_address=get_client_ip(request), cargo_id=user._cargo_ativo.pk if user._cargo_ativo else None, cargo_nome=user._cargo_ativo.nome if user._cargo_ativo else None)
         return result
 
     def get_user(self, validated_token):
@@ -43,6 +44,7 @@ class MedDocsJWTAuthentication(JWTAuthentication):
         if token_tv is not None and token_tv != user.token_version:
             raise InvalidToken("Sessão inválida ou expirada.")
 
+        validar_sessao(user, validated_token)
         return user
 
 

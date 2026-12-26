@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import {
+  Badge,
   Box,
   Button,
   Flex,
@@ -13,6 +14,7 @@ import {
   Switch,
   Text,
   chakra,
+  type InputProps,
 } from '@chakra-ui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -21,32 +23,14 @@ import { getApiErrorMessage } from '@/utils/apiError';
 import { configuracaoService } from '@/services/configuracaoService';
 
 const inputStyles = {
-  w: 'full',
-  pl: '10',
-  pr: '3.5',
-  py: '2.5',
-  h: 'auto',
-  fontSize: 'sm',
-  borderRadius: 'xl',
-  borderWidth: '1px',
-  borderColor: 'border.subtle',
-  bg: 'bg.surface',
-  color: 'fg.primary',
-  _placeholder: { color: 'fg.muted' },
-  _focus: {
-    borderColor: 'brand.500',
-    boxShadow: '0 0 0 2px color-mix(in srgb, var(--chakra-colors-brand-500) 20%, transparent)',
-    outline: 'none',
-  },
-  transition: 'all 0.2s',
+  w: 'full', minW: 0, pl: '10', pr: '3', h: '38px', fontSize: 'sm', borderRadius: 'sm',
+  borderWidth: '1px', borderColor: 'border.subtle', bg: 'bg.surface', color: 'fg.primary',
+  _placeholder: { color: 'fg.muted' }, _focus: { borderColor: 'border.strong' },
 } as const;
 
 const labelStyles = {
-  display: 'block',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'fg.secondary',
-  mb: '1.5',
+  display: 'block', fontFamily: 'mono', fontSize: '10px', fontWeight: '700',
+  textTransform: 'uppercase', letterSpacing: '0.08em', color: 'fg.muted', mb: 2,
 } as const;
 
 export function WhatsAppConfigForm() {
@@ -123,359 +107,102 @@ export function WhatsAppConfigForm() {
   }
 
   return (
-    <Flex
-      as="section"
-      direction="column"
-      overflow="hidden"
-      borderRadius="2xl"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      bg="bg.surface"
-      boxShadow="xs"
-    >
-      {/* CABEÇALHO DO CARD */}
-      <Flex
-        px="6"
-        py="4"
-        borderBottomWidth="1px"
-        borderColor="border.subtle"
-        bg="bg.subtle"
-        justify="space-between"
-        align="center"
-      >
-        <Flex align="center" gap="3.5">
-          <Flex
-            w="11"
-            h="11"
-            borderRadius="xl"
-            bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-            align="center"
-            justify="center"
-            color={{ base: 'brand.600', _dark: 'brand.400' }}
-            flexShrink={0}
-          >
-            <Icon icon="lucide:message-circle" width={20} height={20} />
-          </Flex>
-          <Box>
-            <Heading
-              as="h2"
-              fontSize="lg"
-              fontWeight="bold"
-              color="fg.primary"
-              lineHeight="tight"
-            >
-              Configuração de WhatsApp
-            </Heading>
-            <Text fontSize="xs" color="fg.muted" mt="0.5">
-              Evolution API
-            </Text>
-          </Box>
-        </Flex>
-      </Flex>
-
-      {/* CORPO */}
-      <Box overflowY="auto" flex="1">
-        <Stack p="6" gap="6">
+    <Flex as="section" direction="column" minW={0} overflow="hidden" rounded="md" borderWidth="1px" borderColor="border.subtle" bg="bg.surface"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}>
+      <Box as="header" px={{ base: 4, md: 6 }} py={4} borderBottomWidth="1px" borderColor="border.subtle">
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.12em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>02 / CANAL DE WHATSAPP</Text>
+        <Heading as="h2" fontSize="xl" fontWeight="700" letterSpacing="-0.02em" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>WhatsApp</Heading>
+        <Text fontSize="xs" color="fg.muted" mt={1}>Integração com o WhatsApp da unidade.</Text>
+      </Box>
+      <Box px={{ base: 4, md: 6 }} py={5} flex={1} minW={0}>
         {loading ? (
-          <Stack gap="4">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} h="12" borderRadius="xl" />
-            ))}
+          <Stack gap={4} role="status" aria-label="Carregando configuração de WhatsApp">
+            {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} h="38px" rounded="sm" />)}
           </Stack>
         ) : !pronto ? (
-          <Flex
-            p="3.5"
-            bg={{ base: 'red.50', _dark: 'red.950/40' }}
-            color={{ base: 'red.700', _dark: 'red.300' }}
-            borderWidth="1px"
-            borderColor={{ base: 'red.200', _dark: 'red.800/60' }}
-            borderRadius="xl"
-            fontSize="xs"
-            fontWeight="semibold"
-            align="center"
-            gap="2.5"
-          >
-            <Box color={{ base: 'red.600', _dark: 'red.400' }} flexShrink={0} display="inline-flex">
-              <Icon icon="lucide:alert-circle" width={16} height={16} />
-            </Box>
-            <Text role="alert">
-              Não foi possível carregar as configurações da unidade. Recarregue a página para tentar novamente.
-            </Text>
+          <Flex p={3} bg={{ base: 'rose.50', _dark: 'rose.950/35' }} color={{ base: 'rose.600', _dark: 'rose.400' }}
+            borderWidth="1px" borderLeftWidth="3px" borderColor={{ base: 'rose.200', _dark: 'rose.800' }} borderLeftColor={{ base: 'rose.600', _dark: 'rose.400' }} rounded="sm" fontSize="xs" align="flex-start" gap={2}>
+            <Box flexShrink={0}><Icon icon="lucide:circle-alert" width={16} height={16} /></Box>
+            <Text role="alert">Não foi possível carregar as configurações da unidade. Recarregue a página para tentar novamente.</Text>
           </Flex>
         ) : (
-          <>
-            {/* TOGGLE DE ATIVAÇÃO */}
-            <Flex
-              align="center"
-              justify="space-between"
-              gap="4"
-              p="4"
-              borderRadius="2xl"
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-            >
-              <Flex align="center" gap="3.5">
-                <Flex
-                  w="9"
-                  h="9"
-                  borderRadius="xl"
-                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                >
-                  <Icon icon="lucide:message-circle" width={16} height={16} />
+          <Stack gap={5}>
+            <Flex align="center" justify="space-between" gap={3} p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
+              <Box minW={0}>
+                <Flex gap={2} align="center" wrap="wrap">
+                  <Text fontSize="sm" fontWeight="600">Notificações por WhatsApp</Text>
+                  <Badge rounded="sm" fontFamily="mono" fontSize="10px" fontWeight="700"
+                    bg={configs.whatsapp_enabled === 'true' ? { base: 'emerald.50', _dark: 'emerald.950/35' } : 'bg.muted'}
+                    color={configs.whatsapp_enabled === 'true' ? { base: 'emerald.600', _dark: 'emerald.400' } : 'fg.muted'}>
+                    {configs.whatsapp_enabled === 'true' ? 'Ativado' : 'Desativado'}
+                  </Badge>
                 </Flex>
-                <Box>
-                  <Text fontSize="xs" fontWeight="bold" color="fg.primary">
-                    Notificações por WhatsApp
-                  </Text>
-                  <Text fontSize="11px" color="fg.muted">
-                    Enviar mensagens automáticas ao criar/cancelar agendamentos
-                  </Text>
-                </Box>
-              </Flex>
-              <Switch.Root
-                checked={configs.whatsapp_enabled === 'true'}
-                onCheckedChange={(details) =>
-                  handleChange('whatsapp_enabled', details.checked ? 'true' : 'false')
-                }
-                colorPalette="brand"
-                flexShrink={0}
-              >
+                <Text fontSize="11px" color="fg.muted" mt={1}>Enviar mensagens automáticas ao criar ou cancelar agendamentos.</Text>
+              </Box>
+              <Switch.Root aria-label="Notificações por WhatsApp" checked={configs.whatsapp_enabled === 'true'}
+                onCheckedChange={(details) => handleChange('whatsapp_enabled', details.checked ? 'true' : 'false')} colorPalette="brand" flexShrink={0}>
                 <Switch.HiddenInput />
-                <Switch.Control cursor="pointer">
-                  <Switch.Thumb />
-                </Switch.Control>
+                <Switch.Control cursor="pointer"><Switch.Thumb /></Switch.Control>
               </Switch.Root>
             </Flex>
-
-            {/* SEÇÃO 1: CREDENCIAIS EVOLUTION API */}
-            <Stack
-              p="5"
-              borderRadius="2xl"
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              gap="4"
-            >
-              <Flex align="center" gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                <Flex
-                  w="7"
-                  h="7"
-                  borderRadius="lg"
-                  bg={{ base: 'brand.100', _dark: 'brand.900/30' }}
-                  color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  align="center"
-                  justify="center"
-                >
-                  <Icon icon="lucide:cpu" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                    1. Instância e Autenticação Evolution API
-                  </Heading>
-                  <Text fontSize="11px" color="fg.muted">
-                    Dados de integração com o serviço de mensageria da unidade
-                  </Text>
-                </Box>
-              </Flex>
-
-              <chakra.label display="block">
-                <Text as="span" {...labelStyles}>
-                  Instância da Evolution API
+            <Stack p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" gap={4}>
+              <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.secondary"
+                pb={3} borderBottomWidth="1px" borderColor="border.subtle">01 / Instância e autenticação</Heading>
+              <ConfigField id="whatsapp-instance" label="Instância da Evolution API" icon="lucide:smartphone" maxLength={500}
+                value={configs.whatsapp_instance ?? ''} onChange={(event) => handleChange('whatsapp_instance', event.target.value)} />
+              <Box>
+                <ConfigField id="whatsapp-credential" label="Chave da Evolution API da unidade" icon="lucide:key-round" type="password" autoComplete="new-password" maxLength={256}
+                  value={credencial} onChange={(event) => setCredencial(event.target.value)} />
+                <Text mt={2} fontSize="11px" color="fg.muted">
+                  {configurada ? 'Credencial cadastrada. Deixe em branco para mantê-la.' : 'Informe a instância Evolution vinculada ao WhatsApp desta unidade.'}
                 </Text>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left="3.5"
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color="fg.muted"
-                    zIndex={1}
-                    display="inline-flex"
-                  >
-                    <Icon icon="lucide:smartphone" width={16} height={16} />
-                  </Box>
-                  <Input
-                    type="text"
-                    maxLength={500}
-                    value={configs.whatsapp_instance ?? ''}
-                    onChange={(event) => handleChange('whatsapp_instance', event.target.value)}
-                    {...inputStyles}
-                  />
-                </Box>
-              </chakra.label>
-
-              <chakra.label display="block">
-                <Text as="span" {...labelStyles}>
-                  Chave da Evolution API da unidade
-                </Text>
-                <Box position="relative">
-                  <Box
-                    position="absolute"
-                    left="3.5"
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color="fg.muted"
-                    zIndex={1}
-                    display="inline-flex"
-                  >
-                    <Icon icon="lucide:key-round" width={16} height={16} />
-                  </Box>
-                  <Input
-                    type="password"
-                    autoComplete="new-password"
-                    maxLength={256}
-                    value={credencial}
-                    onChange={(event) => setCredencial(event.target.value)}
-                    {...inputStyles}
-                  />
-                </Box>
-                <Text as="span" display="block" mt="1.5" fontSize="11px" fontWeight="normal" color="fg.muted">
-                  {configurada
-                    ? 'Credencial cadastrada. Deixe em branco para mantê-la.'
-                    : 'Informe a instância Evolution vinculada ao WhatsApp desta unidade.'}
-                </Text>
-              </chakra.label>
+              </Box>
             </Stack>
-
-            {/* SEÇÃO 2: TESTAR CONFIGURAÇÃO */}
-            <Stack
-              p="5"
-              borderRadius="2xl"
-              bg="bg.subtle"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              gap="4"
-            >
-              <Flex align="center" gap="2.5" pb="2" borderBottomWidth="1px" borderColor="border.subtle">
-                <Flex
-                  w="7"
-                  h="7"
-                  borderRadius="lg"
-                  bg={{ base: 'green.100', _dark: 'green.950' }}
-                  color={{ base: 'green.600', _dark: 'green.400' }}
-                  align="center"
-                  justify="center"
-                >
-                  <Icon icon="lucide:message-circle" width={16} height={16} />
-                </Flex>
-                <Box>
-                  <Heading as="h3" fontSize="xs" fontWeight="bold" color="fg.primary">
-                    2. Testar Configuração
-                  </Heading>
-                  <Text fontSize="11px" color="fg.muted">
-                    Envie uma mensagem de teste para um número com DDD
-                  </Text>
+            <Stack pt={4} borderTopWidth="1px" borderColor="border.subtle" gap={4}>
+              <Box>
+                <Heading as="h3" fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" color="fg.secondary">02 / Testar configuração</Heading>
+                <Text fontSize="11px" color="fg.muted" mt={1}>Envie uma mensagem de verificação para validar a integração.</Text>
+              </Box>
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={3} align={{ base: 'stretch', sm: 'flex-end' }}>
+                <Box flex={1} minW={0}>
+                  <ConfigField id="whatsapp-test" label="Telefone de destino" icon="lucide:message-circle" type="tel" placeholder="5511999999999" fontFamily="mono" fontVariantNumeric="tabular-nums"
+                    value={phoneTeste} onChange={(event) => setPhoneTeste(event.target.value)} />
                 </Box>
-              </Flex>
-
-              <Flex direction={{ base: 'column', sm: 'row' }} gap="2.5">
-                <Box position="relative" flex="1">
-                  <Box
-                    position="absolute"
-                    left="3.5"
-                    top="50%"
-                    transform="translateY(-50%)"
-                    pointerEvents="none"
-                    color="fg.muted"
-                    zIndex={1}
-                    display="inline-flex"
-                  >
-                    <Icon icon="lucide:phone" width={16} height={16} />
-                  </Box>
-                  <Input
-                    type="text"
-                    value={phoneTeste}
-                    onChange={(e) => setPhoneTeste(e.target.value.replace(/\D/g, '').substring(0, 11))}
-                    placeholder="11987654321"
-                    fontFamily="mono"
-                    {...inputStyles}
-                  />
-                </Box>
-                <Button
-                  type="button"
-                  onClick={handleTestar}
-                  disabled={testando || !pronto}
-                  variant="outline"
-                  px="4"
-                  py="2.5"
-                  h="auto"
-                  borderRadius="xl"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  bg="bg.surface"
-                  _hover={{ bg: 'bg.muted' }}
-                  _active={{ transform: 'scale(0.98)' }}
-                  color="fg.secondary"
-                  borderColor="border.subtle"
-                  transition="all 0.2s"
-                  gap="2"
-                  flexShrink={0}
-                >
-                  {testando ? (
-                    <Spinner size="xs" color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                  ) : (
-                    <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
-                      <Icon icon="lucide:message-circle" width={16} height={16} />
-                    </Box>
-                  )}
-                  Enviar Teste
+                <Button type="button" onClick={handleTestar} disabled={testando || !pronto} variant="outline" h="38px" px={4} rounded="sm" fontSize="xs" fontWeight="600"
+                  bg="bg.surface" color="fg.secondary" borderColor="border.subtle" _hover={{ bg: 'bg.subtle', borderColor: 'border.strong' }} flexShrink={0}>
+                  {testando ? <Spinner size="xs" /> : <Icon icon="lucide:send" width={15} height={15} />}
+                  Enviar teste
                 </Button>
               </Flex>
             </Stack>
-          </>
+          </Stack>
         )}
-        </Stack>
       </Box>
-
-      {/* RODAPÉ DO CARD */}
-      <Flex
-        px="6"
-        py="4"
-        bg="bg.subtle"
-        borderTopWidth="1px"
-        borderColor="border.subtle"
-        align="center"
-        justify="flex-end"
-        gap="3"
-      >
+      <Flex px={{ base: 4, md: 6 }} py={3.5} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" align="center" justify="flex-end" gap={3}>
         <Can permission="configuracao:notificacoes">
-          <Button
-            type="button"
-            onClick={handleSalvar}
-            disabled={loading || !pronto || testando}
-            px="6"
-            py="2.5"
-            h="auto"
-            colorPalette="brand"
-            bg="brand.600"
-            _hover={{ bg: 'brand.700' }}
-            _active={{ transform: 'scale(0.98)' }}
-            color="white"
-            borderRadius="xl"
-            fontWeight="semibold"
-            fontSize="xs"
-            shadow="xs"
-            transition="all 0.2s"
-            gap="2"
-            cursor={loading || !pronto || testando ? 'not-allowed' : 'pointer'}
-            opacity={loading || !pronto || testando ? 0.6 : 1}
-          >
-            {loading ? (
-              <Spinner size="xs" color="white" />
-            ) : (
-              <Icon icon="lucide:check" width={16} height={16} />
-            )}
+          <Button type="button" onClick={handleSalvar} disabled={loading || !pronto || testando} h="36px" px={5} rounded="sm" fontWeight="600" fontSize="xs"
+            bg={{ base: 'brand.600', _dark: 'brand.500' }} _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }} color="white">
+            {loading ? <Spinner size="xs" /> : <Icon icon="lucide:check" width={15} height={15} />}
             Salvar
           </Button>
         </Can>
       </Flex>
     </Flex>
+  );
+}
+
+function ConfigField({ label, icon, ...props }: InputProps & { label: string; icon: string }) {
+  return (
+    <Box minW={0}>
+      <chakra.label htmlFor={props.id} {...labelStyles}>
+        {label}{props['aria-required'] && <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}> *</Text>}
+      </chakra.label>
+      <Box position="relative">
+        <Box position="absolute" left={3.5} top="50%" transform="translateY(-50%)" pointerEvents="none" color="fg.muted" zIndex={1} display="inline-flex" aria-hidden="true">
+          <Icon icon={icon} width={16} height={16} />
+        </Box>
+        <Input {...inputStyles} {...props} />
+      </Box>
+    </Box>
   );
 }

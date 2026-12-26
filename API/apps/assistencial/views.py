@@ -11,6 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.assistencial.prontuario_filtros import FiltrosProntuarioSerializer, filtrar_ordenar_prontuario, opcoes_filtros_prontuario
 from apps.accounts.models import Especialidade, Profissional
 from apps.accounts.permissions import HasMedDocsPermission, require_any_permission, require_permission
 from apps.assistencial.models import (
@@ -44,11 +45,14 @@ from apps.assistencial.models import (
     StatusSenha,
     TipoExame,
     TipoHistoricoSaude,
+    TipoSenha,
     TipoSenhaPrioridade,
 )
 from apps.assistencial.serializers import (
     AgendamentoSerializer,
     AgendamentoUpdateSerializer,
+    BuscaAgendamentosSenhaSerializer,
+    ConfirmarAgendamentoSenhaSerializer,
     AtendimentoCreateSerializer,
     AtendimentoResponseSerializer,
     AtendimentoUpdateSerializer,
@@ -79,13 +83,29 @@ from apps.assistencial.serializers import (
 )
 from apps.assistencial.services import NotificacaoAgendamentoService
 from apps.core.pagination import MedDocsPagination
-from apps.core.services import get_config_valor
+from apps.core.services import checkin_obrigatorio, get_config_valor
 
 
 class ConflictError(APIException):
     status_code = 409
     default_detail = "Conflito de estado na operação."
     default_code = "conflict"
+
+
+def validar_agendamento_para_abertura(agendamento):
+    if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
+        raise ConflictError("Este agendamento já foi encerrado ou cancelado.")
+    if checkin_obrigatorio() and agendamento.status != StatusAgendamento.EM_ANDAMENTO:
+        raise ConflictError("É necessário registrar o check-in do agendamento antes de abrir a ficha.")
+
+
+def validar_senha_para_ficha(senha, tipo_esperado=None):
+    if senha.status != StatusSenha.CHAMADA:
+        raise ValidationError({"detail": "A senha precisa estar chamada para abrir ou vincular uma ficha."})
+    if tipo_esperado and senha.tipo != tipo_esperado:
+        raise ValidationError({"detail": "O tipo da senha não corresponde ao tipo da ficha ou do agendamento."})
+    if senha.atendimento_id or senha.ficha_exame_id or Atendimento.objects.filter(senha=senha).exists() or FichaExame.objects.filter(senha=senha).exists():
+        raise ConflictError("Esta senha já está vinculada a uma ficha.")
 
 
 class CIDViewSet(viewsets.ModelViewSet):
@@ -590,7 +610,22 @@ ABAS_PRONTUARIO = {
 }
 
 
-def _contar_registros_prontuario(paciente_id: int, tipo: str) -> int:
+TIPOS_PRONTUARIO_INTERNACAO = {"prescricoes", "evolucoes", "interconsultas", "sinais_vitais", "hemoterapia"}
+
+
+def _internacao_prontuario(request, paciente_id):
+    valor = request.query_params.get("internacao_id")
+    if valor is None:
+        return None
+    from apps.internacao.models import Internacao
+    if not valor.isdecimal() or int(valor) <= 0:
+        raise ValidationError({"internacao_id": "Informe uma internação válida."})
+    return get_object_or_404(Internacao, pk=int(valor), paciente_id=paciente_id).pk
+
+
+def _contar_registros_prontuario(paciente_id: int, tipo: str, internacao_id=None) -> int:
+    if tipo in TIPOS_PRONTUARIO_INTERNACAO and internacao_id is None:
+        return 0
     if tipo == "atendimentos":
         return Atendimento.objects.filter(paciente_id=paciente_id).count()
     if tipo == "exames":
@@ -612,15 +647,15 @@ def _contar_registros_prontuario(paciente_id: int, tipo: str) -> int:
     if tipo == "internacoes":
         return Internacao.objects.filter(paciente_id=paciente_id).count()
     if tipo == "prescricoes":
-        return Prescricao.objects.filter(internacao__paciente_id=paciente_id).count()
+        return Prescricao.objects.filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id).count()
     if tipo == "evolucoes":
-        return Evolucao.objects.filter(internacao__paciente_id=paciente_id).count()
+        return Evolucao.objects.filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id).count()
     if tipo == "interconsultas":
-        return InterConsulta.objects.filter(internacao__paciente_id=paciente_id).count()
+        return InterConsulta.objects.filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id).count()
     if tipo == "sinais_vitais":
-        return SinalVital.objects.filter(internacao__paciente_id=paciente_id).count()
+        return SinalVital.objects.filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id).count()
     if tipo == "hemoterapia":
-        return PedidoBolsaSangue.objects.filter(internacao__paciente_id=paciente_id).count()
+        return PedidoBolsaSangue.objects.filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id).count()
     return 0
 
 
@@ -630,11 +665,12 @@ class ProntuarioResumoView(APIView):
     def get(self, request, paciente_id: int):
         paciente = get_object_or_404(Paciente, pk=paciente_id)
         user = request.user
+        internacao_id = _internacao_prontuario(request, paciente.id)
         abas = [
             {
                 "id": tipo,
                 "titulo": titulo,
-                "total": _contar_registros_prontuario(paciente.id, tipo),
+                "total": _contar_registros_prontuario(paciente.id, tipo, internacao_id),
             }
             for tipo, (titulo, perm) in ABAS_PRONTUARIO.items()
             if user.has_meddocs_permission(perm)
@@ -643,6 +679,7 @@ class ProntuarioResumoView(APIView):
             {
                 "paciente": PacienteSerializer(paciente).data,
                 "abas": abas,
+                "filtros": opcoes_filtros_prontuario(user),
             }
         )
 
@@ -658,7 +695,14 @@ class ProntuarioRegistrosView(APIView):
             raise PermissionDenied(f"Permissão insuficiente. Requer: {aba[1]}")
 
         get_object_or_404(Paciente, pk=paciente_id)
+        filtros_serializer = FiltrosProntuarioSerializer(data=request.query_params)
+        filtros_serializer.is_valid(raise_exception=True)
+        filtros = filtros_serializer.validated_data
         paginator = MedDocsPagination()
+        internacao_id = _internacao_prontuario(request, paciente_id)
+        if tipo in TIPOS_PRONTUARIO_INTERNACAO and internacao_id is None:
+            paginator.paginate_queryset([], request, view=self)
+            return paginator.get_paginated_response([])
 
         if tipo == "atendimentos":
             qs = (
@@ -667,7 +711,7 @@ class ProntuarioRegistrosView(APIView):
                 .filter(paciente_id=paciente_id)
                 .order_by("-criado_em", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": a.id,
@@ -700,7 +744,7 @@ class ProntuarioRegistrosView(APIView):
                 .filter(paciente_id=paciente_id)
                 .order_by("-criado_em", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = []
             for f in page:
                 laudos_list = list(f.laudos.all())
@@ -732,7 +776,7 @@ class ProntuarioRegistrosView(APIView):
                 .filter(paciente_id=paciente_id)
                 .order_by("-data_hora", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": ag.id,
@@ -760,7 +804,7 @@ class ProntuarioRegistrosView(APIView):
                 .filter(paciente_id=paciente_id)
                 .order_by("-data_internacao", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": i.id,
@@ -784,10 +828,10 @@ class ProntuarioRegistrosView(APIView):
 
             qs = (
                 Prescricao.objects.select_related("profissional", "internacao__setor", "internacao__leito")
-                .filter(internacao__paciente_id=paciente_id)
+                .filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id)
                 .order_by("-criado_em", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": p.id,
@@ -797,6 +841,7 @@ class ProntuarioRegistrosView(APIView):
                     "tipo": p.tipo,
                     "profissional": p.profissional.nome if p.profissional else None,
                     "descricao": p.orientacoes_gerais,
+                    "especialidades": [e.nome for e in p.profissional.especialidades_m2m.all()] if p.profissional else [],
                     "data_internacao": p.internacao.data_internacao if p.internacao else None,
                     "setor": p.internacao.setor.nome if p.internacao and p.internacao.setor else None,
                     "leito": p.internacao.leito.numero if p.internacao and p.internacao.leito else None,
@@ -810,10 +855,10 @@ class ProntuarioRegistrosView(APIView):
 
             qs = (
                 Evolucao.objects.select_related("profissional", "internacao__setor", "internacao__leito")
-                .filter(internacao__paciente_id=paciente_id)
+                .filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id)
                 .order_by("-data_evolucao", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": e.id,
@@ -847,10 +892,10 @@ class ProntuarioRegistrosView(APIView):
                     "profissional_solicitante",
                     "profissional_respondente",
                 )
-                .filter(internacao__paciente_id=paciente_id)
+                .filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id)
                 .order_by("-data_solicitacao", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": ic.id,
@@ -878,10 +923,10 @@ class ProntuarioRegistrosView(APIView):
 
             qs = (
                 SinalVital.objects.select_related("profissional", "internacao__setor", "internacao__leito")
-                .filter(internacao__paciente_id=paciente_id)
+                .filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id)
                 .order_by("-data_registro", "-hora_registro", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": sv.id,
@@ -917,10 +962,10 @@ class ProntuarioRegistrosView(APIView):
                     "internacao__leito",
                 )
                 .prefetch_related("itens__hemocomponente")
-                .filter(internacao__paciente_id=paciente_id)
+                .filter(internacao__paciente_id=paciente_id, internacao_id=internacao_id)
                 .order_by("-data_pedido", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": pb.id,
@@ -949,7 +994,7 @@ class ProntuarioRegistrosView(APIView):
                 .filter(paciente_id=paciente_id)
                 .order_by("-criado_em", "-id")
             )
-            page = paginator.paginate_queryset(qs, request, view=self)
+            page = paginator.paginate_queryset(filtrar_ordenar_prontuario(qs, tipo, filtros), request, view=self)
             dados = [
                 {
                     "id": pp.id,
@@ -1218,6 +1263,60 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
             return AgendamentoUpdateSerializer
         return AgendamentoSerializer
 
+    @action(detail=False, methods=["get"], url_path="para-abertura-ficha")
+    def para_abertura_ficha(self, request):
+        exige_checkin = checkin_obrigatorio()
+        estados = [StatusAgendamento.EM_ANDAMENTO] if exige_checkin else [StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO]
+        qs = self.filter_queryset(self.get_queryset()).filter(status__in=estados, atendimento__isnull=True, ficha_exame__isnull=True)
+        pagina = self.paginate_queryset(qs)
+        resposta = self.get_paginated_response(AgendamentoSerializer(pagina, many=True).data)
+        resposta.data["checkin_obrigatorio"] = exige_checkin
+        return resposta
+
+    @action(detail=False, methods=["get"], url_path="para-senha")
+    def para_senha(self, request):
+        filtros = BuscaAgendamentosSenhaSerializer(data=request.query_params)
+        filtros.is_valid(raise_exception=True)
+        dados = filtros.validated_data
+        senha = get_object_or_404(FilaSenha, pk=dados["senha_id"])
+        validar_senha_para_ficha(senha)
+        tipo = "EXAME" if senha.tipo == TipoSenha.EXAME else "CONSULTA"
+        qs = self.queryset.filter(tipo=tipo, status__in=[StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO], data_hora__date=dados["data"], atendimento__isnull=True, ficha_exame__isnull=True).order_by("data_hora", "id")
+        busca = dados.get("busca", "")
+        if busca:
+            if dados["tipo_busca"] == "cpf":
+                cpf = "".join(filter(str.isdigit, busca))
+                if not cpf:
+                    raise ValidationError({"busca": "Informe os dígitos do CPF."})
+                qs = qs.filter(Q(paciente__cpf__icontains=cpf) | Q(paciente__isnull=True, cpf_paciente__icontains=cpf))
+            elif dados["tipo_busca"] == "prontuario":
+                qs = qs.filter(paciente__numero_prontuario__icontains=busca)
+            else:
+                qs = qs.filter(Q(paciente__nome__icontains=busca) | Q(paciente__isnull=True, nome_paciente__icontains=busca))
+        pagina = self.paginate_queryset(qs)
+        resposta = self.get_paginated_response(AgendamentoSerializer(pagina, many=True).data)
+        resposta.data["checkin_obrigatorio"] = checkin_obrigatorio()
+        return resposta
+
+    @action(detail=True, methods=["post"], url_path="confirmar-para-senha")
+    @transaction.atomic
+    def confirmar_para_senha(self, request, pk=None):
+        entrada = ConfirmarAgendamentoSenhaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        agendamento = self._agendamento_para_vinculo()
+        senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=entrada.validated_data["senha_id"])
+        tipo_senha = TipoSenha.EXAME if agendamento.tipo == "EXAME" else TipoSenha.ATENDIMENTO
+        validar_senha_para_ficha(senha, tipo_senha)
+        if agendamento.status == StatusAgendamento.AGENDADO:
+            if entrada.validated_data["registrar_chegada"]:
+                if not request.user.has_meddocs_permission("agendamento:atualizar_status"):
+                    raise PermissionDenied("É necessária a permissão de registrar chegada do agendamento.")
+                agendamento.status = StatusAgendamento.EM_ANDAMENTO
+                agendamento.save(update_fields=["status", "atualizado_em"])
+            elif checkin_obrigatorio():
+                raise ConflictError("Registre a chegada para vincular este agendamento à abertura da ficha.")
+        return Response(AgendamentoSerializer(agendamento).data)
+
     def get_permissions(self):
         if self.action == "cadastrar_paciente":
             return [require_permission("agendamento:atualizar")(), require_permission("paciente:criar")()]
@@ -1225,6 +1324,9 @@ class AgendamentoViewSet(viewsets.ModelViewSet):
             return [require_permission("agendamento:atualizar")(), require_permission("paciente:ler")()]
         action_map = {
             "list": "agendamento:ler",
+            "para_abertura_ficha": "agendamento:ler",
+            "para_senha": "agendamento:ler",
+            "confirmar_para_senha": "agendamento:ler",
             "retrieve": "agendamento:ler",
             "create": "agendamento:criar",
             "partial_update": "agendamento:atualizar",
@@ -1446,8 +1548,7 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
 
         if data.get("agendamento_id"):
             agendamento = get_object_or_404(Agendamento.objects.select_for_update(), pk=data["agendamento_id"])
-            if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
-                raise ConflictError("Este agendamento já foi encerrado ou cancelado.")
+            validar_agendamento_para_abertura(agendamento)
             if agendamento.tipo != "CONSULTA":
                 raise ValidationError({"detail": "O agendamento selecionado não é de consulta."})
             if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
@@ -1484,8 +1585,7 @@ class AtendimentoViewSet(viewsets.ModelViewSet):
         senha = None
         if data.get("senha_id"):
             senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=data["senha_id"])
-            if senha.status != StatusSenha.CHAMADA:
-                raise ValidationError({"detail": "Senha precisa estar com status CHAMADA para ser vinculada."})
+            validar_senha_para_ficha(senha, TipoSenha.ATENDIMENTO)
 
         triagem_obrigatoria = get_config_valor("triagem_obrigatoria", "true").lower() != "false"
         status_inicial = (
@@ -1783,8 +1883,7 @@ class FichaExameViewSet(viewsets.ModelViewSet):
 
         if data.get("agendamento_id"):
             agendamento = get_object_or_404(Agendamento.objects.select_for_update(), pk=data["agendamento_id"])
-            if agendamento.status not in {StatusAgendamento.AGENDADO, StatusAgendamento.EM_ANDAMENTO}:
-                raise ConflictError("Este agendamento já foi encerrado ou cancelado.")
+            validar_agendamento_para_abertura(agendamento)
             if agendamento.tipo != "EXAME":
                 raise ValidationError({"detail": "O agendamento selecionado não é de exame."})
             if agendamento.paciente_id != paciente.id or agendamento.profissional_id != profissional.id:
@@ -1802,8 +1901,7 @@ class FichaExameViewSet(viewsets.ModelViewSet):
         senha = None
         if data.get("senha_id"):
             senha = get_object_or_404(FilaSenha.objects.select_for_update(), pk=data["senha_id"])
-            if senha.status != StatusSenha.CHAMADA:
-                raise ValidationError({"detail": "Senha precisa estar com status CHAMADA para ser vinculada."})
+            validar_senha_para_ficha(senha, TipoSenha.EXAME)
 
         ficha = FichaExame.objects.create(
             num_ficha=gerar_num_ficha_unico(FichaExame),

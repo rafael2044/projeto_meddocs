@@ -1,6 +1,7 @@
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
+import uuid
 from apps.core.utils import normalize_cpf, normalize_email, normalize_name
 
 
@@ -243,6 +244,7 @@ class UsuarioManager(BaseUserManager):
 
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
+    roles = models.ManyToManyField(Role, related_name="usuarios_vinculados", blank=True)
     nome = models.CharField(max_length=150, db_index=True)
     cpf = models.CharField(max_length=11, unique=True, db_index=True, null=True, blank=True)
     email = models.EmailField(max_length=254, unique=True, db_index=True, null=True, blank=True)
@@ -299,14 +301,35 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     @property
     def is_admin(self) -> bool:
+        if hasattr(self, "_cargo_ativo"):
+            return bool(self._cargo_ativo and self._cargo_ativo.nome.upper() in ADMIN_ROLE_NAMES)
         return bool(self.is_superuser or (self.role and self.role.nome.upper() in ADMIN_ROLE_NAMES))
+
+    @property
+    def cargos_vinculados(self):
+        return Role.objects.filter(models.Q(usuarios_vinculados=self) | models.Q(pk=self.role_id)).distinct().order_by("nome", "id")
+
+    @property
+    def possui_cargo_administrativo(self):
+        return self.is_superuser or any(cargo.nome.upper() in ADMIN_ROLE_NAMES for cargo in self.cargos_vinculados)
+
+    def possui_cargo(self, role_id):
+        return bool(role_id and (role_id == self.role_id or self.roles.filter(pk=role_id).exists()))
 
     def invalidate_permissions_cache(self) -> None:
         self.__dict__.pop("_cached_todas_permissoes", None)
+        self.__dict__.pop("_cached_permissoes_sessao", None)
 
     @property
     def todas_permissoes(self) -> list[str]:
         """Mescla permissões ativas do cargo com exceções ALLOW/DENY do usuário (com cache por instância)."""
+        if hasattr(self, "_cargo_ativo"):
+            if "_cached_permissoes_sessao" not in self.__dict__:
+                herdadas = {p.nome for p in self._cargo_ativo.permissoes.all() if p.ativo} if self._cargo_ativo else set()
+                # Uma restrição direta pode retirar acesso; permissões ALLOW não ampliam o cargo ativo.
+                negadas = {v.permission.nome for v in self.vinculos_permissoes.select_related("permission").all() if v.efeito == EfeitoPermissao.DENY and v.permission.ativo}
+                self._cached_permissoes_sessao = sorted(herdadas - negadas)
+            return self._cached_permissoes_sessao
         cached = self.__dict__.get("_cached_todas_permissoes")
         if cached is not None:
             return cached
@@ -343,3 +366,15 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         if self.is_admin:
             return True
         return permission_name in self.todas_permissoes
+
+
+class SessaoUsuario(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="sessoes")
+    cargo_ativo = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True, related_name="sessoes_ativas")
+    versao = models.PositiveIntegerField(default=1)
+    revogada = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "sessoes_usuarios"

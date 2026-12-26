@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useState, useRef, useEffect } from 'react';
 import {
   Badge,
@@ -12,7 +14,7 @@ import {
   Spinner,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { Icon } from '@iconify/react';
 import { fichaExameService } from '@/services/fichaExameService';
@@ -271,6 +273,8 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                     m: 0,
                   }}
                 >
+                  <CabecalhoInstituicao />
+
                   <Flex
                     borderWidth="2px"
                     borderColor="black"
@@ -283,9 +287,7 @@ export function FichaExameViewModal({ isOpen, onClose, fichaId }: FichaExameView
                     {/* 1. CABECALHO E IDENTIFICACAO INSTITUCIONAL */}
                     <Flex borderBottomWidth="2px" borderColor="black" flexShrink={0}>
                       <Flex w="50%" p="2" borderRightWidth="2px" borderColor="black" direction="column" justify="center">
-                        <Text as="h1" fontWeight="bold" fontSize="lg" textTransform="uppercase">
-                          {clinicName || appName}
-                        </Text>
+
                         <Text fontSize="10px" fontWeight="bold">
                           FICHA DE EXAME
                         </Text>

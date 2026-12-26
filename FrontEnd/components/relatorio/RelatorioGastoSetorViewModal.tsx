@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import {
   Box,
@@ -12,7 +14,7 @@ import {
   Table,
   Text,
 } from '@chakra-ui/react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { MovimentacaoEstoque } from '@/types/estoque/estoque';
@@ -201,6 +203,8 @@ export function RelatorioGastoSetorViewModal({ isOpen, onClose, movimentacoes, f
                 color="slate.900"
                 _print={{ shadow: 'none', borderWidth: '0', p: '0', m: '0', w: 'full', maxW: 'none', overflow: 'visible' }}
               >
+                <CabecalhoInstituicao />
+
                 <Flex justify="space-between" align="flex-start" borderBottomWidth="2px" borderColor="slate.800" pb="6" mb="8" breakInside="avoid">
                   <Box>
                     <Heading as="h1" fontSize="2xl" fontWeight="black" color="slate.900" textTransform="uppercase" letterSpacing="tight">

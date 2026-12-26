@@ -541,6 +541,14 @@ def test_fluxo_completo_ambulatorial_fila_agendamento_atendimento_prontuario(adm
     )
     assert resp_ag_conflito.status_code == 400
 
+    # O fluxo padrão exige registrar a chegada antes de abrir a ficha agendada.
+    resp_checkin = admin_client.patch(
+        f"/api/v1/agendamentos/{agendamento_id}/status/",
+        {"status": "EM_ANDAMENTO"},
+        format="json",
+    )
+    assert resp_checkin.status_code == 200
+
     # 5. Abre atendimento consumindo sessão do pacote e vinculando senha e agendamento
     resp_at = admin_client.post(
         "/api/v1/atendimentos/",

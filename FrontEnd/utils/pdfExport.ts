@@ -1,30 +1,41 @@
 import { toPng } from 'html-to-image';
 import jsPDF from 'jspdf';
+import type { OrientacaoImpressao } from '@/types/core/configuracao';
+import { prepararCabecalhoDocumento } from '@/services/cabecalhoDocumentoStore';
 
 /**
  * Utilitário para exportar um elemento HTML para PDF.
  * Resolve problema de largura no Mobile forçando o tamanho A4 durante a captura.
  */
-export async function exportToPDF(element: HTMLElement | null, fileName: string = 'documento') {
+export async function exportToPDF(
+    element: HTMLElement | null,
+    fileName: string = 'documento',
+    options: { orientation?: OrientacaoImpressao } = {},
+) {
     if (!element) {
         throw new Error('Elemento para exportação não encontrado.');
     }
 
-    try {
-        // Armazena estilos originais para restaurar depois
-        const originalStyle = {
-            width: element.style.width,
-            maxWidth: element.style.maxWidth,
-            minHeight: element.style.minHeight,
-            transform: element.style.transform,
-            position: element.style.position
-        };
+    // Restaura os estilos mesmo se a captura ou a geração do PDF falhar.
+    const originalStyle = {
+        width: element.style.width,
+        maxWidth: element.style.maxWidth,
+        minHeight: element.style.minHeight,
+        transform: element.style.transform,
+        position: element.style.position
+    };
 
-        // FORÇA TAMANHO A4 REAL (794px = 210mm @ 96dpi)
+    try {
+        await prepararCabecalhoDocumento(element);
+        const landscape = options.orientation === 'landscape';
+        const captureWidth = landscape ? 1123 : 794;
+        const captureHeight = landscape ? 794 : 1123;
+
+        // Força as dimensões do papel A4 na orientação selecionada.
         // Isso impede que o mobile "esprema" o conteúdo
-        element.style.width = '794px';
+        element.style.width = `${captureWidth}px`;
         element.style.maxWidth = 'none';
-        element.style.minHeight = '1123px';
+        element.style.minHeight = `${captureHeight}px`;
         element.style.position = 'relative'; // Garante que renderize fora do fluxo se necessário
 
         // Pequena pausa para o navegador processar a mudança de layout
@@ -36,8 +47,8 @@ export async function exportToPDF(element: HTMLElement | null, fileName: string 
             backgroundColor: '#ffffff',
             cacheBust: true,
             // Passamos as dimensões exatas para a lib
-            width: 794,
-            height: element.scrollHeight > 1123 ? element.scrollHeight : 1123,
+            width: captureWidth,
+            height: Math.max(element.scrollHeight, captureHeight),
         });
         
         // RESTAURA ESTILOS ORIGINAIS imediatamente após a captura
@@ -47,9 +58,9 @@ export async function exportToPDF(element: HTMLElement | null, fileName: string 
         element.style.transform = originalStyle.transform;
         element.style.position = originalStyle.position;
 
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = 210;
-        const pdfHeight = 297;
+        const pdf = new jsPDF(landscape ? 'l' : 'p', 'mm', 'a4');
+        const pdfWidth = landscape ? 297 : 210;
+        const pdfHeight = landscape ? 210 : 297;
 
         // @ts-ignore
         const imgProps = (pdf as any).getImageProperties(dataUrl);
@@ -81,5 +92,11 @@ export async function exportToPDF(element: HTMLElement | null, fileName: string 
     } catch (error) {
         console.error('Erro ao gerar PDF:', error);
         throw error;
+    } finally {
+        element.style.width = originalStyle.width;
+        element.style.maxWidth = originalStyle.maxWidth;
+        element.style.minHeight = originalStyle.minHeight;
+        element.style.transform = originalStyle.transform;
+        element.style.position = originalStyle.position;
     }
 }

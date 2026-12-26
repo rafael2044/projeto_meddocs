@@ -653,6 +653,41 @@ class Internacao(models.Model):
         return self.acompanhantes.filter(ativo=True).select_related("vinculo").first()
 
 
+class RegistroAlta(models.Model):
+    class Tipo(models.TextChoices):
+        MEDICA = "MEDICA", "Alta médica"
+        HOSPITALAR = "HOSPITALAR", "Alta hospitalar"
+
+    internacao = models.ForeignKey(Internacao, on_delete=models.PROTECT, related_name="registros_altas")
+    tipo = models.CharField(max_length=12, choices=Tipo.choices)
+    data_efetiva = models.DateTimeField(null=True, blank=True)
+    registrado_em = models.DateTimeField(default=timezone.now, null=True, blank=True)
+    registrado_por = models.ForeignKey("accounts.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="altas_registradas")
+    responsavel_nome = models.CharField(max_length=150, blank=True, default="")
+    cargo_id = models.IntegerField(null=True, blank=True)
+    cargo_nome = models.CharField(max_length=50, blank=True, default="")
+    legado = models.BooleanField(default=False)
+    cid_codigo = models.CharField(max_length=10, blank=True, default="")
+    diagnostico = models.TextField(blank=True, default="")
+    resumo = models.TextField(blank=True, default="")
+    orientacoes = models.TextField(blank=True, default="")
+    condicao = models.CharField(max_length=150, blank=True, default="")
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+    cancelado_por = models.ForeignKey("accounts.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="altas_canceladas")
+    cancelado_por_nome = models.CharField(max_length=150, blank=True, default="")
+    cancelamento_cargo_id = models.IntegerField(null=True, blank=True)
+    cancelamento_cargo_nome = models.CharField(max_length=50, blank=True, default="")
+    motivo_cancelamento = models.TextField(blank=True, default="")
+
+    class Meta:
+        db_table = "registros_altas"
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["internacao", "tipo"], condition=models.Q(cancelado_em__isnull=True), name="uq_alta_vigente_internacao_tipo"),
+            models.CheckConstraint(condition=models.Q(legado=True) | models.Q(data_efetiva__isnull=False, registrado_em__isnull=False, registrado_por__isnull=False), name="ck_alta_autoria_ou_legado"),
+        ]
+
+
 class TransferenciaLeito(models.Model):
     internacao = models.ForeignKey(
         Internacao,
@@ -949,6 +984,33 @@ class EscalaGlasgow(models.Model):
             + self.resposta_motora
             - self.reatividade_pupilar
         )
+
+
+class EscalaMaddox(models.Model):
+    GRAUS = [
+        (0, "Sítio de inserção íntegro / sem sinais de flebite"),
+        (1, "Possível início de flebite — considerar apenas 1 sinal: dor ou rubor"),
+        (2, "Início da flebite — considerar 2 sinais: dor, rubor, edema"),
+        (3, "Flebite em evolução — considerar: dor, rubor, edema e cordão venoso palpável"),
+        (4, "Início de tromboflebite — considerar: dor, rubor, edema, cordão venoso e extensão maior que 15 cm"),
+        (5, "Tromboflebite em evolução — considerar: dor, rubor, edema, cordão venoso e presença de pus ou exsudato"),
+    ]
+    internacao = models.ForeignKey(Internacao, on_delete=models.CASCADE, related_name="escalas_maddox")
+    usuario = models.ForeignKey("accounts.Usuario", on_delete=models.RESTRICT, related_name="+")
+    data_hora_registro = models.DateTimeField(default=timezone.now)
+    grau = models.PositiveSmallIntegerField(choices=GRAUS)
+
+    class Meta:
+        db_table = "escalas_maddox"
+        constraints = [models.CheckConstraint(condition=models.Q(grau__gte=0, grau__lte=5), name="escala_maddox_grau_0_5")]
+
+    @property
+    def score_total(self):
+        return self.grau
+
+    @property
+    def descricao(self):
+        return self.get_grau_display()
 
 
 class EscalaBraden(models.Model):

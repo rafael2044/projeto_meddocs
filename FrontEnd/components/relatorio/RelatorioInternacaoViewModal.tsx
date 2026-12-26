@@ -1,5 +1,7 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
 import {
   Box,
@@ -12,7 +14,7 @@ import {
   Text,
 } from '@chakra-ui/react';
 import toast from 'react-hot-toast';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import { useAuth } from '@/contexts/AuthContext';
 import { maskCPF } from '@/utils/masks';
 import { RelatorioInternacao } from '@/types/relatorios/relatorios';
@@ -163,6 +165,8 @@ export function RelatorioInternacaoViewModal({ isOpen, onClose, dados }: Relator
                                 color="slate.900"
                                 _print={{ shadow: 'none', borderWidth: '0', p: '0', m: '0', w: 'full', maxW: 'none', overflow: 'visible' }}
                             >
+                              <CabecalhoInstituicao />
+
                                 {/* TÍTULO DO RELATÓRIO */}
                                 <Box borderBottomWidth="2px" borderColor="slate.800" pb="6" breakInside="avoid">
                                     <Heading as="h1" fontSize="2xl" fontWeight="bold" textAlign="center" textTransform="uppercase" letterSpacing="widest">

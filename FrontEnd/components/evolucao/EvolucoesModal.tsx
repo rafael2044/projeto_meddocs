@@ -22,7 +22,7 @@ import {
 import { evolucaoService } from '@/services/evolucaoService';
 import { conselhoService } from '@/services/conselhoService';
 import { especialidadeService } from '@/services/especialidadeService';
-import { Evolucao } from '@/types/internacao/evolucao';
+import { Evolucao, TipoEvolucao } from '@/types/internacao/evolucao';
 import { Conselho, Especialidade } from '@/types/accounts/profissional';
 import { NovaEvolucaoModal } from './NovaEvolucaoModal';
 import { Pagination } from '../Pagination';
@@ -38,6 +38,7 @@ interface EvolucoesModalProps {
   isOpen: boolean;
   onClose: () => void;
   internacao: Internacao;
+  tipo?: TipoEvolucao;
 }
 
 const filterFieldStyles = {
@@ -57,7 +58,7 @@ const filterFieldStyles = {
   },
 } as const;
 
-export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalProps) {
+export function EvolucoesModal({ isOpen, onClose, internacao, tipo }: EvolucoesModalProps) {
   const [evolucoes, setEvolucoes] = useState<Evolucao[]>([]);
   const [conselhos, setConselhos] = useState<Conselho[]>([]);
   const [especialidades, setEspecialidades] = useState<Especialidade[]>([]);
@@ -90,12 +91,12 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
       carregarEspecialidades();
       carregarEvolucoes();
     }
-  }, [isOpen, pagina, filtroConselhoId, filtroEspecialidadeId, filtroDataInicio, filtroDataFim]);
+  }, [isOpen, internacao.id, tipo, pagina, filtroConselhoId, filtroEspecialidadeId, filtroDataInicio, filtroDataFim]);
 
   // Limpa as seleções sempre que a página ou os filtros mudarem
   useEffect(() => {
     setEvolucoesSelecionadas([]);
-  }, [pagina, filtroConselhoId, filtroEspecialidadeId, filtroDataInicio, filtroDataFim]);
+  }, [internacao.id, tipo, pagina, filtroConselhoId, filtroEspecialidadeId, filtroDataInicio, filtroDataFim]);
 
   async function carregarConselhos() {
     try {
@@ -130,7 +131,8 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
         filtroConselhoId ? Number(filtroConselhoId) : undefined,
         filtroDataInicio || undefined,
         filtroDataFim || undefined,
-        filtroEspecialidadeId ? Number(filtroEspecialidadeId) : undefined
+        filtroEspecialidadeId ? Number(filtroEspecialidadeId) : undefined,
+        tipo
       );
       setEvolucoes(res.dados);
       setTotal(res.total);
@@ -223,7 +225,7 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
                 mt={0.5}
                 style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}
               >
-                Evoluções Clínicas
+                {tipo === 'ENFERMAGEM' ? 'Evolução de Enfermagem' : 'Evoluções Clínicas'}
               </Heading>
               <Text fontSize="xs" color="fg.muted" mt={0.5}>
                 Paciente:{' '}
@@ -827,6 +829,7 @@ export function EvolucoesModal({ isOpen, onClose, internacao }: EvolucoesModalPr
           }
         }}
         internacaoId={internacao.id}
+        tipo={tipo}
       />
 
       {isEvolucaoViewOpen && evolucoesSelecionadas.length > 0 && (

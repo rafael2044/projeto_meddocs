@@ -29,12 +29,11 @@ def auth_doctor_client(db):
         "status_leito:ler", "status_leito:criar", "status_leito:atualizar", "status_leito:excluir",
         "atributo_leito:ler", "atributo_leito:criar", "atributo_leito:atualizar", "atributo_leito:excluir",
         "quarto:ler", "quarto:criar", "quarto:atualizar", "quarto:excluir",
-        "internacao:ler", "internacao:criar", "internacao:atualizar", "internacao:realizar_alta",
+        "internacao:ler", "internacao:criar", "internacao:atualizar",
         "configuracao:atualizar",
         "acompanhante:ler", "acompanhante:criar", "acompanhante:registrar_saida",
         "sinal_vital:ler", "sinal_vital:criar",
         "balanco_hidrico:ler", "balanco_hidrico:criar", "item_balanco:gerenciar",
-        "escala_assistencial:ler", "escala_assistencial:criar",
         "evolucao:ler", "evolucao:criar",
         "modelo_evolucao:ler", "modelo_evolucao:criar", "modelo_evolucao:atualizar", "modelo_evolucao:excluir",
         "dieta:gerenciar",
@@ -48,6 +47,8 @@ def auth_doctor_client(db):
         "banco_sangue:pedido:ler", "banco_sangue:pedido:criar", "banco_sangue:pedido:atualizar",
         "paciente:ler", "atendimento:ler",
     ]
+    perms += [f"escala_{escala}:{acao}" for escala in ("glasgow", "braden", "news", "fugulin", "maddox") for acao in ("pagina", "ler", "criar")]
+    perms += [f"{tipo}:{acao}" for tipo in ("alta_medica", "alta_hospitalar") for acao in ("pagina", "ler", "criar", "atualizar", "excluir")]
     for p_name in perms:
         perm, _ = Permission.objects.get_or_create(nome=p_name, defaults={"descricao": p_name})
         RolePermission.objects.get_or_create(role=role, permission=perm)
@@ -715,7 +716,7 @@ def test_prescricao_antimicrobiano_reconstituicao_pedido_farmacia_e_banco_sangue
     assert res_pront_int.status_code == 200
     assert res_pront_int.data["total"] == 1
 
-    res_pront_presc = client.get(f"/api/v1/prontuario/{paciente.id}/prescricoes/")
+    res_pront_presc = client.get(f"/api/v1/prontuario/{paciente.id}/prescricoes/?internacao_id={int_id}")
     assert res_pront_presc.status_code == 200
     assert res_pront_presc.data["total"] == 2
 

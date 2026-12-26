@@ -10,6 +10,7 @@ import {
   HStack,
   IconButton,
   Input,
+  NativeSelect,
   Portal,
   Select,
   SimpleGrid,
@@ -49,6 +50,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
     cpf: '',
     email: '',
     role_id: '',
+    roles_ids: [] as string[],
     ativo: true,
     password: '',
     profissional_id: null as number | null,
@@ -62,6 +64,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
           cpf: maskCPF(usuarioParaEditar.cpf || ''),
           email: usuarioParaEditar.email || '',
           role_id: String(usuarioParaEditar.role_id || usuarioParaEditar.role?.id || ''),
+          roles_ids: usuarioParaEditar.roles?.map((r) => String(r.id)) || [String(usuarioParaEditar.role_id || usuarioParaEditar.role?.id || '')].filter(Boolean),
           ativo: usuarioParaEditar.ativo,
           password: '',
           profissional_id: usuarioParaEditar.profissional_id || null,
@@ -217,6 +220,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
         email?: string;
         password?: string;
         role_id: number;
+        roles_ids: number[];
         ativo: boolean;
         profissional_id: number | null;
       } = {
@@ -225,6 +229,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
         cpf,
         email,
         role_id: Number(formData.role_id),
+        roles_ids: formData.roles_ids.map(Number),
       };
 
       if (!vincularProfissional) dadosParaEnvio.profissional_id = null;
@@ -543,13 +548,15 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       color={swissFgMuted}
                       mb={1.5}
                     >
-                      Nível de acesso (Cargo) <Box as="span" color={swissAccent}>*</Box>
+                      Cargos vinculados <Box as="span" color={swissAccent}>*</Box>
                     </chakra.label>
                     <Select.Root
                       collection={rolesCollection}
-                      value={String(formData.role_id ?? '') !== '' ? [String(formData.role_id)] : []}
+                      multiple
+                      closeOnSelect={false}
+                      value={formData.roles_ids}
                       onValueChange={(details) =>
-                        setFormData({ ...formData, role_id: details.value[0] ?? '' })
+                        setFormData({ ...formData, roles_ids: details.value, role_id: details.value.includes(formData.role_id) ? formData.role_id : details.value[0] ?? '' })
                       }
                       disabled={carregandoRoles}
                       positioning={{ sameWidth: true, placement: 'bottom-start', gutter: 4 }}
@@ -558,7 +565,7 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                       <Select.Control>
                         <Select.Trigger h="38px" rounded="sm" borderColor={swissBorder} bg={swissSurface} fontSize="sm">
                           <Select.ValueText
-                            placeholder={carregandoRoles ? 'Carregando cargos...' : 'Selecione um cargo...'}
+                            placeholder={carregandoRoles ? 'Carregando cargos...' : 'Selecione um ou mais cargos...'}
                             truncate
                           />
                         </Select.Trigger>
@@ -588,6 +595,13 @@ function UsuarioFormDialog({ onClose, onSuccess, usuarioParaEditar }: UsuarioFor
                         </Select.Positioner>
                       </Portal>
                     </Select.Root>
+                    <chakra.label htmlFor="usuario-cargo-principal" display="block" fontSize="10px" fontFamily="mono" fontWeight="700" color={swissFgMuted} mt={3} mb={1.5}>CARGO PRINCIPAL *</chakra.label>
+                    <NativeSelect.Root disabled={carregandoRoles || !formData.roles_ids.length}><NativeSelect.Field id="usuario-cargo-principal" h="38px" rounded="sm" bg={swissSurface} borderColor={swissBorder} value={formData.role_id} onChange={(event) => setFormData({ ...formData, role_id: event.target.value })}>
+                      <option value="">Selecione o cargo principal</option>
+                      {rolesCollection.items.filter((item) => formData.roles_ids.includes(item.value)).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    </NativeSelect.Field><NativeSelect.Indicator /></NativeSelect.Root>
+                    <Text fontSize="11px" color={swissFgMuted} mt={1.5}>O login inicia no cargo principal. O usuário pode alternar entre os cargos vinculados pelo header.</Text>
+
                   </Box>
                 </SimpleGrid>
               )}

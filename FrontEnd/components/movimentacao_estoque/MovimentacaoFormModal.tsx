@@ -80,8 +80,8 @@ interface ItemLocal {
 }
 
 export function MovimentacaoFormModal({ isOpen, onClose, onSuccess }: MovimentacaoFormModalProps) {
-  const { permissions, user } = useAuth();
-  const podeConsultarNotasFiscais = user?.role_nome === 'ADMINISTRADOR' || permissions.includes('nota_fiscal:ler');
+  const { permissions, user, isAdmin } = useAuth();
+  const podeConsultarNotasFiscais = isAdmin || permissions.includes('nota_fiscal:ler');
   const [tipo, setTipo] = useState<TipoMovimentacao>(TipoMovimentacao.ENTRADA);
   const [tipoEntrada, setTipoEntrada] = useState<TipoEntradaMaterial>(TipoEntradaMaterial.COMPRA);
   const [dataMovimentacao, setDataMovimentacao] = useState('');

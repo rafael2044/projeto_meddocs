@@ -9,6 +9,8 @@ import {
   Flex,
   Heading,
   HStack,
+  Input,
+  NativeSelect,
   Stack,
   Table,
   Text,
@@ -18,9 +20,11 @@ import {
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { SortableColumnHeader, useTableSort } from '@/components/SortableColumnHeader';
 import { Pagination } from '@/components/Pagination';
 import { EmptyState, TableSkeleton } from '@/components/Skeleton';
 import { ProntuarioDadosCadastraisTab } from '@/components/prontuario/ProntuarioDadosCadastraisTab';
+import { HistoricoAltasInternacao } from '@/components/prontuario/HistoricoAltasInternacao';
 import {
   ProntuarioRegistroDetalheModal,
   type ProntuarioDetalheSelection,
@@ -29,6 +33,7 @@ import { prontuarioService } from '@/services/prontuarioService';
 import type { PaginatedResponse } from '@/types/core/paginacao';
 import type {
   ProntuarioAbaId,
+  ProntuarioFiltros,
   ProntuarioRegistro,
   ProntuarioRegistroTipo,
   ProntuarioResumo,
@@ -37,6 +42,7 @@ import { getApiErrorMessage } from '@/utils/apiError';
 import { maskCPF, maskCartaoSUS, maskTelefone } from '@/utils/masks';
 
 const LIMITE = 15;
+const ABAS_INTERNACAO = new Set<ProntuarioAbaId>(['prescricoes', 'evolucoes', 'interconsultas', 'sinais_vitais', 'hemoterapia']);
 
 const dataHoraFmt = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
@@ -67,13 +73,28 @@ const COLUNAS_POR_ABA: Record<ProntuarioRegistroTipo, string[]> = {
   exames: ['Data', 'Ficha', 'Exame / Tipo', 'Profissional', 'Status', 'Ações'],
   agendamentos: ['Data / Hora', 'Tipo', 'Especialidade / Exame', 'Profissional', 'Status', 'Observações'],
   internacoes: ['Data Internação', 'Ficha', 'Enfermaria / Leito', 'Profissional', 'Status / Alta', 'Ações'],
-  prescricoes: ['Data', 'Ficha', 'Enfermaria / Leito', 'Profissional', 'Status', 'Ações'],
-  evolucoes: ['Data', 'Ficha', 'Tipo', 'Profissional', 'Resumo', 'Ações'],
-  interconsultas: ['Data', 'Ficha', 'Especialidade', 'Solicitante / Respondente', 'Prioridade / Status', 'Ações'],
-  sinais_vitais: ['Data / Hora', 'Ficha', 'PA / PAM', 'FC / FR', 'Temp / SpO2', 'Glicemia / Dor', 'Profissional'],
+  prescricoes: ['Data', 'ID da prescrição', 'Enfermaria / Leito', 'Profissional', 'Especialidade', 'Status', 'Ações'],
+  evolucoes: ['Data', 'ID da evolução', 'Tipo', 'Profissional', 'Resumo', 'Ações'],
+  interconsultas: ['Data', 'Especialidade', 'Solicitante / Respondente', 'Prioridade / Status', 'Ações'],
+  sinais_vitais: ['Data / Hora', 'PA / PAM', 'FC / FR', 'Temp / SpO2', 'Glicemia / Dor', 'Profissional'],
   hemoterapia: ['Data', 'Pedido', 'Tipo Sanguíneo', 'Hemocomponentes', 'Solicitante', 'Status'],
   pacotes: ['Data', 'Pacote / Especialidade', 'Sessões', 'Valor', 'Status'],
 };
+
+const ORDENACAO_POR_ABA: Record<ProntuarioRegistroTipo, (string | null)[]> = {
+  atendimentos: ['data', 'ficha', 'especialidade', 'profissional', 'status', null],
+  exames: ['data', 'ficha', 'exame', 'profissional', 'status', null],
+  agendamentos: ['data', 'tipo', 'especialidade', 'profissional', 'status', 'descricao'],
+  internacoes: ['data', 'ficha', 'local', 'profissional', 'status', null],
+  prescricoes: ['data', 'id', 'local', 'profissional', 'especialidade', 'status', null],
+  evolucoes: ['data', 'id', 'tipo', 'profissional', 'descricao', null],
+  interconsultas: ['data', 'especialidade', 'profissional', 'status', null],
+  sinais_vitais: ['data', 'pa', 'frequencia', 'temperatura', 'glicemia', 'profissional'],
+  hemoterapia: ['data', 'pedido', 'tipo_sanguineo', 'itens', 'profissional', 'status'],
+  pacotes: ['data', 'pacote', 'sessoes', 'valor', 'status'],
+};
+const ABAS_ESPECIALIDADE = new Set<ProntuarioAbaId>(['atendimentos', 'exames', 'agendamentos', 'internacoes', 'prescricoes', 'evolucoes', 'interconsultas', 'pacotes']);
+const ABAS_FICHA = new Set<ProntuarioAbaId>(['atendimentos', 'exames', 'internacoes']);
 
 function formatarDataCurta(dataStr?: string | null) {
   if (!dataStr) return '—';
@@ -99,15 +120,11 @@ function calcularIdade(dataStr?: string | null) {
   return idade >= 0 ? `${idade} anos` : null;
 }
 
-function obterIniciais(nome?: string | null) {
-  if (!nome) return 'P';
-  const partes = nome.trim().split(/\s+/);
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
-}
-
 function getStatusPalette(status?: string | null): { bg: string; color: string } {
   const s = (status || '').toUpperCase();
+  if (s.includes('CANCELAD') || s.includes('RECUSAD') || s.includes('INATIVO') || s.includes('OBITO')) {
+    return { bg: 'rose.500/12', color: 'rose.600' };
+  }
   if (
     s.includes('CONCLUID') ||
     s.includes('FINALIZAD') ||
@@ -117,15 +134,12 @@ function getStatusPalette(status?: string | null): { bg: string; color: string }
     s.includes('LAUDADO') ||
     s.includes('CONFIRMADO')
   ) {
-    return { bg: 'rgba(16, 185, 129, 0.14)', color: 'emerald.600' };
-  }
-  if (s.includes('CANCELAD') || s.includes('RECUSAD') || s.includes('INATIVO') || s.includes('OBITO')) {
-    return { bg: 'rgba(239, 68, 68, 0.14)', color: 'red.600' };
+    return { bg: 'emerald.500/12', color: 'emerald.600' };
   }
   if (s.includes('PENDENT') || s.includes('AGUARDAND') || s.includes('ABERT') || s.includes('AGENDAD')) {
-    return { bg: 'rgba(245, 158, 11, 0.16)', color: 'amber.700' };
+    return { bg: 'amber.500/12', color: 'amber.700' };
   }
-  return { bg: 'rgba(59, 130, 246, 0.14)', color: 'brand.600' };
+  return { bg: 'brand.500/12', color: 'brand.600' };
 }
 
 function StatusBadge({ status }: { status?: string | null }) {
@@ -135,8 +149,9 @@ function StatusBadge({ status }: { status?: string | null }) {
     <Badge
       px={2.5}
       py={0.5}
-      rounded="full"
-      fontSize="2xs"
+      rounded="sm"
+      fontFamily="mono" fontVariantNumeric="tabular-nums"
+      fontSize="10px"
       fontWeight="semibold"
       bg={bg}
       color={color}
@@ -157,13 +172,33 @@ function ProntuarioPacienteConteudo() {
   const [erroResumo, setErroResumo] = useState('');
 
   const [abaAtiva, setAbaAtiva] = useState<ProntuarioAbaId>('dados');
+  const [internacaoSelecionada, setInternacaoSelecionada] = useState<ProntuarioRegistro | null>(null);
   const [pagina, setPagina] = useState(1);
+  const [filtrosEdicao, setFiltrosEdicao] = useState<ProntuarioFiltros>({});
+  const [filtros, setFiltros] = useState<ProntuarioFiltros>({});
+  const { ordering, setOrdering, toggleSort } = useTableSort(undefined, () => { setPagina(1); setRegistros(null); setLoadingRegistros(true); });
+  function limparFiltros() {
+    setFiltrosEdicao({});
+    setFiltros({});
+    setOrdering(undefined);
+    setPagina(1);
+    setRegistros(null);
+  }
   const [registros, setRegistros] = useState<PaginatedResponse<ProntuarioRegistro> | null>(null);
   const [loadingRegistros, setLoadingRegistros] = useState(false);
   const [erroRegistros, setErroRegistros] = useState('');
 
   const [detalheSelecionado, setDetalheSelecionado] = useState<ProntuarioDetalheSelection | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    setInternacaoSelecionada(null);
+    setDetalheSelecionado(null);
+    setRegistros(null);
+    setAbaAtiva('dados');
+    limparFiltros();
+    setPagina(1);
+  }, [pacienteId]);
 
   const carregarResumo = useCallback(async (signal?: AbortSignal) => {
     if (!Number.isFinite(pacienteId) || pacienteId <= 0) {
@@ -176,7 +211,7 @@ function ProntuarioPacienteConteudo() {
     setErroResumo('');
     try {
       const data = await prontuarioService.obterResumo(pacienteId, signal);
-      setResumo(data);
+      if (!signal?.aborted) setResumo(data);
     } catch (error) {
       if (!signal?.aborted) {
         setErroResumo(getApiErrorMessage(error, 'Não foi possível carregar o prontuário do paciente.'));
@@ -195,7 +230,7 @@ function ProntuarioPacienteConteudo() {
   }, [carregarResumo, refreshKey]);
 
   useEffect(() => {
-    if (abaAtiva === 'dados' || !resumo) {
+    if (abaAtiva === 'dados' || !resumo || (ABAS_INTERNACAO.has(abaAtiva) && !internacaoSelecionada)) {
       setRegistros(null);
       setErroRegistros('');
       setLoadingRegistros(false);
@@ -204,10 +239,11 @@ function ProntuarioPacienteConteudo() {
 
     const controller = new AbortController();
     setLoadingRegistros(true);
+    setRegistros(null);
     setErroRegistros('');
 
     void prontuarioService
-      .listarRegistros(resumo.paciente.id, abaAtiva, pagina, LIMITE, controller.signal)
+      .listarRegistros(resumo.paciente.id, abaAtiva, pagina, LIMITE, controller.signal, ABAS_INTERNACAO.has(abaAtiva) ? internacaoSelecionada?.id : undefined, { ...filtros, ordering })
       .then((data) => {
         if (!controller.signal.aborted) {
           setRegistros(data);
@@ -225,10 +261,15 @@ function ProntuarioPacienteConteudo() {
       });
 
     return () => controller.abort();
-  }, [abaAtiva, pagina, resumo, refreshKey]);
+  }, [abaAtiva, pagina, resumo, refreshKey, internacaoSelecionada, filtros, ordering]);
 
   const selecionarAba = (novaAba: ProntuarioAbaId) => {
+    if (ABAS_INTERNACAO.has(novaAba) && !internacaoSelecionada) novaAba = 'internacoes';
     if (novaAba !== abaAtiva) {
+      limparFiltros();
+      setRegistros(null);
+      setLoadingRegistros(novaAba !== 'dados');
+      setDetalheSelecionado(null);
       setAbaAtiva(novaAba);
       setPagina(1);
     }
@@ -236,8 +277,7 @@ function ProntuarioPacienteConteudo() {
 
   const copiarCPF = (cpf?: string) => {
     if (!cpf) return;
-    navigator.clipboard.writeText(maskCPF(cpf));
-    toast.success('CPF copiado para a área de transferência');
+    void navigator.clipboard.writeText(maskCPF(cpf)).then(() => toast.success('CPF copiado para a área de transferência')).catch(() => toast.error('Não foi possível copiar o CPF.'));
   };
 
   const renderLinhaRegistro = (tipo: ProntuarioRegistroTipo, r: ProntuarioRegistro) => {
@@ -248,7 +288,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
               {r.ficha ? `#${r.ficha}` : '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
@@ -285,7 +325,7 @@ function ProntuarioPacienteConteudo() {
                 variant="subtle"
                 colorPalette="brand"
                 size="xs"
-                rounded="lg"
+                rounded="sm"
                 px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
@@ -305,7 +345,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
               {r.ficha ? `#${r.ficha}` : '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
@@ -329,7 +369,7 @@ function ProntuarioPacienteConteudo() {
                   variant="subtle"
                   colorPalette="brand"
                   size="xs"
-                  rounded="lg"
+                  rounded="sm"
                   px={2.5}
                   fontSize="xs"
                   fontWeight="semibold"
@@ -345,7 +385,7 @@ function ProntuarioPacienteConteudo() {
                     variant="subtle"
                     colorPalette="emerald"
                     size="xs"
-                    rounded="lg"
+                    rounded="sm"
                     px={2.5}
                     fontSize="xs"
                     fontWeight="semibold"
@@ -400,7 +440,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
               {r.ficha ? `#${r.ficha}` : '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
@@ -427,12 +467,22 @@ function ProntuarioPacienteConteudo() {
               </Stack>
             </Table.Cell>
             <Table.Cell px={5} py={3.5} textAlign="right">
+              <HStack justify="flex-end" gap={2}>
+              <Button size="xs" rounded="sm" colorPalette="brand" onClick={() => {
+                setLoadingRegistros(true);
+                limparFiltros();
+                setInternacaoSelecionada(r);
+                setDetalheSelecionado(null);
+                setRegistros(null);
+                setPagina(1);
+                setAbaAtiva(resumo?.abas.find((aba) => ABAS_INTERNACAO.has(aba.id))?.id || 'internacoes');
+              }}><Icon icon="lucide:folder-open" width={14} height={14} />Abrir internação</Button>
               <Button
                 type="button"
                 variant="subtle"
                 colorPalette="brand"
                 size="xs"
-                rounded="lg"
+                rounded="sm"
                 px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
@@ -442,6 +492,7 @@ function ProntuarioPacienteConteudo() {
                 <Icon icon="lucide:eye" width={13} height={13} />
                 Ver detalhes
               </Button>
+              </HStack>
             </Table.Cell>
           </Table.Row>
         );
@@ -452,8 +503,8 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
-              {r.ficha ? `#${r.ficha}` : '—'}
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
+              {r.id}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <Text fontSize="xs" fontWeight="semibold" color="fg.primary">
@@ -468,6 +519,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
               {r.profissional || '—'}
             </Table.Cell>
+            <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">{r.especialidades?.join(', ') || '—'}</Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <StatusBadge status={r.status} />
             </Table.Cell>
@@ -477,7 +529,7 @@ function ProntuarioPacienteConteudo() {
                 variant="subtle"
                 colorPalette="brand"
                 size="xs"
-                rounded="lg"
+                rounded="sm"
                 px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
@@ -497,8 +549,8 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
-              {r.ficha ? `#${r.ficha}` : '—'}
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
+              {r.id}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <StatusBadge status={r.tipo || r.status} />
@@ -515,7 +567,7 @@ function ProntuarioPacienteConteudo() {
                 variant="subtle"
                 colorPalette="brand"
                 size="xs"
-                rounded="lg"
+                rounded="sm"
                 px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
@@ -534,9 +586,6 @@ function ProntuarioPacienteConteudo() {
           <Table.Row key={r.id} borderBottomWidth="1px" borderColor="border.subtle" _hover={{ bg: 'bg.subtle' }}>
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
-            </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
-              {r.ficha ? `#${r.ficha}` : '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" color="fg.primary">
               {r.especialidade || '—'}
@@ -567,7 +616,7 @@ function ProntuarioPacienteConteudo() {
                 variant="subtle"
                 colorPalette="brand"
                 size="xs"
-                rounded="lg"
+                rounded="sm"
                 px={2.5}
                 fontSize="xs"
                 fontWeight="semibold"
@@ -587,10 +636,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
-              {r.ficha ? `#${r.ficha}` : '—'}
-            </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono">
+            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {r.pas ?? '—'}/{r.pad ?? '—'} mmHg
               {r.pam != null && (
                 <Text fontSize="2xs" color="fg.muted">
@@ -598,13 +644,13 @@ function ProntuarioPacienteConteudo() {
                 </Text>
               )}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono">
+            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {r.frequencia_cardiaca ?? '—'} bpm / {r.frequencia_respiratoria ?? '—'} irpm
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono">
+            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {r.temperatura ?? '—'} °C / {r.saturacao_o2 ?? '—'}%
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono">
+            <Table.Cell px={5} py={3.5} fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {r.glicemia ?? '—'} mg/dL • Dor {r.escala_dor ?? '—'}/10
             </Table.Cell>
             <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
@@ -619,18 +665,18 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} whiteSpace="nowrap" fontSize="xs" color="fg.secondary">
               {formatarDataHora(r.data)}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontFamily="mono" fontSize="xs" fontWeight="semibold">
+            <Table.Cell px={5} py={3.5} fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" fontWeight="semibold">
               {r.ficha || '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
               <Badge
                 px={2.5}
                 py={0.5}
-                rounded="full"
+                rounded="sm"
                 fontSize="xs"
                 fontWeight="bold"
-                bg="rgba(239, 68, 68, 0.14)"
-                color="red.600"
+                bg="rose.500/12"
+                color="rose.600"
               >
                 {r.tipo_sanguineo || '—'}
               </Badge>
@@ -666,7 +712,7 @@ function ProntuarioPacienteConteudo() {
             <Table.Cell px={5} py={3.5} fontSize="xs" color="fg.secondary">
               {r.sessoes_restantes ?? 0} restantes de {r.sessoes_totais ?? 0}
             </Table.Cell>
-            <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" fontFamily="mono">
+            <Table.Cell px={5} py={3.5} fontSize="xs" fontWeight="semibold" fontFamily="mono" fontVariantNumeric="tabular-nums">
               {r.valor_final != null ? moedaFmt.format(r.valor_final) : '—'}
             </Table.Cell>
             <Table.Cell px={5} py={3.5}>
@@ -677,17 +723,10 @@ function ProntuarioPacienteConteudo() {
     }
   };
 
-  if (loadingResumo) {
-    return (
-      <Flex direction="column" h="calc(100vh - 5.5rem)" minH={0} gap={4}>
-        <Box bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" p={5} shadow="xs">
-          <TableSkeleton rows={2} cols={4} />
-        </Box>
-        <Box flex={1} bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="2xl" p={5} shadow="xs">
-          <TableSkeleton rows={6} cols={5} />
-        </Box>
-      </Flex>
-    );
+  if (loadingResumo || (resumo && resumo.paciente.id !== pacienteId && !erroResumo)) {
+    return <Box h="calc(100vh - 5.5rem)" minH={0} bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="md" p={6}>
+      <TableSkeleton rows={8} cols={5} />
+    </Box>;
   }
 
   if (erroResumo || !resumo) {
@@ -700,7 +739,7 @@ function ProntuarioPacienteConteudo() {
         bg="bg.surface"
         borderWidth="1px"
         borderColor="border.subtle"
-        rounded="2xl"
+        rounded="md"
         p={8}
         textAlign="center"
         gap={3}
@@ -708,15 +747,15 @@ function ProntuarioPacienteConteudo() {
         <Flex
           w={12}
           h={12}
-          rounded="2xl"
-          bg={{ base: 'red.50', _dark: 'rgba(69, 10, 10, 0.4)' }}
-          color={{ base: 'red.600', _dark: 'red.400' }}
+          rounded="md"
+          bg={{ base: 'red.50', _dark: 'rose.950/40' }}
+          color={{ base: 'rose.600', _dark: 'rose.400' }}
           align="center"
           justify="center"
         >
           <Icon icon="lucide:alert-triangle" width={24} height={24} />
         </Flex>
-        <Heading as="h1" fontSize="md" fontWeight="bold" color="fg.primary">
+        <Heading as="h1" fontSize="xl" fontWeight="700" color="fg.primary" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>
           Não foi possível abrir o prontuário
         </Heading>
         <Text fontSize="xs" color="fg.muted" maxW="md">
@@ -729,7 +768,7 @@ function ProntuarioPacienteConteudo() {
             size="sm"
             h="38px"
             px={3.5}
-            rounded="xl"
+            rounded="sm"
             fontSize="xs"
             fontWeight="semibold"
             borderColor="border.subtle"
@@ -750,7 +789,7 @@ function ProntuarioPacienteConteudo() {
             color="white"
             h="38px"
             px={4}
-            rounded="xl"
+            rounded="sm"
             fontSize="xs"
             fontWeight="semibold"
             shadow="xs"
@@ -767,376 +806,118 @@ function ProntuarioPacienteConteudo() {
 
   const { paciente, abas } = resumo;
   const idade = calcularIdade(paciente.data_nascimento);
+  const abasGerais = abas.filter((aba) => !ABAS_INTERNACAO.has(aba.id));
+  const abasClinicas = abas.filter((aba) => ABAS_INTERNACAO.has(aba.id));
+  const naInternacao = abaAtiva === 'internacoes' || ABAS_INTERNACAO.has(abaAtiva);
   const colunasAtuais = abaAtiva !== 'dados' ? COLUNAS_POR_ABA[abaAtiva] : [];
+  const tituloAtual = abaAtiva === 'dados' ? 'Dados cadastrais' : abas.find((aba) => aba.id === abaAtiva)?.titulo;
+
+  const botaoAba = (id: ProntuarioAbaId, titulo: string, indice: number, total?: number) => {
+    const ativa = id === 'internacoes' ? naInternacao : abaAtiva === id;
+    return <chakra.button key={id} type="button" aria-pressed={ativa} onClick={() => { if (id === 'internacoes') setInternacaoSelecionada(null); selecionarAba(id); }}
+      display="inline-flex" alignItems="center" gap={2} px={4} py={3} whiteSpace="nowrap" flexShrink={0}
+      borderBottomWidth="2px" borderColor={ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'transparent'}
+      color={ativa ? { base: 'brand.600', _dark: 'brand.400' } : 'fg.muted'} cursor="pointer"
+      _hover={{ bg: 'bg.muted', color: 'fg.primary' }} fontFamily="mono" fontSize="11px" fontWeight="700" letterSpacing="0.04em">
+      <Icon icon={ABA_ICONS[id]} width={15} height={15} />{String(indice).padStart(2, '0')} / {titulo.toUpperCase()}
+      {total !== undefined && <Badge rounded="sm" fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="10px" bg="bg.muted" color="fg.secondary">{total}</Badge>}
+    </chakra.button>;
+  };
 
   return (
-    <Flex
-      as="main"
-      direction="column"
-      h="calc(100vh - 5.5rem)"
-      minH={0}
-      gap={4}
-      color="fg.primary"
-    >
-      {/* CABEÇALHO DO PRONTUÁRIO DO PACIENTE */}
-      <Box
-        as="header"
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        p={{ base: 4, sm: 5 }}
-        shadow="xs"
-        flexShrink={0}
-      >
-        <Flex
-          direction={{ base: 'column', lg: 'row' }}
-          align={{ base: 'stretch', lg: 'center' }}
-          justify="space-between"
-          gap={4}
-        >
-          <Flex align={{ base: 'flex-start', sm: 'center' }} gap={3.5} minW={0}>
-            <Flex
-              w={12}
-              h={12}
-              rounded="2xl"
-              bg="brand.600"
-              color="white"
-              align="center"
-              justify="center"
-              fontWeight="bold"
-              fontSize="md"
-              shadow="xs"
-              flexShrink={0}
-            >
-              {obterIniciais(paciente.nome)}
+    <Flex as="main" direction="column" h="calc(100vh - 5.5rem)" minH={0} bg="bg.surface" color="fg.primary"
+      borderWidth="1px" borderColor="border.subtle" rounded="md" overflow="hidden"
+      style={{ fontFamily: 'var(--font-public-sans), system-ui, sans-serif' }}>
+      <Box as="header" px={{ base: 5, md: 7 }} py={4} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+        <Flex justify="space-between" align="flex-start" gap={4} wrap="wrap">
+          <Box minW={0}>
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.18em" color={{ base: 'brand.600', _dark: 'brand.400' }} mb={1}>PRONTUÁRIO DO PACIENTE / MEDDOCS</Text>
+            <Heading as="h1" fontSize={{ base: '2xl', md: '3xl' }} fontWeight="700" letterSpacing="-0.02em" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>{paciente.nome}</Heading>
+            <Flex mt={2} gap={4} wrap="wrap" fontSize="xs" color="fg.secondary">
+              <Text fontFamily="mono" fontVariantNumeric="tabular-nums">Prontuário {paciente.numero_prontuario}</Text>
+              <Text>{formatarDataCurta(paciente.data_nascimento)}{idade ? ` · ${idade}` : ''}</Text>
+              {paciente.cpf && <chakra.button type="button" onClick={() => copiarCPF(paciente.cpf)} title="Copiar CPF" cursor="pointer" fontFamily="mono" fontVariantNumeric="tabular-nums">CPF {maskCPF(paciente.cpf)}</chakra.button>}
+              {paciente.cartao_sus && <Text fontFamily="mono" fontVariantNumeric="tabular-nums">SUS {maskCartaoSUS(paciente.cartao_sus)}</Text>}
+              {paciente.telefone && <Text fontFamily="mono" fontVariantNumeric="tabular-nums">{maskTelefone(paciente.telefone)}</Text>}
             </Flex>
-            <Box minW={0}>
-              <Flex wrap="wrap" align="center" gap={2}>
-                <Heading
-                  as="h1"
-                  fontSize={{ base: 'lg', sm: 'xl' }}
-                  fontWeight="bold"
-                  letterSpacing="tight"
-                  color="fg.primary"
-                >
-                  {paciente.nome}
-                </Heading>
-                <Badge
-                  display="inline-flex"
-                  alignItems="center"
-                  gap={1}
-                  px={2.5}
-                  py={0.5}
-                  rounded="full"
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  fontFamily="mono"
-                  bg={{ base: 'brand.100', _dark: 'brand.950/60' }}
-                  color={{ base: 'brand.700', _dark: 'brand.300' }}
-                  textTransform="none"
-                >
-                  <Icon icon="lucide:folder-heart" width={12} height={12} />
-                  Prontuário {paciente.numero_prontuario}
-                </Badge>
-              </Flex>
-
-              <Flex wrap="wrap" align="center" columnGap={4} rowGap={1} mt={1.5} fontSize="xs" color="fg.muted">
-                <HStack gap={1.5}>
-                  <Icon icon="lucide:cake" width={13} height={13} />
-                  <Text>
-                    {formatarDataCurta(paciente.data_nascimento)}
-                    {idade ? ` (${idade})` : ''}
-                  </Text>
-                </HStack>
-
-                {paciente.cpf && (
-                  <chakra.button
-                    type="button"
-                    onClick={() => copiarCPF(paciente.cpf)}
-                    title="Clique para copiar o CPF"
-                    display="inline-flex"
-                    alignItems="center"
-                    gap={1}
-                    cursor="pointer"
-                    color="fg.muted"
-                    _hover={{ color: { base: 'brand.600', _dark: 'brand.400' } }}
-                  >
-                    <Icon icon="lucide:id-card" width={13} height={13} />
-                    <Text as="span" fontFamily="mono">
-                      CPF: {maskCPF(paciente.cpf)}
-                    </Text>
-                  </chakra.button>
-                )}
-
-                {paciente.cartao_sus && (
-                  <HStack gap={1}>
-                    <Icon icon="lucide:credit-card" width={13} height={13} />
-                    <Text fontFamily="mono">SUS: {maskCartaoSUS(paciente.cartao_sus)}</Text>
-                  </HStack>
-                )}
-
-                {paciente.telefone && (
-                  <HStack gap={1}>
-                    <Icon icon="lucide:phone" width={13} height={13} />
-                    <Text>{maskTelefone(paciente.telefone)}</Text>
-                  </HStack>
-                )}
-              </Flex>
-            </Box>
-          </Flex>
-
-          <HStack gap={2} flexShrink={0} justify={{ base: 'flex-end', lg: 'flex-end' }}>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              h="38px"
-              px={3.5}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={() => setRefreshKey((k) => k + 1)}
-            >
-              <Icon icon="lucide:refresh-cw" width={14} height={14} />
-              Atualizar
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              h="38px"
-              px={3.5}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              borderColor="border.subtle"
-              bg="bg.surface"
-              color="fg.secondary"
-              cursor="pointer"
-              _hover={{ bg: 'bg.subtle', color: 'fg.primary' }}
-              onClick={() => router.push('/pacientes')}
-            >
-              <Icon icon="lucide:arrow-left" width={14} height={14} />
-              Voltar para Pacientes
-            </Button>
+          </Box>
+          <HStack gap={2}>
+            <Button variant="outline" h="36px" rounded="sm" fontSize="xs" onClick={() => setRefreshKey((k) => k + 1)}><Icon icon="lucide:refresh-cw" width={14} height={14} />Atualizar</Button>
+            <Button variant="outline" h="36px" rounded="sm" fontSize="xs" onClick={() => router.push('/pacientes')}><Icon icon="lucide:arrow-left" width={14} height={14} />Pacientes</Button>
           </HStack>
         </Flex>
       </Box>
-
-      {/* BARRA DE ABAS DO PRONTUÁRIO */}
-      <Flex
-        as="nav"
-        aria-label="Seções do prontuário do paciente"
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        rounded="2xl"
-        shadow="xs"
-        p={2}
-        gap={1.5}
-        overflowX="auto"
-        flexShrink={0}
-      >
-        <chakra.button
-          type="button"
-          aria-pressed={abaAtiva === 'dados'}
-          onClick={() => selecionarAba('dados')}
-          display="inline-flex"
-          alignItems="center"
-          gap={2}
-          px={3.5}
-          py={2}
-          rounded="xl"
-          fontSize="xs"
-          fontWeight="semibold"
-          whiteSpace="nowrap"
-          cursor="pointer"
-          transition="all 0.15s"
-          bg={abaAtiva === 'dados' ? 'brand.600' : 'transparent'}
-          color={abaAtiva === 'dados' ? 'white' : 'fg.secondary'}
-          _hover={{
-            bg: abaAtiva === 'dados' ? 'brand.700' : 'bg.subtle',
-            color: abaAtiva === 'dados' ? 'white' : 'fg.primary',
-          }}
-        >
-          <Icon icon={ABA_ICONS.dados} width={15} height={15} />
-          <Text as="span">Dados Cadastrais</Text>
-        </chakra.button>
-
-        {abas.map((aba) => {
-          const ativa = abaAtiva === aba.id;
-          return (
-            <chakra.button
-              key={aba.id}
-              type="button"
-              aria-pressed={ativa}
-              onClick={() => selecionarAba(aba.id)}
-              display="inline-flex"
-              alignItems="center"
-              gap={2}
-              px={3.5}
-              py={2}
-              rounded="xl"
-              fontSize="xs"
-              fontWeight="semibold"
-              whiteSpace="nowrap"
-              cursor="pointer"
-              transition="all 0.15s"
-              bg={ativa ? 'brand.600' : 'transparent'}
-              color={ativa ? 'white' : 'fg.secondary'}
-              _hover={{
-                bg: ativa ? 'brand.700' : 'bg.subtle',
-                color: ativa ? 'white' : 'fg.primary',
-              }}
-            >
-              <Icon icon={ABA_ICONS[aba.id]} width={15} height={15} />
-              <Text as="span">{aba.titulo}</Text>
-              <Badge
-                px={1.5}
-                py={0}
-                rounded="full"
-                fontSize="2xs"
-                fontWeight="bold"
-                bg={
-                  ativa
-                    ? 'rgba(255, 255, 255, 0.22)'
-                    : aba.total > 0
-                      ? { base: 'brand.100', _dark: 'brand.950/60' }
-                      : 'bg.subtle'
-                }
-                color={
-                  ativa
-                    ? 'white'
-                    : aba.total > 0
-                      ? { base: 'brand.700', _dark: 'brand.300' }
-                      : 'fg.muted'
-                }
-              >
-                {aba.total}
-              </Badge>
-            </chakra.button>
-          );
-        })}
+      <Flex as="nav" aria-label="Seções do prontuário" bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle" px={{ base: 1, md: 3 }} overflowX="auto" flexShrink={0}>
+        {botaoAba('dados', 'Cadastro', 1)}
+        {abasGerais.map((aba, indice) => botaoAba(aba.id, aba.titulo, indice + 2, aba.total))}
       </Flex>
-
-      {/* CONTEÚDO DA ABA ATIVA */}
-      {abaAtiva === 'dados' ? (
-        <ProntuarioDadosCadastraisTab
-          paciente={paciente}
-          abas={abas}
-          onSelecionarAba={(aba) => selecionarAba(aba)}
-        />
-      ) : (
-        <Flex
-          as="section"
-          flex={1}
-          minH={0}
-          direction="column"
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          rounded="2xl"
-          shadow="xs"
-          overflow="hidden"
-        >
-          <Box flex={1} overflowX="auto" overflowY="auto" w="full">
-            {loadingRegistros ? (
-              <Box p={4}>
-                <TableSkeleton rows={6} cols={colunasAtuais.length} />
-              </Box>
-            ) : erroRegistros ? (
-              <VStack h="full" align="center" justify="center" p={8} textAlign="center" gap={2}>
-                <Text fontSize="sm" fontWeight="semibold" color="red.600" _dark={{ color: 'red.400' }}>
-                  {erroRegistros}
-                </Text>
-                <Button
-                  type="button"
-                  size="xs"
-                  rounded="xl"
-                  variant="outline"
-                  onClick={() => setRefreshKey((k) => k + 1)}
-                >
-                  Tentar novamente
-                </Button>
-              </VStack>
-            ) : !registros?.dados.length ? (
-              <Flex h="full" align="center" justify="center">
-                <EmptyState
-                  title="Nenhum registro encontrado"
-                  description="Este paciente ainda não possui registros nesta seção do prontuário."
-                  icon={<Icon icon={ABA_ICONS[abaAtiva]} width={28} height={28} />}
-                />
-              </Flex>
-            ) : (
-              <Table.Root size="sm" interactive w="full">
-                <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle">
-                  <Table.Row borderBottomWidth="1px" borderColor="border.subtle">
-                    {colunasAtuais.map((coluna) => (
-                      <Table.ColumnHeader
-                        key={coluna}
-                        scope="col"
-                        px={5}
-                        py={3.5}
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="fg.muted"
-                        textAlign={coluna === 'Ações' ? 'right' : 'left'}
-                      >
-                        {coluna}
-                      </Table.ColumnHeader>
-                    ))}
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body fontSize="sm">
-                  {registros.dados.map((registro) => renderLinhaRegistro(abaAtiva, registro))}
-                </Table.Body>
-              </Table.Root>
-            )}
-          </Box>
-
-          {!loadingRegistros && !erroRegistros && registros && registros.total > 0 && (
-            <Box
-              as="footer"
-              px={5}
-              py={3.5}
-              bg="bg.subtle"
-              borderTopWidth="1px"
-              borderColor="border.subtle"
-              flexShrink={0}
-              mt="auto"
-            >
-              <Pagination
-                paginaAtual={registros.pagina_atual}
-                totalPaginas={registros.total_paginas}
-                totalRegistros={registros.total}
-                onPageChange={setPagina}
-              />
+      {naInternacao && <Box flexShrink={0} borderBottomWidth="1px" borderColor="border.subtle">
+        {internacaoSelecionada ? <>
+          <Flex px={{ base: 5, md: 7 }} py={4} gap={4} justify="space-between" align="center" wrap="wrap" bg={{ base: 'brand.50/70', _dark: 'brand.950/35' }} borderLeftWidth="3px" borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}>
+            <Box>
+              <Text fontFamily="mono" fontSize="10px" color="fg.muted" fontWeight="700" mb={1}>INTERNAÇÃO SELECIONADA</Text>
+              <HStack gap={3} wrap="wrap"><Text fontFamily="mono" fontWeight="700" fontSize="sm" fontVariantNumeric="tabular-nums">Ficha {internacaoSelecionada.ficha}</Text><StatusBadge status={internacaoSelecionada.status} /></HStack>
+              <Text fontSize="xs" color="fg.secondary" mt={1}>{formatarDataHora(internacaoSelecionada.data)}{internacaoSelecionada.data_alta ? ` até ${formatarDataHora(internacaoSelecionada.data_alta)}` : ''} · {[internacaoSelecionada.setor, internacaoSelecionada.leito ? `Leito ${internacaoSelecionada.leito}` : null].filter(Boolean).join(' / ') || 'Local não informado'}</Text>
             </Box>
-          )}
+            <HStack gap={2} wrap="wrap">
+              <Button variant="outline" size="xs" rounded="sm" onClick={() => setDetalheSelecionado({ tipo: 'internacoes', registro: internacaoSelecionada })}>Dados da internação</Button>
+              <Button variant="outline" size="xs" rounded="sm" onClick={() => { setInternacaoSelecionada(null); setDetalheSelecionado(null); selecionarAba('internacoes'); setRegistros(null); setPagina(1); }}>Trocar internação</Button>
+            </HStack>
+          </Flex>
+          <HistoricoAltasInternacao key={internacaoSelecionada.id} internacaoId={internacaoSelecionada.id} refreshKey={refreshKey} />
+          <Flex as="nav" aria-label="Registros da internação selecionada" overflowX="auto" bg="bg.subtle" px={3}>
+            {abasClinicas.map((aba, indice) => botaoAba(aba.id, aba.titulo, indice + 1))}
+          </Flex>
+        </> : <Box px={{ base: 5, md: 7 }} py={4} bg="bg.subtle">
+          <Heading as="h2" fontSize="lg" fontWeight="700" style={{ fontFamily: 'var(--font-libre-bodoni), Georgia, serif' }}>Histórico de internações</Heading>
+          <Text fontSize="xs" color="fg.muted" mt={1}>Selecione uma internação para consultar suas prescrições, evoluções, interconsultas, sinais vitais e hemoterapia.</Text>
+        </Box>}
+      </Box>}
+      {abaAtiva === 'dados' ? <ProntuarioDadosCadastraisTab paciente={paciente} abas={abasGerais} onSelecionarAba={selecionarAba} /> : <Flex as="section" flex={1} minH={0} direction="column">
+        <Flex px={{ base: 5, md: 7 }} py={3} justify="space-between" gap={3} borderBottomWidth="1px" borderColor="border.subtle" align="center">
+          <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.08em" textTransform="uppercase">{tituloAtual}</Text>
+          <Text fontFamily="mono" fontSize="10px" fontVariantNumeric="tabular-nums" color="fg.muted">{loadingRegistros ? 'Carregando…' : registros ? `${registros.total} registro(s)` : ''}</Text>
         </Flex>
-      )}
-
-      {detalheSelecionado && (
-        <ProntuarioRegistroDetalheModal
-          selecao={detalheSelecionado}
-          paciente={paciente}
-          onClose={() => setDetalheSelecionado(null)}
-        />
-      )}
+        <chakra.form onSubmit={(event) => {
+          event.preventDefault();
+          if (filtrosEdicao.data_inicio && filtrosEdicao.data_fim && filtrosEdicao.data_inicio > filtrosEdicao.data_fim) { toast.error('A data final deve ser igual ou posterior à data inicial.'); return; }
+          setFiltros({ ...filtrosEdicao }); setRegistros(null); setLoadingRegistros(true); setPagina(1);
+        }} bg="bg.subtle" px={{ base: 5, md: 7 }} py={3} borderBottomWidth="1px" borderColor="border.subtle" flexShrink={0}>
+          <Flex gap={3} align="flex-end" wrap="wrap">
+            <Box><chakra.label htmlFor="prontuario-data-inicio" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>DATA INICIAL</chakra.label><Input id="prontuario-data-inicio" type="date" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" value={filtrosEdicao.data_inicio || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, data_inicio: e.target.value })} /></Box>
+            <Box><chakra.label htmlFor="prontuario-data-fim" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>DATA FINAL</chakra.label><Input id="prontuario-data-fim" type="date" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" min={filtrosEdicao.data_inicio || undefined} value={filtrosEdicao.data_fim || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, data_fim: e.target.value })} /></Box>
+            {ABAS_FICHA.has(abaAtiva) && <Box w="150px"><chakra.label htmlFor="prontuario-ficha" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>Nº DA FICHA</chakra.label><Input id="prontuario-ficha" placeholder="Número da ficha" maxLength={40} h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" value={filtrosEdicao.ficha || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, ficha: e.target.value })} /></Box>}
+            {ABAS_ESPECIALIDADE.has(abaAtiva) && <Box w={{ base: 'full', md: '210px' }}><chakra.label htmlFor="prontuario-especialidade" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>ESPECIALIDADE</chakra.label><NativeSelect.Root><NativeSelect.Field id="prontuario-especialidade" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" value={filtrosEdicao.especialidade_id || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, especialidade_id: e.target.value })}><option value="">Todas as especialidades</option>{resumo.filtros?.especialidades.map((opcao) => <option key={opcao.id} value={opcao.id}>{opcao.nome}</option>)}</NativeSelect.Field><NativeSelect.Indicator /></NativeSelect.Root></Box>}
+            {abaAtiva === 'evolucoes' && <>
+              <Box w={{ base: 'full', md: '230px' }}><chakra.label htmlFor="prontuario-conselho" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>CONSELHO PROFISSIONAL</chakra.label><NativeSelect.Root><NativeSelect.Field id="prontuario-conselho" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" value={filtrosEdicao.conselho_id || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, conselho_id: e.target.value })}><option value="">Todos os conselhos</option>{resumo.filtros?.conselhos.map((opcao) => <option key={opcao.id} value={opcao.id}>{opcao.sigla} · {opcao.nome}</option>)}</NativeSelect.Field><NativeSelect.Indicator /></NativeSelect.Root></Box>
+            </>}
+            {abaAtiva === 'prescricoes' && <Box w={{ base: 'full', md: '230px' }}><chakra.label htmlFor="prontuario-medico" display="block" fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" mb={1}>PROFISSIONAL MÉDICO</chakra.label><NativeSelect.Root><NativeSelect.Field id="prontuario-medico" h="36px" rounded="sm" bg="bg.surface" borderColor="border.subtle" value={filtrosEdicao.profissional_id || ''} onChange={(e) => setFiltrosEdicao({ ...filtrosEdicao, profissional_id: e.target.value })}><option value="">Todos os médicos</option>{resumo.filtros?.medicos.map((opcao) => <option key={opcao.id} value={opcao.id}>{opcao.nome}</option>)}</NativeSelect.Field><NativeSelect.Indicator /></NativeSelect.Root></Box>}
+            <Button type="submit" h="36px" rounded="sm" fontSize="xs" colorPalette="brand"><Icon icon="lucide:search" width={14} height={14} />Filtrar</Button>
+            <Button type="button" variant="outline" h="36px" rounded="sm" fontSize="xs" onClick={limparFiltros}>Limpar</Button>
+          </Flex>
+          {(abaAtiva === 'prescricoes' || abaAtiva === 'evolucoes') && <Text fontSize="11px" color="fg.muted" mt={2}>Especialidade do profissional que registrou {abaAtiva === 'prescricoes' ? 'a prescrição' : 'a evolução'}. Os filtros consultam somente a internação selecionada.</Text>}
+        </chakra.form>
+        <Box flex={1} minH={0} overflow="auto" w="full">
+          {loadingRegistros ? <Box p={4}><TableSkeleton rows={6} cols={colunasAtuais.length} /></Box> : erroRegistros ? <VStack h="full" justify="center" p={8} gap={3}>
+            <Text role="alert" fontSize="sm" color={{ base: 'rose.600', _dark: 'rose.400' }}>{erroRegistros}</Text>
+            <Button size="xs" variant="outline" rounded="sm" onClick={() => setRefreshKey((k) => k + 1)}>Tentar novamente</Button>
+          </VStack> : !registros?.dados.length ? <Flex h="full" align="center" justify="center"><EmptyState title="Nenhum registro encontrado" description={ABAS_INTERNACAO.has(abaAtiva) ? 'Não há registros nesta seção da internação selecionada.' : 'Não há registros nesta seção do prontuário.'} icon={<Icon icon={ABA_ICONS[abaAtiva]} width={28} height={28} />} /></Flex> : <Table.Root size="sm" interactive w="full" css={{ '& thead th': { fontFamily: 'mono', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' } }}>
+            <Table.Header position="sticky" top={0} zIndex={10} bg="bg.subtle"><Table.Row>
+              {colunasAtuais.map((coluna, indice) => {
+                const campo = ORDENACAO_POR_ABA[abaAtiva][indice];
+                return campo ? <SortableColumnHeader key={coluna} label={coluna} field={campo} ordering={ordering} onSort={toggleSort} /> : <Table.ColumnHeader key={coluna} scope="col" px={5} py={3} fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.1em" color="fg.muted" textAlign="right">{coluna}</Table.ColumnHeader>;
+              })}
+            </Table.Row></Table.Header>
+            <Table.Body>{registros.dados.map((registro) => renderLinhaRegistro(abaAtiva, registro))}</Table.Body>
+          </Table.Root>}
+        </Box>
+        {!loadingRegistros && !erroRegistros && registros && registros.total > 0 && <Box as="footer" px={5} py={3} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" flexShrink={0}><Pagination paginaAtual={registros.pagina_atual} totalPaginas={registros.total_paginas} totalRegistros={registros.total} onPageChange={(valor) => { setRegistros(null); setLoadingRegistros(true); setPagina(valor); }} /></Box>}
+      </Flex>}
+      {detalheSelecionado && <ProntuarioRegistroDetalheModal key={`${detalheSelecionado.tipo}-${detalheSelecionado.registro.id}`} selecao={detalheSelecionado} paciente={paciente} onClose={() => setDetalheSelecionado(null)} />}
     </Flex>
   );
 }
 
 export default function PacienteProntuarioPage() {
-  return (
-    <ProtectedRoute permission="paciente:ler">
-      <ProntuarioPacienteConteudo />
-    </ProtectedRoute>
-  );
+  return <ProtectedRoute permission="paciente:ler"><ProntuarioPacienteConteudo /></ProtectedRoute>;
 }

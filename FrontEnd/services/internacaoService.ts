@@ -1,8 +1,18 @@
 import { api } from '@/services/api';
 import type { AltaQuadro, CondicaoAltaOpcao, Internacao, InternacaoCreate, InternacaoTransferivel, InternacaoUpdate, TransferenciaQuadro } from '@/types/internacao/internacao';
 import type { PaginatedResponse } from '@/types/core/paginacao';
+import type { RegistroAlta } from '@/types/internacao';
+import type { ResumoEnfermagem } from '@/types/internacao';
 
 export const internacaoService = {
+  resumoEnfermagem: async (id: number, signal?: AbortSignal): Promise<ResumoEnfermagem> => {
+    const { data } = await api.get(`/api/v1/internacoes/${id}/resumo-enfermagem/`, { signal });
+    return data;
+  },
+  historicoAltas: async (id: number, skip: number, limit: number, signal?: AbortSignal): Promise<PaginatedResponse<RegistroAlta>> => {
+    const { data } = await api.get(`/api/v1/internacoes/${id}/historico-altas/`, { params: { skip, limit }, signal });
+    return data;
+  },
   listar: async (
     skip: number,
     limit: number,
@@ -59,6 +69,11 @@ export const internacaoService = {
     return response.data;
   },
 
+  buscarAltaMedica: async (id: number): Promise<Internacao> => {
+    const response = await api.get(`/api/v1/internacoes/${id}/alta`);
+    return response.data;
+  },
+
   realizarAlta: async (id: number, dados: InternacaoUpdate): Promise<Internacao> => {
     const response = await api.patch(`/api/v1/internacoes/${id}/alta`, dados);
     return response.data;
@@ -66,6 +81,11 @@ export const internacaoService = {
 
   realizarAltaHospitalar: async (id: number, data_alta: string): Promise<Internacao> => {
     const response = await api.post(`/api/v1/internacoes/${id}/alta-hospitalar`, { data_alta });
+    return response.data;
+  },
+
+  cancelarAltaMedica: async (id: number, motivo: string): Promise<Internacao> => {
+    const response = await api.post(`/api/v1/internacoes/${id}/cancelar-alta-medica`, { motivo });
     return response.data;
   },
 

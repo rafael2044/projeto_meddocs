@@ -504,6 +504,7 @@ export default function AuditoriaPage() {
                         <Text fontWeight="600" fontSize="xs" color={swissFgPrimary}>
                           {log.usuario?.nome || 'Sistema'}
                         </Text>
+                        {log.cargo_nome && <Text fontSize="10px" fontFamily="mono" color="fg.muted">{log.cargo_nome}</Text>}
                       </Table.Cell>
 
                       <Table.Cell px={4} py={3.5} textAlign="right" onClick={(e) => e.stopPropagation()}>

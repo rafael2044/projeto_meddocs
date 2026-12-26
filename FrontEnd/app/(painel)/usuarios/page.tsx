@@ -512,7 +512,7 @@ export default function UsuariosPage() {
                 <Table.Row borderBottomWidth="1px" borderColor={swissBorderStrong}>
                   <SortableColumnHeader label="USUÁRIO" field="nome" ordering={ordering} onSort={toggleSort} />
                   <SortableColumnHeader label="CPF" field="cpf" ordering={ordering} onSort={toggleSort} />
-                  <SortableColumnHeader label="CARGO" field="role__nome" ordering={ordering} onSort={toggleSort} />
+                  <SortableColumnHeader label="CARGOS" field="role__nome" ordering={ordering} onSort={toggleSort} />
                   <SortableColumnHeader label="STATUS" field="ativo" ordering={ordering} onSort={toggleSort} />
                   <Table.ColumnHeader px={4} py={3} fontSize="xs" fontWeight="700" color={swissFgMuted} textAlign="right">
                     AÇÕES
@@ -583,7 +583,7 @@ export default function UsuariosPage() {
 
                       <Table.Cell px={4} py={3.5}>
                         <Text fontSize="xs" fontFamily="mono" fontWeight="600" color={swissAccent}>
-                          {getRoleName(usuario.role)}
+                          {usuario.roles?.map((cargo) => cargo.nome + (cargo.id === usuario.role_id ? ' (principal)' : '')).join(' · ') || getRoleName(usuario.role)}
                         </Text>
                       </Table.Cell>
 

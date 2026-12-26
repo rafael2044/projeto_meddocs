@@ -1,7 +1,9 @@
 'use client';
 
+import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
+
 import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { useImpressaoDocumento as useReactToPrint } from '@/hooks/useImpressaoDocumento';
 import {
   Box,
   Button,
@@ -251,6 +253,8 @@ export function EspelhoMovimentacaoModal({ isOpen, onClose, dados }: EspelhoMovi
                 borderWidth="1px"
                 borderColor="slate.200"
               >
+                <CabecalhoInstituicao />
+
                 {/* Topo do Espelho */}
                 <Box textAlign="center" borderBottomWidth="2px" borderColor="black" pb={4} mb={6}>
                   <Heading as="h1" fontSize="2xl" fontWeight="bold" textTransform="uppercase" letterSpacing="tighter" mb={1} color="black">

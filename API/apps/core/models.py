@@ -3,10 +3,11 @@ from datetime import date, datetime
 from decimal import Decimal
 from django.conf import settings
 from django.db import models
-from apps.core.middleware import get_audit_context
+from apps.core.middleware import get_audit_context, get_audit_role
 
 
 ENTIDADES_AUDITAVEIS = {
+    "sessao_cargo",
     "estoques",
     "produtos",
     "lotes",
@@ -25,6 +26,8 @@ class TipoAcaoAuditoria(models.TextChoices):
 
 
 class LogAuditoria(models.Model):
+    cargo_id = models.IntegerField(null=True, blank=True)
+    cargo_nome = models.CharField(max_length=50, null=True, blank=True)
     entidade = models.CharField(max_length=100, db_index=True)
     entidade_id = models.IntegerField(db_index=True)
     acao = models.CharField(max_length=10, choices=TipoAcaoAuditoria.choices)
@@ -46,8 +49,24 @@ class LogAuditoria(models.Model):
         db_table = "logs_auditoria"
         ordering = ["-criado_em", "-id"]
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.cargo_id is None:
+            self.cargo_id, self.cargo_nome = get_audit_role()
+        return super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.acao} {self.entidade}#{self.entidade_id}"
+
+
+class CabecalhoDocumento(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    nome_instituicao = models.CharField(max_length=255, blank=True, default="")
+    imagem_esquerda = models.TextField(blank=True, default="")
+    imagem_direita = models.TextField(blank=True, default="")
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "cabecalho_documento"
 
 
 class Configuracao(models.Model):
@@ -125,6 +144,7 @@ class AuditableModelMixin(models.Model):
                 dados_antes=None,
                 dados_depois=dados_depois,
                 campos_alterados=list(dados_depois.keys()),
+                cargo_id=get_audit_role()[0], cargo_nome=get_audit_role()[1],
                 ip_address=ip_address,
             )
         else:
@@ -140,6 +160,7 @@ class AuditableModelMixin(models.Model):
                     dados_antes={k: dados_antes[k] for k in campos_alterados},
                     dados_depois={k: dados_depois[k] for k in campos_alterados},
                     campos_alterados=campos_alterados,
+                    cargo_id=get_audit_role()[0], cargo_nome=get_audit_role()[1],
                     ip_address=ip_address,
                 )
 
@@ -162,6 +183,7 @@ class AuditableModelMixin(models.Model):
                 dados_antes=dados_antes,
                 dados_depois=None,
                 campos_alterados=list(dados_antes.keys()),
+                cargo_id=get_audit_role()[0], cargo_nome=get_audit_role()[1],
                 ip_address=ip_address,
             )
         return result

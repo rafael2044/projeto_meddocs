@@ -1,3 +1,5 @@
+from apps.internacao.permissoes_altas import PERMISSOES_ALTAS, PERMISSOES_ALTAS_LEGADAS
+from apps.internacao.permissoes_escalas import PERMISSOES_ESCALAS, PERMISSOES_ESCALAS_LEGADAS
 import json
 from pathlib import Path
 from django.conf import settings
@@ -146,7 +148,6 @@ DEFAULT_PERMISSIONS = [
     ("internacao:criar", "Criar uma nova internação"),
     ("internacao:ler", "Visualizar dados de uma internação"),
     ("internacao:atualizar", "Editar dados de uma internação"),
-    ("internacao:realizar_alta", "Realizar alta da internação"),
     # 0003 - Relatório
     ("relatorio:pagina", "Acesso à página de relatórios"),
     ("relatorio:gerar", "Gerar relatórios"),
@@ -356,9 +357,6 @@ DEFAULT_PERMISSIONS = [
     ("balanco_hidrico:criar", "Registrar o balanço hídrico da internação"),
     ("item_balanco:gerenciar", "Cadastrar e editar itens de balanço hídrico"),
     # 0049 & 0051 - Escalas Assistenciais
-    ("escala_assistencial:pagina", "Acessar o modal de escalas assistenciais"),
-    ("escala_assistencial:ler", "Consultar escalas assistenciais da internação"),
-    ("escala_assistencial:criar", "Registrar escalas assistenciais da internação"),
     # 0054 - Catálogos de Leito e Quartos
     ("tipo_leito:pagina", "Acessar o cadastro de tipos de leito"),
     ("tipo_leito:ler", "Consultar tipos de leito"),
@@ -398,7 +396,6 @@ DEFAULT_PERMISSIONS = [
     ("modelo_laudo:atualizar", "Editar modelos de laudo"),
     ("modelo_laudo:excluir", "Excluir modelos de laudo"),
     ("internacao:transferir", "Transferir paciente de leito ou setor"),
-    ("internacao:cancelar_alta", "Cancelar alta hospitalar"),
     ("prescricao:cancelar", "Cancelar prescrições ou itens de prescrição"),
     ("prescricao:suspender_tratamento", "Suspender tratamento antimicrobiano"),
     ("laudo_aih:cancelar", "Cancelar laudo de AIH"),
@@ -413,6 +410,9 @@ DEFAULT_PERMISSIONS = [
     ("movimentacao_estoque:devolver", "Registrar devoluções de estoque"),
     ("configuracao:notificacoes", "Configurar credenciais de notificações"),
 ]
+
+DEFAULT_PERMISSIONS += PERMISSOES_ESCALAS + PERMISSOES_ALTAS
+DEFAULT_PERMISSIONS += [("resumo_enfermagem:pagina", "Acessar o menu Resumo da Enfermagem")]
 
 OBSOLETE_PERMISSIONS = [
     "banco_sangue:gerenciar",
@@ -485,7 +485,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "agendamento:ler", "cid:ler", "exame:ler", "procedimento:ler", "produto:ler",
         "pacote:ler", "pacote_paciente:ler",
         "setor:ler", "leito:ler",
-        "internacao:pagina", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
+        "internacao:pagina", "internacao:ler", "internacao:atualizar",
         "dashboard:pagina", "dashboard:atendimento",
         "estoque:ler",
         "evolucao:pagina", "evolucao:ler", "evolucao:criar", "evolucao:atualizar", "evolucao:excluir",
@@ -509,7 +509,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "pacote:ler", "pacote_paciente:ler",
         "setor:ler",
         "leito:pagina", "leito:criar", "leito:ler", "leito:atualizar",
-        "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
+        "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar",
         "dashboard:pagina", "dashboard:triagem",
         "estoque:ler",
         "evolucao:pagina", "evolucao:ler", "evolucao:criar",
@@ -527,7 +527,7 @@ ROLE_DEFAULT_PERMISSIONS = {
         "pacote:ler", "pacote_paciente:ler",
         "setor:ler",
         "leito:pagina", "leito:criar", "leito:ler", "leito:atualizar",
-        "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar", "internacao:realizar_alta",
+        "internacao:pagina", "internacao:criar", "internacao:ler", "internacao:atualizar",
         "dashboard:pagina", "dashboard:triagem",
         "estoque:ler",
         "evolucao:pagina", "evolucao:ler", "evolucao:criar",
@@ -578,6 +578,8 @@ class Command(BaseCommand):
             # Remover permissões legadas/pluralizadas obsoletas
             Permission.objects.filter(nome__in=OBSOLETE_PERMISSIONS).delete()
 
+            Permission.objects.filter(nome__in=PERMISSOES_ESCALAS_LEGADAS + PERMISSOES_ALTAS_LEGADAS).update(ativo=False)
+
             perms_by_name = {}
             for nome, desc in DEFAULT_PERMISSIONS:
                 perm, _ = Permission.objects.update_or_create(nome=nome, defaults={"descricao": desc})
@@ -620,6 +622,7 @@ class Command(BaseCommand):
                 ("email_from_name", "CBI MedDocs", "Nome do remetente"),
                 ("whatsapp_enabled", "false", "Habilitar envio de WhatsApp via Evolution API"),
                 ("triagem_obrigatoria", "true", "Define se a triagem é obrigatória antes do atendimento (true/false)"),
+                ("checkin_obrigatorio", "true", "Exigir check-in antes da abertura de fichas agendadas de atendimento e exame (true/false)"),
                 ("clinica_tipo_estabelecimento", "", "Tipo de estabelecimento da unidade"),
                 ("clinica_tipo_gestao", "", "Tipo de gestão da unidade"),
             ]

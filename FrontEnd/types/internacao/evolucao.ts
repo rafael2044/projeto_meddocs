@@ -1,6 +1,9 @@
 import { Conselho, Profissional } from "@/types/accounts/profissional";
 
+export type TipoEvolucao = 'MEDICA' | 'ENFERMAGEM' | 'FISIOTERAPIA' | 'NUTRICAO' | 'PSICOLOGIA' | 'SERVICO_SOCIAL' | 'FONOAUDIOLOGIA' | 'FARMACIA' | 'OUTRO';
+
 export interface Evolucao {
+    tipo: TipoEvolucao;
     id: number;
     internacao_id: number;
     profissional_id: number;
@@ -12,6 +15,7 @@ export interface Evolucao {
 }
 
 export interface EvolucaoCreate {
+    tipo?: TipoEvolucao;
     descricao: string;
     data_registro?: string;
 }

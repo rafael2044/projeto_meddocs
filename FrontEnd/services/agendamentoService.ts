@@ -4,6 +4,18 @@ import { PaginatedResponse } from '@/types/core/paginacao';
 import { PacienteFormData } from '@/types/assistencial/paciente';
 
 export const agendamentoService = {
+  buscarParaSenha: async (senhaId: number, filtros: { data: string; tipo_busca: 'nome' | 'cpf' | 'prontuario'; busca: string }, pagina: number, signal?: AbortSignal): Promise<PaginatedResponse<Agendamento> & { checkin_obrigatorio: boolean }> => {
+    const { data } = await api.get('/api/v1/agendamentos/para-senha/', { params: { senha_id: senhaId, ...filtros, skip: (pagina - 1) * 5, limit: 5 }, signal });
+    return data;
+  },
+  confirmarParaSenha: async (agendamentoId: number, senhaId: number, registrarChegada: boolean, signal?: AbortSignal): Promise<Agendamento> => {
+    const { data } = await api.post(`/api/v1/agendamentos/${agendamentoId}/confirmar-para-senha/`, { senha_id: senhaId, registrar_chegada: registrarChegada }, { signal });
+    return data;
+  },
+  listarParaAberturaFicha: async (data: string): Promise<PaginatedResponse<Agendamento> & { checkin_obrigatorio: boolean }> => {
+    const response = await api.get('/api/v1/agendamentos/para-abertura-ficha/', { params: { skip: 0, limit: 100, data } });
+    return response.data;
+  },
   vincularPaciente: async (id: number, pacienteId: number): Promise<Agendamento> => {
     const { data } = await api.post<Agendamento>(`/api/v1/agendamentos/${id}/vincular-paciente/`, { paciente_id: pacienteId });
     return data;

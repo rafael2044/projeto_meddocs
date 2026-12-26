@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from django.db import IntegrityError, transaction
 from django.db.models import Max
 from rest_framework import serializers
+from django.utils import timezone
 
 from apps.accounts.models import Especialidade, Profissional
 from apps.accounts.serializers import EspecialidadeSerializer, ProfissionalResponseSerializer
@@ -611,6 +612,18 @@ class ExameSimplesSerializer(serializers.ModelSerializer):
     class Meta:
         model = Exame
         fields = ["id", "nome"]
+
+
+class BuscaAgendamentosSenhaSerializer(serializers.Serializer):
+    senha_id = serializers.IntegerField(min_value=1)
+    data = serializers.DateField(required=False, default=timezone.localdate)
+    tipo_busca = serializers.ChoiceField(choices=["nome", "cpf", "prontuario"], default="nome")
+    busca = serializers.CharField(required=False, allow_blank=True, max_length=100, trim_whitespace=True)
+
+
+class ConfirmarAgendamentoSenhaSerializer(serializers.Serializer):
+    senha_id = serializers.IntegerField(min_value=1)
+    registrar_chegada = serializers.BooleanField(default=False)
 
 
 class AgendamentoSerializer(serializers.ModelSerializer):

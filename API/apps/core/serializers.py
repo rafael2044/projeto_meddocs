@@ -27,6 +27,8 @@ class LogAuditoriaSerializer(serializers.ModelSerializer):
             "dados_depois",
             "campos_alterados",
             "ip_address",
+            "cargo_id",
+            "cargo_nome",
             "criado_em",
         ]
 
@@ -45,6 +47,42 @@ class ConfiguracaoUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Configuracao
         fields = ["valor", "descricao"]
+
+    def validate_valor(self, valor):
+        if self.instance and self.instance.chave == "checkin_obrigatorio":
+            valor = valor.strip().lower()
+            if valor not in {"true", "false"}:
+                raise serializers.ValidationError("Informe true ou false para a exigência de check-in.")
+        return valor
+
+
+class ConfiguracaoImpressaoSerializer(serializers.Serializer):
+    prescricao_orientacao = serializers.ChoiceField(choices=["portrait", "landscape"])
+
+
+class CabecalhoDocumentoUpdateSerializer(serializers.Serializer):
+    nome_instituicao = serializers.CharField(max_length=255)
+    imagem_esquerda = serializers.ImageField(required=False)
+    imagem_direita = serializers.ImageField(required=False)
+    remover_imagem_esquerda = serializers.BooleanField(default=False)
+    remover_imagem_direita = serializers.BooleanField(default=False)
+
+    def validate(self, attrs):
+        for lado in ("esquerda", "direita"):
+            campo = f"imagem_{lado}"
+            imagem = attrs.get(campo)
+            if imagem is None:
+                continue
+            if attrs[f"remover_{campo}"]:
+                raise serializers.ValidationError({campo: "Envie uma imagem ou selecione remover, não ambos."})
+            if imagem.size > 2 * 1024 * 1024:
+                raise serializers.ValidationError({campo: "A imagem deve ter até 2 MB."})
+            if imagem.image.format not in {"PNG", "JPEG", "WEBP"}:
+                raise serializers.ValidationError({campo: "Use uma imagem PNG, JPEG ou WebP."})
+            largura, altura = imagem.image.size
+            if largura * altura > 16_000_000:
+                raise serializers.ValidationError({campo: "A imagem deve ter no máximo 16 milhões de pixels."})
+        return attrs
 
 
 class RegrasFuncionamentoSerializer(serializers.Serializer):

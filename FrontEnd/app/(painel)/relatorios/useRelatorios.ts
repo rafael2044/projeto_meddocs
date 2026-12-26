@@ -15,16 +15,20 @@ import { MovimentacaoEstoque, Produto, Setor, TipoMovimentacao, Estoque } from '
 import { CategoriaProduto } from '@/types/estoque/categoriaProduto';
 import { StatusInternacao } from '@/types/internacao/internacao';
 import { Conselho, Especialidade, Profissional } from '@/types/accounts/profissional';
-import { AgrupamentoDespesas, RelatorioAtendimentos, RelatorioDespesas, RelatorioFinanceiro, RelatorioInternacao, RelatorioEstoqueResponse, RelatorioPorPaciente } from '@/types/relatorios/relatorios';
+import { AgrupamentoDespesas, RelatorioAgendamentos, RelatorioAtendimentos, RelatorioDespesas, RelatorioFinanceiro, RelatorioInternacao, RelatorioEstoqueResponse, RelatorioPorPaciente } from '@/types/relatorios/relatorios';
+import { TipoAgendamento } from '@/types/assistencial/agendamento';
 import { Paciente } from '@/types/assistencial/paciente';
 import { pacienteService } from '@/services/pacienteService';
 import { contaPagarService } from '@/services/contaPagarService';
 import { AuxiliaresFinanceiros, StatusContaPagar, TipoBeneficiario } from '@/types/financeiro/contaPagar';
 
 export function useRelatorios() {
-  const { permissions } = useAuth();
+  const { permissions, hasPermission } = useAuth();
 
-  const [categoria, setCategoria] = useState<'atendimentos' | 'financeiro' | 'estoque' | 'internacoes'>('atendimentos');
+  const [categoria, setCategoria] = useState<'atendimentos' | 'agendamentos' | 'financeiro' | 'estoque' | 'internacoes'>('atendimentos');
+  const [tipoAgendamento, setTipoAgendamento] = useState<TipoAgendamento | ''>('');
+  const [isModalAgendamentosOpen, setIsModalAgendamentosOpen] = useState(false);
+  const [dadosAgendamentos, setDadosAgendamentos] = useState<RelatorioAgendamentos | null>(null);
 
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim] = useState('');
@@ -134,14 +138,15 @@ export function useRelatorios() {
       }
     }
 
-    if (permissions.includes('relatorio:gerar')) {
+    if (hasPermission('relatorio:gerar') || hasPermission('relatorio:atendimento')) {
       loadFiltrosClinicos();
       loadFiltrosEstoque();
     }
-  }, [permissions]);
+  }, [permissions, hasPermission]);
 
   useEffect(() => {
     setTipoRelatorio('geral');
+    setTipoAgendamento('');
     setEspecialidadeId('');
     setProfissionalId('');
     setConselhoId('');
@@ -198,7 +203,17 @@ export function useRelatorios() {
     setNomeFiltroAplicado(getNomeFiltro());
 
     try {
-      if (categoria === 'atendimentos') {
+      if (categoria === 'agendamentos') {
+        const dados = await relatorioService.buscarRelatorioAgendamentos({
+          data_inicio: dataInicio,
+          data_fim: dataFim,
+          profissional_id: profissionalId || undefined,
+          especialidade_id: especialidadeId || undefined,
+          tipo: tipoAgendamento || undefined,
+        });
+        setDadosAgendamentos(dados);
+        setIsModalAgendamentosOpen(true);
+      } else if (categoria === 'atendimentos') {
         const e_id = tipoRelatorio === 'especialidade' && especialidadeId ? especialidadeId : undefined;
         const p_id = tipoRelatorio === 'profissional' && profissionalId ? profissionalId : undefined;
         const c_id = tipoRelatorio === 'conselho' && conselhoId ? conselhoId : undefined;
@@ -304,6 +319,9 @@ export function useRelatorios() {
   };
 
   return {
+    tipoAgendamento, setTipoAgendamento,
+    isModalAgendamentosOpen, setIsModalAgendamentosOpen,
+    dadosAgendamentos,
     categoria, setCategoria,
     dataInicio, setDataInicio,
     dataFim, setDataFim,

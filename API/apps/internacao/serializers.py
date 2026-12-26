@@ -26,6 +26,7 @@ from apps.internacao.models import (
     CondicaoAltaOpcao,
     Dieta,
     EscalaBraden,
+    EscalaMaddox,
     EscalaFugulin,
     EscalaGlasgow,
     EscalaNews,
@@ -34,6 +35,7 @@ from apps.internacao.models import (
     Inalador,
     InterConsulta,
     Internacao,
+    RegistroAlta,
     ItemBalancoHidrico,
     ItemTipoPrescricao,
     LaudoAih,
@@ -639,7 +641,34 @@ class CondicaoAltaOpcaoSerializer(serializers.ModelSerializer):
         return val
 
 
-class InternacaoListagemSerializer(serializers.ModelSerializer):
+def pode_ler_resumo_alta(request):
+    return request.user.has_meddocs_permission("alta_medica:pagina") and request.user.has_meddocs_permission("alta_medica:ler")
+
+
+class RegistroAltaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RegistroAlta
+        fields = [
+            "id", "internacao_id", "tipo", "data_efetiva", "registrado_em", "registrado_por_id",
+            "responsavel_nome", "cargo_id", "cargo_nome", "legado", "cid_codigo", "diagnostico",
+            "resumo", "orientacoes", "condicao", "cancelado_em", "cancelado_por_id", "cancelado_por_nome",
+            "cancelamento_cargo_id", "cancelamento_cargo_nome", "motivo_cancelamento",
+        ]
+        read_only_fields = fields
+
+
+class LeituraResumoAltaMixin:
+    def to_representation(self, instance):
+        dados = super().to_representation(instance)
+        request = self.context.get("request")
+        if request and not pode_ler_resumo_alta(request):
+            for campo in ("diagnostico_alta", "resumo_alta", "orientacoes_alta"):
+                if campo in dados:
+                    dados[campo] = None
+        return dados
+
+
+class InternacaoListagemSerializer(LeituraResumoAltaMixin, serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
     laudo_aih_id = serializers.IntegerField(read_only=True, allow_null=True)
     condicao_alta_opcao_id = serializers.IntegerField(read_only=True, allow_null=True)
@@ -700,7 +729,7 @@ class InternacaoListagemSerializer(serializers.ModelSerializer):
         return self._info(obj)["data_ultima_prescricao"]
 
 
-class InternacaoResponseSerializer(serializers.ModelSerializer):
+class InternacaoResponseSerializer(LeituraResumoAltaMixin, serializers.ModelSerializer):
     paciente_id = serializers.IntegerField(read_only=True)
     setor_id = serializers.IntegerField(read_only=True)
     leito_id = serializers.IntegerField(read_only=True)
@@ -864,6 +893,10 @@ class CancelarAltaHospitalarSerializer(serializers.Serializer):
     motivo = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
 
 
+class CancelarAltaMedicaSerializer(CancelarAltaHospitalarSerializer):
+    pass
+
+
 # ==========================================
 # Sinais Vitais, Balanço Hídrico, Escalas e Evolução
 # ==========================================
@@ -1011,6 +1044,29 @@ class EscalaGlasgowSerializer(serializers.ModelSerializer):
 
     def get_score_total(self, obj):
         return obj.score_total
+
+
+class EscalaMaddoxSerializer(serializers.ModelSerializer):
+    internacao_id = serializers.IntegerField(read_only=True)
+    usuario_id = serializers.IntegerField(read_only=True)
+    usuario = ReferenciaNomeSerializer(read_only=True)
+    grau = serializers.IntegerField(min_value=0, max_value=5)
+    data_hora_registro = serializers.DateTimeField(required=True)
+    score_total = serializers.IntegerField(read_only=True)
+    descricao = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = EscalaMaddox
+        fields = ["id", "internacao_id", "usuario_id", "usuario", "data_hora_registro", "grau", "score_total", "descricao"]
+        read_only_fields = ["id", "internacao_id", "usuario_id", "usuario", "score_total", "descricao"]
+
+    def validate_data_hora_registro(self, valor):
+        if valor > timezone.now():
+            raise serializers.ValidationError("O registro não pode ter data e hora futuras.")
+        internacao = self.context.get("internacao")
+        if internacao and timezone.localdate(valor) < timezone.localdate(internacao.data_internacao):
+            raise serializers.ValidationError("A data do registro não pode ser anterior à data de internação.")
+        return valor
 
 
 class EscalaBradenSerializer(serializers.ModelSerializer):

@@ -259,6 +259,7 @@ export function FichaExameAberturaModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading || vinculando) return;
     if (vinculando) return;
     if (!pacienteEncontrado) {
       setAbaAtiva('paciente');
@@ -1086,7 +1087,7 @@ export function FichaExameAberturaModal({
             <Button
               type="submit"
               form="ficha-exame-form"
-              disabled={loading || !pacienteEncontrado || !profissionalId || !tipoExameId || !exameId}
+              disabled={loading || vinculando || !pacienteEncontrado || !profissionalId || !tipoExameId || !exameId}
               size="sm"
               h="36px"
               px={4}
