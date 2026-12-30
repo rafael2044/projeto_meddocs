@@ -131,7 +131,6 @@ export function MedicacaoFormModal({
     };
   }, [isOpen, produtoMedicacaoId]);
 
-  const [velocidade, setVelocidade] = useState('');
   const [orientacao, setOrientacao] = useState('');
 
   const [tiposDosagem, setTiposDosagem] = useState<TipoDosagem[]>([]);
@@ -191,7 +190,6 @@ export function MedicacaoFormModal({
         setFrequenciaValor(detalhes.frequencia_valor || detalhes.frequenciaValor || '');
         setPrioridade(detalhes.prioridade || initialData.prioridade || 'Nenhuma');
         setDiluicao(diluicaoInicial ? '' : detalhes.diluicao || initialData.diluicao || '');
-        setVelocidade(detalhes.velocidade || initialData.velocidade || '');
         setOrientacao(
           detalhes.orientacao_original ||
             initialData.orientacao_original ||
@@ -206,7 +204,6 @@ export function MedicacaoFormModal({
         setFrequenciaValor('');
         setPrioridade('Nenhuma');
         setDiluicao('');
-        setVelocidade('');
         setOrientacao('');
       }
     }
@@ -257,7 +254,6 @@ export function MedicacaoFormModal({
 
     let orientacaoFinal = orientacao;
     if (textoDiluicao) orientacaoFinal += ` | DILUIR: ${textoDiluicao}`;
-    if (velocidade) orientacaoFinal += ` | VELOC: ${velocidade}`;
 
     const selectedDosagem = tiposDosagem.find((t) => t.nome === doseUnidade);
     const doseFinal = `${doseQuantidade} ${doseUnidade}`.trim();
@@ -283,7 +279,6 @@ export function MedicacaoFormModal({
         prioridade,
         diluicao: textoDiluicao,
         diluicao_configurada: diluicaoConfigurada,
-        velocidade,
         orientacao_original: orientacao,
         frequencia_original: frequenciaFinal,
         is_antimicrobiano: antiEfetivo,
@@ -1184,7 +1179,7 @@ export function MedicacaoFormModal({
             </chakra.fieldset>
           )}
 
-          {/* 4. Velocidade, Prioridade e Orientações */}
+          {/* 4. Prioridade e Orientações */}
           <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={4}>
               <Flex align="center" gap={2.5} pb={2.5} borderBottomWidth="1px" borderColor="border.subtle">
@@ -1212,46 +1207,18 @@ export function MedicacaoFormModal({
                     textTransform="uppercase"
                     color="fg.primary"
                   >
-                    03 / Velocidade, Prioridade e Orientações
+                    03 / Prioridade e Orientações
                   </Heading>
                   <Text fontSize="11px" color="fg.muted">
-                    Configure a taxa de infusão, prioridade clínica e instruções à enfermagem
+                    Configure a prioridade clínica e as instruções à enfermagem
                   </Text>
                 </Box>
               </Flex>
 
               <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
-                <GridItem colSpan={{ base: 1, md: 4 }}>
-                  <chakra.label
-                    display="block"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                    color="fg.muted"
-                    mb={1.5}
-                  >
-                    Velocidade de Infusão
-                  </chakra.label>
-                  <Input
-                    type="text"
-                    value={velocidade}
-                    onChange={(e) => setVelocidade(e.target.value)}
-                    placeholder="Ex: 20 gts/min ou 50 mL/h"
-                    h="38px"
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    _focus={{ borderColor: 'border.strong' }}
-                    rounded="sm"
-                    fontFamily="mono"
-                    fontVariantNumeric="tabular-nums"
-                    fontSize="13px"
-                    color="fg.primary"
-                  />
-                </GridItem>
 
-                <GridItem colSpan={{ base: 1, md: 8 }}>
+
+                <GridItem colSpan={{ base: 1, md: 12 }}>
                   <chakra.label
                     display="block"
                     fontFamily="mono"

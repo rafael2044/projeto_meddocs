@@ -44,6 +44,12 @@ export interface PosologiaItemDispensacao {
 export interface ItemParaDispensacao {
   chave: string;
   prescricao_item_id: number;
+  terapia_respiratoria?: {
+    finalidade: string;
+    modalidade: 'OXIGENOTERAPIA' | 'NEBULIZACAO';
+    dispositivo: string;
+    componente: 'MEDICAMENTO' | 'DILUENTE';
+  };
   categoria_item: 'MEDICACAO' | 'SOLUCAO' | 'DILUENTE' | 'RECONSTITUINTE' | 'COMPONENTE_SOLUCAO' | 'INALACAO';
   produto_id: number;
   produto_nome: string;

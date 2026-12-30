@@ -10,6 +10,8 @@ interface BuscadorAutocompleteProps {
   onSelect: (id: string) => void;
   renderItem: (item: any) => string;
   renderOption?: (item: any) => React.ReactNode;
+  selectedId?: string | number | null;
+  onClearSelection?: () => void;
 }
 
 export function BuscadorAutocomplete({
@@ -18,10 +20,15 @@ export function BuscadorAutocomplete({
   onSelect,
   renderItem,
   renderOption,
+  selectedId,
+  onClearSelection,
 }: BuscadorAutocompleteProps) {
   const [termoBusca, setTermoBusca] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const selecionado = selectedId != null
+    ? items.find((item) => String(item.id) === String(selectedId))
+    : undefined;
 
   // Filtra ignorando maiúsculas/minúsculas e acentos, limita a 50 resultados para não travar a tela
   const filtrados = items
@@ -71,12 +78,17 @@ export function BuscadorAutocomplete({
           }}
           transition="all 0.15s"
           placeholder={placeholder}
-          value={termoBusca}
+          value={selecionado ? renderItem(selecionado) : termoBusca}
+          title={selecionado ? renderItem(selecionado) : undefined}
           onChange={(e) => {
             setTermoBusca(e.target.value);
+            if (selecionado) onClearSelection?.();
             setIsOpen(true);
           }}
-          onFocus={() => setIsOpen(true)}
+          onFocus={(e) => {
+            if (selecionado) e.currentTarget.select();
+            setIsOpen(true);
+          }}
           onBlur={() => setTimeout(() => setIsOpen(false), 200)}
         />
       </Box>

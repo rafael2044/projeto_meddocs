@@ -457,6 +457,21 @@ export function DispensarPrescricaoModal({
                           )}
                         </Flex>
 
+                        {item.terapia_respiratoria && (
+                          <Box mt={2} p={2.5} bg="bg.subtle" borderWidth="1px" borderLeftWidth="3px" borderColor="border.subtle" borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }} rounded="sm">
+                            <Flex align="center" wrap="wrap" gap={2}>
+                              <Icon icon="lucide:wind" width={14} height={14} />
+                              <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.primary">{item.terapia_respiratoria.finalidade}</Text>
+                              <Badge rounded="sm" fontFamily="mono" fontSize="10px" colorPalette="brand">
+                                {item.terapia_respiratoria.componente === 'DILUENTE' ? 'Diluente' : 'Medicamento'}
+                              </Badge>
+                            </Flex>
+                            <Text fontSize="xs" color="fg.secondary" mt={1}>
+                              Nebulização · {item.terapia_respiratoria.dispositivo}
+                            </Text>
+                          </Box>
+                        )}
+
                         {item.diluente_de_nome && (
                           <Text fontSize="xs" color="fg.muted" mt={1}>
                             Vinculado a: <Text as="strong">{item.diluente_de_nome}</Text>

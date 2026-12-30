@@ -105,7 +105,7 @@ class ProdutoEstoqueHelper:
 class SaldoEstoqueService:
     @staticmethod
     def find_by_key_locked(estoque_id: int, produto_id: int, lote_id: Optional[int] = None) -> Optional[SaldoEstoque]:
-        qs = SaldoEstoque.objects.select_for_update().select_related("estoque", "produto", "lote").filter(
+        qs = SaldoEstoque.objects.select_for_update(of=("self",)).select_related("estoque", "produto", "lote").filter(
             estoque_id=estoque_id,
             produto_id=produto_id,
         )
@@ -229,6 +229,8 @@ class MovimentacaoEstoqueService:
         num = lote_info["numero_lote"].strip()
         lote = Lote.objects.filter(produto_id=produto_id, numero_lote=num).first()
         if lote:
+            if lote_info.get("data_validade") and str(lote.data_validade) != str(lote_info["data_validade"]):
+                raise ValidationError({"lote_info": "Este lote já existe com outra validade. Confira o cadastro antes de continuar."})
             return lote
         return Lote.objects.create(
             produto_id=produto_id,
@@ -384,6 +386,92 @@ class MovimentacaoEstoqueService:
             )
 
     @classmethod
+    def _preparar_item(cls, mov: MovimentacaoEstoque, item_in: dict) -> dict:
+        """Valida e normaliza um item sem aplicar seus efeitos no saldo."""
+        tipo_mov, tipo_entrada = mov.tipo, mov.tipo_entrada
+        produto = Produto.objects.select_related("categoria").filter(pk=item_in["produto_id"], ativo=True).first()
+        if not produto:
+            raise NotFound(f"Produto {item_in['produto_id']} não encontrado ou inativo.")
+
+        origem, destino = item_in.get("estoque_origem_id"), item_in.get("estoque_destino_id")
+        for estoque_id in (origem, destino):
+            if estoque_id and not Estoque.objects.filter(pk=estoque_id, ativo=True).exists():
+                raise ValidationError({"itens": f"Almoxarifado {estoque_id} não encontrado ou inativo."})
+        if tipo_mov == TipoMovimentacao.ENTRADA and (not destino or origem):
+            raise ValidationError({"itens": "Entradas exigem apenas almoxarifado de destino."})
+        if tipo_mov in (TipoMovimentacao.SAIDA, TipoMovimentacao.PERDA) and (not origem or destino):
+            raise ValidationError({"itens": "Saída/perda exige apenas almoxarifado de origem."})
+        if tipo_mov == TipoMovimentacao.TRANSFERENCIA and (not origem or not destino or origem == destino):
+            raise ValidationError({"itens": "Informe almoxarifados de origem e destino diferentes."})
+        if tipo_mov == TipoMovimentacao.DEVOLUCAO and not destino:
+            raise ValidationError({"itens": "Devolução exige almoxarifado de destino."})
+        if item_in.get("lote_id") and not Lote.objects.filter(pk=item_in["lote_id"], produto=produto).exists():
+            raise ValidationError({"itens": "O lote informado não pertence ao produto."})
+
+        cls._validar_lote_obrigatorio(tipo_mov, produto, item_in)
+
+        lote_id = item_in.get("lote_id")
+        if item_in.get("lote_info"):
+            lote = cls.get_or_create_lote(produto.id, item_in["lote_info"])
+            lote_id = lote.id
+
+        unidade_entrada_id = None
+        quantidade_embalagem = None
+        fator_conversao_entrada = None
+        if tipo_mov == TipoMovimentacao.ENTRADA:
+            raw_un_ent = item_in.get("unidade_entrada_id")
+            raw_qtd_emb = item_in.get("quantidade_embalagem")
+            raw_fator_ent = item_in.get("fator_conversao_entrada")
+            if any(v is not None for v in (raw_un_ent, raw_qtd_emb, raw_fator_ent)):
+                if not raw_un_ent or not raw_qtd_emb or not raw_fator_ent:
+                    raise ValidationError(
+                        {
+                            "detail": (
+                                "Para conversão de embalagem na entrada, informe unidade de entrada, "
+                                "quantidade de embalagens e fator de conversão."
+                            )
+                        }
+                    )
+                if not UnidadeMedida.objects.filter(pk=raw_un_ent, ativo=True).exists():
+                    raise NotFound("Unidade de entrada não encontrada ou inativa.")
+                unidade_entrada_id = raw_un_ent
+                quantidade_embalagem = raw_qtd_emb
+                fator_conversao_entrada = raw_fator_ent
+
+        qtd_item = item_in.get("quantidade") or Decimal("0")
+        if qtd_item <= 0 and quantidade_embalagem and fator_conversao_entrada:
+            qtd_item = quantidade_embalagem * fator_conversao_entrada
+        if qtd_item <= 0 and item_in.get("tipo_dosagem_id") and item_in.get("dose_solicitada"):
+            qtd_item = ProdutoEstoqueHelper.calcular_quantidade_dispensacao(
+                produto, item_in["dose_solicitada"], item_in["tipo_dosagem_id"]
+            )
+        if qtd_item <= 0:
+            raise ValidationError({"detail": "A quantidade do item deve ser maior que zero."})
+
+        custo_unitario = cls._obter_custo_item(
+            tipo_mov,
+            {**item_in, "lote_id": lote_id},
+            produto,
+            tipo_entrada=tipo_entrada,
+        )
+
+        return dict(
+            produto=produto,
+            tipo_dosagem_id=item_in.get("tipo_dosagem_id"),
+            dose_solicitada=item_in.get("dose_solicitada"),
+            lote_id=lote_id,
+            quantidade=qtd_item,
+            valor_unitario=custo_unitario,
+            valor_total=qtd_item * custo_unitario,
+            unidade_entrada_id=unidade_entrada_id,
+            quantidade_embalagem=quantidade_embalagem,
+            fator_conversao_entrada=fator_conversao_entrada,
+            estoque_origem_id=item_in.get("estoque_origem_id"),
+            estoque_destino_id=item_in.get("estoque_destino_id"),
+            movimentacao_origem_item_id=item_in.get("movimentacao_origem_id"),
+        )
+
+    @classmethod
     @transaction.atomic
     def create_movimentacao(
         cls,
@@ -425,6 +513,8 @@ class MovimentacaoEstoqueService:
         if data.get("nota_fiscal_id") and tipo_mov != TipoMovimentacao.ENTRADA:
             raise ValidationError({"detail": "A nota fiscal só pode ser vinculada a movimentações de entrada."})
 
+        list(Produto.objects.select_for_update().filter(pk__in=[i["produto_id"] for i in itens_in]).order_by("pk"))
+
         data_mov = data.get("data_movimentacao") or timezone.now()
         mov = MovimentacaoEstoque.objects.create(
             tipo=tipo_mov,
@@ -443,73 +533,10 @@ class MovimentacaoEstoqueService:
         )
 
         for idx, item_in in enumerate(itens_in):
-            produto = Produto.objects.select_related("categoria").filter(pk=item_in["produto_id"], ativo=True).first()
-            if not produto:
-                raise NotFound(f"Produto {item_in['produto_id']} não encontrado ou inativo.")
-
-            cls._validar_lote_obrigatorio(tipo_mov, produto, item_in)
-
-            lote_id = item_in.get("lote_id")
-            if item_in.get("lote_info"):
-                lote = cls.get_or_create_lote(produto.id, item_in["lote_info"])
-                lote_id = lote.id
-
-            unidade_entrada_id = None
-            quantidade_embalagem = None
-            fator_conversao_entrada = None
-            if tipo_mov == TipoMovimentacao.ENTRADA:
-                raw_un_ent = item_in.get("unidade_entrada_id")
-                raw_qtd_emb = item_in.get("quantidade_embalagem")
-                raw_fator_ent = item_in.get("fator_conversao_entrada")
-                if any(v is not None for v in (raw_un_ent, raw_qtd_emb, raw_fator_ent)):
-                    if not raw_un_ent or not raw_qtd_emb or not raw_fator_ent:
-                        raise ValidationError(
-                            {
-                                "detail": (
-                                    "Para conversão de embalagem na entrada, informe unidade de entrada, "
-                                    "quantidade de embalagens e fator de conversão."
-                                )
-                            }
-                        )
-                    if not UnidadeMedida.objects.filter(pk=raw_un_ent, ativo=True).exists():
-                        raise NotFound("Unidade de entrada não encontrada ou inativa.")
-                    unidade_entrada_id = raw_un_ent
-                    quantidade_embalagem = raw_qtd_emb
-                    fator_conversao_entrada = raw_fator_ent
-
-            qtd_item = item_in.get("quantidade") or Decimal("0")
-            if qtd_item <= 0 and quantidade_embalagem and fator_conversao_entrada:
-                qtd_item = quantidade_embalagem * fator_conversao_entrada
-            if qtd_item <= 0 and item_in.get("tipo_dosagem_id") and item_in.get("dose_solicitada"):
-                qtd_item = ProdutoEstoqueHelper.calcular_quantidade_dispensacao(
-                    produto, item_in["dose_solicitada"], item_in["tipo_dosagem_id"]
-                )
-            if qtd_item <= 0:
-                raise ValidationError({"detail": "A quantidade do item deve ser maior que zero."})
-
-            custo_unitario = cls._obter_custo_item(
-                tipo_mov,
-                {**item_in, "lote_id": lote_id},
-                produto,
-                tipo_entrada=tipo_entrada,
-            )
-
             item_db = MovimentacaoEstoqueItem.objects.create(
                 movimentacao=mov,
                 pedido_item_id=pedido_item_ids[idx] if pedido_item_ids else None,
-                produto=produto,
-                tipo_dosagem_id=item_in.get("tipo_dosagem_id"),
-                dose_solicitada=item_in.get("dose_solicitada"),
-                lote_id=lote_id,
-                quantidade=qtd_item,
-                valor_unitario=custo_unitario,
-                valor_total=qtd_item * custo_unitario,
-                unidade_entrada_id=unidade_entrada_id,
-                quantidade_embalagem=quantidade_embalagem,
-                fator_conversao_entrada=fator_conversao_entrada,
-                estoque_origem_id=item_in.get("estoque_origem_id"),
-                estoque_destino_id=item_in.get("estoque_destino_id"),
-                movimentacao_origem_item_id=item_in.get("movimentacao_origem_id"),
+                **cls._preparar_item(mov, item_in),
             )
             cls._apply_item_effect(tipo_mov, item_db)
 
@@ -527,6 +554,8 @@ class MovimentacaoEstoqueService:
             raise ValidationError({"detail": "Nenhum item informado para devolução."})
 
         origem_ids = [d["movimentacao_origem_id"] for d in itens_devolucao]
+        produtos_ids = MovimentacaoEstoqueItem.objects.filter(pk__in=origem_ids).values_list("produto_id", flat=True)
+        list(Produto.objects.select_for_update().filter(pk__in=produtos_ids).order_by("pk"))
         itens_origem = list(
             MovimentacaoEstoqueItem.objects.select_related("movimentacao", "produto").filter(id__in=origem_ids)
         )
@@ -594,6 +623,7 @@ class MovimentacaoEstoqueService:
     @classmethod
     @transaction.atomic
     def descartar_lote_vencido(cls, estoque_id: int, produto_id: int, lote_id: int, usuario_id: int) -> MovimentacaoEstoque:
+        list(Produto.objects.select_for_update().filter(pk=produto_id))
         saldo = SaldoEstoqueService.find_by_key_locked(estoque_id, produto_id, lote_id)
         if not saldo or saldo.quantidade <= 0:
             raise ValidationError({"detail": "Não há saldo disponível neste lote para descarte."})
@@ -625,9 +655,13 @@ class MovimentacaoEstoqueService:
     @classmethod
     @transaction.atomic
     def delete_movimentacao(cls, mov: MovimentacaoEstoque):
+        from .edicao_movimentacao import bloqueios_edicao
+        mov = MovimentacaoEstoque.objects.select_for_update().get(pk=mov.pk)
         itens = list(mov.itens.select_related("produto").all())
-        if any(item.pedido_item_id is not None for item in itens):
-            raise ConflictError("Esta movimentação registra uma liberação de antimicrobiano.")
+        list(Produto.objects.select_for_update().filter(pk__in={i.produto_id for i in itens}).order_by("pk"))
+        bloqueios = bloqueios_edicao(mov, itens)
+        if bloqueios:
+            raise ConflictError("A movimentação possui itens já movimentados ou vinculados a dispensações/devoluções e não pode ser excluída.")
 
         for item in itens:
             cls._revert_item_effect(mov.tipo, item)

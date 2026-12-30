@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import {
   Badge,
+  NativeSelect,
   Box,
   Button,
   Flex,
@@ -26,7 +27,7 @@ import { Pagination } from '@/components/Pagination';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { InfoModal } from '@/components/InfoModal';
 import { ProtectedModal } from '@/components/ProtectedModal';
-import { Inalador } from '@/types/internacao/inalador';
+import { Inalador, ModalidadeInalacao } from '@/types/internacao/inalador';
 import { inaladorService } from '@/services/inaladorService';
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
@@ -49,6 +50,7 @@ export function InaladorFormModal({
   paraEditar,
 }: InaladorFormModalProps) {
   const [nome, setNome] = useState('');
+  const [modalidade, setModalidade] = useState<ModalidadeInalacao>('OXIGENOTERAPIA');
   const [descricao, setDescricao] = useState('');
 
   const [inaladores, setInaladores] = useState<Inalador[]>([]);
@@ -92,6 +94,7 @@ export function InaladorFormModal({
   const resetarFormulario = () => {
     setInaladorEditando(null);
     setNome('');
+    setModalidade('OXIGENOTERAPIA');
     setDescricao('');
     setErro('');
   };
@@ -121,6 +124,7 @@ export function InaladorFormModal({
   const handleEditarClick = (inalador: Inalador) => {
     setInaladorEditando(inalador);
     setNome(inalador.nome);
+    setModalidade(inalador.modalidade);
     setDescricao(inalador.descricao || '');
     setErro('');
   };
@@ -139,6 +143,7 @@ export function InaladorFormModal({
     try {
       const payload = {
         nome,
+        modalidade,
         descricao: descricao || undefined,
       };
 
@@ -450,6 +455,17 @@ export function InaladorFormModal({
                 </Box>
 
                 <Box>
+                  <chakra.label htmlFor="inalador-modalidade" display="block" mb={1.5} fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase">Modalidade *</chakra.label>
+                  <NativeSelect.Root>
+                    <NativeSelect.Field id="inalador-modalidade" aria-required="true" value={modalidade} onChange={(e) => setModalidade(e.target.value as ModalidadeInalacao)} bg="bg.surface" borderColor="border.subtle" rounded="sm" h="38px">
+                      <option value="OXIGENOTERAPIA">Oxigenoterapia — O₂</option>
+                      <option value="NEBULIZACAO">Nebulização com medicamentos</option>
+                    </NativeSelect.Field>
+                    <NativeSelect.Indicator />
+                  </NativeSelect.Root>
+                </Box>
+
+                <Box>
                   <chakra.label
                     display="block"
                     fontSize="10px"
@@ -734,6 +750,9 @@ export function InaladorFormModal({
                               </Badge>
                             )}
                           </HStack>
+                          <Text fontSize="10px" fontFamily="mono" color={swissFgMuted}>
+                            {inalador.modalidade === 'OXIGENOTERAPIA' ? 'Oxigenoterapia — O₂' : 'Nebulização com medicamentos'}
+                          </Text>
                           {inalador.descricao && (
                             <Text fontSize="xs" color={swissFgMuted} mt={0.5} lineClamp={1}>
                               {inalador.descricao}

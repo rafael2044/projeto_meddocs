@@ -1,5 +1,8 @@
 'use client';
 
+import type { ModalidadeInalacao } from '@/types/internacao/inalador';
+import { formatarTerapiaInalatoria } from '@/utils/terapiaInalatoria';
+
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import {
   Badge,
@@ -70,6 +73,7 @@ interface ItemFonte {
   id: number;
   nome: string;
   tipo: TabType;
+  modalidade?: ModalidadeInalacao;
   dosagens?: any[];
   vias_administracao?: any[];
   is_antimicrobiano?: boolean;
@@ -121,7 +125,7 @@ const TIPO_BADGE_CONFIG: Record<string, { label: string; colorPalette: string; i
     icon: 'lucide:heart-pulse',
   },
   INALACAO: {
-    label: 'Inalação',
+    label: 'Oxigenoterapia e Inalação',
     colorPalette: 'brand',
     icon: 'fa6-solid:mask-ventilator',
   },
@@ -168,6 +172,7 @@ export function NovaPrescricaoModal({
   tipo = TipoPrescricao.ATUAL,
   initialData,
 }: NovaPrescricaoModalProps) {
+  const [modalidadeInalacao, setModalidadeInalacao] = useState<ModalidadeInalacao | ''>('');
   const [activeTab, setActiveTab] = useState<TabType>('MEDICACAO');
   const [itensFonte, setItensFonte] = useState<ItemFonte[]>([]);
   const [loadingFonte, setLoadingFonte] = useState(false);
@@ -285,13 +290,13 @@ export function NovaPrescricaoModal({
     if (tipo === TipoPrescricao.EXTRA) {
       return {
         label: 'Prescrição Extra (Complementar)',
-        description: 'Esta prescrição será adicionada como um complemento à atual.',
+        description: internacao.status_prescricao === StatusPrescricao.VALIDA ? 'Esta prescrição será adicionada como um complemento à atual.' : 'É necessário registrar uma prescrição principal vigente antes da extra.',
         color: { base: 'brand.700', _dark: 'brand.300' },
         bg: { base: 'brand.50', _dark: 'brand.950/35' },
         borderColor: { base: 'brand.200', _dark: 'brand.800/60' },
         accentColor: { base: 'brand.600', _dark: 'brand.400' },
         icon: <Icon icon="lucide:plus-circle" width={16} height={16} />,
-        desabilitarNova: false,
+        desabilitarNova: internacao.status_prescricao !== StatusPrescricao.VALIDA,
       };
     }
 
@@ -456,7 +461,7 @@ export function NovaPrescricaoModal({
 
   useEffect(() => {
     setPagina(1);
-  }, [activeTab, buscaFonte]);
+  }, [activeTab, buscaFonte, modalidadeInalacao]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -466,7 +471,7 @@ export function NovaPrescricaoModal({
     return () => {
       ignorarResposta = true;
     };
-  }, [isOpen, activeTab, buscaFonte, pagina]);
+  }, [isOpen, activeTab, buscaFonte, pagina, modalidadeInalacao]);
 
   async function carregarFonte(ignorarResposta: () => boolean) {
     try {
@@ -521,8 +526,9 @@ export function NovaPrescricaoModal({
           itens = res.dados.map((i: any) => ({ id: i.id, nome: i.nome, tipo: 'MONITORIZACAO' }));
           break;
         case 'INALACAO':
-          res = await inaladorService.listar(skip, limit, buscaFonte, true);
-          itens = res.dados.map((i: any) => ({ id: i.id, nome: i.nome, tipo: 'INALACAO' }));
+          if (!modalidadeInalacao) { setItensFonte([]); setTotalRegistros(0); setTotalPaginas(1); return; }
+          res = await inaladorService.listar(skip, limit, buscaFonte, true, undefined, modalidadeInalacao);
+          itens = res.dados.map((i: any) => ({ id: i.id, nome: i.nome, tipo: 'INALACAO', modalidade: i.modalidade }));
           break;
         case 'HEMOTERAPIA':
           res = await hemocomponenteService.listar(skip, limit, {
@@ -605,6 +611,7 @@ export function NovaPrescricaoModal({
         0,
       nome: item.item_nome || item.medicamento_nome,
       tipo: item.item_tipo || item.itemTipo,
+      modalidade: item.detalhes_json?.modalidade,
       dosagens: item.dosagens_originais || [],
       vias_administracao: item.vias_administracao || [],
       is_antimicrobiano: item.detalhes_json?.is_antimicrobiano || item.is_antimicrobiano,
@@ -657,6 +664,7 @@ export function NovaPrescricaoModal({
       }
     }
 
+    if (tipoItem === 'INALACAO') return formatarTerapiaInalatoria(d);
     return { dose, via, freq, obs };
   };
 
@@ -891,7 +899,7 @@ export function NovaPrescricaoModal({
     { id: 'PROCEDIMENTO', label: 'Procedimento', icon: 'lucide:activity' },
     { id: 'EXAME', label: 'Exame', icon: 'lucide:flask-conical' },
     { id: 'MONITORIZACAO', label: 'Monitorização', icon: 'lucide:heart-pulse' },
-    { id: 'INALACAO', label: 'Inalação', icon: 'fa6-solid:mask-ventilator' },
+    { id: 'INALACAO', label: 'Oxigenoterapia e Inalação', icon: 'fa6-solid:mask-ventilator' },
     { id: 'HEMOTERAPIA', label: 'Hemoterapia', icon: 'healthicons:blood-bag' },
   ];
 
@@ -1326,6 +1334,19 @@ export function NovaPrescricaoModal({
               minH={0}
             >
               <Stack p={3.5} borderBottomWidth="1px" borderColor="border.subtle" gap={2} bg="bg.subtle">
+                {activeTab === 'INALACAO' && (
+                  <Stack gap={2} mb={3}>
+                    <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.muted" textTransform="uppercase">Selecione a modalidade</Text>
+                    <Flex gap={2} wrap="wrap">
+                      {(['OXIGENOTERAPIA', 'NEBULIZACAO'] as const).map((modalidade) => (
+                        <Button key={modalidade} type="button" size="sm" rounded="sm" variant={modalidadeInalacao === modalidade ? 'solid' : 'outline'} colorPalette="brand" aria-pressed={modalidadeInalacao === modalidade} onClick={() => { setItensFonte([]); setModalidadeInalacao(modalidade); setBuscaFonte(''); setPagina(1); }}>
+                          {modalidade === 'OXIGENOTERAPIA' ? 'Oxigenoterapia — O₂' : 'Nebulização com medicamentos'}
+                        </Button>
+                      ))}
+                    </Flex>
+                    <Text fontSize="xs" color="fg.muted">Cadastre os dispositivos com a modalidade correspondente em Inaladores.</Text>
+                  </Stack>
+                )}
                 <Flex align="center" justify="space-between">
                   <Text
                     fontSize="10px"
@@ -2162,6 +2183,7 @@ export function NovaPrescricaoModal({
             setSelectedItemFonte(null);
           }}
           onConfirm={handleConfirmarDetalhes}
+          modalidadeInalacao={selectedItemFonte.modalidade}
           itemNome={selectedItemFonte.nome}
           itemTipo={selectedItemFonte.tipo}
           tipoDietaId={selectedItemFonte.tipo === 'DIETA' ? selectedItemFonte.id : undefined}

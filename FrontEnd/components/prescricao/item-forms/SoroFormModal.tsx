@@ -5,7 +5,7 @@ import { tipoDosagemService } from '@/services/tipoDosagemService';
 import { viaAdministracaoService } from '@/services/viaAdministracaoService';
 import { Medicamento, TipoDosagem, ViaAdministracao } from '@/types/estoque/medicamento';
 import { medicamentoService } from '@/services/medicamentoService';
-import { ComponenteSolucao } from '@/types/internacao/prescricao';
+import { ComponenteSolucao, UnidadeVelocidadeSoro } from '@/types/internacao/prescricao';
 import { BaseItemFormModal } from './BaseItemFormModal';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
@@ -44,6 +44,16 @@ interface SoroFormModalProps {
   is_psicotropico?: boolean;
 }
 
+const UNIDADES_VELOCIDADE: { value: UnidadeVelocidadeSoro; label: string }[] = [
+  { value: 'MICROGOTAS_PESO', label: 'Microgotas p/Peso' },
+  { value: 'MICROGRAMA_PESO_KG', label: 'Micrograma p/Peso(KG)' },
+  { value: 'ML_HORA', label: 'ML p/ Hora' },
+];
+
+const unidadesVelocidadeCollection = createListCollection({
+  items: UNIDADES_VELOCIDADE,
+});
+
 const ATALHOS_FREQUENCIA = [
   { label: '6/6h', tipo: 'DE', valor: '6' },
   { label: '8/8h', tipo: 'DE', valor: '8' },
@@ -70,7 +80,6 @@ export function SoroFormModal({
   const [via, setVia] = useState('');
   const [frequenciaTipo, setFrequenciaTipo] = useState('DE');
   const [frequenciaValor, setFrequenciaValor] = useState('');
-  const [horarioInicio, setHorarioInicio] = useState('');
   const [prioridade, setPrioridade] = useState('Nenhuma');
   const [orientacao, setOrientacao] = useState('');
   const [loadingDados, setLoadingDados] = useState(true);
@@ -80,12 +89,11 @@ export function SoroFormModal({
   const [solucoes, setSolucoes] = useState<Medicamento[]>([]);
   const [loadingSolucoes, setLoadingSolucoes] = useState(false);
   const [erroSolucoes, setErroSolucoes] = useState(false);
-  const velocidade =
-    Number(infusaoVolume) > 0 && Number(infusaoHoras) > 0
-      ? `${(Number(infusaoVolume) / Number(infusaoHoras)).toLocaleString('pt-BR', {
-          maximumFractionDigits: 6,
-        })} mL/h`
-      : '';
+  const [velocidadeValor, setVelocidadeValor] = useState('');
+  const [velocidadeUnidade, setVelocidadeUnidade] = useState<UnidadeVelocidadeSoro | ''>('');
+  const velocidade = velocidadeValor && velocidadeUnidade
+    ? `${velocidadeValor} ${UNIDADES_VELOCIDADE.find(unidade => unidade.value === velocidadeUnidade)?.label || ''}`
+    : '';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -197,13 +205,6 @@ export function SoroFormModal({
             initialData.frequenciaValor ||
             ''
         );
-        setHorarioInicio(
-          detalhes.horario_inicio ||
-            detalhes.horarioInicio ||
-            initialData.horario_inicio ||
-            initialData.horarioInicio ||
-            ''
-        );
         setPrioridade(detalhes.prioridade || initialData.prioridade || 'Nenhuma');
         setOrientacao(
           detalhes.orientacao_original ||
@@ -219,6 +220,11 @@ export function SoroFormModal({
         );
         const tempo = horas + minutos / 60;
         setInfusaoHoras(Number.isFinite(tempo) && tempo > 0 ? String(tempo) : '');
+        const velocidadeAnterior = /^([\d.,]+)\s*mL\/h$/i.exec(String(detalhes.velocidade || '').trim());
+        setVelocidadeValor(String(detalhes.velocidade_valor ?? (velocidadeAnterior
+          ? velocidadeAnterior[1].replace(/\./g, '').replace(',', '.') : '')));
+        setVelocidadeUnidade(detalhes.velocidade_unidade || (velocidadeAnterior ? 'ML_HORA' : ''));
+
         setBombaInfusao(
           detalhes.bomba_infusao ||
             detalhes.bombaInfusao ||
@@ -241,10 +247,11 @@ export function SoroFormModal({
         setVia('EV');
         setFrequenciaTipo('DE');
         setFrequenciaValor('');
-        setHorarioInicio('');
         setPrioridade('Nenhuma');
         setOrientacao('');
         setInfusaoHoras('');
+        setVelocidadeValor('');
+        setVelocidadeUnidade('');
         setBombaInfusao(false);
         setSomenteHoje(false);
       }
@@ -269,6 +276,14 @@ export function SoroFormModal({
       return;
     }
 
+    if ((velocidadeValor || velocidadeUnidade) && (
+      !Number.isFinite(Number(velocidadeValor)) || Number(velocidadeValor) <= 0 ||
+      !UNIDADES_VELOCIDADE.some(unidade => unidade.value === velocidadeUnidade)
+    )) {
+      toast.error('Informe uma velocidade maior que zero e selecione a unidade de medida.');
+      return;
+    }
+
     let frequenciaFinal = '';
     if (frequenciaTipo === 'DE') frequenciaFinal = `DE ${frequenciaValor} EM ${frequenciaValor} HORAS`;
     else if (frequenciaTipo === 'VEZES') frequenciaFinal = `${frequenciaValor} VEZES AO DIA`;
@@ -280,7 +295,6 @@ export function SoroFormModal({
     onConfirm({
       item_nome: itemNome,
       item_tipo: itemTipo,
-      horario_inicio: horarioInicio,
       detalhes_json: {
         dose_quantidade: doseQuantidade,
         dose_unidade: doseUnidade,
@@ -288,7 +302,6 @@ export function SoroFormModal({
         via_original: via,
         frequencia_tipo: frequenciaTipo,
         frequencia_valor: frequenciaValor,
-        horario_inicio: horarioInicio,
         prioridade,
         orientacao_original: orientacao,
         infusao_volume_ml: infusaoVolume,
@@ -296,6 +309,8 @@ export function SoroFormModal({
         componentes_solucao: componentes,
         bomba_infusao: bombaInfusao,
         velocidade,
+        velocidade_valor: velocidadeValor || undefined,
+        velocidade_unidade: velocidadeUnidade || undefined,
         somente_hoje: somenteHoje,
         frequencia_original: frequenciaFinal,
         is_antimicrobiano: is_antimicrobiano,
@@ -908,171 +923,241 @@ export function SoroFormModal({
                 03 / Infusão e Componentes da Solução
               </Text>
 
-              <SimpleGrid columns={{ base: 1, sm: 3 }} gap={3.5}>
-                <chakra.label display="block">
-                  <Stack gap={1.5}>
-                    <Text
-                      as="span"
-                      fontFamily="mono"
-                      fontSize="10px"
-                      fontWeight="700"
-                      textTransform="uppercase"
-                      letterSpacing="0.08em"
-                      color="fg.muted"
-                    >
-                      Volume{' '}
-                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                        *
-                      </Text>
-                    </Text>
-                    <Flex align="center" gap={2}>
-                      <Input
-                        type="number"
-                        step="any"
-                        min="0"
-                        required
-                        value={infusaoVolume}
-                        onChange={(e) => setInfusaoVolume(e.target.value)}
-                        placeholder="500"
-                        minW={0}
-                        h="38px"
-                        bg="bg.surface"
-                        borderColor="border.subtle"
-                        _focus={{ borderColor: 'border.strong' }}
-                        rounded="sm"
-                        fontFamily="mono"
-                        fontVariantNumeric="tabular-nums"
-                        fontSize="sm"
-                        color="fg.primary"
-                      />
+              <Grid
+                templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }}
+                gap={3.5}
+                alignItems="end"
+              >
+                <GridItem colSpan={{ base: 2, md: 1 }} minW={0}>
+                  <chakra.label display="block">
+                    <Stack gap={1.5}>
                       <Text
                         as="span"
                         fontFamily="mono"
-                        fontSize="11px"
+                        fontSize="10px"
                         fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
                         color="fg.muted"
                       >
-                        mL
+                        Volume{' '}
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Text>
                       </Text>
-                    </Flex>
-                  </Stack>
-                </chakra.label>
-
-                <chakra.label display="block">
-                  <Stack gap={1.5}>
-                    <Text
-                      as="span"
-                      fontFamily="mono"
-                      fontSize="10px"
-                      fontWeight="700"
-                      textTransform="uppercase"
-                      letterSpacing="0.08em"
-                      color="fg.muted"
-                    >
-                      Tempo{' '}
-                      <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                        *
-                      </Text>
-                    </Text>
-                    <Flex align="center" gap={2}>
-                      <Input
-                        type="number"
-                        step="any"
-                        min="0"
-                        required
-                        value={infusaoHoras}
-                        onChange={(e) => setInfusaoHoras(e.target.value)}
-                        placeholder="8"
-                        minW={0}
-                        h="38px"
-                        bg="bg.surface"
-                        borderColor="border.subtle"
-                        _focus={{ borderColor: 'border.strong' }}
-                        rounded="sm"
-                        fontFamily="mono"
-                        fontVariantNumeric="tabular-nums"
-                        fontSize="sm"
-                        color="fg.primary"
-                      />
+                      <Flex align="center" gap={2}>
+                        <Input
+                          type="number"
+                          step="any"
+                          min="0"
+                          required
+                          value={infusaoVolume}
+                          onChange={(e) => setInfusaoVolume(e.target.value)}
+                          placeholder="500"
+                          minW={0}
+                          h="38px"
+                          bg="bg.surface"
+                          borderColor="border.subtle"
+                          _focus={{ borderColor: 'border.strong' }}
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="sm"
+                          color="fg.primary"
+                        />
+                        <Text
+                          as="span"
+                          fontFamily="mono"
+                          fontSize="11px"
+                          fontWeight="700"
+                          color="fg.muted"
+                        >
+                          mL
+                        </Text>
+                      </Flex>
+                    </Stack>
+                  </chakra.label>
+                </GridItem>
+                <GridItem minW={0}>
+                  <chakra.label display="block">
+                    <Stack gap={1.5}>
                       <Text
                         as="span"
                         fontFamily="mono"
-                        fontSize="11px"
+                        fontSize="10px"
                         fontWeight="700"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
                         color="fg.muted"
                       >
-                        Horas
+                        Tempo{' '}
+                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
+                          *
+                        </Text>
                       </Text>
-                    </Flex>
-                  </Stack>
-                </chakra.label>
-
-                <chakra.label display="block">
-                  <Stack gap={1.5}>
-                    <Text
+                      <Flex align="center" gap={2}>
+                        <Input
+                          type="number"
+                          step="any"
+                          min="0"
+                          required
+                          value={infusaoHoras}
+                          onChange={(e) => setInfusaoHoras(e.target.value)}
+                          placeholder="8"
+                          minW={0}
+                          h="38px"
+                          bg="bg.surface"
+                          borderColor="border.subtle"
+                          _focus={{ borderColor: 'border.strong' }}
+                          rounded="sm"
+                          fontFamily="mono"
+                          fontVariantNumeric="tabular-nums"
+                          fontSize="sm"
+                          color="fg.primary"
+                        />
+                        <Text
+                          as="span"
+                          fontFamily="mono"
+                          fontSize="11px"
+                          fontWeight="700"
+                          color="fg.muted"
+                        >
+                          Horas
+                        </Text>
+                      </Flex>
+                    </Stack>
+                  </chakra.label>
+                </GridItem>
+                <GridItem minW={0}>
+                  <chakra.label
+                    display="inline-flex"
+                    alignItems="center"
+                    gap={2.5}
+                    px={3}
+                    py={2}
+                    rounded="sm"
+                    borderWidth="1px"
+                    borderColor={
+                      bombaInfusao ? { base: 'brand.300', _dark: 'brand.800' } : 'border.subtle'
+                    }
+                    bg={
+                      bombaInfusao
+                        ? { base: 'brand.50/70', _dark: 'brand.950/35' }
+                        : 'bg.surface'
+                    }
+                    fontSize="xs"
+                    fontWeight="600"
+                    color="fg.secondary"
+                    cursor="pointer"
+                    w="fit-content"
+                    minH="38px"
+                  >
+                    <Checkbox.Root
+                      colorPalette="brand"
+                      size="sm"
                       as="span"
-                      fontFamily="mono"
-                      fontSize="10px"
-                      fontWeight="700"
-                      textTransform="uppercase"
-                      letterSpacing="0.08em"
-                      color="fg.muted"
+                      checked={Boolean(bombaInfusao)}
+                      onCheckedChange={(details) => setBombaInfusao(Boolean(details.checked))}
                     >
-                      Velocidade de Infusão
-                    </Text>
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control cursor="pointer" />
+                    </Checkbox.Root>
+                    Em bomba de infusão
+                  </chakra.label>
+                </GridItem>
+                <GridItem colStart={1} minW={0}>
+                  <chakra.label display="flex" flexDirection="column" gap={1.5}>
+                    <Text as="span" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">Velocidade</Text>
                     <Input
-                      readOnly
-                      value={velocidade}
-                      placeholder="Calculada automaticamente"
-                      minW={0}
+                      aria-label="Velocidade de infusão"
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={velocidadeValor}
+                      onChange={(e) => setVelocidadeValor(e.target.value)}
                       h="38px"
                       rounded="sm"
                       borderColor="border.subtle"
-                      bg="bg.muted"
+                      bg="bg.surface"
+                      _focus={{ borderColor: 'border.strong' }}
                       fontFamily="mono"
                       fontVariantNumeric="tabular-nums"
                       fontSize="sm"
-                      fontWeight="700"
-                      color={{ base: 'brand.600', _dark: 'brand.400' }}
+                      color="fg.primary"
                     />
+                  </chakra.label>
+                </GridItem>
+                <GridItem minW={0}>
+                  <Stack gap={1.5}>
+                    <Select.Root
+                      collection={unidadesVelocidadeCollection}
+                      value={velocidadeUnidade ? [velocidadeUnidade] : []}
+                      onValueChange={(details) => setVelocidadeUnidade((details.value[0] ?? '') as UnidadeVelocidadeSoro | '')}
+                      positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}
+                      gap={1.5}
+                    >
+                      <Select.Label fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">
+                        Unidade da velocidade
+                      </Select.Label>
+                      <Select.HiddenSelect />
+                      <Select.Control>
+                        <Select.Trigger
+                          aria-label="Unidade da velocidade"
+                          h="38px"
+                          bg="bg.surface"
+                          borderColor="border.subtle"
+                          _focus={{ borderColor: 'border.strong' }}
+                          rounded="sm"
+                          fontSize="sm"
+                          color="fg.primary"
+                          cursor="pointer"
+                        >
+                          <Select.ValueText placeholder="Selecione..." truncate />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          {velocidadeUnidade && <Select.ClearTrigger aria-label="Limpar unidade da velocidade" />}
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner zIndex={2000}>
+                          <Select.Content
+                            bg="bg.surface"
+                            borderWidth="1px"
+                            borderColor="border.subtle"
+                            rounded="sm"
+                            shadow="lg"
+                            p={1}
+                            minW="var(--reference-width)"
+                            maxW="min(440px, calc(100vw - 24px))"
+                            maxH="260px"
+                            overflowY="auto"
+                          >
+                            {unidadesVelocidadeCollection.items.map((item) => (
+                              <Select.Item
+                                key={item.value}
+                                item={item}
+                                rounded="sm"
+                                px={2.5}
+                                py={2}
+                                fontSize="sm"
+                                cursor="pointer"
+                                _highlighted={{
+                                  bg: { base: 'brand.50', _dark: 'brand.900/45' },
+                                  color: { base: 'brand.700', _dark: 'brand.200' },
+                                }}
+                              >
+                                <Select.ItemText>{item.label}</Select.ItemText>
+                                <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
                   </Stack>
-                </chakra.label>
-              </SimpleGrid>
-
-              <chakra.label
-                display="inline-flex"
-                alignItems="center"
-                gap={2.5}
-                px={3}
-                py={2}
-                rounded="sm"
-                borderWidth="1px"
-                borderColor={
-                  bombaInfusao ? { base: 'brand.300', _dark: 'brand.800' } : 'border.subtle'
-                }
-                bg={
-                  bombaInfusao
-                    ? { base: 'brand.50/70', _dark: 'brand.950/35' }
-                    : 'bg.surface'
-                }
-                fontSize="xs"
-                fontWeight="600"
-                color="fg.secondary"
-                cursor="pointer"
-                w="fit-content"
-              >
-                <Checkbox.Root
-                  colorPalette="brand"
-                  size="sm"
-                  as="span"
-                  checked={Boolean(bombaInfusao)}
-                  onCheckedChange={(details) => setBombaInfusao(Boolean(details.checked))}
-                >
-                  <Checkbox.HiddenInput />
-                  <Checkbox.Control cursor="pointer" />
-                </Checkbox.Root>
-                Em bomba de infusão
-              </chakra.label>
+                </GridItem>
+              </Grid>
 
               <Stack gap={3} borderTopWidth="1px" borderColor="border.subtle" pt={3.5}>
                 <Flex flexWrap="wrap" align="center" justify="space-between" gap={2}>
@@ -1447,38 +1532,11 @@ export function SoroFormModal({
                 })}
               </Stack>
 
-              <chakra.label display="block">
-                <Stack gap={1.5}>
-                  <Text
-                    as="span"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    textTransform="uppercase"
-                    letterSpacing="0.08em"
-                    color="fg.muted"
-                  >
-                    Observações
-                  </Text>
-                  <Textarea
-                    rows={2}
-                    value={orientacao}
-                    onChange={(e) => setOrientacao(e.target.value)}
-                    placeholder="Digite orientações específicas sobre o preparo ou infusão..."
-                    bg="bg.surface"
-                    borderColor="border.subtle"
-                    _focus={{ borderColor: 'border.strong' }}
-                    rounded="sm"
-                    fontSize="sm"
-                    color="fg.primary"
-                    resize="none"
-                  />
-                </Stack>
-              </chakra.label>
+
             </Stack>
           </chakra.fieldset>
 
-          {/* 04 / Horário de Início e Prioridade */}
+          {/* 04 / Prioridade */}
           <Box p={4} rounded="sm" bg="bg.subtle" borderWidth="1px" borderColor="border.subtle">
             <Stack gap={3.5}>
               <Text
@@ -1492,11 +1550,11 @@ export function SoroFormModal({
                 borderBottomWidth="1px"
                 borderColor="border.subtle"
               >
-                04 / Aprazamento e Prioridade
+                04 / Prioridade
               </Text>
 
               <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={4} alignItems="start">
-                <GridItem colSpan={{ base: 1, md: 4 }}>
+                <GridItem colSpan={{ base: 1, md: 12 }}>
                   <Stack gap={1.5}>
                     <chakra.label
                       display="block"
@@ -1507,37 +1565,7 @@ export function SoroFormModal({
                       letterSpacing="0.08em"
                       color="fg.muted"
                     >
-                      Horário de Início
-                    </chakra.label>
-                    <Input
-                      type="time"
-                      value={horarioInicio}
-                      onChange={(e) => setHorarioInicio(e.target.value)}
-                      h="38px"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      _focus={{ borderColor: 'border.strong' }}
-                      rounded="sm"
-                      fontFamily="mono"
-                      fontVariantNumeric="tabular-nums"
-                      fontSize="sm"
-                      color="fg.primary"
-                    />
-                  </Stack>
-                </GridItem>
-
-                <GridItem colSpan={{ base: 1, md: 8 }}>
-                  <Stack gap={1.5}>
-                    <chakra.label
-                      display="block"
-                      fontFamily="mono"
-                      fontSize="10px"
-                      fontWeight="700"
-                      textTransform="uppercase"
-                      letterSpacing="0.08em"
-                      color="fg.muted"
-                    >
-                      Observações / Prioridade
+                      Prioridade
                     </chakra.label>
                     <Flex flexWrap="wrap" gap={1.5}>
                       {prioridades.map((p) => {
@@ -1604,6 +1632,35 @@ export function SoroFormModal({
                   </Stack>
                 </GridItem>
               </Grid>
+
+              <chakra.label display="block">
+                <Stack gap={1.5}>
+                  <Text
+                    as="span"
+                    fontFamily="mono"
+                    fontSize="10px"
+                    fontWeight="700"
+                    textTransform="uppercase"
+                    letterSpacing="0.08em"
+                    color="fg.muted"
+                  >
+                    Observações
+                  </Text>
+                  <Textarea
+                    rows={2}
+                    value={orientacao}
+                    onChange={(e) => setOrientacao(e.target.value)}
+                    placeholder="Digite orientações específicas sobre o preparo ou infusão..."
+                    bg="bg.surface"
+                    borderColor="border.subtle"
+                    _focus={{ borderColor: 'border.strong' }}
+                    rounded="sm"
+                    fontSize="sm"
+                    color="fg.primary"
+                    resize="none"
+                  />
+                </Stack>
+              </chakra.label>
             </Stack>
           </Box>
         </Stack>

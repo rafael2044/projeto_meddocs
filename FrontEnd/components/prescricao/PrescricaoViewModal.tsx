@@ -1,5 +1,9 @@
 'use client';
 
+import { rotuloSituacaoPrescricao } from '@/utils/prescricaoVigencia';
+
+
+import { formatarTerapiaInalatoria } from '@/utils/terapiaInalatoria';
 import { CabecalhoInstituicao } from '@/components/documentos/CabecalhoInstituicao';
 
 import { useState, useRef, useEffect } from 'react';
@@ -88,6 +92,7 @@ export function PrescricaoViewModal({ isOpen, onClose, prescricao, internacao }:
   const formatItemInfo = (it: any) => {
     const d = getDetalhes(it);
     const tipo = it.item_tipo;
+    if (tipo === ItemTipo.INALACAO) return { ...formatarTerapiaInalatoria(d), hInicio: '' };
 
     // 1. DOSE
     let dose = d.dose || '';
@@ -239,7 +244,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
     'SOLUÇÕES': prescricao.itens.filter(i => i.item_tipo === ItemTipo.SORO),
     'HEMOTERAPIA': prescricao.itens.filter(i => i.item_tipo === ItemTipo.HEMOTERAPIA),
     'DIETA': prescricao.itens.filter(i => i.item_tipo === ItemTipo.DIETA || i.item_tipo === ItemTipo.DIETA_ENTERAL),
-    'INALAÇÃO': prescricao.itens.filter(i => i.item_tipo === ItemTipo.INALACAO),
+    'OXIGENOTERAPIA E INALAÇÃO': prescricao.itens.filter(i => i.item_tipo === ItemTipo.INALACAO),
     'EXAME': prescricao.itens.filter(i => i.item_tipo === ItemTipo.EXAME),
     'PROCEDIMENTO': prescricao.itens.filter(i => i.item_tipo === ItemTipo.PROCEDIMENTO),
     'MONITORIZAÇÃO': prescricao.itens.filter(i => i.item_tipo === ItemTipo.MONITORIZACAO),
@@ -333,7 +338,7 @@ ${prescricao.orientacoes_gerais || 'Nenhuma'}
                 rounded="xl"
                 letterSpacing="widest"
               >
-                {prescricao.status}
+                {rotuloSituacaoPrescricao(prescricao)}
               </Badge>
             </HStack>
             <IconButton

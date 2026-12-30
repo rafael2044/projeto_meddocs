@@ -22,6 +22,8 @@ from apps.estoque.models import (
     TipoDosagem,
 )
 from apps.estoque.services import PedidoEstoqueService, ProdutoEstoqueHelper
+from apps.internacao.vigencia_prescricao import TIPOS_PRINCIPAIS
+from apps.internacao.terapia_inalatoria import componentes_inalacao, validar_terapia
 from apps.internacao.models import (
     AcompanhanteInternacao,
     BolsaSangue,
@@ -872,14 +874,18 @@ class TratamentoAntimicrobianoService:
         return len(para_suspender)
 
 
+
+
 class PrescricaoService:
     HORA_CORTE = time(7, 0, 0)
 
     @classmethod
     def calcular_vigencia(cls, tipo: str, referencia: datetime | None = None) -> tuple[datetime, datetime]:
         agora = referencia or timezone.now()
-        data_ref = agora.date()
-        corte_hoje = timezone.make_aware(datetime.combine(data_ref, cls.HORA_CORTE)) if timezone.is_naive(datetime.combine(data_ref, cls.HORA_CORTE)) else datetime.combine(data_ref, cls.HORA_CORTE)
+        if timezone.is_naive(agora):
+            agora = timezone.make_aware(agora)
+        local = timezone.localtime(agora)
+        corte_hoje = timezone.make_aware(datetime.combine(local.date(), cls.HORA_CORTE))
         if agora < corte_hoje:
             fim_atual = corte_hoje
         else:
@@ -1178,18 +1184,23 @@ class PrescricaoService:
             agora = timezone.now()
             vig_inicio, vig_fim = cls.calcular_vigencia(tipo, agora)
 
+            if tipo not in (*TIPOS_PRINCIPAIS, PrescricaoTipo.EXTRA):
+                raise ValidationError({"tipo": "Este fluxo aceita prescrições atuais, futuras ou extras de internação."})
+            Prescricao.objects.filter(internacao=internacao, status=PrescricaoStatus.ATIVA,
+                                      vigencia_fim__lte=agora).update(status=PrescricaoStatus.EXPIRADA, atualizado_em=agora)
             prescricao_origem = None
             versao = 1
-            if tipo != PrescricaoTipo.EXTRA:
-                anteriores = list(
-                    Prescricao.objects.select_for_update().filter(
-                        internacao_id=internacao.id,
-                        tipo=tipo,
-                        status=PrescricaoStatus.ATIVA,
-                    )
-                )
+            if tipo == PrescricaoTipo.EXTRA:
+                if not Prescricao.objects.filter(internacao=internacao, tipo__in=TIPOS_PRINCIPAIS,
+                        status=PrescricaoStatus.ATIVA, vigencia_inicio__lte=agora, vigencia_fim__gt=agora).exists():
+                    raise ConflictError("Registre uma prescrição principal vigente antes de adicionar uma extra complementar.")
+            else:
+                anteriores = list(Prescricao.objects.select_for_update().filter(
+                    internacao=internacao, tipo__in=TIPOS_PRINCIPAIS, status=PrescricaoStatus.ATIVA,
+                    vigencia_inicio__lt=vig_fim, vigencia_fim__gt=vig_inicio,
+                ).order_by("-criado_em", "-id"))
                 prescricao_origem = anteriores[0] if anteriores else None
-                versao = (prescricao_origem.versao + 1) if prescricao_origem else 1
+                versao = prescricao_origem.versao + 1 if prescricao_origem else 1
                 for ant in anteriores:
                     ant.status = PrescricaoStatus.SUBSTITUIDA
                     ant.save(update_fields=["status", "atualizado_em"])
@@ -1251,6 +1262,11 @@ class PrescricaoService:
                 tratamento_obj = None
                 dia_tratamento = item_data.get("dia_tratamento")
                 continuacao_atb = False
+
+                if item_tipo == ItemTipoPrescricao.INALACAO:
+                    detalhes = validar_terapia(item_data.get("inalador_id"), detalhes)
+                    for componente in componentes_inalacao(detalhes):
+                        _validar_alergia_produto(componente["produto_id"], componente["nome"])
 
                 if item_tipo == ItemTipoPrescricao.DIETA:
                     tipo_dieta_id = detalhes.get("tipo_dieta_id")
@@ -1441,7 +1457,7 @@ class PrescricaoService:
                     continue
 
                 if item_tipo == ItemTipoPrescricao.INALACAO:
-                    drogas = detalhes.get("drogas_selecionadas_inalacao") or detalhes.get("drogasSelecionadasInalacao") or []
+                    drogas = componentes_inalacao(detalhes)
                     if isinstance(drogas, list) and drogas:
                         mult_inal = cls._calcular_multiplicador_frequencia(detalhes)
                         for droga in drogas:
@@ -1892,6 +1908,12 @@ class PrescricaoService:
                 or "CRITERIO" in freq_upper
                 or "CRITÉRIO" in freq_upper
             )
+            observacoes = [detalhes.get("orientacao") or detalhes.get("orientacao_original")]
+            if detalhes.get("modalidade") in ("OXIGENOTERAPIA", "NEBULIZACAO"):
+                rotulos = {"IMEDIATO": "Imediato", "ATENCAO": "Atenção", "SE_NECESSARIO": "Se necessário", "ACM": "A critério médico", "CONTINUA": "Contínua"}
+                observacoes.append(rotulos.get(detalhes.get("condicao")))
+            if detalhes.get("condicao") in ("SE_NECESSARIO", "ACM"):
+                observacoes.append(detalhes.get("indicacao"))
             return {
                 "dosagem": (
                     str(detalhes.get("dose_quantidade") or detalhes.get("doseQuantidade") or detalhes.get("dose"))
@@ -1899,10 +1921,10 @@ class PrescricaoService:
                     else None
                 ),
                 "tipo_dosagem": detalhes.get("dose_unidade") or detalhes.get("doseUnidade"),
-                "via": detalhes.get("via_administracao") or detalhes.get("via"),
+                "via": detalhes.get("via_administracao") or detalhes.get("via") or detalhes.get("via_original"),
                 "frequencia": freq,
-                "se_necessario": se_nec,
-                "observacoes": detalhes.get("orientacao") or detalhes.get("orientacao_original"),
+                "se_necessario": se_nec or detalhes.get("condicao") == "SE_NECESSARIO",
+                "observacoes": " | ".join(filter(None, observacoes)),
             }
 
         for pi in itens_presc:
@@ -1910,7 +1932,7 @@ class PrescricaoService:
             posologia = _posologia_info(detalhes)
 
             if pi.item_tipo == ItemTipoPrescricao.INALACAO:
-                drogas = detalhes.get("drogas_selecionadas_inalacao") or detalhes.get("drogasSelecionadasInalacao") or []
+                drogas = componentes_inalacao(detalhes)
                 mult_inal = cls._calcular_multiplicador_frequencia(detalhes)
                 for idx_d, droga in enumerate(drogas):
                     if not isinstance(droga, dict):
@@ -1950,11 +1972,18 @@ class PrescricaoService:
                     )
                     is_atb, is_psico = _flags_produto(droga_prod)
                     _registrar_estoque(droga_prod.estoque_padrao_id)
+                    eh_diluente = bool(detalhes.get("diluente") and detalhes["diluente"]["produto_id"] == droga_prod.id)
                     itens_resultado.append(
                         {
                             "chave": f"inal-{pi.id}-{idx_d}-{droga_prod.id}",
                             "prescricao_item_id": pi.id,
                             "categoria_item": "INALACAO",
+                            "terapia_respiratoria": {
+                                "finalidade": "Uso em oxigenoterapia / terapia inalatória",
+                                "modalidade": detalhes["modalidade"],
+                                "dispositivo": pi.item_nome,
+                                "componente": "DILUENTE" if eh_diluente else "MEDICAMENTO",
+                            },
                             "produto_id": droga_prod.id,
                             "produto_nome": droga_prod.nome,
                             "unidade": _unidade_produto(droga_prod),
@@ -1962,8 +1991,8 @@ class PrescricaoService:
                             "quantidade_sugerida": float(qtd_disp),
                             "dose_solicitada": float(dose_unit),
                             "tipo_dosagem_id": int(td_id) if td_id else None,
-                            "diluente_de_item_id": None,
-                            "diluente_de_nome": None,
+                            "diluente_de_item_id": pi.id if eh_diluente else None,
+                            "diluente_de_nome": pi.item_nome if eh_diluente else None,
                             "is_antimicrobiano": is_atb,
                             "is_psicotropico": is_psico,
                             "tratamento_id": None,

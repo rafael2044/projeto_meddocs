@@ -1259,7 +1259,12 @@ class TipoDietaMedica(models.Model):
 
 
 class Inalador(models.Model):
+    class Modalidade(models.TextChoices):
+        OXIGENOTERAPIA = "OXIGENOTERAPIA", "Oxigenoterapia — O₂"
+        NEBULIZACAO = "NEBULIZACAO", "Nebulização com medicamentos"
+
     nome = models.CharField(max_length=255)
+    modalidade = models.CharField(max_length=20, choices=Modalidade.choices, default=Modalidade.OXIGENOTERAPIA)
     descricao = models.TextField(null=True, blank=True)
     ativo = models.BooleanField(default=True)
     criado_em = models.DateTimeField(default=timezone.now)

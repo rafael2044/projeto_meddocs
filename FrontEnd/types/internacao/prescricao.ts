@@ -3,7 +3,9 @@ import { Profissional } from "@/types/accounts/profissional";
 
 export enum TipoPrescricao {
     ATUAL = 'ATUAL',
-    EXTRA = 'EXTRA'
+    EXTRA = 'EXTRA',
+    FUTURA = 'FUTURA',
+    AMBULATORIAL = 'AMBULATORIAL'
 }
 
 export enum StatusPrescricaoClinica {
@@ -12,7 +14,8 @@ export enum StatusPrescricaoClinica {
     SUBSTITUIDA = 'SUBSTITUIDA',
     SUSPENSA = 'SUSPENSA',
     CANCELADA = 'CANCELADA',
-    EXPIRADA = 'EXPIRADA'
+    EXPIRADA = 'EXPIRADA',
+    ENCERRADA = 'ENCERRADA'
 }
 
 export enum ItemTipo {
@@ -121,6 +124,8 @@ export interface ComponenteSolucao {
     dose_unidade: string;
 }
 
+export type UnidadeVelocidadeSoro = 'MICROGOTAS_PESO' | 'MICROGRAMA_PESO_KG' | 'ML_HORA';
+
 export interface DetalhesSoro {
     componentes_solucao?: ComponenteSolucao[];
     dose_quantidade: string;
@@ -139,6 +144,8 @@ export interface DetalhesSoro {
     infusao_minutos?: string;
     bomba_infusao?: boolean;
     velocidade?: string;
+    velocidade_valor?: string;
+    velocidade_unidade?: UnidadeVelocidadeSoro;
     somente_hoje?: boolean;
     frequencia_original?: string;
     is_antimicrobiano?: boolean;
@@ -273,6 +280,8 @@ export interface Prescricao {
     internacao?: Internacao;
     tipo: TipoPrescricao;
     status: StatusPrescricaoClinica;
+    readonly situacao?: StatusPrescricaoClinica | 'PROGRAMADA';
+    readonly vigente?: boolean;
     vigencia_inicio?: string;
     vigencia_fim?: string;
     assinada_em?: string;

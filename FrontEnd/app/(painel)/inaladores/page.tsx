@@ -432,6 +432,7 @@ export default function InaladoresPage() {
                     ordering={ordering}
                     onSort={toggleSort}
                   />
+                  <SortableColumnHeader label="MODALIDADE" field="modalidade" ordering={ordering} onSort={toggleSort} />
                   <SortableColumnHeader
                     label="DESCRIÇÃO"
                     field="descricao"
@@ -467,6 +468,10 @@ export default function InaladoresPage() {
                       <Text fontSize="sm" fontWeight="600" color={swissFgPrimary}>
                         {inalador.nome}
                       </Text>
+                    </Table.Cell>
+
+                    <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary}>
+                      {inalador.modalidade === 'OXIGENOTERAPIA' ? 'Oxigenoterapia — O₂' : 'Nebulização com medicamentos'}
                     </Table.Cell>
 
                     <Table.Cell px={4} py={3.5} fontSize="xs" color={swissFgSecondary} maxW="md" truncate>

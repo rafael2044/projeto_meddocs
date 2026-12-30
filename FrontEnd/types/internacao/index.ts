@@ -14,3 +14,5 @@ export * from './prescricao';
 export * from './maddox';
 export * from './registroAlta';
 export * from './resumoEnfermagem';
+
+export * from './terapiaInalatoria';

@@ -257,6 +257,11 @@ export interface PedidoEstoqueFinalizar {
 }
 
 export interface MovimentacaoEstoqueItem {
+  editavel?: boolean | null;
+  motivo_bloqueio_edicao?: string | null;
+  tipo_dosagem_id?: number | null;
+  dose_solicitada?: number | null;
+  tipo_dosagem?: { id: number; nome: string } | null;
   id: number;
   produto_id: number;
   produto: {
@@ -332,6 +337,10 @@ export interface MovimentacaoEstoqueCreate {
 }
 
 export interface MovimentacaoEstoqueItemUpdate {
+  unidade_entrada_id?: number | null;
+  quantidade_embalagem?: number | null;
+  fator_conversao_entrada?: number | null;
+  movimentacao_origem_id?: number;
   id?: number;
   produto_id: number;
   quantidade: number;

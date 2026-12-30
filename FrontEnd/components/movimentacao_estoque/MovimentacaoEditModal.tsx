@@ -36,6 +36,7 @@ import { produtoExigeLote, mensagemLoteObrigatorio } from '@/utils/categoriaRule
 import { AxiosError } from 'axios';
 import { ErrorResponse } from '@/types/core/error';
 import { Icon } from '@iconify/react';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 interface MovimentacaoEditModalProps {
   isOpen: boolean;
@@ -44,7 +45,20 @@ interface MovimentacaoEditModalProps {
   movimentacao: MovimentacaoEstoque | null;
 }
 
+function dataParaInput(valor: string) {
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return '';
+  const dois = (numero: number) => String(numero).padStart(2, '0');
+  return `${data.getFullYear()}-${dois(data.getMonth() + 1)}-${dois(data.getDate())}T${dois(data.getHours())}:${dois(data.getMinutes())}`;
+}
+
 interface ItemLocal {
+  editavel?: boolean | null;
+  motivo_bloqueio_edicao?: string | null;
+  unidade_entrada_id?: number | null;
+  quantidade_embalagem?: number | null;
+  fator_conversao_entrada?: number | null;
+  movimentacao_origem_id?: number;
   id?: number;
   id_temp: string;
   produto_id: number;
@@ -95,6 +109,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
   const [fornecedores, setFornecedores] = useState<any[]>([]);
 
   const [loadingForm, setLoadingForm] = useState(false);
+  const [loadingDetalhe, setLoadingDetalhe] = useState(false);
+  const originalRef = useRef<MovimentacaoEstoque | null>(null);
   const [loadingProdutos, setLoadingProdutos] = useState(false);
   const [erro, setErro] = useState('');
   const erroRef = useRef<HTMLDivElement>(null);
@@ -121,35 +137,51 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
   }, [erro]);
 
   useEffect(() => {
-    if (isOpen && movimentacao) {
-      carregarListasApoio();
-      setTipo(movimentacao.tipo);
-      setDataMovimentacao(movimentacao.data_movimentacao.slice(0, 16));
-      setNumeroNotaFiscal(movimentacao.numero_nota_fiscal || '');
-      setSetorId(movimentacao.setor_id || '');
-      setFornecedorId(movimentacao.fornecedor_id || '');
-
-      const primeiroItem = movimentacao.itens[0];
-      if (primeiroItem) {
-        setEstoqueOrigemId(primeiroItem.estoque_origem_id || '');
-        setEstoqueDestinoId(primeiroItem.estoque_destino_id || '');
-      }
-
-      setItens(movimentacao.itens.map(item => ({
+    if (!isOpen || !movimentacao) return;
+    let ignorar = false;
+    originalRef.current = null;
+    setLoadingDetalhe(true);
+    setItens([]);
+    setErro('');
+    carregarListasApoio();
+    movimentacaoService.getById(movimentacao.id).then(detalhe => {
+      if (ignorar) return;
+      originalRef.current = detalhe;
+      setTipo(detalhe.tipo);
+      setDataMovimentacao(dataParaInput(detalhe.data_movimentacao));
+      setNumeroNotaFiscal(detalhe.numero_nota_fiscal || '');
+      setSetorId(detalhe.setor_id || '');
+      setFornecedorId(detalhe.fornecedor_id || '');
+      const primeiroItem = detalhe.itens[0];
+      setEstoqueOrigemId(primeiroItem?.estoque_origem_id || '');
+      setEstoqueDestinoId(primeiroItem?.estoque_destino_id || '');
+      setItens(detalhe.itens.map(item => ({
         id: item.id,
-        id_temp: Math.random().toString(36).substring(2, 9),
+        id_temp: String(item.id),
         produto_id: item.produto_id,
         produto_nome: item.produto?.nome || 'Produto desconhecido',
         produto_unidade: item.produto?.unidade?.sigla || 'UN',
-        quantidade: item.quantidade,
-        valor_unitario: item.valor_unitario,
-        valor_total: item.valor_total,
+        quantidade: Number(item.quantidade),
+        valor_unitario: Number(item.valor_unitario || 0),
+        valor_total: Number(item.valor_total || 0),
         estoque_origem_id: item.estoque_origem_id,
         estoque_destino_id: item.estoque_destino_id,
         lote_id: item.lote_id,
         numero_lote_display: item.lote?.numero_lote,
+        tipo_dosagem_id: item.tipo_dosagem_id || undefined,
+        dose_solicitada: item.dose_solicitada == null ? undefined : Number(item.dose_solicitada),
+        tipo_dosagem_nome: item.tipo_dosagem?.nome,
+        unidade_entrada_id: item.unidade_entrada_id,
+        quantidade_embalagem: item.quantidade_embalagem,
+        fator_conversao_entrada: item.fator_conversao_entrada,
+        movimentacao_origem_id: item.movimentacao_origem_id,
+        editavel: item.editavel,
+        motivo_bloqueio_edicao: item.motivo_bloqueio_edicao,
       })));
-    }
+    }).catch(error => {
+      if (!ignorar) setErro(getApiErrorMessage(error, 'Não foi possível carregar os dados e as restrições da movimentação.'));
+    }).finally(() => { if (!ignorar) setLoadingDetalhe(false); });
+    return () => { ignorar = true; };
   }, [isOpen, movimentacao]);
 
   useEffect(() => {
@@ -296,6 +328,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
   };
 
   const handleAdicionarItem = () => {
+    if (loadingDetalhe || !originalRef.current) { setErro('Aguarde o carregamento dos detalhes da movimentação.'); return; }
+    if (originalRef.current.prescricao_id) { setErro('Esta movimentação está vinculada a uma dispensação. Utilize o fluxo do pedido para incluir itens.'); return; }
     const qtdClean = parseNumber(quantidade);
     const unitClean = parseNumber(valorUnitario);
     const doseClean = parseNumber(doseSolicitada);
@@ -313,8 +347,9 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
       setErro('A quantidade deve ser maior que zero.');
       return;
     }
-    if (tipo === TipoMovimentacao.ENTRADA && unitClean <= 0) {
-      setErro('Informe um preço de aquisição maior que zero.');
+    const permiteZero = ['DOACAO', 'EMPRESTIMO'].includes(originalRef.current?.tipo_entrada || '');
+    if (tipo === TipoMovimentacao.ENTRADA && (!Number.isFinite(unitClean) || (permiteZero ? unitClean < 0 : unitClean <= 0))) {
+      setErro(permiteZero ? 'O preço de aquisição não pode ser negativo.' : 'Informe um preço de aquisição maior que zero.');
       return;
     }
 
@@ -416,22 +451,31 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
   };
 
   const handleRemoverItem = (id_temp: string) => {
+    const item = itens.find(i => i.id_temp === id_temp);
+    if (item?.editavel === false) { setErro(item.motivo_bloqueio_edicao || 'Este item já foi movimentado e não pode ser removido.'); return; }
     setItens(itens.filter(i => i.id_temp !== id_temp));
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (loadingDetalhe || !originalRef.current) { setErro('Aguarde o carregamento dos detalhes da movimentação.'); return; }
+    if (Number.isNaN(new Date(dataMovimentacao).getTime())) { setErro('Informe uma data válida para a movimentação.'); return; }
     if (itens.length === 0) { setErro('Adicione pelo menos um item.'); return; }
     setIsConfirmModalOpen(true);
   };
 
   const executarSalvar = async () => {
-    if (!movimentacao) return;
+    if (!movimentacao || !originalRef.current || loadingDetalhe) return;
+    const original = originalRef.current;
 
     try {
       setLoadingForm(true);
 
       const itensFormatados: MovimentacaoEstoqueItemUpdate[] = itens.map(i => {
+        const preservado = i.id && i.editavel === false ? original.itens.find(item => item.id === i.id) : undefined;
+        if (preservado) {
+          return { id: preservado.id, produto_id: preservado.produto_id, quantidade: preservado.quantidade };
+        }
         const item: any = {
           produto_id: i.produto_id,
           quantidade: Number(i.quantidade),
@@ -443,7 +487,11 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
         if (i.estoque_origem_id) item.estoque_origem_id = Number(i.estoque_origem_id);
         if (i.estoque_destino_id) item.estoque_destino_id = Number(i.estoque_destino_id);
         if (i.tipo_dosagem_id) item.tipo_dosagem_id = Number(i.tipo_dosagem_id);
-        if (i.dose_solicitada) item.dose_solicitada = Number(i.dose_solicitada);
+        if (i.dose_solicitada != null) item.dose_solicitada = Number(i.dose_solicitada);
+        if (i.unidade_entrada_id != null) item.unidade_entrada_id = i.unidade_entrada_id;
+        if (i.quantidade_embalagem != null) item.quantidade_embalagem = Number(i.quantidade_embalagem);
+        if (i.fator_conversao_entrada != null) item.fator_conversao_entrada = Number(i.fator_conversao_entrada);
+        if (i.movimentacao_origem_id) item.movimentacao_origem_id = i.movimentacao_origem_id;
 
         if (i.lote_info && i.lote_info.numero_lote) {
           item.lote_info = {
@@ -456,9 +504,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
       });
 
       const payload: any = {
-        data_movimentacao: new Date(dataMovimentacao).toISOString(),
         itens: itensFormatados,
       };
+
+      if (dataMovimentacao !== dataParaInput(original.data_movimentacao)) payload.data_movimentacao = new Date(dataMovimentacao).toISOString();
 
       if (tipo === TipoMovimentacao.SAIDA && setorId) payload.setor_id = Number(setorId);
 
@@ -467,9 +516,9 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
         if (numeroNotaFiscal) payload.numero_nota_fiscal = numeroNotaFiscal;
       }
 
-      if (movimentacao.codigo_pedido) payload.codigo_pedido = movimentacao.codigo_pedido;
-      if (movimentacao.internacao_id) payload.internacao_id = movimentacao.internacao_id;
-      if (movimentacao.atendimento_id) payload.atendimento_id = movimentacao.atendimento_id;
+      if (original.codigo_pedido) payload.codigo_pedido = original.codigo_pedido;
+      if (original.internacao_id) payload.internacao_id = original.internacao_id;
+      if (original.atendimento_id) payload.atendimento_id = original.atendimento_id;
 
       const res = await movimentacaoService.update(movimentacao.id, payload);
 
@@ -489,18 +538,13 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
         prescricao_id: res.prescricao_id,
         prescricao: res.prescricao,
         itens: res.itens.map((i: any) => {
-          const itemOriginal = itens.find(io =>
-            (io.id && io.id === i.id) ||
-            (!io.id && io.produto_id === i.produto_id && io.quantidade === i.quantidade)
-          );
-
           return {
             ...i,
             produto_nome: i.produto?.nome || '',
-            produto_unidade: itemOriginal?.produto_unidade || i.produto?.unidade?.sigla || '',
+            produto_unidade: i.tipo_dosagem?.nome || i.produto?.unidade?.sigla || '',
             numero_lote_display: i.lote?.numero_lote || '',
-            dose_solicitada: itemOriginal?.dose_solicitada,
-            tipo_dosagem_nome: itemOriginal?.tipo_dosagem_nome,
+            dose_solicitada: i.dose_solicitada == null ? undefined : Number(i.dose_solicitada),
+            tipo_dosagem_nome: i.tipo_dosagem?.nome,
           };
         }),
         totalItens: res.itens.length,
@@ -518,13 +562,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
       setIsEspelhoOpen(true);
       onSuccess();
     } catch (error) {
-      const axiosError = error as AxiosError<ErrorResponse>;
-      let msgErro = 'Erro ao salvar a movimentação.';
-      if (axiosError.response?.data?.detail) {
-        const detail = axiosError.response.data.detail;
-        msgErro = typeof detail === 'string' ? detail : JSON.stringify(detail);
-      }
-      setErro(msgErro);
+      setErro(getApiErrorMessage(error, 'Erro ao salvar a movimentação.'));
       setIsConfirmModalOpen(false);
     } finally {
       setLoadingForm(false);
@@ -830,6 +868,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                       <Input
                         type="datetime-local"
                         value={dataMovimentacao}
+                        disabled={loadingDetalhe || itens.some(item => item.editavel === false)}
                         onChange={(e) => setDataMovimentacao(e.target.value)}
                         pl={9}
                         pr={3}
@@ -1547,7 +1586,13 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                                 </Badge>
                               )}
                             </HStack>
-                            <HStack fontSize="xs" color={swissFgMuted} mt={1} gap={2}>
+                            <HStack fontSize="xs" color={swissFgMuted} mt={1} gap={2} wrap="wrap">
+                              {item.motivo_bloqueio_edicao && (
+                                <Flex gap={1.5} align="start" color="fg.muted">
+                                  <Icon icon="lucide:lock-keyhole" width={13} height={13} />
+                                  <Text fontSize="xs">{item.motivo_bloqueio_edicao}</Text>
+                                </Flex>
+                              )}
                               {item.numero_lote_display && (
                                 <Badge
                                   color={swissAccent}
@@ -1586,6 +1631,8 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                             }}
                             rounded="sm"
                             onClick={() => handleRemoverItem(item.id_temp)}
+                            disabled={item.editavel === false}
+                            title={item.motivo_bloqueio_edicao || undefined}
                           >
                             <Icon icon="lucide:trash-2" width={14} height={14} />
                           </IconButton>
@@ -1616,10 +1663,13 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               type="number"
                               step="any"
                               value={item.quantidade}
+                              disabled={item.editavel === false}
                               onChange={(e) => {
                                 const val = parseNumber(e.target.value);
                                 const newItens = [...itens];
                                 newItens[index].quantidade = val;
+                                const fator = newItens[index].fator_conversao_entrada;
+                                if (fator && fator > 0) newItens[index].quantidade_embalagem = Number((val / fator).toFixed(6));
                                 newItens[index].valor_total = val * newItens[index].valor_unitario;
                                 setItens(newItens);
                               }}
@@ -1642,9 +1692,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
                               <Input
                                 aria-label="Preço de aquisição"
                                 type="number"
-                                min="0.000001"
+                                min={['DOACAO', 'EMPRESTIMO'].includes(originalRef.current?.tipo_entrada || '') ? '0' : '0.000001'}
                                 step="0.000001"
                                 value={item.valor_unitario}
+                                disabled={item.editavel === false}
                                 onChange={(e) => {
                                   const value = parseNumber(e.target.value);
                                   const newItens = [...itens];
@@ -1734,7 +1785,7 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
               <Button
                 type="button"
                 onClick={handleSubmit}
-                disabled={loadingForm || itens.length === 0}
+                disabled={loadingForm || loadingDetalhe || itens.length === 0}
                 h="36px"
                 px={5}
                 color="white"
@@ -1789,10 +1840,10 @@ export function MovimentacaoEditModal({ isOpen, onClose, onSuccess, movimentacao
             <Text as="span">Atenção</Text>
           </HStack>
           <Text>
-            Tem certeza que deseja atualizar esta movimentação? Isso afetará os saldos de estoque atuais baseados nas novas quantidades e itens.
+            Tem certeza que deseja atualizar esta movimentação? Somente itens novos, alterados ou removidos afetarão os saldos. Itens com movimentações posteriores serão preservados.
           </Text>
           <Text fontSize="xs" color="fg.muted" mt={2}>
-            Os itens removidos da lista serão estornados no estoque.
+            Itens removidos só serão estornados se não possuírem movimentações posteriores ou vínculos de dispensação.
           </Text>
         </Stack>
       </InfoModal>

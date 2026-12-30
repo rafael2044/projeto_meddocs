@@ -1863,8 +1863,8 @@ export default function InternacoesPage() {
           onClose={() => setEscalaAssistencialAberta(null)}
         />
       )}
-      {internacaoSelecionada && isPrescricoesModalOpen && <PrescricoesModal isOpen onClose={() => setIsPrescricoesModalOpen(false)} internacao={internacaoSelecionada} onSuccess={() => { setInternacaoSelecionada(prev => prev ? ({ ...prev, data_ultima_prescricao: new Date().toISOString(), tem_prescricao_valida: true, status_prescricao: StatusPrescricao.VALIDA }) : null); carregarInternacoes(paginaAtual); }} />}
-      {internacaoSelecionada && isNovaPrescricaoExtraOpen && <NovaPrescricaoModal isOpen onClose={() => setIsNovaPrescricaoExtraOpen(false)} internacao={internacaoSelecionada} tipo={TipoPrescricao.EXTRA} onSuccess={() => { setInternacaoSelecionada(prev => prev ? ({ ...prev, data_ultima_prescricao: new Date().toISOString(), tem_prescricao_valida: true, status_prescricao: StatusPrescricao.VALIDA }) : null); carregarInternacoes(paginaAtual); }} />}
+      {internacaoSelecionada && isPrescricoesModalOpen && <PrescricoesModal isOpen onClose={() => setIsPrescricoesModalOpen(false)} internacao={internacaoSelecionada} onSuccess={async () => { const atualizada = await carregarInternacaoPorId(internacaoSelecionada.id); if (atualizada) setInternacaoSelecionada(atualizada); carregarInternacoes(paginaAtual); }} />}
+      {internacaoSelecionada && isNovaPrescricaoExtraOpen && <NovaPrescricaoModal isOpen onClose={() => setIsNovaPrescricaoExtraOpen(false)} internacao={internacaoSelecionada} tipo={TipoPrescricao.EXTRA} onSuccess={async () => { const atualizada = await carregarInternacaoPorId(internacaoSelecionada.id); if (atualizada) setInternacaoSelecionada(atualizada); carregarInternacoes(paginaAtual); }} />}
 
       {/* MODAIS DE INTER-CONSULTA */}
       {especialidadeId && especialidadeNome && isInterConsultasPendentesOpen && (

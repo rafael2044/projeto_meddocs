@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 from django.utils import timezone
 from rest_framework import serializers
@@ -14,6 +14,7 @@ from apps.accounts.serializers import (
 )
 from apps.assistencial.models import Atendimento, CID, Exame, Paciente, Procedimento
 from apps.assistencial.serializers import AtendimentoResponseSerializer, CIDSerializer, PacienteSerializer
+from .vigencia_prescricao import TIPOS_PRINCIPAIS, prescricao_vigente, situacao_prescricao
 from apps.estoque.models import ModalidadeCadastro, Produto, ViaAdministracao
 from apps.internacao.models import (
     LIMITES_BRADEN,
@@ -486,6 +487,8 @@ class TransferenciaLeitoCreateSerializer(serializers.Serializer):
     motivo = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
 
+
+
 def calcular_info_prescricao_internacao(internacao: Internacao) -> dict:
     prescricoes = (
         list(internacao.prescricoes.all())
@@ -504,15 +507,11 @@ def calcular_info_prescricao_internacao(internacao: Internacao) -> dict:
         key=lambda p: p.criado_em or timezone.now(),
         reverse=True,
     )
-    ultima = prescricoes_ordenadas[0]
     agora = timezone.now()
-    tem_valida = any(
-        p.status == PrescricaoStatus.ATIVA
-        and p.vigencia_inicio is not None
-        and p.vigencia_fim is not None
-        and p.vigencia_inicio <= agora <= p.vigencia_fim
-        for p in prescricoes_ordenadas
-    )
+    principais = [p for p in prescricoes_ordenadas if p.tipo in TIPOS_PRINCIPAIS]
+    vigentes = [p for p in principais if prescricao_vigente(p, agora)]
+    ultima = (vigentes or principais or prescricoes_ordenadas)[0]
+    tem_valida = bool(vigentes)
     return {
         "status_prescricao": "VALIDA" if tem_valida else "VENCIDA",
         "tem_prescricao_valida": tem_valida,
@@ -1299,7 +1298,7 @@ class TipoDietaMedicaSerializer(serializers.ModelSerializer):
 class InaladorSerializer(serializers.ModelSerializer):
     class Meta:
         model = Inalador
-        fields = ["id", "nome", "descricao", "ativo", "criado_em", "atualizado_em"]
+        fields = ["id", "nome", "modalidade", "descricao", "ativo", "criado_em", "atualizado_em"]
         read_only_fields = ["id", "criado_em", "atualizado_em"]
 
 
@@ -1620,6 +1619,9 @@ class PrescricaoItemWriteSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 f"Item {item_tipo} contém vínculos incompatíveis: {', '.join(sorted(incompativeis))}"
             )
+        if item_tipo == ItemTipoPrescricao.INALACAO:
+            from .terapia_inalatoria import validar_terapia
+            attrs["detalhes_json"] = validar_terapia(attrs["inalador_id"], attrs.get("detalhes_json"))
         return attrs
 
 
@@ -1711,7 +1713,45 @@ class PrescricaoItemResponseSerializer(serializers.ModelSerializer):
         return getattr(u, "nome", None) or getattr(u, "username", None) or getattr(u, "email", None)
 
 
+class PrescricaoPeriodoSerializer(serializers.Serializer):
+    data_inicio = serializers.CharField(required=False, allow_blank=True)
+    data_fim = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        limites = {}
+        fim_exclusivo = False
+        for campo in ("data_inicio", "data_fim"):
+            valor = attrs.get(campo)
+            if not valor:
+                continue
+            try:
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", valor):
+                    dia = serializers.DateField().run_validation(valor)
+                    if campo == "data_fim":
+                        dia += timedelta(days=1)
+                        fim_exclusivo = True
+                    limites[campo] = timezone.make_aware(datetime.combine(dia, time.min))
+                else:
+                    limites[campo] = serializers.DateTimeField().run_validation(valor)
+            except (serializers.ValidationError, OverflowError) as erro:
+                raise serializers.ValidationError({campo: getattr(erro, "detail", "Data fora do intervalo válido.")})
+        inicio, fim = limites.get("data_inicio"), limites.get("data_fim")
+        if inicio and fim and (inicio > fim or (fim_exclusivo and inicio == fim)):
+            raise serializers.ValidationError({"data_fim": "A data final deve ser igual ou posterior à data inicial."})
+        limites["fim_exclusivo"] = fim_exclusivo
+        return limites
+
+
 class PrescricaoResponseSerializer(serializers.ModelSerializer):
+    situacao = serializers.SerializerMethodField()
+    vigente = serializers.SerializerMethodField()
+
+    def get_situacao(self, obj):
+        return situacao_prescricao(obj)
+
+    def get_vigente(self, obj):
+        return prescricao_vigente(obj)
+
     internacao_id = serializers.IntegerField(read_only=True, allow_null=True)
     atendimento_id = serializers.IntegerField(read_only=True, allow_null=True)
     profissional_id = serializers.IntegerField(read_only=True)
@@ -1729,6 +1769,8 @@ class PrescricaoResponseSerializer(serializers.ModelSerializer):
             "profissional_id",
             "tipo",
             "status",
+            "situacao",
+            "vigente",
             "vigencia_inicio",
             "vigencia_fim",
             "assinada_em",

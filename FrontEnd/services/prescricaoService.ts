@@ -1,16 +1,19 @@
+import { isAxiosError } from 'axios';
 import { api } from '@/services/api';
 import { Prescricao, PrescricaoCreate } from '@/types/internacao/prescricao';
 import { PaginatedResponse } from '@/types/core/paginacao';
 
-const normalizarDataPrescricao = (data?: string, fimDoDia = false) => {
-  if (!data) return undefined;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(data)) {
-    return `${data}T${fimDoDia ? '23:59:59.999' : '00:00:00.000'}`;
-  }
-  return data;
-};
-
 export const prescricaoService = {
+  buscarAtiva: async (internacaoId: number): Promise<Prescricao | null> => {
+    try {
+      const response = await api.get(`/api/v1/prescricoes/internacao/${internacaoId}/ativa/`);
+      return response.data;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 404) return null;
+      throw error;
+    }
+  },
+
   listar: async (
     internacaoId: number, 
     skip = 0, 
@@ -22,8 +25,8 @@ export const prescricaoService = {
       params: {
         skip,
         limit,
-        data_inicio: normalizarDataPrescricao(data_inicio),
-        data_fim: normalizarDataPrescricao(data_fim, true)
+        data_inicio: data_inicio || undefined,
+        data_fim: data_fim || undefined
       }
     });
     return response.data;

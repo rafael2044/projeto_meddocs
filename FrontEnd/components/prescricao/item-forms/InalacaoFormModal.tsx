@@ -1,879 +1,335 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { BuscadorAutocomplete } from '../../BuscadorAutocomplete';
-import { produtoService } from '@/services/produtoService';
-import { Produto } from '@/types/estoque/estoque';
-import { BaseItemFormModal } from './BaseItemFormModal';
-import { Icon } from '@iconify/react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  Grid,
-  GridItem,
-  IconButton,
-  Input,
-  Spinner,
-  Stack,
-  Text,
-  Textarea,
-  VStack,
-  chakra,
-  Select,
-  Portal,
-  createListCollection,
+  Box, Button, Flex, Grid, IconButton, Input, Portal, RadioGroup,
+  Select, SimpleGrid, Stack, Text, Textarea, createListCollection,
 } from '@chakra-ui/react';
+import { Icon } from '@iconify/react';
+import { BaseItemFormModal } from './BaseItemFormModal';
+import { BuscadorAutocomplete } from '@/components/BuscadorAutocomplete';
+import { medicamentoService } from '@/services/medicamentoService';
+import type { Medicamento } from '@/types/estoque/medicamento';
+import type { ModalidadeInalacao } from '@/types/internacao/inalador';
+import type { ComponenteInalacao, TerapiaInalatoria } from '@/types/internacao/terapiaInalatoria';
+import { frequenciaInalacao, normalizarHorariosInalacao } from '@/utils/terapiaInalatoria';
 
-interface InalacaoFormModalProps {
+interface Props {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (detalhes: any) => void;
   itemNome: string;
   itemTipo: string;
-  initialData?: any;
-  is_antimicrobiano?: boolean;
-  is_psicotropico?: boolean;
+  modalidadeInalacao?: ModalidadeInalacao;
+  initialData?: { detalhes_json?: TerapiaInalatoria };
+}
+interface LinhaComponente {
+  chave: number;
+  tipo: 'MEDICAMENTO' | 'DILUENTE';
+  produto_id: number;
+  dosagem: string;
+  tipo_dosagem_id: number;
 }
 
-const FREQ_PRESETS = [
-  { label: '4/4h', tipo: 'DE', valor: '4' },
-  { label: '6/6h', tipo: 'DE', valor: '6' },
-  { label: '8/8h', tipo: 'DE', valor: '8' },
-  { label: '12/12h', tipo: 'DE', valor: '12' },
-  { label: 'Contínua', tipo: 'CONTINUA', valor: '' },
+const estilo = {
+  bg: 'bg.surface', borderColor: 'border.subtle', rounded: 'sm', h: '38px',
+  color: 'fg.primary', fontVariantNumeric: 'tabular-nums',
+  _focus: { borderColor: 'border.strong' },
+} as const;
+const destaque = { base: 'brand.600', _dark: 'brand.400' } as const;
+const positivo = (valor: string) => Number.isFinite(Number(valor)) && Number(valor) > 0;
+const viaInalatoria = (nome: string) => /^(INAL|INHAL)|RESPIRATOR/.test(nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase());
+const condicoes: { value: TerapiaInalatoria['condicao']; label: string }[] = [
+  { value: 'IMEDIATO', label: 'Imediato' }, { value: 'ATENCAO', label: 'Atenção' },
+  { value: 'SE_NECESSARIO', label: 'Se Necessário' }, { value: 'ACM', label: 'ACM' },
+  { value: 'CONTINUA', label: 'Contínua' },
+];
+const frequencias: { value: TerapiaInalatoria['frequencia_tipo']; label: string; exemplo: string; sufixo: string }[] = [
+  { value: 'DE', label: 'De', exemplo: 'Ex.: 8', sufixo: 'em horas' },
+  { value: 'VEZES', label: '', exemplo: 'Ex.: 3', sufixo: 'Vez(es) ao dia' },
+  { value: 'AS', label: 'Às', exemplo: '00, 08, 16', sufixo: 'horas' },
+  { value: 'CONTINUA', label: 'Contínua', exemplo: '', sufixo: '' },
 ];
 
-export function InalacaoFormModal({
-  isOpen,
-  onClose,
-  onConfirm,
-  itemNome,
-  itemTipo,
-  initialData,
-  is_antimicrobiano,
-  is_psicotropico,
-}: InalacaoFormModalProps) {
-  const [doseQuantidade, setDoseQuantidade] = useState('');
-  const [frequenciaTipo, setFrequenciaTipo] = useState('DE');
-  const [frequenciaValor, setFrequenciaValor] = useState('');
-  const [orientacao, setOrientacao] = useState('');
-  const [prioridade, setPrioridade] = useState('Nenhuma');
-  const [somenteHoje, setSomenteHoje] = useState(false);
-  const [loadingDados, setLoadingDados] = useState(true);
-
-  const [produtosMedicao, setProdutosMedicao] = useState<Produto[]>([]);
-  const [drogasSelecionadasInalacao, setDrogasSelecionadasInalacao] = useState<
-    {
-      id: number;
-      produto_id?: number;
-      nome: string;
-      dosagem: string;
-      tipo_dosagem: string;
-      tipo_dosagem_id?: number;
-    }[]
-  >([]);
-  const [drogaInalacaoSelecionada, setDrogaInalacaoSelecionada] = useState<{
-    id: number;
-    nome: string;
-    dosagens?: any[];
-  } | null>(null);
-  const [dosagemInalacao, setDosagemInalacao] = useState('');
-  const [tipoDosagemInalacao, setTipoDosagemInalacao] = useState('');
-
-  useEffect(() => {
-    const carregarProdutos = async () => {
-      setLoadingDados(true);
-      try {
-        const response = await produtoService.lists(
-          0,
-          1000,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          true
-        );
-        setProdutosMedicao(
-          (response.dados || []).filter(
-            (p: Produto) => p.status_cadastro !== 'PENDENTE' && p.gerenciado_por !== 'NUTRICAO'
-          )
-        );
-      } catch (error) {
-        console.error('Erro ao carregar produtos para inalação:', error);
-      } finally {
-        setLoadingDados(false);
-      }
-    };
-    if (isOpen) carregarProdutos();
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) {
-      if (initialData) {
-        const detalhes = initialData.detalhes_json || {};
-        setDoseQuantidade(
-          detalhes.dose_quantidade ||
-            detalhes.doseQuantidade ||
-            initialData.dose ||
-            initialData.dose_quantidade ||
-            initialData.doseQuantidade ||
-            ''
-        );
-        setFrequenciaTipo(
-          detalhes.frequencia_tipo ||
-            detalhes.frequenciaTipo ||
-            initialData.frequencia_tipo ||
-            initialData.frequenciaTipo ||
-            'DE'
-        );
-        setFrequenciaValor(
-          detalhes.frequencia_valor ||
-            detalhes.frequenciaValor ||
-            initialData.frequencia_valor ||
-            initialData.frequenciaValor ||
-            ''
-        );
-        setOrientacao(detalhes.orientacao_original || initialData.orientacao_original || '');
-        setPrioridade(detalhes.prioridade || initialData.prioridade || 'Nenhuma');
-        setSomenteHoje(
-          detalhes.somente_hoje ||
-            detalhes.somenteHoje ||
-            initialData.somente_hoje ||
-            initialData.somenteHoje ||
-            false
-        );
-        setDrogasSelecionadasInalacao(
-          detalhes.drogas_selecionadas_inalacao ||
-            detalhes.drogasSelecionadasInalacao ||
-            initialData.drogas_selecionadas_inalacao ||
-            initialData.drogasSelecionadasInalacao ||
-            []
-        );
-      } else {
-        setDoseQuantidade('');
-        setFrequenciaTipo('DE');
-        setFrequenciaValor('');
-        setOrientacao('');
-        setPrioridade('Nenhuma');
-        setSomenteHoje(false);
-        setDrogasSelecionadasInalacao([]);
-      }
-    }
-  }, [isOpen, initialData]);
-
-  const handleConfirmar = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    let frequenciaFinal = '';
-    if (frequenciaTipo === 'DE') frequenciaFinal = `DE ${frequenciaValor} EM ${frequenciaValor} HORAS`;
-    else if (frequenciaTipo === 'VEZES') frequenciaFinal = `${frequenciaValor} VEZES AO DIA`;
-    else if (frequenciaTipo === 'AS') frequenciaFinal = `ÀS ${frequenciaValor} HORAS`;
-    else if (frequenciaTipo === 'CONTINUA') frequenciaFinal = 'CONTÍNUA';
-
-    onConfirm({
-      item_nome: itemNome,
-      item_tipo: itemTipo,
-      detalhes_json: {
-        dose_quantidade: doseQuantidade,
-        dose_unidade: 'ML',
-        via_original: 'INALATÓRIA',
-        frequencia_tipo: frequenciaTipo,
-        frequencia_valor: frequenciaValor,
-        prioridade,
-        orientacao_original: orientacao,
-        somente_hoje: somenteHoje,
-        drogas_selecionadas_inalacao: drogasSelecionadasInalacao,
-        frequencia_original: frequenciaFinal,
-        is_antimicrobiano: is_antimicrobiano,
-        is_psicotropico: is_psicotropico,
-      },
-    });
+function Campo({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Stack gap={1.5}>
+      <Text as="span" fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">{label}</Text>
+      {children}
+    </Stack>
+  );
+}
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <Box p={4} bg="bg.subtle" borderWidth="1px" borderColor="border.subtle" rounded="sm">
+      <Stack gap={3.5}>
+        <Text fontFamily="mono" fontSize="10px" fontWeight="700" letterSpacing="0.14em" color={destaque} textTransform="uppercase" pb={2} borderBottomWidth="1px" borderColor="border.subtle">{titulo}</Text>
+        {children}
+      </Stack>
+    </Box>
+  );
+}
+function Escolha({ value, onChange, items, label, placeholder, disabled = false }: {
+  value: string; onChange: (valor: string) => void; items: { value: string; label: string }[];
+  label: string; placeholder: string; disabled?: boolean;
+}) {
+  const collection = createListCollection({ items });
+  return (
+    <Select.Root collection={collection} value={value ? [value] : []} onValueChange={d => onChange(d.value[0] || '')}
+      disabled={disabled} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }} gap={1.5}>
+      <Select.Label fontFamily="mono" fontSize="10px" fontWeight="700" textTransform="uppercase" letterSpacing="0.08em" color="fg.muted">{label}</Select.Label>
+      <Select.HiddenSelect />
+      <Select.Control>
+        <Select.Trigger aria-label={label} {...estilo} cursor="pointer"><Select.ValueText placeholder={placeholder} truncate /></Select.Trigger>
+        <Select.IndicatorGroup><Select.Indicator /></Select.IndicatorGroup>
+      </Select.Control>
+      <Portal>
+        <Select.Positioner zIndex={2000}>
+          <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1}
+            minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto">
+            {items.map(item => (
+              <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer"
+                _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
+                <Select.ItemText>{item.label}</Select.ItemText><Select.ItemIndicator color={destaque} />
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Positioner>
+      </Portal>
+    </Select.Root>
+  );
+}
+function inicial(modalidade: ModalidadeInalacao): TerapiaInalatoria {
+  return {
+    modalidade, frequencia_tipo: modalidade === 'OXIGENOTERAPIA' ? 'CONTINUA' : 'DE', frequencia_valor: '',
+    condicao: modalidade === 'OXIGENOTERAPIA' ? 'CONTINUA' : 'ROTINA', indicacao: '', orientacao_original: '',
+    somente_hoje: false, drogas_selecionadas_inalacao: [], diluente: null,
   };
+}
 
-  const prioridades = ['Nenhuma', 'Imediato', 'Atenção', 'Se Necessário', 'ACM'];
+export function InalacaoFormModal({ isOpen, onClose, onConfirm, itemNome, itemTipo, modalidadeInalacao, initialData }: Props) {
+  const modalidade = modalidadeInalacao || initialData?.detalhes_json?.modalidade;
+  const [dados, setDados] = useState<TerapiaInalatoria>(() => inicial(modalidade || 'OXIGENOTERAPIA'));
+  const [medicamentos, setMedicamentos] = useState<Medicamento[]>([]);
+  const [linhas, setLinhas] = useState<LinhaComponente[]>([]);
+  const sequencia = useRef(0);
+  const [loading, setLoading] = useState(false);
+  const [erroCatalogo, setErroCatalogo] = useState('');
+  const [erro, setErro] = useState('');
+  const [tentativa, setTentativa] = useState(0);
+  const oxigenio = dados.modalidade === 'OXIGENOTERAPIA';
+  const alterar = <K extends keyof TerapiaInalatoria>(chave: K, valor: TerapiaInalatoria[K]) => setDados(d => ({ ...d, [chave]: valor }));
+  const atualizarLinha = (chave: number, valores: Partial<LinhaComponente>) => setLinhas(atuais => atuais.map(l => l.chave === chave ? { ...l, ...valores } : l));
+
+  useEffect(() => {
+    if (!isOpen || !modalidade) return;
+    const salvo = initialData?.detalhes_json;
+    const restaurado = salvo ? { ...inicial(modalidade), ...salvo, modalidade } : inicial(modalidade);
+    if (restaurado.frequencia_tipo === 'CONTINUA') restaurado.condicao = 'CONTINUA';
+    if (restaurado.indicacao && !restaurado.orientacao_original.includes(restaurado.indicacao)) {
+      restaurado.orientacao_original = [restaurado.orientacao_original, `Indicação: ${restaurado.indicacao}`].filter(Boolean).join('\n');
+    }
+    restaurado.indicacao = '';
+    setDados(restaurado);
+    const componentes: LinhaComponente[] = restaurado.drogas_selecionadas_inalacao.map(c => ({
+      chave: ++sequencia.current, tipo: 'MEDICAMENTO', produto_id: c.produto_id, dosagem: c.dosagem, tipo_dosagem_id: c.tipo_dosagem_id,
+    }));
+    if (restaurado.diluente) componentes.push({ chave: ++sequencia.current, tipo: 'DILUENTE', produto_id: restaurado.diluente.produto_id, dosagem: restaurado.diluente.dosagem, tipo_dosagem_id: restaurado.diluente.tipo_dosagem_id });
+    setLinhas(componentes);
+    setErro(''); setErroCatalogo('');
+  }, [isOpen, modalidade, initialData]);
+
+  useEffect(() => {
+    if (!isOpen || modalidade !== 'NEBULIZACAO') return;
+    let ignorar = false;
+    setLoading(true); setErroCatalogo(''); setMedicamentos([]);
+    async function carregar() {
+      try {
+        const registros: Medicamento[] = [];
+        let paginas = 1;
+        for (let pagina = 1; pagina <= paginas && !ignorar; pagina++) {
+          const resposta = await medicamentoService.listar((pagina - 1) * 100, 100, undefined, undefined, undefined, true);
+          registros.push(...resposta.dados); paginas = resposta.total_paginas;
+        }
+        if (!ignorar) setMedicamentos(registros);
+      } catch { if (!ignorar) setErroCatalogo('Não foi possível carregar medicamentos e diluentes. Tente novamente.'); }
+      finally { if (!ignorar) setLoading(false); }
+    }
+    void carregar();
+    return () => { ignorar = true; };
+  }, [isOpen, modalidade, tentativa]);
+
+  const unidades = (med?: Medicamento) => (med?.dosagens || []).filter(u => u.tipo_dosagem?.ativo && Number(u.fator_conversao) > 0);
+  const medicamentosInalatorios = medicamentos.filter(m => (m.vias_administracao || []).some(v => v.via_administracao?.ativo && viaInalatoria(v.via_administracao.nome)));
+  const diluentes = medicamentos.filter(m => m.is_diluente && unidades(m).length > 0);
+
+  function adicionarLinha(tipo: LinhaComponente['tipo']) {
+    const chave = ++sequencia.current;
+    setLinhas(atuais => [...atuais, { chave, tipo, produto_id: 0, dosagem: '', tipo_dosagem_id: 0 }]);
+    setErro('');
+  }
+  function trocarFrequencia(tipo: TerapiaInalatoria['frequencia_tipo']) {
+    setDados(d => ({ ...d, frequencia_tipo: tipo, frequencia_valor: '', condicao: tipo === 'CONTINUA' ? 'CONTINUA' : d.condicao === 'CONTINUA' ? 'ROTINA' : d.condicao }));
+  }
+  function trocarCondicao(condicao: TerapiaInalatoria['condicao']) {
+    setDados(d => ({ ...d, condicao,
+      frequencia_tipo: condicao === 'CONTINUA' ? 'CONTINUA' : d.frequencia_tipo === 'CONTINUA' ? 'DE' : d.frequencia_tipo,
+      frequencia_valor: condicao === 'CONTINUA' || d.frequencia_tipo === 'CONTINUA' ? '' : d.frequencia_valor,
+    }));
+  }
+
+  function confirmar(e: React.FormEvent) {
+    e.preventDefault(); setErro('');
+    const falhar = (mensagem: string) => setErro(mensagem);
+    if (!modalidade) return falhar('Selecione a modalidade e o dispositivo no catálogo.');
+    if (!frequencias.some(f => f.value === dados.frequencia_tipo)) return falhar('Selecione uma das frequências disponíveis para continuar.');
+    if (!oxigenio && (loading || erroCatalogo)) return falhar('Carregue o catálogo antes de confirmar.');
+    const precisaFluxo = oxigenio || (dados.fonte && dados.fonte !== 'ELETRICO');
+    if (precisaFluxo && !positivo(dados.fluxo_l_min || '')) return falhar('Informe o fluxo prescrito em L/min, maior que zero.');
+    if (dados.fio2 && (!positivo(dados.fio2) || Number(dados.fio2) < 21 || Number(dados.fio2) > 100)) return falhar('FiO₂ deve estar entre 21 e 100%.');
+    if ((dados.spo2_min !== undefined || dados.spo2_max !== undefined) && (!Number.isInteger(dados.spo2_min) || !Number.isInteger(dados.spo2_max) || dados.spo2_min! < 1 || dados.spo2_max! > 100 || dados.spo2_min! > dados.spo2_max!)) return falhar('Informe os dois limites da meta de SpO₂, entre 1 e 100%, em ordem crescente.');
+    if (dados.duracao_minutos !== undefined && (!Number.isInteger(dados.duracao_minutos) || dados.duracao_minutos <= 0)) return falhar('Informe uma duração inteira maior que zero.');
+    if (oxigenio && dados.frequencia_tipo !== 'CONTINUA' && !dados.duracao_minutos) return falhar('Informe a duração de cada administração intermitente.');
+    if (['DE', 'VEZES'].includes(dados.frequencia_tipo) && (!/^[1-9]\d*$/.test(dados.frequencia_valor) || (dados.frequencia_tipo === 'VEZES' && Number(dados.frequencia_valor) > 24))) return falhar('Informe uma frequência inteira positiva (vezes ao dia: até 24).');
+    const horarios = dados.frequencia_tipo === 'AS' ? normalizarHorariosInalacao(dados.frequencia_valor) : dados.frequencia_valor;
+    if (horarios === null) return falhar('Informe horas de 0 a 23 ou horários HH:MM distintos, separados por vírgula.');
+    if (['SE_NECESSARIO', 'ACM'].includes(dados.condicao) && !dados.orientacao_original.trim()) return falhar('Descreva a indicação ou o critério de administração no campo de observações.');
+    const drogas: ComponenteInalacao[] = [];
+    let diluente: ComponenteInalacao | null = null;
+    if (!oxigenio) {
+      if (!dados.fonte) return falhar('Informe a fonte da nebulização.');
+      const ids = linhas.map(l => l.produto_id);
+      if (new Set(ids).size !== ids.length) return falhar('Não repita o mesmo produto entre medicamentos e diluente.');
+      for (const linha of linhas) {
+        const catalogo = linha.tipo === 'DILUENTE' ? diluentes : medicamentosInalatorios;
+        const med = catalogo.find(m => m.produto_id === linha.produto_id);
+        const unidade = unidades(med).find(u => u.tipo_dosagem_id === linha.tipo_dosagem_id);
+        if (!med || !unidade || !positivo(linha.dosagem)) return falhar('Preencha o produto, uma dose positiva e a unidade cadastrada em todos os componentes.');
+        const componente: ComponenteInalacao = { produto_id: med.produto_id, nome: med.produto.nome, dosagem: linha.dosagem,
+          tipo_dosagem_id: unidade.tipo_dosagem_id, tipo_dosagem: unidade.tipo_dosagem!.nome,
+          apresentacao: med.apresentacao || '', concentracao: med.concentracao || '' };
+        if (linha.tipo === 'DILUENTE') {
+          if (diluente) return falhar('Utilize apenas um diluente por preparação.');
+          diluente = componente;
+        } else drogas.push(componente);
+      }
+      if (!drogas.length) return falhar('Adicione pelo menos um medicamento à nebulização.');
+    }
+    const detalhes = { ...dados, frequencia_valor: horarios, drogas_selecionadas_inalacao: drogas, diluente };
+    onConfirm({ item_nome: itemNome, item_tipo: itemTipo, detalhes_json: { ...detalhes, frequencia_original: frequenciaInalacao(detalhes) } });
+  }
 
   return (
-    <BaseItemFormModal
-      isOpen={isOpen}
-      onClose={onClose}
-      onConfirm={handleConfirmar}
-      title="Detalhes da Inalação"
-      icon={
-        <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex">
-          <Icon icon="lucide:wind" width={18} height={18} />
-        </Box>
-      }
-      itemNome={itemNome}
-      itemTipo={itemTipo}
-    >
-      {loadingDados ? (
-        <VStack py={12} gap={3}>
-          <Spinner size="md" color={{ base: 'brand.600', _dark: 'brand.400' }} />
-          <Text
-            fontFamily="mono"
-            fontSize="11px"
-            fontWeight="600"
-            letterSpacing="0.06em"
-            textTransform="uppercase"
-            color="fg.muted"
-          >
-            Carregando dados...
-          </Text>
-        </VStack>
-      ) : (
-        <Stack gap={4}>
-          {/* 01 / Volume Base e Frequência */}
-          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={3.5}>
-              <Flex
-                align="center"
-                justify="space-between"
-                gap={2}
-                flexWrap="wrap"
-                pb={2.5}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-              >
-                <Flex align="center" gap={2}>
-                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:wind" width={14} height={14} />
-                  </Box>
-                  <Text
-                    as="span"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.14em"
-                    textTransform="uppercase"
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  >
-                    01 / Volume e Frequência da Inalação
-                  </Text>
-                </Flex>
-                <Flex align="center" gap={1} flexWrap="wrap">
-                  <Text
-                    as="span"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="600"
-                    letterSpacing="0.06em"
-                    textTransform="uppercase"
-                    color="fg.muted"
-                    mr={1}
-                  >
-                    Atalhos:
-                  </Text>
-                  {FREQ_PRESETS.map((preset) => {
-                    const isActive =
-                      frequenciaTipo === preset.tipo &&
-                      (preset.tipo === 'CONTINUA' || frequenciaValor === preset.valor);
-                    return (
-                      <Button
-                        key={preset.label}
-                        type="button"
-                        size="2xs"
-                        variant={isActive ? 'solid' : 'outline'}
-                        colorPalette={isActive ? 'brand' : undefined}
-                        bg={isActive ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
-                        color={isActive ? 'white' : 'fg.secondary'}
-                        borderColor={isActive ? 'transparent' : 'border.subtle'}
-                        _hover={
-                          isActive
-                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
-                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
-                        }
-                        onClick={() => {
-                          setFrequenciaTipo(preset.tipo);
-                          setFrequenciaValor(preset.valor);
-                        }}
-                        px={2}
-                        h="26px"
-                        rounded="sm"
-                        fontFamily="mono"
-                        fontVariantNumeric="tabular-nums"
-                        fontSize="11px"
-                        fontWeight="600"
-                        cursor="pointer"
-                      >
-                        {preset.label}
-                      </Button>
-                    );
-                  })}
-                </Flex>
-              </Flex>
+    <BaseItemFormModal isOpen={isOpen} onClose={onClose} onConfirm={confirmar}
+      title={oxigenio ? 'Oxigenoterapia — O₂' : 'Nebulização com medicamentos'}
+      icon={<Icon icon="lucide:wind" width={18} height={18} />} itemNome={itemNome} itemTipo="Terapia respiratória">
+      <Stack gap={4}>
+        {erro && <Box role="alert" p={3} bg="bg.subtle" borderWidth="1px" borderLeftWidth="3px" borderColor="rose.500" rounded="sm" color="fg.primary">{erro}</Box>}
+        <Secao titulo={`01 / ${oxigenio ? 'Oferta de oxigênio' : 'Equipamento e preparo'}`}>
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap={3}>
+            {!oxigenio && <Escolha label="Fonte / equipamento *" placeholder="Selecione a fonte da nebulização" value={dados.fonte || ''}
+              onChange={v => setDados(d => ({ ...d, fonte: v as TerapiaInalatoria['fonte'], fluxo_l_min: undefined }))}
+              items={[{ value: 'AR_COMPRIMIDO', label: 'Ar comprimido' }, { value: 'OXIGENIO', label: 'Oxigênio' }, { value: 'ELETRICO', label: 'Nebulizador elétrico' }]} />}
+            {(oxigenio || (dados.fonte && dados.fonte !== 'ELETRICO')) && <Campo label="Fluxo prescrito (L/min) *"><Input aria-label="Fluxo em litros por minuto" type="number" min="0.001" max="99999" step="any" placeholder="Ex.: 2" value={dados.fluxo_l_min || ''} onChange={e => alterar('fluxo_l_min', e.target.value || undefined)} {...estilo} /></Campo>}
+            {oxigenio && <>
+              <Campo label="FiO₂ (%) — quando aplicável"><Input aria-label="FiO2" type="number" min="21" max="100" step="any" placeholder="Ex.: 30" value={dados.fio2 || ''} onChange={e => alterar('fio2', e.target.value || undefined)} {...estilo} /></Campo>
+              <Campo label="Meta de SpO₂ mínima (%)"><Input aria-label="Meta de saturação mínima" type="number" min="1" max="100" placeholder="Ex.: 90" value={dados.spo2_min ?? ''} onChange={e => alterar('spo2_min', e.target.value === '' ? undefined : Number(e.target.value))} {...estilo} /></Campo>
+              <Campo label="Meta de SpO₂ máxima (%)"><Input aria-label="Meta de saturação máxima" type="number" min="1" max="100" placeholder="Ex.: 94" value={dados.spo2_max ?? ''} onChange={e => alterar('spo2_max', e.target.value === '' ? undefined : Number(e.target.value))} {...estilo} /></Campo>
+            </>}
+          </SimpleGrid>
+          <Text fontSize="xs" color="fg.muted">Exemplos servem apenas para orientar o preenchimento. Valores definidos pelo prescritor conforme dispositivo e avaliação clínica, sem preenchimento automático.</Text>
+        </Secao>
 
-              <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={3} alignItems="end">
-                <GridItem colSpan={{ base: 1, md: 4 }}>
-                  <chakra.label
-                    htmlFor="inalacao-volume"
-                    display="block"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                    color="fg.muted"
-                    mb={1.5}
-                  >
-                    Volume (mL){' '}
-                    <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                      *
-                    </Text>
-                  </chakra.label>
-                  <Box position="relative">
-                    <Input
-                      id="inalacao-volume"
-                      type="text"
-                      required
-                      autoFocus
-                      placeholder="Ex: 5"
-                      value={doseQuantidade}
-                      onChange={(e) => setDoseQuantidade(e.target.value)}
-                      h="38px"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      _focus={{ borderColor: 'border.strong' }}
-                      rounded="sm"
-                      fontFamily="mono"
-                      fontVariantNumeric="tabular-nums"
-                      fontSize="sm"
-                      fontWeight="600"
-                      color="fg.primary"
-                      pr={12}
-                    />
-                    <Text
-                      as="span"
-                      position="absolute"
-                      right={3}
-                      top="50%"
-                      transform="translateY(-50%)"
-                      fontFamily="mono"
-                      fontSize="11px"
-                      fontWeight="600"
-                      color="fg.muted"
-                      pointerEvents="none"
-                    >
-                      mL
-                    </Text>
-                  </Box>
-                </GridItem>
+        {!oxigenio && <Secao titulo="02 / Medicamento e Diluente">
+          <Flex flexWrap="wrap" align="center" justify="space-between" gap={2}>
+            <Text fontFamily="mono" fontSize="10px" fontWeight="700" color="fg.secondary" textTransform="uppercase">Componentes da preparação</Text>
+            <Flex gap={2} wrap="wrap">
+              <Button type="button" size="xs" h="32px" rounded="sm" colorPalette="brand" disabled={loading || !!erroCatalogo} onClick={() => adicionarLinha('MEDICAMENTO')}><Icon icon="lucide:plus" width={14} height={14} />Adicionar medicamento</Button>
+              <Button type="button" size="xs" h="32px" rounded="sm" variant="outline" disabled={loading || !!erroCatalogo || linhas.some(l => l.tipo === 'DILUENTE')} onClick={() => adicionarLinha('DILUENTE')}><Icon icon="lucide:plus" width={14} height={14} />Adicionar diluente</Button>
+            </Flex>
+          </Flex>
+          <Text fontSize="xs" color="fg.muted">Informe a dosagem por administração e a unidade cadastrada de cada componente. Medicamentos devem possuir via inalatória ativa. A combinação é definida pelo prescritor.</Text>
+          {loading ? <Text role="status">Carregando catálogo...</Text> : erroCatalogo ? <Box role="alert"><Text>{erroCatalogo}</Text><Button type="button" size="sm" variant="outline" rounded="sm" onClick={() => setTentativa(t => t + 1)}>Tentar novamente</Button></Box> : <>
+            {!linhas.length && <Box p={3} borderWidth="1px" borderStyle="dashed" borderColor="border.subtle" rounded="sm"><Text fontSize="sm" color="fg.muted">Adicione um medicamento e, se necessário, um diluente para montar a preparação.</Text></Box>}
+            {linhas.map(linha => {
+              const catalogo = linha.tipo === 'DILUENTE' ? diluentes : medicamentosInalatorios;
+              const med = catalogo.find(m => m.produto_id === linha.produto_id);
+              const opcoesUnidade = unidades(med);
+              return (
+                <Grid key={linha.chave} templateColumns={{ base: '1fr', sm: '2fr 1fr 1.5fr auto' }} alignItems="end" gap={2.5}
+                  rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.surface" p={3}>
+                  <Campo label={linha.tipo === 'DILUENTE' ? 'Diluente *' : 'Medicamento *'}>
+                    <BuscadorAutocomplete items={catalogo.map(m => ({ ...m, id: m.produto_id }))}
+                      selectedId={linha.produto_id || null}
+                      onClearSelection={() => atualizarLinha(linha.chave, { produto_id: 0, dosagem: '', tipo_dosagem_id: 0 })}
+                      placeholder={linha.tipo === 'DILUENTE' ? 'Buscar diluente cadastrado' : 'Buscar medicamento, apresentação ou concentração'}
+                      renderItem={(m: Medicamento) => [m.produto.nome, m.apresentacao, m.concentracao].filter(Boolean).join(' — ')}
+                      onSelect={id => { atualizarLinha(linha.chave, { produto_id: Number(id), dosagem: '', tipo_dosagem_id: 0 }); setErro(''); }} />
+                  </Campo>
+                  <Campo label="Dosagem *"><Input aria-label={`Dosagem do ${linha.tipo === 'DILUENTE' ? 'diluente' : 'medicamento'}`} type="number" min="0.000001" step="any" placeholder="Ex.: 2" disabled={!med} value={linha.dosagem} onChange={e => atualizarLinha(linha.chave, { dosagem: e.target.value })} {...estilo} /></Campo>
+                  <Escolha label="Unidade de dosagem *" value={linha.tipo_dosagem_id ? String(linha.tipo_dosagem_id) : ''}
+                    placeholder={med && !opcoesUnidade.length ? 'Sem unidades cadastradas' : 'Selecione a unidade'} disabled={!med || !opcoesUnidade.length}
+                    onChange={valor => atualizarLinha(linha.chave, { tipo_dosagem_id: Number(valor) })}
+                    items={opcoesUnidade.map(u => ({ value: String(u.tipo_dosagem_id), label: u.tipo_dosagem!.nome }))} />
+                  <IconButton type="button" aria-label={`Remover ${linha.tipo === 'DILUENTE' ? 'diluente' : 'medicamento'}`} variant="ghost" size="sm" h="38px" w="38px" rounded="sm" color="fg.muted"
+                    _hover={{ color: { base: 'rose.600', _dark: 'rose.400' }, bg: { base: 'rose.50', _dark: 'rose.950/50' } }}
+                    onClick={() => setLinhas(atuais => atuais.filter(l => l.chave !== linha.chave))}><Icon icon="lucide:trash-2" width={16} height={16} /></IconButton>
+                </Grid>
+              );
+            })}
+          </>}
+        </Secao>}
 
-                <GridItem colSpan={{ base: 1, md: 4 }}>
-                  <chakra.label
-                    display="block"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                    color="fg.muted"
-                    mb={1.5}
-                  >
-                    Regime de Frequência
-                  </chakra.label>
-                  {(() => {
-                    const _col1 = createListCollection({ items: [{ value: "DE", label: "De X em X horas" }, { value: "AS", label: "Às (Horários fixos)" }, { value: "VEZES", label: "Vez(es) ao dia" }, { value: "CONTINUA", label: "Contínua" }] });
-                    return (
-                      <Select.Root collection={_col1} value={String((frequenciaTipo) ?? '') !== '' ? [String(frequenciaTipo)] : []} onValueChange={(details) => setFrequenciaTipo((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                        <Select.HiddenSelect />
-                        <Select.Control>
-                          <Select.Trigger aria-label="Tipo de frequência da inalação" h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
-                            <Select.ValueText placeholder='Selecione...' truncate />
-                          </Select.Trigger>
-                          <Select.IndicatorGroup>
-                            <Select.Indicator />
-                          </Select.IndicatorGroup>
-                        </Select.Control>
-                        <Portal>
-                          <Select.Positioner zIndex={2000}>
-                            <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                              {_col1.items.map((item) => (
-                                <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                  <Select.ItemText>{item.label}</Select.ItemText>
-                                  <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                </Select.Item>
-                              ))}
-                            </Select.Content>
-                          </Select.Positioner>
-                        </Portal>
-                      </Select.Root>
-                    );
-                  })()}
-                </GridItem>
+        <Secao titulo={`${oxigenio ? '02' : '03'} / Frequência de administração`}>
+          <Flex gap={1.5} wrap="wrap">
+            {['6', '8', '12', '24'].map(intervalo => <Button key={intervalo} type="button" size="xs" rounded="sm"
+              variant={dados.frequencia_tipo === 'DE' && dados.frequencia_valor === intervalo ? 'solid' : 'outline'} colorPalette="brand"
+              onClick={() => setDados(d => ({ ...d, frequencia_tipo: 'DE', frequencia_valor: intervalo, condicao: d.condicao === 'CONTINUA' ? 'ROTINA' : d.condicao }))}>{intervalo}/{intervalo}h</Button>)}
+          </Flex>
+          <RadioGroup.Root value={dados.frequencia_tipo} onValueChange={d => trocarFrequencia(d.value as TerapiaInalatoria['frequencia_tipo'])} colorPalette="brand" size="sm" aria-label="Frequência de administração">
+            <SimpleGrid columns={{ base: 1, md: 2 }} gap={2.5}>
+              {frequencias.map(f => <Flex key={f.value} align="center" wrap="wrap" gap={2.5} p={3} rounded="sm" borderWidth="1px" borderLeftWidth="3px"
+                borderColor="border.subtle" borderLeftColor={dados.frequencia_tipo === f.value ? destaque : 'border.subtle'} bg="bg.surface">
+                <RadioGroup.Item value={f.value} cursor="pointer"><RadioGroup.ItemHiddenInput aria-label={f.label || 'Vez(es) ao dia'} /><RadioGroup.ItemIndicator />{f.label && <RadioGroup.ItemText fontSize="xs" fontWeight="600">{f.label}</RadioGroup.ItemText>}</RadioGroup.Item>
+                {f.value !== 'CONTINUA' && <Input aria-label={`Valor da frequência ${f.value}`} type="text" size="xs" h="30px" w={f.value === 'AS' ? '32' : '16'}
+                  disabled={dados.frequencia_tipo !== f.value} value={dados.frequencia_tipo === f.value ? dados.frequencia_valor : ''} placeholder={f.exemplo}
+                  onChange={e => alterar('frequencia_valor', e.target.value)} bg="bg.surface" borderColor="border.subtle" rounded="sm" fontFamily="mono" fontVariantNumeric="tabular-nums" fontSize="xs" />}
+                {f.sufixo && <Text fontSize="xs" color="fg.secondary">{f.value === 'DE' ? `em ${dados.frequencia_tipo === 'DE' && dados.frequencia_valor ? dados.frequencia_valor : '…'} horas` : f.sufixo}</Text>}
+              </Flex>)}
+            </SimpleGrid>
+          </RadioGroup.Root>
+          {dados.frequencia_tipo === 'CONTINUA' && <Text role="status" fontSize="xs" color="fg.secondary">Administração contínua selecionada; não utiliza intervalo entre doses.</Text>}
+          <Campo label={`Duração por administração (min)${oxigenio && dados.frequencia_tipo !== 'CONTINUA' ? ' *' : ''}`}>
+            <Input aria-label="Duração por administração" type="number" min="1" placeholder="Ex.: 10" value={dados.duracao_minutos ?? ''} onChange={e => alterar('duracao_minutos', e.target.value === '' ? undefined : Number(e.target.value))} {...estilo} />
+          </Campo>
+        </Secao>
 
-                <GridItem colSpan={{ base: 1, md: 4 }}>
-                  <chakra.label
-                    display="block"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                    color="fg.muted"
-                    mb={1.5}
-                  >
-                    Intervalo / Valor
-                  </chakra.label>
-                  <Box position="relative">
-                    <Input
-                      type="text"
-                      aria-label="Valor da frequência da inalação"
-                      placeholder={
-                        frequenciaTipo === 'CONTINUA'
-                          ? 'N/A'
-                          : frequenciaTipo === 'AS'
-                            ? '00,08,16'
-                            : 'Ex: 6'
-                      }
-                      disabled={frequenciaTipo === 'CONTINUA'}
-                      value={frequenciaTipo === 'CONTINUA' ? '' : frequenciaValor}
-                      onChange={(e) => setFrequenciaValor(e.target.value)}
-                      h="38px"
-                      bg="bg.surface"
-                      borderColor="border.subtle"
-                      _focus={{ borderColor: 'border.strong' }}
-                      rounded="sm"
-                      fontFamily="mono"
-                      fontVariantNumeric="tabular-nums"
-                      fontSize="sm"
-                      fontWeight="600"
-                      color="fg.primary"
-                      pr={16}
-                    />
-                    {frequenciaTipo !== 'CONTINUA' && (
-                      <Text
-                        as="span"
-                        position="absolute"
-                        right={3}
-                        top="50%"
-                        transform="translateY(-50%)"
-                        fontFamily="mono"
-                        fontSize="11px"
-                        fontWeight="600"
-                        color="fg.muted"
-                        pointerEvents="none"
-                      >
-                        {frequenciaTipo === 'VEZES' ? 'x/dia' : 'hora(s)'}
-                      </Text>
-                    )}
-                  </Box>
-                </GridItem>
-              </Grid>
-            </Stack>
-          </Box>
-
-          {/* 02 / Drogas Complementares */}
-          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={3}>
-              <Flex
-                align="center"
-                justify="space-between"
-                pb={2.5}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-              >
-                <Flex align="center" gap={2}>
-                  <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:pill" width={14} height={14} />
-                  </Box>
-                  <Text
-                    as="span"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.14em"
-                    textTransform="uppercase"
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  >
-                    02 / Drogas Complementares
-                  </Text>
-                </Flex>
-                <Text
-                  as="span"
-                  fontFamily="mono"
-                  fontVariantNumeric="tabular-nums"
-                  fontSize="10px"
-                  fontWeight="600"
-                  letterSpacing="0.06em"
-                  textTransform="uppercase"
-                  color="fg.muted"
-                >
-                  {drogasSelecionadasInalacao.length} adicionada(s)
-                </Text>
-              </Flex>
-
-              <BuscadorAutocomplete
-                items={produtosMedicao}
-                placeholder="Buscar medicação para adicionar na inalação..."
-                onSelect={(id) => {
-                  const med = produtosMedicao.find((m) => m.id.toString() === id);
-                  if (med) {
-                    setDrogaInalacaoSelecionada({
-                      id: med.id,
-                      nome: med.nome,
-                      dosagens: (med as any).medicamento?.dosagens,
-                    });
-                  }
-                }}
-                renderItem={(item) => item.nome}
-              />
-
-              {drogaInalacaoSelecionada && (
-                <Box
-                  p={3.5}
-                  bg="bg.surface"
-                  rounded="sm"
-                  borderWidth="1px"
-                  borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                  borderLeftWidth="3px"
-                  borderLeftColor={{ base: 'brand.600', _dark: 'brand.400' }}
-                >
-                  <Stack gap={3}>
-                    <Flex justify="space-between" align="center">
-                      <Text fontSize="xs" fontWeight="600" color="fg.secondary">
-                        Droga Selecionada:{' '}
-                        <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }} fontWeight="700">
-                          {drogaInalacaoSelecionada.nome}
-                        </Text>
-                      </Text>
-                      <IconButton
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        colorPalette="rose"
-                        onClick={() => {
-                          setDrogaInalacaoSelecionada(null);
-                          setDosagemInalacao('');
-                          setTipoDosagemInalacao('');
-                        }}
-                        aria-label="Cancelar droga selecionada"
-                        rounded="sm"
-                        cursor="pointer"
-                      >
-                        <Icon icon="lucide:x" width={16} height={16} />
-                      </IconButton>
-                    </Flex>
-                    <Grid templateColumns={{ base: '1fr', md: 'repeat(12, 1fr)' }} gap={2.5} alignItems="end">
-                      <GridItem colSpan={{ base: 1, md: 5 }}>
-                        <chakra.label
-                          display="block"
-                          fontFamily="mono"
-                          fontSize="10px"
-                          fontWeight="700"
-                          letterSpacing="0.08em"
-                          textTransform="uppercase"
-                          color="fg.muted"
-                          mb={1.5}
-                        >
-                          Dosagem{' '}
-                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                            *
-                          </Text>
-                        </chakra.label>
-                        <Input
-                          type="text"
-                          value={dosagemInalacao}
-                          onChange={(e) => setDosagemInalacao(e.target.value)}
-                          placeholder="Ex: 5"
-                          h="38px"
-                          bg="bg.surface"
-                          borderColor="border.subtle"
-                          _focus={{ borderColor: 'border.strong' }}
-                          rounded="sm"
-                          fontFamily="mono"
-                          fontVariantNumeric="tabular-nums"
-                          fontSize="sm"
-                          color="fg.primary"
-                        />
-                      </GridItem>
-                      <GridItem colSpan={{ base: 1, md: 5 }}>
-                        <chakra.label
-                          display="block"
-                          fontFamily="mono"
-                          fontSize="10px"
-                          fontWeight="700"
-                          letterSpacing="0.08em"
-                          textTransform="uppercase"
-                          color="fg.muted"
-                          mb={1.5}
-                        >
-                          Tipo de Dosagem{' '}
-                          <Text as="span" color={{ base: 'brand.600', _dark: 'brand.400' }}>
-                            *
-                          </Text>
-                        </chakra.label>
-                        {(() => {
-                          const _col2 = createListCollection({ items: [{ value: '', label: "Selecione..." }, ...(drogaInalacaoSelecionada.dosagens ?? []).map((d: any) => ({ value: String(d.tipo_dosagem.nome), label: String(d.tipo_dosagem.nome) }))] });
-                          return (
-                            <Select.Root collection={_col2} value={[String((tipoDosagemInalacao) ?? '')]} onValueChange={(details) => setTipoDosagemInalacao((details.value[0] ?? ''))} positioning={{ sameWidth: false, placement: 'bottom-start', gutter: 4 }}>
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger aria-label="Tipo de dosagem da droga complementar" h="38px" bg="bg.surface" borderColor="border.subtle" _focus={{ borderColor: 'border.strong' }} rounded="sm" fontSize="sm" color="fg.primary">
-                                  <Select.ValueText placeholder="Selecione..." truncate />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner zIndex={2000}>
-                                  <Select.Content bg="bg.surface" borderWidth="1px" borderColor="border.subtle" rounded="sm" shadow="lg" p={1} minW="var(--reference-width)" maxW="min(440px, calc(100vw - 24px))" maxH="260px" overflowY="auto" className="custom-scrollbar">
-                                    {_col2.items.map((item) => (
-                                      <Select.Item key={item.value} item={item} rounded="sm" px={2.5} py={2} fontSize="sm" cursor="pointer" _highlighted={{ bg: { base: 'brand.50', _dark: 'brand.900/45' }, color: { base: 'brand.700', _dark: 'brand.200' } }}>
-                                        <Select.ItemText>{item.label}</Select.ItemText>
-                                        <Select.ItemIndicator color={{ base: 'brand.600', _dark: 'brand.400' }} />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          );
-                        })()}
-                      </GridItem>
-                      <GridItem colSpan={{ base: 1, md: 2 }}>
-                        <Button
-                          type="button"
-                          w="full"
-                          h="36px"
-                          colorPalette="brand"
-                          bg={{ base: 'brand.600', _dark: 'brand.500' }}
-                          _hover={{ bg: { base: 'brand.700', _dark: 'brand.400' } }}
-                          color="white"
-                          size="sm"
-                          rounded="sm"
-                          fontSize="xs"
-                          fontWeight="600"
-                          gap={1.5}
-                          cursor="pointer"
-                          disabled={!dosagemInalacao || !tipoDosagemInalacao}
-                          onClick={() => {
-                            if (dosagemInalacao && tipoDosagemInalacao) {
-                              const dosagemObj = drogaInalacaoSelecionada.dosagens?.find(
-                                (d: any) => d.tipo_dosagem.nome === tipoDosagemInalacao
-                              );
-                              setDrogasSelecionadasInalacao([
-                                ...drogasSelecionadasInalacao,
-                                {
-                                  id: drogaInalacaoSelecionada.id,
-                                  produto_id: drogaInalacaoSelecionada.id,
-                                  nome: drogaInalacaoSelecionada.nome,
-                                  dosagem: dosagemInalacao,
-                                  tipo_dosagem: tipoDosagemInalacao,
-                                  tipo_dosagem_id: dosagemObj?.tipo_dosagem_id,
-                                },
-                              ]);
-                              setDrogaInalacaoSelecionada(null);
-                              setDosagemInalacao('');
-                              setTipoDosagemInalacao('');
-                            }
-                          }}
-                        >
-                          <Icon icon="lucide:plus" width={15} height={15} />
-                          Adicionar
-                        </Button>
-                      </GridItem>
-                    </Grid>
-                  </Stack>
-                </Box>
-              )}
-
-              {drogasSelecionadasInalacao.length > 0 && (
-                <Stack gap={1.5} pt={1}>
-                  {drogasSelecionadasInalacao.map((droga, idx) => (
-                    <Flex
-                      key={`${droga.id}-${idx}`}
-                      align="center"
-                      justify="space-between"
-                      px={3.5}
-                      py={2}
-                      bg="bg.surface"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      rounded="sm"
-                    >
-                      <Flex align="center" gap={2} fontSize="xs">
-                        <Text as="span" fontWeight="600" color="fg.primary">
-                          {droga.nome}
-                        </Text>
-                        <Badge
-                          bg={{ base: 'brand.50', _dark: 'brand.950/50' }}
-                          color={{ base: 'brand.700', _dark: 'brand.300' }}
-                          borderWidth="1px"
-                          borderColor={{ base: 'brand.200', _dark: 'brand.800' }}
-                          px={2}
-                          py={0.5}
-                          rounded="sm"
-                          fontFamily="mono"
-                          fontVariantNumeric="tabular-nums"
-                          fontSize="11px"
-                          fontWeight="700"
-                        >
-                          {droga.dosagem} {droga.tipo_dosagem}
-                        </Badge>
-                      </Flex>
-                      <IconButton
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        colorPalette="rose"
-                        aria-label={`Remover ${droga.nome}`}
-                        onClick={() =>
-                          setDrogasSelecionadasInalacao(
-                            drogasSelecionadasInalacao.filter((_, i) => i !== idx)
-                          )
-                        }
-                        rounded="sm"
-                        cursor="pointer"
-                      >
-                        <Icon icon="lucide:trash-2" width={15} height={15} />
-                      </IconButton>
-                    </Flex>
-                  ))}
-                </Stack>
-              )}
-            </Stack>
-          </Box>
-
-          {/* 03 / Prioridade e Somente Hoje */}
-          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={3}>
-              <Flex
-                align="center"
-                justify="space-between"
-                pb={2.5}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-              >
-                <Flex align="center" gap={1.5}>
-                  <Box color={{ base: 'amber.600', _dark: 'amber.400' }} display="inline-flex" flexShrink={0}>
-                    <Icon icon="lucide:zap" width={14} height={14} />
-                  </Box>
-                  <Text
-                    as="span"
-                    fontFamily="mono"
-                    fontSize="10px"
-                    fontWeight="700"
-                    letterSpacing="0.14em"
-                    textTransform="uppercase"
-                    color={{ base: 'brand.600', _dark: 'brand.400' }}
-                  >
-                    03 / Prioridade / Condição
-                  </Text>
-                </Flex>
-              </Flex>
-
-              <Flex
-                direction={{ base: 'column', sm: 'row' }}
-                align={{ base: 'flex-start', sm: 'center' }}
-                justify="space-between"
-                gap={3}
-              >
-                <Flex flexWrap="wrap" gap={1.5}>
-                  {prioridades.map((p) => {
-                    const ativo = prioridade === p;
-                    return (
-                      <Button
-                        key={p}
-                        type="button"
-                        size="xs"
-                        h="36px"
-                        variant={ativo ? 'solid' : 'outline'}
-                        colorPalette={ativo ? 'brand' : undefined}
-                        bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
-                        color={ativo ? 'white' : 'fg.secondary'}
-                        borderColor={ativo ? 'transparent' : 'border.subtle'}
-                        _hover={
-                          ativo
-                            ? { bg: { base: 'brand.700', _dark: 'brand.400' } }
-                            : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
-                        }
-                        onClick={() => setPrioridade(p)}
-                        px={3}
-                        rounded="sm"
-                        fontSize="xs"
-                        fontWeight="600"
-                        cursor="pointer"
-                      >
-                        {p}
-                      </Button>
-                    );
-                  })}
-                </Flex>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  h="36px"
-                  variant={somenteHoje ? 'solid' : 'outline'}
-                  colorPalette={somenteHoje ? 'amber' : undefined}
-                  bg={somenteHoje ? { base: 'amber.600', _dark: 'amber.500' } : 'bg.surface'}
-                  color={somenteHoje ? 'white' : 'fg.secondary'}
-                  borderColor={somenteHoje ? 'transparent' : 'border.subtle'}
-                  _hover={
-                    somenteHoje
-                      ? { bg: { base: 'amber.700', _dark: 'amber.400' } }
-                      : { bg: 'bg.subtle', borderColor: 'border.strong', color: 'fg.primary' }
-                  }
-                  onClick={() => setSomenteHoje(!somenteHoje)}
-                  px={3.5}
-                  rounded="sm"
-                  fontSize="xs"
-                  fontWeight="600"
-                  alignSelf={{ base: 'flex-start', sm: 'center' }}
-                  gap={2}
-                  cursor="pointer"
-                >
-                  <Icon icon="lucide:calendar-clock" width={15} height={15} />
-                  Somente Hoje
-                </Button>
-              </Flex>
-            </Stack>
-          </Box>
-
-          {/* 04 / Observações / Orientações */}
-          <Box rounded="sm" borderWidth="1px" borderColor="border.subtle" bg="bg.subtle" p={4}>
-            <Stack gap={2.5}>
-              <chakra.label
-                htmlFor="inalacao-orientacao"
-                display="flex"
-                alignItems="center"
-                gap={2}
-                pb={2.5}
-                borderBottomWidth="1px"
-                borderColor="border.subtle"
-                fontFamily="mono"
-                fontSize="10px"
-                fontWeight="700"
-                letterSpacing="0.14em"
-                textTransform="uppercase"
-                color={{ base: 'brand.600', _dark: 'brand.400' }}
-              >
-                <Box color={{ base: 'brand.600', _dark: 'brand.400' }} display="inline-flex" flexShrink={0}>
-                  <Icon icon="lucide:file-text" width={14} height={14} />
-                </Box>
-                04 / Observações / Orientações
-              </chakra.label>
-              <Textarea
-                id="inalacao-orientacao"
-                rows={3}
-                value={orientacao}
-                onChange={(e) => setOrientacao(e.target.value)}
-                placeholder="Digite orientações específicas ou condutas..."
-                bg="bg.surface"
-                borderColor="border.subtle"
-                _focus={{ borderColor: 'border.strong' }}
-                rounded="sm"
-                fontSize="sm"
-                color="fg.primary"
-                resize="none"
-              />
-            </Stack>
-          </Box>
-        </Stack>
-      )}
+        <Secao titulo={`${oxigenio ? '03' : '04'} / Prioridade e Condição`}>
+          <RadioGroup.Root value={dados.condicao} onValueChange={d => trocarCondicao(d.value as TerapiaInalatoria['condicao'])} colorPalette="brand" size="sm" aria-label="Condição de administração">
+            <Flex gap={2} wrap="wrap">
+              {condicoes.map(c => {
+                const ativo = dados.condicao === c.value;
+                return (
+                  <RadioGroup.Item key={c.value} value={c.value} cursor="pointer" px={3} h="32px" rounded="sm" borderWidth="1px"
+                    bg={ativo ? { base: 'brand.600', _dark: 'brand.500' } : 'bg.surface'}
+                    color={ativo ? 'white' : 'fg.secondary'}
+                    borderColor={ativo ? 'transparent' : 'border.subtle'}
+                    _hover={ativo ? { bg: { base: 'brand.700', _dark: 'brand.400' } } : { borderColor: 'border.strong', color: 'fg.primary' }}
+                    _focusVisible={{ outline: '2px solid', outlineColor: 'brand.500', outlineOffset: '2px' }}>
+                    <RadioGroup.ItemHiddenInput />
+                    <RadioGroup.ItemText fontFamily="mono" fontSize="11px" fontWeight="700">{c.label}</RadioGroup.ItemText>
+                  </RadioGroup.Item>
+                );
+              })}
+            </Flex>
+          </RadioGroup.Root>
+          <Flex gap={2} wrap="wrap">
+            {dados.condicao !== 'ROTINA' && <Button type="button" size="xs" variant="ghost" rounded="sm" onClick={() => trocarCondicao('ROTINA')}>Limpar condição</Button>}
+            <Button type="button" size="sm" rounded="sm" variant={dados.somente_hoje ? 'solid' : 'outline'} colorPalette="brand" aria-pressed={dados.somente_hoje} onClick={() => alterar('somente_hoje', !dados.somente_hoje)}><Icon icon="lucide:calendar-clock" width={14} height={14} />Somente hoje</Button>
+          </Flex>
+          <Campo label={`Observações / Orientações de Enfermagem${['SE_NECESSARIO', 'ACM'].includes(dados.condicao) ? ' *' : ''}`}><Textarea aria-label="Orientações de enfermagem" placeholder={['SE_NECESSARIO', 'ACM'].includes(dados.condicao) ? 'Ex.: descrever a indicação ou critério para administração, preparo e cuidados de enfermagem' : 'Ex.: descrever preparo, dispositivo, cuidados e orientações específicas'} value={dados.orientacao_original} maxLength={4000} onChange={e => alterar('orientacao_original', e.target.value)} bg="bg.surface" borderColor="border.subtle" rounded="sm" rows={3} /></Campo>
+        </Secao>
+      </Stack>
     </BaseItemFormModal>
   );
 }

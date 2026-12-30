@@ -1,5 +1,6 @@
 'use client';
 
+import type { ModalidadeInalacao } from '@/types/internacao/inalador';
 import { ItemTipo } from '@/types/internacao/prescricao';
 import { ExameFormModal } from './item-forms/ExameFormModal';
 import { MedicacaoFormModal } from './item-forms/MedicacaoFormModal';
@@ -15,6 +16,7 @@ interface PrescricaoItemFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (detalhes: any) => void;
+  modalidadeInalacao?: ModalidadeInalacao;
   itemNome: string;
   itemTipo: string;
   dosagens?: any[];

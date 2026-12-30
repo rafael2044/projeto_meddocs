@@ -651,7 +651,7 @@ class LoteInfoInputSerializer(serializers.Serializer):
 
 
 class MovimentacaoEstoqueItemInputSerializer(serializers.Serializer):
-    id = serializers.IntegerField(required=False, allow_null=True)
+    id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
     produto_id = serializers.IntegerField(min_value=1)
     quantidade = serializers.DecimalField(
         max_digits=18, decimal_places=6, min_value=Decimal("0"), required=False, default=Decimal("0")
@@ -694,6 +694,7 @@ class MovimentacaoEstoqueCreateSerializer(serializers.Serializer):
 
 
 class MovimentacaoEstoqueUpdateSerializer(serializers.Serializer):
+    tipo = serializers.ChoiceField(choices=TipoMovimentacao.choices, required=False)
     tipo_entrada = serializers.ChoiceField(choices=TipoEntradaMaterial.choices, required=False, allow_null=True)
     setor_id = serializers.IntegerField(required=False, allow_null=True)
     data_movimentacao = serializers.DateTimeField(required=False, allow_null=True)
@@ -703,6 +704,7 @@ class MovimentacaoEstoqueUpdateSerializer(serializers.Serializer):
     codigo_pedido = serializers.CharField(max_length=50, required=False, allow_null=True, allow_blank=True)
     internacao_id = serializers.IntegerField(required=False, allow_null=True)
     atendimento_id = serializers.IntegerField(required=False, allow_null=True)
+    observacao = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     itens = MovimentacaoEstoqueItemInputSerializer(many=True, required=False, allow_null=True)
 
 
@@ -717,6 +719,8 @@ class DevolucaoCreateSerializer(serializers.Serializer):
 
 
 class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
+    editavel = serializers.SerializerMethodField()
+    motivo_bloqueio_edicao = serializers.SerializerMethodField()
     movimentacao_id = serializers.IntegerField(source="movimentacao.id", read_only=True)
     produto_id = serializers.IntegerField(source="produto.id", read_only=True)
     lote_id = serializers.IntegerField(source="lote.id", read_only=True, allow_null=True)
@@ -736,6 +740,8 @@ class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
         model = MovimentacaoEstoqueItem
         fields = [
             "id",
+            "editavel",
+            "motivo_bloqueio_edicao",
             "movimentacao_id",
             "produto_id",
             "quantidade",
@@ -766,6 +772,13 @@ class MovimentacaoEstoqueItemDetalheSerializer(serializers.ModelSerializer):
             "nome": p.nome,
             "unidade": UnidadeMedidaResumoSerializer(p.unidade).data if p.unidade_id else None,
         }
+
+    def get_editavel(self, obj):
+        motivos = self.context.get("bloqueios_edicao")
+        return obj.pk not in motivos if motivos is not None else None
+
+    def get_motivo_bloqueio_edicao(self, obj):
+        return (self.context.get("bloqueios_edicao") or {}).get(obj.pk)
 
     def get_tipo_dosagem(self, obj):
         if not obj.tipo_dosagem_id:

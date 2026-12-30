@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { situacaoPrescricao, rotuloSituacaoPrescricao, rotuloTipoPrescricao } from '@/utils/prescricaoVigencia';
+import { useEffect, useRef, useState } from 'react';
+import { getApiErrorMessage } from '@/utils/apiError';
 import {
   Badge,
   Box,
@@ -30,6 +32,11 @@ import { FichaHemoterapiaViewModal } from './FichaHemoterapiaViewModal';
 import { ReceituarioPsicotropicoViewModal } from './ReceituarioPsicotropicoViewModal';
 import toast from 'react-hot-toast';
 
+const dataHojeLocal = () => {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+};
+
 interface PrescricoesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -40,10 +47,14 @@ interface PrescricoesModalProps {
 export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: PrescricoesModalProps) {
   const [prescricoes, setPrescricoes] = useState<Prescricao[]>([]);
   const [loading, setLoading] = useState(true);
+  const consultaAtual = useRef(0);
+
+  const [principalVigente, setPrincipalVigente] = useState<Prescricao | null>(null);
+  const [erroCarregamento, setErroCarregamento] = useState(false);
 
   // Filtros
-  const [filtroDataInicio, setFiltroDataInicio] = useState(new Date().toISOString().split('T')[0]);
-  const [filtroDataFim, setFiltroDataFim] = useState(new Date().toISOString().split('T')[0]);
+  const [filtroDataInicio, setFiltroDataInicio] = useState(dataHojeLocal());
+  const [filtroDataFim, setFiltroDataFim] = useState(dataHojeLocal());
 
   // Paginação
   const [pagina, setPagina] = useState(1);
@@ -67,27 +78,45 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
     if (isOpen) {
       carregarPrescricoes();
     }
-  }, [isOpen, pagina, filtroDataInicio, filtroDataFim]);
+    return () => { consultaAtual.current += 1; };
+  }, [isOpen, internacao.id, pagina, filtroDataInicio, filtroDataFim]);
 
   async function carregarPrescricoes() {
+    const consulta = ++consultaAtual.current;
     try {
       setLoading(true);
+      setErroCarregamento(false);
+      setPrescricoes([]);
+      if (filtroDataInicio && filtroDataFim && filtroDataInicio > filtroDataFim) {
+        setErroCarregamento(true);
+        setTotal(0);
+        setTotalPaginas(1);
+        toast.error('A data final deve ser igual ou posterior à data inicial.');
+        return;
+      }
       const skip = (pagina - 1) * limit;
-      const res = await prescricaoService.listar(
+      const [res, principal] = await Promise.all([prescricaoService.listar(
         internacao.id,
         skip,
         limit,
         filtroDataInicio || undefined,
         filtroDataFim || undefined
-      );
+      ), prescricaoService.buscarAtiva(internacao.id)]);
+      if (consulta !== consultaAtual.current) return;
+      setPrincipalVigente(principal);
       setPrescricoes(res.dados);
       setTotal(res.total);
       setTotalPaginas(res.total_paginas);
     } catch (error) {
+      if (consulta !== consultaAtual.current) return;
+      setTotal(0);
+      setTotalPaginas(1);
+      setErroCarregamento(true);
+      setPrincipalVigente(null);
       console.error('Erro ao carregar prescrições:', error);
-      toast.error('Erro ao carregar histórico de prescrições.');
+      toast.error(getApiErrorMessage(error, 'Erro ao carregar histórico de prescrições.'));
     } finally {
-      setLoading(false);
+      if (consulta === consultaAtual.current) setLoading(false);
     }
   }
 
@@ -125,7 +154,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
     setDadosParaRepetir({
       itens: itensFormatados,
       orientacoes_gerais: prescricao.orientacoes_gerais,
-      tipo: internacao.status_prescricao === StatusPrescricao.VALIDA ? TipoPrescricao.EXTRA : TipoPrescricao.ATUAL
+      tipo: principalVigente ? TipoPrescricao.EXTRA : TipoPrescricao.ATUAL
     });
     setIsNovaPrescricaoOpen(true);
   };
@@ -151,14 +180,16 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
     }
   };
 
-  const statusColorPalette = (statusPrescricao: StatusPrescricaoClinica): string => {
-    const estilos: Record<StatusPrescricaoClinica, string> = {
+  const statusColorPalette = (statusPrescricao: string): string => {
+    const estilos: Record<string, string> = {
       [StatusPrescricaoClinica.RASCUNHO]: 'gray',
       [StatusPrescricaoClinica.ATIVA]: 'emerald',
       [StatusPrescricaoClinica.SUBSTITUIDA]: 'brand',
       [StatusPrescricaoClinica.SUSPENSA]: 'amber',
       [StatusPrescricaoClinica.CANCELADA]: 'rose',
       [StatusPrescricaoClinica.EXPIRADA]: 'amber',
+      PROGRAMADA: 'brand',
+      ENCERRADA: 'gray',
     };
     return estilos[statusPrescricao] || 'gray';
   };
@@ -177,10 +208,19 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
       };
     }
 
-    if (internacao.status_prescricao === StatusPrescricao.NAO_EXISTE) {
+    if (loading || erroCarregamento) {
       return {
-        label: 'Sem Prescrição Ativa',
-        description: 'Não há registros de prescrição para esta internação.',
+        label: loading ? 'Carregando prescrições' : 'Falha ao consultar prescrições',
+        description: loading ? 'Aguarde o carregamento das prescrições.' : 'Verifique o período informado e tente novamente.',
+        bg: 'bg.subtle', color: 'fg.secondary', borderColor: 'border.subtle', accentColor: 'border.strong',
+        icon: <Icon icon="lucide:refresh-cw" width={16} height={16} />, desabilitarNova: true,
+      };
+    }
+
+    if (!principalVigente) {
+      return {
+        label: 'Sem principal vigente',
+        description: 'Não há prescrição principal vigente. É possível iniciar um novo período.',
         bg: { base: 'amber.50', _dark: 'amber.950/30' },
         color: { base: 'amber.700', _dark: 'amber.300' },
         borderColor: { base: 'amber.200', _dark: 'amber.800/60' },
@@ -189,27 +229,15 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
       };
     }
 
-    if (internacao.status_prescricao === StatusPrescricao.VALIDA) {
-      return {
-        label: 'Prescrição Válida',
-        description: `Prescrição atual válida desde ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}.`,
-        bg: { base: 'emerald.50', _dark: 'emerald.950/30' },
-        color: { base: 'emerald.700', _dark: 'emerald.300' },
-        borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
-        accentColor: { base: 'emerald.600', _dark: 'emerald.400' },
-        icon: <Icon icon="lucide:check-circle-2" width={16} height={16} />,
-        desabilitarNova: true
-      };
-    }
-
     return {
-      label: 'Prescrição Vencida',
-      description: `A última prescrição foi realizada em ${new Date(internacao.data_ultima_prescricao || '').toLocaleString('pt-BR')}`,
-      bg: { base: 'rose.50', _dark: 'rose.950/30' },
-      color: { base: 'rose.700', _dark: 'rose.300' },
-      borderColor: { base: 'rose.200', _dark: 'rose.800/60' },
-      accentColor: { base: 'rose.600', _dark: 'rose.400' },
-      icon: <Icon icon="lucide:clock" width={16} height={16} />
+      label: 'Prescrição Válida',
+      description: `Prescrição principal vigente desde ${new Date(principalVigente.vigencia_inicio || '').toLocaleString('pt-BR')}.`,
+      bg: { base: 'emerald.50', _dark: 'emerald.950/30' },
+      color: { base: 'emerald.700', _dark: 'emerald.300' },
+      borderColor: { base: 'emerald.200', _dark: 'emerald.800/60' },
+      accentColor: { base: 'emerald.600', _dark: 'emerald.400' },
+      icon: <Icon icon="lucide:check-circle-2" width={16} height={16} />,
+      desabilitarNova: true,
     };
   };
 
@@ -472,8 +500,8 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setFiltroDataInicio(new Date().toISOString().split('T')[0]);
-                  setFiltroDataFim(new Date().toISOString().split('T')[0]);
+                  setFiltroDataInicio(dataHojeLocal());
+                  setFiltroDataFim(dataHojeLocal());
                   setPagina(1);
                 }}
                 h="38px"
@@ -591,7 +619,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                   fontWeight="700"
                                   textTransform="uppercase"
                                 >
-                                  Extra
+                                  Extra (complementar)
                                 </Badge>
                               ) : (
                                 <Badge
@@ -605,11 +633,11 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                   fontWeight="700"
                                   textTransform="uppercase"
                                 >
-                                  Atual
+                                  {rotuloTipoPrescricao(presc.tipo)}
                                 </Badge>
                               )}
                               <Badge
-                                colorPalette={statusColorPalette(presc.status)}
+                                colorPalette={statusColorPalette(situacaoPrescricao(presc))}
                                 variant="subtle"
                                 rounded="sm"
                                 px={2}
@@ -619,7 +647,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                 fontWeight="700"
                                 textTransform="uppercase"
                               >
-                                {presc.status}
+                                {rotuloSituacaoPrescricao(presc)}
                               </Badge>
                             </Flex>
                             <Text fontSize="11px" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg.muted" mt={0.5}>
@@ -645,6 +673,11 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                 {new Date(presc.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                               </Text>
                             </HStack>
+                            {presc.vigencia_inicio && presc.vigencia_fim && (
+                              <Text fontSize="10px" color="fg.muted" fontVariantNumeric="tabular-nums">
+                                Vigência: {new Date(presc.vigencia_inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} até {new Date(presc.vigencia_fim).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+                              </Text>
+                            )}
                             <Badge
                               variant="subtle"
                               colorPalette="gray"
@@ -701,14 +734,15 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
                                   bg: { base: 'amber.50', _dark: 'amber.950/35' },
                                 }}
                                 rounded="sm"
-                                title={internacao.status_prescricao === StatusPrescricao.VALIDA ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
-                                aria-label={internacao.status_prescricao === StatusPrescricao.VALIDA ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
+                                disabled={loading || erroCarregamento}
+                                title={principalVigente ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
+                                aria-label={principalVigente ? 'Copiar como Prescrição Extra' : 'Repetir esta Prescrição'}
                               >
                                 <Icon icon="lucide:rotate-ccw" width={15} height={15} />
                               </IconButton>
                             </Can>
                             <Can permission='prescricao:cancelar'>
-                              {presc.status === StatusPrescricaoClinica.ATIVA && (
+                              {['ATIVA', 'PROGRAMADA'].includes(situacaoPrescricao(presc)) && (
                                 <>
                                   <IconButton
                                     type="button"
@@ -872,7 +906,7 @@ export function PrescricoesModal({ isOpen, onClose, internacao, onSuccess }: Pre
             setIsNovaPrescricaoOpen(false);
             setDadosParaRepetir(null);
           }}
-          internacao={internacao}
+          internacao={{ ...internacao, status_prescricao: principalVigente ? StatusPrescricao.VALIDA : (internacao.status_prescricao === StatusPrescricao.NAO_EXISTE ? StatusPrescricao.NAO_EXISTE : StatusPrescricao.VENCIDA) }}
           onSuccess={() => {
             carregarPrescricoes();
             if (onSuccess) onSuccess();

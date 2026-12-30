@@ -117,6 +117,7 @@ from apps.internacao.serializers import (
     PedidoBolsaCreateSerializer,
     PedidoBolsaResponseSerializer,
     PrescricaoCreateSerializer,
+    PrescricaoPeriodoSerializer,
     PrescricaoResponseSerializer,
     PrescricaoUpdateSerializer,
     QuartoSerializer,
@@ -1500,7 +1501,7 @@ class DietaViewSet(viewsets.ViewSet):
 class InaladorViewSet(viewsets.ModelViewSet):
     queryset = Inalador.objects.order_by("nome")
     serializer_class = InaladorSerializer
-    ordering_fields = ["id", "nome", "descricao", "ativo", "criado_em"]
+    ordering_fields = ["id", "nome", "modalidade", "descricao", "ativo", "criado_em"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -1516,7 +1517,12 @@ class InaladorViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = super().get_queryset()
         ativo = self.request.query_params.get("ativo")
-        busca = self.request.query_params.get("busca")
+        busca = self.request.query_params.get("busca") or self.request.query_params.get("nome")
+        modalidade = self.request.query_params.get("modalidade")
+        if modalidade:
+            if modalidade not in Inalador.Modalidade.values:
+                raise ValidationError({"modalidade": "Modalidade inválida."})
+            qs = qs.filter(modalidade=modalidade)
         if ativo is not None and ativo != "":
             qs = qs.filter(ativo=ativo.lower() in ("true", "1"))
         if busca:
@@ -1700,8 +1706,20 @@ class PrescricaoViewSet(viewsets.ViewSet):
             .order_by("-criado_em", "-id")
         )
 
+    @staticmethod
+    def _filtrar_periodo(qs, params):
+        filtro = PrescricaoPeriodoSerializer(data=params)
+        filtro.is_valid(raise_exception=True)
+        limites = filtro.validated_data
+        if limites.get("data_inicio"):
+            qs = qs.filter(criado_em__gte=limites["data_inicio"])
+        if limites.get("data_fim"):
+            campo = "criado_em__lt" if limites["fim_exclusivo"] else "criado_em__lte"
+            qs = qs.filter(**{campo: limites["data_fim"]})
+        return qs
+
     def list(self, request):
-        qs = self._get_queryset()
+        qs = self._filtrar_periodo(self._get_queryset(), request.query_params)
         internacao_id = request.query_params.get("internacao_id")
         status_param = request.query_params.get("status")
         if internacao_id:
@@ -1998,18 +2016,22 @@ class PrescricaoViewSet(viewsets.ViewSet):
     @action(detail=False, methods=["get"], url_path=r"internacao/(?P<internacao_id>\d+)")
     def por_internacao(self, request, internacao_id=None):
         qs = self._get_queryset().filter(internacao_id=internacao_id)
+        qs = self._filtrar_periodo(qs, request.query_params)
         return _paginate_queryset(request, qs, PrescricaoResponseSerializer)
 
     @action(detail=False, methods=["get"], url_path=r"internacao/(?P<internacao_id>\d+)/ativa")
     def ativa_por_internacao(self, request, internacao_id=None):
+        from .vigencia_prescricao import TIPOS_PRINCIPAIS
+        agora = timezone.now()
         presc = (
             self._get_queryset()
-            .filter(internacao_id=internacao_id, status=PrescricaoStatus.ATIVA)
-            .order_by("-criado_em")
+            .filter(internacao_id=internacao_id, tipo__in=TIPOS_PRINCIPAIS, status=PrescricaoStatus.ATIVA,
+                    vigencia_inicio__lte=agora, vigencia_fim__gt=agora)
+            .order_by("-vigencia_inicio", "-criado_em", "-id")
             .first()
         )
         if not presc:
-            raise NotFound("Nenhuma prescrição ativa encontrada para esta internação.")
+            raise NotFound("Nenhuma prescrição principal vigente encontrada para esta internação.")
         return Response(PrescricaoResponseSerializer(presc).data)
 
     @staticmethod

@@ -1076,6 +1076,22 @@ class MovimentacaoEstoqueViewSet(viewsets.ModelViewSet):
         "criado_em",
     ]
 
+    def retrieve(self, request, *args, **kwargs):
+        from .edicao_movimentacao import bloqueios_edicao
+        mov = self.get_object()
+        context = {**self.get_serializer_context(), "bloqueios_edicao": bloqueios_edicao(mov)}
+        return Response(MovimentacaoEstoqueDetalheSerializer(mov, context=context).data)
+
+    def update(self, request, *args, **kwargs):
+        from .edicao_movimentacao import EdicaoMovimentacaoService, bloqueios_edicao
+        atual = self.get_object()
+        serializer = MovimentacaoEstoqueUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        mov = EdicaoMovimentacaoService.atualizar(atual.pk, serializer.validated_data)
+        mov = self.get_queryset().get(pk=mov.pk)
+        context = {**self.get_serializer_context(), "bloqueios_edicao": bloqueios_edicao(mov)}
+        return Response(MovimentacaoEstoqueDetalheSerializer(mov, context=context).data)
+
     def get_permissions(self):
         action_map = {
             "list": "movimentacao_estoque:ler",
